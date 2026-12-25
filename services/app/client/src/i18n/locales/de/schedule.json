@@ -89,7 +89,13 @@
   },
   "changes": {
     "title": "Planänderungen",
-    "empty": "Keine Planänderungen",
+    "empty": {
+      "title": "Keine Planänderungen",
+      "description": "Wähle eine Stunde im Stundenplan aus, um sie zu ändern."
+    },
+    "empty_upcoming": "Keine anstehenden Planänderungen",
+    "past": "Vergangene Planänderungen",
+    "instead_of": "Statt {original}",
     "form": {
       "title": "Planänderung",
       "summary": "Für {subject} in Raum {room} am {day}",
@@ -106,7 +112,6 @@
     },
     "no_change": "Keine Änderung",
     "all_subject_courses": "Alle Kurse des Fachs",
-    "all_courses": "Alle Kurse",
     "specific_course": "Ein Kurs",
     "confirm_delete": {
       "title": "Planänderung löschen?",
@@ -237,6 +242,7 @@
     "show_months": "Monate anzeigen",
     "add_change": "Planänderung eintragen",
     "edit_change": "Planänderung bearbeiten",
+    "show_past_changes": "Vergangene Planänderungen anzeigen",
     "edit_days_off": "Freie Tage bearbeiten",
     "set_region": "Region festlegen",
     "add_task": "Aufgabe hinzufügen",

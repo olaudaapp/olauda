@@ -8,19 +8,19 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroupScheduleChanges } from '@/modules/groups/composables/useGroupScheduleChanges';
 import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
-import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
-import {
-  courseLabel,
-  subjectLabel,
-} from '@/modules/courses/utils/subjectLabels';
+import { isoDate } from '@/modules/schedule/utils/weekday';
+import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { useQuery } from '@tanstack/vue-query';
 import { rankByQuery } from '@/common/utils/searchRank';
 import {
+  changeDayHeading,
   changeKinds,
   changeRanges,
   scheduleChangeDays,
   scheduleChangeRows,
+  type ChangeKind,
+  type ChangeRange,
 } from '@/modules/groups/utils/scheduleChangeDays';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
 import GroupSettingsScheduleChange from './GroupSettingsScheduleChange.vue';
@@ -43,17 +43,9 @@ const { getDisplayName } = useScheduleDisplay();
 const canManage = computed(() => checkPermission('manage_schedule_changes'));
 const now = useNow({ interval: 60_000 });
 const today = computed(() => isoDate(now.value));
-const dateFormat = computed(
-  () =>
-    new Intl.DateTimeFormat(locale.value, {
-      weekday: 'long',
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    }),
-);
-const range = ref('all');
-const kind = ref('all');
+
+const range = ref<ChangeRange>('upcoming');
+const kind = ref<ChangeKind>('all');
 const search = ref('');
 const ranges = computed(() =>
   changeRanges.map((value) => ({
@@ -69,44 +61,59 @@ const kinds = computed(() =>
 );
 
 const rows = computed(() =>
-  scheduleChangeRows(changes.value, lessons.value, subjects.value ?? []).map(
-    (row) => {
-      const { lesson, original, change } = row;
-      return {
-        ...row,
-        subject: original ? getDisplayName(original) : t('common.unknown'),
-        newSubject: change.subject ? subjectLabel(change.subject, t, te) : '',
-        course: lesson?.courseName
-          ? courseLabel(lesson.courseName, t, te)
-          : lesson?.courseId || change.courseId
-            ? t('schedule.changes.specific_course')
-            : t('schedule.changes.all_courses'),
-      };
-    },
+  scheduleChangeRows(changes.value, lessons.value, subjects.value ?? []),
+);
+const matches = computed(() =>
+  rankByQuery(rows.value, search.value, ({ lesson, original }) =>
+    [
+      getDisplayName(original),
+      getDisplayName(lesson),
+      lesson.courseName && courseLabel(lesson.courseName, t, te),
+      original.room,
+      lesson.room,
+    ].map((text) => ({ text: text ?? '', weight: 1 })),
   ),
 );
-const days = computed(() => {
-  const matches = rankByQuery(rows.value, search.value, (row) =>
-    [
-      row.subject,
-      row.newSubject,
-      row.course,
-      row.original?.room,
-      row.change.room,
-    ].map((text) => ({ text: text ?? '', weight: 1 })),
-  );
-  return scheduleChangeDays(matches, range.value, kind.value, today.value);
-});
+const daysIn = (shown: ChangeRange) =>
+  scheduleChangeDays(matches.value, shown, kind.value, today.value);
+const days = computed(() => daysIn(range.value));
+/** Past changes the list leaves out until they are asked for. */
+const hasHiddenPast = computed(
+  () => range.value === 'upcoming' && daysIn('past').length > 0,
+);
 
-const DAYS_PER_PAGE = 10;
-const limit = ref(DAYS_PER_PAGE);
-watch([range, kind, search], () => (limit.value = DAYS_PER_PAGE));
+/* Only past days come in pages: they pile up, while few changes lie ahead. */
+const PAST_DAYS_PER_PAGE = 10;
+const pastLimit = ref(PAST_DAYS_PER_PAGE);
+watch([range, kind, search], () => (pastLimit.value = PAST_DAYS_PER_PAGE));
+
+const firstPastDay = computed(() =>
+  days.value.findIndex(([date]) => date < today.value),
+);
+const shownDays = computed(() =>
+  (firstPastDay.value < 0
+    ? days.value
+    : days.value.slice(0, firstPastDay.value + pastLimit.value)
+  ).map(([date, entries], index) => ({
+    date,
+    entries,
+    heading: changeDayHeading(date, today.value, locale.value),
+    startsPast: range.value === 'all' && index === firstPastDay.value,
+  })),
+);
 
 const showFilters = ref(false);
-const filtered = computed(() => range.value !== 'all' || kind.value !== 'all');
+/** Seeing past changes as well narrows nothing down. */
+const filtered = computed(
+  () => !['upcoming', 'all'].includes(range.value) || kind.value !== 'all',
+);
+
+function showPast() {
+  range.value = 'all';
+}
 
 function resetFilters() {
-  range.value = 'all';
+  range.value = 'upcoming';
   kind.value = 'all';
   search.value = '';
 }
@@ -117,6 +124,20 @@ const editing = computed(() =>
     ? rows.value.find((row) => row.change.id === editingId.value)
     : undefined,
 );
+const editingDayLabel = computed(() =>
+  editing.value
+    ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'full' }).format(
+        editing.value.originalDate,
+      )
+    : '',
+);
+
+/** The form gives way to the question, which would open beneath it. */
+function deleteEdited() {
+  const id = editingId.value;
+  editingId.value = null;
+  if (id) void deleteChange(id);
+}
 </script>
 
 <template>
@@ -138,7 +159,10 @@ const editing = computed(() =>
       :icon="CalendarDays"
       class="flex-1"
     >
-      {{ t('schedule.changes.empty') }}
+      {{ t('schedule.changes.empty.title') }}
+      <template v-if="canManage" #message>{{
+        t('schedule.changes.empty.description')
+      }}</template>
     </BaseEmptyState>
     <template v-else>
       <div class="flex items-center gap-2">
@@ -197,56 +221,77 @@ const editing = computed(() =>
         v-if="!days.length"
         :icon="CalendarDays"
         class="flex-1"
-        :primary-action="resetFilters"
+        :secondary-action="hasHiddenPast ? showPast : resetFilters"
       >
-        {{ t('schedule.changes.empty_filtered') }}
-        <template #primary-action-label>{{
-          t('tasks.actions.reset_filters')
+        {{
+          filtered || search.trim()
+            ? t('schedule.changes.empty_filtered')
+            : t('schedule.changes.empty_upcoming')
+        }}
+        <template #secondary-action-label>{{
+          hasHiddenPast
+            ? t('schedule.actions.show_past_changes')
+            : t('tasks.actions.reset_filters')
         }}</template>
       </BaseEmptyState>
-      <section
-        v-for="[date, entries] in days.slice(0, limit)"
-        :key="date"
-        class="mt-6"
-      >
-        <h3 class="text-sm font-medium text-on-ghost-muted">
-          <time :datetime="date">{{
-            dateFormat.format(parseIsoDate(date))
-          }}</time>
-        </h3>
-        <ul>
-          <li v-for="(row, index) in entries" :key="row.change.id">
-            <div v-if="index" class="separator"></div>
-            <GroupSettingsScheduleChange
-              :date="date"
-              :original="row.original"
-              :change="row.change"
-              :subject="row.subject"
-              :new-subject="row.newSubject"
-              :course="row.course"
-              :can-manage="canManage"
-              @edit="editingId = row.change.id"
-              @delete="deleteChange(row.change.id)"
-            />
-          </li>
-        </ul>
-      </section>
-      <BaseButton
-        v-if="days.length > limit"
-        class="mx-auto mt-4"
-        surface
-        @click="limit += DAYS_PER_PAGE"
-      >
-        {{ t('common.actions.load_more') }}
-      </BaseButton>
+      <div v-else class="mt-8 flex flex-col gap-8">
+        <template
+          v-for="{ date, entries, heading, startsPast } in shownDays"
+          :key="date"
+        >
+          <h2 v-if="startsPast" class="not-first:mt-4">
+            {{ t('schedule.changes.past') }}
+          </h2>
+          <section>
+            <h3 class="mb-1">
+              <time :datetime="date">
+                {{ heading.name }}
+                <span class="font-medium text-on-ghost-muted">
+                  {{ heading.date }}
+                </span>
+              </time>
+            </h3>
+            <div class="-mx-6 flex flex-col">
+              <GroupSettingsScheduleChange
+                v-for="(row, index) in entries"
+                :key="row.change.id"
+                :lesson="row.lesson"
+                :original="row.original"
+                :date="date"
+                :editable="canManage"
+                :separator="index !== entries.length - 1"
+                @edit="editingId = row.change.id"
+              />
+            </div>
+          </section>
+        </template>
+        <BaseButton
+          v-if="hasHiddenPast"
+          surface
+          class="self-start"
+          @click="showPast"
+        >
+          {{ t('schedule.actions.show_past_changes') }}
+        </BaseButton>
+        <BaseButton
+          v-else-if="shownDays.length < days.length"
+          surface
+          class="self-start"
+          @click="pastLimit += PAST_DAYS_PER_PAGE"
+        >
+          {{ t('common.actions.load_more') }}
+        </BaseButton>
+      </div>
       <ScheduleChangeModal
         v-if="canManage"
         :lesson="editing?.original ?? null"
         :change="editing?.change ?? null"
         :week-start="editing?.change.weekStart ?? ''"
-        :day-label="editing ? dateFormat.format(editing.originalDate) : ''"
+        :day-label="editingDayLabel"
+        deletable
         @close="editingId = null"
         @saved="editingId = null"
+        @delete="deleteEdited"
       />
     </template>
   </div>

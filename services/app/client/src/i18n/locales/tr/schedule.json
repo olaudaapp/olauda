@@ -89,7 +89,13 @@
   },
   "changes": {
     "title": "Program değişiklikleri",
-    "empty": "Program değişikliği yok",
+    "empty": {
+      "title": "Program değişikliği yok",
+      "description": "Değiştirmek için ders programında bir ders saati seç."
+    },
+    "empty_upcoming": "Yaklaşan değişiklik yok",
+    "past": "Geçmiş değişiklikler",
+    "instead_of": "{original} yerine",
     "form": {
       "title": "Program değişikliği",
       "summary": "{day} günkü {room} dersliğindeki {subject} ders saati için",
@@ -106,7 +112,6 @@
     },
     "no_change": "Değişiklik yok",
     "all_subject_courses": "Dersin tüm kursları",
-    "all_courses": "Tüm kurslar",
     "specific_course": "Tek kurs",
     "confirm_delete": {
       "title": "Program değişikliği silinsin mi?",
@@ -237,6 +242,7 @@
     "show_months": "Ayları göster",
     "add_change": "Program değişikliği ekle",
     "edit_change": "Program değişikliğini düzenle",
+    "show_past_changes": "Geçmiş değişiklikleri göster",
     "edit_days_off": "Tatil günlerini düzenle",
     "set_region": "Bölge belirle",
     "add_task": "Görev ekle",

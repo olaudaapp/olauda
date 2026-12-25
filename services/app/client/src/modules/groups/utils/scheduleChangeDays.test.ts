@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson, Substitution } from '@/modules/schedule/types';
 import { isoDate } from '@/modules/schedule/utils/weekday';
-import { scheduleChangeDays, scheduleChangeRows } from './scheduleChangeDays';
+import {
+  changeDayHeading,
+  scheduleChangeDays,
+  scheduleChangeRows,
+  type ChangeKind,
+  type ChangeRange,
+} from './scheduleChangeDays';
 
 const lesson: Lesson = {
   id: 'math',
@@ -57,9 +63,9 @@ const rows = scheduleChangeRows(
   [{ id: 'subject', name: 'Math', courses: [{ id: 'b', name: 'B' }] }],
 );
 const today = '2026-04-01';
-const days = (range: string, kind = 'all') =>
+const days = (range: ChangeRange, kind: ChangeKind = 'all') =>
   scheduleChangeDays(rows, range, kind, today);
-const ids = (range: string, kind = 'all') =>
+const ids = (range: ChangeRange, kind: ChangeKind = 'all') =>
   days(range, kind).flatMap(([, entries]) =>
     entries.map((row) => row.change.id),
   );
@@ -90,5 +96,29 @@ describe('group schedule changes', () => {
     expect(ids('week', 'room')).toEqual(['moved']);
     expect(ids('past', 'room')).toEqual(['past']);
     expect(ids('upcoming', 'subject')).toEqual(['later']);
+  });
+  it('leaves out changes of lessons that are gone', () => {
+    expect(scheduleChangeRows([change], [], [])).toEqual([]);
+  });
+  it('names the days around today by how near they are, others by their weekday', () => {
+    const heading = (date: string, locale = 'en') =>
+      changeDayHeading(date, today, locale);
+    expect(heading(today)).toEqual({ name: 'Today', date: 'April 1' });
+    expect(heading('2026-03-31', 'de')).toEqual({
+      name: 'Gestern',
+      date: '31. März',
+    });
+    expect(heading('2026-04-02', 'fr')).toEqual({
+      name: 'Demain',
+      date: '2 avril',
+    });
+    expect(heading('2026-04-09')).toEqual({
+      name: 'Thursday',
+      date: 'April 9',
+    });
+    expect(heading('2025-12-18')).toEqual({
+      name: 'Thursday',
+      date: 'December 18, 2025',
+    });
   });
 });

@@ -89,7 +89,13 @@
   },
   "changes": {
     "title": "Cambios de horario",
-    "empty": "Sin cambios de horario",
+    "empty": {
+      "title": "Sin cambios de horario",
+      "description": "Selecciona una clase en el horario para cambiarla."
+    },
+    "empty_upcoming": "Sin cambios próximos",
+    "past": "Cambios anteriores",
+    "instead_of": "En lugar de {original}",
     "form": {
       "title": "Cambio de horario",
       "summary": "Para {subject} en el salón {room} el {day}",
@@ -106,7 +112,6 @@
     },
     "no_change": "Sin cambios",
     "all_subject_courses": "Todos los cursos de la materia",
-    "all_courses": "Todos los cursos",
     "specific_course": "Un curso",
     "confirm_delete": {
       "title": "¿Eliminar cambio de horario?",
@@ -237,6 +242,7 @@
     "show_months": "Mostrar meses",
     "add_change": "Agregar cambio de horario",
     "edit_change": "Editar cambio de horario",
+    "show_past_changes": "Mostrar cambios anteriores",
     "edit_days_off": "Editar días libres",
     "set_region": "Definir región",
     "add_task": "Agregar tarea",

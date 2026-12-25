@@ -13,11 +13,14 @@ const props = defineProps<{
   weekStart: string;
   /** The lesson's date in that week. */
   dayLabel: string;
+  /** Offers to delete the change. */
+  deletable?: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'close'): void;
   (e: 'saved'): void;
+  (e: 'delete'): void;
 }>();
 
 const { t } = useI18n();
@@ -166,6 +169,18 @@ async function submit() {
           </div>
         </div>
       </div>
+    </template>
+
+    <template v-if="deletable && change" #secondary-action>
+      <BaseButton
+        form
+        variant="danger"
+        class="md:mr-auto"
+        :disabled="saving"
+        @click="emit('delete')"
+      >
+        {{ t('common.actions.delete') }}
+      </BaseButton>
     </template>
 
     <template #action-text>

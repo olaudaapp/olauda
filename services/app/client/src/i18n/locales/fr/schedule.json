@@ -89,7 +89,13 @@
   },
   "changes": {
     "title": "Changements d’horaire",
-    "empty": "Aucun changement d’horaire",
+    "empty": {
+      "title": "Aucun changement d’horaire",
+      "description": "Sélectionne une heure de cours dans l’emploi du temps pour la modifier."
+    },
+    "empty_upcoming": "Aucun changement à venir",
+    "past": "Changements passés",
+    "instead_of": "Remplace {original}",
     "form": {
       "title": "Changement d’horaire",
       "summary": "Pour {subject} en salle {room} le {day}",
@@ -106,7 +112,6 @@
     },
     "no_change": "Aucun changement",
     "all_subject_courses": "Tous les cours de la matière",
-    "all_courses": "Tous les cours",
     "specific_course": "Un seul cours",
     "confirm_delete": {
       "title": "Supprimer le changement d’horaire ?",
@@ -237,6 +242,7 @@
     "show_months": "Afficher les mois",
     "add_change": "Ajouter un changement d’horaire",
     "edit_change": "Modifier le changement d’horaire",
+    "show_past_changes": "Afficher les changements passés",
     "edit_days_off": "Modifier les jours de congé",
     "set_region": "Définir la région",
     "add_task": "Ajouter une tâche",

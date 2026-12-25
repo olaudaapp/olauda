@@ -89,7 +89,13 @@
   },
   "changes": {
     "title": "Schedule Changes",
-    "empty": "No schedule changes",
+    "empty": {
+      "title": "No Schedule Changes",
+      "description": "Select a lesson in the schedule to change it."
+    },
+    "empty_upcoming": "No Upcoming Changes",
+    "past": "Past Changes",
+    "instead_of": "Instead of {original}",
     "form": {
       "title": "Schedule Change",
       "summary": "For {subject} in room {room} on {day}",
@@ -106,7 +112,6 @@
     },
     "no_change": "No change",
     "all_subject_courses": "All courses of the subject",
-    "all_courses": "All courses",
     "specific_course": "One course",
     "confirm_delete": {
       "title": "Delete Schedule Change?",
@@ -237,6 +242,7 @@
     "show_months": "Show Months",
     "add_change": "Add Schedule Change",
     "edit_change": "Edit Schedule Change",
+    "show_past_changes": "Show Past Changes",
     "edit_days_off": "Edit Days Off",
     "set_region": "Set Region",
     "add_task": "Add Task",

@@ -1,117 +1,111 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import GroupSettingsScheduleChangeMenu from './GroupSettingsScheduleChangeMenu.vue';
-import type { Lesson, Substitution } from '@/modules/schedule/types';
+import { ChevronRight } from '@lucide/vue';
+import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
+import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
+import type { Lesson } from '@/modules/schedule/types';
+import { lessonsSlotRange } from '@/modules/schedule/utils/lesson';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
-import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
 
 const props = defineProps<{
+  /** The lesson as its change turns it out. */
+  lesson: Lesson;
+  /** The lesson as the weekly schedule holds it. */
+  original: Lesson;
+  /** The day the lesson falls on with its change, as YYYY-MM-DD. */
   date: string;
-  original?: Lesson;
-  change: Substitution;
-  subject: string;
-  newSubject: string;
-  course: string;
-  canManage: boolean;
+  /** Whether the row opens its change for editing instead of the lesson. */
+  editable: boolean;
+  separator: boolean;
 }>();
-defineEmits<{ edit: []; delete: [] }>();
+const emit = defineEmits<{ edit: [] }>();
 
-const { t } = useI18n();
+const i18n = useI18n();
+const { t } = i18n;
+const te = i18n.te.bind(i18n);
 const groupId = useGroupPageId();
-const { formatDayName } = useScheduleDisplay();
+const { formatDayName, getDisplayName } = useScheduleDisplay();
 
-const route = computed(() => ({
-  ...scheduleLessonRoute(groupId, props.date, props.change.lessonId),
+const lessonRoute = computed(() => ({
+  ...scheduleLessonRoute(groupId, props.date, props.original.id),
   query: { from: 'changes' },
 }));
 
-function period(slot: number, duration: number) {
-  return duration === 1
-    ? t('schedule.period', { slot })
-    : t('schedule.periods', {
-        first: slot,
-        last: lessonLastSlot({ slot, duration }),
-      });
+const courseIsImplied = useImpliedCourse(() => props.lesson);
+/** A change without a course affects everyone, which goes without saying. */
+const course = computed(() => {
+  const { courseId, courseName } = props.lesson;
+  if (!courseId || courseIsImplied.value) return null;
+  return courseName
+    ? courseLabel(courseName, t, te)
+    : t('schedule.changes.specific_course');
+});
+
+function periodLabel(lesson: Lesson) {
+  const { firstSlot, lastSlot } = lessonsSlotRange([lesson]);
+  return firstSlot === lastSlot
+    ? t('schedule.period', { slot: firstSlot })
+    : t('schedule.periods', { first: firstSlot, last: lastSlot });
 }
+
+/** The subject, day and periods the change took the place of. */
+const replaced = computed(() => {
+  const { lesson, original } = props;
+  const changedFrom = (label: (lesson: Lesson) => string) =>
+    label(lesson) === label(original) ? [] : [label(original)];
+  return [
+    ...changedFrom(getDisplayName),
+    ...changedFrom(({ day }) => formatDayName(day)),
+    ...changedFrom(periodLabel),
+  ].join(', ');
+});
+
+/** The new room, with the old one where nothing else changed. */
+const newRoom = computed(() => {
+  const { room } = props.lesson;
+  const original = props.original.room;
+  if (!room || room === original) return null;
+  return original && !replaced.value
+    ? t('schedule.room_change', { room, original })
+    : `${t('schedule.editor.fields.room.label')} ${room}`;
+});
 </script>
 
 <template>
-  <div class="flex items-center gap-2">
-    <component
-      :is="original ? 'RouterLink' : 'div'"
-      :to="original ? route : undefined"
-      class="flex flex-1 min-w-0 flex-col gap-1 py-3 text-sm text-on-ghost-muted wrap-anywhere rounded-xl"
-      :class="{
-        'hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover -mx-2 px-2':
-          original,
-      }"
-    >
-      <div class="flex flex-wrap gap-x-2 items-baseline">
-        <span
-          class="text-base font-semibold text-on-ghost"
-          :class="{
-            'line-through text-on-ghost-muted! font-normal!':
-              newSubject && !change.cancelled,
-          }"
-          >{{ subject }}</span
-        >
-        <span v-if="change.cancelled" class="font-semibold text-danger">{{
-          t('schedule.cancelled')
-        }}</span>
-        <span
-          v-else-if="newSubject"
-          class="text-base font-semibold text-on-ghost"
-          >{{ newSubject }}</span
-        >
-        <span>{{ course }}</span>
-      </div>
+  <BaseList
+    :to="editable ? undefined : lessonRoute"
+    :separator="separator"
+    @click="editable && emit('edit')"
+  >
+    <template #label>
+      {{ getDisplayName(lesson) }}
+      <span v-if="course" class="font-normal text-on-ghost-muted">
+        {{ course }}
+      </span>
+    </template>
 
-      <div v-if="original" class="flex flex-wrap gap-x-3 gap-y-1">
-        <span
-          v-if="change.day && change.day !== original.day"
-          class="flex flex-wrap gap-x-1.5"
-        >
-          <s>{{ formatDayName(original.day) }}</s>
-          <strong class="text-on-ghost">{{ formatDayName(change.day) }}</strong>
+    <template v-if="lesson.cancelled || newRoom || replaced" #desc>
+      <span v-if="lesson.cancelled" class="font-medium text-danger">
+        {{ t('schedule.cancelled') }}
+      </span>
+      <span v-else class="flex flex-wrap gap-x-3 gap-y-1">
+        <span v-if="newRoom">{{ newRoom }}</span>
+        <span v-if="replaced">
+          {{ t('schedule.changes.instead_of', { original: replaced }) }}
         </span>
-        <span class="flex flex-wrap gap-x-1.5">
-          <s v-if="change.slot || change.duration">{{
-            period(original.slot, original.duration)
-          }}</s>
-          <span
-            :class="{
-              'text-on-ghost font-semibold': change.slot || change.duration,
-            }"
-          >
-            {{
-              period(
-                change.slot ?? original.slot,
-                change.duration ?? original.duration,
-              )
-            }}
-          </span>
-        </span>
-        <span
-          v-if="original.room || change.room"
-          class="flex flex-wrap gap-x-1.5"
-        >
-          {{ t('schedule.editor.fields.room.label') }}
-          <s v-if="change.room && original.room">{{ original.room }}</s>
-          <span :class="{ 'text-on-ghost font-semibold': change.room }">{{
-            change.room || original.room
-          }}</span>
-        </span>
-      </div>
-    </component>
-    <GroupSettingsScheduleChangeMenu
-      v-if="canManage"
-      :title="subject"
-      :editable="!!original"
-      @edit="$emit('edit')"
-      @delete="$emit('delete')"
+      </span>
+    </template>
+
+    <template #value>{{ periodLabel(lesson) }}</template>
+
+    <ChevronRight
+      v-if="editable"
+      :size="20"
+      class="-ml-1 shrink-0 text-on-ghost-muted"
+      aria-hidden="true"
     />
-  </div>
+  </BaseList>
 </template>
