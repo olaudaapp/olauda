@@ -74,14 +74,14 @@ defineExpose({ trigger: triggerRef });
       type="button"
       aria-haspopup="menu"
       :aria-expanded="isOpen"
-      class="sidebar-group flex h-9 cursor-pointer overflow-hidden rounded-full text-left text-on-ghost transition-hover hover:bg-ghost-hover press:bg-ghost-press"
+      class="sidebar-group flex h-10 cursor-pointer overflow-hidden rounded-full text-left text-on-ghost transition-hover hover:bg-ghost-hover press:bg-ghost-press"
       v-on="menuTrigger"
     >
       <span class="swap-stack shrink-0">
         <Transition name="swap-wheel-down">
           <span
             :key="group.id"
-            class="flex h-9 w-max max-w-49 items-center p-1 pr-3"
+            class="flex h-10 w-max max-w-48 items-center p-1.5 pr-3"
           >
             <BaseAvatar
               :name="group.name"

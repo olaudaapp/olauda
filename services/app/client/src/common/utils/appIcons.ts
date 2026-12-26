@@ -13,10 +13,11 @@ const GRID = 20;
  * system's (iosIcons.ts), so they show wherever their Lucide names are used.
  *
  * They are solid where a shape carries them, and share one set of values:
- * shapes reach from 2 to 18 or close to it, sized to look equally large rather
- * than to measure the same; lines, walls and gaps are 1.5; straight edges lie
- * on halves, so they are sharp on a 2x screen at 20px. A corner leaves its
- * edge 1.53 times its radius ahead, as Apple's continuous corners do.
+ * shapes reach from 1.5 to 18.5 or close to it, sized to look as large as
+ * Lucide's beside them rather than to measure the same; lines and walls are
+ * 1.5; every level or upright edge lies on a half, sharp on a 2x screen at
+ * 20px. A corner leaves its edge 1.53 times its radius ahead, as Apple's
+ * continuous corners do.
  *
  * Lucide supplies sizing, currentColor and accessibility attributes as for
  * its own icons.

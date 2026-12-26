@@ -1094,31 +1094,31 @@ html.is-long-pressing {
 /*
  * The sidebar, from the icon rail to its full width. `--sidebar-open` runs from
  * 0 to 1 between the two (useSidebarMotion), and the widths follow it, all by
- * the same 204px. What a row holds keeps its full width and is cut off instead, so a frame of
+ * the same 200px. What a row holds keeps its full width and is cut off instead, so a frame of
  * the motion lays out a few boxes and no text.
  *
- * Corners share their centre: the panel's 26px, 8px further in the rows' 18px,
- * and 4px further the pictures' 14px. The rail is as wide as the panel's
+ * Corners share their centre: the panel's 28px, 8px further in the rows' 20px,
+ * and 6px further the pictures' 14px. The rail is as wide as the panel's
  * corners are, a capsule, with every icon where it is in the open sidebar.
  */
 @utility sidebar-column {
-  width: calc(--spacing(15) + --spacing(51) * var(--sidebar-open));
+  width: calc(--spacing(16) + --spacing(50) * var(--sidebar-open));
 }
 
 @utility sidebar-panel {
-  border-radius: calc(--spacing(9) / 2 + --spacing(2));
+  border-radius: calc(--spacing(10) / 2 + --spacing(2));
   background-color: var(--color-sidebar);
   /* The page beside it is laid out per frame; nothing in here has to be. */
   contain: layout paint;
 }
 
 @utility sidebar-row {
-  width: calc(--spacing(9) + --spacing(51) * var(--sidebar-open));
+  width: calc(--spacing(10) + --spacing(50) * var(--sidebar-open));
 }
 
 /* Leaves room for the button that closes the sidebar. */
 @utility sidebar-group {
-  max-width: calc(--spacing(9) + --spacing(40) * var(--sidebar-open));
+  max-width: calc(--spacing(10) + --spacing(38) * var(--sidebar-open));
 }
 
 /* Dissolves instead of only turning transparent. The fade is even in time, and
@@ -1137,7 +1137,7 @@ html.is-long-pressing {
 
 /* What only the rail shows, and the room it takes there. */
 @utility sidebar-rail-row {
-  height: calc(--spacing(9) * (1 - var(--sidebar-open)));
+  height: calc(--spacing(10) * (1 - var(--sidebar-open)));
   opacity: var(--sidebar-rail-fade);
 
   [data-moving] & {

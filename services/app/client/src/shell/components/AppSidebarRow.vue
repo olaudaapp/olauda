@@ -42,12 +42,12 @@ defineProps<{
       :type="to ? undefined : 'button'"
       :to="to"
       :aria-current="active ? 'page' : undefined"
-      class="sidebar-row relative flex h-9 shrink-0 cursor-pointer items-center overflow-hidden rounded-full text-left text-on-ghost"
+      class="sidebar-row relative flex h-10 shrink-0 cursor-pointer items-center overflow-hidden rounded-full text-left text-on-ghost"
       :class="{
         'transition-hover hover:bg-ghost-hover press:bg-ghost-press': !tab,
       }"
     >
-      <span class="flex w-60 shrink-0 items-center gap-3 pr-3 pl-2">
+      <span class="flex w-60 shrink-0 items-center gap-3 pr-3 pl-2.5">
         <span
           class="flex w-5 shrink-0 justify-center"
           :class="{ 'text-on-ghost-muted': muted }"

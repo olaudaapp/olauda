@@ -62,11 +62,11 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
         :aria-label="iconOnly ? t('account.menu.label') : undefined"
         aria-haspopup="menu"
         :aria-expanded="open"
-        class="relative flex items-center p-1 rounded-full w-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover cursor-pointer text-left"
+        class="relative flex items-center rounded-full w-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover cursor-pointer text-left"
         :class="
           iconOnly
-            ? 'touch-target after:min-w-12 after:min-h-12'
-            : 'overflow-hidden'
+            ? 'touch-target p-1 after:min-w-12 after:min-h-12'
+            : 'overflow-hidden p-1.5'
         "
         v-on="menuTrigger"
       >

@@ -70,7 +70,7 @@ watch(
   <div class="relative">
     <span
       aria-hidden="true"
-      class="sidebar-row pointer-events-none absolute top-0 left-0 h-9 rounded-full bg-ghost-hover"
+      class="sidebar-row pointer-events-none absolute top-0 left-0 h-10 rounded-full bg-ghost-hover"
       :class="[
         { 'dissolve-leave-to': !selection.visible },
         selection.visible

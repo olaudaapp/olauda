@@ -122,7 +122,7 @@ defineExpose({
     class="sidebar-column sticky top-0 z-(--z-header) h-dvh shrink-0 p-2 pt-[max(--spacing(2),env(safe-area-inset-top))] pr-0"
   >
     <div class="sidebar-panel flex h-full flex-col p-2">
-      <div class="relative mb-3 flex h-9 shrink-0">
+      <div class="relative mb-3 flex h-10 shrink-0">
         <AppSidebarGroup
           v-if="group"
           ref="groupSwitcher"
@@ -133,7 +133,7 @@ defineExpose({
         <RouterLink
           v-else
           :to="{ name: 'groups' }"
-          class="sidebar-group flex h-9 items-center overflow-hidden rounded-full p-1 text-on-ghost"
+          class="sidebar-group flex h-10 items-center overflow-hidden rounded-full p-1.5 text-on-ghost"
         >
           <AppLogo aria-hidden="true" class="size-7 shrink-0" />
           <span
@@ -147,7 +147,7 @@ defineExpose({
           :shortcut="TOGGLE_SHORTCUT"
           :disabled="!expanded"
           placement="right"
-          class="absolute top-0 left-51"
+          class="absolute top-0 left-50"
         >
           <button
             ref="collapseButton"
@@ -155,7 +155,7 @@ defineExpose({
             :aria-label="t('shell.sidebar.actions.collapse')"
             aria-expanded="true"
             :inert="!expanded"
-            class="sidebar-label flex size-9 cursor-pointer items-center justify-center rounded-full text-on-ghost-muted transition-hover hover:bg-ghost-hover hover:text-on-ghost press:bg-ghost-press"
+            class="sidebar-label flex size-10 cursor-pointer items-center justify-center rounded-full text-on-ghost-muted transition-hover hover:bg-ghost-hover hover:text-on-ghost press:bg-ghost-press"
             @click="toggle"
           >
             <PanelLeft :size="20" aria-hidden="true" />
@@ -255,7 +255,7 @@ defineExpose({
             type="button"
             :aria-label="t('shell.sidebar.actions.expand')"
             aria-expanded="false"
-            class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-ghost-muted transition-hover hover:bg-ghost-hover hover:text-on-ghost press:bg-ghost-press"
+            class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-ghost-muted transition-hover hover:bg-ghost-hover hover:text-on-ghost press:bg-ghost-press"
             @click="toggle"
           >
             <PanelLeft :size="20" aria-hidden="true" />
