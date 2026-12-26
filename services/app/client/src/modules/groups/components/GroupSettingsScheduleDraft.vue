@@ -11,7 +11,7 @@ import { useI18n } from 'vue-i18n';
 import { Clock, ImageUp, Redo2, Trash2, Undo2 } from '@lucide/vue';
 import { useEventListener } from '@vueuse/core';
 import { hasOpenOverlay } from '@/common/composables/useOverlayLayer';
-import { useIsSidebarViewport } from '@/common/composables/useViewport';
+import { useIsWideViewport } from '@/common/composables/useViewport';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -54,7 +54,7 @@ const emit = defineEmits<{
 const shownDay = defineModel<number>('day');
 
 const { t } = useI18n();
-const hasPanel = useIsSidebarViewport();
+const hasPanel = useIsWideViewport();
 const groupId = useGroupPageId();
 const { usesAiProcessing } = useGroups();
 const { schedulesCoursesIndividually, getDisplayName } = useScheduleDisplay();

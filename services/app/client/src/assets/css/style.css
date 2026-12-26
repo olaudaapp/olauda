@@ -14,6 +14,16 @@
   }
 }
 
+/* Beside the sidebar: from `lg` on, but not in the iOS app, which has the
+   system's tab bar instead (useIsSidebarViewport; useNativeShell.ts marks it). */
+@custom-variant sidebar {
+  @media (width >= 64rem) {
+    :root:not([data-native-tabs]) & {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --color-black: oklch(0 0 0);
   --color-vapor: oklch(0 0 0 / 7%);
@@ -151,7 +161,9 @@
 
   /* Includes the status bar the native apps draw under (viewport-fit=cover),
      so everything that clears the header clears the status bar too. */
-  --header-height: calc(var(--spacing) * 12 + env(safe-area-inset-top, 0px));
+  --header-height: calc(
+    var(--header-row-height) + env(safe-area-inset-top, 0px)
+  );
 
   --z-base: 1;
   --z-docked: 10;
@@ -193,6 +205,26 @@
 
   /* Space the fixed mobile tab bar covers at the bottom; AppTabBar measures it. */
   --tab-bar-height: 0px;
+  /* How far from the screen's edges its rounded corner is centred, where the
+     header stands in it, as on an iPhone Duo; nativeScreenShape.ts sets it. */
+  --screen-corner-center: 0px;
+  /* Where the header's row starts, and the search's in its place: further in
+     where the corner needs it, so the row's first circle shares its centre. */
+  --header-start: max(
+    calc(var(--spacing) * 4),
+    calc(var(--screen-corner-center) - var(--spacing) * 5),
+    var(--window-controls-width)
+  );
+  /* The room a split view's halves keep to the line between them, while an
+     iPhone Duo is half folded along it; nativeScreenShape.ts sets it. */
+  --split-clearance: 0px;
+  --header-row-height: calc(var(--spacing) * 12);
+  /* How wide what the header starts with may get: up to the tab bar in its
+     middle on an iPad, where AppNativeTabBar sets it. */
+  --header-leading-width: 100%;
+  /* The room the buttons of an iPad's window take at the header's start;
+     nativeScreenShape.ts sets it. */
+  --window-controls-width: 0px;
   /* How far a page's scroll fade reaches up under the header; AppHeader sets it. */
   --header-fade-overlap: 0px;
   /*
@@ -221,11 +253,11 @@
   --ease-checkbox-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Beside the sidebar, whose `lg` breakpoint this is: the row is as tall as the
-   sidebar's first with the same room above and below, so both share a line. */
+/* Beside the sidebar, the row is as tall as the sidebar's first with the same
+   room above and below, so both share a line. */
 @media (width >= 64rem) {
-  :root {
-    --header-height: calc(var(--spacing) * 17 + env(safe-area-inset-top, 0px));
+  :root:not([data-native-tabs]) {
+    --header-row-height: calc(var(--spacing) * 17);
   }
 }
 

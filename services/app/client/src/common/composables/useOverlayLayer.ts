@@ -25,6 +25,12 @@ export interface OverlayLayerOptions {
    * Menus leave it off: Tab moves on past them like past any other control.
    */
   trapFocus?: boolean;
+  /**
+   * Whether it takes over the page, as a dialog or a sheet does, rather than
+   * floating over a part of it, like a menu beside its button. By default it
+   * does.
+   */
+  coversPage?: () => boolean;
 }
 
 interface Layer extends OverlayLayerOptions {
@@ -43,6 +49,13 @@ export function hasOpenOverlay(): boolean {
 
 /** Whether an overlay is on screen, for chrome that steps aside meanwhile. */
 export const isOverlayOpen = computed(() => layerCount.value > 0);
+
+/** Whether an overlay on screen takes over the page (`coversPage`). */
+export const isPageCovered = computed(
+  () =>
+    layerCount.value > 0 &&
+    layers.some((layer) => layer.coversPage?.() ?? true),
+);
 
 const TABBABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';

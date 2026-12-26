@@ -40,6 +40,7 @@
 		A1D5E0012FF0000100A0C001 /* AuthSessionPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E0022FF0000100A0C001 /* AuthSessionPlugin.swift */; };
 		A1D5E0032FF0000100A0C001 /* AppViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E0042FF0000100A0C001 /* AppViewController.swift */; };
 		A1D5E0052FF0000100A0C001 /* HapticsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E0062FF0000100A0C001 /* HapticsPlugin.swift */; };
+		A1D5E0172FF0000100A0C0F1 /* ScreenShapePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E0182FF0000100A0C0F1 /* ScreenShapePlugin.swift */; };
 		A1D5E1012FF0000100A0C001 /* AppShellController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1022FF0000100A0C001 /* AppShellController.swift */; };
 		A1D5E1032FF0000100A0C001 /* NativeTabsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1042FF0000100A0C001 /* NativeTabsController.swift */; };
 		A1D5E1052FF0000100A0C001 /* TabBarPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1062FF0000100A0C001 /* TabBarPlugin.swift */; };
@@ -150,6 +151,7 @@
 		A1D5E0022FF0000100A0C001 /* AuthSessionPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSessionPlugin.swift; sourceTree = "<group>"; };
 		A1D5E0042FF0000100A0C001 /* AppViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewController.swift; sourceTree = "<group>"; };
 		A1D5E0062FF0000100A0C001 /* HapticsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsPlugin.swift; sourceTree = "<group>"; };
+		A1D5E0182FF0000100A0C0F1 /* ScreenShapePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenShapePlugin.swift; sourceTree = "<group>"; };
 		A1D5E1022FF0000100A0C001 /* AppShellController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShellController.swift; sourceTree = "<group>"; };
 		A1D5E1042FF0000100A0C001 /* NativeTabsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTabsController.swift; sourceTree = "<group>"; };
 		A1D5E1062FF0000100A0C001 /* TabBarPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarPlugin.swift; sourceTree = "<group>"; };
@@ -252,6 +254,7 @@
 				A1D5E0022FF0000100A0C001 /* AuthSessionPlugin.swift */,
 				A1D5E0042FF0000100A0C001 /* AppViewController.swift */,
 				A1D5E0062FF0000100A0C001 /* HapticsPlugin.swift */,
+				A1D5E0182FF0000100A0C0F1 /* ScreenShapePlugin.swift */,
 				A1D5E1022FF0000100A0C001 /* AppShellController.swift */,
 				A1D5E1042FF0000100A0C001 /* NativeTabsController.swift */,
 				A1D5E1062FF0000100A0C001 /* TabBarPlugin.swift */,
@@ -453,6 +456,7 @@
 				A1D5E0012FF0000100A0C001 /* AuthSessionPlugin.swift in Sources */,
 				A1D5E0032FF0000100A0C001 /* AppViewController.swift in Sources */,
 				A1D5E0052FF0000100A0C001 /* HapticsPlugin.swift in Sources */,
+				A1D5E0172FF0000100A0C0F1 /* ScreenShapePlugin.swift in Sources */,
 				A1D5E1012FF0000100A0C001 /* AppShellController.swift in Sources */,
 				A1D5E1032FF0000100A0C001 /* NativeTabsController.swift in Sources */,
 				A1D5E1052FF0000100A0C001 /* TabBarPlugin.swift in Sources */,

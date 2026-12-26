@@ -25,6 +25,7 @@ const SHOWN_ATTRIBUTES = [
   'disabled',
   'style',
   'data-sf-symbol',
+  'data-compact-symbol',
   'data-highlighted',
   'data-menu-danger',
   'data-menu-custom-icon',

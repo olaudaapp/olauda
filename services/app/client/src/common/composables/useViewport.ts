@@ -4,6 +4,7 @@ import {
   useEventListener,
   useMediaQuery,
 } from '@vueuse/core';
+import { clientPlatform } from '@/api/platform';
 
 /** Matches the Tailwind `md` breakpoint; the app treats anything narrower as mobile. */
 const MOBILE_BREAKPOINT = 768;
@@ -18,11 +19,8 @@ const KEYBOARD_MIN_HEIGHT = 150;
 /** Beyond this the visual viewport is pinch-zoomed, and shrinks for that reason alone. */
 const ZOOMED_SCALE = 1.01;
 
-/**
- * Matches the Tailwind `lg` breakpoint; from here on the sidebar replaces the
- * tab bar and the header's search and account buttons.
- */
-const SIDEBAR_BREAKPOINT = 1024;
+/** Matches the Tailwind `lg` breakpoint. */
+const WIDE_BREAKPOINT = 1024;
 
 /** Matches the Tailwind `xs` breakpoint; narrower screens are phones held upright. */
 const PHONE_BREAKPOINT = 512;
@@ -38,9 +36,19 @@ export const useIsMobileViewport = createSharedComposable(
     useMediaQuery(`(width < ${MOBILE_BREAKPOINT}px)`),
 );
 
-/** Whether the screen is at least {@link SIDEBAR_BREAKPOINT} wide. */
+/** Whether the screen is at least {@link WIDE_BREAKPOINT} wide. */
+export function useIsWideViewport(): Readonly<Ref<boolean>> {
+  return useMediaQuery(`(width >= ${WIDE_BREAKPOINT}px)`);
+}
+
+/**
+ * Whether the sidebar replaces the tab bar and the header's search and account
+ * buttons: on every wide screen but in the iOS app, where an iPad has the
+ * system's tab bar in the header instead. The `sidebar` variant in style.css
+ * says the same.
+ */
 export function useIsSidebarViewport(): Readonly<Ref<boolean>> {
-  return useMediaQuery(`(width >= ${SIDEBAR_BREAKPOINT}px)`);
+  return clientPlatform === 'ios' ? readonly(ref(false)) : useIsWideViewport();
 }
 
 /** Whether the screen is narrower than {@link PHONE_BREAKPOINT}. */

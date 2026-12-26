@@ -150,6 +150,7 @@ const hasKeyboardFocus = () =>
 useOverlayLayer(isWebOpen, {
   dismiss: startClose,
   element: activeMenuEl,
+  coversPage: () => isMobile.value,
   // A select's menu starts on the option chosen, any other on its first item
   // when it was opened with the keyboard. A press leaves every item unmarked.
   initialFocus: () => {

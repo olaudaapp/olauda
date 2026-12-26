@@ -5,8 +5,8 @@ import UIKit
 /// (NativePageActionsView): which actions show, where and whether. Taps come
 /// back as `select`, with where the button is in the web view, so a menu the
 /// action opens comes from it, and so do the items picked from a menu the
-/// button opens itself. Whether they stand in the bar's row comes back as
-/// `placement`, so the web keeps no room above the bar for them
+/// button opens itself. Whether they stand beside the page, in the bar's row
+/// or above a bar at the screen's side, comes back as `placement`, so the web keeps no room above the bar for them
 /// (src/shell/utils/nativePageActions.ts).
 /// Only with Liquid Glass, from iOS 26 on: before that, the web app shows its
 /// own.
@@ -86,6 +86,7 @@ public class PageActionsPlugin: CAPPlugin, CAPBridgedPlugin {
             label: label,
             title: object["title"] as? String,
             symbol: object["symbol"] as? String,
+            compactSymbol: object["compactSymbol"] as? String,
             highlighted: object["highlighted"] as? Bool ?? false,
             disabled: object["disabled"] as? Bool ?? false,
             trailing: object["trailing"] as? Bool ?? false,

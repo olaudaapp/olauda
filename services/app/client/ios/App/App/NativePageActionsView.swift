@@ -11,6 +11,8 @@ struct NativePageAction {
     let title: String?
     /// An SF Symbol, or an image of the app's own.
     let symbol: String?
+    /// The symbol that stands in for the text where there is no room for it.
+    let compactSymbol: String?
     let highlighted: Bool
     let disabled: Bool
     /// One of the actions that stay at the outer end, such as the button to
@@ -22,7 +24,8 @@ struct NativePageAction {
 }
 
 /// Page actions as the system's glass buttons, in a row that
-/// NativeTabsController places at one end of the tab bar. A tap, or an item picked
+/// NativeTabsController places at one end of the tab bar, or in a column above
+/// a bar at the screen's side. A tap, or an item picked
 /// from an action's menu, is reported, not handled: the web app runs what its
 /// own button or menu item runs.
 final class NativePageActionsView: UIView {
@@ -40,6 +43,21 @@ final class NativePageActionsView: UIView {
     private var buttons: [PageActionButton] = []
 
     var isEmpty: Bool { buttons.isEmpty }
+
+    /// Whether the buttons stand on top of each other, each as a circle.
+    var isColumn = false {
+        didSet {
+            guard isColumn != oldValue else { return }
+            row.axis = isColumn ? .vertical : .horizontal
+            for button in buttons { button.isCompact = isColumn }
+        }
+    }
+
+    /// How tall the buttons are as a column.
+    var columnHeight: CGFloat {
+        guard !buttons.isEmpty else { return 0 }
+        return Self.buttonHeight * CGFloat(buttons.count) + Self.spacing * CGFloat(buttons.count - 1)
+    }
 
     /// How wide the row is once its buttons have come and gone, for deciding
     /// where it fits before it is laid out.
@@ -204,14 +222,17 @@ final class NativePageActionsView: UIView {
 
     private func makeButton() -> PageActionButton {
         let button = PageActionButton()
+        button.isCompact = isColumn
         button.translatesAutoresizingMaskIntoConstraints = false
-        // Below required: a hidden button in a stack view is zero wide.
-        let minimumWidth = button.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.buttonHeight)
-        minimumWidth.priority = UILayoutPriority(999)
-        NSLayoutConstraint.activate([
+        // Below required: a hidden button in a stack view is zero wide, or
+        // zero tall in a column.
+        for size in [
             button.heightAnchor.constraint(equalToConstant: Self.buttonHeight),
-            minimumWidth
-        ])
+            button.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.buttonHeight)
+        ] {
+            size.priority = UILayoutPriority(999)
+            size.isActive = true
+        }
         // A symbol alone fills a circle, not more. Below the minimum width,
         // which would otherwise give way and leave the symbol's own width.
         button.setContentHuggingPriority(.defaultHigh, for: .horizontal)
@@ -230,11 +251,20 @@ final class NativePageActionsView: UIView {
 
 private final class PageActionButton: UIButton {
     private(set) var actionID = ""
+    /// Shows a symbol alone where the action has one.
+    var isCompact = false {
+        didSet {
+            guard isCompact != oldValue, let action else { return }
+            configuration = Self.configuration(for: action, compact: isCompact)
+        }
+    }
+    private var action: NativePageAction?
     var onSelectMenuItem: ((String) -> Void)?
 
     func apply(_ action: NativePageAction) {
+        self.action = action
         actionID = action.id
-        configuration = Self.configuration(for: action)
+        configuration = Self.configuration(for: action, compact: isCompact)
         isEnabled = !action.disabled
         accessibilityLabel = action.label
         // The system's menu opens from the button itself, as a press, and
@@ -247,7 +277,7 @@ private final class PageActionButton: UIButton {
         showsMenuAsPrimaryAction = menu != nil
     }
 
-    private static func configuration(for action: NativePageAction) -> UIButton.Configuration {
+    private static func configuration(for action: NativePageAction, compact: Bool) -> UIButton.Configuration {
         var configuration: UIButton.Configuration
         // Highlighted, as an action that is on: the app's tint fills the
         // button, as the system's own buttons show it.
@@ -260,15 +290,17 @@ private final class PageActionButton: UIButton {
         if !action.highlighted {
             configuration.baseForegroundColor = .label
         }
-        configuration.image = action.symbol.flatMap(UIImage.symbolOrAsset(named:))
+        let symbol = action.symbol ?? (compact ? action.compactSymbol : nil)
+        configuration.image = symbol.flatMap(UIImage.symbolOrAsset(named:))
         configuration.preferredSymbolConfigurationForImage =
             UIImage.SymbolConfiguration(pointSize: 20, weight: .medium)
         configuration.imagePadding = 6
-        if let title = action.title {
+        if let title = action.title, !compact || configuration.image == nil {
+            let padding: CGFloat = compact ? 8 : 20
             var attributes = AttributeContainer()
-            attributes.font = UIFont.systemFont(ofSize: 17, weight: .medium)
+            attributes.font = UIFont.systemFont(ofSize: compact ? 13 : 17, weight: .medium)
             configuration.attributedTitle = AttributedString(title, attributes: attributes)
-            configuration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20)
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: padding, bottom: 0, trailing: padding)
         } else {
             configuration.contentInsets = .zero
         }

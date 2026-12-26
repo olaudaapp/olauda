@@ -3,7 +3,7 @@ import { computed, useId, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ChevronLeft } from '@lucide/vue';
 import { useBackButton } from '@/common/composables/useBackButton';
-import { useIsSidebarViewport } from '@/common/composables/useViewport';
+import { useIsWideViewport } from '@/common/composables/useViewport';
 import type { AdminSection, AdminSectionGroup } from '@/modules/admin/types';
 
 const props = defineProps<{
@@ -16,7 +16,7 @@ const props = defineProps<{
 
 const route = useRoute();
 const router = useRouter();
-const isWide = useIsSidebarViewport();
+const isWide = useIsWideViewport();
 const idBase = useId();
 const labelId = (group: AdminSectionGroup) =>
   group.label ? `${idBase}-${group.id}` : undefined;

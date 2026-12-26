@@ -89,10 +89,11 @@ defineExpose({ focus });
     />
 
     <!-- Reaches up under the bar, so results scroll beneath its fade, and
-         keeps clear of a landscape notch or Dynamic Island at the sides. -->
+         keeps clear of a landscape notch or Dynamic Island at the sides.
+         They start where the bar does. -->
     <div
       ref="results"
-      class="search-results fixed inset-x-0 top-0 z-(--z-modal) lg:max-w-180 mx-auto pt-[calc(var(--header-height)+0.5rem)] lg:pt-[calc(var(--header-height)+2rem)] pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] overflow-y-auto overscroll-contain scroll-pt-[calc(var(--header-height)+0.5rem)] lg:scroll-pt-[calc(var(--header-height)+2rem)]"
+      class="search-results fixed inset-x-0 top-0 z-(--z-modal) lg:max-w-180 mx-auto pt-[calc(var(--header-height)+0.5rem)] lg:pt-[calc(var(--header-height)+2rem)] pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[calc(env(safe-area-inset-left,0px)+var(--header-start)-(--spacing(4)))] overflow-y-auto overscroll-contain scroll-pt-[calc(var(--header-height)+0.5rem)] lg:scroll-pt-[calc(var(--header-height)+2rem)]"
       :style="{ maxHeight: `${visibleHeight}px` }"
     >
       <slot></slot>
@@ -107,7 +108,9 @@ defineExpose({ focus });
         v-show="resultsScrollY > 0"
         class="search-scroll-fade inset-0 -bottom-4"
       />
-      <div class="h-full w-full max-w-325 px-4 flex items-center gap-2">
+      <div
+        class="h-full w-full max-w-325 pr-4 pl-(--header-start) flex items-center gap-2"
+      >
         <div ref="barSlot" class="relative flex-1 min-w-0 h-10">
           <label
             class="search-bar absolute inset-0 isolate flex items-center cursor-text"

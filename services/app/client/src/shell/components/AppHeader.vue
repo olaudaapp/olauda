@@ -75,13 +75,9 @@ const isPhone = useIsPhoneViewport();
 const rowWidthClass = computed(() => {
   if (route.meta.edgeToEdge) return '';
   if (props.overlay) {
-    return props.overlay.isWide
-      ? 'max-w-325 lg:max-w-258'
-      : 'max-w-325 lg:max-w-208';
+    return props.overlay.isWide ? 'sidebar:max-w-258' : 'sidebar:max-w-208';
   }
-  return route.meta.fullWidth
-    ? 'max-w-325 lg:max-w-none lg:px-8'
-    : 'max-w-325 lg:max-w-200';
+  return route.meta.fullWidth ? 'sidebar:px-8' : 'sidebar:max-w-200';
 });
 const pageHasHeaderBackdrop = computed(
   () =>
@@ -196,7 +192,7 @@ defineExpose({ groupButton: groupButtonRef });
 
     <div
       ref="rowRef"
-      class="relative h-full w-full flex items-center gap-2 px-4"
+      class="relative h-full w-full flex items-center gap-2 pr-4 pl-(--header-start)"
       :class="rowWidthClass"
     >
       <div
@@ -225,7 +221,7 @@ defineExpose({ groupButton: groupButtonRef });
       <div
         v-else-if="activeGroupId && groupName"
         :ref="setGroupMenuEl"
-        class="search-handover relative flex items-center min-w-0 max-w-full lg:-ml-1"
+        class="search-handover relative flex items-center min-w-0 max-w-(--header-leading-width) sidebar:-ml-1"
       >
         <button
           ref="groupButtonRef"
@@ -284,7 +280,7 @@ defineExpose({ groupButton: groupButtonRef });
       <div
         v-else-if="title"
         :ref="setLeadingEl"
-        class="search-handover flex leading-8 gap-3 px-1 min-w-0 lg:-ml-1"
+        class="search-handover flex leading-8 gap-3 px-1 min-w-0 sidebar:-ml-1"
       >
         <router-link
           :to="{ name: 'groups' }"
@@ -298,7 +294,7 @@ defineExpose({ groupButton: groupButtonRef });
         v-else
         :ref="setLeadingEl"
         :to="{ name: 'groups' }"
-        class="search-handover flex leading-8 gap-3 px-1 min-w-0 lg:-ml-1"
+        class="search-handover flex leading-8 gap-3 px-1 min-w-0 sidebar:-ml-1"
       >
         <AppLogo aria-hidden="true" />
         <span class="logo-text font-logo truncate">Olauda</span>

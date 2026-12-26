@@ -7,6 +7,13 @@ class AppViewController: CAPBridgeViewController {
     /// The tab bar and the page's actions over the web view
     /// (AppShellController), set before it loads.
     weak var tabs: NativeTabsController?
+    /// Read by AppShellController, for the web app.
+    var screenShape = ScreenShape() {
+        didSet {
+            if screenShape != oldValue { onScreenShapeChange?(screenShape) }
+        }
+    }
+    var onScreenShapeChange: ((ScreenShape) -> Void)?
 
     override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
         SwipeBackWebView(frame: frame, configuration: configuration)
@@ -24,6 +31,10 @@ class AppViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(SheetPlugin())
         bridge?.registerPluginInstance(FilesPlugin())
         bridge?.registerPluginInstance(ExternalLinkPlugin())
+
+        let screenShape = ScreenShapePlugin()
+        screenShape.host = self
+        bridge?.registerPluginInstance(screenShape)
 
         let tabBar = TabBarPlugin()
         tabBar.tabs = tabs

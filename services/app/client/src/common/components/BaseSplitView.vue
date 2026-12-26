@@ -23,6 +23,7 @@ const props = defineProps<{
    * The pane that takes half the screen at most and never more than
    * `max-w-160`; the other one takes all the rest. With the list beside the
    * screen's start edge and the detail beside its end, both stay glued there.
+   * On an iPhone Duo they meet on the hinge instead (nativeScreenShape.ts).
    */
   narrowPane: 'list' | 'detail';
   /** The detail can hide the list to take the whole width (see BaseDetailHeader). */
@@ -83,15 +84,16 @@ if (props.expandable) {
         class="flex min-w-0 flex-col overflow-x-clip"
         :class="
           narrowPane === 'list' && hasDetail
-            ? 'w-1/2 max-w-160 flex-none items-end'
+            ? 'w-(--split-list-width,50%) max-w-160 flex-none items-end'
             : 'flex-1'
         "
       >
         <div
           class="flex flex-1 flex-col"
           :class="{
-            'w-[min(50cqw,--spacing(160))]':
+            'w-[min(var(--split-list-width,50cqw),--spacing(160))]':
               expandable && narrowPane === 'list' && hasDetail,
+            'pr-(--split-clearance)': hasDetail,
           }"
         >
           <slot />
@@ -108,7 +110,7 @@ if (props.expandable) {
       class="sticky top-0 -mt-(--header-height) -mb-(--tab-bar-height) flex h-dvh min-w-0 scroll-pt-(--header-height) scroll-pb-(--tab-bar-height) flex-col self-start overflow-x-hidden overflow-y-auto overscroll-contain border-ghost-border scrollbar-gutter-stable xl:px-3"
       :class="[
         narrowPane === 'detail' && !isListHidden
-          ? 'w-1/2 max-w-160 flex-none'
+          ? 'w-(--split-detail-width,50%) max-w-160 flex-none'
           : 'flex-1',
         { 'border-l': !isListGone },
       ]"
@@ -116,6 +118,7 @@ if (props.expandable) {
     >
       <div
         class="flex flex-1 flex-col pt-(--header-height) pb-(--tab-bar-height)"
+        :class="{ 'pl-(--split-clearance)': !isListHidden }"
       >
         <slot v-if="detailKey" name="detail" />
       </div>

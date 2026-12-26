@@ -34,7 +34,7 @@ useTabBarHeight(barEl);
       v-show="!isKeyboardOpen"
       ref="barEl"
       :aria-label="label"
-      class="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-tab-bar) flex origin-bottom justify-center pt-2 pr-(--tab-bar-inset-right) pb-[max(--spacing(2),min(var(--tab-bar-margin),env(safe-area-inset-bottom)))] pl-(--tab-bar-inset-left) lg:hidden print:hidden"
+      class="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-tab-bar) flex origin-bottom justify-center pt-2 pr-(--tab-bar-inset-right) pb-[max(--spacing(2),min(var(--tab-bar-margin),env(safe-area-inset-bottom)))] pl-(--tab-bar-inset-left) sidebar:hidden print:hidden"
     >
       <BaseTabs
         class="pointer-events-auto max-w-md min-w-[min(var(--tabs-natural-width,0px),100%+2*var(--tab-bar-reach))]"

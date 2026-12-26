@@ -44,7 +44,13 @@ export function useNativeShell(): void {
       void appActions.addListener('open', ({ path }) => void openPath(path));
     },
   );
-  if (clientPlatform === 'ios') useSpotlightIndex();
+  if (clientPlatform === 'ios') {
+    document.documentElement.dataset.nativeTabs = '';
+    useSpotlightIndex();
+    void import('@/shell/utils/nativeScreenShape').then(
+      ({ followScreenShape }) => followScreenShape(),
+    );
+  }
   const notifications = import('@/api/nativePush');
   void notifications.then(({ listenForPushChanges, listenForPushOpens }) => {
     listenForPushChanges();

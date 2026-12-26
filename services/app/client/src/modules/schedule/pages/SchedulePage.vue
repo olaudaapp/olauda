@@ -175,6 +175,8 @@ const monthRange = useScheduleMonthRange(
 /** Rendered once first opened, then kept for the way back. */
 const hasMonthView = ref(false);
 const todayDate = computed(() => isoDate(now.value));
+/** Today's date on a calendar page, the SF Symbol for a "Today" without room. */
+const todaySymbol = computed(() => `${now.value.getDate()}.calendar`);
 
 async function openMonths() {
   if (isZooming.value) return;
@@ -863,7 +865,12 @@ const isEmptyScheduleDay = (day: number, week: number) =>
             @click="router.push(daysOffRoute)"
           />
         </BaseTooltip>
-        <BaseButton variant="glass" :size="size" @click="showToday">
+        <BaseButton
+          variant="glass"
+          :size="size"
+          :data-compact-symbol="todaySymbol"
+          @click="showToday"
+        >
           {{ t('schedule.actions.today') }}
         </BaseButton>
       </AppPageActions>

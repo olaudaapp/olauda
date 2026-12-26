@@ -9,7 +9,7 @@ import {
   watch,
 } from 'vue';
 import {
-  useIsSidebarViewport,
+  useIsWideViewport,
   useSplitView,
 } from '@/common/composables/useViewport';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
@@ -43,7 +43,7 @@ const TaskDetailPage = defineAsyncComponent(
   () => import('./TaskDetailPage.vue'),
 );
 const split = useSplitView();
-const hasSidebar = useIsSidebarViewport();
+const isWide = useIsWideViewport();
 const route = useRoute();
 const router = useRouter();
 const showFilterModal = ref(false);
@@ -308,7 +308,7 @@ onDeactivated(settleCardEntrance);
         <BaseTooltip
           v-if="split"
           :content="t('tasks.filters.title')"
-          :disabled="hasSidebar"
+          :disabled="isWide"
           placement="bottom"
         >
           <BaseButton
@@ -323,7 +323,7 @@ onDeactivated(settleCardEntrance);
             "
             @click="showFilterModal = true"
           >
-            <template v-if="hasSidebar" #default>
+            <template v-if="isWide" #default>
               {{ t('tasks.filters.title') }}
             </template>
           </BaseButton>

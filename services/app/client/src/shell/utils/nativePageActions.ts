@@ -16,6 +16,8 @@ export interface NativePageAction {
   title?: string;
   /** An SF Symbol, or an image of the app's own. */
   symbol?: string;
+  /** Stands in for the text where there is no room for it (`data-compact-symbol`). */
+  compactSymbol?: string;
   highlighted: boolean;
   disabled: boolean;
   /**
@@ -42,7 +44,8 @@ interface PageActionsPlugin {
   setHidden(options: { hidden: boolean; animated: boolean }): void;
   /**
    * Whether the actions stand in the tab bar's row, at either end of it, as
-   * on a landscape iPhone, rather than in a row of their own above it.
+   * on a landscape iPhone, or above a bar at the screen's side, as on an
+   * iPhone Duo, rather than in a row of their own at the page's bottom.
    */
   getPlacement(): Promise<{ besideBar: boolean }>;
   addListener(
@@ -122,6 +125,7 @@ function describeButton(
     // Without a symbol to show, the button says what it does in words.
     title: text ?? (symbol ? undefined : label),
     symbol,
+    compactSymbol: button.dataset.compactSymbol,
     highlighted: 'highlighted' in button.dataset,
     disabled: button.disabled,
     trailing,
