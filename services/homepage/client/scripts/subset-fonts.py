@@ -2,10 +2,10 @@
 
 Each family is cut to the weights, OpenType features and characters the
 homepage uses, then split by unicode-range. The Latin file covers English,
-German and every punctuation mark, arrow and math glyph shown on the site so
-a regular visit fetches only one file per family; the rest follows in rarely
-needed fallback subsets. The originals stay in font-sources/ so this can run
-again after a font update.
+Spanish, French, German, Turkish and every punctuation mark, arrow and math
+glyph shown on the site so a regular visit fetches only one file per family;
+the rest follows in rarely needed fallback subsets. The originals stay in
+font-sources/ so this can run again after a font update.
 
 Needs Python 3.10+ with fonttools and brotli: pip install fonttools brotli
 Run from services/homepage/client/: python scripts/subset-fonts.py
@@ -28,17 +28,23 @@ CSS_FILE = CLIENT_DIR / "app" / "assets" / "css" / "fonts.css"
 
 Ranges = list[tuple[int, int]]
 
-# Basic Latin, Latin-1 and the exact punctuation/math/shortcut glyphs used
-# across the homepage (en + de) so a normal visit never fetches a second file.
+# Basic Latin, Latin-1 and the extra letters and punctuation/math/shortcut
+# glyphs used across the homepage (en, es, fr, de, tr) so a normal visit never
+# fetches a second file.
 LATIN: Ranges = [
     (0x0020, 0x007E),
     (0x00A0, 0x00FF),
-    (0x0152, 0x0153),  # Œ œ
+    (0x011E, 0x011F),  # Ğ ğ (Turkish)
+    (0x0130, 0x0131),  # İ ı (Turkish)
+    (0x0152, 0x0153),  # Œ œ (French)
+    (0x015E, 0x015F),  # Ş ş (Turkish)
+    (0x0178, 0x0178),  # Ÿ (French)
     (0x03B1, 0x03B2),  # α β (physics/math cards)
-    (0x1E9E, 0x1E9E),  # ẞ
+    (0x1E9E, 0x1E9E),  # ẞ (German)
     (0x2000, 0x206F),  # General punctuation (quotes, dashes, ellipsis, spaces)
     (0x2081, 0x2082),  # ₁ ₂ (subscripts)
     (0x20AC, 0x20AC),  # €
+    (0x20BA, 0x20BA),  # ₺
     (0x2122, 0x2122),  # ™
     (0x2190, 0x2193),  # ← ↑ → ↓
     (0x2212, 0x2212),  # −
@@ -66,8 +72,11 @@ DEFAULT_FEATURES = ["kern", "mark", "mkmk", "ccmp", "locl", "liga", "calt", "rvr
 
 REQUIRED_TEXT = (
     "".join(chr(c) for c in range(0x20, 0x7F))
-    + "ÄÖÜẞäöüß§·×"
-    + "„“”‚‘’–—…€→"
+    + "ÀÂÆÇÈÉÊËÎÏÔŒÙÛÜŸàâæçèéêëîïôœùûüÿ"  # French
+    + "ÁÉÍÑÓÚÜáéíñóúü¡¿"  # Spanish
+    + "ÄÖÜẞäöüß"  # German
+    + "ÇĞİÖŞÜçğıöşü"  # Turkish
+    + "§·×„“”‚‘’«»‹›–—…€₺→\u00a0\u202f"
 )
 
 
