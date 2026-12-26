@@ -41,6 +41,11 @@ const BaseToast = defineAsyncComponent(
   () => import('@/common/components/BaseToast.vue'),
 );
 
+const props = defineProps<{
+  /** Resolves once the first navigation has ended, even if it failed. */
+  firstPageSettled: Promise<void>;
+}>();
+
 const { t } = useI18n();
 const router = useRouter();
 const userStore = useUserStore();
@@ -143,13 +148,9 @@ watch(user, (newUser, oldUser) => {
 
 /** The first page, with the data its route waits for, can be shown. */
 const isFirstPageReady = ref(false);
-void router
-  .isReady()
-  // The router handles the error; the app must not stay behind the screen.
-  .catch(() => undefined)
-  .then(() => {
-    isFirstPageReady.value = true;
-  });
+void props.firstPageSettled.then(() => {
+  isFirstPageReady.value = true;
+});
 
 const isStarting = computed(
   () =>

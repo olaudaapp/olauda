@@ -10,7 +10,12 @@ import i18n, { initialLocaleReady } from '@/i18n';
 
 const { initializeTheme } = useTheme();
 initializeTheme();
-const app = createApp(App);
+
+// Asked before mounting, because isReady() never settles once the first
+// navigation has failed. The router handles that error; the app must not stay
+// behind the loading screen.
+const firstPageSettled = router.isReady().catch(() => undefined);
+const app = createApp(App, { firstPageSettled });
 
 app.use(createPinia());
 app.use(VueQueryPlugin, { queryClient });
