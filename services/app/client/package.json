@@ -12,6 +12,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "build:ios": "vite build --mode ios && cap sync ios",
+    "build:ios:demo": "node scripts/store-screenshots/buildDemo.mjs && cap sync ios",
     "build:android": "vite build --mode android && cap sync android",
     "preview": "vite preview",
     "lint": "eslint \"src/**/*.{ts,vue}\" --fix",
@@ -22,6 +23,7 @@
     "api:check": "node scripts/generate-api-types.mjs --check",
     "version:bump": "node scripts/bump-version.mjs",
     "store:screenshots": "node scripts/store-screenshots/generate.mjs",
+    "store:capture": "node scripts/store-screenshots/capture.mjs",
     "store:app-store": "node scripts/store-screenshots/generate.mjs --app-store",
     "icons": "node scripts/app-icons.mjs",
     "fonts:subset": "python scripts/subset-fonts.py && prettier --write src/assets/css/fonts.css"

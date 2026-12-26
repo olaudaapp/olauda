@@ -44,6 +44,22 @@ build:
                     # Through bash: a source upload from Windows loses the file mode.
                     - cd android && JAVA_HOME="$HOME/jdk-21" bash ./gradlew assembleDebug
                 output_path: android/app/build/outputs/apk/debug/app-debug.apk
+        # The iOS app with a made-up class in place of the API, for the App Store
+        # screenshots (scripts/store-screenshots/capture.mjs). It reaches no server.
+        screenshots:
+            ios:
+                image: ios-macos-26-xcode-27.1
+                app_id: 5ef4becf-5617-41cd-a7d4-5c5a4572790b
+                setup_commands:
+                    - pnpm install --frozen-lockfile
+                    - pnpm build:ios:demo
+                build_commands:
+                    - >-
+                        cd ios/App && xcodebuild -project App.xcodeproj -scheme App
+                        -configuration Debug -sdk iphonesimulator
+                        -destination 'generic/platform=iOS Simulator'
+                        -derivedDataPath build ARCHS=arm64 CODE_SIGN_IDENTITY=- build
+                output_path: ios/App/build/Build/Products/Debug-iphonesimulator/App.app
 pr_review:
     enabled: true
     build:

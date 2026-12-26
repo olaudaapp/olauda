@@ -1,26 +1,26 @@
 /*
  * A made-up class the store screenshots show, answered in place of the API:
  * a week of lessons with three schedule changes, seven tasks (one with a saved
- * solution), notes from class, and the Christmas break ahead. Everything is set on Thursday,
- * 10 December 2026, at 10:12 in Berlin (`NOW`), in the break before the third
- * lesson (`BREAK_NOW`), or before school (`MORNING_NOW`).
+ * solution), notes from class, and the Christmas break ahead. Everything is set
+ * on Thursday, 10 December 2026, at 10:12 in Berlin (`NOW`), in the break before
+ * the third lesson (`BREAK_NOW`), or before school (`MORNING_NOW`).
  */
-import { readFileSync } from 'node:fs';
+import de from '../../src/i18n/locales/de/courses.json' with { type: 'json' };
+import en from '../../src/i18n/locales/en/courses.json' with { type: 'json' };
+import es from '../../src/i18n/locales/es/courses.json' with { type: 'json' };
+import fr from '../../src/i18n/locales/fr/courses.json' with { type: 'json' };
+import tr from '../../src/i18n/locales/tr/courses.json' with { type: 'json' };
 
 export const NOW = '2026-12-10T10:12:00+01:00';
 export const MORNING_NOW = '2026-12-10T07:12:00+01:00';
 export const BREAK_NOW = '2026-12-10T09:41:00+01:00';
 
+// Where the app sends its requests in the demo, which no server answers.
+export const API_PATH = '/api';
+export const AUTH_PATH = '/demo/auth';
+
 /** Where the group's picture is asked for; the screenshots answer with `groupPicture.jpg`. */
 export const GROUP_PICTURE_URL = '/demo/group-picture.jpg';
-
-const LOCALE_DIR = new URL('../../src/i18n/locales/', import.meta.url);
-
-export function readLocale(locale, file) {
-  return JSON.parse(
-    readFileSync(new URL(`${locale}/${file}.json`, LOCALE_DIR), 'utf8'),
-  );
-}
 
 export const GROUP = '7b0c2f4e-1a2b-4c3d-8e9f-0a1b2c3d4e5f';
 const USER = '11111111-2222-4333-8444-555555555555';
@@ -32,9 +32,13 @@ export const id = (n) =>
 
 const N = ' ';
 export const LOCALES = ['de', 'en', 'es', 'fr', 'tr'];
-const courses = Object.fromEntries(
-  LOCALES.map((l) => [l, readLocale(l, 'courses').subjects]),
-);
+const courses = {
+  de: de.subjects,
+  en: en.subjects,
+  es: es.subjects,
+  fr: fr.subjects,
+  tr: tr.subjects,
+};
 
 // The class's own language and the foreign language it learns.
 const LANGUAGE = {
@@ -102,17 +106,20 @@ const TIMETABLE = [
   [4, 3, 1, 'language'],
   [4, 4, 1, 'math'],
   [4, 5, 2, 'chemistry'],
-  [4, 7, 1, 'music'],
   [5, 1, 1, 'history'],
   [5, 2, 1, 'language'],
   [5, 3, 2, 'foreign'],
   [5, 5, 1, 'math'],
+  [5, 6, 1, 'music'],
 ];
+// Where the screen has room for a longer day.
+const LAST_LESSON = [4, 7, 1, 'music'];
 
 const lessonId = (i) => id(100 + i);
 
-function lessons(locale) {
-  return TIMETABLE.map(([day, slot, duration, subject], i) => ({
+function lessons(locale, compactDemo) {
+  const timetable = compactDemo ? TIMETABLE : [...TIMETABLE, LAST_LESSON];
+  return timetable.map(([day, slot, duration, subject], i) => ({
     id: lessonId(i),
     day,
     slot,
@@ -147,7 +154,7 @@ function substitutions(locale, compactDemo) {
   return [
     change(300, 4, 4, { room: 'B204' }),
     ...(compactDemo ? [] : [change(301, 5, 5, { cancelled: true })]),
-    change(302, 4, 7, {
+    change(302, 4, 5, {
       subject: subjectName('history', locale),
       room: 'A114',
     }),
@@ -185,7 +192,23 @@ x₁ = 1 ve x₂ = 5`,
 // Midnight in Berlin (UTC+1 in December) of the given day.
 const due = (day) => `2026-12-${String(day - 1).padStart(2, '0')}T23:00:00Z`;
 
+// By due date, as the API lists them.
 const TASKS = [
+  {
+    n: 2,
+    subject: 'history',
+    category: 'assignment',
+    type: 'homework',
+    day: 10,
+    de: ['Menschenrechtserklärung von 1789', 'Nach dem Schema aus dem Heft.'],
+    en: [
+      'Declaration of the Rights of Man',
+      'Use the scheme from the workbook.',
+    ],
+    es: ['Los Derechos del Hombre de 1789', 'Según el esquema del cuaderno.'],
+    fr: ['Déclaration des droits de l’homme', 'Selon la méthode du cahier.'],
+    tr: ['İnsan Hakları Bildirgesi', 'Defterdeki şemaya göre.'],
+  },
   {
     n: 1,
     subject: 'math',
@@ -214,21 +237,6 @@ const TASKS = [
       'İkinci dereceden fonksiyonlar, soru\u00a03',
       'f(x) = x² − 6x + 5 veriliyor.\na) f’yi tepe noktası biçiminde yaz ve tepe noktasını belirt.\nb) f’nin köklerini bul.',
     ],
-  },
-  {
-    n: 2,
-    subject: 'history',
-    category: 'assignment',
-    type: 'homework',
-    day: 11,
-    de: ['Menschenrechtserklärung von 1789', 'Nach dem Schema aus dem Heft.'],
-    en: [
-      'Declaration of the Rights of Man',
-      'Use the scheme from the workbook.',
-    ],
-    es: ['Los Derechos del Hombre de 1789', 'Según el esquema del cuaderno.'],
-    fr: ['Déclaration des droits de l’homme', 'Selon la méthode du cahier.'],
-    tr: ['İnsan Hakları Bildirgesi', 'Defterdeki şemaya göre.'],
   },
   {
     n: 3,
@@ -523,11 +531,11 @@ export function respond(
   path,
   query,
   locale,
-  { compactDemo = false, compactHome = false } = {},
+  { compactDemo = false } = {},
 ) {
   const g = `/groups/${GROUP}`;
-  // Leave the last rows clear of the phone's floating action buttons.
-  const tasks = compactDemo ? TASKS.slice(0, 6) : TASKS;
+  // Leaves the last rows clear of a phone's floating buttons and bottom edge.
+  const tasks = compactDemo ? TASKS.slice(0, 5) : TASKS;
   const routes = {
     'GET /auth/me': () => me(locale),
     'GET /groups/status': () => ({
@@ -550,14 +558,10 @@ export function respond(
       recheckAt: '2026-12-11T12:00:00Z',
     }),
     [`GET ${g}/schedule`]: () => ({
-      lessons: lessons(locale),
+      lessons: lessons(locale, compactDemo),
       hiddenByCourses: 0,
     }),
-    [`GET ${g}/schedule/subs`]: () => {
-      const changes = substitutions(locale, compactDemo);
-      // iPhones have room for one.
-      return compactHome ? changes.slice(0, 1) : changes;
-    },
+    [`GET ${g}/schedule/subs`]: () => substitutions(locale, compactDemo),
     [`GET ${g}/schedule/subjects`]: () => subjects(locale),
     [`GET ${g}/schedule/holidays`]: () => HOLIDAYS,
     [`GET ${g}/notes`]: () => ({

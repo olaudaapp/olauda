@@ -7,9 +7,11 @@
  * on two lines.
  */
 import { readFileSync } from 'node:fs';
-import { appleResource } from './iosApp.mjs';
+import { NOW } from './demoClass.mjs';
+import { BROWSER_LOCALE, TIME_ZONE } from './screens.mjs';
 
 const FONTS = new URL('../../src/assets/fonts/', import.meta.url);
+const APPLE = new URL('../../store/apple/', import.meta.url);
 const NBSP = '\u00a0';
 
 // Capture the responsive app in CSS pixels, then compose at store resolution.
@@ -23,26 +25,63 @@ export const PLAY_PHONE = {
   headline: { size: 76, top: 140, side: 80, gap: 64 },
 };
 
+// What iOS puts beside the time on an iPhone with reception, in points: the
+// simulator has none and shows the hour of the place it runs in. Both are
+// drawn over its captures as Apple's own images have them.
+const TIME = '9:41';
+const PHONE_STATUS_BAR = {
+  font: 'SF-Pro-Text-Semibold.otf',
+  draw: () => `
+    <rect x="60" y="22" width="45" height="21" fill="#fff"/>
+    <text x="81.8" y="38.6" font-size="18" letter-spacing="-.5">${TIME}</text>
+    <rect x="276" y="34" width="22.5" height="7" fill="#fff"/>
+    ${[4.2, 6.6, 9.3, 12.3].map((height, index) => `<rect x="${277.1 + index * 5.67}" y="${39 - height}" width="3.5" height="${height}" rx="1.1"/>`).join('')}`,
+};
+const DUO_STATUS_BAR = {
+  font: 'SF-Pro-Rounded-Bold.otf',
+  draw: () => `
+    <rect x="880" y="32" width="45" height="16" fill="#fff"/>
+    <text x="902.7" y="45.6" font-size="16" letter-spacing=".3">${TIME}</text>
+    <circle cx="893.4" cy="93.7" r="2.1"/><circle cx="899.7" cy="96.3" r="2.1"/>
+    <circle cx="906.7" cy="96.3" r="2.1"/><circle cx="913" cy="93.7" r="2.1"/>`,
+};
+
+// An iPad writes the date as well, and the half of the day where a clock has
+// twelve hours.
+const IPAD_STATUS_BAR = {
+  font: 'SF-Pro-Text-Medium.otf',
+  draw: (locale) => `
+    <rect x="20" y="6" width="260" height="20" fill="#fff"/>
+    <text x="25.2" y="20.9" font-size="14" letter-spacing="-.14" style="text-anchor: start">${TIME}${locale === 'en' ? '\u202fAM' : ''}<tspan dx="12">${statusBarDate(locale)}</tspan></text>`,
+};
+
+function statusBarDate(locale) {
+  const date = new Intl.DateTimeFormat(BROWSER_LOCALE[locale], {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: TIME_ZONE,
+  }).format(new Date(NOW));
+  return (
+    date.charAt(0).toLocaleUpperCase(locale) + date.slice(1).replace(',', '')
+  );
+}
+
 // App Store Connect's slots for the iPhone with Dynamic Island (medium
-// display), iPhone Duo (inner display) and the 13-inch iPad. Each screen fills
-// the hole of Apple's bezel pixel for pixel. Insets and the tab bar are in
-// points, as iOS has them on the device. Open and held sideways, iPhone Duo
-// has the status bar and the tab bar in one column at its right edge.
+// display), iPhone Duo (inner display) and the 13-inch iPad. The screens are
+// the app's own, captured on a `simulator` of the bezel's device, and fill the
+// bezel's hole pixel for pixel.
 export const APP_STORE = [
   {
+    name: 'iphone',
     directory: 'app-store/iphone',
-    isIos: true,
-    compactDemo: true,
-    compactHome: true,
+    simulator: { model: 'iPhone 18 Pro', system: 'iOS 27.0' },
+    statusBar: PHONE_STATUS_BAR,
     viewport: { width: 402, height: 874 },
     deviceScaleFactor: 3,
-    safeArea: { top: 62, right: 0, bottom: 34, left: 0 },
-    statusBar: 'iphone',
-    tabBar: { width: 360, bottom: 21, pill: 98 },
-    homeIndicator: 144,
     canvas: { width: 1206, height: 2622 },
     bezel: {
-      file: 'iPhone 16 Pro - Black Titanium - Portrait.png',
+      file: 'iPhone 18 Pro - Black - Portrait.png',
       width: 1350,
       height: 2760,
       screen: { left: 72, top: 69, radius: 150 },
@@ -52,15 +91,17 @@ export const APP_STORE = [
     headline: { size: 88, top: 130, side: 80 },
   },
   {
+    name: 'iphone-duo',
     directory: 'app-store/iphone-duo',
-    isIos: true,
-    compactDemo: true,
-    compactHome: true,
+    simulator: {
+      model: 'iPhone Duo',
+      system: 'iOS 27.1',
+      // Open, its inner display is wider than it is tall.
+      options: ['--fold-state=unfolded'],
+    },
+    statusBar: DUO_STATUS_BAR,
     viewport: { width: 951, height: 669 },
     deviceScaleFactor: 3,
-    safeArea: { top: 0, right: 84, bottom: 34, left: 0 },
-    statusBar: 'duo',
-    tabBar: { vertical: true, bottom: 24 },
     canvas: { width: 2853, height: 2007 },
     bezel: {
       file: 'iPhone Duo - Night Sky - Inner Open Landscape.png',
@@ -73,27 +114,36 @@ export const APP_STORE = [
     headline: { size: 120, top: 100, side: 160, lines: 1 },
   },
   {
-    // The 11-inch one: upright, it shows the tab bar, the 13-inch the sidebar.
+    name: 'ipad',
     directory: 'app-store/ipad',
-    isIos: true,
-    viewport: { width: 834, height: 1210 },
-    deviceScaleFactor: 2,
-    safeArea: { top: 32, right: 0, bottom: 25, left: 0 },
-    statusBar: 'ipad',
-    tabBar: { width: 324, bottom: 20, pill: 91 },
-    homeIndicator: 256,
-    canvas: { width: 2064, height: 2752 },
-    bezel: {
-      file: 'iPad Pro (M5) 11 - Space Black - Portrait.png',
-      width: 1880,
-      height: 2640,
-      screen: { left: 106, top: 110, radius: 50 },
-      scale: 0.86,
-      bottom: 60,
+    simulator: {
+      model: 'iPad Pro 13-inch (M4)',
+      system: 'iOS 27.0',
+      options: ['--orientation=landscape'],
     },
-    headline: { size: 116, top: 120, side: 120 },
+    statusBar: IPAD_STATUS_BAR,
+    viewport: { width: 1376, height: 1032 },
+    deviceScaleFactor: 2,
+    canvas: { width: 2752, height: 2064 },
+    bezel: {
+      // The M5's, whose case is the M4's.
+      file: 'iPad Pro (M5) 13 - Space Black - Landscape.png',
+      width: 3000,
+      height: 2300,
+      screen: { left: 124, top: 118, radius: 56 },
+      scale: 0.745,
+      bottom: 45,
+    },
+    headline: { size: 120, top: 95, side: 160, lines: 1 },
   },
 ];
+
+/** Where `capture.mjs` leaves a simulator's screen. */
+export const captureFile = (device, locale, screen) =>
+  new URL(
+    `../../store/captures/${device.name}/${locale}/${screen.name}.png`,
+    import.meta.url,
+  );
 
 export const CAPTIONS = {
   home: {
@@ -119,10 +169,10 @@ export const CAPTIONS = {
   },
   solution: {
     de: 'Festgefahren? Die Lösung Schritt für Schritt.',
-    en: 'Stuck? See it solved step by step.',
+    en: `Stuck? See${NBSP}it${NBSP}solved step by step.`,
     es: '¿Te trabaste? Resuelto paso a paso.',
-    fr: `Ça coince${NBSP}? La solution pas à pas.`,
-    tr: 'Takıldın mı? Adım adım çözüm.',
+    fr: `Ça coince${NBSP}? La${NBSP}solution pas à pas.`,
+    tr: `Takıldın mı? Adım${NBSP}adım çözüm.`,
   },
 };
 
@@ -150,11 +200,26 @@ const BACKGROUND = `linear-gradient(180deg, ${Array.from(
   },
 ).join(', ')})`;
 
-export function productFrameHtml(headline, screen, device) {
-  const { canvas, viewport, deviceScaleFactor, bezel } = device;
+/** A file from Apple's design resources, which may not be passed on in git. */
+function appleResource(name) {
+  try {
+    return readFileSync(new URL(name, APPLE));
+  } catch {
+    throw new Error(
+      `store/apple/${name} is missing. Take the bezels from https://developer.apple.com/design/resources/#product-bezels and SF Pro from https://developer.apple.com/fonts/`,
+    );
+  }
+}
+
+const statusBarFont = ({ font }) =>
+  `@font-face { font-family: 'Status Bar'; src: url(data:font/otf;base64,${appleResource(font).toString('base64')}); }`;
+
+export function productFrameHtml(headline, screen, device, locale) {
+  const { canvas, viewport, deviceScaleFactor, bezel, statusBar } = device;
   const { size, top, side, lines = 2 } = device.headline;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   ${FONT_FACES}
+  ${statusBarFont(statusBar)}
   * { box-sizing: border-box; margin: 0; }
   body {
     width: ${canvas.width}px; height: ${canvas.height}px; overflow: hidden; position: relative;
@@ -171,7 +236,8 @@ export function productFrameHtml(headline, screen, device) {
     width: ${bezel.width}px; height: ${bezel.height}px;
     transform: translateX(-50%) scale(${bezel.scale}); transform-origin: bottom;
   }
-  .device img { position: absolute; display: block; }
+  .device > * { position: absolute; display: block; }
+  .device text { font-family: 'Status Bar'; text-anchor: middle; }
   .screen {
     left: ${bezel.screen.left}px; top: ${bezel.screen.top}px;
     width: ${viewport.width * deviceScaleFactor}px; height: ${viewport.height * deviceScaleFactor}px;
@@ -182,6 +248,7 @@ export function productFrameHtml(headline, screen, device) {
   <h1><span>${headline}</span></h1>
   <div class="device">
     <img class="screen" src="${dataUrl(screen.image)}">
+    <svg class="screen" viewBox="0 0 ${viewport.width} ${viewport.height}">${statusBar.draw(locale)}</svg>
     <img class="bezel" src="${dataUrl(appleResource(bezel.file))}">
   </div>
   </body></html>`;
