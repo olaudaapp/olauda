@@ -17,6 +17,10 @@ const sources = import.meta.glob<string>(
   },
 );
 
+/** Texts that hold several lines to pick one from at random. */
+const holdsLines = (key: string) =>
+  key.startsWith('home.greetings.') || key.startsWith('home.invite.titles.');
+
 /** Every leaf key with its text; arrays (taglines, help sections) count as one leaf. */
 function leaves(messages: Messages, prefix = ''): Map<string, unknown> {
   const result = new Map<string, unknown>();
@@ -99,20 +103,20 @@ describe('locales', () => {
     expect(mismatches).toEqual([]);
   });
 
-  it('have as many home greetings in every language', () => {
+  it('have as many lines to pick from in every language', () => {
     const counts = (map: Map<string, unknown>) =>
       [...map]
-        .filter(([key]) => key.startsWith('home.greetings.'))
+        .filter(([key]) => holdsLines(key))
         .map(([key, lines]) => [key, (lines as unknown[]).length]);
     for (const [language, map] of otherLocales) {
       expect(counts(map), language).toEqual(counts(enLeaves));
     }
   });
 
-  it('keep home greetings calm', () => {
+  it('keep the lines to pick from calm', () => {
     const broken = allLocales.flatMap(([language, map]) =>
       [...map]
-        .filter(([key]) => key.startsWith('home.greetings.'))
+        .filter(([key]) => holdsLines(key))
         .flatMap(([key, lines]) =>
           (lines as string[])
             .filter((line) => /[!¡'…]|\.$|\.\.\./.test(line))

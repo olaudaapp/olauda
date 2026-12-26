@@ -1,6 +1,19 @@
 {
   "title": "Start",
   "description": "Der Tag auf einen Blick",
+  "invite": {
+    "titles": {
+      "any": [
+        "Noch bist du allein hier",
+        "Teamwork ist alles",
+        "Zusammen ist es leichter",
+        "Eine Gruppe ist mehr als eine Person"
+      ],
+      "regular": ["Hol deine Klasse dazu", "Deine Klasse fehlt noch"],
+      "abitur": ["Hol deinen Jahrgang dazu", "Dein Jahrgang fehlt noch"]
+    },
+    "description": "Lade die anderen ein, damit du nicht alles selbst eintragen musst."
+  },
   "schedule": {
     "next_lesson": "Nächste Stunde"
   },
@@ -58,17 +71,14 @@
     "holidays": [
       "Lernen in den Ferien?",
       "Du weißt schon, dass Ferien sind?",
-      "Die Schule hat zu. Du offenbar nicht",
       "Deine Lehrer arbeiten gerade auch nicht",
-      "Noch {count} Tage. Genug Zeit für gar nichts",
-      "Heute prüft niemand die Anwesenheit",
-      "Vorbildlich. Fast schon verdächtig",
-      "Das kann warten. Wahrscheinlich"
+      "Noch {count} Tage Ferien",
+      "Schöne Ferien"
     ],
     "holidays_start": [
       "Das war’s. Ferien",
       "Geschafft, es sind Ferien",
-      "In {count} Tagen ist wieder Schule. Vergiss die Zahl",
+      "Endlich Ferien",
       "Rucksack in die Ecke, fertig"
     ],
     "holidays_end": [
@@ -79,123 +89,62 @@
     ],
     "last_day": [
       "Letzter Tag vor den Ferien",
-      "Noch ein Tag, dann lange keiner",
-      "Heute fängt niemand mehr ein neues Thema an"
+      "Nur noch heute, dann sind Ferien"
     ],
     "exam_eve": [
       "Morgen ist {subject}. Du packst das",
-      "Einmal in Ruhe ist besser als dreimal in Panik",
-      "Fang mit dem an, was du am wenigsten magst",
-      "Ein bisschen {subject}, dann Feierabend",
-      "Wiederholen, essen, schlafen. In dieser Reihenfolge"
+      "Ein bisschen {subject}, dann Feierabend"
     ],
     "exam_night": [
-      "Schlaf ist jetzt die beste Vorbereitung",
-      "{subject} ist ausgeschlafen leichter",
-      "Noch ein Blick, dann Licht aus",
+      "Ausgeschlafen ist {subject} leichter",
       "Buch zu. Das sitzt schon"
-    ],
-    "exam_day": [
-      "Viel Erfolg in {subject}",
-      "Du kannst mehr, als du denkst",
-      "Erst atmen, dann die Frage zweimal lesen",
-      "Heute ist {subject}. Der Abend gehört dir"
     ],
     "exam_done": [
       "{subject} liegt hinter dir",
       "Vorbei ist vorbei. Nicht die Antworten vergleichen",
-      "Prüfung vorbei. Iss was Gutes",
-      "Wie es auch lief, es ist vorbei"
+      "Prüfung vorbei. Iss was Gutes"
     ],
     "morning": [
       "Guten Morgen",
       "Du bist wach. Das ist die halbe Miete",
       "Schlüssel, Handy, Hausaufgaben",
-      "Frühstück zählt als Vorbereitung",
       "Time to start your day bruh",
       "Der frühe Vogel kann den Wurm behalten"
     ],
-    "monday": [
-      "Montag. Passiert jedem",
-      "Neue Woche, gleicher Rucksack",
-      "Schon wieder Montag"
-    ],
+    "monday": ["Neue Woche, gleicher Rucksack", "Schon wieder Montag"],
     "before_day_off": [
       "Vorerst der letzte Wecker",
       "Nur noch heute, dann hast du frei",
       "Fast geschafft"
     ],
-    "lesson": [
-      "Solltest du nicht zuhören?",
-      "Handy unterm Tisch? Klassiker",
-      "Schnell, bevor jemand guckt",
-      "Augen nach vorn",
-      "Die Tafel ist da vorne",
-      "Sieht aus wie Mitschreiben. Gut so"
-    ],
-    "last_lesson": [
-      "Letzte Stunde. Halt durch",
-      "Um {time} hast du frei",
-      "Nur noch einmal klingeln"
-    ],
-    "break": [
-      "Pause bis {time}",
-      "Iss was",
-      "Frische Luft ist umsonst",
-      "Schau mal hoch. Menschen"
-    ],
+    "break": ["Pause bis {time}", "Iss was", "Kurz durchatmen"],
     "free_period": [
       "Frei bis {time}",
-      "Jetzt erledigt, nachmittags frei",
-      "Freistunde. Nutz sie oder verschlaf sie",
-      "Geschenkte Zeit"
+      "Kein Unterricht bis {time}",
+      "Du könntest jetzt Hausaufgaben machen. Aber wo bleibt der Spaß?"
     ],
-    "dalton": [
-      "Daltonzeit. Du entscheidest",
-      "Such dir eine Sache aus und mach sie fertig",
-      "Jetzt sagt dir niemand, was du tun sollst"
-    ],
-    "afternoon": [
-      "Schule ist für heute vorbei",
-      "Erst essen, dann Hausaufgaben",
-      "Jetzt machen, später vergessen",
-      "Wie war’s?",
-      "Der schwierige Teil des Tages ist rum"
-    ],
-    "evening": [
-      "Guten Abend",
-      "Tasche packen, dann ist Feierabend",
-      "Zehn Minuten jetzt retten den Morgen",
-      "Fast fertig für heute"
-    ],
+    "afternoon": ["Schule ist für heute vorbei", "Wie war die Schule?"],
+    "evening": ["Guten Abend"],
     "night": [
-      "Noch wach?",
-      "Dein Bett vermisst dich",
+      "Ganz schön spät",
       "Das ist morgen früh auch noch da",
-      "Der Morgen kommt früher, als du denkst",
-      "Bildschirm aus, Augen zu"
+      "Gute Nacht"
     ],
     "weekend": [
       "Es ist Wochenende",
       "Nichts tun ist auch ein Plan",
-      "Erst das Sofa, dann das hier",
       "Wochenende. Die Aufgaben laufen nicht weg"
     ],
     "week_ahead": [
       "Das Wochenende war wieder kurz",
-      "Jetzt planen, besser schlafen",
-      "Morgen geht die Woche los"
+      "Morgen geht die Woche los",
+      "Morgen ist wieder Schule"
     ],
-    "day_off": [
-      "Ein freier Tag, einfach so",
-      "Ein freier Tag steht dir",
-      "Keine Schule, kein Stress"
-    ],
+    "day_off": ["Endlich frei", "Genieß die freie Zeit"],
     "welcome_back": [
       "Willkommen zurück",
       "Lange nicht gesehen",
-      "Da bist du ja",
-      "Alles noch da, wo du es gelassen hast"
+      "Schön, dass du wieder da bist"
     ]
   },
   "taglines": [

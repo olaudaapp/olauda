@@ -74,15 +74,18 @@ Messages are the toasts and inline errors that react to something the user did. 
 
 ### Home greetings
 
-The headline on a group’s home page (`home.greetings`) is picked at random from the group that fits the moment, such as a lesson, the evening before an exam or the holidays. It may be witty; everything below it stays calm.
+The headline on a group’s home page (`home.greetings`) is picked at random from the group that fits the moment, such as a break, the evening before an exam or the holidays. It says something plain or jokes like a classmate; everything below it stays calm.
 
 - True in every situation its group covers. No weekday, no “tomorrow” and no “today” unless the group guarantees it.
 - Short enough for two lines on a phone, in sentence case, without a final period or an exclamation mark.
 - On the student’s side: never about grades, laziness or failing, and around an exam it calms down instead of pushing.
+- Nothing a teacher or a poster could say, so no slogans and no advice to get work done, and nothing with a second meaning: read each line alone, without its moment.
 - As many lines in every language, each written for that language instead of translated word for word.
-- Only the values its group has: `{count}` days until school in the holidays, `{time}` when the lesson or break ends, `{subject}` of the exam.
+- Only the values its group has: `{count}` days until school in the holidays, `{time}` when the break or free period ends, `{subject}` of the exam.
 
-The taglines (`home.taglines`) are quotes and in-jokes that mix in at ordinary moments only.
+The taglines (`home.taglines`) are quotes and in-jokes, picked by hand. They mix in at every moment, how often depends on how much the moment has to say (`OWN_LINE_SHARE`), and only they show during a lesson, where home cannot know why someone looks at it. Until an exam of the day is over there is no headline at all, so the exam comes first.
+
+The prompt to invite others (`home.invite.titles`) picks its title the same way, by the same rules, for whoever is alone in their group. Its lines are titles, so English writes them in title case. Only the `regular` ones speak of a class and the `abitur` ones of a grade (Jahrgang), worded so that nobody takes it for a mark; `any` fits both.
 
 ### Emails
 
@@ -171,7 +174,7 @@ One term per concept, in every language.
 | `empty` | An empty state: a string, or `{ title, description }` |
 | `help` | An info popover: `{ title, description?, sections: [{ title, description }] }`, rendered by `BaseInfoButton`, or by `BaseHelpSummary` at the top of a settings page, which shows the description with a link to the rest |
 | `actions` | Buttons and menu items |
-| `fields`, `columns`, `tabs`, `placeholders`, `descriptions` | Collections of the role their name says |
+| `titles`, `fields`, `columns`, `tabs`, `placeholders`, `descriptions` | Collections of the role their name says |
 | `options` | Choice values, keyed by the API value |
 | `errors`, `success`, `notices` | Messages, each holding only its kind |
 

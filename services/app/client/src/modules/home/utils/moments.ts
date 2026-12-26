@@ -59,6 +59,8 @@ export interface HomeFacts {
   lastVisit: Date | null;
   /** Whether others added tasks since the last visit. */
   hasNewTasks: boolean;
+  /** Whether the member is the only one in the group so far. */
+  isAlone: boolean;
 }
 
 type SchoolPhase =
@@ -318,29 +320,35 @@ const HOMEWORK_MOMENTS: ReadonlySet<HomeMomentKind> = new Set([
 /** What home shows at this moment, sorted by what the member needs first. */
 export function homeMomentOf(facts: HomeFacts): HomeMoment {
   const kind = momentKindOf(facts);
-  const modules = modulesOf(kind, facts);
+  const usualModules = modulesOf(kind, facts);
+  const modules = facts.hasTimetable
+    ? usualModules
+    : withoutTimetable(usualModules, !CALM_MOMENTS.has(kind));
   return {
     kind,
-    modules: facts.hasTimetable
-      ? modules
-      : withoutTimetable(modules, !CALM_MOMENTS.has(kind)),
+    // At any time, since a group is of little use before the others are in it.
+    modules: facts.isAlone ? [{ kind: 'invite' }, ...modules] : modules,
     asksForHomework: HOMEWORK_MOMENTS.has(kind),
   };
 }
 
 /**
  * The groups a greeting is picked from. What makes the day special goes ahead
- * of what the moment is like every time.
+ * of what the moment is like every time. A lesson has none, since home cannot
+ * know why a member looks at it during one.
  */
 export function greetingGroupsOf(
   kind: HomeMomentKind,
   facts: HomeFacts,
 ): HomeGreetingGroup[] {
-  const { now, today, freeDaysFromTomorrow } = facts;
-  if (kind === 'any_time') return [];
-  if (kind === 'lesson') {
-    const isLast = !today.lessons.some(({ start }) => start > minutesOf(now));
-    return [isLast ? 'last_lesson' : 'lesson'];
+  const { now, freeDaysFromTomorrow } = facts;
+  if (
+    kind === 'any_time' ||
+    kind === 'lesson' ||
+    kind === 'dalton' ||
+    kind === 'exam_day'
+  ) {
+    return [];
   }
   if (kind === 'morning') {
     if (isInHolidays(freeDaysFromTomorrow)) return ['last_day'];
@@ -352,20 +360,40 @@ export function greetingGroupsOf(
   return [kind];
 }
 
-/** Moments that come round every week, where the well-known taglines mix in. */
-const TAGLINE_MOMENTS: ReadonlySet<HomeMomentKind> = new Set([
-  'morning',
-  'afternoon',
-  'evening',
-  'weekend',
-  'day_off',
-  'any_time',
-]);
+/**
+ * How often a moment's own lines are picked over the well-known taglines: more
+ * where they tell something or the moment is rare, less where the same few
+ * would come round every day.
+ */
+const OWN_LINE_SHARE: Readonly<
+  Record<Exclude<HomeMomentKind, 'exam_day'>, number>
+> = {
+  morning: 0.5,
+  free_period: 0.5,
+  holidays_start: 0.5,
+  holidays_end: 0.4,
+  exam_eve: 0.4,
+  exam_night: 0.4,
+  welcome_back: 0.4,
+  break: 0.3,
+  night: 0.3,
+  week_ahead: 0.3,
+  evening: 0.2,
+  weekend: 0.2,
+  day_off: 0.2,
+  holidays: 0.2,
+  afternoon: 0.15,
+  lesson: 0,
+  dalton: 0,
+  any_time: 0,
+};
 
-export const mixesInTaglines = (
+/** Where the greeting is picked from; null for none at all. */
+export function greetingSourceOf(
   kind: HomeMomentKind,
-  groups: readonly HomeGreetingGroup[],
-): boolean =>
-  TAGLINE_MOMENTS.has(kind) &&
-  !groups.includes('exam_done') &&
-  !groups.includes('last_day');
+  random: () => number = Math.random,
+): 'moment' | 'taglines' | null {
+  // The exam itself comes first, for a quick look at what it is about.
+  if (kind === 'exam_day') return null;
+  return random() < OWN_LINE_SHARE[kind] ? 'moment' : 'taglines';
+}

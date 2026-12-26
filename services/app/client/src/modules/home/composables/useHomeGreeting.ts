@@ -5,13 +5,15 @@ import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { useSchoolHolidayCountdown } from '@/modules/schedule/composables/useSchoolHolidayCountdown';
 import { daysUntilSchool } from '@/modules/schedule/utils/freeDays';
-import { pickGreeting } from '@/modules/home/utils/greetings';
+import { pickLine } from '@/modules/home/utils/greetings';
 import {
   currentLessonOrGap,
-  mixesInTaglines,
+  greetingSourceOf,
 } from '@/modules/home/utils/moments';
 import { taglineSchedule } from '@/modules/home/utils/taglines';
+import type { HomeMomentKind } from '@/modules/home/types';
 import type { useHomeMoment } from './useHomeMoment';
+import { useLineKeys } from './useLineKeys';
 
 /** Kept while the app is open, so coming back to home greets differently. */
 let previousKey: string | null = null;
@@ -21,9 +23,17 @@ let previousKey: string | null = null;
 // message in.
 const HOLIDAY_MARKER = '\u0000';
 
+/** Nothing counts down to the holidays or speaks of the schedule once they are here. */
+const HOLIDAY_MOMENTS: ReadonlySet<HomeMomentKind> = new Set([
+  'holidays',
+  'holidays_start',
+  'holidays_end',
+]);
+
 /**
  * A line that fits the moment, picked anew on every visit and whenever the
- * moment changes, but never while the member is reading.
+ * moment changes, but never while the member is reading. Empty while there is
+ * nothing to say.
  */
 export function useHomeGreeting(
   {
@@ -38,6 +48,7 @@ export function useHomeGreeting(
   const i18n = useI18n();
   const t = i18n.t.bind(i18n);
   const te = i18n.te.bind(i18n);
+  const keysOf = useLineKeys();
   const { daysToHolidays } = useSchoolHolidayCountdown();
 
   const week = computed(() => {
@@ -62,16 +73,17 @@ export function useHomeGreeting(
     return free && daysUntilSchool(free, today.date);
   });
 
-  const keysOf = (key: string) =>
-    Array.from({ length: i18n.tm(key)?.length ?? 0 }, (_, i) => `${key}.${i}`);
-
   const countsDownToHolidays = (key: string) =>
     t(key, { count: HOLIDAY_MARKER }, 2).includes(HOLIDAY_MARKER);
 
-  function taglineKeys(): string[] {
+  function taglineKeys(kind: HomeMomentKind): string[] {
+    const isHolidays = HOLIDAY_MOMENTS.has(kind);
     const keys = keysOf('home.taglines').filter(
-      (key) => daysToHolidays.value !== null || !countsDownToHolidays(key),
+      (key) =>
+        (daysToHolidays.value !== null && !isHolidays) ||
+        !countsDownToHolidays(key),
     );
+    if (isHolidays) return keys;
     if (week.value?.longestDay) keys.push('home.taglines_longest_day');
     if (week.value?.earlyHour) keys.push('home.taglines_early_start');
     return keys;
@@ -88,13 +100,19 @@ export function useHomeGreeting(
     occasion,
     (current) => {
       if (!current || !moment.value) return;
-      const groups = greetingGroups.value.map((group) =>
-        keysOf(`home.greetings.${group}`),
-      );
-      if (mixesInTaglines(moment.value.kind, greetingGroups.value)) {
-        groups.push(taglineKeys());
+      const { kind } = moment.value;
+      const source = greetingSourceOf(kind);
+      if (!source) {
+        selectedKey.value = null;
+        return;
       }
-      selectedKey.value = pickGreeting(groups, previousKey);
+      const groups =
+        source === 'taglines'
+          ? [taglineKeys(kind)]
+          : greetingGroups.value.map((group) =>
+              keysOf(`home.greetings.${group}`),
+            );
+      selectedKey.value = pickLine(groups, previousKey);
       previousKey = selectedKey.value;
     },
     { immediate: true },

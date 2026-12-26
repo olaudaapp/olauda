@@ -3,8 +3,8 @@ import { isoDate } from '@/modules/schedule/utils/weekday';
 import {
   currentLessonOrGap,
   greetingGroupsOf,
+  greetingSourceOf,
   homeMomentOf,
-  mixesInTaglines,
   type HomeDay,
   type HomeFacts,
 } from './moments';
@@ -61,6 +61,7 @@ function factsAt(time: string, overrides: Partial<HomeFacts> = {}): HomeFacts {
     isDalton: false,
     lastVisit: null,
     hasNewTasks: false,
+    isAlone: false,
     ...overrides,
   };
 }
@@ -267,6 +268,27 @@ describe('homeMomentOf', () => {
     expect(modules[0]).toMatchObject({ onlyDue: false });
   });
 
+  it('asks for others first while the member is alone, even in the holidays', () => {
+    const isAlone = true;
+    expect(modulesOf(factsAt('19:00', { isAlone }))).toEqual([
+      'invite',
+      'tasks',
+      'day',
+    ]);
+    expect(
+      modulesOf(
+        onDay('2026-12-24T11:00:00', {
+          isAlone,
+          hasTimetable: false,
+          today: free('2026-12-24'),
+          tomorrow: free('2026-12-25'),
+          freeDays: holidays,
+          freeDaysFromTomorrow: holidays,
+        }),
+      ),
+    ).toEqual(['invite', 'tasks']);
+  });
+
   describe('without knowing when school ends', () => {
     const noTimetable = {
       hasTimetable: false,
@@ -354,18 +376,14 @@ describe('currentLessonOrGap', () => {
 });
 
 describe('greetingGroupsOf', () => {
-  it('knows the last lesson', () => {
-    expect(greetingGroupsOf('lesson', factsAt('08:30'))).toEqual(['lesson']);
-    expect(greetingGroupsOf('lesson', factsAt('13:00'))).toEqual([
-      'last_lesson',
-    ]);
+  it('has no lines of its own for a lesson', () => {
+    expect(greetingGroupsOf('lesson', factsAt('08:30'))).toEqual([]);
+    expect(greetingGroupsOf('dalton', factsAt('08:30'))).toEqual([]);
   });
 
   it('puts the last morning before the holidays above all else', () => {
     const facts = factsAt('07:00', { freeDaysFromTomorrow: holidays });
-    const groups = greetingGroupsOf('morning', facts);
-    expect(groups).toEqual(['last_day']);
-    expect(mixesInTaglines('morning', groups)).toBe(false);
+    expect(greetingGroupsOf('morning', facts)).toEqual(['last_day']);
   });
 
   it('speaks of an exam that is over', () => {
@@ -373,9 +391,21 @@ describe('greetingGroupsOf', () => {
       greetingGroupsOf('afternoon', factsAt('15:00', { examDone: true })),
     ).toEqual(['exam_done']);
   });
+});
 
-  it('leaves the taglines to ordinary moments', () => {
-    expect(mixesInTaglines('afternoon', ['afternoon'])).toBe(true);
-    expect(mixesInTaglines('exam_night', ['exam_night'])).toBe(false);
+describe('greetingSourceOf', () => {
+  it('mixes both, by how much the moment has to say', () => {
+    expect(greetingSourceOf('morning', () => 0.4)).toBe('moment');
+    expect(greetingSourceOf('morning', () => 0.6)).toBe('taglines');
+    expect(greetingSourceOf('afternoon', () => 0.4)).toBe('taglines');
+  });
+
+  it('picks only taglines during a lesson', () => {
+    expect(greetingSourceOf('lesson', () => 0)).toBe('taglines');
+    expect(greetingSourceOf('dalton', () => 0)).toBe('taglines');
+  });
+
+  it('says nothing until an exam is over', () => {
+    expect(greetingSourceOf('exam_day', () => 0)).toBeNull();
   });
 });

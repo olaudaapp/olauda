@@ -1,6 +1,6 @@
 /**
  * What the member is likely up to while they open home, such as sitting in a
- * lesson or having an exam tomorrow. Each has greetings and modules of its own.
+ * lesson or having an exam tomorrow. Each has modules of its own.
  */
 export type HomeMomentKind =
   | 'holidays'
@@ -30,6 +30,8 @@ export type HomeMomentKind =
 
 /** One part of the page below its greeting. Without anything to show, it takes no space. */
 export type HomeModule =
+  /** Asks to invite others, while nobody else is in the group. */
+  | { kind: 'invite' }
   | {
       kind: 'tasks';
       /** YYYY-MM-DD: tasks due until then take the place of the next ones. */
@@ -69,8 +71,7 @@ export interface HomeMoment {
 
 /** Lines of `home.greetings`, a moment's own or for what else is true of the day. */
 export type HomeGreetingGroup =
-  | Exclude<HomeMomentKind, 'any_time'>
-  | 'last_lesson'
+  | Exclude<HomeMomentKind, 'any_time' | 'lesson' | 'dalton' | 'exam_day'>
   | 'monday'
   | 'before_day_off'
   /** The last school day before holidays. */

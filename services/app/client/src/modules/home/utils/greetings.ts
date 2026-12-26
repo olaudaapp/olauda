@@ -1,5 +1,5 @@
-/** A greeting picked at random, never the same twice in a row. */
-export function pickGreeting(
+/** A line picked at random, never the same twice in a row. */
+export function pickLine(
   /** The keys of each group; one is picked first, so a small group counts as much as a large one. */
   groups: readonly (readonly string[])[],
   previous: string | null,

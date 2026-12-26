@@ -80,7 +80,13 @@ onScopeDispose(() => clearTimeout(revealTimer));
       <span>{{ date }}</span>
       <span v-if="holidaysLeft">{{ holidaysLeft }}</span>
     </p>
-    <h1 class="min-h-9 text-balance" :class="sizeClass" :aria-label="greeting">
+    <!-- Holds its place until the moment is known, which may have no greeting. -->
+    <h1
+      v-if="greeting || !moment"
+      class="min-h-9 text-balance"
+      :class="sizeClass"
+      :aria-label="greeting"
+    >
       <!-- Letter by letter for the reveal, so it is read from the label. -->
       <span aria-hidden="true">
         <span

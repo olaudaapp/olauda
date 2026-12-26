@@ -1,6 +1,19 @@
 {
   "title": "Accueil",
   "description": "La journée en un coup d’œil",
+  "invite": {
+    "titles": {
+      "any": [
+        "Il n’y a que toi pour le moment",
+        "Le travail d’équipe, c’est la clé",
+        "À plusieurs, c’est plus simple",
+        "Un groupe, c’est plus d’une personne"
+      ],
+      "regular": ["Ajoute ta classe", "Il manque encore ta classe"],
+      "abitur": ["Ajoute ta promotion", "Il manque encore ta promotion"]
+    },
+    "description": "Invite les autres pour ne pas avoir à tout ajouter toi-même."
+  },
   "schedule": {
     "next_lesson": "Prochaine heure de cours"
   },
@@ -58,17 +71,14 @@
     "holidays": [
       "Réviser pendant les vacances ?",
       "Tu sais que c’est les vacances, non ?",
-      "L’école est fermée. Toi, visiblement pas",
       "Tes profs ne travaillent pas non plus",
-      "Encore {count} jours. Largement le temps de ne rien faire",
-      "Personne ne fait l’appel aujourd’hui",
-      "Élève modèle repéré",
-      "Ça peut attendre. Probablement"
+      "Encore {count} jours de vacances",
+      "Bonnes vacances"
     ],
     "holidays_start": [
       "C’est fini. Vacances",
       "Tu as tenu jusqu’aux vacances",
-      "L’école reprend dans {count} jours. Oublie ce chiffre",
+      "Enfin les vacances",
       "Le sac dans un coin, et voilà"
     ],
     "holidays_end": [
@@ -79,124 +89,62 @@
     ],
     "last_day": [
       "Dernier jour avant les vacances",
-      "Encore un jour, puis plus rien",
-      "Personne ne commence un nouveau chapitre aujourd’hui"
+      "Plus qu’aujourd’hui, puis c’est les vacances"
     ],
     "exam_eve": [
       "Demain, c’est {subject}. Tu vas y arriver",
-      "Une révision au calme vaut mieux que trois en panique",
-      "Commence par ce que tu aimes le moins",
-      "Encore un peu de travail, puis repos",
-      "Réviser, manger, dormir. Dans cet ordre"
+      "Encore un peu de travail, puis repos"
     ],
     "exam_night": [
-      "Dormir, c’est la meilleure révision qui reste",
       "{subject}, c’est plus facile après une bonne nuit",
-      "Un dernier coup d’œil, puis au lit",
       "Ferme le livre. C’est déjà dans ta tête"
-    ],
-    "exam_day": [
-      "Bonne chance en {subject}",
-      "Tu en sais plus que tu ne le crois",
-      "Respire d’abord, puis lis la question deux fois",
-      "Aujourd’hui, c’est {subject}. La soirée est à toi"
     ],
     "exam_done": [
       "{subject}, c’est derrière toi",
       "Ce qui est fait est fait. Ne compare pas les réponses",
-      "Examen terminé. Mange quelque chose de bon",
-      "Peu importe comment, c’est fini"
+      "Examen terminé. Mange quelque chose de bon"
     ],
     "morning": [
       "Bonjour",
-      "Tu es debout. C’est déjà la moitié",
+      "Tu es debout. C’est déjà la moitié du travail",
       "Clés, téléphone, devoirs",
-      "Le petit-déjeuner compte comme une préparation",
       "Time to start your day bruh",
       "Les lève-tôt peuvent garder leur ver de terre"
     ],
-    "monday": [
-      "Lundi. Ça arrive à tout le monde",
-      "Nouvelle semaine, même sac",
-      "Encore lundi"
-    ],
+    "monday": ["Nouvelle semaine, même sac", "Encore lundi"],
     "before_day_off": [
       "Dernier réveil pour l’instant",
       "Plus qu’aujourd’hui, puis repos",
       "Presque fini"
     ],
-    "lesson": [
-      "Tu ne devrais pas écouter ?",
-      "Le téléphone sous la table ? Un classique",
-      "Vite, avant que quelqu’un regarde",
-      "Les yeux devant",
-      "Le tableau est par là",
-      "On dirait que tu prends des notes. Bien joué"
-    ],
-    "last_lesson": [
-      "Dernière heure. Tiens bon",
-      "Libre à {time}",
-      "Plus qu’une sonnerie"
-    ],
-    "break": [
-      "Pause jusqu’à {time}",
-      "Mange quelque chose",
-      "L’air frais est gratuit",
-      "Lève les yeux. Il y a des gens"
-    ],
+    "break": ["Pause jusqu’à {time}", "Mange quelque chose", "Souffle un peu"],
     "free_period": [
       "Libre jusqu’à {time}",
-      "Fais-le maintenant et l’après-midi est à toi",
-      "Une heure libre. À remplir ou à dormir",
-      "Du temps offert"
-    ],
-    "dalton": [
-      "C’est l’heure de Dalton. À toi de choisir",
-      "Choisis une chose et termine-la",
-      "Personne ne te dit quoi faire maintenant"
+      "Pas de cours avant {time}",
+      "Tu pourrais faire tes devoirs. Mais où serait le plaisir ?"
     ],
     "afternoon": [
       "L’école, c’est fini pour aujourd’hui",
-      "D’abord manger, ensuite les devoirs",
-      "Fais-le maintenant, oublie-le après",
-      "C’était comment ?",
-      "Le plus dur de la journée est passé"
+      "C’était comment, l’école ?"
     ],
-    "evening": [
-      "Bonsoir",
-      "Prépare ton sac, et c’est tout",
-      "Dix minutes maintenant sauvent la matinée",
-      "Presque fini pour aujourd’hui"
-    ],
+    "evening": ["Bonsoir"],
     "night": [
-      "Toujours debout ?",
-      "Ton lit te réclame",
+      "Il se fait tard",
       "Ce sera encore là demain matin",
-      "Le matin arrive plus vite que tu ne le crois",
-      "Écran éteint, yeux fermés"
+      "Bonne nuit"
     ],
     "weekend": [
       "C’est le week-end",
       "Ne rien faire, c’est aussi un plan",
-      "D’abord le canapé, ensuite ça",
       "C’est le week-end. Les tâches ne vont pas s’envoler"
     ],
     "week_ahead": [
       "Le week-end a encore été court",
-      "Prévois maintenant, dors mieux",
-      "Demain, une nouvelle semaine commence"
+      "Demain, une nouvelle semaine commence",
+      "Demain, retour à l’école"
     ],
-    "day_off": [
-      "Un jour de congé, comme ça",
-      "Un jour de congé te va bien",
-      "Pas d’école, pas de stress"
-    ],
-    "welcome_back": [
-      "Bon retour",
-      "Ça faisait longtemps",
-      "Te voilà",
-      "Tout est encore là où tu l’as laissé"
-    ]
+    "day_off": ["Enfin libre", "Profite de ton temps libre"],
+    "welcome_back": ["Bon retour", "Ça faisait longtemps", "Te revoilà"]
   },
   "taglines": [
     "I miss the old Kanye",
