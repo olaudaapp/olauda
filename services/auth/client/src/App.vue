@@ -48,14 +48,8 @@ if (!toastMounted.value) {
 // Read from the landing URL before the router rewrites it.
 rememberAuthorizationRequest();
 
-// index.html paints this screen before the bundle loads.
-function removeInitialLoadingScreen() {
-  document.getElementById('initial-loading-screen')?.remove();
-}
-
 onMounted(() => {
   handleProviderReturn();
-  requestAnimationFrame(removeInitialLoadingScreen);
 });
 </script>
 
