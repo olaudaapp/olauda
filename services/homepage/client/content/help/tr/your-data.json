@@ -3,7 +3,7 @@
     "id": "visible",
     "title": "Diğerleri ne görür",
     "blocks": [
-      "Gruplarının üyeleri otomatik oluşturulan adını, rolünü ve eklediklerini görür. E-posta adresini asla görmezler. Adın **Hesap ayarları** sayfasının üstündedir."
+      "Gruplarının üyeleri adını, profil resmini, rolünü ve eklediklerini görür. E-posta adresini asla görmezler. Rastgele bir adla başlarsın. Adını değiştirmek veya resim eklemek için **Hesap ayarları** sayfasını aç ve üstte adının yanındaki **Düzenle** seçeneğini ya da resmi seç."
     ]
   },
   {

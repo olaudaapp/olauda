@@ -43,7 +43,7 @@
         },
         "items": {
           "list_groups": "Tus grupos y tu rol en cada uno.",
-          "list_members": "Miembros de un grupo por seudónimo y rol, sin correos electrónicos.",
+          "list_members": "Miembros de un grupo por nombre y rol, sin correos electrónicos.",
           "list_subjects": "Materias del grupo y sus cursos.",
           "list_my_courses": "Cursos que llevas en un grupo.",
           "list_tasks": "Tareas actuales o archivadas, con filtros opcionales por materia, fecha o solo pendientes, y si las completaste, fijaste o archivaste.",
@@ -75,7 +75,7 @@
           "reach": "No puede subir archivos ni modificar tu cuenta, el inicio de sesión ni la configuración de otros miembros.",
           "member": "Actúa en tu nombre en los grupos a los que perteneces, con tus mismos permisos. Solo ve lo que puedes ver en la app.",
           "courses": "Omite tareas y apuntes de cursos que no llevas.",
-          "emails": "Solo ve los seudónimos de otros miembros, nunca sus correos electrónicos.",
+          "emails": "Solo ve los nombres de otros miembros, nunca sus correos electrónicos.",
           "pace": "El número de cambios en poco tiempo es limitado para evitar que un asistente llene el grupo por accidente."
         }
       },
@@ -248,7 +248,7 @@
       "your-data": {
         "title": "Tus datos y tu cuenta",
         "description": "Qué ven los demás de ti, cómo obtener una copia de tus datos y cómo eliminar tu cuenta.",
-        "keywords": "privacidad exportar descargar eliminar borrar cuenta nombre seudónimo correo visible"
+        "keywords": "privacidad exportar descargar eliminar borrar cuenta nombre foto perfil seudónimo correo visible"
       },
       "troubleshooting": {
         "title": "Si algo no funciona",

@@ -147,7 +147,7 @@
       "security": {
         "label": "Confidentialité",
         "title": "Garde ton adresse e-mail privée",
-        "body": "Ta classe voit un pseudonyme. Protège ton compte avec une clé d’accès ou l’authentification à deux facteurs, vérifie tes appareils et exporte tes données quand tu veux."
+        "body": "Ta classe voit un nom aléatoire jusqu’à ce que tu choisisses le tien. Protège ton compte avec une clé d’accès ou l’authentification à deux facteurs, vérifie tes appareils et exporte tes données quand tu veux."
       }
     },
     "assistant": "Connecter un assistant IA"

@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com, die App unter app.olauda.com und die Apps für iOS und Android. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 23. Dezember 2026"
+            "Stand: 26. Dezember 2026"
           ]
         },
         {
@@ -65,6 +65,7 @@
           ],
           "items": [
             "deine Einstellungen (Sprache, Farbschema, Personalisierung, Mitteilungen, KI-Verarbeitung) und deine Kurswahl,",
+            "deinen Namen, der zufällig erzeugt ist, bis du ihn änderst, und dein Profilbild, wenn du eines hinzufügst,",
             "den Zeitpunkt der Registrierung und der letzten Anmeldung,",
             "ob die Zwei-Faktor-Authentifizierung aktiv ist, das dafür nötige Geheimnis (verschlüsselt) und deine Wiederherstellungscodes (nur als Hash), jeweils mit dem Zeitpunkt, zu dem sie erstellt und verwendet wurden,",
             "deine Passkeys: ihren öffentlichen Schlüssel, ihre Kennung und ihren Namen sowie wann sie hinzugefügt und zuletzt verwendet wurden. Der private Schlüssel verlässt dein Gerät nie,",
@@ -79,7 +80,7 @@
           "title": "Gruppen und Inhalte",
           "paragraphs": [
             "In Gruppen verarbeiten wir die Inhalte, die du und andere Mitglieder anlegen: Aufgaben, Klausuren und Notizen mit Beschreibungen, Bildern und Dateien, Ankündigungen sowie Stundenplan und Vertretungen. Dazu speichern wir deine Mitgliedschaft und deine Rolle.",
-            "Andere Mitglieder sehen dich nur unter einem zufällig erzeugten Namen, nicht unter deiner E-Mail-Adresse. Sie sehen aber alles, was du in der Gruppe veröffentlichst.",
+            "Andere Mitglieder sehen deinen Namen, dein Profilbild und alles, was du in der Gruppe veröffentlichst, nicht aber deine E-Mail-Adresse. Dein Name ist zufällig erzeugt, bis du ihn änderst; deinen echten Namen musst du nicht angeben.",
             "Bei Einladungslinks speichern wir, wer sie wann erstellt, verwendet oder widerrufen hat.",
             "Wer eine Gruppe verwaltet, kann Mitglieder stummschalten oder sperren, und wir können Konten und Gruppen sperren, die gegen die Nutzungsbedingungen verstoßen. Wir speichern, wer seit wann stummgeschaltet oder gesperrt ist.",
             "Nach einer Stunde kann Olauda dich fragen, ob sie Hausaufgaben aufgab. Deine Antwort speichern wir. Aus den Antworten aller Mitglieder ermittelt Olauda für die Gruppe, ob es Hausaufgaben gab. Deine Antwort zählt dabei etwas mehr oder weniger, je nachdem, wie oft deine früheren Antworten zutrafen und welche Rolle du in der Gruppe hast. Andere Auswirkungen hat das nicht, und du kannst es in den Kontoeinstellungen zurücksetzen.",
@@ -98,7 +99,7 @@
         {
           "title": "Bilder und Dateien",
           "paragraphs": [
-            "Bilder und Dateien, die du an Aufgaben und Notizen anhängst, und Gruppenbilder speichern wir bei der Cloudinary Inc. (USA). Beim Hochladen prüft zuerst unser Server Art und Größe der Datei. In Gruppen mit KI-Verarbeitung wird danach ihr Inhalt automatisch geprüft (siehe „KI-Funktionen“). Erst dann geht sie an Cloudinary. Jede Datei ist über eine zufällig erzeugte Adresse abrufbar; wer diese Adresse kennt, kann die Datei öffnen. Dateien, die nicht mehr verwendet werden, etwa weil die Aufgabe oder Notiz gelöscht oder das Gruppenbild ersetzt wurde, löschen wir automatisch, spätestens nach etwa einem Tag. Damit Word-, PowerPoint- und Excel-Dateien in der App angezeigt werden können, wandelt unser Server sie in PDF um; die Umwandlung läuft auf unseren eigenen Servern bei Hetzner, und das PDF speichern wir zusammen mit dem Original bei Cloudinary.",
+            "Bilder und Dateien, die du an Aufgaben und Notizen anhängst, sowie Gruppen- und Profilbilder speichern wir bei der Cloudinary Inc. (USA). Beim Hochladen prüft zuerst unser Server Art und Größe der Datei. In Gruppen mit KI-Verarbeitung wird danach ihr Inhalt automatisch geprüft, bei Profilbildern immer (siehe „KI-Funktionen“). Erst dann geht sie an Cloudinary. Jede Datei ist über eine zufällig erzeugte Adresse abrufbar; wer diese Adresse kennt, kann die Datei öffnen. Dateien, die nicht mehr verwendet werden, etwa weil die Aufgabe oder Notiz gelöscht oder ein Gruppen- oder Profilbild ersetzt wurde, löschen wir automatisch, spätestens nach etwa einem Tag. Damit Word-, PowerPoint- und Excel-Dateien in der App angezeigt werden können, wandelt unser Server sie in PDF um; die Umwandlung läuft auf unseren eigenen Servern bei Hetzner, und das PDF speichern wir zusammen mit dem Original bei Cloudinary.",
             "Öffnest du ein Bild oder eine Datei, lädt dein Gerät sie direkt von Cloudinary. Cloudinary erhält dabei deine IP-Adresse und deine Browserkennung.",
             "Cloudinary verarbeitet die Daten in unserem Auftrag. Die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework, unter dem Cloudinary zertifiziert ist (Art. 45 DSGVO). Rechtsgrundlage für das Speichern der Dateien ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
           ]
@@ -110,7 +111,7 @@
             "Für diese Funktionen übermitteln wir die jeweils nötigen Inhalte an die Gemini API von Google:"
           ],
           "items": [
-            "Hochgeladene Bilder und PDFs, die Vorschau hochgeladener Word-, PowerPoint- und Excel-Dateien sowie Gruppenbilder werden vor dem Speichern automatisch geprüft: ob sie gegen die Nutzungsbedingungen verstoßen, ob ein Foto gedreht werden muss, ob es lesbar ist und ob es mit Schule zu tun hat. Das Bild, das du beim Erstellen einer Gruppe wählst, wird immer geprüft.",
+            "Hochgeladene Bilder und PDFs, die Vorschau hochgeladener Word-, PowerPoint- und Excel-Dateien sowie Gruppenbilder werden vor dem Speichern automatisch geprüft: ob sie gegen die Nutzungsbedingungen verstoßen, ob ein Foto gedreht werden muss, ob es lesbar ist und ob es mit Schule zu tun hat. Das Bild, das du beim Erstellen einer Gruppe wählst, und dein Profilbild werden immer geprüft; du kannst sie deshalb nur mit dieser Erlaubnis hochladen.",
             "Wird eine Aufgabe angelegt, gehen Fach, Kurs, Titel und Beschreibung zusammen mit denselben Angaben der in Frage kommenden Aufgaben der Gruppe an Gemini, um doppelt eingetragene Aufgaben zu erkennen.",
             "Wird eine Aufgabe angelegt oder geändert, gehen Fach, Kurs, Art, Titel, Beschreibung, Notiz, die Namen der Anhänge und die angehängten Bilder und Dateien an Gemini, um festzustellen, ob sich die Aufgabe automatisch lösen lässt.",
             "Auf Wunsch eines Gruppenmitglieds erstellt Gemini aus diesen Angaben eine Lösung für die Aufgabe. Die Lösung wird mit der Aufgabe gespeichert und ist für alle Mitglieder der Gruppe sichtbar.",
@@ -130,7 +131,7 @@
           "title": "KI-Assistenten",
           "paragraphs": [
             "Du kannst einen KI-Assistenten wie Claude mit deinem Olauda-Konto verbinden. Der Assistent meldet sich dafür selbst bei Olauda an; wir speichern den Namen, den er dabei angibt, und die Adressen, an die er nach der Anmeldung zurückleitet. Verbunden wird er erst, wenn du auf der Anmeldeseite von Olauda zustimmst.",
-            "Danach kann der Assistent in deinem Namen und mit deinen Rechten in deinen Gruppen lesen: Gruppen, Mitglieder unter ihren zufällig erzeugten Namen, Fächer und deine Kurse, Aufgaben und Notizen mit ihren Anhängen, Stundenpläne, Ferien und Ankündigungen. Erlaubst du ihm Änderungen, kann er auch Aufgaben und Notizen anlegen und bearbeiten, Aufgaben abhaken, anheften und archivieren, Ankündigungen als gelesen markieren und deine Kurse wählen. Darfst du in einer Gruppe Stundenplanänderungen verwalten, kann er dort außerdem eine Stunde für eine Woche ausfallen lassen, verlegen oder ihren Raum ändern und solche Änderungen wieder zurücknehmen. Aufgaben, Notizen und andere Inhalte löschen, Dateien hochladen und dein Konto oder deine Anmeldung ändern kann er nicht.",
+            "Danach kann der Assistent in deinem Namen und mit deinen Rechten in deinen Gruppen lesen: Gruppen, Mitglieder mit ihren Namen, Fächer und deine Kurse, Aufgaben und Notizen mit ihren Anhängen, Stundenpläne, Ferien und Ankündigungen. Erlaubst du ihm Änderungen, kann er auch Aufgaben und Notizen anlegen und bearbeiten, Aufgaben abhaken, anheften und archivieren, Ankündigungen als gelesen markieren und deine Kurse wählen. Darfst du in einer Gruppe Stundenplanänderungen verwalten, kann er dort außerdem eine Stunde für eine Woche ausfallen lassen, verlegen oder ihren Raum ändern und solche Änderungen wieder zurücknehmen. Aufgaben, Notizen und andere Inhalte löschen, Dateien hochladen und dein Konto oder deine Anmeldung ändern kann er nicht.",
             "Was der Assistent abruft, erhält sein Anbieter, bei Claude etwa die Anthropic PBC (USA), und verarbeitet es nach seinen eigenen Bedingungen und seiner Datenschutzerklärung. Dazu gehören auch Inhalte, die andere Mitglieder in deinen Gruppen angelegt haben, so wie du sie in der App siehst. Den Anbieter wählst du selbst; für seine Verarbeitung ist er selbst verantwortlich, nicht wir. Je nach Anbieter können Daten dabei in Länder außerhalb der EU gelangen.",
             "Die Verbindung speichern wir wie eine Anmeldung (siehe „Anmeldungen und Sicherheit“), mit der IP-Adresse und Programmkennung, mit der sich der Assistent meldet. Das Verbinden und Trennen steht im Sicherheitsprotokoll. In den Kontoeinstellungen siehst du deine verbundenen Assistenten und kannst sie jederzeit trennen.",
             "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO), da du die Verbindung selbst einrichtest."

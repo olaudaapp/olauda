@@ -147,7 +147,7 @@
       "security": {
         "label": "Datenschutz",
         "title": "Deine E-Mail-Adresse bleibt privat",
-        "body": "Deine Klasse sieht ein Pseudonym. Schütze dein Konto mit einem Passkey oder Zwei-Faktor-Authentifizierung, prüfe angemeldete Geräte und exportiere jederzeit deine Daten."
+        "body": "Deine Klasse sieht einen zufälligen Namen, bis du selbst einen wählst. Schütze dein Konto mit einem Passkey oder Zwei-Faktor-Authentifizierung, prüfe angemeldete Geräte und exportiere jederzeit deine Daten."
       }
     },
     "assistant": "KI-Assistenten verbinden"

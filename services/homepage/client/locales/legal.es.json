@@ -19,7 +19,7 @@
           "title": "Alcance",
           "paragraphs": [
             "Esta política cubre olauda.com, la aplicación de app.olauda.com y las aplicaciones para iOS y Android. Explica qué datos personales se tratan, para qué se necesitan, cuánto tiempo se conservan y qué derechos tienes.",
-            "Última actualización del 23 de diciembre de 2026"
+            "Última actualización del 26 de diciembre de 2026"
           ]
         },
         {
@@ -65,6 +65,7 @@
           ],
           "items": [
             "Tus ajustes de idioma, tema de color, personalización, notificaciones y procesamiento con IA y tus cursos elegidos.",
+            "Tu nombre, generado al azar hasta que lo cambias, y tu foto de perfil si agregas una.",
             "La fecha de registro y de tu último inicio de sesión.",
             "Si activaste la autenticación de dos factores, su secreto cifrado y tus códigos de recuperación (solo el hash), con sus fechas de creación y uso.",
             "La clave pública, identificador y nombre de tus llaves de acceso, cuándo las agregaste y su último uso. La clave privada permanece en tu dispositivo.",
@@ -79,7 +80,7 @@
           "title": "Grupos y contenido",
           "paragraphs": [
             "Se tratan las tareas, exámenes y apuntes con sus descripciones, imágenes y archivos, los anuncios, horarios y reemplazos que tú y los demás crean en los grupos. También se guardan tu pertenencia al grupo y tu rol.",
-            "Los demás miembros ven un nombre generado al azar y todo lo que publicas en el grupo. Tu correo permanece privado.",
+            "Los demás miembros ven tu nombre, tu foto de perfil y todo lo que publicas en el grupo. Tu correo permanece privado. El nombre se genera al azar hasta que lo cambias. No tienes que usar tu nombre real.",
             "De los enlaces de invitación se guarda quién los creó, usó o revocó y cuándo.",
             "Quien administra un grupo puede silenciar o bloquear a miembros. Olauda puede bloquear cuentas y grupos que infrinjan las condiciones de uso. Se guarda quién está silenciado o bloqueado y desde cuándo.",
             "Después de una clase, Olauda puede preguntarte si hubo deberes. Tu respuesta se guarda. Con las respuestas de todos los miembros, Olauda determina para el grupo si los hubo. La tuya cuenta un poco más o menos según cuántas veces acertaron tus respuestas anteriores y según tu rol en el grupo. No tiene ningún otro efecto y puedes restablecerlo en la configuración de tu cuenta.",
@@ -98,7 +99,7 @@
         {
           "title": "Imágenes y archivos",
           "paragraphs": [
-            "Las imágenes y archivos adjuntos a tareas y apuntes y las imágenes de grupo se guardan en Cloudinary Inc. (EE. UU.). Al subir un archivo, el servidor verifica primero el tipo y el tamaño. En los grupos con procesamiento con IA, después se revisa el contenido automáticamente (ver “Funciones de IA”). Solo entonces se envía a Cloudinary. Cada archivo tiene una dirección aleatoria. Cualquiera que la conozca puede abrirlo. Los archivos sin uso, por ejemplo tras eliminar una tarea o apunte o reemplazar una imagen de grupo, se eliminan automáticamente en aproximadamente un día. Para visualizar archivos de Word, PowerPoint y Excel, los servidores propios en Hetzner los convierten a PDF. Cloudinary almacena el PDF y el original.",
+            "Las imágenes y archivos adjuntos a tareas y apuntes, las imágenes de grupo y las fotos de perfil se guardan en Cloudinary Inc. (EE. UU.). Al subir un archivo, el servidor verifica primero el tipo y el tamaño. En los grupos con procesamiento con IA, después se revisa el contenido automáticamente, al igual que todas las fotos de perfil (ver “Funciones de IA”). Solo entonces se envía a Cloudinary. Cada archivo tiene una dirección aleatoria. Cualquiera que la conozca puede abrirlo. Los archivos sin uso, por ejemplo tras eliminar una tarea o apunte o reemplazar una imagen de grupo o una foto de perfil, se eliminan automáticamente en aproximadamente un día. Para visualizar archivos de Word, PowerPoint y Excel, los servidores propios en Hetzner los convierten a PDF. Cloudinary almacena el PDF y el original.",
             "Cuando abres una imagen o un archivo, tu dispositivo lo carga directamente desde Cloudinary, que recibe para ello tu dirección IP y el identificador de tu navegador.",
             "Cloudinary trata los datos por cuenta de Olauda. La transferencia a EE. UU. se basa en la decisión de adecuación de la Comisión Europea para el Marco de Privacidad de Datos UE-EE. UU., en el que Cloudinary está certificado (art. 45 del RGPD). La base jurídica para guardar los archivos es la ejecución de las condiciones de uso (art. 6.1.b del RGPD)."
           ]
@@ -110,7 +111,7 @@
             "Para estas funciones se envía a la API de Gemini de Google el contenido necesario en cada caso."
           ],
           "items": [
-            "Antes de guardar las imágenes, PDF, vistas previas de documentos de Word, PowerPoint y Excel e imágenes de grupo, se comprueba automáticamente si infringen las condiciones de uso, si hace falta girar una foto, si son legibles y si guardan relación con el colegio. La imagen que eliges al crear un grupo siempre se revisa.",
+            "Antes de guardar las imágenes, PDF, vistas previas de documentos de Word, PowerPoint y Excel e imágenes de grupo, se comprueba automáticamente si infringen las condiciones de uso, si hace falta girar una foto, si son legibles y si guardan relación con el colegio. La imagen que eliges al crear un grupo y tu foto de perfil siempre se revisan, por lo que solo puedes subirlas con este permiso.",
             "Para detectar duplicados, al crear una tarea se envían su materia, curso, título y descripción junto con los mismos datos de las posibles coincidencias del grupo.",
             "Al crear o modificar una tarea se envían materia, curso, tipo, título, descripción, observación, nombres de adjuntos, imágenes y archivos adjuntos para determinar si puede resolverse automáticamente.",
             "A petición de un miembro, Gemini redacta una solución con estos datos. Se guarda junto a la tarea y todo el grupo puede verla.",
@@ -130,7 +131,7 @@
           "title": "Asistentes de IA",
           "paragraphs": [
             "Puedes conectar un asistente como Claude a tu cuenta. El asistente se registra por su cuenta y Olauda guarda el nombre indicado y las direcciones a las que regresa tras iniciar sesión. La conexión requiere tu consentimiento en la página de inicio de sesión de Olauda.",
-            "El asistente puede leer en tu nombre y con tus permisos los grupos, miembros con nombres aleatorios, materias, cursos que llevas, tareas y apuntes con adjuntos, horarios, feriados, vacaciones y anuncios. Si autorizas cambios, puede crear y editar tareas y apuntes, completar, fijar y archivar tareas, marcar anuncios como leídos y elegir cursos. Si puedes gestionar los cambios de horario de un grupo, también puede cancelar una clase por una semana, moverla o cambiar su salón, y deshacer esos cambios. No puede eliminar tareas, apuntes ni otros contenidos, subir archivos ni modificar tu cuenta o tu inicio de sesión.",
+            "El asistente puede leer en tu nombre y con tus permisos los grupos, miembros con sus nombres, materias, cursos que llevas, tareas y apuntes con adjuntos, horarios, feriados, vacaciones y anuncios. Si autorizas cambios, puede crear y editar tareas y apuntes, completar, fijar y archivar tareas, marcar anuncios como leídos y elegir cursos. Si puedes gestionar los cambios de horario de un grupo, también puede cancelar una clase por una semana, moverla o cambiar su salón, y deshacer esos cambios. No puede eliminar tareas, apuntes ni otros contenidos, subir archivos ni modificar tu cuenta o tu inicio de sesión.",
             "El proveedor que eliges, por ejemplo Anthropic PBC (EE. UU.) para Claude, recibe lo consultado, incluido el contenido de otros miembros que ves en la app. El proveedor es responsable de su tratamiento según sus propias condiciones y política de privacidad. Según el proveedor, los datos pueden transferirse fuera de la UE.",
             "La conexión se guarda como un inicio de sesión (ver “Inicios de sesión y seguridad”) con la dirección IP y el identificador del programa del asistente. Las conexiones y desconexiones aparecen en el registro de seguridad. En la configuración de tu cuenta puedes ver y desconectar los asistentes cuando quieras.",
             "Como tú configuras la conexión, la base jurídica es la ejecución del contrato de uso (art. 6.1.b del RGPD)."

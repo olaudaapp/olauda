@@ -147,7 +147,7 @@
       "security": {
         "label": "Privacy",
         "title": "Keep your email address private",
-        "body": "Classmates see a pseudonym. Protect your account with a passkey or two-factor authentication, review signed-in devices, and export your data anytime."
+        "body": "Classmates see a random name until you pick your own. Protect your account with a passkey or two-factor authentication, review signed-in devices, and export your data anytime."
       }
     },
     "assistant": "Connect an AI Assistant"

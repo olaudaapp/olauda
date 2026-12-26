@@ -19,7 +19,7 @@
           "title": "Champ d’application",
           "paragraphs": [
             "Cette politique s’applique au site olauda.com, à l’application sur app.olauda.com et aux applications pour iOS et Android. Elle explique quelles données personnelles sont traitées, pourquoi, pendant combien de temps et quels sont tes droits.",
-            "Mise à jour du 23 décembre 2026"
+            "Mise à jour du 26 décembre 2026"
           ]
         },
         {
@@ -65,6 +65,7 @@
           ],
           "items": [
             "Tes paramètres de langue, thème, personnalisation, notifications et traitement par l’IA, ainsi que tes choix de cours.",
+            "Ton nom, généré au hasard tant que tu ne le changes pas, et ta photo de profil si tu en ajoutes une.",
             "La date de ton inscription et celle de ta dernière connexion.",
             "L’état de l’authentification à deux facteurs, le secret associé (chiffré) et les empreintes des codes de récupération, avec les dates de création et d’utilisation.",
             "Pour chaque clé d’accès, la clé publique, l’identifiant, le nom, les dates d’ajout et de dernière utilisation. La clé privée reste sur ton appareil.",
@@ -79,7 +80,7 @@
           "title": "Groupes et contenus",
           "paragraphs": [
             "Olauda traite les contenus créés par toi et les autres membres, dont les tâches, examens et notes avec descriptions, images et fichiers, les annonces, les emplois du temps et les remplacements. Ton appartenance au groupe et ton rôle sont enregistrés.",
-            "Les autres membres voient un pseudonyme généré au hasard et tout ce que tu publies dans le groupe. Ton adresse e-mail reste privée.",
+            "Les autres membres voient ton nom, ta photo de profil et tout ce que tu publies dans le groupe. Ton adresse e-mail reste privée. Ton nom est généré au hasard tant que tu ne le changes pas. Tu n’as pas à donner ton vrai nom.",
             "Pour les liens d’invitation, Olauda enregistre qui les a créés, utilisés ou révoqués et quand.",
             "Les personnes qui gèrent un groupe peuvent mettre des membres en sourdine ou les bloquer. Olauda peut bloquer les comptes et groupes qui enfreignent les conditions d’utilisation. Les personnes concernées et la date de début sont enregistrées.",
             "Après une heure de cours, Olauda peut te demander s’il y a eu des devoirs à la maison. Ta réponse est enregistrée. À partir des réponses de tous les membres, Olauda détermine pour le groupe s’il y en a eu. La tienne compte un peu plus ou un peu moins selon la fréquence à laquelle tes réponses précédentes étaient justes et selon ton rôle dans le groupe. Cela n’a aucun autre effet et tu peux le réinitialiser dans les paramètres du compte.",
@@ -98,7 +99,7 @@
         {
           "title": "Images et fichiers",
           "paragraphs": [
-            "Les images et fichiers joints aux tâches et notes et les images de groupe sont stockés chez Cloudinary Inc. (États-Unis). Lors de l’importation, le serveur contrôle d’abord le type et la taille. Dans les groupes avec traitement par l’IA, le contenu est ensuite vérifié automatiquement (voir « Fonctions IA »). Le fichier n’est transmis à Cloudinary qu’après. Toute personne connaissant l’adresse aléatoire d’un fichier peut l’ouvrir. Les fichiers inutilisés, notamment après suppression d’une tâche ou note ou remplacement d’une image de groupe, sont supprimés automatiquement sous environ un jour. Pour l’affichage dans l’application, les serveurs d’Olauda chez Hetzner convertissent les fichiers Word, PowerPoint et Excel en PDF. Cloudinary stocke le PDF avec l’original.",
+            "Les images et fichiers joints aux tâches et notes, les images de groupe et les photos de profil sont stockés chez Cloudinary Inc. (États-Unis). Lors de l’importation, le serveur contrôle d’abord le type et la taille. Dans les groupes avec traitement par l’IA, le contenu est ensuite vérifié automatiquement, tout comme les photos de profil (voir « Fonctions IA »). Le fichier n’est transmis à Cloudinary qu’après. Toute personne connaissant l’adresse aléatoire d’un fichier peut l’ouvrir. Les fichiers inutilisés, notamment après suppression d’une tâche ou note ou remplacement d’une image de groupe ou d’une photo de profil, sont supprimés automatiquement sous environ un jour. Pour l’affichage dans l’application, les serveurs d’Olauda chez Hetzner convertissent les fichiers Word, PowerPoint et Excel en PDF. Cloudinary stocke le PDF avec l’original.",
             "Quand tu ouvres une image ou un fichier, ton appareil le charge directement depuis Cloudinary, qui reçoit alors ton adresse IP et l’identifiant de ton navigateur.",
             "Cloudinary traite les données pour le compte d’Olauda. Le transfert aux États-Unis repose sur la décision d’adéquation de la Commission européenne relative au cadre de protection des données UE–États-Unis, auquel Cloudinary est certifié (art. 45 du RGPD). La base juridique du stockage des fichiers est l’exécution des conditions d’utilisation (art. 6, par. 1, b du RGPD)."
           ]
@@ -110,7 +111,7 @@
             "Pour ces fonctions, les contenus nécessaires à chacune sont envoyés à l’API Gemini de Google."
           ],
           "items": [
-            "Les images, PDF, aperçus des fichiers Word, PowerPoint et Excel et images de groupe sont vérifiés automatiquement avant stockage. Le contrôle porte sur les violations des conditions d’utilisation, la nécessité de faire pivoter une photo, la lisibilité et le lien avec l’école. L’image choisie à la création d’un groupe est toujours vérifiée.",
+            "Les images, PDF, aperçus des fichiers Word, PowerPoint et Excel et images de groupe sont vérifiés automatiquement avant stockage. Le contrôle porte sur les violations des conditions d’utilisation, la nécessité de faire pivoter une photo, la lisibilité et le lien avec l’école. L’image choisie à la création d’un groupe et ta photo de profil sont toujours vérifiées. Tu ne peux donc les importer qu’avec cette autorisation.",
             "À la création d’une tâche, sa matière, son cours, son titre et sa description sont envoyés avec les mêmes informations pour les tâches similaires du groupe afin de repérer les doublons.",
             "Lors de la création ou modification d’une tâche, Gemini reçoit sa matière, son cours, son type, son titre, sa description, sa remarque, les noms des pièces jointes ainsi que les images et fichiers joints pour évaluer si une résolution automatique est possible.",
             "À la demande d’un membre, Gemini rédige une solution à partir de ces données. Elle est enregistrée avec la tâche et visible par tout le groupe.",
@@ -130,7 +131,7 @@
           "title": "Assistants IA",
           "paragraphs": [
             "Tu peux connecter un assistant comme Claude à ton compte. L’assistant s’enregistre lui-même auprès d’Olauda qui conserve le nom déclaré et les adresses de retour après connexion. La connexion exige ton accord sur la page de connexion d’Olauda.",
-            "L’assistant peut lire en ton nom et avec tes droits les groupes, les membres sous leurs pseudonymes aléatoires, les matières et tes cours, les tâches et notes avec leurs pièces jointes, les emplois du temps, les vacances, les jours fériés et les annonces. Avec ton autorisation, il peut créer et modifier des tâches et notes, cocher, épingler et archiver des tâches, marquer des annonces comme lues et choisir tes cours. Si tu peux gérer les changements d’horaire d’un groupe, il peut aussi annuler un cours pour une semaine, le déplacer ou changer sa salle, et retirer ces changements. Il ne peut pas supprimer de tâches, de notes ou d’autres contenus, importer de fichiers ni modifier ton compte ou ton mode de connexion.",
+            "L’assistant peut lire en ton nom et avec tes droits les groupes, les membres avec leurs noms, les matières et tes cours, les tâches et notes avec leurs pièces jointes, les emplois du temps, les vacances, les jours fériés et les annonces. Avec ton autorisation, il peut créer et modifier des tâches et notes, cocher, épingler et archiver des tâches, marquer des annonces comme lues et choisir tes cours. Si tu peux gérer les changements d’horaire d’un groupe, il peut aussi annuler un cours pour une semaine, le déplacer ou changer sa salle, et retirer ces changements. Il ne peut pas supprimer de tâches, de notes ou d’autres contenus, importer de fichiers ni modifier ton compte ou ton mode de connexion.",
             "Les informations consultées, y compris les contenus des autres membres visibles dans l’application, sont envoyées au fournisseur que tu choisis, par exemple Anthropic PBC (États-Unis) pour Claude. Ce fournisseur est responsable de ses traitements selon ses propres conditions et sa politique de confidentialité. Selon le fournisseur, des données peuvent être transférées hors de l’UE.",
             "L’accès est enregistré comme une connexion (voir « Connexions et sécurité ») avec l’adresse IP et l’identifiant du programme de l’assistant. Ses connexions et déconnexions figurent dans le journal de sécurité. Tu peux voir et déconnecter les assistants à tout moment dans les paramètres du compte.",
             "Puisque tu établis la connexion, la base juridique est l’exécution du contrat d’utilisation (art. 6, par. 1, b du RGPD)."

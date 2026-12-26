@@ -43,7 +43,7 @@
         },
         "items": {
           "list_groups": "Your groups and your role in each.",
-          "list_members": "A group’s members by pseudonym and role, never with their email addresses.",
+          "list_members": "A group’s members by name and role, never with their email addresses.",
           "list_subjects": "A group’s subjects and their courses.",
           "list_my_courses": "The courses you take in a group.",
           "list_tasks": "Current or archived tasks, optionally by subject, date, or only open ones, and whether you’ve checked off, pinned, or archived each.",
@@ -75,7 +75,7 @@
           "reach": "It can’t upload files or touch your account, its sign-in, or other members’ settings.",
           "member": "It acts as you, in the groups you’re a member of, with the permissions you have there. It sees nothing you couldn’t see in the app.",
           "courses": "It leaves out tasks and notes of courses you don’t take.",
-          "emails": "It sees other members only by their pseudonyms, never their email addresses.",
+          "emails": "It sees other members only by name, never their email addresses.",
           "pace": "It can make only a limited number of changes in a short time, so an assistant gone wrong can’t flood your group."
         }
       },
@@ -248,7 +248,7 @@
       "your-data": {
         "title": "Your data and account",
         "description": "What others see of you, how to get a copy of your data, and how to delete your account.",
-        "keywords": "privacy gdpr export download delete account name pseudonym alias email visible"
+        "keywords": "privacy gdpr export download delete account name profile picture photo pseudonym alias email visible"
       },
       "troubleshooting": {
         "title": "If something isn’t working",

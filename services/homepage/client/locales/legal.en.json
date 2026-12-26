@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com, the app at app.olauda.com and the apps for iOS and Android. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: December 23, 2026"
+            "Last updated: December 26, 2026"
           ]
         },
         {
@@ -65,6 +65,7 @@
           ],
           "items": [
             "your settings (language, colour scheme, personalisation, notifications, AI processing) and your course selection,",
+            "your name, which is randomly generated until you change it, and your profile picture if you add one,",
             "when you registered and when you last signed in,",
             "whether two-factor authentication is enabled, the secret it needs (encrypted) and your recovery codes (as a hash only), each with when they were created and used,",
             "your passkeys: their public key, identifier and name, and when they were added and last used. The private key never leaves your device,",
@@ -79,7 +80,7 @@
           "title": "Groups and content",
           "paragraphs": [
             "In groups we process the content you and other members create: tasks, exams and notes with descriptions, images and files, announcements, and timetables and substitutions. We also store your membership and your role.",
-            "Other members only see you under a randomly generated name, not your email address. They do see everything you post in the group.",
+            "Other members see your name, your profile picture and everything you post in the group, but not your email address. Your name is randomly generated until you change it; you do not have to give your real name.",
             "For invite links, we store who created, used or revoked them and when.",
             "Whoever manages a group can mute or ban members, and we can ban accounts and groups that violate our Terms of Service. We store who is muted or banned and since when.",
             "After a lesson, Olauda can ask you whether it gave homework. We store your answer. From the answers of all members, Olauda works out for the group whether there was homework. Your answer counts a little more or less depending on how often your earlier answers were right and which role you have in the group. This has no other effect, and you can reset it in your account settings.",
@@ -98,7 +99,7 @@
         {
           "title": "Images and files",
           "paragraphs": [
-            "Images and files you attach to tasks and notes, and group pictures, are stored with Cloudinary Inc. (USA). When you upload a file, our server first checks its type and size. In groups with AI processing, its content is then checked automatically (see \"AI features\"). Only after that is it passed on to Cloudinary. Each file can be opened via a randomly generated address; anyone who knows that address can open the file. Files that are no longer used, for example because the task or note was deleted or the group picture replaced, are deleted automatically, within about a day. So that Word, PowerPoint and Excel files can be displayed in the app, our server converts them to PDF; the conversion runs on our own servers at Hetzner, and the PDF is stored with Cloudinary alongside the original.",
+            "Images and files you attach to tasks and notes, group pictures and profile pictures are stored with Cloudinary Inc. (USA). When you upload a file, our server first checks its type and size. In groups with AI processing, its content is then checked automatically, as are all profile pictures (see \"AI features\"). Only after that is it passed on to Cloudinary. Each file can be opened via a randomly generated address; anyone who knows that address can open the file. Files that are no longer used, for example because the task or note was deleted or a group or profile picture replaced, are deleted automatically, within about a day. So that Word, PowerPoint and Excel files can be displayed in the app, our server converts them to PDF; the conversion runs on our own servers at Hetzner, and the PDF is stored with Cloudinary alongside the original.",
             "When you open an image or file, your device loads it directly from Cloudinary. Cloudinary receives your IP address and your browser identifier for this.",
             "Cloudinary processes the data on our behalf. The transfer to the USA is based on the European Commission's adequacy decision for the EU-U.S. Data Privacy Framework, under which Cloudinary is certified (Art. 45 GDPR). The legal basis for storing the files is the performance of our Terms of Service (Art. 6(1)(b) GDPR)."
           ]
@@ -110,7 +111,7 @@
             "For these features, we send the content each one needs to Google's Gemini API:"
           ],
           "items": [
-            "Uploaded images and PDFs, the preview of uploaded Word, PowerPoint and Excel files, and group pictures are checked automatically before they are stored: whether they violate the Terms of Service, whether a photo needs to be rotated, whether it is legible and whether it relates to school. The picture you choose when creating a group is always checked.",
+            "Uploaded images and PDFs, the preview of uploaded Word, PowerPoint and Excel files, and group pictures are checked automatically before they are stored: whether they violate the Terms of Service, whether a photo needs to be rotated, whether it is legible and whether it relates to school. The picture you choose when creating a group and your profile picture are always checked, so you can only upload them with this permission.",
             "When a task is created, its subject, course, title and description are sent to Gemini together with the same details of the group's tasks that could match, to detect tasks entered twice.",
             "When a task is created or changed, its subject, course, type, title, description, note, the names of its attachments and the attached images and files are sent to Gemini to determine whether the task can be solved automatically.",
             "At a group member's request, Gemini writes a solution to the task from these details. The solution is stored with the task and is visible to all members of the group.",
@@ -130,7 +131,7 @@
           "title": "AI assistants",
           "paragraphs": [
             "You can connect an AI assistant such as Claude to your Olauda account. The assistant registers with Olauda itself; we store the name it gives and the addresses it returns to after signing in. It is connected only once you agree on Olauda's sign-in page.",
-            "After that, the assistant can read in your groups on your behalf and with your permissions: groups, members under their randomly generated names, subjects and your courses, tasks and notes with their attachments, schedules, holidays and announcements. If you allow it to make changes, it can also create and edit tasks and notes, check off, pin and archive tasks, mark announcements as read and choose your courses. If you may manage schedule changes in a group, it can also cancel a lesson for a week, move it or change its room, and take such changes back. It cannot delete tasks, notes or other content, upload files or change your account or how you sign in.",
+            "After that, the assistant can read in your groups on your behalf and with your permissions: groups, members by name, subjects and your courses, tasks and notes with their attachments, schedules, holidays and announcements. If you allow it to make changes, it can also create and edit tasks and notes, check off, pin and archive tasks, mark announcements as read and choose your courses. If you may manage schedule changes in a group, it can also cancel a lesson for a week, move it or change its room, and take such changes back. It cannot delete tasks, notes or other content, upload files or change your account or how you sign in.",
             "What the assistant retrieves goes to its provider, for Claude for example Anthropic PBC (USA), which processes it under its own terms and privacy policy. This includes content other members created in your groups, as you see it in the app. You choose the provider yourself; it is responsible for its own processing, not us. Depending on the provider, data may be transferred to countries outside the EU.",
             "We store the connection like a sign-in (see \"Sign-ins and security\"), with the IP address and program identifier the assistant uses. Connecting and disconnecting it appears in the security log. In your account settings you can see your connected assistants and disconnect them at any time.",
             "The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR), since you set up the connection yourself."

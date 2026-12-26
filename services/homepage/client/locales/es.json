@@ -147,7 +147,7 @@
       "security": {
         "label": "Privacidad",
         "title": "Mantén tu correo en privado",
-        "body": "Tu clase ve un seudónimo. Protege tu cuenta con una llave de acceso o autenticación de dos factores, revisa tus sesiones y exporta tus datos cuando quieras."
+        "body": "Tu clase ve un nombre aleatorio hasta que elijas el tuyo. Protege tu cuenta con una llave de acceso o autenticación de dos factores, revisa tus sesiones y exporta tus datos cuando quieras."
       }
     },
     "assistant": "Conectar un asistente de IA"

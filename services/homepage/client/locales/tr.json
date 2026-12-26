@@ -147,7 +147,7 @@
       "security": {
         "label": "Gizlilik",
         "title": "E-posta adresini gizli tut",
-        "body": "Sınıfın bir takma ad görür. Hesabını geçiş anahtarı veya iki faktörlü kimlik doğrulamayla koru, cihazlarını kontrol et ve verilerini istediğin zaman dışa aktar."
+        "body": "Sen kendi adını seçene kadar sınıfın rastgele bir ad görür. Hesabını geçiş anahtarı veya iki faktörlü kimlik doğrulamayla koru, cihazlarını kontrol et ve verilerini istediğin zaman dışa aktar."
       }
     },
     "assistant": "Yapay zeka asistanı bağla"

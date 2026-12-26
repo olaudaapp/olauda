@@ -43,7 +43,7 @@
         },
         "items": {
           "list_groups": "Tes groupes et ton rôle dans chacun.",
-          "list_members": "Membres du groupe par pseudonyme et rôle, sans adresse e-mail.",
+          "list_members": "Membres du groupe par nom et rôle, sans adresse e-mail.",
           "list_subjects": "Matières du groupe et cours associés.",
           "list_my_courses": "Cours que tu suis dans un groupe.",
           "list_tasks": "Tâches en cours ou archivées, avec filtres par matière, par date ou limités aux tâches à faire, et indication de celles que tu as cochées, épinglées ou archivées.",
@@ -75,7 +75,7 @@
           "reach": "Il ne peut pas importer de fichiers ni modifier ton compte, ta connexion ou les paramètres des autres membres.",
           "member": "Il agit en ton nom dans tes groupes avec les mêmes droits que toi. Il ne voit que ce que tu peux voir dans l’appli.",
           "courses": "Il ignore les tâches et notes des cours que tu ne suis pas.",
-          "emails": "Il voit les pseudonymes des autres membres, jamais leurs adresses e-mail.",
+          "emails": "Il voit les noms des autres membres, jamais leurs adresses e-mail.",
           "pace": "Le nombre de modifications rapprochées est limité pour éviter qu’un assistant ne surcharge le groupe par erreur."
         }
       },
@@ -248,7 +248,7 @@
       "your-data": {
         "title": "Tes données et ton compte",
         "description": "Ce que les autres voient de toi, comment obtenir une copie de tes données et comment supprimer ton compte.",
-        "keywords": "confidentialité rgpd exporter télécharger supprimer compte nom pseudonyme e-mail visible"
+        "keywords": "confidentialité rgpd exporter télécharger supprimer compte nom photo profil pseudonyme e-mail visible"
       },
       "troubleshooting": {
         "title": "Si quelque chose ne marche pas",

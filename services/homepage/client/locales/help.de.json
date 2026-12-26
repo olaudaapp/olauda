@@ -43,7 +43,7 @@
         },
         "items": {
           "list_groups": "Deine Gruppen und deine Rolle in jeder.",
-          "list_members": "Die Mitglieder einer Gruppe mit Pseudonym und Rolle, nie mit E-Mail-Adresse.",
+          "list_members": "Die Mitglieder einer Gruppe mit Name und Rolle, nie mit E-Mail-Adresse.",
           "list_subjects": "Die Fächer einer Gruppe und ihre Kurse.",
           "list_my_courses": "Die Kurse, die du in einer Gruppe belegst.",
           "list_tasks": "Aktuelle oder archivierte Aufgaben, auf Wunsch nach Fach, Datum oder nur offene, und ob du sie abgehakt, angeheftet oder archiviert hast.",
@@ -75,7 +75,7 @@
           "reach": "Er kann keine Dateien hochladen und weder dein Konto, deine Anmeldung noch die Einstellungen anderer Mitglieder anfassen.",
           "member": "Er handelt als du, in den Gruppen, in denen du Mitglied bist, mit den Rechten, die du dort hast. Er sieht nichts, was du in der App nicht auch sehen könntest.",
           "courses": "Aufgaben und Notizen von Kursen, die du nicht belegst, lässt er aus.",
-          "emails": "Andere Mitglieder sieht er nur unter ihrem Pseudonym, nie mit E-Mail-Adresse.",
+          "emails": "Andere Mitglieder sieht er nur mit ihrem Namen, nie mit E-Mail-Adresse.",
           "pace": "Er kann in kurzer Zeit nur begrenzt viele Änderungen machen, damit ein fehlgeleiteter Assistent deine Gruppe nicht überflutet."
         }
       },
@@ -248,7 +248,7 @@
       "your-data": {
         "title": "Deine Daten und dein Konto",
         "description": "Was andere von dir sehen, wie du eine Kopie deiner Daten bekommst und wie du dein Konto löschst.",
-        "keywords": "datenschutz dsgvo export herunterladen löschen konto name pseudonym e-mail sichtbar"
+        "keywords": "datenschutz dsgvo export herunterladen löschen konto name profilbild foto pseudonym e-mail sichtbar"
       },
       "troubleshooting": {
         "title": "Wenn etwas nicht klappt",

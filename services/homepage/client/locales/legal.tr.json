@@ -19,7 +19,7 @@
           "title": "Kapsam",
           "paragraphs": [
             "Bu politika olauda.com sitesini, app.olauda.com adresindeki uygulamayı ve iOS ile Android uygulamalarını kapsar. Hangi kişisel verilerin neden işlendiğini, ne kadar saklandığını ve haklarını açıklar.",
-            "Son güncelleme 23 Aralık 2026"
+            "Son güncelleme 26 Aralık 2026"
           ]
         },
         {
@@ -65,6 +65,7 @@
           ],
           "items": [
             "Dil, renk teması, kişiselleştirme, bildirim ve yapay zeka ile işleme ayarların ile kurs seçimlerin.",
+            "Sen değiştirene kadar rastgele oluşturulan adın ve eklersen profil resmin.",
             "Kayıt ve son oturum açma zamanların.",
             "İki faktörlü kimlik doğrulamanın açık olup olmadığı, gerekli gizli anahtar (şifrelenmiş) ve kurtarma kodların (yalnızca özetleri) ile oluşturulma ve kullanım zamanları.",
             "Geçiş anahtarlarının açık anahtarı, kimliği, adı, eklenme ve son kullanım zamanları. Özel anahtar cihazında kalır.",
@@ -79,7 +80,7 @@
           "title": "Gruplar ve içerik",
           "paragraphs": [
             "Gruplarda senin ve diğer üyelerin oluşturduğu görevler, sınavlar ve notlar açıklama, görsel ve dosyalarıyla birlikte işlenir. Duyurular, ders programları ve öğretmen değişiklikleri de işlenir. Üyeliğin ve rolün kaydedilir.",
-            "Diğer üyeler seni rastgele oluşturulan bir adla görür. E-posta adresini göremezler ancak grupta paylaştığın her şeyi görürler.",
+            "Diğer üyeler adını, profil resmini ve grupta paylaştığın her şeyi görür. E-posta adresini göremezler. Adın, sen değiştirene kadar rastgele oluşturulur. Gerçek adını vermen gerekmez.",
             "Davet bağlantılarını kimin ne zaman oluşturduğu, kullandığı veya iptal ettiği kaydedilir.",
             "Bir grubu yönetenler üyeleri sessize alabilir veya yasaklayabilir. Olauda, kullanım koşullarını ihlal eden hesapları ve grupları yasaklayabilir. Kimin ne zamandan beri sessize alındığı veya yasaklandığı kaydedilir.",
             "Bir ders saatinden sonra Olauda sana ev ödevi verilip verilmediğini sorabilir. Yanıtın kaydedilir. Olauda tüm üyelerin yanıtlarından grup için ödev verilip verilmediğini belirler. Yanıtın, önceki yanıtlarının ne sıklıkla doğru çıktığına ve gruptaki rolüne göre biraz daha fazla veya az ağırlık taşır. Bunun başka bir etkisi yoktur ve bunu hesap ayarlarından sıfırlayabilirsin.",
@@ -98,7 +99,7 @@
         {
           "title": "Görseller ve dosyalar",
           "paragraphs": [
-            "Görevlere ve notlara eklediğin görsel ve dosyalar ile grup resimleri Cloudinary Inc. (ABD) tarafından saklanır. Bir dosya yüklediğinde sunucu önce türünü ve boyutunu kontrol eder. Yapay zeka ile işlemenin açık olduğu gruplarda içerik ardından otomatik olarak incelenir (“Yapay zeka özellikleri” bölümüne bak). Dosya ancak bundan sonra Cloudinary’ye aktarılır. Her dosyanın rastgele oluşturulmuş adresini bilen herkes dosyayı açabilir. Örneğin görev veya not silindiğinde ya da grup resmi değiştirildiğinde kullanılmayan dosyalar yaklaşık bir gün içinde otomatik olarak silinir. Word, PowerPoint ve Excel dosyalarını uygulamada göstermek için Olauda’nın Hetzner’deki sunucuları bunları PDF’ye dönüştürür. PDF ve özgün dosya Cloudinary’de saklanır.",
+            "Görevlere ve notlara eklediğin görsel ve dosyalar ile grup ve profil resimleri Cloudinary Inc. (ABD) tarafından saklanır. Bir dosya yüklediğinde sunucu önce türünü ve boyutunu kontrol eder. Yapay zeka ile işlemenin açık olduğu gruplarda içerik ardından otomatik olarak incelenir, profil resimleri ise her zaman incelenir (“Yapay zeka özellikleri” bölümüne bak). Dosya ancak bundan sonra Cloudinary’ye aktarılır. Her dosyanın rastgele oluşturulmuş adresini bilen herkes dosyayı açabilir. Örneğin görev veya not silindiğinde ya da grup veya profil resmi değiştirildiğinde kullanılmayan dosyalar yaklaşık bir gün içinde otomatik olarak silinir. Word, PowerPoint ve Excel dosyalarını uygulamada göstermek için Olauda’nın Hetzner’deki sunucuları bunları PDF’ye dönüştürür. PDF ve özgün dosya Cloudinary’de saklanır.",
             "Bir görseli veya dosyayı açtığında cihazın onu doğrudan Cloudinary’den yükler. Cloudinary bunun için IP adresini ve tarayıcı tanımlayıcını alır.",
             "Cloudinary verileri Olauda adına işler. ABD’ye aktarım, Cloudinary’nin sertifikalı olduğu AB-ABD Veri Gizliliği Çerçevesi için Avrupa Komisyonunun verdiği yeterlilik kararına dayanır (GDPR md. 45). Dosyaların saklanmasının hukuki dayanağı kullanım koşullarının ifasıdır (GDPR md. 6/1-b)."
           ]
@@ -110,7 +111,7 @@
             "Bu özellikler için her birinin gerektirdiği içerik Google’ın Gemini API’sine gönderilir."
           ],
           "items": [
-            "Yüklenen görseller ve PDF’ler, Word, PowerPoint ve Excel önizlemeleri ve grup resimleri kaydedilmeden önce otomatik olarak kontrol edilir. Kullanım koşullarına aykırılık, fotoğrafın döndürülmesi gerekip gerekmediği, okunaklılık ve okulla ilgisi incelenir. Grup oluştururken seçtiğin resim her zaman kontrol edilir.",
+            "Yüklenen görseller ve PDF’ler, Word, PowerPoint ve Excel önizlemeleri ve grup resimleri kaydedilmeden önce otomatik olarak kontrol edilir. Kullanım koşullarına aykırılık, fotoğrafın döndürülmesi gerekip gerekmediği, okunaklılık ve okulla ilgisi incelenir. Grup oluştururken seçtiğin resim ve profil resmin her zaman kontrol edilir. Bu nedenle bunları yalnızca bu izinle yükleyebilirsin.",
             "Aynı görevin iki kez girilmesini önlemek için yeni görevin dersi, kursu, başlığı ve açıklaması ile gruptaki olası eşleşmelerin aynı bilgileri Gemini’ye iletilir.",
             "Bir görev oluşturulduğunda veya değiştirildiğinde otomatik çözümün mümkün olup olmadığını değerlendirmek için dersi, kursu, türü, başlığı, açıklaması, ek açıklaması, eklerin adları, görseller ve dosyalar Gemini’ye gönderilir.",
             "Bir üye isterse Gemini bu bilgilerden bir çözüm yazar. Çözüm görevle birlikte kaydedilir ve tüm grup üyelerine görünür.",
@@ -130,7 +131,7 @@
           "title": "Yapay zeka asistanları",
           "paragraphs": [
             "Olauda hesabına Claude gibi bir asistan bağlayabilirsin. Asistan kendi kaydını yapar. Bildirdiği ad ve oturum açtıktan sonra döndüğü adresler saklanır. Bağlantı ancak Olauda’nın oturum açma sayfasında onay verdiğinde kurulur.",
-            "Asistan senin adına ve izinlerinle grupları, rastgele takma adlarıyla üyeleri, dersleri ve aldığın kursları, ekleriyle birlikte görev ve notları, ders programlarını, tatilleri ve duyuruları okuyabilir. Değişikliklere izin verirsen görev ve not oluşturup düzenleyebilir, görevleri işaretleyebilir, sabitleyebilir ve arşivleyebilir, duyuruları okundu olarak işaretleyebilir ve kurslarını seçebilir. Bir grubun program değişikliklerini yönetebiliyorsan bir ders saatini bir haftalığına iptal edebilir, taşıyabilir veya dersliğini değiştirebilir ve bu değişiklikleri geri alabilir. Görevleri, notları ve diğer içerikleri silemez, dosya yükleyemez, hesabını veya oturum açma yöntemini değiştiremez.",
+            "Asistan senin adına ve izinlerinle grupları, adlarıyla üyeleri, dersleri ve aldığın kursları, ekleriyle birlikte görev ve notları, ders programlarını, tatilleri ve duyuruları okuyabilir. Değişikliklere izin verirsen görev ve not oluşturup düzenleyebilir, görevleri işaretleyebilir, sabitleyebilir ve arşivleyebilir, duyuruları okundu olarak işaretleyebilir ve kurslarını seçebilir. Bir grubun program değişikliklerini yönetebiliyorsan bir ders saatini bir haftalığına iptal edebilir, taşıyabilir veya dersliğini değiştirebilir ve bu değişiklikleri geri alabilir. Görevleri, notları ve diğer içerikleri silemez, dosya yükleyemez, hesabını veya oturum açma yöntemini değiştiremez.",
             "Asistanın aldığı veriler, uygulamada görebildiğin diğer üyelerin içerikleri dahil, seçtiğin sağlayıcıya gider. Örneğin Claude için bu sağlayıcı Anthropic PBC’dir (ABD). Sağlayıcı kendi koşulları ve gizlilik politikası kapsamında yaptığı işlemlerden kendisi sorumludur. Sağlayıcıya bağlı olarak veriler AB dışındaki ülkelere aktarılabilir.",
             "Bağlantı asistanın IP adresi ve program tanımlayıcısıyla bir oturum gibi kaydedilir (“Oturumlar ve güvenlik” bölümüne bak). Bağlama ve bağlantıyı kesme işlemleri güvenlik günlüğünde görünür. Hesap ayarlarından asistanlarını görebilir ve bağlantılarını istediğin zaman kesebilirsin.",
             "Bağlantıyı sen kurduğun için hukuki dayanak kullanıcı sözleşmesinin ifasıdır (GDPR md. 6/1-b)."
