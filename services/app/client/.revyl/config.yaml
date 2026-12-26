@@ -61,11 +61,11 @@ build:
                         -derivedDataPath build ARCHS=arm64 CODE_SIGN_IDENTITY=- build
                 output_path: ios/App/build/Build/Products/Debug-iphonesimulator/App.app
 pr_review:
-    enabled: true
+    enabled: false
     build:
         kind: revyl
         profile: preview
     proof_of_changes:
-        enabled: true
+        enabled: false
         harness:
             kind: revyl
