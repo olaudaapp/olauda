@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT g.id, g.name, avatar.public_id AS \"avatar_public_id?\", g.group_type AS \"group_type: GroupType\",\n                      g.owner_id, g.created_at, g.banned_at, u.email AS owner_email,\n                      (SELECT COUNT(*) FROM user_roles WHERE tenant_id = g.id) AS \"member_count!\",\n                      (SELECT COUNT(*) FROM items WHERE tenant_id = g.id) AS \"item_count!\"\n               FROM groups g\n               JOIN users u ON u.id = g.owner_id\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               WHERE g.id = $1",
+  "query": "SELECT g.id, g.name, avatar.public_id AS \"avatar_public_id?\", g.group_type AS \"group_type: GroupType\",\n                      g.owner_id, g.created_at, g.banned_at, u.email AS owner_email,\n                      u.name AS \"owner_name!\",\n                      members.n AS \"member_count!\", items.n AS \"item_count!\"\n               FROM groups g\n               JOIN users u ON u.id = g.owner_id\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               CROSS JOIN LATERAL (SELECT COUNT(*) AS n FROM user_roles WHERE tenant_id = g.id) members\n               CROSS JOIN LATERAL (SELECT COUNT(*) AS n FROM items WHERE tenant_id = g.id) items\n               WHERE ($1::text IS NULL OR g.name ILIKE $1 OR u.email ILIKE $1 OR g.id = $2)\n                 AND ($3::text IS NULL OR g.group_type = $3)\n               ORDER BY\n                 CASE WHEN $4 = 'name' AND $5 = 'asc' THEN g.name END ASC,\n                 CASE WHEN $4 = 'name' AND $5 = 'desc' THEN g.name END DESC,\n                 CASE WHEN $4 = 'memberCount' AND $5 = 'asc' THEN members.n END ASC,\n                 CASE WHEN $4 = 'memberCount' AND $5 = 'desc' THEN members.n END DESC,\n                 CASE WHEN $4 = 'itemCount' AND $5 = 'asc' THEN items.n END ASC,\n                 CASE WHEN $4 = 'itemCount' AND $5 = 'desc' THEN items.n END DESC,\n                 CASE WHEN $5 = 'asc' THEN g.created_at END ASC,\n                 g.created_at DESC,\n                 g.id\n               LIMIT $6 OFFSET $7",
   "describe": {
     "columns": [
       {
@@ -93,12 +93,23 @@
       },
       {
         "ordinal": 8,
+        "name": "owner_name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
         "name": "member_count!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "item_count!",
         "type_info": "Int8",
         "origin": "Expression"
@@ -106,21 +117,28 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid"
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
       ]
     },
     "nullable": [
       false,
       false,
+      false,
+      false,
+      false,
+      false,
       true,
       false,
-      false,
-      false,
       true,
-      false,
       null,
       null
     ]
   },
-  "hash": "149f7fd65a8b397bc701a075e2d7f396a815262d414b20c0d4d40223d571d94b"
+  "hash": "d528ee8abb1cc588c04fbba3f146e6f2c79df25361d97d78569ebd330d8ce909"
 }

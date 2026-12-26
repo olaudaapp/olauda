@@ -83,6 +83,7 @@ struct ItemRow {
     solution: Option<String>,
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
+    creator_name: Option<String>,
     creator_email: Option<String>,
     takes_course: bool,
 }
@@ -123,9 +124,7 @@ impl ItemRow {
             individual_dates,
             length_mins: self.length_mins,
             created_by: self.created_by,
-            created_by_name: self
-                .created_by
-                .map(|uid| crate::common::name_generator::generate_user_name(&uid.to_string())),
+            created_by_name: self.creator_name,
             created_by_email: self.creator_email.filter(|_| include_creator_email),
             editors,
             editor_note: self.editor_note,
@@ -148,7 +147,8 @@ async fn editors_of_items(
     }
 
     let rows = sqlx::query!(
-        r#"SELECT ie.item_id, ie.user_id, ie.edited_at, u.email AS "email?: String"
+        r#"SELECT ie.item_id, ie.user_id, ie.edited_at, u.name AS "name?",
+                  u.email AS "email?: String"
            FROM item_editors ie
            LEFT JOIN users u ON u.id = ie.user_id
            WHERE ie.item_id = ANY($1)
@@ -162,9 +162,7 @@ async fn editors_of_items(
     for row in rows {
         by_item.entry(row.item_id).or_default().push(ItemEditorDto {
             id: row.user_id,
-            name: row
-                .user_id
-                .map(|uid| crate::common::name_generator::generate_user_name(&uid.to_string())),
+            name: row.name,
             email: row.email.filter(|_| include_email),
             edited_at: row.edited_at,
         });
@@ -224,7 +222,7 @@ impl ItemsService {
                             AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')
                       ) AS "solution?",
                       i.created_at, i.updated_at,
-                      u.email as "creator_email?: String",
+                      u.name AS "creator_name?", u.email as "creator_email?: String",
                       m.takes_course as "takes_course!",
                       (
                           m.takes_course
@@ -352,6 +350,7 @@ impl ItemsService {
                     solution: r.solution,
                     created_at: r.created_at,
                     updated_at: r.updated_at,
+                    creator_name: r.creator_name,
                     creator_email: r.creator_email,
                     takes_course: r.takes_course,
                 }
@@ -405,7 +404,7 @@ impl ItemsService {
                             AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')
                       ) AS "solution?",
                       i.created_at, i.updated_at,
-                      u.email as "creator_email?: String",
+                      u.name AS "creator_name?", u.email as "creator_email?: String",
                       (
                           i.subject_id IS NULL
                           OR s.category = 'core'

@@ -24,8 +24,8 @@ nouveau à tout moment dans les paramètres de ton compte.
 account            Ton compte : adresse e-mail, si un mot de passe et
                    l’authentification à deux facteurs sont configurés,
                    paramètres (langue, thème, personnalisation), inscription
-                   et dernière connexion, ainsi que le nom généré
-                   aléatoirement sous lequel les autres membres te voient.
+                   et dernière connexion, ainsi que le nom sous lequel les
+                   autres membres te voient.
 linkedAccounts     Services de connexion associés à ton compte (Google, Apple),
                    avec ton identifiant de compte et ton adresse e-mail chez ce
                    service.
@@ -35,7 +35,8 @@ groups             Tes adhésions à des groupes et tes rôles, ta sélection de
                    révoqués, et les groupes pour lesquels tu as un abonnement
                    au calendrier.
 content            Ce que tu as créé toi-même : tâches et examens, notes,
-                   fichiers et photos de groupe importés, et annonces.
+                   fichiers, photos de groupe et de profil importés, et
+                   annonces.
 interactions       Tâches que tu as cochées, épinglées, archivées ou
                    conservées, tâches que tu as modifiées, annonces que tu as
                    lues et tes réponses à la question de savoir s’il y avait
@@ -92,8 +93,8 @@ joints est supprimée.
 3. Destinataires
 ----------------
 
-- Les membres de tes groupes voient les contenus que tu y publies, ton rôle et
-  ton nom généré aléatoirement, mais pas ton adresse e-mail.
+- Les membres de tes groupes voient les contenus que tu y publies, ton rôle,
+  ton nom et ta photo de profil, mais pas ton adresse e-mail.
 - Hetzner Online GmbH (Allemagne) exploite les serveurs et les bases de données
   pour le compte d’Olauda.
 - Cloudinary Inc. (États-Unis) stocke les images et fichiers importés pour le

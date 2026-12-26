@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT na.note_id, na.id, na.created_by, na.created_at, na.asset_id,\n                  u.email AS \"creator_email?: String\"\n           FROM note_attachments na\n           LEFT JOIN users u ON u.id = na.created_by\n           WHERE na.note_id = ANY($1)\n           ORDER BY na.created_at, na.id",
+  "query": "SELECT na.note_id, na.id, na.created_by, na.created_at, na.asset_id,\n                  u.name AS \"creator_name?\", u.email AS \"creator_email?: String\"\n           FROM note_attachments na\n           LEFT JOIN users u ON u.id = na.created_by\n           WHERE na.note_id = ANY($1)\n           ORDER BY na.created_at, na.id",
   "describe": {
     "columns": [
       {
@@ -60,6 +60,17 @@
       },
       {
         "ordinal": 5,
+        "name": "creator_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
         "name": "creator_email?: String",
         "type_info": "Text",
         "origin": {
@@ -81,8 +92,9 @@
       true,
       false,
       false,
+      true,
       false
     ]
   },
-  "hash": "515abc26120f8f6dd0f421ab972c7db021e88b5f7aa6634b3c75f0f8dc51511b"
+  "hash": "7e7d3f9e7777c727cfd5603880a52fafa2ade9cab026a53a8eb26bc08c5b5c04"
 }

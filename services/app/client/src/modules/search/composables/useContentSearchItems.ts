@@ -179,11 +179,11 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
   const memberItems = computed<SearchItem[]>(() =>
     (members.data.value ?? []).map((member) => ({
       id: `member-${member.userId}`,
-      label: member.generatedName,
+      label: member.name,
       parent: t('groups.members.title'),
       description: roleLabels.value[member.role],
       kind: 'link',
-      avatar: { name: member.generatedName },
+      avatar: { name: member.name, picture: member.avatarUrl },
       run: () => router.push(groupMemberRoute(groupId.value, member.userId)),
       searchOnly: true,
     })),

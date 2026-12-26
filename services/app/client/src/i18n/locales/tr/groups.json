@@ -32,19 +32,9 @@
     }
   },
   "picture": {
-    "crop": {
-      "title": "Resmi ayarla",
-      "hint": {
-        "mouse": "Resmi konumlandırmak için sürükle. Yakınlaştırmak için kaydır veya kaydırıcıyı kullan.",
-        "touch": "Resmi konumlandırmak için sürükle. Yakınlaştırmak için kaydırıcıyı kullan."
-      },
-      "image": "Kırpılacak resim",
-      "move": "Resmi ok tuşlarıyla taşı",
-      "zoom": "Yakınlaştırma"
-    },
     "confirm_delete": {
       "title": "Grup resmi silinsin mi?",
-      "description": "Grup bunun yerine baş harflerini gösterir."
+      "description": "Resim kalıcı olarak silinecek."
     }
   },
   "holiday_source": "Resmi tatiller ve okul tatilleri, bunları resmi yayınlardan derleyen {source} kaynağından gelir. Olauda hiçbir devlet kurumunu veya okul yönetimini temsil etmez.",
@@ -139,7 +129,7 @@
       "sections": [
         {
           "title": "Üye listesi",
-          "description": "Üyeler verilerini korumak için oluşturulmuş bir takma adla görünür. Yönetmek için bir üye seç."
+          "description": "Herkes rastgele bir adla başlar ve bunu hesap ayarlarından değiştirebilir. Yönetmek için bir üye seç."
         },
         {
           "title": "Roller",
@@ -300,9 +290,6 @@
     "go_to_groups": "Gruplara git",
     "delete": "Grubu sil",
     "change_picture": "Grup resmini değiştir",
-    "upload_picture": "Resim yükle",
-    "take_photo": "Fotoğraf çek",
-    "delete_picture": "Resmi sil",
     "remove_and_ban": "Kaldır ve yasakla",
     "unban": "Yasağı kaldır",
     "show_all_members": "Tüm üyeleri göster",
@@ -336,9 +323,7 @@
     "load_holiday_regions": "Konumlar yüklenemedi.",
     "save_picture": "Grup resmi kaydedilemedi.",
     "delete_picture": "Grup resmi kaldırılamadı.",
-    "upload_picture": "Resim yüklenemedi.",
     "read_picture": "Dosya okunamadı.",
-    "picture_invalid": "Bir resim dosyası seç.",
     "save_permission": "İzin kaydedilemedi.",
     "change_role": "Rol değiştirilemedi.",
     "remove_member": "Üye kaldırılamadı.",

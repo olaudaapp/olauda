@@ -46,7 +46,7 @@ const memberCountLabel = computed(() =>
 const searchQuery = ref('');
 const filteredMembers = computed(() =>
   rankByQuery(members.value, searchQuery.value, (member) => [
-    { text: member.generatedName, weight: 1 },
+    { text: member.name, weight: 1 },
     { text: roleLabels.value[member.role], weight: 0.8 },
   ]),
 );
@@ -137,11 +137,15 @@ const groupId = useGroupPageId();
           :to="groupMemberRoute(groupId, member.userId)"
         >
           <template #icon>
-            <BaseAvatar :name="member.generatedName" :size="10" />
+            <BaseAvatar
+              :name="member.name"
+              :picture="member.avatarUrl"
+              :size="10"
+            />
           </template>
           <template #label>
             <span class="flex min-w-0 items-center gap-2">
-              <span class="truncate">{{ member.generatedName }}</span>
+              <span class="truncate">{{ member.name }}</span>
               <span
                 v-if="isSelf(member)"
                 class="shrink-0 rounded-full bg-action px-2 text-xs/5 font-semibold text-on-action"

@@ -1,5 +1,7 @@
 use crate::error::{AppError, AppResult};
 
+/// The database holds names to the same length (`users_name_check`).
+pub const USER_NAME_MAX_CHARS: usize = 50;
 pub const GROUP_NAME_MAX_CHARS: usize = 100;
 pub const SUBJECT_NAME_MAX_CHARS: usize = 60;
 pub const COURSE_NAME_MAX_CHARS: usize = 60;

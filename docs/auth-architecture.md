@@ -247,7 +247,7 @@ other route pins the audience `https://api.olauda.com` and refuses it. The
 endpoint serves MCP's Streamable HTTP transport without server-sent streams
 (`GET` answers `405`): one JSON-RPC request per `POST`, answered with one JSON
 response. The tools (`services/app/server/src/agents/tools.rs` and `tools/`)
-are a fixed list. Reading: the user's groups, their members (by pseudonym),
+are a fixed list. Reading: the user's groups, their members (by name),
 subjects and the user's courses; tasks, one task with its files; class notes,
 one note in full; the schedule with its period times, a day or up to two weeks
 with that week's changes applied, holidays and the tasks due; holidays;

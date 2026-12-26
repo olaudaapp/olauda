@@ -11,14 +11,15 @@
     "copy_link": "Bağlantıyı kopyala",
     "create": "Oluştur",
     "delete": "Sil",
+    "delete_picture": "Resmi sil",
     "discard": "Vazgeç",
     "done": "Bitti",
     "download": "İndir",
     "edit": "Düzenle",
     "hide_list": "Listeyi gizle",
     "hide_notice": "Bildirimi gizle",
-    "leave": "Ayrıl",
     "learn_more": "Daha fazla bilgi",
+    "leave": "Ayrıl",
     "load_more": "Daha fazla yükle",
     "more": "Daha fazla",
     "next_month": "Sonraki ay",
@@ -28,12 +29,15 @@
     "remove": "Kaldır",
     "rename": "Yeniden adlandır",
     "retry": "Tekrar dene",
+    "rotate": "Döndür",
     "save": "Kaydet",
     "share": "Paylaş",
     "show_list": "Listeyi göster",
     "skip": "Atla",
+    "take_photo": "Fotoğraf çek",
     "turn_off": "Kapat",
-    "turn_on": "Aç"
+    "turn_on": "Aç",
+    "upload_picture": "Resim yükle"
   },
   "states": {
     "loading": "Yükleniyor…",
@@ -62,12 +66,21 @@
   "notifications": "Bildirimler",
   "preview": "Önizleme",
   "profile_picture": "Profil resmi",
+  "picture": {
+    "crop": {
+      "title": "Resmi ayarla",
+      "move": "Resmi ok tuşlarıyla taşı",
+      "zoom": "Yakınlaştırma"
+    }
+  },
   "errors": {
     "rate_limited": "Çok fazla deneme yapıldı. Biraz bekle ve tekrar dene.",
     "too_many_uploads": "Çok fazla dosya yüklendi. Daha sonra tekrar dene.",
     "copy_link": "Bağlantı kopyalanamadı.",
     "check_connection": "Bağlantını kontrol et ve tekrar dene.",
-    "media_blocked": "Bu dosya içerik kurallarına uymadığı için yüklenemez."
+    "media_blocked": "Bu dosya içerik kurallarına uymadığı için yüklenemez.",
+    "open_picture": "Resim açılamadı. Başka bir dosya seç.",
+    "upload_picture": "Resim yüklenemedi."
   },
   "success": {
     "copy_link": "Bağlantı kopyalandı."

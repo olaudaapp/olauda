@@ -49,7 +49,11 @@ function isDeleting({ inviteIds }: InviteCreator): boolean {
         :key="creator.userId ?? ''"
         class="flex items-center gap-3 py-2.5"
       >
-        <BaseAvatar :name="creator.name ?? t('common.unknown')" :size="10" />
+        <BaseAvatar
+          :name="creator.name ?? t('common.unknown')"
+          :picture="creator.picture"
+          :size="10"
+        />
         <div class="min-w-0 flex-1">
           <div class="truncate text-base/5 font-semibold">
             {{ label(creator) }}

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT ie.item_id, ie.user_id, ie.edited_at, u.email AS \"email?: String\"\n           FROM item_editors ie\n           LEFT JOIN users u ON u.id = ie.user_id\n           WHERE ie.item_id = ANY($1)\n           ORDER BY ie.edited_at DESC, ie.id DESC",
+  "query": "SELECT ie.item_id, ie.user_id, ie.edited_at, u.name AS \"name?\",\n                  u.email AS \"email?: String\"\n           FROM item_editors ie\n           LEFT JOIN users u ON u.id = ie.user_id\n           WHERE ie.item_id = ANY($1)\n           ORDER BY ie.edited_at DESC, ie.id DESC",
   "describe": {
     "columns": [
       {
@@ -38,6 +38,17 @@
       },
       {
         "ordinal": 3,
+        "name": "name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
         "name": "email?: String",
         "type_info": "Text",
         "origin": {
@@ -57,8 +68,9 @@
       false,
       true,
       false,
+      true,
       false
     ]
   },
-  "hash": "b94548dd57ce9af7ef112223b27012a60e47ece46bd4d45c31a0fa36d6f70447"
+  "hash": "56a6b615e021c33391ba13ce9f6661c0ea3e41a4cef1bdb9400bddaadec449db"
 }

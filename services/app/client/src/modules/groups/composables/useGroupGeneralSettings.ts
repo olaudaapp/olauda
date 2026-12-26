@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
@@ -24,8 +24,6 @@ export function useGroupGeneralSettings() {
   const { checkAuthStatus } = useSession();
 
   const groupName = computed(() => authGroupName.value || t('groups.group'));
-  const editingGroupName = ref(false);
-  const newGroupName = ref('');
 
   // The session's group list carries every one of these settings.
   const settingsSave = () =>
@@ -73,7 +71,6 @@ export function useGroupGeneralSettings() {
     schoolDays: settingsSave(),
     holidayRegion: settingsSave(),
   };
-  const savingGroupName = saves.name.isPending;
   const savingGroupType = saves.groupType.isPending;
   const savingDaltonEnabled = saves.daltonEnabled.isPending;
   const savingAiProcessing = saves.aiProcessing.isPending;
@@ -94,22 +91,8 @@ export function useGroupGeneralSettings() {
     }
   }
 
-  function startEditGroupName() {
-    newGroupName.value = groupName.value;
-    editingGroupName.value = true;
-  }
-
-  function cancelEditGroupName() {
-    editingGroupName.value = false;
-    newGroupName.value = '';
-  }
-
-  async function saveGroupName() {
-    const name = newGroupName.value.trim();
-    if (!name) return;
-    if (await saveSettings('name', name, t('groups.errors.save_name'))) {
-      editingGroupName.value = false;
-    }
+  function saveGroupName(name: string): Promise<boolean> {
+    return saveSettings('name', name, t('groups.errors.save_name'));
   }
 
   /** `avatarId` names an upload from `uploadGroupAvatar`; `null` removes the picture. */
@@ -172,11 +155,6 @@ export function useGroupGeneralSettings() {
 
   return {
     groupName,
-    editingGroupName,
-    newGroupName,
-    savingGroupName,
-    startEditGroupName,
-    cancelEditGroupName,
     saveGroupName,
     saveGroupAvatar,
     savingGroupType,

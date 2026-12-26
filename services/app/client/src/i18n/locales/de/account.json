@@ -2,6 +2,16 @@
   "menu": {
     "label": "Kontomenü"
   },
+  "profile": {
+    "name": {
+      "label": "Name",
+      "placeholder": "Alex"
+    },
+    "confirm_delete_picture": {
+      "title": "Profilbild löschen?",
+      "description": "Das Bild wird endgültig gelöscht."
+    }
+  },
   "settings": {
     "title": "Kontoeinstellungen",
     "description": "Einstellungen, Sicherheit und dein Konto",
@@ -193,6 +203,7 @@
     "description": "Google Gemini verarbeitet Dateien und Texte, die du hinzufügst, damit du Dateien hochladen und KI-Funktionen nutzen kannst. Du kannst das jederzeit in den Kontoeinstellungen ändern."
   },
   "actions": {
+    "change_picture": "Profilbild ändern",
     "change_password": "Passwort ändern",
     "set_password": "Passwort festlegen",
     "remove_password": "Passwort entfernen",
@@ -209,6 +220,9 @@
     "connect_assistant": "Assistent verbinden"
   },
   "errors": {
+    "save_name": "Dein Name konnte nicht gespeichert werden.",
+    "save_picture": "Dein Profilbild konnte nicht gespeichert werden.",
+    "delete_picture": "Dein Profilbild konnte nicht gelöscht werden.",
     "save_setting": "Die Einstellung konnte nicht gespeichert werden.",
     "remove_password": "Das Passwort konnte nicht entfernt werden.",
     "load_two_factor": "Der Zwei-Faktor-Status konnte nicht geladen werden.",

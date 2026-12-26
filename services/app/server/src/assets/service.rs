@@ -1,5 +1,5 @@
 use super::{
-    dto::{FileDraftKind, GroupAvatarUploadDto, UploadDto, UploadScanDto},
+    dto::{AvatarUploadDto, FileDraftKind, UploadDto, UploadScanDto},
     file_kind::{self, FileKind, MAX_UPLOAD_BYTES, OfficeFormat, Signature},
     image::{self, NormalizedImage, Rotation},
     quota,
@@ -47,6 +47,7 @@ pub enum AssetPurpose {
     /// The PDF an office document was converted to.
     Rendition,
     GroupAvatar,
+    UserAvatar,
 }
 
 impl AssetPurpose {
@@ -54,6 +55,7 @@ impl AssetPurpose {
         match self {
             Self::Attachment | Self::Thumbnail | Self::Rendition => AssetFolder::Tasks,
             Self::GroupAvatar => AssetFolder::GroupPictures,
+            Self::UserAvatar => AssetFolder::UserPictures,
         }
     }
 }
@@ -813,14 +815,16 @@ impl AssetService {
         Ok(stored)
     }
 
-    /// Group pictures are images only; they are cropped in the browser.
-    pub async fn upload_group_avatar(
+    /// Pictures of groups and users are images only; they are cropped in the
+    /// browser.
+    pub async fn upload_avatar(
         &self,
+        purpose: AssetPurpose,
         uploader: Uuid,
         exempt_from_quota: bool,
         file: ReceivedFile,
         screening: UploadScreening,
-    ) -> AppResult<GroupAvatarUploadDto> {
+    ) -> AppResult<AvatarUploadDto> {
         let PreparedFile::Image(image) = prepare(file.bytes).await? else {
             return Err(AppError::UnsupportedFile);
         };
@@ -835,7 +839,7 @@ impl AssetService {
             return Err(AppError::MediaBlocked);
         }
 
-        let picture = NewAsset::image(AssetPurpose::GroupAvatar, image, None, None);
+        let picture = NewAsset::image(purpose, image, None, None);
         let stored = self
             .store(Some(uploader), exempt_from_quota, picture)
             .await?;
@@ -849,7 +853,7 @@ impl AssetService {
             tracing::warn!(id = %stored.id, "Failed to file automatic media report: {err}");
         }
 
-        Ok(GroupAvatarUploadDto {
+        Ok(AvatarUploadDto {
             id: stored.id,
             url: self
                 .cloudinary

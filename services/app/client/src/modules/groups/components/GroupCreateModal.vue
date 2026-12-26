@@ -3,7 +3,9 @@ import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { refDebounced } from '@vueuse/core';
-import type { GroupAvatarUpload } from '@/api/files';
+import { useMutation } from '@tanstack/vue-query';
+import { UsersRound } from '@lucide/vue';
+import { uploadGroupAvatar, type AvatarUpload } from '@/api/files';
 import { apiErrorMessage } from '@/api/errors';
 import { haptic } from '@/common/utils/haptics';
 import { prefersReducedMotion, SETTLE_EASING } from '@/common/utils/motion';
@@ -15,7 +17,6 @@ import {
   type GroupType,
   type HolidayRegion,
 } from '@/modules/groups/types';
-import GroupAvatarPicker from './GroupAvatarPicker.vue';
 import GroupHolidayRegionPicker from './GroupHolidayRegionPicker.vue';
 import GroupTypeRadioGroup from './GroupTypeRadioGroup.vue';
 
@@ -65,7 +66,7 @@ const submitting = ref(false);
 const errorMsg = ref('');
 
 // Uploaded right away, and claimed by the group once it is created.
-const avatar = ref<GroupAvatarUpload | null>(null);
+const avatar = ref<AvatarUpload | null>(null);
 const avatarUrl = computed(() => avatar.value?.url ?? null);
 
 const modalOpen = computed(() => props.open);
@@ -75,8 +76,16 @@ const {
   reset: resetRegionDetection,
 } = useDetectedHolidayRegion(holidayRegion, modalOpen);
 
-function keepAvatar(upload: GroupAvatarUpload) {
-  avatar.value = upload;
+const avatarUpload = useMutation({
+  mutationFn: (image: Blob) => uploadGroupAvatar(image),
+});
+
+async function uploadAvatar(image: Blob) {
+  avatar.value = await avatarUpload.mutateAsync(image);
+}
+
+function removeAvatar() {
+  avatar.value = null;
 }
 
 function updateHolidayRegion(value: HolidayRegion | null) {
@@ -246,12 +255,18 @@ async function handleSubmit() {
         >
           <div class="flex items-center gap-5 md:gap-6">
             <div ref="pickerEl" class="origin-top-left">
-              <GroupAvatarPicker
+              <BaseAvatarPicker
                 :name="avatarName"
                 :picture="avatarUrl"
-                :save="keepAvatar"
-                @remove="avatar = null"
-              />
+                :label="t('groups.actions.change_picture')"
+                :menu-title="t('groups.fields.picture.label')"
+                :save="uploadAvatar"
+                :remove="removeAvatar"
+              >
+                <template #placeholder>
+                  <UsersRound :size="40" :stroke-width="1.5" aria-hidden />
+                </template>
+              </BaseAvatarPicker>
             </div>
             <BaseFormGroup id="group-name" class="min-w-0">
               <BaseLabel for="group-name">{{

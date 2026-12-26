@@ -32,6 +32,7 @@ describe('invite links', () => {
       id,
       createdBy,
       createdByName: createdBy && `Name of ${createdBy}`,
+      createdByAvatarUrl: createdBy && `${createdBy}.jpg`,
       createdAt: '2026-03-01T10:00:00Z',
       expiresAt: '2026-03-08T10:00:00Z',
       maxUses: 1,
@@ -45,8 +46,13 @@ describe('invite links', () => {
         invite('3', 'ada'),
       ]),
     ).toEqual([
-      { userId: 'ada', name: 'Name of ada', inviteIds: ['1', '3'] },
-      { userId: null, name: null, inviteIds: ['2'] },
+      {
+        userId: 'ada',
+        name: 'Name of ada',
+        picture: 'ada.jpg',
+        inviteIds: ['1', '3'],
+      },
+      { userId: null, name: null, picture: null, inviteIds: ['2'] },
     ]);
   });
 

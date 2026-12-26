@@ -4,6 +4,8 @@ use super::dto::{
 };
 use super::user_agent::{BrowserKind, ClientPlatform, DeviceKind};
 use crate::{
+    assets::service::{AssetPurpose, claim},
+    common::{names::DisplayName, wakeup::Wakeup},
     error::{AppError, AppResult},
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
     state::AppState,
@@ -13,15 +15,98 @@ use sqlx::PgPool;
 use std::collections::HashSet;
 use uuid::Uuid;
 
+/// What a request changes about how others see the user; the rest stays.
+pub struct ProfileChanges<'a> {
+    pub name: Option<&'a DisplayName>,
+    /// `Some(None)` removes the picture.
+    pub avatar_id: Option<Option<Uuid>>,
+}
+
+impl ProfileChanges<'_> {
+    /// What shows the change in each of the user's groups: tasks and notes
+    /// say who added them, but only by name.
+    const fn group_topics(&self) -> &'static [GroupTopic] {
+        if self.name.is_some() {
+            &[GroupTopic::Members, GroupTopic::Tasks, GroupTopic::Notes]
+        } else {
+            &[GroupTopic::Members]
+        }
+    }
+}
+
 pub struct UserService {
     db: PgPool,
+    asset_sweep: Wakeup,
 }
 
 impl UserService {
     pub fn from_state(state: &AppState) -> Self {
         Self {
             db: state.db.clone(),
+            asset_sweep: state.asset_sweep.clone(),
         }
+    }
+
+    pub async fn update_profile(
+        &self,
+        user_id: Uuid,
+        changes: ProfileChanges<'_>,
+    ) -> AppResult<()> {
+        let topics = changes.group_topics();
+        let ProfileChanges { name, avatar_id } = changes;
+
+        // One transaction, so a refused picture leaves the name unchanged too.
+        let mut tx = self.db.begin().await?;
+
+        // The previous picture is left to the asset sweep.
+        if let Some(Some(avatar_id)) = avatar_id {
+            claim(&mut tx, &[avatar_id], AssetPurpose::UserAvatar, user_id).await?;
+        }
+
+        let updated = sqlx::query!(
+            r#"UPDATE users
+               SET name = COALESCE($2, name),
+                   avatar_id = CASE WHEN $3 THEN $4 ELSE avatar_id END
+               WHERE id = $1"#,
+            user_id,
+            name.map(DisplayName::as_str),
+            avatar_id.is_some(),
+            avatar_id.flatten()
+        )
+        .execute(&mut *tx)
+        .await?;
+        if updated.rows_affected() == 0 {
+            return Err(AppError::not_found("User not found"));
+        }
+
+        sqlx::query!(
+            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'profile:update', $2)"#,
+            user_id,
+            json!({ "name": name.map(DisplayName::as_str), "avatarId": avatar_id })
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        let groups = sqlx::query_scalar!(
+            r#"SELECT tenant_id AS "tenant_id!" FROM user_roles
+               WHERE user_id = $1 AND tenant_id IS NOT NULL"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
+        let mut notices = vec![Notice::account(user_id, AccountTopic::Profile)];
+        notices.extend(Notice::admin_memberships());
+        for group in groups {
+            notices.extend(topics.iter().map(|&topic| Notice::group(group, topic)));
+        }
+        publish(&mut *tx, notices).await?;
+        tx.commit().await?;
+        if avatar_id.is_some() {
+            self.asset_sweep.wake();
+        }
+
+        Ok(())
     }
 
     pub async fn update_personalization(

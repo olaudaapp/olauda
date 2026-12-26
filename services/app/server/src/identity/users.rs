@@ -4,7 +4,7 @@
 
 use super::client::AuthServerClient;
 use crate::{
-    common::{extractors::AuthUser, role::Role},
+    common::{extractors::AuthUser, name_generator::generate_user_name, role::Role},
     error::{AppError, AppResult},
     identity::service_api::AccountProfileDto,
     realtime::event::{AdminTopic, Notice, publish},
@@ -70,7 +70,8 @@ pub async fn admit(db: &PgPool, auth_server: &AuthServerClient, user: &AuthUser)
 }
 
 /// The first request of an account the API has not seen: the user is
-/// created with what they chose at sign-up.
+/// created with what they chose at sign-up, and a generated name they can
+/// change in their settings.
 async fn create(db: &PgPool, auth_server: &AuthServerClient, user: &AuthUser) -> AppResult<()> {
     let profile: AccountProfileDto = auth_server
         .call::<(), _>(
@@ -88,11 +89,12 @@ async fn create(db: &PgPool, auth_server: &AuthServerClient, user: &AuthUser) ->
 
     let mut tx = db.begin().await?;
     let created = sqlx::query!(
-        r#"INSERT INTO users (id, email, preferences, created_at, last_login_at)
-           VALUES ($1, $2, $3, $4, $5)
+        r#"INSERT INTO users (id, email, name, preferences, created_at, last_login_at)
+           VALUES ($1, $2, $3, $4, $5, $6)
            ON CONFLICT (id) DO NOTHING"#,
         user.user_id,
         user.email,
+        generate_user_name(user.user_id),
         preferences,
         profile.created_at,
         user.authenticated_at,
@@ -106,6 +108,32 @@ async fn create(db: &PgPool, auth_server: &AuthServerClient, user: &AuthUser) ->
         publish(&mut *tx, [Notice::admin(AdminTopic::Users)]).await?;
     }
     tx.commit().await?;
+    Ok(())
+}
+
+/// Gives the accounts from before names were stored the one they have been
+/// shown with all along. Runs before the first request, since every read
+/// counts on a name.
+pub async fn name_unnamed(db: &PgPool) -> sqlx::Result<()> {
+    let user_ids = sqlx::query_scalar!(r#"SELECT id FROM users WHERE name IS NULL"#)
+        .fetch_all(db)
+        .await?;
+    if user_ids.is_empty() {
+        return Ok(());
+    }
+
+    let names: Vec<String> = user_ids.iter().copied().map(generate_user_name).collect();
+    sqlx::query!(
+        r#"UPDATE users u SET name = generated.name
+           FROM unnest($1::uuid[], $2::text[]) AS generated(id, name)
+           WHERE u.id = generated.id AND u.name IS NULL"#,
+        &user_ids,
+        &names
+    )
+    .execute(db)
+    .await?;
+
+    tracing::info!("Stored the generated names of {} accounts", user_ids.len());
     Ok(())
 }
 

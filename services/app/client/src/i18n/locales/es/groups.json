@@ -32,19 +32,9 @@
     }
   },
   "picture": {
-    "crop": {
-      "title": "Ajustar imagen",
-      "hint": {
-        "mouse": "Arrastra la imagen para colocarla. Desplaza la rueda o usa el control deslizante para hacer zoom.",
-        "touch": "Arrastra la imagen para colocarla. Usa el control deslizante para hacer zoom."
-      },
-      "image": "Imagen para recortar",
-      "move": "Mover la imagen con las teclas de flecha",
-      "zoom": "Zoom"
-    },
     "confirm_delete": {
       "title": "¿Eliminar imagen del grupo?",
-      "description": "El grupo muestra sus iniciales en su lugar."
+      "description": "La imagen se elimina de forma permanente."
     }
   },
   "holiday_source": "Los feriados y las vacaciones provienen de {source}, que los recopila de publicaciones oficiales. Olauda no representa a ningún gobierno ni autoridad educativa.",
@@ -139,7 +129,7 @@
       "sections": [
         {
           "title": "Lista de miembros",
-          "description": "Los miembros aparecen bajo un alias generado para proteger sus datos. Selecciona un miembro para gestionarlo."
+          "description": "Todos empiezan con un nombre aleatorio y pueden cambiarlo en la configuración de la cuenta. Selecciona un miembro para gestionarlo."
         },
         {
           "title": "Roles",
@@ -300,9 +290,6 @@
     "go_to_groups": "Ir a grupos",
     "delete": "Eliminar grupo",
     "change_picture": "Cambiar imagen del grupo",
-    "upload_picture": "Subir imagen",
-    "take_photo": "Tomar foto",
-    "delete_picture": "Eliminar imagen",
     "remove_and_ban": "Quitar y bloquear",
     "unban": "Desbloquear",
     "show_all_members": "Mostrar todos los miembros",
@@ -336,9 +323,7 @@
     "load_holiday_regions": "No se pudieron cargar las ubicaciones.",
     "save_picture": "No se pudo guardar la imagen del grupo.",
     "delete_picture": "No se pudo quitar la imagen del grupo.",
-    "upload_picture": "No se pudo subir la imagen.",
     "read_picture": "No se pudo leer el archivo.",
-    "picture_invalid": "Elige un archivo de imagen.",
     "save_permission": "No se pudo guardar el permiso.",
     "change_role": "No se pudo cambiar el rol.",
     "remove_member": "No se pudo quitar al miembro.",

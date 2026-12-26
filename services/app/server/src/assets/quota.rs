@@ -16,7 +16,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-/// A task form full of files plus a group picture, with room to spare.
+/// A task form full of files plus a picture, with room to spare.
 const MAX_AWAITING_CLAIM: usize = 20;
 
 /// Forty documents or a hundred photos a day, far beyond what a class shares.
@@ -241,5 +241,6 @@ mod tests {
         assert!(!applies_to(AssetPurpose::Rendition));
         assert!(applies_to(AssetPurpose::Attachment));
         assert!(applies_to(AssetPurpose::GroupAvatar));
+        assert!(applies_to(AssetPurpose::UserAvatar));
     }
 }

@@ -11,14 +11,15 @@
     "copy_link": "Link kopieren",
     "create": "Erstellen",
     "delete": "Löschen",
+    "delete_picture": "Bild löschen",
     "discard": "Verwerfen",
     "done": "Fertig",
     "download": "Herunterladen",
     "edit": "Bearbeiten",
     "hide_list": "Liste ausblenden",
     "hide_notice": "Hinweis ausblenden",
-    "leave": "Verlassen",
     "learn_more": "Mehr erfahren",
+    "leave": "Verlassen",
     "load_more": "Mehr laden",
     "more": "Mehr",
     "next_month": "Nächster Monat",
@@ -28,12 +29,15 @@
     "remove": "Entfernen",
     "rename": "Umbenennen",
     "retry": "Erneut versuchen",
+    "rotate": "Drehen",
     "save": "Speichern",
     "share": "Teilen",
     "show_list": "Liste einblenden",
     "skip": "Überspringen",
+    "take_photo": "Foto aufnehmen",
     "turn_off": "Ausschalten",
-    "turn_on": "Einschalten"
+    "turn_on": "Einschalten",
+    "upload_picture": "Bild hochladen"
   },
   "states": {
     "loading": "Wird geladen…",
@@ -62,12 +66,21 @@
   "notifications": "Mitteilungen",
   "preview": "Vorschau",
   "profile_picture": "Profilbild",
+  "picture": {
+    "crop": {
+      "title": "Bild anpassen",
+      "move": "Bild mit den Pfeiltasten verschieben",
+      "zoom": "Zoom"
+    }
+  },
   "errors": {
     "rate_limited": "Zu viele Versuche. Warte kurz und versuche es dann erneut.",
     "too_many_uploads": "Zu viele Dateien hochgeladen. Versuche es später erneut.",
     "copy_link": "Der Link konnte nicht kopiert werden.",
     "check_connection": "Prüfe deine Verbindung und versuche es erneut.",
-    "media_blocked": "Diese Datei kann nicht hochgeladen werden, weil sie gegen die Richtlinien verstößt."
+    "media_blocked": "Diese Datei kann nicht hochgeladen werden, weil sie gegen die Richtlinien verstößt.",
+    "open_picture": "Das Bild konnte nicht geöffnet werden. Wähle eine andere Datei aus.",
+    "upload_picture": "Das Bild konnte nicht hochgeladen werden."
   },
   "success": {
     "copy_link": "Link kopiert."

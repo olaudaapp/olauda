@@ -32,19 +32,9 @@
     }
   },
   "picture": {
-    "crop": {
-      "title": "Ajuster l’image",
-      "hint": {
-        "mouse": "Fais glisser l’image pour la positionner. Fais défiler ou utilise le curseur pour zoomer.",
-        "touch": "Fais glisser l’image pour la positionner. Utilise le curseur pour zoomer."
-      },
-      "image": "Image à recadrer",
-      "move": "Déplacer l’image avec les touches fléchées",
-      "zoom": "Zoom"
-    },
     "confirm_delete": {
       "title": "Supprimer la photo du groupe ?",
-      "description": "Le groupe affiche ses initiales à la place."
+      "description": "La photo est définitivement supprimée."
     }
   },
   "holiday_source": "Les jours fériés et les vacances proviennent d’{source}, qui les compile à partir de publications officielles. Olauda ne représente aucun gouvernement ni aucune autorité scolaire.",
@@ -139,7 +129,7 @@
       "sections": [
         {
           "title": "Liste des membres",
-          "description": "Les membres apparaissent sous un pseudonyme généré afin de protéger leurs données. Sélectionne un membre pour le gérer."
+          "description": "Tout le monde commence avec un nom aléatoire et peut le changer dans les paramètres du compte. Sélectionne un membre pour le gérer."
         },
         {
           "title": "Rôles",
@@ -300,9 +290,6 @@
     "go_to_groups": "Aller aux groupes",
     "delete": "Supprimer le groupe",
     "change_picture": "Changer la photo du groupe",
-    "upload_picture": "Importer une image",
-    "take_photo": "Prendre une photo",
-    "delete_picture": "Supprimer la photo",
     "remove_and_ban": "Retirer et bloquer",
     "unban": "Débloquer",
     "show_all_members": "Afficher tous les membres",
@@ -336,9 +323,7 @@
     "load_holiday_regions": "Impossible de charger les lieux.",
     "save_picture": "Impossible d’enregistrer la photo du groupe.",
     "delete_picture": "Impossible de retirer la photo du groupe.",
-    "upload_picture": "Impossible d’importer l’image.",
     "read_picture": "Impossible de lire le fichier.",
-    "picture_invalid": "Choisis un fichier image.",
     "save_permission": "Impossible d’enregistrer l’autorisation.",
     "change_role": "Impossible de changer le rôle.",
     "remove_member": "Impossible de retirer le membre.",

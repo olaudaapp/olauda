@@ -20,6 +20,13 @@ pub fn router() -> OpenApiRouter<AppState> {
                     .layer(DefaultBodyLimit::max(UPLOAD_BODY_LIMIT)),
             ),
         )
+        .routes(
+            routes!(upload_user_avatar).layer(
+                ServiceBuilder::new()
+                    .layer(rate_limit::uploads())
+                    .layer(DefaultBodyLimit::max(UPLOAD_BODY_LIMIT)),
+            ),
+        )
         .routes(routes!(upload_limits))
 }
 

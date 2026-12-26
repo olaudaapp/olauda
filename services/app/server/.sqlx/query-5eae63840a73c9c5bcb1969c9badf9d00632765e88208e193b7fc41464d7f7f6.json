@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, token, created_by, created_at, expires_at, max_uses, use_count,\n                      used_at, used_by, revoked_at, revoked_by\n               FROM group_invites\n               WHERE tenant_id = $1 AND max_uses > 1\n                 AND expires_at > now() AND used_at IS NULL AND revoked_at IS NULL\n               ORDER BY created_at DESC\n               LIMIT 1",
+  "query": "SELECT id, token, created_by, created_at, expires_at, max_uses, use_count,\n                      used_at, used_by, revoked_at, revoked_by,\n                      (SELECT name FROM users WHERE id = created_by) AS created_by_name,\n                      (SELECT a.public_id FROM users u JOIN assets a ON a.id = u.avatar_id\n                       WHERE u.id = created_by) AS created_by_avatar,\n                      (SELECT name FROM users WHERE id = used_by) AS used_by_name,\n                      (SELECT name FROM users WHERE id = revoked_by) AS revoked_by_name\n               FROM group_invites\n               WHERE tenant_id = $1 AND max_uses > 1\n                 AND expires_at > now() AND used_at IS NULL AND revoked_at IS NULL\n               ORDER BY created_at DESC\n               LIMIT 1",
   "describe": {
     "columns": [
       {
@@ -123,6 +123,30 @@
             "name": "revoked_by"
           }
         }
+      },
+      {
+        "ordinal": 11,
+        "name": "created_by_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "created_by_avatar",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "used_by_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "revoked_by_name",
+        "type_info": "Text",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -141,8 +165,12 @@
       true,
       true,
       true,
-      true
+      true,
+      null,
+      null,
+      null,
+      null
     ]
   },
-  "hash": "3e9b5ba9503e919178d27e4955e9cecf6e3ac5562712dc2b0e6635843584a0d1"
+  "hash": "5eae63840a73c9c5bcb1969c9badf9d00632765e88208e193b7fc41464d7f7f6"
 }

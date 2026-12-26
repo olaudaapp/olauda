@@ -1,10 +1,10 @@
 import api, { unwrap } from './client';
 import type {
   AttachmentDto,
+  AvatarUploadDto,
   FileDraftUploadDto,
   FileDraftKind,
   FileDto,
-  GroupAvatarUploadDto,
   ImportedScheduleDto,
   PdfDto,
   UploadDto,
@@ -24,7 +24,8 @@ export type Upload = UploadDto;
 
 export type Attachment = AttachmentDto;
 
-export type GroupAvatarUpload = GroupAvatarUploadDto;
+/** A picture that is not set yet; its `id` sets it. */
+export type AvatarUpload = AvatarUploadDto;
 
 export type UploadLimits = UploadLimitsDto;
 
@@ -80,7 +81,7 @@ export function uploadFilesForDraft(
 export function uploadGroupAvatar(
   image: Blob,
   groupId?: string,
-): Promise<GroupAvatarUpload> {
+): Promise<AvatarUpload> {
   if (groupId) {
     return unwrap(
       api.POST('/groups/{group_id}/uploads/avatar', {
@@ -92,6 +93,16 @@ export function uploadGroupAvatar(
   }
   return unwrap(
     api.POST('/uploads/group-avatar', {
+      body: { file: image },
+      bodySerializer: (body) => fileForm(body, 'avatar'),
+    }),
+  );
+}
+
+/** Uploads a picture for the signed-in user. */
+export function uploadUserAvatar(image: Blob): Promise<AvatarUpload> {
+  return unwrap(
+    api.POST('/uploads/user-avatar', {
       body: { file: image },
       bodySerializer: (body) => fileForm(body, 'avatar'),
     }),

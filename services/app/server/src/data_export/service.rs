@@ -3,7 +3,6 @@ use crate::{
     common::{
         client::ClientInfo,
         cloudinary::{Cloudinary, ResourceType},
-        name_generator::generate_user_name,
     },
     error::{AppError, AppResult},
     identity::service_api::CredentialsExport,
@@ -59,7 +58,7 @@ impl DataExportService {
             .await?;
 
         let profile = sqlx::query!(
-            r#"SELECT u.id, u.email, u.preferences,
+            r#"SELECT u.id, u.email, u.name AS "name!", u.preferences,
                       (SELECT r.name FROM user_roles ur
                        JOIN roles r ON r.id = ur.role_id
                        WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
@@ -426,7 +425,7 @@ impl DataExportService {
             version: FORMAT_VERSION,
             exported_at: Utc::now(),
             account: AccountExport {
-                display_name: generate_user_name(&user_id.to_string()),
+                display_name: profile.name,
                 account,
             },
             linked_accounts: credentials.linked_accounts,

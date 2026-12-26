@@ -19,8 +19,9 @@ pub struct CurrentUserDto {
     /// Google-only accounts have no password until they set one.
     pub has_password: bool,
     pub preferences: PreferencesDto,
-    /// The user's pseudonym, the same in every group.
+    /// What others see the user as, the same in every group.
     pub username: String,
+    pub avatar_url: Option<String>,
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

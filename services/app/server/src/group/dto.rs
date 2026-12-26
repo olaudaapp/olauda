@@ -102,7 +102,11 @@ pub struct GroupStatusDto {
 #[serde(rename_all = "camelCase")]
 pub struct GroupMemberDto {
     pub user_id: Uuid,
+    pub name: String,
+    /// The name under the field native apps read before names could be
+    /// changed; drop it once no served version predates that.
     pub generated_name: String,
+    pub avatar_url: Option<String>,
     pub role: MemberRole,
     pub joined_at: DateTime<Utc>,
     /// What the requesting user may change this member's role to.
@@ -121,7 +125,11 @@ pub struct GroupMemberDto {
 #[serde(rename_all = "camelCase")]
 pub struct BannedMemberDto {
     pub user_id: Uuid,
+    pub name: String,
+    /// The name under the field native apps read before names could be
+    /// changed; drop it once no served version predates that.
     pub generated_name: String,
+    pub avatar_url: Option<String>,
     pub banned_at: DateTime<Utc>,
 }
 
@@ -162,6 +170,7 @@ pub struct GroupInviteDto {
     pub token: Option<String>,
     pub created_by: Option<Uuid>,
     pub created_by_name: Option<String>,
+    pub created_by_avatar_url: Option<String>,
     pub created_at: DateTime<Utc>,
     pub expires_at: DateTime<Utc>,
     /// How many people may join with it: one, unless it is the group's shared
@@ -202,7 +211,7 @@ pub struct RemoveMemberQuery {
 #[serde(rename_all = "camelCase")]
 pub struct UpdateGroupSettingsDto {
     pub name: Option<String>,
-    /// An upload from `/uploads/group-avatar`; `null` removes the picture.
+    /// An upload from `/uploads/avatar`; `null` removes the picture.
     #[serde(default, deserialize_with = "patch::nullable")]
     #[schema(value_type = Option<Uuid>)]
     pub avatar_id: Option<Option<Uuid>>,

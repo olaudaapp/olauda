@@ -7,7 +7,7 @@ use crate::{
         service::{AssetPurpose, claim},
         stored_file,
     },
-    common::{cloudinary::Cloudinary, name_generator::generate_user_name},
+    common::cloudinary::Cloudinary,
     error::{AppError, AppResult},
     items::{
         attachments::{AttachmentCount, AttachmentDto},
@@ -38,7 +38,7 @@ pub async fn of_notes(
 
     let rows = sqlx::query!(
         r#"SELECT na.note_id, na.id, na.created_by, na.created_at, na.asset_id,
-                  u.email AS "creator_email?: String"
+                  u.name AS "creator_name?", u.email AS "creator_email?: String"
            FROM note_attachments na
            LEFT JOIN users u ON u.id = na.created_by
            WHERE na.note_id = ANY($1)
@@ -59,9 +59,7 @@ pub async fn of_notes(
         by_note.entry(row.note_id).or_default().push(AttachmentDto {
             id: row.id,
             created_by: row.created_by,
-            created_by_name: row
-                .created_by
-                .map(|uid| generate_user_name(&uid.to_string())),
+            created_by_name: row.creator_name,
             created_by_email: row.creator_email.filter(|_| include_creator_email),
             created_at: row.created_at,
             file: file.to_dto(cloudinary),

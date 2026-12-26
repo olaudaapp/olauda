@@ -24,8 +24,8 @@ Kontoeinstellungen erneut herunterladen.
 account            Dein Konto: E-Mail-Adresse, ob ein Passwort und die
                    Zwei-Faktor-Authentifizierung eingerichtet sind,
                    Einstellungen (Sprache, Farbschema, Personalisierung),
-                   Registrierung, letzte Anmeldung sowie der zufällig erzeugte
-                   Name, unter dem dich andere Mitglieder sehen.
+                   Registrierung, letzte Anmeldung sowie der Name, unter dem
+                   dich andere Mitglieder sehen.
 linkedAccounts     Mit deinem Konto verknüpfte Anmeldedienste (Google, Apple)
                    mit der Konto-ID und E-Mail-Adresse bei diesem Dienst.
 groups             Deine Gruppenmitgliedschaften und Rollen, deine Kurswahl,
@@ -33,8 +33,8 @@ groups             Deine Gruppenmitgliedschaften und Rollen, deine Kurswahl,
                    die du erstellt, genutzt oder widerrufen hast, und für
                    welche Gruppen du ein Kalender-Abo hast.
 content            Was du selbst angelegt hast: Aufgaben und Klausuren,
-                   Notizen, hochgeladene Dateien und Gruppenbilder und
-                   Ankündigungen.
+                   Notizen, hochgeladene Dateien, Gruppen- und Profilbilder
+                   und Ankündigungen.
 interactions       Aufgaben, die du abgehakt, angeheftet, archiviert oder
                    behalten hast, Aufgaben, die du bearbeitet hast, gelesene
                    Ankündigungen und deine Antworten auf die Frage, ob eine
@@ -89,7 +89,7 @@ sie hängen.
 ------------
 
 - Mitglieder deiner Gruppen sehen die Inhalte, die du dort veröffentlichst,
-  deine Rolle und deinen zufällig erzeugten Namen, nicht deine E-Mail-Adresse.
+  deine Rolle, deinen Namen und dein Profilbild, nicht deine E-Mail-Adresse.
 - Hetzner Online GmbH (Deutschland) betreibt Server und Datenbanken in unserem
   Auftrag.
 - Cloudinary Inc. (USA) speichert hochgeladene Bilder und Dateien in unserem

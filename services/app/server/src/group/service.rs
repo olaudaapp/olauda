@@ -5,7 +5,6 @@ use crate::{
         cloudinary::{Cloudinary, Delivery},
         extractors::TenantContext,
         group_type::GroupType,
-        name_generator::generate_user_name,
         names::DisplayName,
         open_holidays::HolidayRegion,
         permission::{GroupPermissions, Standing},
@@ -456,9 +455,12 @@ impl GroupService {
         caller: Caller,
     ) -> AppResult<Vec<GroupMemberDto>> {
         let rows = sqlx::query!(
-            r#"SELECT ur.user_id, ur.assigned_at, ur.role_id,
+            r#"SELECT ur.user_id, ur.assigned_at, ur.role_id, u.name AS "name!",
+                      avatar.public_id AS "avatar_public_id?",
                       m.user_id IS NOT NULL AS "muted!"
                FROM user_roles ur
+               JOIN users u ON u.id = ur.user_id
+               LEFT JOIN assets avatar ON avatar.id = u.avatar_id
                LEFT JOIN group_mutes m ON m.tenant_id = ur.tenant_id AND m.user_id = ur.user_id
                WHERE ur.tenant_id = $1"#,
             tenant_id
@@ -466,36 +468,39 @@ impl GroupService {
         .fetch_all(&self.db)
         .await?;
 
-        let targets = rows
-            .into_iter()
-            .map(|r| {
-                let role = role_from_db(r.role_id)?;
-                Ok((r.user_id, r.assigned_at, role, r.muted))
-            })
+        let roles = rows
+            .iter()
+            .map(|r| role_from_db(r.role_id))
             .collect::<AppResult<Vec<_>>>()?;
 
-        let caller_role = targets
+        let caller_role = rows
             .iter()
-            .find(|(user_id, ..)| *user_id == caller.user_id)
-            .map(|&(_, _, role, _)| role);
+            .zip(&roles)
+            .find(|(r, _)| r.user_id == caller.user_id)
+            .map(|(_, &role)| role);
         let actor = caller.resolve(owner_id, caller_role);
 
-        let mut members: Vec<GroupMemberDto> = targets
+        let mut members: Vec<GroupMemberDto> = rows
             .into_iter()
-            .map(|(user_id, joined_at, role, muted)| {
+            .zip(roles)
+            .map(|(r, role)| {
                 let target = Target {
-                    user_id,
-                    role: MemberRole::resolve(role, user_id == owner_id),
+                    user_id: r.user_id,
+                    role: MemberRole::resolve(role, r.user_id == owner_id),
                 };
                 let can_mute = member_policy::ensure_can_mute(actor, target).is_ok();
                 GroupMemberDto {
-                    generated_name: generate_user_name(&user_id.to_string()),
+                    generated_name: r.name.clone(),
+                    name: r.name,
+                    avatar_url: r
+                        .avatar_public_id
+                        .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
                     role: target.role,
-                    user_id,
-                    joined_at,
+                    user_id: r.user_id,
+                    joined_at: r.assigned_at,
                     assignable_roles: member_policy::assignable_roles(actor, target),
                     can_remove: member_policy::ensure_can_remove(actor, target).is_ok(),
-                    muted: can_mute.then_some(muted),
+                    muted: can_mute.then_some(r.muted),
                     can_mute,
                 }
             })
@@ -504,7 +509,7 @@ impl GroupService {
         members.sort_by(|a, b| {
             a.role
                 .cmp(&b.role)
-                .then_with(|| a.generated_name.cmp(&b.generated_name))
+                .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
         });
 
         Ok(members)

@@ -8,7 +8,7 @@ use crate::{
         service::{AssetPurpose, claim},
         stored_file,
     },
-    common::{cloudinary::Cloudinary, name_generator::generate_user_name},
+    common::cloudinary::Cloudinary,
     error::{AppError, AppResult},
 };
 use chrono::{DateTime, Utc};
@@ -25,7 +25,7 @@ pub struct AttachmentDto {
     /// Recorded by the server; lets the uploader remove their file again from
     /// a task they do not own.
     pub created_by: Option<Uuid>,
-    /// The uploader's pseudonym, the same in every group.
+    /// The uploader's name, the same in every group.
     pub created_by_name: Option<String>,
     /// Only for superadmins, who need it to follow up on reports.
     pub created_by_email: Option<String>,
@@ -53,7 +53,7 @@ pub async fn of_items(
 
     let rows = sqlx::query!(
         r#"SELECT ia.item_id, ia.id, ia.created_by, ia.created_at, ia.asset_id,
-                  u.email AS "creator_email?: String"
+                  u.name AS "creator_name?", u.email AS "creator_email?: String"
            FROM item_attachments ia
            LEFT JOIN users u ON u.id = ia.created_by
            WHERE ia.item_id = ANY($1)
@@ -74,9 +74,7 @@ pub async fn of_items(
         by_item.entry(row.item_id).or_default().push(AttachmentDto {
             id: row.id,
             created_by: row.created_by,
-            created_by_name: row
-                .created_by
-                .map(|uid| generate_user_name(&uid.to_string())),
+            created_by_name: row.creator_name,
             created_by_email: row.creator_email.filter(|_| include_creator_email),
             created_at: row.created_at,
             file: file.to_dto(cloudinary),

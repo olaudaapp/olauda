@@ -7,6 +7,7 @@ use utoipa_axum::{
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
+        .routes(routes!(update_profile).layer(rate_limit::content_creation()))
         .routes(routes!(update_preferences))
         .routes(routes!(dismiss_notice))
         .routes(routes!(get_checks))

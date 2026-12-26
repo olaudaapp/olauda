@@ -11,14 +11,15 @@
     "copy_link": "Copier le lien",
     "create": "Créer",
     "delete": "Supprimer",
+    "delete_picture": "Supprimer la photo",
     "discard": "Ignorer",
     "done": "Terminé",
     "download": "Télécharger",
     "edit": "Modifier",
     "hide_list": "Masquer la liste",
     "hide_notice": "Masquer l’avis",
-    "leave": "Quitter",
     "learn_more": "En savoir plus",
+    "leave": "Quitter",
     "load_more": "Charger plus",
     "more": "Plus",
     "next_month": "Mois suivant",
@@ -28,12 +29,15 @@
     "remove": "Retirer",
     "rename": "Renommer",
     "retry": "Réessayer",
+    "rotate": "Pivoter",
     "save": "Enregistrer",
     "share": "Partager",
     "show_list": "Afficher la liste",
     "skip": "Passer",
+    "take_photo": "Prendre une photo",
     "turn_off": "Désactiver",
-    "turn_on": "Activer"
+    "turn_on": "Activer",
+    "upload_picture": "Importer une image"
   },
   "states": {
     "loading": "Chargement…",
@@ -62,12 +66,21 @@
   "notifications": "Notifications",
   "preview": "Aperçu",
   "profile_picture": "Photo de profil",
+  "picture": {
+    "crop": {
+      "title": "Ajuster l’image",
+      "move": "Déplacer l’image avec les touches fléchées",
+      "zoom": "Zoom"
+    }
+  },
   "errors": {
     "rate_limited": "Trop de tentatives. Attends un instant et réessaie.",
     "too_many_uploads": "Trop de fichiers importés. Réessaie plus tard.",
     "copy_link": "Impossible de copier le lien.",
     "check_connection": "Vérifie ta connexion et réessaie.",
-    "media_blocked": "Ce fichier ne peut pas être importé car il ne respecte pas les règles de contenu."
+    "media_blocked": "Ce fichier ne peut pas être importé car il ne respecte pas les règles de contenu.",
+    "open_picture": "Impossible d’ouvrir l’image. Choisis un autre fichier.",
+    "upload_picture": "Impossible d’importer l’image."
   },
   "success": {
     "copy_link": "Lien copié."

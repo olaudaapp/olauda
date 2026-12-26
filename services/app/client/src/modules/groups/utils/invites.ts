@@ -18,6 +18,7 @@ export interface InviteCreator {
   /** `null` stands for everyone whose account is gone. */
   userId: string | null;
   name: string | null;
+  picture: string | null;
   inviteIds: string[];
 }
 
@@ -29,7 +30,8 @@ export function invitesByCreator(
   invites: readonly GroupInviteLog[],
 ): InviteCreator[] {
   const creators = new Map<string | null, InviteCreator>();
-  for (const { id, createdBy, createdByName } of invites) {
+  for (const invite of invites) {
+    const { id, createdBy, createdByName, createdByAvatarUrl } = invite;
     const userId = createdBy ?? null;
     const creator = creators.get(userId);
     if (creator) creator.inviteIds.push(id);
@@ -37,6 +39,7 @@ export function invitesByCreator(
       creators.set(userId, {
         userId,
         name: createdByName ?? null,
+        picture: createdByAvatarUrl ?? null,
         inviteIds: [id],
       });
     }

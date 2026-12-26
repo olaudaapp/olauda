@@ -341,7 +341,8 @@ impl ReportsService {
                                 AND (f.claimed_at IS NULL
                                      OR EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = f.id)
                                      OR EXISTS (SELECT 1 FROM note_attachments WHERE asset_id = f.id)
-                                     OR EXISTS (SELECT 1 FROM groups WHERE avatar_id = f.id))
+                                     OR EXISTS (SELECT 1 FROM groups WHERE avatar_id = f.id)
+                                     OR EXISTS (SELECT 1 FROM users WHERE avatar_id = f.id))
                           )
                           ELSE NOT EXISTS (
                               SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid

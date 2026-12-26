@@ -23,8 +23,8 @@ descargarla en cualquier momento en la configuración de tu cuenta.
 account            Tu cuenta: dirección de correo electrónico, si tienes
                    contraseña y autenticación de dos factores configuradas,
                    configuración (idioma, tema, personalización), registro y
-                   último inicio de sesión, y el nombre generado aleatoriamente
-                   bajo el que te ven otros miembros.
+                   último inicio de sesión, y el nombre con el que te ven
+                   otros miembros.
 linkedAccounts     Servicios de inicio de sesión vinculados a tu cuenta
                    (Google, Apple), con tu ID de cuenta y tu dirección de
                    correo electrónico en ese servicio.
@@ -33,7 +33,7 @@ groups             Tus membresías y roles en grupos, tu selección de cursos,
                    invitación que creaste, usaste o revocaste y para qué grupos
                    tienes una suscripción al calendario.
 content            Lo que creaste tú: tareas y exámenes, apuntes, archivos e
-                   imágenes de grupo subidos y anuncios.
+                   imágenes de grupo y de perfil subidos y anuncios.
 interactions       Tareas que marcaste como completadas, fijaste, archivaste o
                    conservaste, tareas que editaste, anuncios que leíste y tus
                    respuestas cuando se preguntó si hubo deberes en una clase.
@@ -87,8 +87,8 @@ adjuntos.
 3. Destinatarios
 ----------------
 
-- Los miembros de tus grupos ven el contenido que publicas ahí, tu rol y tu
-  nombre generado aleatoriamente, pero no tu dirección de correo electrónico.
+- Los miembros de tus grupos ven el contenido que publicas ahí, tu rol, tu
+  nombre y tu foto de perfil, pero no tu dirección de correo electrónico.
 - Hetzner Online GmbH (Alemania) opera nuestros servidores y bases de datos por
   encargo nuestro.
 - Cloudinary Inc. (EE. UU.) almacena las imágenes y archivos subidos por

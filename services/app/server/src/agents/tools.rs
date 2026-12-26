@@ -167,7 +167,7 @@ impl Tool {
                 "The groups the user is a member of, with their ids and the user's role in each."
             }
             Self::ListMembers => {
-                "The group's members by their pseudonyms and roles. Email addresses are never shown."
+                "The group's members by their names and roles. Email addresses are never shown."
             }
             Self::ListSubjects => {
                 "The group's subjects and their courses, with the ids create_task, create_note and set_my_courses need."

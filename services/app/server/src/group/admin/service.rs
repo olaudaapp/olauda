@@ -2,8 +2,8 @@ use crate::{
     assets::service::{AssetPurpose, claim},
     common::{
         client::ClientInfo,
+        cloudinary::{Cloudinary, Delivery},
         group_type::{CourseType, GroupType, SubjectCategory, resolve_course_type},
-        name_generator::generate_user_name,
         names::DisplayName,
         open_holidays::HolidayRegion,
         permission::{GroupPermissions, Permission},
@@ -51,14 +51,18 @@ struct Invite {
     id: Uuid,
     token: String,
     created_by: Option<Uuid>,
+    created_by_name: Option<String>,
+    created_by_avatar: Option<String>,
     created_at: DateTime<Utc>,
     expires_at: DateTime<Utc>,
     max_uses: i32,
     use_count: i32,
     used_at: Option<DateTime<Utc>>,
     used_by: Option<Uuid>,
+    used_by_name: Option<String>,
     revoked_at: Option<DateTime<Utc>>,
     revoked_by: Option<Uuid>,
+    revoked_by_name: Option<String>,
 }
 
 impl Invite {
@@ -66,25 +70,26 @@ impl Invite {
         self.used_at.is_none() && self.revoked_at.is_none() && self.expires_at > now
     }
 
-    fn into_dto(self, now: DateTime<Utc>) -> GroupInviteDto {
-        let name_of = |user: Option<Uuid>| user.map(|uid| generate_user_name(&uid.to_string()));
-
+    fn into_dto(self, now: DateTime<Utc>, cloudinary: &Cloudinary) -> GroupInviteDto {
         GroupInviteDto {
             id: self.id,
             // Spent tokens are useless to admins, so they are not handed out again.
             token: self.is_open(now).then_some(self.token),
             created_by: self.created_by,
-            created_by_name: name_of(self.created_by),
+            created_by_name: self.created_by_name,
+            created_by_avatar_url: self
+                .created_by_avatar
+                .map(|id| cloudinary.image_url(&id, Delivery::Image)),
             created_at: self.created_at,
             expires_at: self.expires_at,
             max_uses: self.max_uses,
             use_count: self.use_count,
             used_at: self.used_at,
             used_by: self.used_by,
-            used_by_name: name_of(self.used_by),
+            used_by_name: self.used_by_name,
             revoked_at: self.revoked_at,
             revoked_by: self.revoked_by,
-            revoked_by_name: name_of(self.revoked_by),
+            revoked_by_name: self.revoked_by_name,
         }
     }
 }
@@ -173,6 +178,7 @@ pub struct GroupSettingsChanges<'a> {
 
 pub struct GroupAdminService {
     db: PgPool,
+    cloudinary: Cloudinary,
     asset_sweep: Wakeup,
 }
 
@@ -294,6 +300,7 @@ impl GroupAdminService {
     pub fn from_state(s: &AppState) -> Self {
         Self {
             db: s.db.clone(),
+            cloudinary: s.cloudinary.clone(),
             asset_sweep: s.asset_sweep.clone(),
         }
     }
@@ -400,7 +407,12 @@ impl GroupAdminService {
 
     pub async fn get_banned_users(&self, tenant_id: Uuid) -> AppResult<Vec<BannedMemberDto>> {
         let rows = sqlx::query!(
-            r#"SELECT user_id, banned_at FROM group_bans WHERE tenant_id = $1"#,
+            r#"SELECT b.user_id, b.banned_at, u.name AS "name!",
+                      avatar.public_id AS "avatar_public_id?"
+               FROM group_bans b
+               JOIN users u ON u.id = b.user_id
+               LEFT JOIN assets avatar ON avatar.id = u.avatar_id
+               WHERE b.tenant_id = $1"#,
             tenant_id
         )
         .fetch_all(&self.db)
@@ -409,7 +421,11 @@ impl GroupAdminService {
         Ok(rows
             .into_iter()
             .map(|r| BannedMemberDto {
-                generated_name: generate_user_name(&r.user_id.to_string()),
+                generated_name: r.name.clone(),
+                name: r.name,
+                avatar_url: r
+                    .avatar_public_id
+                    .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
                 user_id: r.user_id,
                 banned_at: r.banned_at,
             })
@@ -1694,7 +1710,12 @@ impl GroupAdminService {
         let invites = sqlx::query_as!(
             Invite,
             r#"SELECT id, token, created_by, created_at, expires_at, max_uses, use_count,
-                      used_at, used_by, revoked_at, revoked_by
+                      used_at, used_by, revoked_at, revoked_by,
+                      (SELECT name FROM users WHERE id = created_by) AS created_by_name,
+                      (SELECT a.public_id FROM users u JOIN assets a ON a.id = u.avatar_id
+                       WHERE u.id = created_by) AS created_by_avatar,
+                      (SELECT name FROM users WHERE id = used_by) AS used_by_name,
+                      (SELECT name FROM users WHERE id = revoked_by) AS revoked_by_name
                FROM group_invites
                WHERE tenant_id = $1
                ORDER BY created_at DESC"#,
@@ -1704,7 +1725,10 @@ impl GroupAdminService {
         .await?;
 
         let now = Utc::now();
-        Ok(invites.into_iter().map(|i| i.into_dto(now)).collect())
+        Ok(invites
+            .into_iter()
+            .map(|i| i.into_dto(now, &self.cloudinary))
+            .collect())
     }
 
     /// The group's open invite for several people, created if it has none.
@@ -1731,7 +1755,12 @@ impl GroupAdminService {
         let open_invite = sqlx::query_as!(
             Invite,
             r#"SELECT id, token, created_by, created_at, expires_at, max_uses, use_count,
-                      used_at, used_by, revoked_at, revoked_by
+                      used_at, used_by, revoked_at, revoked_by,
+                      (SELECT name FROM users WHERE id = created_by) AS created_by_name,
+                      (SELECT a.public_id FROM users u JOIN assets a ON a.id = u.avatar_id
+                       WHERE u.id = created_by) AS created_by_avatar,
+                      (SELECT name FROM users WHERE id = used_by) AS used_by_name,
+                      (SELECT name FROM users WHERE id = revoked_by) AS revoked_by_name
                FROM group_invites
                WHERE tenant_id = $1 AND max_uses > 1
                  AND expires_at > now() AND used_at IS NULL AND revoked_at IS NULL
@@ -1743,7 +1772,7 @@ impl GroupAdminService {
         .await?;
 
         if let Some(invite) = open_invite {
-            return Ok(invite.into_dto(Utc::now()));
+            return Ok(invite.into_dto(Utc::now(), &self.cloudinary));
         }
 
         let token = InviteToken::generate();
@@ -1752,7 +1781,12 @@ impl GroupAdminService {
             r#"INSERT INTO group_invites (token, tenant_id, created_by, expires_at, max_uses)
                VALUES ($1, $2, $3, $4, $5)
                RETURNING id, token, created_by, created_at, expires_at, max_uses, use_count,
-                         used_at, used_by, revoked_at, revoked_by"#,
+                         used_at, used_by, revoked_at, revoked_by,
+                         (SELECT name FROM users WHERE id = created_by) AS created_by_name,
+                         (SELECT a.public_id FROM users u JOIN assets a ON a.id = u.avatar_id
+                          WHERE u.id = created_by) AS created_by_avatar,
+                         (SELECT name FROM users WHERE id = used_by) AS used_by_name,
+                         (SELECT name FROM users WHERE id = revoked_by) AS revoked_by_name"#,
             token.as_str(),
             tenant_id,
             user_id,
@@ -1777,7 +1811,7 @@ impl GroupAdminService {
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Members)]).await?;
         tx.commit().await?;
 
-        Ok(invite.into_dto(Utc::now()))
+        Ok(invite.into_dto(Utc::now(), &self.cloudinary))
     }
 
     pub async fn revoke_invite(
@@ -1896,20 +1930,25 @@ mod tests {
             id: Uuid::nil(),
             token: "secret".to_owned(),
             created_by: None,
+            created_by_name: None,
+            created_by_avatar: None,
             created_at: now,
             expires_at: now + INVITE_TTL,
             max_uses: 50,
             use_count: 12,
             used_at: None,
             used_by: None,
+            used_by_name: None,
             revoked_at: None,
             revoked_by: None,
+            revoked_by_name: None,
         }
     }
 
     #[test]
     fn a_shared_invite_hands_out_its_token_until_it_no_longer_opens() {
         let now = Utc::now();
+        let cloudinary = Cloudinary::for_tests();
         let used_up = Invite {
             use_count: 50,
             used_at: Some(now),
@@ -1920,12 +1959,17 @@ mod tests {
             ..shared_invite(now)
         };
 
-        assert!(shared_invite(now).into_dto(now).token.is_some());
-        assert!(used_up.into_dto(now).token.is_none());
-        assert!(revoked.into_dto(now).token.is_none());
         assert!(
             shared_invite(now)
-                .into_dto(now + INVITE_TTL)
+                .into_dto(now, &cloudinary)
+                .token
+                .is_some()
+        );
+        assert!(used_up.into_dto(now, &cloudinary).token.is_none());
+        assert!(revoked.into_dto(now, &cloudinary).token.is_none());
+        assert!(
+            shared_invite(now)
+                .into_dto(now + INVITE_TTL, &cloudinary)
                 .token
                 .is_none()
         );

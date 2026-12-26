@@ -2,6 +2,16 @@
   "menu": {
     "label": "Hesap menüsü"
   },
+  "profile": {
+    "name": {
+      "label": "Ad",
+      "placeholder": "Alex"
+    },
+    "confirm_delete_picture": {
+      "title": "Profil resmi silinsin mi?",
+      "description": "Resim kalıcı olarak silinecek."
+    }
+  },
   "settings": {
     "title": "Hesap ayarları",
     "description": "Tercihler, güvenlik ve hesabın",
@@ -193,6 +203,7 @@
     "description": "Dosya yükleyebilmen ve yapay zeka özelliklerini kullanabilmen için Google Gemini, eklediğin dosya ve metinleri işler. Bunu istediğin zaman hesap ayarlarından değiştirebilirsin."
   },
   "actions": {
+    "change_picture": "Profil resmini değiştir",
     "change_password": "Şifreyi değiştir",
     "set_password": "Şifre belirle",
     "remove_password": "Şifreyi kaldır",
@@ -209,6 +220,9 @@
     "connect_assistant": "Asistan bağla"
   },
   "errors": {
+    "save_name": "Adın kaydedilemedi.",
+    "save_picture": "Profil resmin kaydedilemedi.",
+    "delete_picture": "Profil resmin silinemedi.",
     "save_setting": "Ayar kaydedilemedi.",
     "remove_password": "Şifre kaldırılamadı.",
     "load_two_factor": "İki faktörlü kimlik doğrulama durumu yüklenemedi.",

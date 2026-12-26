@@ -271,6 +271,8 @@ pub async fn delete_me(
         .chain(Notice::admin_memberships());
     publish(&mut *tx, notices).await?;
     tx.commit().await?;
+    // The profile picture goes with the account.
+    state.asset_sweep.wake();
 
     Ok((jar.add(web_session::removal()), StatusCode::NO_CONTENT))
 }

@@ -2,6 +2,16 @@
   "menu": {
     "label": "Menu du compte"
   },
+  "profile": {
+    "name": {
+      "label": "Nom",
+      "placeholder": "Alex"
+    },
+    "confirm_delete_picture": {
+      "title": "Supprimer la photo de profil ?",
+      "description": "La photo est définitivement supprimée."
+    }
+  },
   "settings": {
     "title": "Paramètres du compte",
     "description": "Préférences, sécurité et ton compte",
@@ -193,6 +203,7 @@
     "description": "Google Gemini traite les fichiers et les textes que tu ajoutes pour te permettre d’importer des fichiers et d’utiliser les fonctions d’IA. Tu peux changer cela à tout moment dans les paramètres du compte."
   },
   "actions": {
+    "change_picture": "Changer la photo de profil",
     "change_password": "Modifier le mot de passe",
     "set_password": "Définir un mot de passe",
     "remove_password": "Retirer le mot de passe",
@@ -209,6 +220,9 @@
     "connect_assistant": "Connecter un assistant"
   },
   "errors": {
+    "save_name": "Impossible d’enregistrer ton nom.",
+    "save_picture": "Impossible d’enregistrer ta photo de profil.",
+    "delete_picture": "Impossible de supprimer ta photo de profil.",
     "save_setting": "Impossible d’enregistrer le paramètre.",
     "remove_password": "Impossible de retirer le mot de passe.",
     "load_two_factor": "Impossible de charger l’état de l’authentification à deux facteurs.",

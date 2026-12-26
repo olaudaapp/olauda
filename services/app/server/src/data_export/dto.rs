@@ -45,7 +45,7 @@ pub struct DataExport {
 pub struct AccountExport {
     #[serde(flatten)]
     pub account: Account,
-    /// The generated name other group members see instead of the email.
+    /// The name other group members see instead of the email.
     pub display_name: String,
 }
 

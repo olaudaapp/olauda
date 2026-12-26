@@ -161,8 +161,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Every member may see who else is in the group; only the pseudonyms are
-         *     exposed, never emails.
+         * Every member may see who else is in the group, by name and picture but
+         *     never by email.
          */
         get: operations["get_members"];
         put?: never;
@@ -1533,6 +1533,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/user/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes the name and picture every group the user is in shows them with. */
+        patch: operations["update_profile"];
+        trace?: never;
+    };
     "/user/preferences": {
         parameters: {
             query?: never;
@@ -2495,10 +2512,30 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * A new group's picture is uploaded before the group exists, so this is the
-         *     one upload that needs no group membership.
+         * A new group's picture is uploaded before the group exists, so it needs no
+         *     group membership.
          */
         post: operations["upload_group_avatar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/uploads/user-avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stores a picture for the caller; it is set by sending its id along with
+         *     their profile.
+         */
+        post: operations["upload_user_avatar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2824,7 +2861,7 @@ export interface components {
              *     a task they do not own.
              */
             createdBy?: string | null;
-            /** @description The uploader's pseudonym, the same in every group. */
+            /** @description The uploader's name, the same in every group. */
             createdByName?: string | null;
             /** @description Only for superadmins, who need it to follow up on reports. */
             createdByEmail?: string | null;
@@ -2846,6 +2883,15 @@ export interface components {
          */
         AuthorStanding: "unknown" | "member" | "banned" | "superadmin";
         /**
+         * @description A picture for a group or a user that is not set yet. Its `id` is what the
+         *     uploader sends to set it.
+         */
+        AvatarUploadDto: {
+            /** Format: uuid */
+            id: string;
+            url: string;
+        };
+        /**
          * @description A scheduled background job (a pg_cron cleanup, the asset sweep or the backup), named as
          *     scheduled, with the rows it should already have removed. Anything above zero means it is
          *     not running.
@@ -2858,7 +2904,13 @@ export interface components {
         BannedMemberDto: {
             /** Format: uuid */
             userId: string;
+            name: string;
+            /**
+             * @description The name under the field native apps read before names could be
+             *     changed; drop it once no served version predates that.
+             */
             generatedName: string;
+            avatarUrl?: string | null;
             /** Format: date-time */
             bannedAt: string;
         };
@@ -3048,8 +3100,9 @@ export interface components {
             /** @description Google-only accounts have no password until they set one. */
             hasPassword: boolean;
             preferences: components["schemas"]["PreferencesDto"];
-            /** @description The user's pseudonym, the same in every group. */
+            /** @description What others see the user as, the same in every group. */
             username: string;
+            avatarUrl?: string | null;
         };
         DailyActivityDto: {
             /** Format: date */
@@ -3405,11 +3458,6 @@ export interface components {
              */
             googleOnly: number;
         };
-        GroupAvatarUploadDto: {
-            /** Format: uuid */
-            id: string;
-            url: string;
-        };
         /**
          * @description An invite as moderators review it. The token is only handed out while the
          *     invite can still be used. One for several people says how many joined with
@@ -3422,6 +3470,7 @@ export interface components {
             /** Format: uuid */
             createdBy?: string | null;
             createdByName?: string | null;
+            createdByAvatarUrl?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -3451,7 +3500,13 @@ export interface components {
         GroupMemberDto: {
             /** Format: uuid */
             userId: string;
+            name: string;
+            /**
+             * @description The name under the field native apps read before names could be
+             *     changed; drop it once no served version predates that.
+             */
             generatedName: string;
+            avatarUrl?: string | null;
             role: components["schemas"]["MemberRole"];
             /** Format: date-time */
             joinedAt: string;
@@ -3784,7 +3839,7 @@ export interface components {
              * @description `None` once the creator deleted their account.
              */
             createdBy?: string | null;
-            /** @description The creator's pseudonym, the same in every group. */
+            /** @description The creator's name, the same in every group. */
             createdByName?: string | null;
             /** @description Only for superadmins, who need it to follow up on reports. */
             createdByEmail?: string | null;
@@ -3813,7 +3868,7 @@ export interface components {
              * @description `None` once the editor deleted their account.
              */
             id?: string | null;
-            /** @description The editor's pseudonym, the same in every group. */
+            /** @description The editor's name, the same in every group. */
             name?: string | null;
             /** @description Only for superadmins, who need it to follow up on reports. */
             email?: string | null;
@@ -4034,7 +4089,7 @@ export interface components {
              * @description `None` once the creator deleted their account.
              */
             createdBy?: string | null;
-            /** @description The creator's pseudonym, the same in every group. */
+            /** @description The creator's name, the same in every group. */
             createdByName?: string | null;
             /** Format: date-time */
             createdAt: string;
@@ -4807,7 +4862,7 @@ export interface components {
             name?: string | null;
             /**
              * Format: uuid
-             * @description An upload from `/uploads/group-avatar`; `null` removes the picture.
+             * @description An upload from `/uploads/avatar`; `null` removes the picture.
              */
             avatarId?: string | null;
             groupType?: components["schemas"]["GroupType"] | null;
@@ -4856,6 +4911,15 @@ export interface components {
             home?: components["schemas"]["HomePreferencesDto"] | null;
             aiProcessing?: boolean | null;
             notifications?: components["schemas"]["NotificationPreferencesDto"] | null;
+        };
+        /** @description How others see the user. Only what is sent changes. */
+        UpdateProfileDto: {
+            name?: string | null;
+            /**
+             * Format: uuid
+             * @description An upload from `/uploads/user-avatar`; `null` removes the picture.
+             */
+            avatarId?: string | null;
         };
         UpdateSetupDto: {
             courses: components["schemas"]["CourseSelectionDto"][];
@@ -5033,6 +5097,7 @@ export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];
 export type AttachmentQuota = components['schemas']['AttachmentQuota'];
 export type AuthorStanding = components['schemas']['AuthorStanding'];
+export type AvatarUploadDto = components['schemas']['AvatarUploadDto'];
 export type BackgroundJobDto = components['schemas']['BackgroundJobDto'];
 export type BannedMemberDto = components['schemas']['BannedMemberDto'];
 export type BinaryFile = components['schemas']['BinaryFile'];
@@ -5093,7 +5158,6 @@ export type FileDraftKind = components['schemas']['FileDraftKind'];
 export type FileDraftUploadDto = components['schemas']['FileDraftUploadDto'];
 export type FileDto = components['schemas']['FileDto'];
 export type GoogleBreakdown = components['schemas']['GoogleBreakdown'];
-export type GroupAvatarUploadDto = components['schemas']['GroupAvatarUploadDto'];
 export type GroupInviteDto = components['schemas']['GroupInviteDto'];
 export type GroupMemberDto = components['schemas']['GroupMemberDto'];
 export type GroupPermissions = components['schemas']['GroupPermissions'];
@@ -5228,6 +5292,7 @@ export type UpdateItemDto = components['schemas']['UpdateItemDto'];
 export type UpdateNoteDto = components['schemas']['UpdateNoteDto'];
 export type UpdatePersonalizationDto = components['schemas']['UpdatePersonalizationDto'];
 export type UpdatePreferencesDto = components['schemas']['UpdatePreferencesDto'];
+export type UpdateProfileDto = components['schemas']['UpdateProfileDto'];
 export type UpdateSetupDto = components['schemas']['UpdateSetupDto'];
 export type UpdateSubjectDto = components['schemas']['UpdateSubjectDto'];
 export type UploadDto = components['schemas']['UploadDto'];
@@ -8610,6 +8675,37 @@ export interface operations {
             };
         };
     };
+    update_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     update_preferences: {
         parameters: {
             query?: never;
@@ -10447,7 +10543,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GroupAvatarUploadDto"];
+                    "application/json": components["schemas"]["AvatarUploadDto"];
                 };
             };
             /** @description The request failed */
@@ -10579,7 +10675,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GroupAvatarUploadDto"];
+                    "application/json": components["schemas"]["AvatarUploadDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    upload_user_avatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvatarUploadDto"];
                 };
             };
             /** @description The request failed */

@@ -116,6 +116,7 @@ struct DestroyResponse {
 pub enum AssetFolder {
     Tasks,
     GroupPictures,
+    UserPictures,
 }
 
 impl AssetFolder {
@@ -123,6 +124,7 @@ impl AssetFolder {
         match self {
             Self::Tasks => "tasks",
             Self::GroupPictures => "group-pictures",
+            Self::UserPictures => "user-pictures",
         }
     }
 

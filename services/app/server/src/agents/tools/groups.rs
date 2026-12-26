@@ -61,7 +61,8 @@ struct AgentGroup {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct AgentMember {
-    /// The pseudonym Olauda gave the member, the same in every group.
+    /// The member's name, which they choose themselves or got at random; the
+    /// same in every group.
     name: String,
     role: MemberRole,
     joined_at: DateTime<Utc>,
@@ -167,7 +168,7 @@ impl Tools<'_> {
             .into_iter()
             .map(|member| AgentMember {
                 is_you: member.user_id == self.user_id(),
-                name: member.generated_name,
+                name: member.name,
                 role: member.role,
                 joined_at: member.joined_at,
             })

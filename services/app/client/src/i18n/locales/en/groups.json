@@ -32,19 +32,9 @@
     }
   },
   "picture": {
-    "crop": {
-      "title": "Adjust Picture",
-      "hint": {
-        "mouse": "Drag the picture to position it. Scroll or use the slider to zoom.",
-        "touch": "Drag the picture to position it. Use the slider to zoom."
-      },
-      "image": "Picture to crop",
-      "move": "Move Picture with Arrow Keys",
-      "zoom": "Zoom"
-    },
     "confirm_delete": {
       "title": "Delete Group Picture?",
-      "description": "The group shows its initials instead."
+      "description": "The picture is permanently deleted."
     }
   },
   "holiday_source": "Holidays come from {source}, which compiles them from official publications. Olauda doesn’t represent any government or school authority.",
@@ -139,7 +129,7 @@
       "sections": [
         {
           "title": "Member List",
-          "description": "Members appear under a generated alias to protect their data. Select a member to manage them."
+          "description": "Everyone starts with a random name and can change it in Account Settings. Select a member to manage them."
         },
         {
           "title": "Roles",
@@ -300,9 +290,6 @@
     "go_to_groups": "Go to Groups",
     "delete": "Delete Group",
     "change_picture": "Change Group Picture",
-    "upload_picture": "Upload Picture",
-    "take_photo": "Take Photo",
-    "delete_picture": "Delete Picture",
     "remove_and_ban": "Remove and Ban",
     "unban": "Unban",
     "show_all_members": "Show All Members",
@@ -336,9 +323,7 @@
     "load_holiday_regions": "Couldn’t load the locations.",
     "save_picture": "Couldn’t save the group picture.",
     "delete_picture": "Couldn’t remove the group picture.",
-    "upload_picture": "Couldn’t upload the picture.",
     "read_picture": "Couldn’t read the file.",
-    "picture_invalid": "Choose an image file.",
     "save_permission": "Couldn’t save the permission.",
     "change_role": "Couldn’t change the role.",
     "remove_member": "Couldn’t remove the member.",

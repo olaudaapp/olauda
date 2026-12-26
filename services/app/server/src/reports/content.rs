@@ -5,7 +5,7 @@
 use super::dto::ReportType;
 use crate::{
     error::AppResult,
-    realtime::event::{AdminTopic, GroupTopic, Notice},
+    realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice},
 };
 use sqlx::PgConnection;
 use uuid::Uuid;
@@ -51,9 +51,9 @@ async fn delete_note(conn: &mut PgConnection, note_id: Uuid) -> AppResult<Option
     Ok(group.map(|group| vec![Notice::group(group, GroupTopic::Notes)]))
 }
 
-/// Takes the file out of every task, note and group picture that uses it.
-/// Marking it claimed keeps an upload that is still waiting for its task
-/// from being attached after all, and lets the sweep delete it.
+/// Takes the file out of every task and note, and from the group or user whose
+/// picture it is. Marking it claimed keeps an upload that is still waiting for
+/// its task from being attached after all, and lets the sweep delete it.
 async fn remove_file(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Option<Vec<Notice>>> {
     let uses = sqlx::query!(
         r#"WITH item_uses AS (
@@ -65,6 +65,9 @@ async fn remove_file(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Optio
            picture_uses AS (
                UPDATE groups SET avatar_id = NULL WHERE avatar_id = $1 RETURNING id
            ),
+           profile_uses AS (
+               UPDATE users SET avatar_id = NULL WHERE avatar_id = $1 RETURNING id
+           ),
            claimed AS (
                UPDATE assets SET claimed_at = COALESCE(claimed_at, now()) WHERE id = $1
                RETURNING id
@@ -75,6 +78,9 @@ async fn remove_file(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Optio
                ARRAY(SELECT DISTINCT n.tenant_id FROM note_uses u JOIN notes n ON n.id = u.note_id)
                    AS "note_groups!",
                ARRAY(SELECT id FROM picture_uses) AS "picture_groups!",
+               (SELECT id FROM profile_uses) AS "profile_user?",
+               ARRAY(SELECT ur.tenant_id FROM profile_uses u JOIN user_roles ur ON ur.user_id = u.id
+                     WHERE ur.tenant_id IS NOT NULL) AS "profile_groups!",
                EXISTS (SELECT 1 FROM claimed) AS "existed!""#,
         asset_id
     )
@@ -101,6 +107,14 @@ async fn remove_file(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Optio
         .collect();
     if !notices.is_empty() {
         notices.push(Notice::admin(AdminTopic::Groups));
+    }
+    if let Some(user) = uses.profile_user {
+        notices.push(Notice::account(user, AccountTopic::Profile));
+        notices.extend(
+            uses.profile_groups
+                .into_iter()
+                .map(|group| Notice::group(group, GroupTopic::Members)),
+        );
     }
     Ok(Some(notices))
 }

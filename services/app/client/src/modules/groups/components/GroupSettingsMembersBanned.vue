@@ -40,13 +40,14 @@ function bannedOnLabel(bannedAt: string): string {
           <div class="flex items-center gap-4 min-w-0">
             <BaseAvatar
               class="max-md:hidden"
-              :name="user.generatedName"
+              :name="user.name"
+              :picture="user.avatarUrl"
               :size="10"
             />
             <div class="flex flex-col gap-1 min-w-0">
               <span
                 class="font-semibold text-base/tight whitespace-nowrap overflow-hidden text-ellipsis"
-                >{{ user.generatedName }}</span
+                >{{ user.name }}</span
               >
               <span class="md:hidden text-on-ghost-muted text-sm/4">{{
                 bannedOnLabel(user.bannedAt)

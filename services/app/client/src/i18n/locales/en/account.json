@@ -2,6 +2,16 @@
   "menu": {
     "label": "Account Menu"
   },
+  "profile": {
+    "name": {
+      "label": "Name",
+      "placeholder": "Alex"
+    },
+    "confirm_delete_picture": {
+      "title": "Delete Profile Picture?",
+      "description": "The picture is permanently deleted."
+    }
+  },
   "settings": {
     "title": "Account Settings",
     "description": "Preferences, security, and your account",
@@ -193,6 +203,7 @@
     "description": "Google Gemini processes files and text you add so you can upload files and use AI features. You can change this anytime in Account Settings."
   },
   "actions": {
+    "change_picture": "Change Profile Picture",
     "change_password": "Change Password",
     "set_password": "Set Password",
     "remove_password": "Remove Password",
@@ -209,6 +220,9 @@
     "connect_assistant": "Connect an Assistant"
   },
   "errors": {
+    "save_name": "Couldn’t save your name.",
+    "save_picture": "Couldn’t save your profile picture.",
+    "delete_picture": "Couldn’t delete your profile picture.",
     "save_setting": "Couldn’t save the setting.",
     "remove_password": "Couldn’t remove the password.",
     "load_two_factor": "Couldn’t load the two-factor status.",

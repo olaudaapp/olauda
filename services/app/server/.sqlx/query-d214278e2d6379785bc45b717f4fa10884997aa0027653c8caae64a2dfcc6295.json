@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT u.id, u.email, u.created_at, u.last_login_at,\n                      EXISTS (SELECT 1 FROM user_roles ur\n                              WHERE ur.user_id = u.id AND ur.tenant_id IS NULL\n                                AND ur.role_id = $2) AS \"is_superadmin!\",\n                      EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = u.id) AS \"is_banned!\"\n               FROM users u\n               WHERE u.id = $1",
+  "query": "SELECT u.id, u.email, u.name AS \"name!\", u.created_at, u.last_login_at,\n                      EXISTS (SELECT 1 FROM user_roles ur\n                              WHERE ur.user_id = u.id AND ur.tenant_id IS NULL\n                                AND ur.role_id = $2) AS \"is_superadmin!\",\n                      EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = u.id) AS \"is_banned!\"\n               FROM users u\n               WHERE u.id = $1",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,17 @@
       },
       {
         "ordinal": 2,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -37,7 +48,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "last_login_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -48,13 +59,13 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "is_superadmin!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "is_banned!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -69,11 +80,12 @@
     "nullable": [
       false,
       false,
+      true,
       false,
       true,
       null,
       null
     ]
   },
-  "hash": "3dc3c7729478e7a7bf7793b7d5722ad9ccabb1e8366d6efd205fe06191099888"
+  "hash": "d214278e2d6379785bc45b717f4fa10884997aa0027653c8caae64a2dfcc6295"
 }

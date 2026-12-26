@@ -11,14 +11,15 @@
     "copy_link": "Copiar enlace",
     "create": "Crear",
     "delete": "Eliminar",
+    "delete_picture": "Eliminar imagen",
     "discard": "Descartar",
     "done": "Listo",
     "download": "Descargar",
     "edit": "Editar",
     "hide_list": "Ocultar lista",
     "hide_notice": "Ocultar aviso",
-    "leave": "Salir",
     "learn_more": "Más información",
+    "leave": "Salir",
     "load_more": "Cargar más",
     "more": "Más",
     "next_month": "Mes siguiente",
@@ -28,12 +29,15 @@
     "remove": "Quitar",
     "rename": "Cambiar nombre",
     "retry": "Reintentar",
+    "rotate": "Girar",
     "save": "Guardar",
     "share": "Compartir",
     "show_list": "Mostrar lista",
     "skip": "Omitir",
+    "take_photo": "Tomar foto",
     "turn_off": "Desactivar",
-    "turn_on": "Activar"
+    "turn_on": "Activar",
+    "upload_picture": "Subir imagen"
   },
   "states": {
     "loading": "Cargando…",
@@ -62,12 +66,21 @@
   "notifications": "Notificaciones",
   "preview": "Vista previa",
   "profile_picture": "Foto de perfil",
+  "picture": {
+    "crop": {
+      "title": "Ajustar imagen",
+      "move": "Mover la imagen con las teclas de flecha",
+      "zoom": "Zoom"
+    }
+  },
   "errors": {
     "rate_limited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
     "too_many_uploads": "Se subieron demasiados archivos. Inténtalo más tarde.",
     "copy_link": "No se pudo copiar el enlace.",
     "check_connection": "Revisa tu conexión e inténtalo de nuevo.",
-    "media_blocked": "Este archivo no se puede subir porque incumple las normas de contenido."
+    "media_blocked": "Este archivo no se puede subir porque incumple las normas de contenido.",
+    "open_picture": "No se pudo abrir la imagen. Elige otro archivo.",
+    "upload_picture": "No se pudo subir la imagen."
   },
   "success": {
     "copy_link": "Enlace copiado."

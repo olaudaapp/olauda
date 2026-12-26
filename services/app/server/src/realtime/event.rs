@@ -63,7 +63,8 @@ pub enum GroupTopic {
     Schedule,
     /// Subjects and their courses.
     Subjects,
-    /// Who belongs to the group, with their roles, mutes, bans and invites.
+    /// Who belongs to the group, with their names, pictures, roles, mutes,
+    /// bans and invites.
     Members,
     /// The group's name, picture, permissions and other settings.
     Settings,
@@ -84,8 +85,8 @@ pub enum GroupTopic {
 pub enum AccountTopic {
     /// The groups the user belongs to, or their standing in one of them.
     Groups,
-    /// Preferences, dismissed notices and what suggestions learned about
-    /// the user.
+    /// Name, picture, preferences, dismissed notices and what suggestions
+    /// learned about the user.
     Profile,
     /// Sign-in methods, passkeys, two-factor authentication and sessions.
     Security,

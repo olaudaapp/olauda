@@ -129,7 +129,7 @@ pub struct ItemsQuery {
 pub struct ItemEditorDto {
     /// `None` once the editor deleted their account.
     pub id: Option<Uuid>,
-    /// The editor's pseudonym, the same in every group.
+    /// The editor's name, the same in every group.
     pub name: Option<String>,
     /// Only for superadmins, who need it to follow up on reports.
     pub email: Option<String>,
@@ -159,7 +159,7 @@ pub struct ItemDto {
     pub length_mins: Option<i16>,
     /// `None` once the creator deleted their account.
     pub created_by: Option<Uuid>,
-    /// The creator's pseudonym, the same in every group.
+    /// The creator's name, the same in every group.
     pub created_by_name: Option<String>,
     /// Only for superadmins, who need it to follow up on reports.
     pub created_by_email: Option<String>,

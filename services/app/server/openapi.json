@@ -389,7 +389,7 @@
         "tags": [
           "groups"
         ],
-        "summary": "Every member may see who else is in the group; only the pseudonyms are\nexposed, never emails.",
+        "summary": "Every member may see who else is in the group, by name and picture but\nnever by email.",
         "operationId": "get_members",
         "responses": {
           "200": {
@@ -4385,6 +4385,40 @@
         }
       }
     },
+    "/user/profile": {
+      "patch": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Changes the name and picture every group the user is in shows them with.",
+        "operationId": "update_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/preferences": {
       "patch": {
         "tags": [
@@ -6810,7 +6844,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GroupAvatarUploadDto"
+                  "$ref": "#/components/schemas/AvatarUploadDto"
                 }
               }
             }
@@ -6991,7 +7025,7 @@
         "tags": [
           "uploads"
         ],
-        "summary": "A new group's picture is uploaded before the group exists, so this is the\none upload that needs no group membership.",
+        "summary": "A new group's picture is uploaded before the group exists, so it needs no\ngroup membership.",
         "operationId": "upload_group_avatar",
         "requestBody": {
           "content": {
@@ -7009,7 +7043,48 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GroupAvatarUploadDto"
+                  "$ref": "#/components/schemas/AvatarUploadDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploads/user-avatar": {
+      "post": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Stores a picture for the caller; it is set by sending its id along with\ntheir profile.",
+        "operationId": "upload_user_avatar",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarUploadDto"
                 }
               }
             }
@@ -7697,7 +7772,7 @@
                   "string",
                   "null"
                 ],
-                "description": "The uploader's pseudonym, the same in every group."
+                "description": "The uploader's name, the same in every group."
               },
               "createdByEmail": {
                 "type": [
@@ -7742,6 +7817,23 @@
           "superadmin"
         ]
       },
+      "AvatarUploadDto": {
+        "type": "object",
+        "description": "A picture for a group or a user that is not set yet. Its `id` is what the\nuploader sends to set it.",
+        "required": [
+          "id",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
       "BackgroundJobDto": {
         "type": "object",
         "description": "A scheduled background job (a pg_cron cleanup, the asset sweep or the backup), named as\nscheduled, with the rows it should already have removed. Anything above zero means it is\nnot running.",
@@ -7763,6 +7855,7 @@
         "type": "object",
         "required": [
           "userId",
+          "name",
           "generatedName",
           "bannedAt"
         ],
@@ -7771,8 +7864,18 @@
             "type": "string",
             "format": "uuid"
           },
-          "generatedName": {
+          "name": {
             "type": "string"
+          },
+          "generatedName": {
+            "type": "string",
+            "description": "The name under the field native apps read before names could be\nchanged; drop it once no served version predates that."
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bannedAt": {
             "type": "string",
@@ -8388,7 +8491,13 @@
           },
           "username": {
             "type": "string",
-            "description": "The user's pseudonym, the same in every group."
+            "description": "What others see the user as, the same in every group."
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -9499,22 +9608,6 @@
           }
         }
       },
-      "GroupAvatarUploadDto": {
-        "type": "object",
-        "required": [
-          "id",
-          "url"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "url": {
-            "type": "string"
-          }
-        }
-      },
       "GroupInviteDto": {
         "type": "object",
         "description": "An invite as moderators review it. The token is only handed out while the\ninvite can still be used. One for several people says how many joined with\nit, but not who.",
@@ -9544,6 +9637,12 @@
             "format": "uuid"
           },
           "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdByAvatarUrl": {
             "type": [
               "string",
               "null"
@@ -9613,6 +9712,7 @@
         "type": "object",
         "required": [
           "userId",
+          "name",
           "generatedName",
           "role",
           "joinedAt",
@@ -9625,8 +9725,18 @@
             "type": "string",
             "format": "uuid"
           },
-          "generatedName": {
+          "name": {
             "type": "string"
+          },
+          "generatedName": {
+            "type": "string",
+            "description": "The name under the field native apps read before names could be\nchanged; drop it once no served version predates that."
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "role": {
             "$ref": "#/components/schemas/MemberRole"
@@ -10519,7 +10629,7 @@
               "string",
               "null"
             ],
-            "description": "The creator's pseudonym, the same in every group."
+            "description": "The creator's name, the same in every group."
           },
           "createdByEmail": {
             "type": [
@@ -10578,7 +10688,7 @@
               "string",
               "null"
             ],
-            "description": "The editor's pseudonym, the same in every group."
+            "description": "The editor's name, the same in every group."
           },
           "email": {
             "type": [
@@ -11207,7 +11317,7 @@
               "string",
               "null"
             ],
-            "description": "The creator's pseudonym, the same in every group."
+            "description": "The creator's name, the same in every group."
           },
           "createdAt": {
             "type": "string",
@@ -13381,7 +13491,7 @@
               "null"
             ],
             "format": "uuid",
-            "description": "An upload from `/uploads/group-avatar`; `null` removes the picture."
+            "description": "An upload from `/uploads/avatar`; `null` removes the picture."
           },
           "groupType": {
             "oneOf": [
@@ -13630,6 +13740,26 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "description": "How others see the user. Only what is sent changes.",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "An upload from `/uploads/user-avatar`; `null` removes the picture."
           }
         }
       },

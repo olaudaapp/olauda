@@ -75,10 +75,14 @@ function confirmRemove(ban: boolean) {
   <div class="flex w-full flex-1 flex-col">
     <div v-if="member" class="flex flex-col gap-8">
       <header class="flex items-center gap-4">
-        <BaseAvatar :name="member.generatedName" :size="16" />
+        <BaseAvatar
+          :name="member.name"
+          :picture="member.avatarUrl"
+          :size="16"
+        />
         <div class="flex flex-col gap-1 min-w-0">
           <h2 class="min-w-0 break-words [overflow-wrap:anywhere]">
-            {{ member.generatedName }}
+            {{ member.name }}
           </h2>
           <span
             v-if="member.muted || isSelf"
@@ -126,7 +130,7 @@ function confirmRemove(ban: boolean) {
               ><template #label>{{ t('groups.members.role') }}</template
               ><template #desc>{{
                 t('groups.members.role_hint', {
-                  name: member.generatedName,
+                  name: member.name,
                 })
               }}</template></BaseList
             >
@@ -140,7 +144,7 @@ function confirmRemove(ban: boolean) {
               ><template #label>{{ t('groups.members.mute') }}</template
               ><template #desc>{{
                 t('groups.members.mute_hint', {
-                  name: member.generatedName,
+                  name: member.name,
                 })
               }}</template></BaseList
             >
@@ -183,7 +187,7 @@ function confirmRemove(ban: boolean) {
 
     <GroupSettingsMembersRemoveModal
       :open="isRemoving"
-      :name="member?.generatedName ?? ''"
+      :name="member?.name ?? ''"
       @confirm="confirmRemove"
       @cancel="isRemoving = false"
     />

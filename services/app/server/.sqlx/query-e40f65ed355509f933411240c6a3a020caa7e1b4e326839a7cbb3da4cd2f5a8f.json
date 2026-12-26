@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO group_invites (token, tenant_id, created_by, expires_at, max_uses)\n               VALUES ($1, $2, $3, $4, $5)\n               RETURNING id, token, created_by, created_at, expires_at, max_uses, use_count,\n                         used_at, used_by, revoked_at, revoked_by",
+  "query": "SELECT id, token, created_by, created_at, expires_at, max_uses, use_count,\n                      used_at, used_by, revoked_at, revoked_by,\n                      (SELECT name FROM users WHERE id = created_by) AS created_by_name,\n                      (SELECT a.public_id FROM users u JOIN assets a ON a.id = u.avatar_id\n                       WHERE u.id = created_by) AS created_by_avatar,\n                      (SELECT name FROM users WHERE id = used_by) AS used_by_name,\n                      (SELECT name FROM users WHERE id = revoked_by) AS revoked_by_name\n               FROM group_invites\n               WHERE tenant_id = $1\n               ORDER BY created_at DESC",
   "describe": {
     "columns": [
       {
@@ -123,15 +123,35 @@
             "name": "revoked_by"
           }
         }
+      },
+      {
+        "ordinal": 11,
+        "name": "created_by_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "created_by_avatar",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "used_by_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "revoked_by_name",
+        "type_info": "Text",
+        "origin": "Expression"
       }
     ],
     "parameters": {
       "Left": [
-        "Text",
-        "Uuid",
-        "Uuid",
-        "Timestamptz",
-        "Int4"
+        "Uuid"
       ]
     },
     "nullable": [
@@ -145,8 +165,12 @@
       true,
       true,
       true,
-      true
+      true,
+      null,
+      null,
+      null,
+      null
     ]
   },
-  "hash": "a947aa639df7463990970f3f1edec63c028339046c9574b46eade43c794ca532"
+  "hash": "e40f65ed355509f933411240c6a3a020caa7e1b4e326839a7cbb3da4cd2f5a8f"
 }

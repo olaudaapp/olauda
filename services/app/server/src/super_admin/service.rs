@@ -482,6 +482,7 @@ impl SuperAdminService {
             AdminGroupRow,
             r#"SELECT g.id, g.name, avatar.public_id AS "avatar_public_id?", g.group_type AS "group_type: GroupType",
                       g.owner_id, g.created_at, g.banned_at, u.email AS owner_email,
+                      u.name AS "owner_name!",
                       members.n AS "member_count!", items.n AS "item_count!"
                FROM groups g
                JOIN users u ON u.id = g.owner_id
@@ -541,6 +542,7 @@ impl SuperAdminService {
             AdminGroupRow,
             r#"SELECT g.id, g.name, avatar.public_id AS "avatar_public_id?", g.group_type AS "group_type: GroupType",
                       g.owner_id, g.created_at, g.banned_at, u.email AS owner_email,
+                      u.name AS "owner_name!",
                       (SELECT COUNT(*) FROM user_roles WHERE tenant_id = g.id) AS "member_count!",
                       (SELECT COUNT(*) FROM items WHERE tenant_id = g.id) AS "item_count!"
                FROM groups g
@@ -689,7 +691,7 @@ impl SuperAdminService {
 
         let rows_query = sqlx::query_as!(
             AdminUserRow,
-            r#"SELECT u.id, u.email, u.created_at, u.last_login_at,
+            r#"SELECT u.id, u.email, u.name AS "name!", u.created_at, u.last_login_at,
                       EXISTS (SELECT 1 FROM user_roles ur
                               WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
                                 AND ur.role_id = $4) AS "is_superadmin!",
@@ -765,7 +767,7 @@ impl SuperAdminService {
     pub async fn get_user(&self, user_id: Uuid) -> AppResult<AdminUserDto> {
         let row = sqlx::query_as!(
             AdminUserRow,
-            r#"SELECT u.id, u.email, u.created_at, u.last_login_at,
+            r#"SELECT u.id, u.email, u.name AS "name!", u.created_at, u.last_login_at,
                       EXISTS (SELECT 1 FROM user_roles ur
                               WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
                                 AND ur.role_id = $2) AS "is_superadmin!",
@@ -1089,6 +1091,8 @@ impl SuperAdminService {
         )
         .await?;
         tx.commit().await?;
+        // The profile picture goes with the account.
+        self.asset_sweep.wake();
 
         Ok(())
     }

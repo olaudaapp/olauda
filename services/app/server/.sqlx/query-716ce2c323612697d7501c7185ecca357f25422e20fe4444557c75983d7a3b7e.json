@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.category AS \"category: ItemCategory\", i.type AS \"type: ItemType\", i.title,\n                      i.subject_id, i.course_id,\n                      COALESCE(s.name, i.custom_subject) as \"subject_name!\", c.name as \"course_name?\",\n                      COALESCE(i.description, '') AS \"description!\", i.due_date AS \"due_date!\",\n                      i.due_time_kind, i.due_slot, i.due_time_mins,\n                      i.due_latest_date, i.individual_in_lessons, i.length_mins,\n                      i.created_by AS \"created_by?: Uuid\", COALESCE(i.editor_note, '') AS \"editor_note!\",\n                      i.solvable AND g.ai_processing AS \"solvable!\",\n                      (\n                          SELECT sol.solution FROM item_solutions sol\n                          WHERE sol.item_id = i.id\n                            AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')\n                      ) AS \"solution?\",\n                      i.created_at, i.updated_at,\n                      u.email as \"creator_email?: String\",\n                      (\n                          i.subject_id IS NULL\n                          OR s.category = 'core'\n                          OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = i.subject_id)\n                          OR EXISTS (\n                              SELECT 1 FROM user_courses uc\n                              WHERE uc.user_id = $3\n                                AND uc.subject_id = i.subject_id\n                                AND (i.course_id IS NULL OR uc.course_id = i.course_id)\n                          )\n                      ) as \"takes_course!\"\n               FROM items i\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               LEFT JOIN users u ON u.id = i.created_by\n               LEFT JOIN users me ON me.id = $3\n               JOIN groups g ON g.id = i.tenant_id\n               WHERE i.id = $1 AND i.tenant_id = $2",
+  "query": "SELECT i.id, i.category AS \"category: ItemCategory\", i.type AS \"type: ItemType\", i.title,\n                      i.subject_id, i.course_id,\n                      COALESCE(s.name, i.custom_subject) as \"subject_name!\", c.name as \"course_name?\",\n                      COALESCE(i.description, '') AS \"description!\", i.due_date AS \"due_date!\",\n                      i.due_time_kind, i.due_slot, i.due_time_mins,\n                      i.due_latest_date, i.individual_in_lessons, i.length_mins,\n                      i.created_by AS \"created_by?: Uuid\", COALESCE(i.editor_note, '') AS \"editor_note!\",\n                      i.solvable AND g.ai_processing AS \"solvable!\",\n                      (\n                          SELECT sol.solution FROM item_solutions sol\n                          WHERE sol.item_id = i.id\n                            AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')\n                      ) AS \"solution?\",\n                      i.created_at, i.updated_at,\n                      u.name AS \"creator_name?\", u.email as \"creator_email?: String\",\n                      (\n                          i.subject_id IS NULL\n                          OR s.category = 'core'\n                          OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = i.subject_id)\n                          OR EXISTS (\n                              SELECT 1 FROM user_courses uc\n                              WHERE uc.user_id = $3\n                                AND uc.subject_id = i.subject_id\n                                AND (i.course_id IS NULL OR uc.course_id = i.course_id)\n                          )\n                      ) as \"takes_course!\"\n               FROM items i\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               LEFT JOIN users u ON u.id = i.created_by\n               LEFT JOIN users me ON me.id = $3\n               JOIN groups g ON g.id = i.tenant_id\n               WHERE i.id = $1 AND i.tenant_id = $2",
   "describe": {
     "columns": [
       {
@@ -222,6 +222,17 @@
       },
       {
         "ordinal": 22,
+        "name": "creator_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
         "name": "creator_email?: String",
         "type_info": "Text",
         "origin": {
@@ -232,7 +243,7 @@
         }
       },
       {
-        "ordinal": 23,
+        "ordinal": 24,
         "name": "takes_course!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -253,7 +264,7 @@
       true,
       true,
       null,
-      true,
+      false,
       null,
       false,
       true,
@@ -269,8 +280,9 @@
       false,
       false,
       true,
+      false,
       null
     ]
   },
-  "hash": "eeffb50574d081639e692b864019609802fd63324f0836e8101b8cd100c626d7"
+  "hash": "716ce2c323612697d7501c7185ecca357f25422e20fe4444557c75983d7a3b7e"
 }

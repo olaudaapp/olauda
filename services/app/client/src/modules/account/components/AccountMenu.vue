@@ -71,7 +71,8 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
         v-on="menuTrigger"
       >
         <BaseAvatar
-          :name="email"
+          :name="userData?.username || email"
+          :picture="userData?.avatarUrl"
           :title="t('account.menu.label')"
           :size="iconOnly ? 8 : 7"
           @keydown.enter="toggle"

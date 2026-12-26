@@ -1,5 +1,5 @@
 use crate::{
-    common::{locale::Locale, theme::Theme},
+    common::{locale::Locale, patch, theme::Theme},
     items::solution::SolutionLength,
 };
 use serde::{Deserialize, Serialize};
@@ -13,6 +13,17 @@ pub struct PageLoadDto {
     /// iPadOS Safari presents itself as a Mac; a touch screen tells them apart.
     #[serde(default)]
     pub touch_screen: bool,
+}
+
+/// How others see the user. Only what is sent changes.
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateProfileDto {
+    pub name: Option<String>,
+    /// An upload from `/uploads/user-avatar`; `null` removes the picture.
+    #[serde(default, deserialize_with = "patch::nullable")]
+    #[schema(value_type = Option<Uuid>)]
+    pub avatar_id: Option<Option<Uuid>>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

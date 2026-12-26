@@ -105,9 +105,11 @@ pub struct UploadDto {
     pub scan: UploadScanDto,
 }
 
+/// A picture for a group or a user that is not set yet. Its `id` is what the
+/// uploader sends to set it.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GroupAvatarUploadDto {
+pub struct AvatarUploadDto {
     pub id: Uuid,
     pub url: String,
 }

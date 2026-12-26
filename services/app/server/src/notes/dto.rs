@@ -107,7 +107,7 @@ pub struct NoteSummaryDto {
     pub lesson_date: Option<NaiveDate>,
     /// `None` once the creator deleted their account.
     pub created_by: Option<Uuid>,
-    /// The creator's pseudonym, the same in every group.
+    /// The creator's name, the same in every group.
     pub created_by_name: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,

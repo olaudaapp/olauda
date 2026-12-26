@@ -6,7 +6,7 @@ use super::{
 use crate::{
     common::{
         cloudinary::Cloudinary, content_actor::ContentActor, group_type::CourseType,
-        name_generator::generate_user_name, names::DisplayName, text::DisplayText, wakeup::Wakeup,
+        names::DisplayName, text::DisplayText, wakeup::Wakeup,
     },
     error::{AppError, AppResult},
     items::{
@@ -64,6 +64,7 @@ struct NoteRow {
     lesson_id: Option<Uuid>,
     lesson_date: Option<NaiveDate>,
     created_by: Option<Uuid>,
+    creator_name: Option<String>,
     creator_email: Option<String>,
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
@@ -86,9 +87,7 @@ impl NoteRow {
             lesson_id: self.lesson_id,
             lesson_date: self.lesson_date,
             created_by: self.created_by,
-            created_by_name: self
-                .created_by
-                .map(|uid| generate_user_name(&uid.to_string())),
+            created_by_name: self.creator_name,
             created_by_email: self.creator_email.filter(|_| include_creator_email),
             created_at: self.created_at,
             updated_at: self.updated_at,
@@ -155,6 +154,7 @@ impl NotesService {
                       left(n.content, $3) AS "excerpt!",
                       (SELECT count(*) FROM note_attachments na WHERE na.note_id = n.id) AS "attachment_count!",
                       n.lesson_id, n.lesson_date, n.created_by AS "created_by?: Uuid",
+                      (SELECT name FROM users WHERE id = n.created_by) AS "creator_name?",
                       n.created_at, n.updated_at,
                       (
                           n.subject_id IS NULL
@@ -222,9 +222,7 @@ impl NotesService {
                 lesson_id: row.lesson_id,
                 lesson_date: row.lesson_date,
                 created_by: row.created_by,
-                created_by_name: row
-                    .created_by
-                    .map(|uid| generate_user_name(&uid.to_string())),
+                created_by_name: row.creator_name,
                 created_at: row.created_at,
                 updated_at: row.updated_at,
             })
@@ -249,7 +247,8 @@ impl NotesService {
                       COALESCE(s.name, n.custom_subject) AS "subject_name!",
                       c.name AS "course_name?", c.course_type AS "course_type?: CourseType",
                       n.content AS "content!", n.lesson_id, n.lesson_date,
-                      n.created_by AS "created_by?: Uuid", u.email AS "creator_email?: String",
+                      n.created_by AS "created_by?: Uuid", u.name AS "creator_name?",
+                      u.email AS "creator_email?: String",
                       n.created_at AS "created_at!", n.updated_at AS "updated_at!",
                       (
                           n.subject_id IS NULL

@@ -11,14 +11,15 @@
     "copy_link": "Copy Link",
     "create": "Create",
     "delete": "Delete",
+    "delete_picture": "Delete Picture",
     "discard": "Discard",
     "done": "Done",
     "download": "Download",
     "edit": "Edit",
     "hide_list": "Hide List",
     "hide_notice": "Hide Notice",
-    "leave": "Leave",
     "learn_more": "Learn More",
+    "leave": "Leave",
     "load_more": "Load More",
     "more": "More",
     "next_month": "Next Month",
@@ -28,12 +29,15 @@
     "remove": "Remove",
     "rename": "Rename",
     "retry": "Try Again",
+    "rotate": "Rotate",
     "save": "Save",
     "share": "Share",
     "show_list": "Show List",
     "skip": "Skip",
+    "take_photo": "Take Photo",
     "turn_off": "Turn Off",
-    "turn_on": "Turn On"
+    "turn_on": "Turn On",
+    "upload_picture": "Upload Picture"
   },
   "states": {
     "loading": "Loading…",
@@ -62,12 +66,21 @@
   "notifications": "Notifications",
   "preview": "Preview",
   "profile_picture": "Profile Picture",
+  "picture": {
+    "crop": {
+      "title": "Adjust Picture",
+      "move": "Move Picture with Arrow Keys",
+      "zoom": "Zoom"
+    }
+  },
   "errors": {
     "rate_limited": "Too many attempts. Wait a moment and try again.",
     "too_many_uploads": "Too many files uploaded. Try again later.",
     "copy_link": "Couldn’t copy the link.",
     "check_connection": "Check your connection and try again.",
-    "media_blocked": "This file can’t be uploaded because it breaks the content guidelines."
+    "media_blocked": "This file can’t be uploaded because it breaks the content guidelines.",
+    "open_picture": "Couldn’t open the picture. Choose another file.",
+    "upload_picture": "Couldn’t upload the picture."
   },
   "success": {
     "copy_link": "Link copied."

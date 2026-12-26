@@ -136,7 +136,7 @@ export function useGroupMembers() {
       const isConfirmed = await confirmModal.ask({
         title: t('groups.members.confirm_promote_muted.title'),
         content: t('groups.members.confirm_promote_muted.description', {
-          name: target.generatedName,
+          name: target.name,
         }),
         submitText: t('groups.actions.change_role'),
       });
@@ -187,8 +187,8 @@ export function useGroupMembers() {
           : 'description_on_behalf';
 
     const message = t(`groups.members.confirm_transfer.${messageKey}`, {
-      name: target?.generatedName ?? '',
-      owner: owner?.generatedName ?? '',
+      name: target?.name ?? '',
+      owner: owner?.name ?? '',
     });
     const isConfirmed = await confirmModal.ask({
       title: t('groups.members.confirm_transfer.title'),

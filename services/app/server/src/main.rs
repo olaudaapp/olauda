@@ -77,6 +77,10 @@ async fn serve() -> anyhow::Result<()> {
         .await
         .context("Failed to run migrations")?;
 
+    identity::users::name_unnamed(&db)
+        .await
+        .context("Failed to store the generated names")?;
+
     info!("Database connected and migrations applied.");
 
     let state = AppState::new(db, config)?;

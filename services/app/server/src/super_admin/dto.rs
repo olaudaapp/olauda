@@ -9,7 +9,6 @@ use crate::common::{
     email::{EmailActivity, EmailQuota},
     group_type::GroupType,
     metric::MetricPoint,
-    name_generator::generate_user_name,
     pagination::{Limit, Offset, SortOrder},
     role::MemberRole,
 };
@@ -263,11 +262,12 @@ pub struct WeeklyRhythmDto {
     pub active_users: [[i64; HOURS_PER_DAY]; DAYS_PER_WEEK],
 }
 
-/// An account as the admin queries select it, before its name is derived.
+/// An account as the admin queries select it.
 #[derive(Debug)]
 pub struct AdminUserRow {
     pub id: Uuid,
     pub email: String,
+    pub name: String,
     pub is_superadmin: bool,
     pub is_banned: bool,
     pub created_at: DateTime<Utc>,
@@ -292,7 +292,7 @@ impl AdminUserDto {
     /// second factors.
     pub fn new(row: AdminUserRow, mfa_enabled: bool) -> Self {
         Self {
-            username: generate_user_name(&row.id.to_string()),
+            username: row.name,
             id: row.id,
             email: row.email,
             mfa_enabled,
@@ -304,8 +304,7 @@ impl AdminUserDto {
     }
 }
 
-/// A group as the admin queries select it, before its avatar and owner name
-/// are derived.
+/// A group as the admin queries select it, before its avatar's URL is signed.
 #[derive(Debug)]
 pub struct AdminGroupRow {
     pub id: Uuid,
@@ -314,6 +313,7 @@ pub struct AdminGroupRow {
     pub group_type: GroupType,
     pub owner_id: Uuid,
     pub owner_email: String,
+    pub owner_name: String,
     pub created_at: DateTime<Utc>,
     pub banned_at: Option<DateTime<Utc>>,
     pub member_count: i64,
@@ -340,7 +340,7 @@ pub struct AdminGroupDto {
 impl AdminGroupDto {
     pub fn from_row(row: AdminGroupRow, cloudinary: &Cloudinary) -> Self {
         Self {
-            owner_name: generate_user_name(&row.owner_id.to_string()),
+            owner_name: row.owner_name,
             avatar_url: row
                 .avatar_public_id
                 .map(|id| cloudinary.image_url(&id, Delivery::Image)),

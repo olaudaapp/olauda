@@ -32,19 +32,9 @@
     }
   },
   "picture": {
-    "crop": {
-      "title": "Bild anpassen",
-      "hint": {
-        "mouse": "Zieh das Bild, um es auszurichten. Scrolle oder benutze den Schieberegler zum Zoomen.",
-        "touch": "Zieh das Bild, um es auszurichten. Benutze den Schieberegler zum Zoomen."
-      },
-      "image": "Bild zum Zuschneiden",
-      "move": "Bild mit den Pfeiltasten verschieben",
-      "zoom": "Zoom"
-    },
     "confirm_delete": {
       "title": "Gruppenbild löschen?",
-      "description": "Die Gruppe zeigt dann ihre Initialen."
+      "description": "Das Bild wird endgültig gelöscht."
     }
   },
   "holiday_source": "Feiertage und Ferien stammen von {source}, das sie aus offiziellen Veröffentlichungen zusammenstellt. Olauda vertritt keine Regierung und keine Schulbehörde.",
@@ -139,7 +129,7 @@
       "sections": [
         {
           "title": "Mitgliederliste",
-          "description": "Mitglieder erscheinen unter einem generierten Alias, um ihre Daten zu schützen. Wähle ein Mitglied aus, um es zu verwalten."
+          "description": "Alle haben zunächst einen zufälligen Namen und können ihn in den Kontoeinstellungen ändern. Wähle ein Mitglied aus, um es zu verwalten."
         },
         {
           "title": "Rollen",
@@ -300,9 +290,6 @@
     "go_to_groups": "Zu den Gruppen",
     "delete": "Gruppe löschen",
     "change_picture": "Gruppenbild ändern",
-    "upload_picture": "Bild hochladen",
-    "take_photo": "Foto aufnehmen",
-    "delete_picture": "Bild löschen",
     "remove_and_ban": "Entfernen und sperren",
     "unban": "Entsperren",
     "show_all_members": "Alle Mitglieder anzeigen",
@@ -336,9 +323,7 @@
     "load_holiday_regions": "Die Orte konnten nicht geladen werden.",
     "save_picture": "Das Gruppenbild konnte nicht gespeichert werden.",
     "delete_picture": "Das Gruppenbild konnte nicht entfernt werden.",
-    "upload_picture": "Das Bild konnte nicht hochgeladen werden.",
     "read_picture": "Die Datei konnte nicht gelesen werden.",
-    "picture_invalid": "Wähle eine Bilddatei aus.",
     "save_permission": "Die Berechtigung konnte nicht gespeichert werden.",
     "change_role": "Die Rolle konnte nicht geändert werden.",
     "remove_member": "Das Mitglied konnte nicht entfernt werden.",

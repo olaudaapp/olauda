@@ -24,7 +24,7 @@ istediğin zaman hesap ayarlarından yeniden indirebilirsin.
 account            Hesabın: e-posta adresi, bir şifrenin ve iki faktörlü
                    kimlik doğrulamanın kurulu olup olmadığı, ayarlar (dil,
                    tema, kişiselleştirme), kayıt ve son oturum açma tarihleri
-                   ile diğer üyelerin seni gördüğü rastgele oluşturulan ad.
+                   ile diğer üyelerin seni gördüğü ad.
 linkedAccounts     Hesabına bağlı oturum açma hizmetleri (Google, Apple), bu
                    hizmetteki hesap kimliğin ve e-posta adresinle birlikte.
 groups             Grup üyeliklerin ve rollerin, kurs seçimin, gruplardaki
@@ -32,7 +32,7 @@ groups             Grup üyeliklerin ve rollerin, kurs seçimin, gruplardaki
                    iptal ettiğin davet bağlantıları ve hangi gruplar için
                    takvim aboneliğin olduğu.
 content            Kendi oluşturdukların: ödevler ve sınavlar, notlar,
-                   yüklenen dosyalar, grup resimleri ve duyurular.
+                   yüklenen dosyalar, grup ve profil resimleri ve duyurular.
 interactions       İşaretlediğin, sabitlediğin, arşivlediğin veya koruduğun
                    görevler, düzenlediğin görevler, okuduğun duyurular ve bir
                    ders saatinde ev ödevi verilip verilmediği sorusuna verdiğin
@@ -83,8 +83,8 @@ dosyalar, bağlı oldukları görev veya not silindiğinde otomatik olarak silin
 3. Alıcılar
 -----------
 
-- Gruplarının üyeleri orada yayınladığın içerikleri, rolünü ve rastgele
-  oluşturulan adını görür, ancak e-posta adresini görmez.
+- Gruplarının üyeleri orada yayınladığın içerikleri, rolünü, adını ve profil
+  resmini görür, ancak e-posta adresini görmez.
 - Hetzner Online GmbH (Almanya) sunucuları ve veritabanlarını Olauda adına
   işletir.
 - Cloudinary Inc. (ABD) yüklenen resimleri ve dosyaları Olauda adına saklar.

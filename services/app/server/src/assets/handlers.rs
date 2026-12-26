@@ -1,12 +1,12 @@
 use super::{
     draft::{FileDrafts, MAX_DRAFT_FILES},
     dto::{
-        DraftUploadForm, FileDraftUploadDto, GroupAvatarUploadDto, TaskAttachmentQuotaDto,
-        UploadDto, UploadForm, UploadLimitsDto,
+        AvatarUploadDto, DraftUploadForm, FileDraftUploadDto, TaskAttachmentQuotaDto, UploadDto,
+        UploadForm, UploadLimitsDto,
     },
     file_kind::MAX_UPLOAD_BYTES,
     image::MAX_DIMENSION,
-    service::{AssetService, ReceivedFile},
+    service::{AssetPurpose, AssetService, ReceivedFile},
 };
 use crate::{
     common::{
@@ -27,6 +27,7 @@ use axum::{
     extract::{Multipart, Path, State},
     http::StatusCode,
 };
+use uuid::Uuid;
 
 /// Stores a file for a task or note; it is attached by sending its id along
 /// with the task or note or to its attachments.
@@ -133,37 +134,69 @@ pub async fn revert_attachment_rotation(
     Ok(Json(upload))
 }
 
-/// A new group's picture is uploaded before the group exists, so this is the
-/// one upload that needs no group membership.
+/// A new group's picture is uploaded before the group exists, so it needs no
+/// group membership.
 #[utoipa::path(
     post,
     path = "/uploads/group-avatar",
     tag = "uploads",
     request_body(content = UploadForm, content_type = "multipart/form-data"),
-    responses((status = 201, body = GroupAvatarUploadDto)),
+    responses((status = 201, body = AvatarUploadDto)),
 )]
 pub async fn upload_group_avatar(
     State(s): State<AppState>,
     user: AuthUser,
     multipart: Multipart,
-) -> AppResult<(StatusCode, Json<GroupAvatarUploadDto>)> {
-    // Every picture is screened by Google Gemini before it is stored.
-    if !ai_processing_allowed(&s.db, user.user_id).await? {
+) -> AppResult<(StatusCode, Json<AvatarUploadDto>)> {
+    let upload =
+        upload_screened_avatar(&s, AssetPurpose::GroupAvatar, user.user_id, multipart).await?;
+
+    Ok((StatusCode::CREATED, Json(upload)))
+}
+
+/// Stores a picture for the caller; it is set by sending its id along with
+/// their profile.
+#[utoipa::path(
+    post,
+    path = "/uploads/user-avatar",
+    tag = "uploads",
+    request_body(content = UploadForm, content_type = "multipart/form-data"),
+    responses((status = 201, body = AvatarUploadDto)),
+)]
+pub async fn upload_user_avatar(
+    State(s): State<AppState>,
+    user: AuthUser,
+    multipart: Multipart,
+) -> AppResult<(StatusCode, Json<AvatarUploadDto>)> {
+    let upload =
+        upload_screened_avatar(&s, AssetPurpose::UserAvatar, user.user_id, multipart).await?;
+
+    Ok((StatusCode::CREATED, Json(upload)))
+}
+
+/// Stores a picture no group's settings apply to, so Google Gemini always
+/// screens it first, which the uploader has to allow.
+async fn upload_screened_avatar(
+    s: &AppState,
+    purpose: AssetPurpose,
+    uploader: Uuid,
+    multipart: Multipart,
+) -> AppResult<AvatarUploadDto> {
+    if !ai_processing_allowed(&s.db, uploader).await? {
         return Err(AppError::AiProcessingNotAllowed);
     }
     let file = ReceivedFile::read(multipart).await?;
 
-    let exempt_from_quota = is_superadmin(&s.db, user.user_id).await?;
-    let upload = AssetService::from_state(&s)
-        .upload_group_avatar(
-            user.user_id,
+    let exempt_from_quota = is_superadmin(&s.db, uploader).await?;
+    AssetService::from_state(s)
+        .upload_avatar(
+            purpose,
+            uploader,
             exempt_from_quota,
             file,
             UploadScreening::Gemini,
         )
-        .await?;
-
-    Ok((StatusCode::CREATED, Json(upload)))
+        .await
 }
 
 /// Stores a new picture for an existing group, whose settings decide whether
@@ -173,19 +206,25 @@ pub async fn upload_group_avatar(
     path = "/uploads/avatar",
     tag = "uploads",
     request_body(content = UploadForm, content_type = "multipart/form-data"),
-    responses((status = 201, body = GroupAvatarUploadDto)),
+    responses((status = 201, body = AvatarUploadDto)),
 )]
 pub async fn replace_group_avatar(
     State(s): State<AppState>,
     tc: TenantContext,
     multipart: Multipart,
-) -> AppResult<(StatusCode, Json<GroupAvatarUploadDto>)> {
+) -> AppResult<(StatusCode, Json<AvatarUploadDto>)> {
     tc.require(Permission::EditGroupProfile)?;
     let screening = tc.ai_processing.upload_screening()?;
     let file = ReceivedFile::read(multipart).await?;
 
     let upload = AssetService::from_state(&s)
-        .upload_group_avatar(tc.user.user_id, tc.is_superadmin, file, screening)
+        .upload_avatar(
+            AssetPurpose::GroupAvatar,
+            tc.user.user_id,
+            tc.is_superadmin,
+            file,
+            screening,
+        )
         .await?;
 
     Ok((StatusCode::CREATED, Json(upload)))

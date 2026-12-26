@@ -2,8 +2,8 @@ use super::{dto::*, users, web_session};
 use crate::{
     common::{
         client::ClientInfo,
+        cloudinary::Delivery,
         extractors::{AuthUser, OptionalAuth},
-        name_generator::generate_user_name,
         role::Role,
         tokens::{self, API_CLIENT_ID, Expected, JWT_TYPE},
     },
@@ -330,7 +330,11 @@ pub async fn get_me(
     };
 
     let row = sqlx::query!(
-        r#"SELECT id, email, preferences FROM users WHERE id = $1"#,
+        r#"SELECT u.id, u.email, u.name AS "name!", u.preferences,
+                  avatar.public_id AS "avatar_public_id?"
+           FROM users u
+           LEFT JOIN assets avatar ON avatar.id = u.avatar_id
+           WHERE u.id = $1"#,
         user.user_id
     )
     .fetch_optional(&state.db)
@@ -360,7 +364,10 @@ pub async fn get_me(
     )?;
 
     Ok(Json(Some(CurrentUserDto {
-        username: generate_user_name(&row.id.to_string()),
+        username: row.name,
+        avatar_url: row
+            .avatar_public_id
+            .map(|id| state.cloudinary.image_url(&id, Delivery::Image)),
         id: row.id,
         email: row.email,
         role: if superadmin {

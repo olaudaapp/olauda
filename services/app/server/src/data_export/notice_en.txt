@@ -23,7 +23,7 @@ time in your account settings.
 account            Your account: email address, whether a password and
                    two-factor authentication are set up, settings (language,
                    theme, personalization), sign-up and last sign-in, and the
-                   randomly generated name other members see you as.
+                   name other members see you as.
 linkedAccounts     Sign-in services linked to your account (Google, Apple) with
                    your account ID and email address at that service.
 groups             Your group memberships and roles, your course selection,
@@ -31,7 +31,7 @@ groups             Your group memberships and roles, your course selection,
                    revoked, and for which groups you have a calendar
                    subscription.
 content            What you created yourself: tasks and exams, notes, uploaded
-                   files and group pictures, and announcements.
+                   files, group and profile pictures, and announcements.
 interactions       Tasks you checked off, pinned, archived or kept, tasks you
                    edited, announcements you have read, and your answers when
                    asked whether a lesson gave homework.
@@ -79,8 +79,8 @@ once the task or note they are attached to is deleted.
 3. Recipients
 -------------
 
-- Members of your groups see the content you publish there, your role and your
-  randomly generated name, but not your email address.
+- Members of your groups see the content you publish there, your role, your
+  name and your profile picture, but not your email address.
 - Hetzner Online GmbH (Germany) runs our servers and databases on our behalf.
 - Cloudinary Inc. (USA) stores uploaded images and files on our behalf. It also
   receives your IP address and browser identifier when you open them.

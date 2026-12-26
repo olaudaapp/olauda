@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, email, preferences FROM users WHERE id = $1",
+  "query": "SELECT u.id, u.email, u.name AS \"name!\", u.preferences,\n                  avatar.public_id AS \"avatar_public_id?\"\n           FROM users u\n           LEFT JOIN assets avatar ON avatar.id = u.avatar_id\n           WHERE u.id = $1",
   "describe": {
     "columns": [
       {
@@ -27,12 +27,34 @@
       },
       {
         "ordinal": 2,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "preferences",
         "type_info": "Jsonb",
         "origin": {
           "Table": {
             "table": "users",
             "name": "preferences"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "avatar_public_id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "public_id"
           }
         }
       }
@@ -45,8 +67,10 @@
     "nullable": [
       false,
       false,
-      false
+      true,
+      false,
+      true
     ]
   },
-  "hash": "c20b08fdd0fb19cd53f039bd3d17f3cdfc7a10652a006bdad04bd6ce15d7752d"
+  "hash": "1c93eba9ea75b956c9efb08196f424717c30f95d27896e0ddfa1431109d20846"
 }

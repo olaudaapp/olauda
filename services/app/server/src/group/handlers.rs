@@ -203,8 +203,8 @@ pub async fn leave_group(State(s): State<AppState>, tc: TenantContext) -> AppRes
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Every member may see who else is in the group; only the pseudonyms are
-/// exposed, never emails.
+/// Every member may see who else is in the group, by name and picture but
+/// never by email.
 #[utoipa::path(
     get,
     path = "/members",

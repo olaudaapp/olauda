@@ -1,11 +1,16 @@
-use super::{dto::*, service::UserService, user_agent::ClientPlatform};
+use super::{
+    dto::*,
+    service::{ProfileChanges, UserService},
+    user_agent::ClientPlatform,
+};
 use crate::{
     common::{
         app_version,
         extractors::{AuthUser, TenantContext},
+        names::{DisplayName, USER_NAME_MAX_CHARS},
         path_params::IdPath,
     },
-    error::AppResult,
+    error::{AppError, AppResult},
     identity::service_api::AccountLanguageDto,
     state::AppState,
 };
@@ -51,6 +56,41 @@ pub async fn update_group_notifications(
 ) -> AppResult<StatusCode> {
     UserService::from_state(&s)
         .update_group_notifications(tc.user.user_id, tc.tenant_id, dto.notifications)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Changes the name and picture every group the user is in shows them with.
+#[utoipa::path(
+    patch,
+    path = "/user/profile",
+    tag = "user",
+    request_body = UpdateProfileDto,
+    responses((status = 204)),
+)]
+pub async fn update_profile(
+    State(s): State<AppState>,
+    user: AuthUser,
+    Json(dto): Json<UpdateProfileDto>,
+) -> AppResult<StatusCode> {
+    let name = dto
+        .name
+        .as_deref()
+        .map(|name| DisplayName::parse(name, USER_NAME_MAX_CHARS, "name"))
+        .transpose()?;
+    if name.is_none() && dto.avatar_id.is_none() {
+        return Err(AppError::bad_request("Nothing to change."));
+    }
+
+    UserService::from_state(&s)
+        .update_profile(
+            user.user_id,
+            ProfileChanges {
+                name: name.as_ref(),
+                avatar_id: dto.avatar_id,
+            },
+        )
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
