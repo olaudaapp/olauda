@@ -74,7 +74,7 @@
         },
         "abitur": {
           "value": "Abitur",
-          "description": "Upper school, courses and schedules for a whole year group"
+          "description": "Upper school, courses and schedules for a whole grade"
         }
       },
       "confirm_change": {
