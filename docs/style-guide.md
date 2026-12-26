@@ -92,7 +92,8 @@ The prompt to invite others (`home.invite.titles`) picks its title the same way,
 Emails follow every rule above. Their text lives in `services/auth/server/src/common/email/messages.rs`, one constructor per email covering every supported language.
 
 - The subject is a statement in sentence case without a period: "Your password was changed" / "Dein Passwort wurde geändert" / "Se cambió tu contraseña" / "Şifren değiştirildi" / "Ton mot de passe a été modifié".
-- The heading is a name: title case in English ("Reset Password", "Security Notice"), normal capitalization in German ("Passwort zurücksetzen", "Sicherheitshinweis"), and sentence case in Spanish ("Restablecer contraseña", "Aviso de seguridad"), Turkish ("Şifreyi sıfırla", "Güvenlik bildirimi"), and French ("Réinitialiser le mot de passe", "Avis de sécurité").
+- The heading of an email with a code is a name: title case in English ("Reset Password"), normal capitalization in German ("Passwort zurücksetzen"), and sentence case in Spanish ("Restablecer contraseña"), Turkish ("Şifreyi sıfırla"), and French ("Réinitialiser le mot de passe"). A security notice has no name of its own: its heading is its subject, so the email opens with what happened.
+- Every email ends with advice for a reader who did not cause it: a question, and what to do then ("Wasn’t you?" / "Reset your password, …"). They stand on two lines, so the answer has to make sense as a sentence of its own.
 - Counts get their own sentence per number (none, one, several), because Rust has no plural forms — for example, remaining recovery codes:
   - EN: "You have no recovery codes left." / "You have one recovery code left." / "You have {remaining} recovery codes left."
   - DE: "Du hast keine Wiederherstellungscodes mehr." / "Dir bleibt noch ein Wiederherstellungscode." / "Dir bleiben noch {remaining} Wiederherstellungscodes."

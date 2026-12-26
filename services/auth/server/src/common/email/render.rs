@@ -1,6 +1,22 @@
-use super::messages::{CONTACT_EMAIL, LegalFooter, Message};
+use super::messages::{Advice, CONTACT_EMAIL, LegalFooter, Message};
 
 const LAYOUT: &str = include_str!("layout.html");
+
+/// Files of the auth client (`public/email/`), as PNG because Gmail shows no
+/// SVG. Sent emails keep loading them, so they must stay at these addresses.
+const LOGO_URL: &str = "https://auth.olauda.com/email/logo.png";
+const LOGO_DARK_URL: &str = "https://auth.olauda.com/email/logo-dark.png";
+
+/// Words too long for a headline on a narrow phone, with the places they may
+/// break (`&shy;`). Few email clients hyphenate on their own.
+const HYPHENATED: [(&str, &str); 6] = [
+    ("Wiederherstellungscode", "Wieder&shy;herstellungs&shy;code"),
+    ("Authentifizierung", "Authentifi&shy;zierung"),
+    ("zurückgesetzt", "zurück&shy;gesetzt"),
+    ("authentication", "authenti&shy;cation"),
+    ("Autenticación", "Autentica&shy;ción"),
+    ("Authentification", "Authentifi&shy;cation"),
+];
 
 impl Message {
     pub fn to_html(&self) -> String {
@@ -8,11 +24,9 @@ impl Message {
             .replace("{{lang}}", self.locale.as_str())
             .replace("{{title}}", &self.subject)
             .replace("{{preheader}}", self.preheader)
+            .replace("{{logo_url}}", LOGO_URL)
+            .replace("{{logo_dark_url}}", LOGO_DARK_URL)
             .replace("{{content}}", &self.content_html())
-            .replace(
-                "{{disclaimer}}",
-                &self.disclaimer.map(disclaimer_html).unwrap_or_default(),
-            )
             .replace("{{legal}}", &self.legal_footer().to_html())
     }
 
@@ -21,65 +35,90 @@ impl Message {
     }
 
     pub fn to_text(&self) -> String {
-        let mut blocks = vec![self.heading.to_owned()];
-        blocks.extend(self.paragraphs.iter().map(|p| (*p).to_owned()));
+        let mut blocks = vec![self.heading.to_owned(), self.text.to_owned()];
 
         blocks.extend(self.code.clone());
         blocks.extend(self.note.clone());
-        blocks.extend(self.disclaimer.map(str::to_owned));
+        blocks.push(format!("{} {}", self.advice.question, self.advice.answer));
         blocks.push(self.legal_footer().to_text());
 
         blocks.join("\n\n") + "\n"
     }
 
+    /// One thing is large in every email: the code, or else the headline.
     fn content_html(&self) -> String {
-        let mut html = format!(
-            r#"<h1 class="text-body" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.02em; color: #333333;">{}</h1>"#,
-            self.heading
-        );
+        let main = match &self.code {
+            Some(code) => self.code_html(code),
+            None => self.headline_html(),
+        };
+        main + &self.advice.to_html()
+    }
 
-        for paragraph in self.paragraphs {
-            html.push_str(&format!(
-                r#"<p class="text-body" style="margin: 12px 0 0; font-size: 17px; line-height: 25px; color: #333333;">{paragraph}</p>"#
-            ));
-        }
+    fn code_html(&self, code: &str) -> String {
+        let note = self.note.as_deref().map(|note| {
+            format!(
+                r#"<p class="text-muted" style="margin: 0; font-size: 15px; line-height: 22px; color: #666666;">{note}</p>"#
+            )
+        });
 
-        if let Some(code) = &self.code {
-            html.push_str(&code_html(code));
-        }
+        format!(
+            r#"<h1 class="text-body" style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.025em; color: #000000;">{heading}</h1>{text}<p class="code text-body" style="margin: 40px 0 32px -0.045em; font-size: 56px; line-height: 1; font-weight: 700; letter-spacing: -0.05em; white-space: nowrap; color: #000000;">{code}</p>{note}"#,
+            heading = self.heading,
+            text = paragraph_html(self.text, 12),
+            code = escape_html(code),
+            note = note.unwrap_or_default(),
+        )
+    }
 
-        if let Some(note) = &self.note {
-            html.push_str(&format!(
-                r#"<p class="text-muted" style="margin: 0; font-size: 13px; line-height: 20px; color: #555555;">{note}</p>"#
-            ));
-        }
+    fn headline_html(&self) -> String {
+        let note = self.note.as_deref().map(|note| paragraph_html(note, 16));
 
-        html
+        format!(
+            r#"<h1 class="headline text-body" style="margin: 0; font-size: 36px; line-height: 40px; font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; color: #000000;">{heading}</h1>{text}{note}"#,
+            heading = hyphenated(self.heading),
+            text = paragraph_html(self.text, 28),
+            note = note.unwrap_or_default(),
+        )
     }
 }
 
-fn code_html(code: &str) -> String {
-    let code = escape_html(code);
+fn hyphenated(heading: &str) -> String {
+    HYPHENATED
+        .iter()
+        .fold(heading.to_owned(), |heading, (word, with_breaks)| {
+            heading.replace(word, with_breaks)
+        })
+}
+
+fn paragraph_html(text: &str, margin_top: u8) -> String {
     format!(
-        r#"<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td align="center""><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="text-body" style="text-align: center; padding: 32px 0; font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: 0.1em; color: #333333;">{code}</td></tr></table></td></tr></table>"#
+        r#"<p class="text-body" style="margin: {margin_top}px 0 0; font-size: 17px; line-height: 26px; letter-spacing: -0.01em; color: #000000;">{text}</p>"#
     )
 }
 
-fn disclaimer_html(disclaimer: &str) -> String {
-    format!(
-        r#"<tr><td style="padding: 24px 8px 0;"><p class="text-subtle" style="margin: 0; font-size: 12px; line-height: 18px; color: #888888;">{disclaimer}</p></td></tr>"#
-    )
+impl Advice {
+    fn to_html(&self) -> String {
+        let contact_link = format!(
+            r#"<a class="text-body" href="mailto:{CONTACT_EMAIL}" style="color: #000000; text-decoration: underline; text-underline-offset: 3px;">{CONTACT_EMAIL}</a>"#
+        );
+
+        format!(
+            r#"<p class="text-body" style="margin: 56px 0 0; font-size: 15px; line-height: 22px; font-weight: 600; color: #000000;">{question}</p><p class="text-muted" style="margin: 4px 0 0; font-size: 15px; line-height: 22px; color: #666666;">{answer}</p>"#,
+            question = self.question,
+            answer = self.answer.replace(CONTACT_EMAIL, &contact_link),
+        )
+    }
 }
 
 impl LegalFooter {
     fn to_html(&self) -> String {
         let link = |label: &str, href: &str| {
             format!(
-                r#"<a class="text-muted" href="{href}" target="_blank" rel="noopener" style="color: #555555; text-decoration: underline;">{label}</a>"#
+                r#"<a class="text-body" href="{href}" target="_blank" rel="noopener" style="color: #000000; text-decoration: none; white-space: nowrap;">{label}</a>"#
             )
         };
         // Ends in a plain space, so narrow screens wrap between two links.
-        let separator = "&nbsp;&nbsp;&nbsp; ";
+        let separator = "&nbsp;&nbsp;&nbsp;&nbsp; ";
         let links = [
             link(self.privacy_label, self.privacy_url),
             link(self.imprint_label, self.imprint_url),
@@ -88,7 +127,7 @@ impl LegalFooter {
         .join(separator);
 
         format!(
-            r#"<tr><td style="padding: 32px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="divider" style="padding-top: 24px; border-top: 1px solid #e6e6e6;"><p class="text-muted" style="margin: 0; font-size: 12px; line-height: 18px; color: #555555;">{links}</p><p class="text-subtle" style="margin: 12px 0 0; font-size: 12px; line-height: 18px; color: #888888;">{notice}<br>{sender}</p></td></tr></table></td></tr>"#,
+            r#"<tr><td class="footer" style="padding: 96px 0 0;"><p class="text-body" style="margin: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: #000000;">{links}</p><p class="text-muted" style="margin: 12px 0 0; font-size: 13px; line-height: 20px; color: #666666;">{notice}<br>{sender}</p></td></tr>"#,
             notice = self.automated_notice,
             sender = self.sender,
         )
@@ -322,11 +361,12 @@ mod tests {
                     message.heading,
                     footer.automated_notice,
                     footer.sender,
+                    message.text,
+                    message.advice.question,
+                    message.advice.answer,
                 ]
                 .into_iter()
-                .chain(message.paragraphs.iter().copied())
-                .chain(message.note.as_deref())
-                .chain(message.disclaimer);
+                .chain(message.note.as_deref());
 
                 for text in texts {
                     assert!(
@@ -374,6 +414,25 @@ mod tests {
                 let legal = LegalFooter::for_locale(locale);
                 assert!(html.contains(legal.privacy_url));
                 assert!(message.to_text().contains(legal.privacy_url));
+            }
+        }
+    }
+
+    /// A word that cannot break is cut off once it is wider than the screen;
+    /// 14 letters of the headline fit a 280px wide one.
+    #[test]
+    fn headlines_fit_narrow_screens() {
+        for locale in ALL_LOCALES {
+            for message in every_message(locale) {
+                let heading = hyphenated(message.heading).replace("&shy;", " ");
+                let word = heading
+                    .split([' ', '-'])
+                    .find(|word| word.chars().count() > 14);
+                assert!(
+                    word.is_none(),
+                    "{word:?} needs a break in HYPHENATED: {}",
+                    message.heading
+                );
             }
         }
     }
