@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from 'vue';
 import { storeToRefs } from 'pinia';
 import { START_LOCATION, useRouter } from 'vue-router';
 import { setLucideProps } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useResumeAfterShutdown } from '@/modules/auth/composables/useResumeAfterShutdown';
@@ -33,6 +41,7 @@ const BaseToast = defineAsyncComponent(
   () => import('@/common/components/BaseToast.vue'),
 );
 
+const { t } = useI18n();
 const router = useRouter();
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
@@ -132,16 +141,53 @@ watch(user, (newUser, oldUser) => {
   if (newUser && !oldUser) logPageload();
 });
 
-// index.html paints this screen before the bundle loads; App shows its own
-// spinner from here on.
-function removeInitialLoadingScreen() {
-  document.getElementById('initial-loading-screen')?.remove();
+/** The first page, with the data its route waits for, can be shown. */
+const isFirstPageReady = ref(false);
+void router
+  .isReady()
+  // The router handles the error; the app must not stay behind the screen.
+  .catch(() => undefined)
+  .then(() => {
+    isFirstPageReady.value = true;
+  });
+
+const isStarting = computed(
+  () =>
+    !isAuthReady.value ||
+    !(isOutdated.value || isApiUnreachable.value || isFirstPageReady.value),
+);
+
+// index.html paints this screen before the bundle loads, and it stays until
+// the first page can take its place.
+const initialLoadingScreen = document.getElementById('initial-loading-screen');
+
+function showStartupProgress(progress: number) {
+  initialLoadingScreen?.style.setProperty(
+    '--initial-loading-progress',
+    String(progress),
+  );
 }
 
+async function removeInitialLoadingScreen() {
+  if (!initialLoadingScreen) return;
+  initialLoadingScreen.style.pointerEvents = 'none';
+  await initialLoadingScreen.animate(
+    { opacity: 0 },
+    { duration: 200, easing: 'ease-out', fill: 'forwards' },
+  ).finished;
+  initialLoadingScreen.remove();
+}
+
+watch(isAuthReady, (ready) => showStartupProgress(ready ? 0.8 : 0.5), {
+  immediate: true,
+});
+
 watch(
-  isAuthReady,
-  (ready) => {
-    if (ready) requestAnimationFrame(removeInitialLoadingScreen);
+  isStarting,
+  (starting) => {
+    if (starting) return;
+    showStartupProgress(1);
+    requestAnimationFrame(() => void removeInitialLoadingScreen());
   },
   { immediate: true },
 );
@@ -184,23 +230,19 @@ onUnmounted(() => {
 
 <template>
   <div class="flex flex-col min-h-dvh">
-    <AppLoadingBar />
+    <!-- Startup shows its own progress on the initial loading screen. -->
+    <AppLoadingBar v-if="!isStarting" />
     <AppRouteAnnouncer />
 
-    <template v-if="!isAuthReady">
-      <div
-        key="loading"
-        class="fixed inset-0 flex items-center justify-center bg-canvas z-(--z-loading)"
-      >
-        <BaseSpinner on="ghost" size="40px" />
-      </div>
-    </template>
+    <p v-if="isStarting" class="sr-only" role="status">
+      {{ t('common.states.loading') }}
+    </p>
 
-    <AppStatusScreen v-else-if="isOutdated" kind="outdated" />
+    <AppStatusScreen v-if="isOutdated" kind="outdated" />
 
     <AppStatusScreen v-else-if="isApiUnreachable" kind="unreachable" />
 
-    <template v-else>
+    <template v-else-if="isAuthReady">
       <router-view v-slot="{ Component }">
         <component :is="Component" />
       </router-view>

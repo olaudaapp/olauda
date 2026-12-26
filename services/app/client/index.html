@@ -15,22 +15,14 @@
     <style>
         :root {
             --initial-loading-background: oklch(1 0 0);
-            --initial-loading-spinner: oklch(0.5103 0 0);
-            --initial-loading-label: oklch(0 0 0);
+            --initial-loading-foreground: oklch(0 0 0);
+            --initial-loading-track: oklch(0 0 0 / 13%);
         }
 
         :root.dark {
             --initial-loading-background: oklch(0.1684 0 0);
-            --initial-loading-spinner: oklch(0.8452 0 0);
-            --initial-loading-label: oklch(1 0 0);
-        }
-
-        @font-face {
-            font-family: 'Satoshi Logo';
-            src: url('/src/assets/fonts/Satoshi-Logo.woff2') format('woff2');
-            font-weight: 700;
-            font-display: swap;
-            font-style: normal;
+            --initial-loading-foreground: oklch(1 0 0);
+            --initial-loading-track: oklch(1 0 0 / 17%);
         }
 
         body {
@@ -40,83 +32,58 @@
         #initial-loading-screen {
             position: fixed;
             inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 24px;
+            display: grid;
+            place-items: center;
             background: var(--initial-loading-background);
             z-index: 99999;
-            opacity: 1;
         }
 
-        /* Mirrors BaseSpinner. */
-        .initial-loading-spinner {
-            position: relative;
-            width: 36px;
-            height: 36px;
+        .initial-loading-logo {
+            width: 76px;
+            height: 76px;
+            fill: var(--initial-loading-foreground);
         }
 
-        .initial-loading-spinner span {
-            --turn: calc(var(--spoke) / 8);
+        /* Only shows once loading takes long enough to need an explanation.
+           Out of the flow, so the logo stays in the center. */
+        .initial-loading-bar {
             position: absolute;
-            inset: 0;
-            rotate: calc(var(--turn) * 1turn);
-            opacity: calc(0.2 + 0.8 * var(--turn));
-            animation: initial-loading-spoke-fade 800ms linear infinite;
-            animation-delay: calc((var(--turn) - 1) * 800ms);
-        }
-
-        .initial-loading-spinner span::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            width: 10%;
-            height: 30%;
-            translate: -50% 0;
+            top: calc(50% + 80px);
+            left: calc(50% - 75px);
+            width: 150px;
+            height: 5px;
+            overflow: hidden;
             border-radius: 9999px;
-            background: var(--initial-loading-spinner);
+            background: var(--initial-loading-track);
+            animation: initial-loading-bar-appear 250ms ease-out 1s backwards;
         }
 
-        /* Mirrors .logo-text in AppHeader. */
-        .initial-loading-label {
-            font-family: 'Satoshi Logo', sans-serif;
-            font-size: 1.5rem;
-            line-height: 2rem;
-            font-weight: 700;
-            color: var(--initial-loading-label);
+        /* App.vue raises the progress as startup gets further. */
+        .initial-loading-bar::before {
+            content: '';
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--initial-loading-foreground);
+            translate: calc((var(--initial-loading-progress, 0.1) - 1) * 100%);
+            transition: translate 400ms ease-out;
         }
 
-        @supports (font: -apple-system-body) {
-            .initial-loading-label {
-                font-family: -apple-system, BlinkMacSystemFont, 'Satoshi Logo', sans-serif;
-            }
-        }
-
-        @keyframes initial-loading-spoke-fade {
+        @keyframes initial-loading-bar-appear {
             from {
-                opacity: 1;
-            }
-            to {
-                opacity: 0.2;
+                opacity: 0;
             }
         }
     </style>
 </head>
 <body>
 <div id="initial-loading-screen">
-    <div class="initial-loading-label">Olauda</div>
-    <div class="initial-loading-spinner">
-        <span style="--spoke: 1"></span>
-        <span style="--spoke: 2"></span>
-        <span style="--spoke: 3"></span>
-        <span style="--spoke: 4"></span>
-        <span style="--spoke: 5"></span>
-        <span style="--spoke: 6"></span>
-        <span style="--spoke: 7"></span>
-        <span style="--spoke: 8"></span>
-    </div>
+    <!-- Mirrors AppLogo. -->
+    <svg class="initial-loading-logo" viewBox="0 0 1024 1024" aria-hidden="true">
+        <path d="M950.113,669.337C961.382,668.214 972.403,673.143 979.077,682.292C985.752,691.44 987.082,703.439 982.574,713.828C904.226,896.183 722.922,1024 512,1024C229.42,1024 0,794.58 0,512C0,301.078 127.817,119.774 310.154,41.385C320.557,36.87 332.573,38.202 341.735,44.886C350.896,51.57 355.832,62.607 354.708,73.891C352.902,91.688 352,109.739 352,128C352,428.242 595.758,672 896,672C914.261,672 932.312,671.098 950.113,669.337Z" />
+        <path d="M417.527,89.475C418.259,80.155 424.346,72.112 433.117,68.876C441.888,65.639 451.74,67.801 458.35,74.411C558.513,174.513 849.488,465.488 949.62,565.619C956.243,572.242 958.408,582.112 955.166,590.898C951.924,599.685 943.866,605.783 934.529,606.517C921.816,607.485 908.968,608 896,608C631.081,608 416,392.919 416,128C416,115.032 416.515,102.184 417.527,89.475Z" />
+    </svg>
+    <div class="initial-loading-bar"></div>
 </div>
 
 <div id="app"></div>
