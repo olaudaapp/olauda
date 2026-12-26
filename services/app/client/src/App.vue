@@ -168,16 +168,6 @@ function showStartupProgress(progress: number) {
   );
 }
 
-async function removeInitialLoadingScreen() {
-  if (!initialLoadingScreen) return;
-  initialLoadingScreen.style.pointerEvents = 'none';
-  await initialLoadingScreen.animate(
-    { opacity: 0 },
-    { duration: 200, easing: 'ease-out', fill: 'forwards' },
-  ).finished;
-  initialLoadingScreen.remove();
-}
-
 watch(isAuthReady, (ready) => showStartupProgress(ready ? 0.8 : 0.5), {
   immediate: true,
 });
@@ -186,8 +176,8 @@ watch(
   isStarting,
   (starting) => {
     if (starting) return;
-    showStartupProgress(1);
-    requestAnimationFrame(() => void removeInitialLoadingScreen());
+    // By the next frame the page is in the DOM, so nothing blank shows between.
+    requestAnimationFrame(() => initialLoadingScreen?.remove());
   },
   { immediate: true },
 );
