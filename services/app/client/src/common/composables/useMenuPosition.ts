@@ -12,6 +12,7 @@ import {
   shift,
   useFloating,
   type Middleware,
+  type OffsetOptions,
   type Placement,
   type ReferenceElement,
   type Strategy,
@@ -21,7 +22,7 @@ import { clamp } from '@/common/utils/clamp';
 interface MenuPositionOptions {
   placement?: MaybeRefOrGetter<Placement>;
   /** Distance in px between the trigger and the menu. */
-  offset?: number;
+  offset?: OffsetOptions;
   strategy?: Strategy;
   /** Where else the menu may go without room; by default the opposite side. */
   fallbackPlacements?: Placement[];

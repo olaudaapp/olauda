@@ -253,9 +253,11 @@ export default defineConfig(({ command, mode }) => ({
     alias: {
       '@': path.resolve(__dirname, './src'),
       'lucide-original': '@lucide/vue',
-      ...(mode === 'ios' && {
-        '@lucide/vue': path.resolve(__dirname, 'src/common/utils/iosIcons.ts'),
-      }),
+      // The app's own icons stand in for Lucide's, on iOS the system's do.
+      '@lucide/vue': path.resolve(
+        __dirname,
+        `src/common/utils/${mode === 'ios' ? 'iosIcons' : 'appIcons'}.ts`,
+      ),
     },
   },
   build: {

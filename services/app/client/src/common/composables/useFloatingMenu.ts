@@ -7,13 +7,13 @@ import {
   type Ref,
 } from 'vue';
 import { onClickOutside } from '@vueuse/core';
-import type { Placement } from '@floating-ui/vue';
+import type { OffsetOptions, Placement } from '@floating-ui/vue';
 import { useMenuPosition } from './useMenuPosition';
 
 interface FloatingMenuOptions {
   placement?: MaybeRefOrGetter<Placement>;
   /** Distance in px between the trigger and the menu. */
-  offset?: number;
+  offset?: OffsetOptions;
 }
 
 /** What a `BaseMenu` instance exposes. */

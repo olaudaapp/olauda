@@ -1,25 +1,21 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch, type Component } from 'vue';
-import type { RouteLocationRaw } from 'vue-router';
+import { computed, ref, useId, watch } from 'vue';
 import { ChevronDown } from '@lucide/vue';
-import AppSidebarButton from './AppSidebarButton.vue';
-
-export interface SidebarSectionPage {
-  id: string;
-  label: string;
-  icon: Component;
-  to: RouteLocationRaw;
-}
+import AppSidebarList, { type SidebarEntry } from './AppSidebarList.vue';
+import AppSidebarRow from './AppSidebarRow.vue';
 
 const props = defineProps<{
   label: string;
-  pages: SidebarSectionPage[];
-  activePageId: string | null;
-  expanded: boolean;
+  entries: SidebarEntry[];
+  activeId: string | null;
+  /** Another list holds the selection. */
+  selectionElsewhere: boolean;
+  /** Names its rows beside them, for the icon rail. */
+  tooltips: boolean;
 }>();
 
 const listId = useId();
-const hasActivePage = computed(() => props.activePageId !== null);
+const hasActivePage = computed(() => props.activeId !== null);
 const open = ref(hasActivePage.value);
 
 watch(hasActivePage, (active) => {
@@ -28,60 +24,64 @@ watch(hasActivePage, (active) => {
 </script>
 
 <template>
-  <div
-    class="group/section flex flex-col w-full"
-    :data-open="open || undefined"
-  >
-    <BaseTooltip :content="label" placement="right" :disabled="expanded">
-      <button
-        type="button"
-        :aria-expanded="open"
-        :aria-controls="listId"
-        class="group/header relative flex min-h-9 min-w-10 w-full items-center rounded-full px-2.5 py-2 text-on-ghost bg-transparent transition-hover cursor-pointer touch-target after:min-w-[calc(100%+24px)] press:bg-ghost-hover"
-        @click="open = !open"
-      >
-        <span
-          class="sidebar-shift min-w-0 flex-1 overflow-hidden text-left"
-          :class="{ 'translate-x-1.5': expanded }"
-        >
-          <span
-            class="sidebar-fade block truncate pr-3 text-sm/5 font-semibold"
-            :class="expanded ? 'opacity-100' : 'opacity-0 blur-xs'"
-          >
-            {{ label }}
-          </span>
-        </span>
-        <span
-          class="sidebar-shift flex w-5 shrink-0 items-center justify-center text-on-ghost-muted transition-hover group-hover/header:text-on-ghost"
-          :class="{ '-translate-x-1.5': expanded }"
-        >
-          <ChevronDown
-            :size="16"
-            aria-hidden="true"
-            class="transition-transform duration-200 ease-out motion-reduce:transition-none"
-            :class="{ '-rotate-90': !open }"
-          />
-        </span>
-      </button>
-    </BaseTooltip>
+  <div class="flex shrink-0 flex-col">
+    <AppSidebarRow
+      :label="label"
+      :icon="ChevronDown"
+      :tooltip="tooltips"
+      muted
+      :aria-expanded="open"
+      :aria-controls="listId"
+      @click="open = !open"
+    >
+      <template #icon>
+        <ChevronDown
+          :size="18"
+          aria-hidden="true"
+          class="transition-[rotate] duration-300 ease-(--ease-settle)"
+          :class="{ '-rotate-90': !open }"
+        />
+      </template>
+    </AppSidebarRow>
 
     <!-- Rows of 0fr to 1fr animate the list's height without measuring it. -->
     <div
       :id="listId"
-      class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-(--duration-sidebar-expand) ease-(--ease-sidebar-expand) group-data-open/section:grid-rows-[1fr] group-data-open/section:opacity-100 motion-reduce:transition-none"
+      class="sidebar-section-list grid"
+      :data-open="open || undefined"
       :inert="!open"
     >
-      <ul :aria-label="label" class="flex min-h-0 flex-col overflow-hidden">
-        <li v-for="page in pages" :key="page.id" class="flex flex-col">
-          <AppSidebarButton
-            :label="page.label"
-            :icon="page.icon"
-            :to="page.to"
-            :expanded="expanded"
-            :active="activePageId === page.id"
-          />
-        </li>
-      </ul>
+      <AppSidebarList
+        role="group"
+        :aria-label="label"
+        class="min-h-0 overflow-hidden"
+        :entries="entries"
+        :active-id="activeId"
+        :selection-elsewhere="selectionElsewhere"
+        :tooltips="tooltips"
+      />
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Fades and blurs as the site's menus do (`dissolve` in style.css). */
+.sidebar-section-list {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  filter: blur(5px);
+  transition:
+    grid-template-rows 350ms var(--ease-settle),
+    opacity 150ms linear,
+    filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+}
+.sidebar-section-list[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  filter: none;
+  transition:
+    grid-template-rows 350ms var(--ease-settle),
+    opacity 250ms linear,
+    filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
+}
+</style>

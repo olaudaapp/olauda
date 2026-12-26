@@ -112,7 +112,6 @@ const {
   minutesToday,
   todayWeek,
   todayPage,
-  activeOrNextGroupKey,
   getDisplayName,
   defaultPage,
   dateOf,
@@ -716,9 +715,6 @@ const shownFreeBlock = (
   };
 };
 
-const isActiveGroup = (key: string, week: number) =>
-  week === todayWeek.value && key === activeOrNextGroupKey.value;
-
 /** A lesson opens on the date it takes place in the week it is shown in. */
 const lessonRouteIn = (week: number) => (lesson: Lesson) => {
   const date = dateOf(lesson.day, week);
@@ -1001,7 +997,6 @@ const isEmptyScheduleDay = (day: number, week: number) =>
               v-for="{ key, lessons } in lessonGroupsOf(day, week)"
               :key="key"
               :group="lessons"
-              :is-active="isActiveGroup(key, week)"
               :get-display-name="getDisplayName"
               :lesson-route="lessonRouteIn(week)"
               :marks-current-lesson="split"

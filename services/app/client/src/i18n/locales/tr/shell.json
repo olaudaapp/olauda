@@ -3,6 +3,7 @@
     "skip_to_content": "İçeriğe geç"
   },
   "sidebar": {
+    "recent": "Son açılanlar",
     "actions": {
       "collapse": "Kenar çubuğunu daralt",
       "expand": "Kenar çubuğunu genişlet",

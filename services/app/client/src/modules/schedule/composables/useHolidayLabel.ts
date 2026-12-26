@@ -8,7 +8,6 @@ export interface HolidayLabel {
   name: string;
   /** The holiday's kind, or how long until it begins or school starts. */
   detail: string;
-  addedByGroup: boolean;
 }
 
 /** How a holiday reads in the schedule, counting down from now. */
@@ -34,7 +33,6 @@ export function useHolidayLabel(
   const holidayLabel = (holiday: Holiday): HolidayLabel => ({
     name: localizedName(holiday.name, locale.value),
     detail: holidayDetail(holiday),
-    addedByGroup: holiday.addedByGroup,
   });
 
   return { holidayLabel };

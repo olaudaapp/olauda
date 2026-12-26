@@ -11,7 +11,7 @@
  *                                       Android 7, which knows no adaptive icons
  *   android/.../drawable(-anydpi-v26)/ic_shortcut_<action>.xml
  *                                       the quick actions' icons (res/xml/shortcuts.xml),
- *                                       drawn from the app's own Lucide icons
+ *                                       drawn as the app draws them
  *
  * The mark is dark on white. Only iOS turns it around, when the person has
  * chosen dark, clear or tinted icons: the system draws its own background
@@ -56,13 +56,17 @@ const LEGACY_SIZES = {
 /** The corners of Android 7's square launcher icons. */
 const LEGACY_CORNER_SHARE = 0.08;
 
-/** The quick actions' glyphs, by the name of their icon in res/xml/shortcuts.xml. */
+/**
+ * The quick actions' glyphs, by the name of their icon in res/xml/shortcuts.xml:
+ * the app's own (src/assets/appIcons.json) or Lucide's.
+ */
 const SHORTCUT_GLYPHS = {
-  new_task: 'list-todo',
-  new_note: 'notebook-pen',
-  upload_files: 'file-up',
+  new_task: { app: 'tasks' },
+  new_note: { app: 'notes' },
+  upload_files: { lucide: 'file-up' },
 };
 const LUCIDE_SIZE = 24;
+const APP_ICON_SIZE = 20;
 /** The glyph on an adaptive shortcut icon's 108 dp canvas. */
 const SHORTCUT_GLYPH_DP = 40;
 /** Android 7's shortcut icons: a circle with the glyph, like its own. */
@@ -183,25 +187,46 @@ function lucidePathData([tag, attrs]) {
   throw new Error(`Lucide <${tag}> has no path form here`);
 }
 
-/** Lucide's strokes in the mark's color, `glyph` dp wide and centered on `canvas` dp. */
-function glyphGroup(nodes, canvas, glyph) {
-  const scale = Number((glyph / LUCIDE_SIZE).toFixed(5));
-  const offset = (canvas - glyph) / 2;
-  return `    <group
-        android:scaleX="${scale}"
-        android:scaleY="${scale}"
-        android:translateX="${offset}"
-        android:translateY="${offset}">
-${nodes
-  .map(
-    (node) => `        <path
+/** A glyph's paths in the mark's color, and the size of the square they are drawn on. */
+async function shortcutGlyph({ app, lucide }) {
+  if (app) {
+    const paths = JSON.parse(
+      await readFile(root('src/assets/appIcons.json'), 'utf8'),
+    );
+    return {
+      size: APP_ICON_SIZE,
+      paths: [
+        `        <path
+            android:pathData="${paths[app]}"
+            android:fillColor="${MARK}"
+            android:fillType="evenOdd" />`,
+      ],
+    };
+  }
+  const nodes = await lucideNodes(lucide);
+  return {
+    size: LUCIDE_SIZE,
+    paths: nodes.map(
+      (node) => `        <path
             android:pathData="${lucidePathData(node)}"
             android:strokeColor="${MARK}"
             android:strokeWidth="2"
             android:strokeLineCap="round"
             android:strokeLineJoin="round" />`,
-  )
-  .join('\n')}
+    ),
+  };
+}
+
+/** The glyph, `width` dp wide and centered on `canvas` dp. */
+function glyphGroup({ size, paths }, canvas, width) {
+  const scale = Number((width / size).toFixed(5));
+  const offset = (canvas - width) / 2;
+  return `    <group
+        android:scaleX="${scale}"
+        android:scaleY="${scale}"
+        android:translateX="${offset}"
+        android:translateY="${offset}">
+${paths.join('\n')}
     </group>`;
 }
 
@@ -219,13 +244,13 @@ ${body}
 }
 
 async function writeShortcutIcons() {
-  for (const [name, lucide] of Object.entries(SHORTCUT_GLYPHS)) {
-    const nodes = await lucideNodes(lucide);
+  for (const [name, source] of Object.entries(SHORTCUT_GLYPHS)) {
+    const glyph = await shortcutGlyph(source);
     await writeFile(
       `${androidRes}/drawable/ic_shortcut_${name}_glyph.xml`,
       vector(
         ADAPTIVE_CANVAS_DP,
-        glyphGroup(nodes, ADAPTIVE_CANVAS_DP, SHORTCUT_GLYPH_DP),
+        glyphGroup(glyph, ADAPTIVE_CANVAS_DP, SHORTCUT_GLYPH_DP),
       ),
     );
     const r = LEGACY_SHORTCUT_CIRCLE_DP / 2;
@@ -237,7 +262,7 @@ async function writeShortcutIcons() {
         `    <path
         android:fillColor="${BACKGROUND}"
         android:pathData="M${c - r},${c}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 -${2 * r},0z" />
-${glyphGroup(nodes, LEGACY_SHORTCUT_DP, LEGACY_SHORTCUT_GLYPH_DP)}`,
+${glyphGroup(glyph, LEGACY_SHORTCUT_DP, LEGACY_SHORTCUT_GLYPH_DP)}`,
       ),
     );
     await mkdir(`${androidRes}/drawable-anydpi-v26`, { recursive: true });

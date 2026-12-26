@@ -312,10 +312,10 @@ onDeactivated(settleCardEntrance);
           placement="bottom"
         >
           <BaseButton
-            variant="ghost"
             size="sm"
+            surface
+            :variant="hasActiveFilters ? 'action' : 'ghost'"
             :icon="ListFilter"
-            :surface="hasActiveFilters"
             :aria-label="
               hasActiveFilters
                 ? t('tasks.filters.title_active')

@@ -291,6 +291,7 @@
   "actions": {
     "create": "Neue Gruppe",
     "switch": "Gruppe wechseln",
+    "show_all": "Alle Gruppen",
     "leave": "Gruppe verlassen",
     "invite": "Mitglieder einladen",
     "join": "Gruppe beitreten",

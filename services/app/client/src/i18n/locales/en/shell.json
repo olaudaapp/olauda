@@ -3,6 +3,7 @@
     "skip_to_content": "Skip to Content"
   },
   "sidebar": {
+    "recent": "Recent",
     "actions": {
       "collapse": "Collapse Sidebar",
       "expand": "Expand Sidebar",

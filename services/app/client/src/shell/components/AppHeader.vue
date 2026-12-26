@@ -22,21 +22,15 @@ import {
   ChevronLeft,
   ChevronDown,
   Plus,
-  LogOut,
-  UserRoundPlus,
-  Settings,
   ArrowLeftRight,
   Search,
-  Megaphone,
 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
-import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
 import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useTouchSearch } from '@/modules/search/composables/useTouchSearch';
-import { useAnnouncementFeed } from '@/modules/announcements/composables/useAnnouncementFeed';
 import AccountMenu from '@/modules/account/components/AccountMenu.vue';
-import GroupMenuPersonalization from '@/modules/groups/components/GroupMenuPersonalization.vue';
+import GroupMenuActions from '@/modules/groups/components/GroupMenuActions.vue';
 import { useLogout } from '@/modules/auth/composables/useLogout';
 import type { HeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import {
@@ -44,7 +38,6 @@ import {
   useIsPhoneViewport,
   useIsSidebarViewport,
 } from '@/common/composables/useViewport';
-import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
 import { useHeaderNoticeHost } from '@/shell/composables/useHeaderNotice';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
@@ -63,6 +56,8 @@ const { t } = useI18n();
 const performLogout = useLogout();
 const isMobile = useIsMobileViewport();
 const hasSidebar = useIsSidebarViewport();
+/** The sidebar names the group and holds its menu, so the row names the page. */
+const isBesideSidebar = computed(() => hasSidebar.value && !!user.value);
 const searchModal = useSearchModal();
 const pageActions = usePageActionsHost();
 const headerNotice = useHeaderNoticeHost();
@@ -106,19 +101,11 @@ watchEffect(() => {
     : 'var(--header-height)';
 });
 
-const {
-  groupName,
-  activeGroup,
-  activeGroupId,
-  activeGroupAvatarUrl,
-  activeGroupOwnerId,
-  checkPermission,
-} = useGroups();
+const { groupName, activeGroup, activeGroupId, activeGroupAvatarUrl } =
+  useGroups();
 const router = useRouter();
 
 const createGroupModal = useCreateGroupModal();
-const announcementsModal = useAnnouncementListModal();
-const { groupAnnouncements } = useAnnouncementFeed();
 
 // Only the layout without a sidebar has a search button to grow out of.
 const touchSearch = useTouchSearch();
@@ -144,33 +131,6 @@ function openGroupsPage() {
 onClickOutside(groupMenuRef, () => {
   if (!isMobile.value) groupMenuOpen.value = false;
 });
-
-const { pending, inviteMembers, openGroupSettings, leaveGroup } =
-  useGroupMenuActions();
-
-function leaveActiveGroup() {
-  if (!activeGroupId.value || !groupName.value) return;
-  void leaveGroup({
-    id: activeGroupId.value,
-    name: groupName.value,
-    ownerId: activeGroupOwnerId.value,
-  });
-}
-
-function openActiveGroupSettings() {
-  groupMenuOpen.value = false;
-  if (activeGroupId.value) openGroupSettings(activeGroupId.value);
-}
-
-function inviteToActiveGroup() {
-  groupMenuOpen.value = false;
-  if (activeGroupId.value) inviteMembers(activeGroupId.value);
-}
-
-function openAnnouncements() {
-  groupMenuOpen.value = false;
-  announcementsModal.show();
-}
 
 const HEADER_NOTICE_GAP = 16;
 const rowRef = useTemplateRef('rowRef');
@@ -253,6 +213,16 @@ defineExpose({ groupButton: groupButtonRef });
         <span class="logo-text leading-8 truncate">{{ overlay.title }}</span>
       </div>
       <div
+        v-else-if="isBesideSidebar"
+        :ref="setLeadingEl"
+        class="flex min-w-0"
+        :class="{ 'pl-3': route.meta.edgeToEdge }"
+      >
+        <span v-if="title" class="logo-text leading-8 truncate">{{
+          title
+        }}</span>
+      </div>
+      <div
         v-else-if="activeGroupId && groupName"
         :ref="setGroupMenuEl"
         class="search-handover relative flex items-center min-w-0 max-w-full lg:-ml-1"
@@ -304,46 +274,11 @@ defineExpose({ groupButton: groupButtonRef });
             {{ t('groups.actions.switch') }}
           </BaseMenuButton>
 
-          <BaseMenuDivider />
-
-          <BaseMenuButton
-            v-if="checkPermission('invite_members')"
-            :icon="UserRoundPlus"
-            @click="inviteToActiveGroup"
-          >
-            {{ t('groups.actions.invite') }}
-          </BaseMenuButton>
-
-          <BaseMenuButton
-            v-if="
-              groupAnnouncements.length ||
-              checkPermission('manage_announcements')
-            "
-            :icon="Megaphone"
-            @click="openAnnouncements"
-          >
-            {{ t('announcements.title') }}
-          </BaseMenuButton>
-
-          <BaseMenuButton :icon="Settings" @click="openActiveGroupSettings">
-            {{ t('groups.settings.title') }}
-          </BaseMenuButton>
-
-          <GroupMenuPersonalization
-            v-if="activeGroup?.courseSetup === 'done'"
-            :group-id="activeGroupId"
+          <GroupMenuActions
+            v-if="activeGroup"
+            :group="activeGroup"
+            @chosen="groupMenuOpen = false"
           />
-
-          <BaseMenuDivider />
-
-          <BaseMenuButton
-            :icon="LogOut"
-            danger
-            :disabled="pending"
-            @click="leaveActiveGroup"
-          >
-            {{ t('groups.actions.leave') }}
-          </BaseMenuButton>
         </BaseMenu>
       </div>
       <div

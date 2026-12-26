@@ -16,12 +16,11 @@ withDefaults(
   defineProps<{
     email: string;
     userData: UserData | null;
-    expanded?: boolean;
+    /** Only the picture, for the header; the sidebar's row names the account. */
     iconOnly?: boolean;
     tooltipPlacement?: 'top' | 'bottom' | 'left' | 'right';
   }>(),
   {
-    expanded: true,
     tooltipPlacement: 'right',
   },
 );
@@ -53,42 +52,41 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
 
 <template>
   <div ref="root" class="relative flex">
-    <BaseTooltip :content="email" :placement="tooltipPlacement" class="w-full">
+    <BaseTooltip
+      :content="email"
+      :placement="tooltipPlacement"
+      class="flex w-full"
+    >
       <button
         type="button"
         :aria-label="iconOnly ? t('account.menu.label') : undefined"
         aria-haspopup="menu"
         :aria-expanded="open"
-        class="relative flex items-center p-1 rounded-full w-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover cursor-pointer text-left touch-target after:min-w-12 after:min-h-12"
+        class="relative flex items-center p-1 rounded-full w-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover cursor-pointer text-left"
+        :class="
+          iconOnly
+            ? 'touch-target after:min-w-12 after:min-h-12'
+            : 'overflow-hidden'
+        "
         v-on="menuTrigger"
       >
         <BaseAvatar
           :name="email"
           :title="t('account.menu.label')"
-          :size="8"
+          :size="iconOnly ? 8 : 7"
           @keydown.enter="toggle"
           @keydown.space.prevent="toggle"
         />
 
         <span
           v-if="!iconOnly"
-          class="sidebar-fade flex flex-col gap-1 min-w-0 max-w-44 ml-2"
-          :class="expanded ? 'opacity-100' : 'opacity-0 blur-xs'"
+          class="sidebar-label ml-2 w-48 shrink-0 truncate text-sm/5 font-medium text-on-ghost"
+          >{{ userData?.username || email }}</span
         >
-          <span class="text-sm/4 font-medium text-on-ghost truncate">{{
-            email
-          }}</span>
-          <span
-            v-if="userData?.username"
-            class="text-xs/3 font-normal text-on-ghost-muted truncate"
-            >{{ userData.username }}</span
-          >
-        </span>
       </button>
     </BaseTooltip>
 
-    <!-- The sidebar's backdrop filter and overflow would clip a fixed menu
-         inside it. -->
+    <!-- The sidebar would cut off a menu inside it. -->
     <Teleport to="body">
       <BaseMenu
         :ref="bindMenu"

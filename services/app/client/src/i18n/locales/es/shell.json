@@ -3,6 +3,7 @@
     "skip_to_content": "Ir al contenido"
   },
   "sidebar": {
+    "recent": "Recientes",
     "actions": {
       "collapse": "Contraer barra lateral",
       "expand": "Expandir barra lateral",

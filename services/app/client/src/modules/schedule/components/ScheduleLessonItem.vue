@@ -53,17 +53,15 @@ function onKeyActivate(event: KeyboardEvent) {
   onClick();
 }
 
-const strongText = computed(() => [
+const strongText = computed(() =>
   props.isSelected && !props.singleSelect ? 'text-on-action' : 'text-on-ghost',
-  'group-[.highlight-active]:text-on-action!',
-]);
+);
 
-const mutedText = computed(() => [
+const mutedText = computed(() =>
   props.isSelected && !props.singleSelect
     ? 'text-on-action-muted'
     : 'text-on-ghost-muted',
-  'group-[.highlight-active]:text-on-action-muted!',
-]);
+);
 
 /* A cancelled lesson shows only that it is cancelled, not what else changed. */
 const shownOriginal = computed(() =>
@@ -101,9 +99,7 @@ const showsRoom = computed(
       marksCurrent
         ? 'aria-[current=page]:bg-accent/20 aria-[current=page]:inset-ring-2 aria-[current=page]:inset-ring-accent'
         : '',
-      hasBorder
-        ? 'border-b border-ghost-border group-[.highlight-active]:border-on-ghost-muted!'
-        : '',
+      hasBorder ? 'border-b border-ghost-border' : '',
       isClickable || to
         ? 'cursor-pointer transition-colors duration-150 hover:bg-ghost-hover'
         : '',
@@ -153,10 +149,10 @@ const showsRoom = computed(
         />
         <span
           v-if="lesson.courseCount && lesson.courseCount > 1"
-          class="text-sm shrink-0 inline-block px-2.5 py-0.5 ml-2 rounded-full font-semibold max-w-full group-[.highlight-active]:bg-on-action/15! group-[.highlight-active]:text-on-action-muted!"
+          class="text-sm shrink-0 inline-block px-2.5 py-0.5 ml-2 rounded-full font-semibold max-w-full"
           :class="
             isSelected && !singleSelect
-              ? 'text-on-action-muted bg-on-action/15'
+              ? 'text-on-action-muted bg-on-action/10'
               : 'bg-ghost-hover text-on-ghost-muted'
           "
         >
@@ -181,10 +177,7 @@ const showsRoom = computed(
         class="flex justify-between text-sm"
         :class="mutedText"
       >
-        <span
-          v-if="lesson.cancelled"
-          class="text-danger font-semibold group-[.highlight-active]:text-danger!"
-        >
+        <span v-if="lesson.cancelled" class="text-danger font-semibold">
           {{ t('schedule.cancelled') }}
         </span>
         <span v-else-if="showsRoom" class="inline-flex gap-1 items-center">

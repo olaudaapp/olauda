@@ -19,15 +19,15 @@
   --color-vapor: oklch(0 0 0 / 7%);
   --color-smoke: oklch(0 0 0 / 13%);
   --color-onyx: oklch(0.1684 0 0);
-  --color-charcoal: oklch(0.2768 0 0);
+  --color-charcoal: oklch(0.263 0 0);
   --color-charcoal-highlight: oklch(0.3171 0 0);
-  --color-graphite: oklch(0.3753 0 0);
+  --color-graphite: oklch(0.3417 0 0);
   --color-steel: oklch(0.5103 0 0);
   --color-ghost: oklch(0.6268 0 0);
   --color-ash: oklch(0.8452 0 0);
   --color-cloud: oklch(0.8975 0 0);
   --color-white-highlight: oklch(0.9491 0 0);
-  --color-mist: oklch(1 0 0 / 11%);
+  --color-mist: oklch(1 0 0 / 9%);
   --color-haze: oklch(1 0 0 / 17%);
   --color-white: oklch(1 0 0);
   --color-cobalt: oklch(0.57 0.235 262.881);
@@ -48,6 +48,8 @@
   --color-surface: var(--color-white);
   --color-surface-highlight: oklch(0.9702 0 0);
   --color-surface-press: oklch(0.9401 0 0);
+
+  --color-sidebar: var(--color-surface-highlight);
 
   --color-glass: oklch(1 0 0 / 50%);
   --color-frost: oklch(1 0 0 / 50%);
@@ -137,11 +139,6 @@
      the actions arriving. Leaving takes --duration-focus. */
   --duration-inline-edit: 400ms;
 
-  --duration-sidebar-expand: 400ms;
-  --ease-sidebar-expand: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-sidebar-collapse: 150ms;
-  --ease-sidebar-collapse: cubic-bezier(0.32, 0, 0.67, 1);
-
   /* A split view's list sliding away for the detail and back, both ways alike. */
   --duration-split-list: 400ms;
   --ease-split-list: cubic-bezier(0.22, 1, 0.36, 1);
@@ -224,6 +221,14 @@
   --ease-checkbox-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* Beside the sidebar, whose `lg` breakpoint this is: the row is as tall as the
+   sidebar's first with the same room above and below, so both share a line. */
+@media (width >= 64rem) {
+  :root {
+    --header-height: calc(var(--spacing) * 17 + env(safe-area-inset-top, 0px));
+  }
+}
+
 @supports (animation-timing-function: linear(0, 1)) {
   :root {
     /* A spring with damping ratio 0.75, sampled: it leaves rest gently and
@@ -297,8 +302,11 @@
     --color-surface-highlight: var(--color-charcoal-highlight);
     --color-surface-press: var(--color-graphite);
 
-    --color-glass: oklch(0.4 0 0 / 50%);
-    --color-frost: oklch(0.35 0 0 / 60%);
+    /* Between the page and the cards on it, which the highlight is above. */
+    --color-sidebar: var(--color-mist);
+
+    --color-glass: oklch(0.35 0 0 / 50%);
+    --color-frost: oklch(0.321 0 0 / 60%);
 
     --color-ghost-border: var(--color-mist);
     --color-ghost-hover: var(--color-mist);
@@ -311,7 +319,7 @@
     --color-action-hover: var(--color-white-highlight);
     --color-action-press: var(--color-cloud);
     --color-on-action: var(--color-onyx);
-    --color-on-action-muted: var(--color-graphite);
+    --color-on-action-muted: var(--color-steel);
 
     --color-accent: var(--color-sapphire);
     --color-on-accent: var(--color-white);
@@ -750,6 +758,25 @@ button {
     filter: blur(4px);
   }
 
+  /* Comes and goes in place, timed like a menu. The eye takes the first pixels
+     of a blur for most of it, so one that shrinks evenly seems to stall and
+     then snap: this curve takes the most off first, which looks even. */
+  .dissolve-enter-active {
+    transition:
+      opacity 250ms linear,
+      filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
+  }
+  .dissolve-leave-active {
+    transition:
+      opacity 150ms linear,
+      filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+  }
+  .dissolve-enter-from,
+  .dissolve-leave-to {
+    opacity: 0;
+    filter: blur(5px);
+  }
+
   /* Rows interpolate between 0fr and 1fr, so the message eases the content
      below it into place instead of shoving it down by a full line. Clipping
      only vertically keeps the blurred glyphs' horizontal bleed visible. */
@@ -1032,34 +1059,62 @@ html.is-long-pressing {
   }
 }
 
-/* Only the sidebar's width is laid out per frame. Its labels stay mounted and
-   fade on the compositor, clipped by the sidebar instead of squeezed by
-   max-width, so a toggle neither reflows every button nor remounts them. */
-@utility sidebar-motion {
-  --sidebar-duration: var(--duration-sidebar-collapse);
-  --sidebar-ease: var(--ease-sidebar-collapse);
-  transition: width var(--sidebar-duration) var(--sidebar-ease);
+/*
+ * The sidebar, from the icon rail to its full width. `--sidebar-open` runs from
+ * 0 to 1 between the two (useSidebarMotion), and the widths follow it, all by
+ * the same 204px. What a row holds keeps its full width and is cut off instead, so a frame of
+ * the motion lays out a few boxes and no text.
+ *
+ * Corners share their centre: the panel's 26px, 8px further in the rows' 18px,
+ * and 4px further the pictures' 14px. The rail is as wide as the panel's
+ * corners are, a capsule, with every icon where it is in the open sidebar.
+ */
+@utility sidebar-column {
+  width: calc(--spacing(15) + --spacing(51) * var(--sidebar-open));
+}
 
-  &[data-expanded] {
-    --sidebar-duration: var(--duration-sidebar-expand);
-    --sidebar-ease: var(--ease-sidebar-expand);
-  }
+@utility sidebar-panel {
+  border-radius: calc(--spacing(9) / 2 + --spacing(2));
+  background-color: var(--color-sidebar);
+  /* The page beside it is laid out per frame; nothing in here has to be. */
+  contain: layout paint;
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    --sidebar-duration: 0ms;
+@utility sidebar-row {
+  width: calc(--spacing(9) + --spacing(51) * var(--sidebar-open));
+}
+
+/* Leaves room for the button that closes the sidebar. */
+@utility sidebar-group {
+  max-width: calc(--spacing(9) + --spacing(40) * var(--sidebar-open));
+}
+
+/* Dissolves instead of only turning transparent. The fade is even in time, and
+   the blur follows its square, which is what looks even: the eye takes the
+   first pixels of a blur for most of it. It exists only on the way, as at rest
+   it would still cost the text its sharpness. */
+@utility sidebar-label {
+  opacity: var(--sidebar-fade, 1);
+
+  [data-moving] & {
+    filter: blur(
+      calc(6px * (1 - var(--sidebar-fade)) * (1 - var(--sidebar-fade)))
+    );
   }
 }
 
-@utility sidebar-fade {
-  transition:
-    opacity var(--sidebar-duration, 0ms) var(--sidebar-ease, ease),
-    filter var(--sidebar-duration, 0ms) var(--sidebar-ease, ease);
-}
+/* What only the rail shows, and the room it takes there. */
+@utility sidebar-rail-row {
+  height: calc(--spacing(9) * (1 - var(--sidebar-open)));
+  opacity: var(--sidebar-rail-fade);
 
-/* Moves content as its button's inset changes with the sidebar, translated
-   instead of padded so a toggle still lays out nothing but the width. */
-@utility sidebar-shift {
-  transition: translate var(--sidebar-duration, 0ms) var(--sidebar-ease, ease);
+  [data-moving] & {
+    filter: blur(
+      calc(
+        6px * (1 - var(--sidebar-rail-fade)) * (1 - var(--sidebar-rail-fade))
+      )
+    );
+  }
 }
 
 @utility transition-focus {

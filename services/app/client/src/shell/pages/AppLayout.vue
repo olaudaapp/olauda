@@ -60,6 +60,7 @@ if (isNativeApp) {
   usePullToSearch(main, () => !!user.value && !headerOverlay.value);
 }
 
+const sidebar = useTemplateRef('sidebar');
 const header = useTemplateRef('header');
 const topBarSlot = useTemplateRef('topBarSlot');
 const { left: topBarLeft, width: topBarWidth } = useElementBounding(
@@ -84,7 +85,7 @@ const topBarStyle = computed(() => ({
       {{ t('shell.actions.skip_to_content') }}
     </a>
 
-    <AppSidebar v-if="user && hasSidebar" />
+    <AppSidebar v-if="user && hasSidebar" ref="sidebar" />
 
     <div class="flex-1 min-w-0 flex flex-col bg-canvas">
       <!-- Fixed rather than sticky: while Safari rubber-bands past the end of
@@ -99,7 +100,7 @@ const topBarStyle = computed(() => ({
         <AppHeader ref="header" :title="headerTitle" :overlay="headerOverlay" />
         <AnnouncementBanner
           v-if="user"
-          :collapse-target="header?.groupButton ?? null"
+          :collapse-target="sidebar?.groupButton ?? header?.groupButton ?? null"
         />
       </div>
       <div ref="topBarSlot" class="shrink-0 h-(--header-height)"></div>

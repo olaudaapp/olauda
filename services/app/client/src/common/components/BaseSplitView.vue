@@ -105,7 +105,7 @@ if (props.expandable) {
       v-if="hasDetail"
       ref="pane"
       :key="detailKey"
-      class="sticky top-0 -mt-(--header-height) -mb-(--tab-bar-height) flex h-dvh min-w-0 scroll-pt-(--header-height) scroll-pb-(--tab-bar-height) flex-col self-start overflow-x-hidden overflow-y-auto overscroll-contain border-ghost-border xl:px-3"
+      class="sticky top-0 -mt-(--header-height) -mb-(--tab-bar-height) flex h-dvh min-w-0 scroll-pt-(--header-height) scroll-pb-(--tab-bar-height) flex-col self-start overflow-x-hidden overflow-y-auto overscroll-contain border-ghost-border scrollbar-gutter-stable xl:px-3"
       :class="[
         narrowPane === 'detail' && !isListHidden
           ? 'w-1/2 max-w-160 flex-none'

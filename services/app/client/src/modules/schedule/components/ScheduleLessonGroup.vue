@@ -10,7 +10,6 @@ import { lessonsSlotRange } from '@/modules/schedule/utils/lesson';
 const props = withDefaults(
   defineProps<{
     group: Lesson[];
-    isActive?: boolean;
     /** Where each lesson's card links to, for cards that open the lesson. */
     lessonRoute?: (lesson: Lesson) => RouteLocationRaw;
     /** Accents the card of the lesson whose route is open. */
@@ -90,17 +89,16 @@ const periodLabel = (lesson: Lesson) => {
 
 <template>
   <div
-    class="group rounded-lg border flex flex-col overflow-hidden z-[2]"
-    :class="[
+    class="rounded-lg border flex flex-col overflow-hidden z-[2]"
+    :class="
       allMuted
         ? 'border-dashed border-ghost-border shadow-none'
-        : 'bg-surface border-ghost-border shadow-input',
-      { 'highlight-active bg-action! border-action!': isActive },
-    ]"
+        : 'bg-surface border-ghost-border shadow-input'
+    "
   >
     <span
       v-if="time"
-      class="flex items-center gap-1 px-2 max-xs:px-2.5 pt-1 text-xs font-medium tabular-nums text-on-ghost-muted group-[.highlight-active]:text-on-action-muted!"
+      class="flex items-center gap-1 px-2 max-xs:px-2.5 pt-1 text-xs font-medium tabular-nums text-on-ghost-muted"
     >
       <Clock :size="12" aria-hidden="true" />
       {{ time }}

@@ -53,7 +53,6 @@ import { holidayOn } from '@/modules/schedule/utils/holidays';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
-import { activeOrNextGroupKeyAt } from '@/modules/schedule/utils/activeLesson';
 import type { ScheduleDeadline } from '@/modules/schedule/utils/deadlines';
 import { useScheduleDeadlines } from './useScheduleDeadlines';
 import { useScheduleDisplay } from './useScheduleDisplay';
@@ -568,14 +567,6 @@ export function useSchedule(
   const schoolWeek = computed(() => weekOfPage(defaultPage.value, days.value));
   const schoolWeekSchedule = computed(() => scheduleOfWeek(schoolWeek.value));
 
-  const activeOrNextGroupKey = computed(() =>
-    activeOrNextGroupKeyAt(
-      scheduleOfWeek(todayWeek.value).groupedLessons,
-      scheduleConfig.value,
-      now.value,
-    ),
-  );
-
   return {
     isPersonalized,
     hiddenLessonCount,
@@ -595,7 +586,6 @@ export function useSchedule(
     todayWeek,
     todayPage,
     schoolWeek,
-    activeOrNextGroupKey,
     defaultPage,
     dateOf,
     dateOfPage,

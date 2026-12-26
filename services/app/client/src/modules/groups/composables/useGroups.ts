@@ -1,4 +1,5 @@
 import { ref, computed } from 'vue';
+import { useLocalStorage } from '@vueuse/core';
 import type { RouteLocationNamedRaw } from 'vue-router';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
@@ -10,6 +11,10 @@ import {
 } from '@/modules/auth/composables/useSession';
 import { sessionKey } from '@/modules/auth/utils/sessionQueries';
 import { groupSummaryQuery } from '@/modules/groups/utils/groupQueries';
+import {
+  sortByVisit,
+  withVisitedGroup,
+} from '@/modules/groups/utils/recentGroups';
 import type {
   CourseSetup,
   GroupType,
@@ -34,6 +39,14 @@ const activeGroupId = ref<string | null>(null);
 
 /** The last group this tab showed, kept while visiting non-group pages. */
 const recentGroupId = ref<string | null>(null);
+
+/** Only on this device, and only ids: which groups it showed last. */
+const visitedGroupIds = useLocalStorage<string[]>('olauda:recent-groups', []);
+
+/** The user's groups, the one visited last first. */
+const groupsByVisit = computed(() =>
+  sortByVisit(userGroups.value, visitedGroupIds.value),
+);
 
 /** A group a superadmin opened without being a member of it. */
 const foreignGroup = ref<UserGroup | null>(null);
@@ -184,6 +197,7 @@ export function useGroups() {
     if (!groupId) return;
 
     recentGroupId.value = groupId;
+    visitedGroupIds.value = withVisitedGroup(visitedGroupIds.value, groupId);
     unwrap(
       api.POST('/groups/{group_id}/visit', {
         params: { path: { group_id: groupId } },
@@ -248,6 +262,7 @@ export function useGroups() {
     activeHolidayRegion,
     activeScheduleConfig,
     userGroups,
+    groupsByVisit,
     findGroup,
     timeZoneOf,
     usesAiProcessing,

@@ -3,6 +3,7 @@
     "skip_to_content": "Zum Inhalt springen"
   },
   "sidebar": {
+    "recent": "Zuletzt geöffnet",
     "actions": {
       "collapse": "Seitenleiste einklappen",
       "expand": "Seitenleiste ausklappen",

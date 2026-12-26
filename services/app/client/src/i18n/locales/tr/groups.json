@@ -291,6 +291,7 @@
   "actions": {
     "create": "Yeni grup",
     "switch": "Grup değiştir",
+    "show_all": "Tüm gruplar",
     "leave": "Gruptan ayrıl",
     "invite": "Üye davet et",
     "join": "Gruba katıl",

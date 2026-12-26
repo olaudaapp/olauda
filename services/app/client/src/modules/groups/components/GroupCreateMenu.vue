@@ -14,21 +14,9 @@ import {
   type GroupCreateAction,
 } from '@/modules/groups/composables/useGroupCreateActions';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
-import AppSidebarButton from '@/shell/components/AppSidebarButton.vue';
 import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
-const props = withDefaults(
-  defineProps<{
-    /** Targets a specific group; defaults to the current context group. */
-    groupId?: string | null;
-    /** Renders as a sidebar button instead of a page action. */
-    sidebar?: boolean;
-    expanded?: boolean;
-  }>(),
-  {
-    expanded: true,
-  },
-);
+const props = defineProps<{ groupId: string }>();
 
 const { t } = useI18n();
 const route = useRoute();
@@ -40,13 +28,7 @@ const nativeMenuId = useId();
 
 const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
   useFloatingMenu({
-    placement: computed(() =>
-      props.sidebar
-        ? 'right-start'
-        : hasSidebar.value
-          ? 'bottom-end'
-          : 'top-end',
-    ),
+    placement: computed(() => (hasSidebar.value ? 'bottom-end' : 'top-end')),
     offset: 8,
   });
 
@@ -89,26 +71,8 @@ watch(
 </script>
 
 <template>
-  <div
-    v-if="sidebar && actions.length > 0"
-    ref="triggerRef"
-    class="flex flex-col w-full"
-  >
-    <AppSidebarButton
-      :label="buttonLabel"
-      :expanded="expanded"
-      :icon="Plus"
-      :page="false"
-      :tooltip-disabled="isOpen"
-      :aria-haspopup="singleAction ? undefined : 'menu'"
-      :aria-expanded="singleAction ? undefined : isOpen"
-      @pointerdown="onPointerDown"
-      @click="onClick"
-    />
-  </div>
-
   <AppPageActions
-    v-else-if="!sidebar && actions.length > 0"
+    v-if="actions.length > 0"
     v-slot="{ docked, size, native }"
     trailing
   >
