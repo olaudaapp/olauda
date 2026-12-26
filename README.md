@@ -1,29 +1,33 @@
 # Olauda
 
-A web-based platform for schools and student groups.
+Olauda organizes school classes and study groups: tasks, schedule, notes and announcements, on the web, iOS and Android.
 
-## Features
+Built with Vue 3, TypeScript, Rust and PostgreSQL.
 
-- Tasks and homework management
-- Timetable scheduling
-- Group workspaces
-- Real-time updates
-- Admin and moderation tools
+## Run it locally
 
-## Stack
+Copy `.env.example` to `.env` in each part you start and fill it in. The API and the authorization server each need a Postgres database of their own and set it up on their first start.
 
-- Vue 3
-- TypeScript
-- Rust
-- PostgreSQL
-- Docker
+| Part | Folder | Start | Port |
+|---|---|---|---|
+| App | `services/app/client` | `pnpm install`, `pnpm dev` | 5173 |
+| API | `services/app/server` | `cargo run` | 3000 |
+| Sign-in pages | `services/auth/client` | `pnpm install`, `pnpm dev` | 5174 |
+| Authorization server | `services/auth/server` | `cargo run` | 3002 |
+| Homepage | `services/homepage/client` | `pnpm install`, `pnpm dev` | 3001 |
+| GeoIP | `services/geoip/server` | `cargo run` | 8080 |
 
-## Layout
+Optional:
 
-Split by domain under `services/`: `app/` (client, server, db), `auth/` (client, server, db),
-`homepage/client/`, `geoip/server/`. See
-[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
+- **Redis** passes events between the two servers: `docker run --rm -p 6379:6379 redis:8-alpine`
+- **Gotenberg** converts Office documents: `docker run --rm -p 3005:3000 gotenberg/gotenberg:8-libreoffice`
+- **GeoIP** shows where a session signed in. It needs a free MaxMind key (`MAXMIND_LICENSE_KEY`).
 
-## Deployment
+Run the tests with `pnpm test` or `cargo test` in the part's folder.
 
-The stacks, their configuration and how they are deployed: [deploy/README.md](deploy/README.md).
+## More
+
+- [Deployment](deploy/README.md)
+- [Sign-in and accounts](docs/auth-architecture.md)
+- [Events between the servers](docs/event-architecture.md)
+- [Writing text for Olauda](docs/style-guide.md)
