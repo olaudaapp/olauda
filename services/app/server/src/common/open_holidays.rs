@@ -12,8 +12,6 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use sqlx::PgPool;
 use std::sync::Arc;
 
-const API_BASE: &str = "https://openholidaysapi.org";
-
 /// A name in each language the app speaks. OpenHolidays names many places
 /// only in their own languages, which then stand in.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -404,6 +402,7 @@ pub struct OpenHolidays(Arc<Inner>);
 
 struct Inner {
     http: Client,
+    api_url: String,
     db: PgPool,
     countries: KeptAnswers<Vec<Country>>,
     areas: KeptAnswers<Areas>,
@@ -497,9 +496,10 @@ impl Ask for HolidaysAsk {
 }
 
 impl OpenHolidays {
-    pub fn new(http: Client, db: PgPool) -> Self {
+    pub fn new(http: Client, api_url: &str, db: PgPool) -> Self {
         Self(Arc::new(Inner {
             http,
+            api_url: api_url.to_owned(),
             db,
             countries: KeptAnswers::new(),
             areas: KeptAnswers::new(),
@@ -542,7 +542,7 @@ impl OpenHolidays {
     ) -> Result<T, reqwest::Error> {
         self.0
             .http
-            .get(format!("{API_BASE}/{endpoint}"))
+            .get(format!("{}/{endpoint}", self.0.api_url))
             .query(query)
             .send()
             .await?

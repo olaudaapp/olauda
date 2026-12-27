@@ -1,3 +1,6 @@
 # unplugin-vue-components compares and writes LF verbatim; keep it LF on checkout
 # so Windows autocrlf does not make every Vite run rewrite the file.
 components.d.ts text eol=lf
+
+# Bash and Node in WSL run these from the Windows checkout.
+dev/**/*.sh text eol=lf

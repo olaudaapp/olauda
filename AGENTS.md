@@ -13,6 +13,7 @@ Split by domain. Each part is a project of its own, with its own lockfile, Docke
 - `services/auth`: `client` (the auth client: sign-in, sign-up and account pages, Vue), `server` (the authorization server or AS, Rust), `db`; both on auth.olauda.com
 - `services/homepage/client` (Nuxt), `services/geoip/server` (Rust), `services/analytics/db` (Umami's Postgres)
 - `deploy/`: one Compose stack per part, plus proxy, converter, broker (Redis) and analytics
+- `dev/`: everything on one computer with `node dev`, start data and stand-ins for outside services included ([dev/README.md](dev/README.md)). Changed a table, an outside call or a contract the start data uses: adapt it here too, then `node dev reset` and `node dev test`.
 
 Rules:
 
@@ -23,7 +24,7 @@ Rules:
 
 ## After a change
 
-- Rust: `cargo fmt`, `cargo clippy --all-targets`, `cargo test` in the server. Changed a query: `cargo sqlx prepare -- --all-targets`.
+- Rust: `cargo fmt`, `cargo clippy --all-targets`, `cargo test` in the server. Changed a query: `node dev prepare` while the local stack runs.
 - Changed a handler, DTO or event: `UPDATE_OPENAPI=1 cargo test`, then `pnpm api:types` in each client that reads it (`services/app/client` reads both servers, `services/auth/client` the AS).
 - Clients: `pnpm typecheck`, `pnpm test`, ESLint and Prettier on the files you touched.
 - Never set the native apps' version by hand; CI numbers every build.

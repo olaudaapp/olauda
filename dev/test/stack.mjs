@@ -1,0 +1,450 @@
+/*
+ * Checks a running stack the way a browser uses it: every seeded situation
+ * signs in, each outside service is reached through the servers, saving works
+ * on the real Postgres, and events travel all the way.
+ */
+import { setTimeout as sleep } from 'node:timers/promises';
+import { PASSWORD } from '../config.mjs';
+import { authenticatorCode, document, png } from './fixtures.mjs';
+
+const cookies = (response) =>
+  response.headers
+    .getSetCookie()
+    .map((cookie) => cookie.split(';')[0])
+    .join('; ');
+
+export async function checkStack(config) {
+  const failures = [];
+  const check = async (name, work) => {
+    const started = performance.now();
+    try {
+      await work();
+      console.log(
+        `  ok    ${name} (${Math.round(performance.now() - started)} ms)`,
+      );
+    } catch (error) {
+      failures.push(name);
+      console.log(`  FAIL  ${name}\n        ${error.message}`);
+    }
+  };
+  const expect = (condition, message) => {
+    if (!condition) throw new Error(message);
+  };
+
+  const request = async (origin, method, path, { cookie, body } = {}) => {
+    const response = await fetch(`${origin}${path}`, {
+      method,
+      redirect: 'manual',
+      headers: {
+        ...(cookie && { cookie }),
+        ...(method !== 'GET' && { origin }),
+        ...(body && { 'content-type': 'application/json' }),
+      },
+      body: body && JSON.stringify(body),
+    });
+    return response;
+  };
+  const tools = (method, path, options) =>
+    request(config.appOrigin, method, `/__dev${path}`, options);
+  const signIn = async (key) => {
+    const response = await tools('POST', '/sign-in', {
+      body: { email: `${key}@olauda.test` },
+    });
+    expect(
+      response.ok,
+      `Signing in as ${key}: ${await response.clone().text()}`,
+    );
+    return cookies(response);
+  };
+  const api = async (cookie, method, path, body) => {
+    const response = await request(config.appOrigin, method, `/api${path}`, {
+      cookie,
+      body,
+    });
+    const text = await response.text();
+    expect(
+      response.ok,
+      `${method} ${path}: ${response.status} ${text.slice(0, 300)}`,
+    );
+    return text ? JSON.parse(text) : null;
+  };
+
+  console.log(`Checking ${config.appOrigin}`);
+  const state = await (await tools('GET', '/state')).json();
+  const jonas = await signIn('jonas');
+  const admin = await signIn('admin');
+  const { user } = await (
+    await tools('GET', '/state', { cookie: jonas })
+  ).json();
+  const tenth = user.groups.find(({ name }) => name.startsWith('10b ☠'));
+
+  await check('both web apps are served', async () => {
+    for (const origin of [config.appOrigin, config.authOrigin]) {
+      const page = await (await fetch(origin)).text();
+      expect(page.includes('/__dev/panel.mjs'), `${origin} has no dev tools`);
+    }
+  });
+  for (const { key } of state.personas) {
+    await check(`${key} signs in and loads their groups`, async () => {
+      if (key === 'gebannt') {
+        const response = await tools('POST', '/sign-in', {
+          body: { email: 'gebannt@olauda.test' },
+        });
+        return expect(!response.ok, 'A banned account got in');
+      }
+      const cookie = await signIn(key);
+      await api(cookie, 'GET', '/auth/me');
+      const { user: own } = await (
+        await tools('GET', '/state', { cookie })
+      ).json();
+      const groups = own.groups;
+      for (const { id } of groups) {
+        for (const part of [
+          '',
+          '/items',
+          '/notes',
+          '/schedule',
+          '/announcements',
+          '/schedule/subjects',
+          '/members',
+        ]) {
+          await api(cookie, 'GET', `/groups/${id}${part}`);
+        }
+      }
+    });
+  }
+  await check(
+    'superadmin pages: server, emails, databases, jobs, security',
+    async () => {
+      const metrics = await api(
+        admin,
+        'GET',
+        '/admin/server-metrics?range=24h',
+      );
+      expect(
+        metrics.cpu.some(({ value }) => value > 0),
+        'No CPU load',
+      );
+      expect(
+        metrics.memory.filter(({ value }) => value).length > 200,
+        'Gaps in the memory chart',
+      );
+      const emails = await api(admin, 'GET', '/admin/emails/activity');
+      expect(emails.days.length === 28, 'Not 28 days of emails');
+      await api(admin, 'GET', '/admin/emails/quota');
+      const databases = await api(admin, 'GET', '/admin/database');
+      expect(databases.app.slowQueries, 'pg_stat_statements is missing');
+      expect(
+        databases.app.backups?.length || databases.app.latestBackup,
+        'No backup',
+      );
+      const jobs = await api(admin, 'GET', '/admin/background-jobs');
+      const late = jobs.filter(({ overdueCount }) => overdueCount > 0);
+      expect(
+        late.length === 0,
+        `Overdue: ${late.map(({ job }) => job).join(', ')}`,
+      );
+    },
+  );
+  await check('uploaded and seeded files load', async () => {
+    const items = await api(jonas, 'GET', `/groups/${tenth.id}/items`);
+    const urls =
+      JSON.stringify(items).match(
+        /http:\/\/localhost:\d+\/outside\/cloudinary\/[^"]+/g,
+      ) ?? [];
+    expect(urls.length > 5, `Only ${urls.length} file links`);
+    for (const url of new Set(urls)) {
+      const response = await fetch(url);
+      expect(response.ok, `${response.status} ${url}`);
+    }
+  });
+  await check('saving the schedule (needs Postgres 18)', async () => {
+    const [group, { lessons }] = await Promise.all([
+      api(jonas, 'GET', `/groups/${tenth.id}`),
+      api(jonas, 'GET', `/groups/${tenth.id}/schedule`),
+    ]);
+    await api(jonas, 'PUT', `/groups/${tenth.id}/admin/schedule`, {
+      lessons,
+      scheduleConfig: group.scheduleConfig,
+    });
+  });
+  await check('a classmate’s task arrives as a live update', async () => {
+    // It answers only once there is something to send.
+    const opening = fetch(`${config.appOrigin}/api/events`, {
+      headers: { cookie: jonas },
+    });
+    await sleep(500);
+    await (
+      await tools('POST', '/happen', {
+        cookie: jonas,
+        body: { what: 'task', groupId: tenth.id },
+      })
+    ).json();
+    const stream = await opening;
+    const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
+    let received = '';
+    const until = Date.now() + 5_000;
+    while (!received.includes('"tasks"') && Date.now() < until) {
+      const next = await Promise.race([reader.read(), sleep(5_000)]);
+      received += next?.value ?? '';
+    }
+    await reader.cancel();
+    expect(received.includes('"tasks"'), `Got: ${received}`);
+  });
+  await check(
+    'signing out elsewhere ends the web session (through Redis)',
+    async () => {
+      const cookie = await signIn('ben');
+      const ended = await tools('POST', '/end-session', { cookie });
+      expect(ended.ok, await ended.text());
+      // The authorization server hands its events on every five seconds.
+      for (let attempt = 0; attempt < 120; attempt++) {
+        const response = await tools('GET', '/state', { cookie });
+        if (!(await response.json()).user) return;
+        await sleep(100);
+      }
+      throw new Error('The session is still open');
+    },
+  );
+  await check('an email lands in the mailbox with its code', async () => {
+    const response = await request(config.authOrigin, 'POST', '/auth/forgot', {
+      body: { email: 'ben@olauda.test' },
+    });
+    expect(response.ok, `${response.status} ${await response.text()}`);
+    await sleep(500);
+    const { mails } = await (await tools('GET', '/state')).json();
+    expect(
+      mails[0]?.to === 'ben@olauda.test' && mails[0].code,
+      'No email with a code',
+    );
+  });
+
+  await check('signing in with password and authenticator app', async () => {
+    const login = (key, password) =>
+      request(config.authOrigin, 'POST', '/auth/login', {
+        body: { email: `${key}@olauda.test`, password },
+      });
+    expect((await login('jonas', PASSWORD)).ok, 'The password is refused');
+    expect(!(await login('jonas', 'wrong')).ok, 'A wrong password works');
+    const pending = await login('tarek', PASSWORD);
+    const verified = await request(
+      config.authOrigin,
+      'POST',
+      '/auth/mfa/verify',
+      {
+        cookie: cookies(pending),
+        body: { code: authenticatorCode() },
+      },
+    );
+    expect(verified.ok, `Second factor: ${await verified.text()}`);
+  });
+
+  const standing = async (change) => {
+    const response = await tools('POST', '/standing', {
+      cookie: jonas,
+      body: { groupId: tenth.id, ...change },
+    });
+    const changed = await response.json();
+    expect(response.ok, changed.error);
+    return changed.groups.find(({ id }) => id === tenth.id);
+  };
+  await check('changing role, mute and superadmin takes effect', async () => {
+    try {
+      for (const role of ['admin', 'moderator', 'user']) {
+        expect((await standing({ role })).role === role, `Not ${role}`);
+        await api(jonas, 'GET', `/groups/${tenth.id}`);
+      }
+      await standing({ muted: true });
+      const group = await api(jonas, 'GET', `/groups/${tenth.id}`);
+      expect(group.muted, 'Not muted');
+      await standing({ superadmin: true });
+      await api(jonas, 'GET', '/admin/background-jobs');
+    } finally {
+      await standing({ superadmin: false, muted: false });
+      await standing({ role: 'owner' });
+    }
+  });
+  for (const { id, label } of state.happenings) {
+    await check(`a classmate ${label}`, async () => {
+      const response = await tools('POST', '/happen', {
+        cookie: jonas,
+        body: { what: id, groupId: tenth.id },
+      });
+      expect(response.ok, await response.text());
+    });
+  }
+
+  const upload = async (path, bytes, name, fields = {}) => {
+    const form = new FormData();
+    form.append('file', new File([bytes], name));
+    for (const [field, value] of Object.entries(fields))
+      form.append(field, value);
+    const response = await fetch(`${config.appOrigin}/api${path}`, {
+      method: 'POST',
+      headers: { cookie: jonas, origin: config.appOrigin },
+      body: form,
+    });
+    const text = await response.text();
+    return { ok: response.ok, body: text ? JSON.parse(text) : null, text };
+  };
+  await check('uploading a photo and a Word document', async () => {
+    for (const [bytes, name] of [
+      [png(), 'tafel.png'],
+      [document(), 'referat.docx'],
+    ]) {
+      const { ok, body, text } = await upload(
+        `/groups/${tenth.id}/items/uploads`,
+        bytes,
+        name,
+      );
+      expect(ok, `${name}: ${text}`);
+      const url = JSON.stringify(body).match(/http:[^"]+/)?.[0];
+      expect(url && (await fetch(url)).ok, `${name} does not load: ${text}`);
+    }
+  });
+  await check('drafting a task from a photo', async () => {
+    const { ok, body, text } = await upload(
+      `/groups/${tenth.id}/uploads/draft`,
+      png(),
+      'ab.png',
+      {
+        today: new Date().toISOString().slice(0, 10),
+        kind: 'assignment',
+      },
+    );
+    expect(ok && body.draft?.title, text);
+  });
+  for (const groupType of ['regular', 'abitur']) {
+    await check(
+      `reading a timetable photo into a new ${groupType} group`,
+      async () => {
+        const { id } = await api(jonas, 'POST', '/groups', {
+          groupName: 'stundenplan test',
+          groupType,
+          daltonEnabled: groupType === 'abitur',
+        });
+        try {
+          const { ok, body, text } = await upload(
+            `/groups/${id}/admin/schedule/import-image`,
+            png(),
+            'plan.png',
+          );
+          expect(ok, text);
+          expect(
+            body.lessons.length > 30 && body.skippedLessons === 0,
+            text.slice(0, 300),
+          );
+          await api(jonas, 'PUT', `/groups/${id}/admin/schedule`, {
+            lessons: body.lessons,
+            scheduleConfig: body.scheduleConfig,
+          });
+        } finally {
+          await api(jonas, 'DELETE', `/groups/${id}`);
+        }
+      },
+    );
+  }
+  await check('solving a task streams an answer', async () => {
+    const { items } = await api(jonas, 'GET', `/groups/${tenth.id}/items`);
+    const item = items.find(
+      ({ canGenerateSolution, solution }) => canGenerateSolution && !solution,
+    );
+    expect(item, 'No task to solve');
+    const response = await request(
+      config.appOrigin,
+      'POST',
+      `/api/groups/${tenth.id}/items/${item.id}/solution`,
+      { cookie: jonas },
+    );
+    const text = await response.text();
+    expect(response.ok && text.includes('Nullstellen'), text.slice(0, 300));
+  });
+
+  const withMode = async (id, mode, work) => {
+    const { mode: before } = (
+      await (await tools('GET', '/state')).json()
+    ).services.find((service) => service.id === id);
+    const set = async (value) => {
+      const response = await tools('POST', '/services', {
+        body: { id, mode: value },
+      });
+      expect(response.ok, await response.text());
+    };
+    await set(mode);
+    try {
+      await work();
+    } finally {
+      await set(before);
+    }
+  };
+  const errorOf = async (cookie, path) =>
+    (
+      await (
+        await request(config.appOrigin, 'GET', `/api${path}`, { cookie })
+      ).json()
+    ).code;
+  for (const [id, mode, path, code] of [
+    [
+      'hetzner',
+      'down',
+      '/admin/server-metrics?range=1h',
+      'HETZNER_UNREACHABLE',
+    ],
+    [
+      'hetzner',
+      'token',
+      '/admin/server-metrics?range=1h',
+      'HETZNER_TOKEN_REJECTED',
+    ],
+    [
+      'hetzner',
+      'missing',
+      '/admin/server-metrics?range=1h',
+      'HETZNER_SERVER_NOT_FOUND',
+    ],
+    ['resend', 'down', '/admin/emails/quota', 'RESEND_UNREACHABLE'],
+    ['resend', 'key', '/admin/emails/quota', 'RESEND_KEY_REJECTED'],
+  ]) {
+    await check(`${id} ${mode} shows as ${code}`, () =>
+      withMode(id, mode, async () => {
+        const found = await errorOf(admin, path);
+        expect(found === code, `Got ${found}`);
+      }),
+    );
+  }
+  await check('Gemini blocks an upload, Cloudinary refuses one', async () => {
+    const path = `/groups/${tenth.id}/items/uploads`;
+    await withMode('gemini', 'blocks', async () => {
+      const { body } = await upload(path, png(), 'x.png');
+      expect(body.code === 'MEDIA_BLOCKED', JSON.stringify(body));
+    });
+    await withMode('cloudinary', 'down', async () => {
+      const { ok, body } = await upload(path, png(), 'x.png');
+      expect(!ok, JSON.stringify(body));
+    });
+  });
+  await check('holidays start and end at a click', async () => {
+    const today = new Date().toLocaleDateString('sv-SE');
+    const offToday = async () => {
+      const holidays = await api(
+        jonas,
+        'GET',
+        `/groups/${tenth.id}/schedule/holidays?year=${today.slice(0, 4)}`,
+      );
+      const list = holidays.holidays ?? holidays;
+      return list.some(
+        ({ startDate, endDate }) => startDate <= today && endDate >= today,
+      );
+    };
+    expect(!(await offToday()), 'Holidays although school is on');
+    await withMode('holidays', 'today', async () => {
+      expect(await offToday(), 'No holidays');
+    });
+    expect(!(await offToday()), 'Still holidays');
+  });
+
+  console.log(
+    failures.length ? `\n${failures.length} failed.` : '\nEverything works.',
+  );
+  return failures.length === 0;
+}

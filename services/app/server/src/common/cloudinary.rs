@@ -144,6 +144,8 @@ pub struct Cloudinary(Arc<Inner>);
 
 struct Inner {
     http: Client,
+    api_url: String,
+    files_url: String,
     cloud_name: String,
     api_key: String,
     api_secret: String,
@@ -153,6 +155,8 @@ impl Cloudinary {
     pub fn new(http: Client, config: &Config) -> Self {
         Self(Arc::new(Inner {
             http,
+            api_url: config.outside_services.cloudinary_api.clone(),
+            files_url: config.outside_services.cloudinary_files.clone(),
             cloud_name: config.cloudinary_cloud_name.clone(),
             api_key: config.cloudinary_api_key.clone(),
             api_secret: config.cloudinary_api_secret.clone(),
@@ -163,6 +167,8 @@ impl Cloudinary {
     pub fn for_tests() -> Self {
         Self(Arc::new(Inner {
             http: Client::new(),
+            api_url: "https://api.cloudinary.com".into(),
+            files_url: "https://res.cloudinary.com".into(),
             cloud_name: "cloud".into(),
             api_key: "key".into(),
             api_secret: "secret".into(),
@@ -212,7 +218,8 @@ impl Cloudinary {
         let signature = &URL_SAFE.encode(digest)[..8];
 
         format!(
-            "https://res.cloudinary.com/{}/{}/upload/s--{signature}--/{signed_path}",
+            "{}/{}/{}/upload/s--{signature}--/{signed_path}",
+            self.0.files_url,
             self.0.cloud_name,
             resource_type.as_str()
         )
@@ -220,7 +227,8 @@ impl Cloudinary {
 
     fn endpoint(&self, resource_type: ResourceType, method: &str) -> String {
         format!(
-            "https://api.cloudinary.com/v1_1/{}/{}/{method}",
+            "{}/v1_1/{}/{}/{method}",
+            self.0.api_url,
             self.0.cloud_name,
             resource_type.as_str()
         )

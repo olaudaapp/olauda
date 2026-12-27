@@ -22,7 +22,6 @@ pub const HELIUM_MODEL: &str = "gemini-helium";
 /// Used only when `gemini-helium` returns persistent 503 high-demand errors.
 const HELIUM_FALLBACK_MODEL: &str = "gemini-3.8-flash";
 
-const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com";
 const INTERACTIONS_API_REVISION: &str = "2026-05-20";
 const DECISION_TIMEOUT: Duration = Duration::from_secs(20);
 const INTERACTION_TIMEOUT: Duration = Duration::from_secs(120);
@@ -76,14 +75,6 @@ impl std::fmt::Debug for Gemini {
 
 impl Gemini {
     pub fn new(
-        http: Client,
-        classifier_key: impl Into<String>,
-        generation_key: impl Into<String>,
-    ) -> Self {
-        Self::with_base_url(http, classifier_key, generation_key, DEFAULT_BASE_URL)
-    }
-
-    pub fn with_base_url(
         http: Client,
         classifier_key: impl Into<String>,
         generation_key: impl Into<String>,

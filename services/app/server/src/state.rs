@@ -79,11 +79,20 @@ impl AppState {
             http.clone(),
             &config.gemini_api_key,
             &config.gemini_generation_api_key,
+            &config.outside_services.gemini,
         );
         let geoip = GeoIpClient::new(http.clone(), config.geoip_url.clone());
         let gotenberg = Gotenberg::new(http.clone(), &config.gotenberg_url);
-        let hetzner = HetznerCloud::new(http.clone(), &config.hetzner);
-        let holidays = OpenHolidays::new(http.clone(), db.clone());
+        let hetzner = HetznerCloud::new(
+            http.clone(),
+            &config.outside_services.hetzner,
+            &config.hetzner,
+        );
+        let holidays = OpenHolidays::new(
+            http.clone(),
+            &config.outside_services.open_holidays,
+            db.clone(),
+        );
         let email = EmailService::new(&config.resend_api_key);
 
         let auth_keys = AuthServerKeys::new(

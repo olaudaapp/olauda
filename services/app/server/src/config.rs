@@ -35,6 +35,44 @@ pub struct Config {
     pub geoip_url: Option<String>,
     pub gotenberg_url: String,
     pub hetzner: HetznerConfig,
+    pub outside_services: OutsideServices,
+}
+
+/// Where the services outside this deployment are. The local stack (`dev/`)
+/// answers in their place, as none of them can be had on a laptop.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutsideServices {
+    pub cloudinary_api: String,
+    /// Where clients load stored files from.
+    pub cloudinary_files: String,
+    pub gemini: String,
+    pub hetzner: String,
+    pub open_holidays: String,
+}
+
+impl Default for OutsideServices {
+    fn default() -> Self {
+        Self {
+            cloudinary_api: "https://api.cloudinary.com".to_owned(),
+            cloudinary_files: "https://res.cloudinary.com".to_owned(),
+            gemini: "https://generativelanguage.googleapis.com".to_owned(),
+            hetzner: "https://api.hetzner.cloud".to_owned(),
+            open_holidays: "https://openholidaysapi.org".to_owned(),
+        }
+    }
+}
+
+impl OutsideServices {
+    fn stand_in(url: &str) -> Self {
+        let url = url.trim_end_matches('/');
+        Self {
+            cloudinary_api: format!("{url}/cloudinary/api"),
+            cloudinary_files: format!("{url}/cloudinary/files"),
+            gemini: format!("{url}/gemini"),
+            hetzner: format!("{url}/hetzner"),
+            open_holidays: format!("{url}/holidays"),
+        }
+    }
 }
 
 /// Where the authorization server is and how the API proves who it is.
@@ -109,6 +147,10 @@ impl Config {
             gotenberg_url: std::env::var("GOTENBERG_URL")
                 .unwrap_or_else(|_| "http://gotenberg:3000".into()),
             hetzner: hetzner_from_env()?,
+            outside_services: optional("OUTSIDE_SERVICES_URL")
+                .map_or_else(OutsideServices::default, |url| {
+                    OutsideServices::stand_in(&url)
+                }),
         })
     }
 
@@ -178,6 +220,7 @@ MC4CAQAwBQYDK2VwBCIEIH7WPnZaHtVI9T9NzJ4n7FZ4JaIJd0hsuZkZfc5hafM/
                 api_token: String::new(),
                 server_id: 0,
             },
+            outside_services: OutsideServices::default(),
         }
     }
 }

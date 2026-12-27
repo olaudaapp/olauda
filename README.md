@@ -6,6 +6,8 @@ Built with Vue 3, TypeScript, Rust and PostgreSQL.
 
 ## Run it locally
 
+`node dev` starts everything with made-up groups to test with: [dev/README.md](dev/README.md). To run single parts by hand:
+
 Copy `.env.example` to `.env` in each part you start and fill it in. The API and the authorization server each need a Postgres database of their own and set it up on their first start.
 
 | Part | Folder | Start | Port |

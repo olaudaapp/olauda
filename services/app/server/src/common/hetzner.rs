@@ -10,8 +10,6 @@ use serde::{Deserialize, de::DeserializeOwned};
 use std::{collections::HashMap, sync::Arc, time::Duration};
 use tokio::sync::OnceCell;
 
-const API_BASE: &str = "https://api.hetzner.cloud/v1";
-
 /// The server's CPU and network series over one time window. CPU is in
 /// percent of one vCPU (so up to 100 per core), bandwidths in bytes per second.
 #[derive(Debug, PartialEq)]
@@ -97,15 +95,17 @@ pub struct HetznerCloud(Arc<Inner>);
 
 struct Inner {
     http: Client,
+    api_url: String,
     api_token: String,
     server_id: u64,
     cores: OnceCell<u32>,
 }
 
 impl HetznerCloud {
-    pub fn new(http: Client, config: &HetznerConfig) -> Self {
+    pub fn new(http: Client, api_url: &str, config: &HetznerConfig) -> Self {
         Self(Arc::new(Inner {
             http,
+            api_url: format!("{api_url}/v1"),
             api_token: config.api_token.clone(),
             server_id: config.server_id,
             cores: OnceCell::new(),
@@ -166,7 +166,7 @@ impl HetznerCloud {
     fn get(&self, path: &str) -> RequestBuilder {
         self.0
             .http
-            .get(format!("{API_BASE}{path}"))
+            .get(format!("{}{path}", self.0.api_url))
             .bearer_auth(&self.0.api_token)
     }
 }
