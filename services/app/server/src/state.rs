@@ -1,16 +1,16 @@
 use crate::{
     agents::limits::AgentLimits,
-    assets::draft_limits::FileDraftLimits,
+    assets::draft_limits::file_draft_limits,
     common::{
         app_version::AppVersionGate, cloudinary::Cloudinary, email::EmailService, gemini::Gemini,
-        geoip::GeoIpClient, gotenberg::Gotenberg, hetzner::HetznerCloud,
-        open_holidays::OpenHolidays, sealed::SealingKey, wakeup::Wakeup,
+        generation_limits::GenerationLimits, geoip::GeoIpClient, gotenberg::Gotenberg,
+        hetzner::HetznerCloud, open_holidays::OpenHolidays, sealed::SealingKey, wakeup::Wakeup,
     },
     config::Config,
     identity::{client::AuthServerClient, keys::AuthServerKeys},
-    items::{limits::SolutionLimits, solvable::SolvabilityChecks},
+    items::{limits::solution_limits, solvable::SolvabilityChecks},
     realtime::hub::Hub,
-    schedule::limits::ScheduleImportLimits,
+    schedule::limits::schedule_import_limits,
 };
 use anyhow::Context;
 use reqwest::Client;
@@ -58,11 +58,11 @@ pub struct AppState {
     /// How fast AI assistants may act for their users.
     pub agent_limits: AgentLimits,
     /// Heavy rate limits for non-superadmin AI timetable image imports.
-    pub schedule_import_limits: ScheduleImportLimits,
+    pub schedule_import_limits: GenerationLimits,
     /// Lenient rate limits for non-superadmin AI assignment solution generation.
-    pub solution_limits: SolutionLimits,
+    pub solution_limits: GenerationLimits,
     /// Rate limits for non-superadmin AI drafts from uploaded files.
-    pub file_draft_limits: FileDraftLimits,
+    pub file_draft_limits: GenerationLimits,
     /// The oldest native app versions served, as superadmins set them.
     pub app_versions: AppVersionGate,
 }
@@ -131,9 +131,9 @@ impl AppState {
             realtime: Hub::default(),
             event_broker,
             agent_limits: AgentLimits::default(),
-            schedule_import_limits: ScheduleImportLimits::default(),
-            solution_limits: SolutionLimits::default(),
-            file_draft_limits: FileDraftLimits::default(),
+            schedule_import_limits: schedule_import_limits(),
+            solution_limits: solution_limits(),
+            file_draft_limits: file_draft_limits(),
             app_versions: AppVersionGate::default(),
         })
     }

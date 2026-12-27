@@ -331,24 +331,6 @@ pub async fn remove_password(
 
 #[utoipa::path(
     post,
-    path = "/auth/logout-all",
-    tag = "internal",
-    responses((status = 204)),
-)]
-pub async fn logout_all(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-) -> AppResult<StatusCode> {
-    AuthService::from_state(&state)
-        .sign_out_everywhere(user.user_id, None, &client)
-        .await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-#[utoipa::path(
-    post,
     path = "/auth/logout-others",
     tag = "internal",
     responses((status = 204)),
@@ -359,7 +341,7 @@ pub async fn logout_all_others(
     client: ClientInfo,
 ) -> AppResult<StatusCode> {
     AuthService::from_state(&state)
-        .sign_out_everywhere(user.user_id, Some(user.session_id), &client)
+        .sign_out_others(user.user_id, user.session_id, &client)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

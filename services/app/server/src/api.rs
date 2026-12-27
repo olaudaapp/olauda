@@ -105,8 +105,8 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         ))
         .merge(uploads)
         .merge(realtime::routes::router())
-        // An app too old to keep up gets one answer for everything, except
-        // what tells it so.
+        // An app too old to keep up gets one answer for everything but
+        // the liveness check.
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             require_supported_client,

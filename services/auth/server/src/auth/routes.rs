@@ -48,7 +48,6 @@ pub fn internal_router() -> OpenApiRouter<AppState> {
         .routes(routes!(delete_account))
         .routes(routes!(remove_password))
         .routes(routes!(get_sign_in_methods))
-        .routes(routes!(logout_all))
         .routes(routes!(logout_all_others))
         .routes(routes!(list_sessions))
         .routes(routes!(revoke_session))

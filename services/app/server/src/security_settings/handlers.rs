@@ -145,28 +145,6 @@ pub async fn remove_password(
 
 #[utoipa::path(
     post,
-    path = "/auth/logout-all",
-    tag = "auth",
-    responses((status = 204)),
-)]
-pub async fn logout_all(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    jar: CookieJar,
-) -> AppResult<(CookieJar, StatusCode)> {
-    let forward = Forward::new(&state, &user, &client);
-    forward
-        .execute::<()>(Method::POST, "/auth/logout-all", None)
-        .await?;
-    web_session::end_for_user(&state.db, user.user_id, None).await?;
-    forward.security_changed().await?;
-
-    Ok((jar.add(web_session::removal()), StatusCode::NO_CONTENT))
-}
-
-#[utoipa::path(
-    post,
     path = "/auth/logout-others",
     tag = "auth",
     responses((status = 204)),

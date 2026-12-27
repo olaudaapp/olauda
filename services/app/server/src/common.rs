@@ -9,6 +9,7 @@ pub mod error_code;
 pub mod event_consumer;
 pub mod extractors;
 pub mod gemini;
+pub mod generation_limits;
 pub mod geoip;
 pub mod gotenberg;
 pub mod group_type;

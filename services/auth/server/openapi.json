@@ -2108,29 +2108,6 @@
         }
       }
     },
-    "/internal/auth/logout-all": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "operationId": "logout_all",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/internal/auth/logout-others": {
       "post": {
         "tags": [

@@ -198,12 +198,6 @@ impl AppVersionGate {
     fn minimums(&self) -> MinimumAppVersions {
         *self.0.read().unwrap_or_else(PoisonError::into_inner)
     }
-
-    /// The oldest version served on `platform` now; `None` serves every
-    /// version.
-    pub fn minimum_for(&self, platform: NativePlatform) -> Option<AppVersion> {
-        self.minimums().in_effect(platform, newest())
-    }
 }
 
 /// Whether a request with these headers comes from an app version the API
@@ -226,7 +220,6 @@ fn admits(headers: &HeaderMap, minimums: MinimumAppVersions, newest: Option<AppV
 }
 
 /// Turns away native app versions older than their platform's minimum.
-/// `/app-config` stays open to them, so they can tell why.
 pub async fn require_supported_client(
     State(state): State<AppState>,
     request: Request,
@@ -407,14 +400,13 @@ mod tests {
     #[test]
     fn the_gate_serves_what_was_set_last() {
         let gate = AppVersionGate::default();
-        assert_eq!(gate.minimum_for(NativePlatform::Ios), None);
+        assert_eq!(gate.minimums(), MinimumAppVersions::default());
 
-        let oldest = version("2026.101.0");
-        gate.set(MinimumAppVersions {
+        let minimums = MinimumAppVersions {
             ios: None,
-            android: Some(oldest),
-        });
-        assert_eq!(gate.minimum_for(NativePlatform::Ios), None);
-        assert_eq!(gate.minimum_for(NativePlatform::Android), Some(oldest));
+            android: Some(version("2026.101.0")),
+        };
+        gate.set(minimums);
+        assert_eq!(gate.minimums(), minimums);
     }
 }

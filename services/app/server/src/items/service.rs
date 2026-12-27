@@ -1,7 +1,7 @@
 use crate::{
     common::{
-        cloudinary::Cloudinary, content_actor::ContentActor, gemini::Gemini, names::DisplayName,
-        text::DisplayText, wakeup::Wakeup,
+        cloudinary::Cloudinary, content_actor::ContentActor, gemini::Gemini,
+        generation_limits::GenerationLimits, names::DisplayName, text::DisplayText, wakeup::Wakeup,
     },
     error::{AppError, AppResult, ErrorCode},
     items::{
@@ -12,7 +12,6 @@ use crate::{
         },
         duplicates::{self, CandidateTask, DraftTask},
         exam_conflicts::{ExamAudience, GroupTimetable, WeeklyLesson},
-        limits::SolutionLimits,
         solution::{self, SolutionLength},
         solvable::{self, SolvabilityChecks},
         subject::resolve_subject,
@@ -176,7 +175,7 @@ pub struct ItemsService {
     cloudinary: Cloudinary,
     gemini: Gemini,
     solvability: SolvabilityChecks,
-    solution_limits: SolutionLimits,
+    solution_limits: GenerationLimits,
     conversions: Wakeup,
     asset_sweep: Wakeup,
 }

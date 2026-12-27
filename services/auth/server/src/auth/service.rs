@@ -903,22 +903,21 @@ impl AuthService {
         browser_session::end_all_for_user(&mut *conn, user_id).await
     }
 
-    /// Ends every session of the user, or every one but `keep`.
-    pub async fn sign_out_everywhere(
+    /// Ends every session of the user but `session_id`.
+    pub async fn sign_out_others(
         &self,
         user_id: Uuid,
-        keep: Option<Uuid>,
+        session_id: Uuid,
         client: &ClientInfo,
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
         self.tokens
-            .revoke_all_for_user(&mut tx, user_id, LOGOUT_ALL, keep)
+            .revoke_all_for_user(&mut tx, user_id, LOGOUT_ALL, Some(session_id))
             .await?;
         browser_session::end_all_for_user(&mut *tx, user_id).await?;
 
-        let scope = if keep.is_some() { "others" } else { "all" };
-        record_sign_out(&mut tx, user_id, json!({ "scope": scope }), client).await?;
+        record_sign_out(&mut tx, user_id, json!({ "scope": "others" }), client).await?;
 
         tx.commit().await?;
         Ok(())

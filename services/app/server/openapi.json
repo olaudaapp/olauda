@@ -3804,29 +3804,6 @@
         }
       }
     },
-    "/auth/logout-all": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "operationId": "logout_all",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/auth/logout-others": {
       "post": {
         "tags": [
@@ -7306,37 +7283,6 @@
           }
         }
       }
-    },
-    "/app-config": {
-      "get": {
-        "tags": [
-          "system"
-        ],
-        "summary": "What a native app checks at start, before anything else: whether it is\nstill recent enough. Open to every version, so an outdated app can tell\nits user to update.",
-        "operationId": "app_config",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppConfigDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -7759,19 +7705,6 @@
           },
           "answer": {
             "$ref": "#/components/schemas/HomeworkAnswer"
-          }
-        }
-      },
-      "AppConfigDto": {
-        "type": "object",
-        "properties": {
-          "minVersion": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "The oldest version of the asking platform's app (`X-Client-Platform`)\nthe API serves; `null` while every version is served, and always for\nthe web app.",
-            "example": "2026.1201.0"
           }
         }
       },

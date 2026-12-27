@@ -70,7 +70,7 @@ A changing request with cookies must come from the exact `Origin`: the app's for
 
 ## App versions
 
-Native apps send `X-Client-Platform` and `X-Client-Version` (`YYYY.MMDD.N`, numbered by CI). A version below its platform's minimum gets `426 CLIENT_OUTDATED`; `/app-config` stays open so it can learn that.
+Native apps send `X-Client-Platform` and `X-Client-Version` (`YYYY.MMDD.N`, numbered by CI). A version below its platform's minimum gets `426 CLIENT_OUTDATED` for every request, which tells it to update.
 
 Superadmins set the minimum once a newer version is live in that store. Nothing expires by the calendar, as a slow store review would lock everyone out, and the newest version the API was built with is always served. The minimums live in memory (`AppVersionGate`), as the API runs as one instance.
 
