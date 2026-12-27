@@ -69,7 +69,7 @@ defineExpose({
     :data-menu-danger="danger ? '' : undefined"
   >
     <span
-      class="flex items-center"
+      class="flex min-w-0 items-center"
       :class="[
         isMobile || $slots.description ? 'gap-3' : 'gap-2',
         { 'shrink-0': $slots.value },
@@ -83,7 +83,7 @@ defineExpose({
           class="shrink-0"
         />
       </slot>
-      <span class="flex flex-col">
+      <span class="flex min-w-0 flex-col">
         <span
           data-menu-label
           class="truncate"

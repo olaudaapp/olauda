@@ -97,7 +97,7 @@ defineExpose({ trigger: triggerRef });
       ref="menuComponentRef"
       :open="isOpen"
       :title="group.name"
-      class="fixed! min-w-60"
+      class="fixed! min-w-60 max-w-80"
       :class="{ 'min-w-80!': group.courseSetup === 'done' }"
       :style="menuStyles"
       @close="close"
