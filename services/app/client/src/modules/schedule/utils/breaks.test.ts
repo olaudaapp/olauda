@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ScheduleConfig } from '@/modules/schedule/types';
 import {
+  breakMinutesBetween,
   breaksOn,
   nextBreakSlot,
   withBreaksOn,
@@ -19,6 +20,18 @@ describe('breaks of a day', () => {
   it('are its own where it has them, everyone’s otherwise', () => {
     expect(breaksOn(config, 3)).toEqual({ 1: 20, 4: 15 });
     expect(breaksOn(config, 1)).toEqual({ 2: 20, 4: 15 });
+  });
+
+  it('add up between slots, without the one after the last', () => {
+    expect(breakMinutesBetween(config, 1, { firstSlot: 1, lastSlot: 2 })).toBe(
+      0,
+    );
+    expect(breakMinutesBetween(config, 1, { firstSlot: 2, lastSlot: 5 })).toBe(
+      35,
+    );
+    expect(breakMinutesBetween(config, 3, { firstSlot: 1, lastSlot: 2 })).toBe(
+      20,
+    );
   });
 
   it('become its own once they differ', () => {

@@ -5,6 +5,9 @@ import { useMutationObserver, useResizeObserver } from '@vueuse/core';
 import type { NowMarker } from '@/modules/schedule/utils/nowMarker';
 import { nowLineMask, type Span } from '@/modules/schedule/utils/nowLine';
 
+/** Closer above or below text than this, the line would look like it underlined it. */
+const CLEARANCE_PX = 4;
+
 const props = defineProps<{
   marker: NowMarker | null;
   /** Draws a line across the day, as through a lesson; a divider is one itself. */
@@ -39,7 +42,9 @@ function contentAt(y: number, grid: HTMLElement, column: DOMRect): Span[] {
   }
   return [...grid.querySelectorAll('[data-now-clear]')].flatMap((element) => {
     const { left, right, top, bottom } = element.getBoundingClientRect();
-    const isHit = top - column.top <= y && y <= bottom - column.top;
+    const isHit =
+      top - column.top - CLEARANCE_PX <= y &&
+      y <= bottom - column.top + CLEARANCE_PX;
     return isHit ? [[left - column.left, right - column.left] as const] : [];
   });
 }

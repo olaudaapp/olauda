@@ -34,6 +34,8 @@ const props = defineProps<{
   hasNotes?: boolean;
   /** How long it leaves the member free, being cancelled. */
   freeTime?: LessonFreeTime;
+  /** The break it has somewhere between its periods, without saying when. */
+  innerBreak?: string;
   getDisplayName: (lesson: Lesson) => string;
 }>();
 
@@ -123,6 +125,7 @@ const hasDetails = computed(
     (props.lesson.cancelled &&
       (!marksCancelledInTitle.value || !!props.freeTime)) ||
     showsRoom.value ||
+    !!props.innerBreak ||
     !!props.periodLabel ||
     (props.isSelected && props.singleSelect),
 );
@@ -212,7 +215,7 @@ const hasDetails = computed(
 
     <div
       v-if="hasDetails"
-      class="flex items-center gap-2 text-sm/5"
+      class="flex items-center gap-3 text-sm/5"
       :class="[mutedText, { '@3xs:text-base/5.5': !isStacked }]"
     >
       <template v-if="lesson.cancelled">
@@ -238,6 +241,9 @@ const hasDetails = computed(
           <span class="font-medium" :class="strongText">{{ lesson.room }}</span>
         </template>
         <template v-else>{{ lesson.room }}</template>
+      </span>
+      <span v-if="innerBreak" class="shrink-0" data-now-clear>
+        {{ innerBreak }}
       </span>
       <span v-if="periodLabel" class="ml-auto shrink-0" data-now-clear>
         {{ periodLabel }}

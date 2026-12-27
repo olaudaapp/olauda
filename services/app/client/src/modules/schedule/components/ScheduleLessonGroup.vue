@@ -23,6 +23,8 @@ const props = withDefaults(
     lessonHasNotes?: (lesson: Lesson) => boolean;
     /** How long a cancelled lesson leaves the member free, if it does. */
     lessonFreeTime?: (lesson: Lesson) => LessonFreeTime | undefined;
+    /** The break a lesson has somewhere between its periods. */
+    lessonBreak?: (lesson: Lesson) => string | undefined;
     /** Every lesson of the cell, or only those the predicate accepts. */
     isClickable?: boolean | ((lesson: Lesson) => boolean);
     /** Non-selectable context lessons rendered quietly behind selectable ones. */
@@ -119,6 +121,7 @@ const periodLabel = (lesson: Lesson) => {
       :to="lessonRoute?.(lesson)"
       :is-open="openLessonId === lesson.id"
       :free-time="lessonFreeTime?.(lesson)"
+      :inner-break="lessonBreak?.(lesson)"
       :has-notes="lessonHasNotes?.(lesson) ?? false"
       :is-clickable="isLessonClickable(lesson)"
       :is-muted="isLessonMuted(lesson)"

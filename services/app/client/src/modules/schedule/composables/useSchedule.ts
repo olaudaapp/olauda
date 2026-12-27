@@ -29,6 +29,7 @@ import {
 import {
   buildScheduleLayout,
   freeSlotRuns,
+  slotsBeforeTakenInBreaks,
   slotsJoinedToNext,
 } from '@/modules/schedule/utils/layout';
 import {
@@ -425,30 +426,26 @@ export function useSchedule(
     );
     const freeRunsOfDay = (day: number) => freeRunsByDay.get(day) ?? [];
 
+    const lessonCellsOfDay = (day: number) =>
+      (groupsOfDay.get(day) ?? []).map(({ lessons }) =>
+        lessonsSlotRange(lessons),
+      );
     /** The cells of a day: its lessons, and filtered, the free time between them. */
     const cellsOfDay = (day: number) => [
-      ...groupedLessons
-        .filter((group) => group.day === day)
-        .map(({ lessons }) => lessonsSlotRange(lessons)),
+      ...lessonCellsOfDay(day),
       ...freeRunsOfDay(day),
     ];
 
     /*
      * Free time takes in the breaks around it, so it runs to the start of the
      * next lesson. The break right before keeps its row, whose time is where
-     * the free time starts.
+     * the free time starts. A lesson takes in the breaks between its slots:
+     * its teacher decides when to have them, so the day does not claim to know.
      */
-    const breaksInFreeTimeByDay = new Map(
+    const takenInBreaksByDay = new Map(
       days.value.map((day) => [
         day,
-        new Set(
-          freeRunsOfDay(day).flatMap(({ firstSlot, lastSlot }) =>
-            Array.from(
-              { length: lastSlot - firstSlot + 1 },
-              (_, index) => firstSlot + index,
-            ),
-          ),
-        ),
+        slotsBeforeTakenInBreaks(lessonCellsOfDay(day), freeRunsOfDay(day)),
       ]),
     );
 
@@ -499,8 +496,7 @@ export function useSchedule(
           })
         : buildScheduleLayout(scheduleConfig.value, dayList, {
             breaksBeforeSlot: (day) => lastAttendedSlotByDay.get(day) ?? 0,
-            breaksInFreeTime: (day) =>
-              breaksInFreeTimeByDay.get(day) ?? new Set(),
+            takenInBreaks: (day) => takenInBreaksByDay.get(day) ?? new Set(),
             dayEndSlots: new Set(
               dayList.flatMap((day) => lastAttendedSlotByDay.get(day) ?? []),
             ),

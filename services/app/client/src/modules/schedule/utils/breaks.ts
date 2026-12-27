@@ -1,8 +1,23 @@
 import type { ScheduleBreaks, ScheduleConfig } from '@/modules/schedule/types';
+import type { SlotRange } from './lesson';
 
 /** The breaks a day has: its own, or everyone's. */
 export function breaksOn(config: ScheduleConfig, day: number): ScheduleBreaks {
   return config.dayBreaks[day] ?? config.breaks;
+}
+
+/** How many minutes of break lie between the slots, none before or after them. */
+export function breakMinutesBetween(
+  config: ScheduleConfig,
+  day: number,
+  { firstSlot, lastSlot }: SlotRange,
+): number {
+  const breaks = breaksOn(config, day);
+  let minutes = 0;
+  for (let slot = firstSlot; slot < lastSlot; slot++) {
+    minutes += breaks[slot] ?? 0;
+  }
+  return minutes;
 }
 
 /** The breaks that still follow a lesson of the day, earliest first. */

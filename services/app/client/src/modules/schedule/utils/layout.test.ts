@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { LessonGroup, ScheduleConfig } from '@/modules/schedule/types';
-import { buildScheduleLayout, freeSlotRuns, lessonRowsOf } from './layout';
+import {
+  buildScheduleLayout,
+  freeSlotRuns,
+  lessonRowsOf,
+  slotsBeforeTakenInBreaks,
+} from './layout';
 
 const group = (slot: number, duration = 1): LessonGroup => ({
   key: `${slot}`,
@@ -34,6 +39,26 @@ describe('free slot runs', () => {
       { firstSlot: 1, lastSlot: 1 },
       { firstSlot: 4, lastSlot: 5 },
     ]);
+  });
+});
+
+describe('breaks a cell takes in', () => {
+  it('are those between the slots of a lesson, not the one after it', () => {
+    expect(
+      slotsBeforeTakenInBreaks(
+        [
+          { firstSlot: 1, lastSlot: 1 },
+          { firstSlot: 2, lastSlot: 4 },
+        ],
+        [],
+      ),
+    ).toEqual(new Set([2, 3]));
+  });
+
+  it('are all until the next lesson for free time', () => {
+    expect(
+      slotsBeforeTakenInBreaks([], [{ firstSlot: 5, lastSlot: 6 }]),
+    ).toEqual(new Set([5, 6]));
   });
 });
 
@@ -71,7 +96,7 @@ describe('week layout', () => {
   it('leaves out a break that free time takes in', () => {
     const withFreeTime = buildScheduleLayout(config, [1, 2], {
       breaksBeforeSlot: () => Infinity,
-      breaksInFreeTime: (day) => new Set(day === 1 ? [2] : []),
+      takenInBreaks: (day) => new Set(day === 1 ? [2] : []),
     });
     const breaks = withFreeTime.rows.filter((row) => row.kind === 'break');
     expect(breaks.map((row) => [...row.durationMinsByDay])).toEqual([
@@ -80,7 +105,7 @@ describe('week layout', () => {
 
     const alone = buildScheduleLayout(config, [1], {
       breaksBeforeSlot: () => Infinity,
-      breaksInFreeTime: () => new Set([2]),
+      takenInBreaks: () => new Set([2]),
     });
     expect(alone.rows.some((row) => row.kind === 'break')).toBe(false);
   });

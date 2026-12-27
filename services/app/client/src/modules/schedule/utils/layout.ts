@@ -37,8 +37,8 @@ export interface ScheduleLayoutOptions {
    * breaks, and all breaks by default, let lessons follow each other directly.
    */
   breaksBeforeSlot?: (day: number) => number;
-  /** Slots of a day whose break lies inside free time, which takes it in instead. */
-  breaksInFreeTime?: (day: number) => ReadonlySet<number>;
+  /** Slots of a day whose break lies inside a lesson or free time, which takes it in. */
+  takenInBreaks?: (day: number) => ReadonlySet<number>;
   /** Slots a day ends after, each followed by a row that shows when it ends. */
   dayEndSlots?: ReadonlySet<number>;
   /** Slots that run into the next one without a gap, as a cell spanning both does. */
@@ -75,6 +75,24 @@ export function slotsJoinedToNext(cells: readonly SlotRange[]): Set<number> {
     for (let slot = firstSlot; slot < lastSlot; slot++) spanned.add(slot);
   }
   return spanned.difference(edges);
+}
+
+/**
+ * Slots followed by a break that a lesson or free time takes in: those between
+ * a cell's slots, and the one right after free time, which lasts until the
+ * next lesson.
+ */
+export function slotsBeforeTakenInBreaks(
+  lessonCells: readonly SlotRange[],
+  freeRuns: readonly SlotRange[],
+): Set<number> {
+  const slots = new Set<number>();
+  const add = (firstSlot: number, lastSlot: number) => {
+    for (let slot = firstSlot; slot <= lastSlot; slot++) slots.add(slot);
+  };
+  for (const cell of lessonCells) add(cell.firstSlot, cell.lastSlot - 1);
+  for (const run of freeRuns) add(run.firstSlot, run.lastSlot);
+  return slots;
 }
 
 /**
@@ -127,7 +145,7 @@ export function buildScheduleLayout(
   days: readonly number[],
   {
     breaksBeforeSlot = () => 0,
-    breaksInFreeTime = () => new Set(),
+    takenInBreaks = () => new Set(),
     dayEndSlots = new Set(),
     joinedSlots = new Set(),
     minSlot = 1,
@@ -189,7 +207,7 @@ export function buildScheduleLayout(
         const shown =
           durationMins > 0 &&
           slot < Math.min(breaksBeforeSlot(day), config.totalSlots) &&
-          !breaksInFreeTime(day).has(slot);
+          !takenInBreaks(day).has(slot);
         return shown ? [[day, durationMins] as const] : [];
       }),
     );

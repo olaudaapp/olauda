@@ -50,6 +50,7 @@ import {
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { lessonRowsOf } from '@/modules/schedule/utils/layout';
+import { breakMinutesBetween } from '@/modules/schedule/utils/breaks';
 import {
   lessonGroupsByDay,
   lessonsSlotRange,
@@ -637,6 +638,18 @@ const lessonFreeTimeIn =
     return { text: freeTimeText(until, { isNow, isBeforeSchool }), isNow };
   };
 
+/** A break between a lesson's periods, which its teacher places as they like. */
+const lessonBreak = (lesson: Lesson) => {
+  const minutes = breakMinutesBetween(
+    scheduleConfig.value,
+    lesson.day,
+    lessonsSlotRange([lesson]),
+  );
+  return minutes > 0 && !lesson.cancelled
+    ? t('schedule.break', { minutes })
+    : undefined;
+};
+
 /**
  * Where now is drawn. Parallel courses all take place at once, so they are
  * outlined together instead of a line running through one of them.
@@ -1077,6 +1090,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
               :is-now="lessons.length > 1 && lessonsNow(day, week) === lessons"
               :lesson-has-notes="lessonHasNotesIn(week)"
               :lesson-free-time="lessonFreeTimeIn(week)"
+              :lesson-break="lessonBreak"
               :has-context-menu="hasLessonMenu"
               :time="layout.differingTimeOf(lessons)"
               :style="layout.groupStyle(lessons, column)"
