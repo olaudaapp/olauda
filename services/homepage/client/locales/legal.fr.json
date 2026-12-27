@@ -19,7 +19,7 @@
           "title": "Champ d’application",
           "paragraphs": [
             "Cette politique s’applique au site olauda.com, à l’application sur app.olauda.com et aux applications pour iOS et Android. Elle explique quelles données personnelles sont traitées, pourquoi, pendant combien de temps et quels sont tes droits.",
-            "Mise à jour du 26 décembre 2026"
+            "Mise à jour du 27 décembre 2026"
           ]
         },
         {
@@ -81,7 +81,7 @@
           "paragraphs": [
             "Olauda traite les contenus créés par toi et les autres membres, dont les tâches, examens et notes avec descriptions, images et fichiers, les annonces, les emplois du temps et les remplacements. Ton appartenance au groupe et ton rôle sont enregistrés.",
             "Les autres membres voient ton nom, ta photo de profil et tout ce que tu publies dans le groupe. Ton adresse e-mail reste privée. Ton nom est généré au hasard tant que tu ne le changes pas. Tu n’as pas à donner ton vrai nom.",
-            "Pour les liens d’invitation, Olauda enregistre qui les a créés, utilisés ou révoqués et quand.",
+            "Pour les liens d’invitation, Olauda enregistre qui les a créés, utilisés ou révoqués et quand. Toute personne qui a le lien voit le nom, l’image et le nombre de membres du groupe. Si tu l’envoies par une messagerie, celle-ci récupère le nom et l’image du groupe pour un aperçu et peut les conserver.",
             "Les personnes qui gèrent un groupe peuvent mettre des membres en sourdine ou les bloquer. Olauda peut bloquer les comptes et groupes qui enfreignent les conditions d’utilisation. Les personnes concernées et la date de début sont enregistrées.",
             "Après une heure de cours, Olauda peut te demander s’il y a eu des devoirs à la maison. Ta réponse est enregistrée. À partir des réponses de tous les membres, Olauda détermine pour le groupe s’il y en a eu. La tienne compte un peu plus ou un peu moins selon la fréquence à laquelle tes réponses précédentes étaient justes et selon ton rôle dans le groupe. Cela n’a aucun autre effet et tu peux le réinitialiser dans les paramètres du compte.",
             "Lorsque tu définis la région de vacances d’un groupe, une région t’est suggérée. Pour cela, ton pays et ta région approximatifs sont déterminés à partir de ton adresse IP avec une base de données sur le serveur d’Olauda, sans transmettre ton adresse IP à cet effet ni enregistrer le résultat. Les vacances et jours fériés de la région choisie proviennent de l’API OpenHolidays (openholidaysapi.org), qui reçoit uniquement la région, aucune donnée te concernant.",
@@ -220,9 +220,9 @@
           ],
           "items": [
             "L’application et la connexion utilisent __Host-session (session web, 7 jours renouvelés pendant l’utilisation), __Host-login (connexion en cours, 30 minutes), __Host-auth_session (session sur les pages de connexion, 12 heures), __Host-mfa_pending (deuxième facteur, 5 minutes), __Host-oauth_state et __Host-oauth_pending (Google ou Apple, 10 et 15 minutes) et __Host-account_action (modification de la sécurité, 30 minutes).",
-            "Le navigateur conserve la langue, le thème, la dernière heure de renouvellement de session, les messages que tu as masqués et, jusqu’à ta connexion, le lien d’invitation ouvert (24 heures maximum).",
+            "Le navigateur conserve la langue, le thème, la dernière heure de renouvellement de session, les messages que tu as masqués, tes derniers choix dans la recherche (jusqu’à ce que tu les effaces) et, jusqu’à ta connexion, le lien d’invitation ouvert (24 heures maximum).",
             "Les pages de connexion et l’application retiennent, jusqu’à la fermeture de l’onglet, la page à laquelle tu reviens après la connexion ou la modification d’un paramètre de sécurité.",
-            "Sur iOS et Android, la connexion et, si tu autorises les notifications, la clé qui les chiffre restent dans le trousseau iOS ou le Keystore Android jusqu’à la déconnexion. Sur iPhone et iPad, l’application retient aussi quels groupes figurent dans la recherche de l’appareil. La langue, le thème et les messages masqués sont conservés comme sur le web.",
+            "Sur iOS et Android, la connexion et, si tu autorises les notifications, la clé qui les chiffre restent dans le trousseau iOS ou le Keystore Android jusqu’à la déconnexion. Sur iPhone et iPad, l’application retient aussi quels groupes figurent dans la recherche de l’appareil. La langue, le thème, les messages masqués et les recherches récentes sont conservés comme sur le web.",
             "Le site utilise i18n_locale (langue, 1 an)."
           ]
         },

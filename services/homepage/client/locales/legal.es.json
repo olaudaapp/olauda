@@ -19,7 +19,7 @@
           "title": "Alcance",
           "paragraphs": [
             "Esta política cubre olauda.com, la aplicación de app.olauda.com y las aplicaciones para iOS y Android. Explica qué datos personales se tratan, para qué se necesitan, cuánto tiempo se conservan y qué derechos tienes.",
-            "Última actualización del 26 de diciembre de 2026"
+            "Última actualización del 27 de diciembre de 2026"
           ]
         },
         {
@@ -81,7 +81,7 @@
           "paragraphs": [
             "Se tratan las tareas, exámenes y apuntes con sus descripciones, imágenes y archivos, los anuncios, horarios y reemplazos que tú y los demás crean en los grupos. También se guardan tu pertenencia al grupo y tu rol.",
             "Los demás miembros ven tu nombre, tu foto de perfil y todo lo que publicas en el grupo. Tu correo permanece privado. El nombre se genera al azar hasta que lo cambias. No tienes que usar tu nombre real.",
-            "De los enlaces de invitación se guarda quién los creó, usó o revocó y cuándo.",
+            "De los enlaces de invitación se guarda quién los creó, usó o revocó y cuándo. Quien tenga el enlace ve el nombre, la imagen y el número de miembros del grupo. Si lo envías por una aplicación de mensajería, esta obtiene el nombre y la imagen del grupo para una vista previa y puede guardarlos.",
             "Quien administra un grupo puede silenciar o bloquear a miembros. Olauda puede bloquear cuentas y grupos que infrinjan las condiciones de uso. Se guarda quién está silenciado o bloqueado y desde cuándo.",
             "Después de una clase, Olauda puede preguntarte si hubo deberes. Tu respuesta se guarda. Con las respuestas de todos los miembros, Olauda determina para el grupo si los hubo. La tuya cuenta un poco más o menos según cuántas veces acertaron tus respuestas anteriores y según tu rol en el grupo. No tiene ningún otro efecto y puedes restablecerlo en la configuración de tu cuenta.",
             "Cuando configuras la región de vacaciones de un grupo, se te sugiere una. Para ello se calculan tu país y región aproximados a partir de tu dirección IP con una base de datos propia en el servidor, sin compartir tu IP para ese fin y sin guardar el resultado. Las vacaciones y feriados de la región elegida se obtienen de la OpenHolidays API (openholidaysapi.org), a la que solo se envía la región, ningún dato sobre ti.",
@@ -218,9 +218,9 @@
           ],
           "items": [
             "Aplicación e inicio de sesión. __Host-session (sesión web, 7 días renovables durante el uso), __Host-login (inicio en curso, 30 minutos), __Host-auth_session (sesión en las páginas de acceso, 12 horas), __Host-mfa_pending (segundo factor, 5 minutos), __Host-oauth_state y __Host-oauth_pending (Google o Apple, 10 y 15 minutos) y __Host-account_action (cambio de ajustes de seguridad, 30 minutos).",
-            "El navegador guarda localmente el idioma, tema de color, hora de la última renovación de sesión, los avisos que ocultaste y, hasta que inicies sesión, el enlace de invitación abierto (máximo 24 horas).",
+            "El navegador guarda localmente el idioma, tema de color, hora de la última renovación de sesión, los avisos que ocultaste, lo último que elegiste en la búsqueda (hasta que lo limpies) y, hasta que inicies sesión, el enlace de invitación abierto (máximo 24 horas).",
             "Las páginas de inicio de sesión y la aplicación recuerdan, hasta que cierres la pestaña, a qué página vuelves tras iniciar sesión o cambiar un ajuste de seguridad.",
-            "En iOS y Android se guardan la sesión y, si permites notificaciones, la clave que las cifra en el llavero de iOS o Keystore de Android hasta que cierres sesión. En iPhone y iPad también se guarda qué grupos están incluidos en la búsqueda del dispositivo. El idioma, el tema y los avisos ocultos se guardan como en la web.",
+            "En iOS y Android se guardan la sesión y, si permites notificaciones, la clave que las cifra en el llavero de iOS o Keystore de Android hasta que cierres sesión. En iPhone y iPad también se guarda qué grupos están incluidos en la búsqueda del dispositivo. El idioma, el tema, los avisos ocultos y las búsquedas recientes se guardan como en la web.",
             "El sitio usa i18n_locale (idioma, 1 año)."
           ]
         },

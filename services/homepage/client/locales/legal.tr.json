@@ -19,7 +19,7 @@
           "title": "Kapsam",
           "paragraphs": [
             "Bu politika olauda.com sitesini, app.olauda.com adresindeki uygulamayı ve iOS ile Android uygulamalarını kapsar. Hangi kişisel verilerin neden işlendiğini, ne kadar saklandığını ve haklarını açıklar.",
-            "Son güncelleme 26 Aralık 2026"
+            "Son güncelleme 27 Aralık 2026"
           ]
         },
         {
@@ -81,7 +81,7 @@
           "paragraphs": [
             "Gruplarda senin ve diğer üyelerin oluşturduğu görevler, sınavlar ve notlar açıklama, görsel ve dosyalarıyla birlikte işlenir. Duyurular, ders programları ve öğretmen değişiklikleri de işlenir. Üyeliğin ve rolün kaydedilir.",
             "Diğer üyeler adını, profil resmini ve grupta paylaştığın her şeyi görür. E-posta adresini göremezler. Adın, sen değiştirene kadar rastgele oluşturulur. Gerçek adını vermen gerekmez.",
-            "Davet bağlantılarını kimin ne zaman oluşturduğu, kullandığı veya iptal ettiği kaydedilir.",
+            "Davet bağlantılarını kimin ne zaman oluşturduğu, kullandığı veya iptal ettiği kaydedilir. Bağlantıya sahip olan herkes grubun adını, resmini ve üye sayısını görür. Bağlantıyı bir mesajlaşma uygulamasıyla gönderirsen uygulama, önizleme için grubun adını ve resmini alır ve saklayabilir.",
             "Bir grubu yönetenler üyeleri sessize alabilir veya yasaklayabilir. Olauda, kullanım koşullarını ihlal eden hesapları ve grupları yasaklayabilir. Kimin ne zamandan beri sessize alındığı veya yasaklandığı kaydedilir.",
             "Bir ders saatinden sonra Olauda sana ev ödevi verilip verilmediğini sorabilir. Yanıtın kaydedilir. Olauda tüm üyelerin yanıtlarından grup için ödev verilip verilmediğini belirler. Yanıtın, önceki yanıtlarının ne sıklıkla doğru çıktığına ve gruptaki rolüne göre biraz daha fazla veya az ağırlık taşır. Bunun başka bir etkisi yoktur ve bunu hesap ayarlarından sıfırlayabilirsin.",
             "Bir grubun tatil bölgesini ayarlarken sana bir bölge önerilir. Bunun için IP adresinden yaklaşık ülken ve bölgen, Olauda’nın kendi sunucusundaki bir veri tabanıyla belirlenir. IP adresin bu amaçla paylaşılmaz ve sonuç saklanmaz. Seçilen bölgenin tatilleri OpenHolidays API’den (openholidaysapi.org) alınır; bu API’ye yalnızca bölge gönderilir, seninle ilgili hiçbir veri gönderilmez.",
@@ -218,9 +218,9 @@
           ],
           "items": [
             "Uygulama ve oturum açma için __Host-session (web oturumu, kullanırken yenilenen 7 gün), __Host-login (devam eden giriş, 30 dakika), __Host-auth_session (oturum açma sayfalarındaki oturum, 12 saat), __Host-mfa_pending (ikinci faktör, 5 dakika), __Host-oauth_state ve __Host-oauth_pending (Google veya Apple ile giriş, 10 ve 15 dakika) ve __Host-account_action (güvenlik ayarı değişikliği, 30 dakika) kullanılır.",
-            "Tarayıcı dil, renk teması, oturumun son yenilenme zamanı, gizlediğin uyarılar ve oturum açana kadar açtığın davet bağlantısını (en fazla 24 saat) yerel olarak saklar.",
+            "Tarayıcı dil, renk teması, oturumun son yenilenme zamanı, gizlediğin uyarılar, aramada son seçtiklerin (sen temizleyene kadar) ve oturum açana kadar açtığın davet bağlantısını (en fazla 24 saat) yerel olarak saklar.",
             "Oturum açma sayfaları ve uygulama, oturum açtıktan veya bir güvenlik ayarını değiştirdikten sonra hangi sayfaya döneceğini sekmeyi kapatana kadar hatırlar.",
-            "iOS ve Android uygulamalarında oturum bilgilerin ve bildirimlere izin verdiysen onları şifreleyen anahtar, çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. iPhone ve iPad’de hangi grupların cihaz aramasında yer aldığı da saklanır. Dil, renk teması ve gizlenen uyarılar web uygulamasındaki gibi saklanır.",
+            "iOS ve Android uygulamalarında oturum bilgilerin ve bildirimlere izin verdiysen onları şifreleyen anahtar, çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. iPhone ve iPad’de hangi grupların cihaz aramasında yer aldığı da saklanır. Dil, renk teması, gizlenen uyarılar ve son aramalar web uygulamasındaki gibi saklanır.",
             "Sitede i18n_locale (dil, 1 yıl) kullanılır."
           ]
         },

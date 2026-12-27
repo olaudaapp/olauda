@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com, die App unter app.olauda.com und die Apps für iOS und Android. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 26. Dezember 2026"
+            "Stand: 27. Dezember 2026"
           ]
         },
         {
@@ -81,7 +81,7 @@
           "paragraphs": [
             "In Gruppen verarbeiten wir die Inhalte, die du und andere Mitglieder anlegen: Aufgaben, Klausuren und Notizen mit Beschreibungen, Bildern und Dateien, Ankündigungen sowie Stundenplan und Vertretungen. Dazu speichern wir deine Mitgliedschaft und deine Rolle.",
             "Andere Mitglieder sehen deinen Namen, dein Profilbild und alles, was du in der Gruppe veröffentlichst, nicht aber deine E-Mail-Adresse. Dein Name ist zufällig erzeugt, bis du ihn änderst; deinen echten Namen musst du nicht angeben.",
-            "Bei Einladungslinks speichern wir, wer sie wann erstellt, verwendet oder widerrufen hat.",
+            "Bei Einladungslinks speichern wir, wer sie wann erstellt, verwendet oder widerrufen hat. Wer den Link hat, sieht Name, Bild und Mitgliederzahl der Gruppe. Verschickst du ihn über einen Messenger, ruft dieser Name und Bild der Gruppe für eine Vorschau ab und kann sie speichern.",
             "Wer eine Gruppe verwaltet, kann Mitglieder stummschalten oder sperren, und wir können Konten und Gruppen sperren, die gegen die Nutzungsbedingungen verstoßen. Wir speichern, wer seit wann stummgeschaltet oder gesperrt ist.",
             "Nach einer Stunde kann Olauda dich fragen, ob sie Hausaufgaben aufgab. Deine Antwort speichern wir. Aus den Antworten aller Mitglieder ermittelt Olauda für die Gruppe, ob es Hausaufgaben gab. Deine Antwort zählt dabei etwas mehr oder weniger, je nachdem, wie oft deine früheren Antworten zutrafen und welche Rolle du in der Gruppe hast. Andere Auswirkungen hat das nicht, und du kannst es in den Kontoeinstellungen zurücksetzen.",
             "Wenn du die Ferienregion einer Gruppe einstellst, schlagen wir dir eine vor. Dazu ermitteln wir aus deiner IP-Adresse mit einer Datenbank auf unserem eigenen Server dein ungefähres Land und Bundesland; die IP-Adresse geben wir dafür nicht weiter, und das Ergebnis speichern wir nicht. Ferien und Feiertage der gewählten Region laden wir von der OpenHolidays API (openholidaysapi.org) und übermitteln ihr dabei nur die Region, keine Daten über dich.",
@@ -218,9 +218,9 @@
           ],
           "items": [
             "App und Anmeldung: __Host-session (deine Sitzung in der Web-App, 7 Tage, verlängert sich bei Nutzung), __Host-login (eine laufende Anmeldung, 30 Minuten), __Host-auth_session (deine Anmeldung auf den Anmeldeseiten von Olauda, 12 Stunden), __Host-mfa_pending (5 Minuten, während der Zwei-Faktor-Abfrage), __Host-oauth_state und __Host-oauth_pending (10 bzw. 15 Minuten, während der Anmeldung mit Google oder Apple), __Host-account_action (30 Minuten, während du eine Sicherheitseinstellung änderst).",
-            "App, lokaler Speicher im Browser: Sprache, Farbschema, Zeitpunkt der letzten Sitzungsverlängerung, ausgeblendete Hinweise und, bis du angemeldet bist, ein geöffneter Einladungslink (höchstens 24 Stunden).",
+            "App, lokaler Speicher im Browser: Sprache, Farbschema, Zeitpunkt der letzten Sitzungsverlängerung, ausgeblendete Hinweise, was du zuletzt in der Suche ausgewählt hast (bis du es leerst), und, bis du angemeldet bist, ein geöffneter Einladungslink (höchstens 24 Stunden).",
             "Anmeldeseiten und App, bis du den Tab schließt: zu welcher Seite du nach der Anmeldung oder nach dem Ändern einer Sicherheitseinstellung zurückkehrst.",
-            "Apps für iOS und Android: deine Anmeldung und, wenn du Benachrichtigungen erlaubst, der Schlüssel für ihre Verschlüsselung im Schlüsselbund (iOS) bzw. Keystore (Android), bis du dich abmeldest; auf iPhone und iPad, welche Gruppen in der Suche des Geräts enthalten sind; Sprache, Farbschema und ausgeblendete Hinweise wie in der Web-App.",
+            "Apps für iOS und Android: deine Anmeldung und, wenn du Benachrichtigungen erlaubst, der Schlüssel für ihre Verschlüsselung im Schlüsselbund (iOS) bzw. Keystore (Android), bis du dich abmeldest; auf iPhone und iPad, welche Gruppen in der Suche des Geräts enthalten sind; Sprache, Farbschema, ausgeblendete Hinweise und letzte Suchen wie in der Web-App.",
             "Website: i18n_locale (Sprache, 1 Jahr)."
           ]
         },
