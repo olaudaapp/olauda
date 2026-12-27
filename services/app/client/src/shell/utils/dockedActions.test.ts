@@ -6,7 +6,11 @@ import {
 } from './dockedActions';
 
 function action(look: string, right: number, width = 48): DockedAction {
-  return { look, box: { right, bottom: 0, width, height: 48 } };
+  return { look, side: 'end', box: { right, bottom: 0, width, height: 48 } };
+}
+
+function startAction(look: string, right: number): DockedAction {
+  return { ...action(look, right), side: 'start' };
 }
 
 describe('pairDockedActions', () => {
@@ -56,6 +60,45 @@ describe('pairDockedActions', () => {
       leaving: [],
       entering: [filter],
     });
+  });
+
+  it('turns the outermost action at the start into the next page’s there', () => {
+    const filter = startAction('filter', 294);
+    const plus = action('plus', 0);
+    const calendar = startAction('calendar', 294);
+    const months = startAction('months', 238);
+    const nextPlus = action('plus', 0);
+
+    expect(
+      pairDockedActions([filter, plus], [calendar, months, nextPlus]),
+    ).toEqual({
+      pairs: [
+        [plus, nextPlus],
+        [filter, calendar],
+      ],
+      leaving: [],
+      entering: [months],
+    });
+  });
+
+  it('turns no action into one at the other end', () => {
+    const filter = startAction('filter', 294);
+    const plus = action('plus', 0);
+
+    expect(pairDockedActions([filter], [plus])).toEqual({
+      pairs: [],
+      leaving: [filter],
+      entering: [plus],
+    });
+  });
+
+  it('carries the same action over to the other end', () => {
+    const calendar = startAction('calendar', 294);
+    const nextCalendar = action('calendar', 0);
+
+    expect(pairDockedActions([calendar], [nextCalendar]).pairs).toEqual([
+      [calendar, nextCalendar],
+    ]);
   });
 
   it('lets every action leave for a page without any', () => {

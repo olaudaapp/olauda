@@ -31,10 +31,9 @@ import {
  * The iOS app's tab bar is the system's own (ios/App/App/NativeTabsController
  * .swift), laid over the web view. This keeps it in step with the router,
  * moves it aside while an overlay is open, since the web draws every overlay
- * below it, and docks the page's actions beside it: from iOS 26 on as the
- * system's glass buttons, at both ends of the bar (NativeTabsController
- * .swift), before that as the web's, above its end. Wherever the page shows a
- * back button, the web view's swipe back steps back beneath it. On an iPad the
+ * below it, and docks the page's actions at both ends of it: from iOS 26 on as
+ * the system's glass buttons (NativeTabsController.swift), before that as the
+ * web's, above the bar. Wherever the page shows a back button, the web view's swipe back steps back beneath it. On an iPad the
  * bar stands in the middle of the header, and only the page's actions are left
  * at the bottom.
  */
@@ -210,7 +209,7 @@ useTabBarHeight(dock);
 <template>
   <!-- Spans the bottom edge only for its padding: the room the bar takes,
        which pages keep free through --tab-bar-height, with the page's actions
-       above it at the end of the row. The system's glass buttons stand at
+       above it at both ends of the row. The system's glass buttons stand at
        both ends of the row above the bar, as tall as the web's 'lg' ones, and
        the row keeps their room, or in the bar's own row on a landscape iPhone
        and at the screen's side on an iPhone Duo, which need none; the web renders them out of sight for them to read. -->
@@ -228,7 +227,8 @@ useTabBarHeight(dock);
     <div
       v-if="actionsHost === 'web'"
       :ref="pageActions.dockTarget"
-      class="pointer-events-auto flex items-center gap-2"
+      class="flex flex-1 items-center justify-end gap-2"
+      :class="{ 'before:order-1 before:grow': hasBarBelow }"
     ></div>
     <template v-else-if="actionsHost === 'native'">
       <div

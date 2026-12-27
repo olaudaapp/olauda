@@ -24,8 +24,9 @@ import {
 withDefaults(
   defineProps<{
     /**
-     * Places these actions after those of the page inside, at the outer end,
-     * for a layout whose actions stay while its pages change.
+     * Places these actions after those of the page inside, for a layout whose
+     * actions stay while its pages change. Beside the tab bar, they stand at
+     * its end and the page's own at its start.
      */
     trailing?: boolean;
   }>(),
@@ -85,8 +86,12 @@ const target = computed(() =>
       enter-from-class="opacity-0"
     >
       <div
-        class="flex items-center gap-2"
-        :class="{ 'order-last': trailing }"
+        class="pointer-events-auto flex items-center gap-2"
+        :class="
+          trailing
+            ? 'order-last [translate:var(--end-actions-shift,none)]'
+            : '[translate:var(--start-actions-shift,none)]'
+        "
         data-page-actions
         :data-page-actions-trailing="trailing || undefined"
       >

@@ -2,13 +2,18 @@
 import type { ComponentPublicInstance } from 'vue';
 import type { SpringConfig } from '@/common/utils/spring';
 import type { FadeWindow } from '@/shell/utils/tabBarFade';
+import type { DockSide } from '@/shell/utils/dockedActions';
+import {
+  ACTIONS_GAP,
+  collapsedBarLeft,
+  roomFor,
+  type ActionWidths,
+} from '@/shell/utils/tabBarRow';
 
-/** The gap between the bar and the page actions beside or above it, in px. */
-const ACTIONS_GAP = 8;
 /** The page actions in the full bar's row: as tall as the bar, in px. */
 const INLINE_ACTION_SIZE = 60;
-/** The page actions beside a bar collapsed into its icons: as tall as it, in px. */
-const ICONS_ACTION_SIZE = 48;
+/** The page actions beside a collapsed bar: as tall as it, in px. */
+const COLLAPSED_ACTION_SIZE = 48;
 /** The page actions beside a bar whose icons sit beside their labels: as tall as it, in px. */
 const ROW_ACTION_SIZE = 40;
 /**
@@ -20,6 +25,11 @@ const ROW_LAYOUT_QUERY = '(width >= 640px)';
 const ACTIONS_ARC = 10;
 /** Below 1, the swing peaks before halfway, where the bar gives most way. */
 const ACTIONS_ARC_SKEW = 0.75;
+/**
+ * How early the bar draws in for actions coming down at both ends. It gives up
+ * little room at either, so moving evenly it would still be in their way.
+ */
+const DRAW_IN_POWER = 4;
 /**
  * How far the page scrolls down again before a bar opened by hand collapses,
  * in px: more than a finger lifting off after the tap moves it.
@@ -45,6 +55,11 @@ const FADE_BLUR = 6;
 const BLUR_CURVE = 2;
 /** Into the tabs' icons, their labels fade over this much of the morph. */
 const LABELS_FADE: FadeWindow = { collapsing: 0.6, expanding: 0.9 };
+/**
+ * Into the single button, the pill is gone after this much of the morph: well
+ * before the glass, closing in on a circle, has no room for its shape.
+ */
+const PILL_FADE_END = 0.3;
 /** How long after a swipe the click its pointer may still produce is swallowed, in ms. */
 const CLICK_SUPPRESS_WINDOW = 400;
 
@@ -53,10 +68,12 @@ const CAPTURE = { capture: true } as const;
 const STRETCH: SpringConfig = { response: 0.36, dampingRatio: 0.82 };
 /** Tenth of a pixel; the stretch is measured in px. */
 const STRETCH_REST = 0.1;
+/** As above, for the collapsed bar moving over. */
+const SLIDE_REST = 0.1;
 /** The most a pill pushed past the bar's ends pulls its glass out, in px. */
 const STRETCH_LIMIT = 8;
-/** Inset of the single-icon stand-in pill inside the collapsed toggle button, matching `p-1`. */
-const TOGGLE_PILL_INSET = 4;
+/** The least the stand-in pill keeps clear of the glass's edges, in px, matching `p-1`. */
+const PILL_INSET = 4;
 
 interface Point {
   x: number;
@@ -80,7 +97,8 @@ interface BarGeometry {
   width: number;
   height: number;
   dockWidth: number;
-  /** The collapsed bar's size, at the bottom left corner. */
+  /** Where the collapsed bar rests, along the bottom, and its size. */
+  collapsedLeft: number;
   collapsedWidth: number;
   collapsedHeight: number;
   /** Read when first needed, once the tabs have settled into place. */
@@ -93,7 +111,7 @@ interface BarGeometry {
 interface StandIn {
   /** Where the tabs' row starts, which the full bar's pill is measured from. */
   row: Point;
-  /** Around the selected icon, once collapsed. */
+  /** Around the selected icon, once collapsed, from the collapsed bar's left edge. */
   resting: Box;
 }
 
@@ -151,17 +169,26 @@ function elementOf(instance: ComponentPublicInstance | null) {
   return el instanceof HTMLElement ? el : null;
 }
 
+/** The actions that stand at the bar's end, such as the button to create something. */
+function isTrailingAction(button: HTMLElement) {
+  return !!button.closest('[data-page-actions-trailing]');
+}
+
 /**
- * The row the page actions take at `size`, buttons and gaps between them. A
- * round button grows to the size; one with a label is wider already.
+ * The row the page actions at each end take at `size`, buttons and gaps
+ * between them. A round button grows to the size; one with a label is wider
+ * already.
  */
-function actionsWidthAt(actions: HTMLElement, size: number) {
-  const buttons = Array.from(actions.querySelectorAll('button'));
-  return buttons.reduce((width, button, i) => {
+function actionWidthsAt(actions: HTMLElement, size: number): ActionWidths {
+  const widths: ActionWidths = { start: 0, end: 0 };
+  for (const button of actions.querySelectorAll('button')) {
+    const side = isTrailingAction(button) ? 'end' : 'start';
     const labelWidth =
       button.offsetWidth > button.offsetHeight ? button.offsetWidth : 0;
-    return width + Math.max(labelWidth, size) + (i > 0 ? ACTIONS_GAP : 0);
-  }, 0);
+    widths[side] +=
+      Math.max(labelWidth, size) + (widths[side] > 0 ? ACTIONS_GAP : 0);
+  }
+  return widths;
 }
 
 /** The centres of `els`, from the bottom left corner of `frame`, with its scaling undone. */
@@ -315,9 +342,13 @@ const isBarLeaving = ref(false);
 // ─── Sharing a row ───────────────────────────────────────────────────────────
 
 /*
- * The bar always stays in the middle. Where it has reached its widest and the
- * room right of it still holds the page actions, they grow to its height and
- * sit in its row for good, at the row's end.
+ * As beside the iOS app's own bar (NativeTabsController.swift), the page's
+ * actions stand at the bar's start and those that stay from page to page, such
+ * as the button to create something, at its end: above the full bar, so the
+ * two make a U with it. The bar always stays in the middle. Where it has
+ * reached its widest and the room either side of it still holds the actions
+ * there, they grow to its height and sit in its row for good, at the row's
+ * ends. On a page without a bar, all of them stand together at the end.
  */
 const navRef = useTemplateRef<HTMLElement>('nav');
 const barRef = useTemplateRef<HTMLElement>('bar');
@@ -325,8 +356,8 @@ const iconsRef = useTemplateRef<HTMLElement>('icons');
 const rowWidth = ref(0);
 const barMaxWidth = ref(Infinity);
 const iconsWidth = ref(Infinity);
-const actionsInlineWidth = ref(0);
-const actionsBesideIconsWidth = ref(0);
+const inlineActions = shallowRef<ActionWidths>({ start: 0, end: 0 });
+const actionsBesideCollapsed = shallowRef<ActionWidths>({ start: 0, end: 0 });
 
 function measureRow() {
   const nav = navRef.value;
@@ -340,11 +371,14 @@ function measureRow() {
   if (iconsRef.value) iconsWidth.value = iconsRef.value.offsetWidth;
   const actions = pageActions.dockTarget.value;
   if (actions) {
-    actionsInlineWidth.value = actionsWidthAt(
+    inlineActions.value = actionWidthsAt(
       actions,
       isRowLayout.value ? ROW_ACTION_SIZE : INLINE_ACTION_SIZE,
     );
-    actionsBesideIconsWidth.value = actionsWidthAt(actions, ICONS_ACTION_SIZE);
+    actionsBesideCollapsed.value = actionWidthsAt(
+      actions,
+      COLLAPSED_ACTION_SIZE,
+    );
   }
 }
 
@@ -353,21 +387,31 @@ const isInline = computed(
     !!routeTab.value &&
     hasActions.value &&
     (rowWidth.value - barMaxWidth.value) / 2 >=
-      ACTIONS_GAP + actionsInlineWidth.value,
+      roomFor(Math.max(inlineActions.value.start, inlineActions.value.end)),
 );
+
+/** The dock's width off the full bar's row, where it is no wider than the bar. */
+const narrowDockWidth = computed(() =>
+  Math.min(rowWidth.value, barMaxWidth.value),
+);
+
+/** Whether a collapsed bar `width` px wide fits between the actions at both ends. */
+function fitsBetweenActions(width: number) {
+  const { start, end } = actionsBesideCollapsed.value;
+  return roomFor(start) + width + roomFor(end) <= narrowDockWidth.value;
+}
 
 /**
  * Where the tabs' icons alone fit beside the page actions, the bar collapses
  * into them instead of into a single button, and the actions match their
- * height. Off the full bar's row, the dock is no wider than the bar.
+ * height.
  */
 const keepsIcons = computed(
   () =>
     !!routeTab.value &&
     hasActions.value &&
     !isInline.value &&
-    Math.min(rowWidth.value, barMaxWidth.value) >=
-      iconsWidth.value + ACTIONS_GAP + actionsBesideIconsWidth.value,
+    fitsBetweenActions(iconsWidth.value),
 );
 
 // Off the full bar's row, the actions match the collapsed bar, icons or single
@@ -389,8 +433,9 @@ watch([routeTab, hasActions, isRowLayout], measureRow, { flush: 'post' });
  * With page actions stacked above it, the full bar only shows at the very top
  * of the page. Scrolled, it collapses into its tabs' icons, or into a button
  * holding the selected tab's icon where those don't fit, and the actions
- * settle into one row with it. Opened by hand, it stays open until the page
- * scrolls on down.
+ * settle into one row with it, at either end. A screen too narrow for that row
+ * keeps the full bar. Opened by hand, it stays open until the page scrolls on
+ * down.
  */
 const { y: scrollY } = useWindowScroll();
 const isOpenedByHand = ref(false);
@@ -414,6 +459,7 @@ const isCollapsed = computed(
     hasActions.value &&
     !isInline.value &&
     !isRowLayout.value &&
+    fitsBetweenActions(COLLAPSED_ACTION_SIZE) &&
     isScrolledIn.value &&
     !isOpenedByHand.value,
 );
@@ -559,6 +605,17 @@ if (isCollapsed.value) morph.jump(1);
  */
 const collapsesToIcons = ref(keepsIcons.value);
 
+/** Where the collapsed bar rests, in px from the dock's left edge. */
+const collapsedLeft = computed(() =>
+  routeTab.value
+    ? collapsedBarLeft(
+        actionsBesideCollapsed.value,
+        collapsesToIcons.value ? iconsWidth.value : COLLAPSED_ACTION_SIZE,
+        narrowDockWidth.value,
+      )
+    : 0,
+);
+
 function adoptCollapsedForm() {
   if (!morph.resting) return;
   collapsesToIcons.value = keepsIcons.value;
@@ -591,10 +648,16 @@ function onOverdrag(distance: number) {
 
 let geometry: BarGeometry | null = null;
 /**
- * Where the collapsed bar sits, in px from the full bar's left edge: at its
- * start, unless it grows out of a page action elsewhere in the dock.
+ * How far from where it rests the collapsed bar is drawn, in px: where a page
+ * action stands that the bar grows out of or collapses into.
  */
-let collapsedLeft = 0;
+let carriedShift = 0;
+/** The same, closing after the actions at the bar's start made it move over. */
+const slide = new Spring(MORPH, SLIDE_REST);
+let slideShift = 0;
+let isSliding = false;
+/** How far the actions at either end are drawn from the dock's, in px. */
+const actionsShift: Record<DockSide, number> = { start: 0, end: 0 };
 let frameId = 0;
 /** Whether the morph has moved since it last came to rest. */
 let isMorphing = false;
@@ -655,6 +718,11 @@ function measure() {
   // A tab picked on the way keeps the pill setting out from where it was.
   const standIn = morph.resting ? undefined : geometry?.standIn;
   resetFlights();
+  // Written here instead of by the template, so everything read next counts
+  // from where the collapsed bar rests now.
+  for (const form of [iconsRef.value, toggleRef.value]) {
+    if (form) form.style.left = px(collapsedLeft.value);
+  }
   geometry =
     shownTab.value && tabsEl && dock && landing
       ? {
@@ -662,6 +730,7 @@ function measure() {
           width: tabsEl.offsetWidth,
           height: tabsEl.offsetHeight,
           dockWidth: dock.clientWidth,
+          collapsedLeft: collapsedLeft.value,
           collapsedWidth: landing.offsetWidth,
           collapsedHeight: landing.offsetHeight,
           standIn,
@@ -702,24 +771,38 @@ function measureStandIn(tabsEl: HTMLElement): StandIn | null {
     const selected = tabs.value.findIndex((tab) => tab.id === activeTab.value);
     const icon = iconsRef.value?.children[selected];
     if (!icon) return null;
-    return { row: rowOrigin, resting: boxIn(frame, icon) };
+    const box = boxIn(frame, icon);
+    const row = boxIn(frame, icon.parentElement!);
+    return {
+      row: rowOrigin,
+      resting: { ...box, left: box.left - row.left },
+    };
   }
 
-  // Single-icon collapsed form: start from a circle centred inside the toggle
-  // button so the highlight pill emerges smoothly right from the start of an
-  // expand and shrinks cleanly into the button on collapse.
+  // Into the single button, the pill heads for a circle inside it, though it
+  // has faded out before it gets there.
   const toggle = toggleRef.value;
   if (!toggle) return null;
   const box = boxIn(frame, toggle);
   return {
     row: rowOrigin,
     resting: {
-      left: box.left + TOGGLE_PILL_INSET,
-      top: box.top + TOGGLE_PILL_INSET,
-      width: Math.max(0, box.width - TOGGLE_PILL_INSET * 2),
-      height: Math.max(0, box.height - TOGGLE_PILL_INSET * 2),
+      left: PILL_INSET,
+      top: box.top + PILL_INSET,
+      width: Math.max(0, box.width - PILL_INSET * 2),
+      height: Math.max(0, box.height - PILL_INSET * 2),
     },
   };
+}
+
+/** How the bar's glass is drawn: what the stand-in pill has to follow. */
+interface GlassFrame {
+  left: number;
+  right: number;
+  /** A point of the bar, moving evenly, as the glass places it. */
+  placeX: (x: number) => number;
+  /** How much wider or narrower than moving evenly the pill is drawn. */
+  pillScale: number;
 }
 
 /**
@@ -731,31 +814,34 @@ function paintStandIn(
   progress: number,
   tabsEl: HTMLElement,
   opacity: number,
-  stretchX: (x: number) => number,
-  capsuleScale: number,
+  restingLeft: number,
+  glass: GlassFrame,
 ) {
   const el = standInRef.value;
   if (!el || !geometry) return;
   geometry.standIn ??= measureStandIn(tabsEl);
   const standIn = geometry.standIn;
-  if (!standIn || opacity <= 0) {
-    el.style.opacity = '0';
-    return;
-  }
+  paintFade(el, standIn ? opacity : 0);
+  if (!standIn || opacity <= 0) return;
 
   const { resting, row } = standIn;
   const pill = tabsRef.value?.pillBox();
   const open = pill
     ? { ...pill, left: pill.left + row.x, top: pill.top + row.y }
-    : resting;
+    : { ...resting, left: resting.left + restingLeft };
   const rest = 1 - progress;
-  const baseLeft = mix(resting.left + collapsedLeft, open.left, rest);
-  const baseWidth = mix(resting.width, open.width, rest);
+  const evenLeft = mix(resting.left + restingLeft, open.left, rest);
+  const evenWidth = mix(resting.width, open.width, rest);
+  const width = evenWidth * glass.pillScale;
+  const left = clamp(
+    glass.placeX(evenLeft + evenWidth / 2) - width / 2,
+    glass.left + PILL_INSET,
+    glass.right - PILL_INSET - width,
+  );
 
-  el.style.width = px(baseWidth * capsuleScale);
+  el.style.width = px(width);
   el.style.height = px(mix(resting.height, open.height, rest));
-  el.style.translate = `${px(stretchX(baseLeft))} ${px(mix(resting.top, open.top, rest))}`;
-  el.style.opacity = `${opacity}`;
+  el.style.translate = `${px(left)} ${px(mix(resting.top, open.top, rest))}`;
 }
 
 /**
@@ -778,8 +864,8 @@ function measureFlights(tabsEl: HTMLElement) {
 
 /**
  * Draws the bar `progress` of the way to collapsed. One glass surface shrinks
- * from the bar's box towards its bottom left corner, clipping the tabs, which
- * fade and blur out early, while their icons travel with it into the
+ * from the bar's box towards where the collapsed bar rests, clipping the tabs,
+ * which fade and blur out early, while their icons travel with it into the
  * collapsed bar, each to its own place. The refraction map only fits one
  * size, so a map for each end crossfades instead of being repainted every
  * frame. Opacity and filters stay off anything around the glass layers: there
@@ -790,7 +876,7 @@ function paint(progress: number, clipShadows = true) {
   const tabsEl = elementOf(tabsRef.value);
   const capsule = capsuleRef.value;
   if (!geometry || !tabsEl || !capsule) {
-    actions?.style.removeProperty('translate');
+    placeActions(actions, null);
     if (clipShadows) clipActionShadows();
     return;
   }
@@ -809,9 +895,18 @@ function paint(progress: number, clipShadows = true) {
   // stretches after it from the other. Capsule, stand-in pill, carried icons,
   // and full tabs all share this exact stretch frame so overdragging mid-expand
   // reads as one cohesive object and hands over with zero snap.
-  const baseLeft = mix(collapsedLeft, geometry.left, rest);
-  const baseWidth =
-    geometry.collapsedWidth + (geometry.width - geometry.collapsedWidth) * rest;
+  const restingLeft = geometry.collapsedLeft + slideShift;
+  const evenLeft = mix(restingLeft + carriedShift, geometry.left, rest);
+  const evenWidth = mix(geometry.collapsedWidth, geometry.width, rest);
+  // The end draws in as early as the start, and by as much where it has the
+  // way, so a bar resting in the middle never leaves it.
+  const endWay =
+    geometry.left + geometry.width - restingLeft - geometry.collapsedWidth;
+  const drawnIn = drawInLeadAt(progress);
+  const startLead = restingLeft * drawnIn;
+  const endLead = Math.max(Math.min(restingLeft, endWay), 0) * drawnIn;
+  const baseLeft = evenLeft + startLead;
+  const baseWidth = evenWidth - startLead - endLead;
   const left = baseLeft + Math.min(stretchOffset, 0);
   const width = baseWidth + Math.abs(stretchOffset);
   const height =
@@ -819,20 +914,29 @@ function paint(progress: number, clipShadows = true) {
     (geometry.height - geometry.collapsedHeight) * rest;
   const capsuleScale = baseWidth > 0 ? width / baseWidth : 1;
   const capsuleAnchor = baseLeft + (stretchOffset < 0 ? baseWidth : 0);
-  const stretchX = (x: number) =>
-    capsuleAnchor + (x - capsuleAnchor) * capsuleScale;
+  const squeeze = evenWidth > 0 ? baseWidth / evenWidth : 1;
+  /** A point of the bar, moving evenly, as its ends drawing in and the stretch place it. */
+  const placeX = (x: number) => {
+    const squeezed = baseLeft + (x - evenLeft) * squeeze;
+    return capsuleAnchor + (squeezed - capsuleAnchor) * capsuleScale;
+  };
 
-  // In single-icon mode the highlight pill is hidden while fully collapsed,
-  // but emerges right at the start of an expand (and shrinks into the button
-  // on collapse) while BaseTabs' own pill stays hidden until handover.
+  // Into the single button, the pill dissolves with the tabs it lies behind
+  // and keeps its width meanwhile, as drawn in with the glass it would turn
+  // into a sliver. BaseTabs' own pill stays hidden until handover.
   const standInOpacity = collapsesToIcons.value
     ? isCarried
       ? 1
       : 0
     : isMorphActive
-      ? 1 - within(progress, 0.65, 1)
+      ? 1 - within(progress, 0, PILL_FADE_END)
       : 0;
-  paintStandIn(progress, tabsEl, standInOpacity, stretchX, capsuleScale);
+  paintStandIn(progress, tabsEl, standInOpacity, restingLeft + carriedShift, {
+    left,
+    right: left + width,
+    placeX,
+    pillScale: collapsesToIcons.value ? squeeze * capsuleScale : capsuleScale,
+  });
   if (isMorphActive) {
     tabsEl.style.setProperty('--tabs-pill-opacity', '0');
   } else {
@@ -867,7 +971,8 @@ function paint(progress: number, clipShadows = true) {
   );
   const iconsRow = iconsRef.value;
   if (iconsRow && collapsesToIcons.value) {
-    iconsRow.style.clipPath = `inset(${px(geometry.collapsedHeight - height)} ${px(geometry.collapsedWidth - left - width)} 0 ${px(left)} round 9999px)`;
+    const clipLeft = left - geometry.collapsedLeft;
+    iconsRow.style.clipPath = `inset(${px(geometry.collapsedHeight - height)} ${px(geometry.collapsedWidth - clipLeft - width)} 0 ${px(clipLeft)} round 9999px)`;
     const labelsGone = 1 - visibilityAt(progress, labelsFadeStart);
     iconsRow.style.setProperty('--tab-label-opacity', `${1 - labelsGone}`);
     if (labelsGone > 0 && labelsGone < 1) {
@@ -900,28 +1005,47 @@ function paint(progress: number, clipShadows = true) {
       : 0
     : within(progress, 0.2, 0.7);
   for (const { el, startX, endX, dy } of geometry.flights) {
-    const baseCenterX = mix(endX + collapsedLeft, startX, rest);
-    el.style.translate = `${px(stretchX(baseCenterX) - endX)} ${px(dy * rest)}`;
+    const evenX = mix(endX + slideShift + carriedShift, startX, rest);
+    el.style.translate = `${px(placeX(evenX) - endX)} ${px(dy * rest)}`;
     if (stretchOffset === 0) el.style.removeProperty('scale');
     else el.style.scale = `${capsuleScale} 1`;
     paintFade(el, iconVisibility);
   }
 
-  // Above the bar's right end, down into the collapsed bar's row along a
-  // slight arc out to the right, as if pressing the bar in to make room;
-  // beside the bar, they stay where the row puts them.
-  if (isInline.value) {
-    actions?.style.removeProperty('translate');
-  } else {
-    const x =
-      (geometry.left + geometry.width - geometry.dockWidth) * rest +
-      actionsArcAt(progress);
-    actions?.style.setProperty(
-      'translate',
-      `${px(x)} ${px(-(geometry.height + ACTIONS_GAP) * rest)}`,
-    );
-  }
+  placeActions(actions, isInline.value ? null : geometry, progress);
   if (clipShadows) clipActionShadows();
+}
+
+/**
+ * Above the bar's ends, the page actions come down into the collapsed bar's
+ * row along a slight arc outwards, as if pressing the bar in from both sides
+ * to make room. Beside the bar, or without one, they stay where the row puts
+ * them.
+ */
+function placeActions(
+  actions: HTMLElement | null,
+  bar: BarGeometry | null,
+  progress = 0,
+) {
+  if (!bar) {
+    actionsShift.start = actionsShift.end = 0;
+    actions?.style.removeProperty('translate');
+    actions?.style.removeProperty('--start-actions-shift');
+    actions?.style.removeProperty('--end-actions-shift');
+    return;
+  }
+
+  const rest = 1 - progress;
+  const arc = actionsArcAt(progress);
+  actionsShift.end = (bar.left + bar.width - bar.dockWidth) * rest + arc;
+  // Without a tab, all of them stand together at the end.
+  actionsShift.start = routeTab.value
+    ? bar.left * rest - arc
+    : actionsShift.end;
+  if (!actions) return;
+  actions.style.translate = `0 ${px(-(bar.height + ACTIONS_GAP) * rest)}`;
+  actions.style.setProperty('--start-actions-shift', px(actionsShift.start));
+  actions.style.setProperty('--end-actions-shift', px(actionsShift.end));
 }
 
 const paintedShadowClips = new WeakMap<HTMLElement, string>();
@@ -972,18 +1096,30 @@ function clipActionShadows() {
 }
 
 /**
- * How far out to the right the page actions swing at `progress`, in px:
- * nothing at either end, most a little before halfway down.
+ * How far outwards the page actions swing at `progress`, in px: nothing at
+ * either end, most a little before halfway down.
  */
 function actionsArcAt(progress: number) {
   const along = clamp(progress, 0, 1) ** ACTIONS_ARC_SKEW;
   return ACTIONS_ARC * Math.sin(Math.PI * along);
 }
 
+/**
+ * How far ahead of an even motion the bar's ends have drawn in at `progress`,
+ * as a share of their way.
+ */
+function drawInLeadAt(progress: number) {
+  const rest = 1 - clamp(progress, 0, 1);
+  return rest - rest ** DRAW_IN_POWER;
+}
+
 function frame(now: number) {
   frameId = 0;
-  const needsMorph = isMorphing || !morph.resting || stretchReleasing;
+  const needsMorph =
+    isMorphing || !morph.resting || stretchReleasing || isSliding;
   let moving = false;
+
+  if (isSliding) [slideShift, isSliding] = slide.settle(now);
 
   if (stretchReleasing) {
     [stretchOffset, stretchReleasing] = stretch.settle(now);
@@ -1000,7 +1136,7 @@ function frame(now: number) {
     }
     clipActionShadows();
   }
-  if (moving || stretchReleasing) schedule();
+  if (moving || stretchReleasing || isSliding) schedule();
 }
 
 function schedule() {
@@ -1046,13 +1182,35 @@ watch(
 watch(keepsIcons, adoptCollapsedForm);
 watch([shownTab, isInline, collapsesToIcons], measure, { flush: 'post' });
 
+// Actions coming or going at the bar's start move the collapsed bar over. It
+// glides there from wherever it is, unless it is open and nothing shows of it.
+watch(
+  collapsedLeft,
+  (left, previous) => {
+    const isOpen = morph.resting && morph.target === 0;
+    if (!isOpen && reducedMotion.value !== 'reduce') {
+      const now = performance.now();
+      const [shift, speed] = slide.sample(now);
+      slideShift = shift + previous - left;
+      slide.launch(slideShift, speed, 0, now);
+      isSliding = true;
+      schedule();
+    }
+    measure();
+  },
+  { flush: 'post' },
+);
+
 useResizeObserver([dockRef, computed(() => elementOf(tabsRef.value))], measure);
 // A page's actions arrive without resizing anything, but still need placing.
 watch(hasActions, () => paint(progressNow()), { flush: 'post' });
-const dockedActions = useDockedActionsMorph(
-  pageActions.dockTarget,
-  clipActionShadows,
-);
+const dockedActions = useDockedActionsMorph(pageActions.dockTarget, {
+  sideOf: (button) =>
+    routeTab.value && !isTrailingAction(button) ? 'start' : 'end',
+  shiftAt: (side) => actionsShift[side],
+  onChange: measureRow,
+  onPaint: clipActionShadows,
+});
 // Once the bar has gone, nothing is left to keep the shadows off.
 watch([routeTab, isBarLeaving], clipActionShadows, { flush: 'post' });
 
@@ -1105,12 +1263,12 @@ function loneDockedAction(): CarriedAction | null {
   ) {
     return null;
   }
-  // Measured within the actions, which the bar's morph may have moved.
-  const leftInTarget =
+  // Where it is laid out, as the bar's morph may have moved it.
+  const drawnLeft =
     button.getBoundingClientRect().left - target.getBoundingClientRect().left;
   return {
     button,
-    left: target.offsetLeft + leftInTarget,
+    left: drawnLeft - actionsShift[isTrailingAction(button) ? 'end' : 'start'],
     icon: icon.cloneNode(true),
   };
 }
@@ -1161,7 +1319,7 @@ function growFromAction() {
     return;
   }
   dockedActions.release(action.button);
-  collapsedLeft = action.left - bar.offsetLeft;
+  carriedShift = action.left - bar.offsetLeft - collapsedLeft.value;
   morph.jump(1);
   measure();
   startMorph(0);
@@ -1179,7 +1337,7 @@ function shrinkIntoAction() {
     ...action,
     reveal: dockedActions.holdBack(action.button),
   };
-  collapsedLeft = action.left - bar.offsetLeft;
+  carriedShift = action.left - bar.offsetLeft - collapsedLeft.value;
   startMorph(1);
 }
 
@@ -1201,7 +1359,7 @@ function settleCarriedAction() {
     heldTab.value = null;
     return;
   }
-  collapsedLeft = 0;
+  carriedShift = 0;
   carriedAction.value = null;
 }
 
@@ -1209,7 +1367,7 @@ function onBarLeft() {
   isBarLeaving.value = false;
   if (!actionToShrinkInto.value) return;
   actionToShrinkInto.value = null;
-  collapsedLeft = 0;
+  carriedShift = 0;
   morph.jump(0);
 }
 
@@ -1381,7 +1539,8 @@ useTabBarHeight(navRef);
 
       <div
         :ref="pageActions.dockTarget"
-        class="pointer-events-auto absolute right-0 bottom-0 flex items-center gap-2"
+        class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-end gap-2"
+        :class="{ 'before:order-1 before:grow': routeTab }"
       ></div>
     </div>
   </div>

@@ -14,6 +14,7 @@ import {
   pairDockedActions,
   type DockBox,
   type DockedAction,
+  type DockSide,
 } from '@/shell/utils/dockedActions';
 
 /**
@@ -31,7 +32,13 @@ const SQUASH_LIMIT = 0.12;
 /** A tenth of a pixel; shapes are measured in px. */
 const SHAPE_REST = 0.1;
 
-const SIDES = ['right', 'bottom', 'width', 'height'] as const;
+/** Draws a stand-in as far to the side as the actions it stands among (AppPageActions). */
+const SHIFT: Record<DockSide, string> = {
+  start: 'var(--start-actions-shift, none)',
+  end: 'var(--end-actions-shift, none)',
+};
+
+const DIMENSIONS = ['right', 'bottom', 'width', 'height'] as const;
 
 /** Content an action showed, fading in or out over its glass. */
 interface Layer {
@@ -55,6 +62,7 @@ interface Ghost {
   shape: Record<keyof DockBox, Spring>;
   presence: Spring;
   look: string;
+  side: DockSide;
   /** The action it is on its way to; none while it leaves. */
   target: HTMLButtonElement | null;
 }
@@ -68,6 +76,19 @@ interface Arrival extends DockedAction {
   button: HTMLButtonElement;
 }
 
+export interface DockedActionsMorphOptions {
+  sideOf: (button: HTMLButtonElement) => DockSide;
+  /**
+   * How far the actions at `side` are drawn from where they are laid out, in
+   * px, as the bar's morph moves both ends.
+   */
+  shiftAt: (side: DockSide) => number;
+  /** Runs once actions came, went or changed size. */
+  onChange: () => void;
+  /** Runs after each time the actions are drawn, so the dock can follow them. */
+  onPaint: () => void;
+}
+
 const px = (value: number) => `${value}px`;
 
 /** Fades `el` to `shown`, blurring it as it goes; drops the filter at either end. */
@@ -77,18 +98,15 @@ function fade(el: HTMLElement, shown: number) {
   else el.style.filter = `blur(${presenceBlur(shown)}px)`;
 }
 
-function boxInFrame(frame: DOMRect, el: HTMLElement): DockBox {
+/** Where `el`, drawn `shift` px to the side, is laid out in `frame`. */
+function boxInFrame(frame: DOMRect, el: HTMLElement, shift: number): DockBox {
   const rect = el.getBoundingClientRect();
   return {
-    right: frame.right - rect.right,
+    right: frame.right - rect.right + shift,
     bottom: frame.bottom - rect.bottom,
     width: rect.width,
     height: rect.height,
   };
-}
-
-function boxInDock(dock: HTMLElement, el: HTMLElement): DockBox {
-  return boxInFrame(dock.getBoundingClientRect(), el);
 }
 
 function glassOf(button: HTMLElement) {
@@ -114,13 +132,13 @@ function lookOf(button: HTMLElement) {
  */
 export function useDockedActionsMorph(
   dockTarget: Readonly<ShallowRef<HTMLElement | null>>,
-  /** Runs after each time the actions are drawn, so the dock can follow them. */
-  onPaint: () => void,
+  { sideOf, shiftAt, onChange, onPaint }: DockedActionsMorphOptions,
 ) {
   const reducedMotion = usePreferredReducedMotion();
   /** The actions docked when last looked at. */
   const known = new Map<HTMLButtonElement, DockedAction>();
   const ghosts = new Set<Ghost>();
+  let dockWidth = 0;
   let frameId = 0;
 
   const mutations = new MutationObserver(review);
@@ -138,6 +156,7 @@ export function useDockedActionsMorph(
         resizes.disconnect();
         for (const ghost of ghosts) removeGhost(ghost);
         known.clear();
+        dockWidth = 0;
       });
     },
     { immediate: true },
@@ -157,8 +176,32 @@ export function useDockedActionsMorph(
 
   function currentBox(ghost: Ghost, time: number): DockBox {
     const box = {} as DockBox;
-    for (const side of SIDES) [box[side]] = ghost.shape[side].sample(time);
+    for (const dimension of DIMENSIONS) {
+      [box[dimension]] = ghost.shape[dimension].sample(time);
+    }
     return box;
+  }
+
+  function describe(frame: DOMRect, button: HTMLButtonElement): DockedAction {
+    const side = sideOf(button);
+    return {
+      box: boxInFrame(frame, button, shiftAt(side)),
+      side,
+      look: lookOf(button),
+    };
+  }
+
+  /**
+   * Boxes count from the dock's end, so those at its start move along when its
+   * width changes: the screen turning is no action moving.
+   */
+  function followDockWidth(width: number) {
+    const change = dockWidth > 0 ? width - dockWidth : 0;
+    dockWidth = width;
+    if (change === 0) return;
+    for (const action of known.values()) {
+      if (action.side === 'start') action.box.right += change;
+    }
   }
 
   /** Compares the dock with how it was last seen and sets off whatever changed. */
@@ -167,24 +210,29 @@ export function useDockedActionsMorph(
     if (!dock) return;
     const time = performance.now();
     const buttons = Array.from(dock.querySelectorAll('button'));
+    const dockFrame = dock.getBoundingClientRect();
+    followDockWidth(dockFrame.width);
+    for (const button of buttons) {
+      if (!known.has(button)) resizes.observe(button);
+    }
 
     if (reducedMotion.value === 'reduce') {
       for (const ghost of ghosts) removeGhost(ghost);
-      known.clear();
+      for (const button of known.keys()) {
+        if (!dock.contains(button)) forget(button);
+      }
       for (const button of buttons) {
-        known.set(button, {
-          box: boxInDock(dock, button),
-          look: lookOf(button),
-        });
+        known.set(button, describe(dockFrame, button));
       }
       onPaint();
+      onChange();
       return;
     }
 
     const departures: Departure[] = [];
     for (const [button, action] of known) {
       if (dock.contains(button)) continue;
-      known.delete(button);
+      forget(button);
       const ghost = ghostOf(button);
       departures.push(
         ghost
@@ -192,6 +240,7 @@ export function useDockedActionsMorph(
               button: null,
               ghost,
               box: currentBox(ghost, time),
+              side: ghost.side,
               look: ghost.look,
             }
           : { button, ghost: null, ...action },
@@ -204,13 +253,14 @@ export function useDockedActionsMorph(
         button: null,
         ghost,
         box: currentBox(ghost, time),
+        side: ghost.side,
         look: ghost.look,
       });
     }
 
     const arrivals: Arrival[] = [];
     for (const button of buttons) {
-      const action = { box: boxInDock(dock, button), look: lookOf(button) };
+      const action = describe(dockFrame, button);
       const before = known.get(button);
       if (!before) {
         arrivals.push({ button, ...action });
@@ -236,6 +286,12 @@ export function useDockedActionsMorph(
     retargetGhosts(dock, time);
     for (const ghost of ghosts) paint(ghost, time);
     onPaint();
+    onChange();
+  }
+
+  function forget(button: HTMLButtonElement) {
+    known.delete(button);
+    resizes.unobserve(button);
   }
 
   function reshape(from: Departure, to: Arrival, time: number) {
@@ -244,7 +300,7 @@ export function useDockedActionsMorph(
     }
     let ghost = from.ghost;
     if (!ghost) {
-      ghost = createGhost(from.box, to.button, time);
+      ghost = createGhost(from, to.button, time);
       // The same content only changes size with the glass around it.
       const source = from.look === to.look ? to : from;
       if (source.button) {
@@ -257,7 +313,7 @@ export function useDockedActionsMorph(
   // An action entering or leaving on its own fades as a whole, content and
   // glass alike; only one that stays crossfades its content.
   function enter(to: Arrival, time: number) {
-    const ghost = createGhost(to.box, to.button, time);
+    const ghost = createGhost(to, to.button, time);
     ghost.presence.jump(0);
     addLayer(ghost, to.button, to.look, to.box.height, 1, time);
     approach(ghost, to, time);
@@ -267,7 +323,7 @@ export function useDockedActionsMorph(
     let ghost = from.ghost;
     if (!ghost) {
       if (!from.button) return;
-      ghost = createGhost(from.box, from.button, time);
+      ghost = createGhost(from, from.button, time);
       addLayer(ghost, from.button, from.look, from.box.height, 1, time);
     }
     ghost.target = null;
@@ -279,6 +335,8 @@ export function useDockedActionsMorph(
   function approach(ghost: Ghost, to: Arrival, time: number) {
     ghost.target = to.button;
     ghost.look = to.look;
+    ghost.side = to.side;
+    ghost.el.style.translate = SHIFT[to.side];
     to.button.style.opacity = '0';
     ghost.presence.retarget(1, time, PRESENCE_IN);
 
@@ -292,19 +350,24 @@ export function useDockedActionsMorph(
     schedule();
   }
 
-  function createGhost(box: DockBox, source: HTMLButtonElement, time: number) {
+  function createGhost(
+    { box, side }: DockedAction,
+    source: HTMLButtonElement,
+    time: number,
+  ) {
     const el = document.createElement('div');
     el.className = 'pointer-events-none absolute';
     el.setAttribute('aria-hidden', 'true');
+    el.style.translate = SHIFT[side];
 
     const glass = glassOf(source)?.cloneNode(true) as HTMLElement | undefined;
     glass?.querySelector('[data-glass-refraction]')?.remove();
     if (glass) el.append(glass);
 
     const shape = {} as Record<keyof DockBox, Spring>;
-    for (const side of SIDES) {
-      shape[side] = new Spring(RESHAPE, SHAPE_REST);
-      shape[side].launch(box[side], 0, box[side], time);
+    for (const dimension of DIMENSIONS) {
+      shape[dimension] = new Spring(RESHAPE, SHAPE_REST);
+      shape[dimension].launch(box[dimension], 0, box[dimension], time);
     }
     const presence = new Spring(PRESENCE_IN, PRESENCE_REST);
     presence.jump(1);
@@ -317,6 +380,7 @@ export function useDockedActionsMorph(
       shape,
       presence,
       look: '',
+      side,
       target: null,
     };
     ghosts.add(ghost);
@@ -383,8 +447,10 @@ export function useDockedActionsMorph(
     for (const ghost of ghosts) {
       if (!ghost.target) continue;
       frameRect ??= dock.getBoundingClientRect();
-      const box = boxInFrame(frameRect, ghost.target);
-      for (const side of SIDES) ghost.shape[side].retarget(box[side], time);
+      const box = boxInFrame(frameRect, ghost.target, shiftAt(ghost.side));
+      for (const dimension of DIMENSIONS) {
+        ghost.shape[dimension].retarget(box[dimension], time);
+      }
     }
   }
 
@@ -406,7 +472,7 @@ export function useDockedActionsMorph(
    * of it, so it leaves the dock without fading out on its own.
    */
   function release(button: HTMLButtonElement) {
-    known.delete(button);
+    forget(button);
     const ghost = ghostOf(button);
     if (ghost) removeGhost(ghost);
   }
@@ -420,7 +486,7 @@ export function useDockedActionsMorph(
     const remember = () => {
       const dock = dockTarget.value;
       if (!dock?.contains(button)) return;
-      known.set(button, { box: boxInDock(dock, button), look: lookOf(button) });
+      known.set(button, describe(dock.getBoundingClientRect(), button));
     };
     remember();
     button.style.opacity = '0';
@@ -434,9 +500,9 @@ export function useDockedActionsMorph(
   function paint(ghost: Ghost, time: number) {
     let moving = false;
     const box = {} as DockBox;
-    for (const side of SIDES) {
-      const [value, changing] = ghost.shape[side].settle(time);
-      box[side] = value;
+    for (const dimension of DIMENSIONS) {
+      const [value, changing] = ghost.shape[dimension].settle(time);
+      box[dimension] = value;
       moving ||= changing;
     }
     const [presence, fading] = ghost.presence.settle(time);
