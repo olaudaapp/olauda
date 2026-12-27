@@ -37,26 +37,10 @@ const textClass = computed(() => {
   return props.isNow ? 'text-accent font-medium' : 'text-on-ghost-muted';
 });
 
-const leftLineClass = computed(() => {
+const lineClass = computed(() => {
   if (props.tone === 'success') return 'bg-success';
   if (props.tone === 'danger') return 'bg-danger';
   return props.isNow ? 'bg-accent' : 'bg-ghost-border';
-});
-
-const rightLineClass = computed(() => {
-  if (props.tone === 'success') {
-    return props.isNow
-      ? 'bg-linear-to-r from-success to-transparent'
-      : 'bg-success';
-  }
-  if (props.tone === 'danger') {
-    return props.isNow
-      ? 'bg-linear-to-r from-danger to-transparent'
-      : 'bg-danger';
-  }
-  return props.isNow
-    ? 'bg-linear-to-r from-accent to-transparent'
-    : 'bg-ghost-border';
 });
 </script>
 
@@ -79,13 +63,30 @@ const rightLineClass = computed(() => {
     :style="{ gridColumn, gridRow }"
     @click="isToggleButton && emit('toggle')"
   >
-    <span class="h-px flex-1 min-w-3" :class="leftLineClass" />
+    <!-- With now on it, the line is the now marker's, which fades out around text. -->
+    <span
+      class="flex-1 min-w-3"
+      :class="[
+        lineClass,
+        isNow
+          ? 'h-0.5 mask-[linear-gradient(to_right,black_calc(100%-1.25rem),transparent)]'
+          : 'h-px',
+      ]"
+    />
     <span
       class="min-w-0 truncate"
       :class="to && '[@media(hover:hover)]:group-hover/divider:underline'"
     >
       {{ label }}
     </span>
-    <span class="h-px flex-1 min-w-3" :class="rightLineClass" />
+    <span
+      class="flex-1 min-w-3"
+      :class="[
+        lineClass,
+        isNow
+          ? 'h-0.5 mask-[linear-gradient(to_left,black_calc(100%-1.25rem),transparent)]'
+          : 'h-px',
+      ]"
+    />
   </component>
 </template>

@@ -56,7 +56,9 @@ export function nowMarkerOf(
       firstRow <= row.gridRow && row.gridRow <= lastRow,
   ) ?? { firstRow: row.gridRow, lastRow: row.gridRow };
   const holdsOnDivider =
-    row.kind !== 'lesson' && cell.firstRow === cell.lastRow;
+    row.kind !== 'lesson' &&
+    row.kind !== 'cancelled' &&
+    cell.firstRow === cell.lastRow;
   const start =
     timed.find(({ row: { gridRow } }) => gridRow === cell.firstRow)?.minutes ??
     first.minutes;

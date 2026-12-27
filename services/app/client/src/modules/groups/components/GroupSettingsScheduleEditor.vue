@@ -198,6 +198,7 @@ watch(selectedPage, (page) => (shownDay.value = props.days[page]));
         :is-clickable="isEditable"
         :has-context-menu="isEditable"
         :selected-lesson-ids="selectedLessonIds"
+        names-every-course
         :can-add-lesson="isEditable && individualCourses"
         :time="dayLayout.differingTimeOf(group)"
         :get-display-name="getDisplayName"
@@ -226,7 +227,7 @@ watch(selectedPage, (page) => (shownDay.value = props.days[page]));
               slot: row.slot,
             })
           "
-          class="min-h-13.5 border border-dashed hover:border-action/50 hover:bg-action/5 rounded-md max-xs:rounded-lg transition-all flex items-center justify-center group cursor-pointer"
+          class="min-h-13.5 border border-dashed hover:border-action/50 hover:bg-action/5 rounded-xl transition-all flex items-center justify-center group cursor-pointer"
           :class="
             isActiveField(day, row.slot)
               ? 'border-action bg-action/10'

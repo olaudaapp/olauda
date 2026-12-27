@@ -23,6 +23,7 @@ import { useScheduleDayAgenda } from '@/modules/schedule/composables/useSchedule
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useScheduleLessonMenu } from '@/modules/schedule/composables/useScheduleLessonMenu';
+import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupScheduleSettingsRoute } from '@/modules/groups/utils/routes';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
@@ -32,6 +33,7 @@ import { useScheduleMonthZoom } from '@/modules/schedule/composables/useSchedule
 import { useWeekCache } from '@/modules/schedule/composables/useWeekCache';
 import type {
   Lesson,
+  LessonFreeTime,
   LessonGroup,
   ScheduleLayout,
   ScheduleNowLabel,
@@ -63,6 +65,7 @@ import {
 } from '@/modules/schedule/utils/slotTimes';
 import { useHolidayLabel } from '@/modules/schedule/composables/useHolidayLabel';
 
+import { formatTimeOfDay } from '@/common/utils/timeOfDay';
 import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
 import { dayOfPage, weekOfPage } from '@/modules/schedule/utils/schedulePages';
 import {
@@ -154,6 +157,8 @@ const showCalendarModal = ref(false);
 const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
+// Tells the lessons which course goes without saying.
+void useSubjectStore().loadSubjects(groupId);
 
 /*
  * Above the days lie the months, one page running on through the
@@ -367,7 +372,8 @@ interface DayRows {
  * read as free time; a break between two of them belongs to it and gets no
  * row on its day. Counting its breaks, free time also takes in the ones
  * right before and after it: the one before keeps its row, whose time is
- * where the free time starts, but no divider.
+ * where the free time starts, but no divider. Lessons cancelled before the
+ * first or after the last one take a single row each.
  */
 const rowsOfDay = (
   layout: ScheduleLayout,
@@ -415,7 +421,10 @@ const rowsOfDay = (
 
   const labelledRows = new Set(breaks.map((row) => row.gridRow));
   layout.rows.forEach((row) => {
-    if (row.kind === 'lesson' && row.slot <= lastShownSlot) {
+    if (
+      row.kind === 'cancelled' ||
+      (row.kind === 'lesson' && row.slot <= lastShownSlot)
+    ) {
       labelledRows.add(row.gridRow);
     }
   });
@@ -577,6 +586,57 @@ const markerOf = (day: number, week: number) =>
 const isNowIn = (span: RowSpan, marker: NowMarker | null) =>
   marker?.firstRow === span.firstRow && marker.lastRow === span.lastRow;
 
+/** The lessons now is in, if it is in any. */
+const lessonsNow = (day: number, week: number) => {
+  const marker = markerOf(day, week);
+  const { gridRowOfSlot } = dayLayoutOf(day, week);
+  return lessonGroupsOf(day, week).find(({ lessons }) => {
+    const { firstSlot, lastSlot } = lessonsSlotRange(lessons);
+    return isNowIn(
+      {
+        firstRow: gridRowOfSlot(firstSlot),
+        lastRow: gridRowOfSlot(lastSlot),
+      },
+      marker,
+    );
+  })?.lessons;
+};
+
+const freeTimeNow = (day: number, week: number) =>
+  freeBlocksOf(day, week).find((block) => isNowIn(block, markerOf(day, week)));
+
+/** Counts down once it has begun, unless set to keep telling when it ends. */
+const freeTimeText = (until: number, isNow: boolean) =>
+  isNow && settings.value.nowMarkerTime === 'remaining'
+    ? t('schedule.free_left', { minutes: until - minutesToday.value })
+    : t('schedule.free_until', { time: formatTimeOfDay(until) });
+
+/** A lesson counts down for itself once now is in it and nothing beside it. */
+const lessonFreeTimeIn =
+  (week: number) =>
+  (lesson: Lesson): LessonFreeTime | undefined => {
+    const until = scheduleOfWeek(week).freeUntilOf(lesson);
+    if (until === null) return undefined;
+    const current = lessonsNow(lesson.day, week);
+    const isNow = current?.length === 1 && current[0]?.id === lesson.id;
+    return { text: freeTimeText(until, isNow), isNow };
+  };
+
+/**
+ * Where now is drawn. Parallel courses all take place at once, so they are
+ * outlined together instead of a line running through one of them.
+ */
+const drawnMarkerOf = (day: number, week: number) => {
+  const current = lessonsNow(day, week);
+  if (current && current.length > 1) return { marker: null };
+  const free = freeTimeNow(day, week);
+  return {
+    marker: markerOf(day, week),
+    hasLine: !!current || !!free,
+    label: free && freeTimeText(free.time.end, true),
+  };
+};
+
 const deadlineCountdownText = (minutesLeft: number) => {
   const countdown = formatDeadlineCountdown(minutesLeft);
   return countdown.unit === 'hours'
@@ -591,7 +651,7 @@ const compactCountdownText = (minutesLeft: number) => {
     : t('schedule.minutes', { minutes: countdown.value });
 };
 
-/** Like a break's divider, free time holding now counts down on its own. */
+/** Free time holding now counts down on its own, as a break's divider does. */
 const nowLabelOf = (day: number, week: number): ScheduleNowLabel | null => {
   const marker = markerOf(day, week);
   if (!marker) return null;
@@ -620,7 +680,10 @@ const nowLabelOf = (day: number, week: number): ScheduleNowLabel | null => {
   if (
     marker.labelRow === null ||
     marker.minutesLeft === null ||
-    freeBlocksOf(day, week).some((block) => isNowIn(block, marker))
+    freeTimeNow(day, week) ||
+    lessonsNow(day, week)?.some(
+      (lesson) => lessonFreeTimeIn(week)(lesson)?.isNow,
+    )
   ) {
     return null;
   }
@@ -689,39 +752,27 @@ const shownDivider = (
   };
 };
 
-/**
- * Free time says how long it lasts, or once now is in it, how long it has
- * left, unless set to keep its duration.
- */
-const shownFreeBlock = (
-  { time, includesBreaks, ...block }: Omit<FreeBlock, 'key'>,
-  marker: NowMarker | null,
-) => {
-  const isNow = isNowIn(block, marker);
-  if (isNow && settings.value.nowMarkerTime === 'remaining') {
-    return {
+/** Free time says how long it lasts; once now is in it, the now marker does. */
+const shownFreeBlocks = (day: number, week: number) =>
+  freeBlocksOf(day, week)
+    .filter((block) => !isNowIn(block, markerOf(day, week)))
+    .map(({ time, includesBreaks, ...block }) => ({
       ...block,
-      detail: t('schedule.free_left', {
-        minutes: time.end - minutesToday.value,
-      }),
-      isNow,
-    };
-  }
-  return {
-    ...block,
-    detail: t(
-      includesBreaks ? 'schedule.free_with_breaks' : 'schedule.minutes',
-      { minutes: time.end - time.start },
-    ),
-    isNow,
-  };
-};
+      detail: t(
+        includesBreaks ? 'schedule.free_with_breaks' : 'schedule.minutes',
+        { minutes: time.end - time.start },
+      ),
+    }));
 
 /** A lesson opens on the date it takes place in the week it is shown in. */
 const lessonRouteIn = (week: number) => (lesson: Lesson) => {
   const date = dateOf(lesson.day, week);
   return scheduleLessonRoute(groupId, isoDate(date), lesson.id);
 };
+
+/** The lesson open beside the schedule, on the one date it was opened for. */
+const openLessonIdOn = (day: number, week: number) =>
+  isoDate(dateOf(day, week)) === route.params.date ? lessonId.value : undefined;
 
 /*
  * Whoever may act on a lesson opens its menu by holding it, as a task's menu
@@ -969,10 +1020,9 @@ const isEmptyScheduleDay = (day: number, week: number) =>
             />
 
             <ScheduleFreeBlock
-              v-for="{ key, ...block } in freeBlocksOf(day, week)"
+              v-for="{ key, ...block } in shownFreeBlocks(day, week)"
               :key="key"
-              v-bind="shownFreeBlock(block, markerOf(day, week))"
-              @toggle-time="toggleNowMarkerTime"
+              v-bind="block"
             />
 
             <ScheduleHolidayBlock
@@ -989,7 +1039,10 @@ const isEmptyScheduleDay = (day: number, week: number) =>
             >
               {{ t('schedule.day.no_lessons') }}
             </BaseEmptyState>
-            <ScheduleNowMarker :marker="markerOf(day, week)" />
+            <ScheduleNowMarker
+              v-bind="drawnMarkerOf(day, week)"
+              @toggle-time="toggleNowMarkerTime"
+            />
 
             <ScheduleCellSkeleton
               v-for="row in skeletonRows"
@@ -997,7 +1050,6 @@ const isEmptyScheduleDay = (day: number, week: number) =>
               :grid-column="column"
               :grid-row="row.gridRow"
               :slot-number="row.slot"
-              radius="lg"
             />
 
             <ScheduleLessonGroup
@@ -1006,8 +1058,10 @@ const isEmptyScheduleDay = (day: number, week: number) =>
               :group="lessons"
               :get-display-name="getDisplayName"
               :lesson-route="lessonRouteIn(week)"
-              :marks-current-lesson="split"
+              :open-lesson-id="openLessonIdOn(day, week)"
+              :is-now="lessons.length > 1 && lessonsNow(day, week) === lessons"
               :lesson-has-notes="lessonHasNotesIn(week)"
+              :lesson-free-time="lessonFreeTimeIn(week)"
               :has-context-menu="hasLessonMenu"
               :time="layout.differingTimeOf(lessons)"
               :style="layout.groupStyle(lessons, column)"

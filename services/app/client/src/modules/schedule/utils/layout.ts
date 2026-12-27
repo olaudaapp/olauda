@@ -8,15 +8,21 @@ import type {
 } from '@/modules/schedule/types';
 import { lessonsSlotRange, type SlotRange } from './lesson';
 import { breaksOn } from './breaks';
-import { formatMinuteRange, slotRangeMinutes } from './slotTimes';
+import {
+  formatMinuteRange,
+  slotRangeMinutes,
+  slotStartMinutes,
+} from './slotTimes';
 import { formatTimeOfDay } from '@/common/utils/timeOfDay';
 import { clamp } from '@/common/utils/clamp';
 
 /** The day headers take the first row. */
 const FIRST_SLOT_ROW = 2;
-const MIN_CELL_HEIGHT_PX = 58;
+const MIN_CELL_HEIGHT_PX = 62;
 /** Each lesson a cell stacks needs this much, so parallel courses stay legible. */
-const STACKED_LESSON_HEIGHT_PX = 54;
+const STACKED_LESSON_HEIGHT_PX = 58;
+/** A lesson that shows nothing but its name and that it is cancelled. */
+const CANCELLED_LESSON_HEIGHT_PX = 40;
 /** Extra vertical track between adjacent separators (day end and deadlines). */
 const SEPARATOR_GAP_ROW = '0.75rem';
 
@@ -37,12 +43,20 @@ export interface ScheduleLayoutOptions {
   dayEndSlots?: ReadonlySet<number>;
   /** Slots that run into the next one without a gap, as a cell spanning both does. */
   joinedSlots?: ReadonlySet<number>;
+  /** First slot to lay out rows for; the day's first by default. */
+  minSlot?: number;
   /**
    * Last slot to lay out rows for; defaults to `config.totalSlots`. A phone
    * day stops at its last shown lesson so deadlines below day end follow
    * directly without empty slot rows in between.
    */
   maxSlot?: number;
+  /**
+   * Cells before `minSlot` or past `maxSlot` whose lessons are all cancelled.
+   * Each gets one row instead of its slots' rows, which would read as time to
+   * attend.
+   */
+  cancelledCells?: readonly SlotRange[];
   /**
    * Minutes since midnight of after-end-of-day deadlines per day. Each
    * distinct `(minutes, occurrence)` gets a row below the lessons, spaced
@@ -116,18 +130,42 @@ export function buildScheduleLayout(
     breaksInFreeTime = () => new Set(),
     dayEndSlots = new Set(),
     joinedSlots = new Set(),
+    minSlot = 1,
     maxSlot = config.totalSlots,
+    cancelledCells = [],
     deadlinesByDay,
   }: ScheduleLayoutOptions = {},
 ): ScheduleLayout {
   const rows: ScheduleRow[] = [];
   const rowSizes: string[] = [];
   const lessonGridRows = new Map<number, number>();
+  const cancelledSlots = new Set<number>();
   /** The time most days start each slot at, which its row names. */
   const sharedStarts = new Map<number, number>();
   const lastSlot = clamp(maxSlot, 0, config.totalSlots);
   let gridRow = FIRST_SLOT_ROW;
-  for (let slot = 1; slot <= lastSlot; slot++) {
+
+  const addCancelledCells = (cells: readonly SlotRange[]) => {
+    const sharedStartOf = (slot: number) =>
+      mostCommon(days.map((day) => slotStartMinutes(config, day, slot)));
+    for (const cell of cells) {
+      for (let slot = cell.firstSlot; slot <= cell.lastSlot; slot++) {
+        lessonGridRows.set(slot, gridRow);
+        sharedStarts.set(slot, sharedStartOf(slot));
+        cancelledSlots.add(slot);
+      }
+      rows.push({
+        kind: 'cancelled',
+        gridRow: gridRow++,
+        ...cell,
+        startTime: formatTimeOfDay(sharedStartOf(cell.firstSlot)),
+      });
+      rowSizes.push('auto');
+    }
+  };
+
+  addCancelledCells(cancelledCells.filter((cell) => cell.lastSlot < minSlot));
+  for (let slot = minSlot; slot <= lastSlot; slot++) {
     const ranges = days.map((day) => ({
       day,
       ...slotRangeMinutes(config, day, slot),
@@ -178,6 +216,8 @@ export function buildScheduleLayout(
     }
   }
 
+  addCancelledCells(cancelledCells.filter((cell) => cell.lastSlot >= minSlot));
+
   if (deadlinesByDay && deadlinesByDay.size > 0) {
     const maxCountByMinute = new Map<number, number>();
     for (const day of days) {
@@ -196,7 +236,11 @@ export function buildScheduleLayout(
       const count = maxCountByMinute.get(minutes) ?? 0;
       for (let occurrence = 0; occurrence < count; occurrence++) {
         const previous = rows.at(-1);
-        if (previous && previous.kind !== 'lesson') {
+        if (
+          previous &&
+          previous.kind !== 'lesson' &&
+          previous.kind !== 'cancelled'
+        ) {
           rowSizes.push(SEPARATOR_GAP_ROW);
           gridRow++;
         }
@@ -234,10 +278,9 @@ export function buildScheduleLayout(
 
   const groupStyle = (group: readonly Lesson[], gridColumn: number) => {
     const { firstSlot, lastSlot } = lessonsSlotRange(group);
-    const minHeight = Math.max(
-      MIN_CELL_HEIGHT_PX,
-      group.length * STACKED_LESSON_HEIGHT_PX,
-    );
+    const minHeight = cancelledSlots.has(firstSlot)
+      ? group.length * CANCELLED_LESSON_HEIGHT_PX
+      : Math.max(MIN_CELL_HEIGHT_PX, group.length * STACKED_LESSON_HEIGHT_PX);
     return {
       gridColumn: String(gridColumn),
       gridRow: `${gridRowOfSlot(firstSlot)} / ${gridRowOfSlot(lastSlot) + 1}`,

@@ -90,6 +90,14 @@ export type ScheduleRow =
     }
   | { kind: 'dayEnd'; gridRow: number; afterSlot: number; startTime: string }
   | {
+      /** A cell before the day's first or after its last lesson, all cancelled. */
+      kind: 'cancelled';
+      gridRow: number;
+      firstSlot: number;
+      lastSlot: number;
+      startTime: string;
+    }
+  | {
       kind: 'deadline';
       gridRow: number;
       /** Minutes since midnight of the deadline(s) placed on this row. */
@@ -120,6 +128,13 @@ export interface ScheduleNowLabel {
   text: string | null;
   /** Selecting the label switches between time left and duration. */
   toggleable?: boolean;
+}
+
+/** How long the time a cancelled lesson leaves free lasts. */
+export interface LessonFreeTime {
+  text: string;
+  /** Now is in it. */
+  isNow: boolean;
 }
 
 /** What a phone shows for one day, laid out on a grid of its own. */

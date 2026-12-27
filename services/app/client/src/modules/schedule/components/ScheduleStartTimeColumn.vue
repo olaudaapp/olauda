@@ -54,34 +54,31 @@ const { t } = useI18n();
     <span v-if="row.kind === 'lesson'" class="font-bold text-lg text-on-ghost">
       {{ row.slot }}
     </span>
-    <!-- The ring widens the pill without moving the label it takes over. -->
+    <span v-if="row.kind === 'cancelled'" class="text-lg font-bold">
+      {{
+        row.firstSlot === row.lastSlot
+          ? row.firstSlot
+          : `${row.firstSlot}–${row.lastSlot}`
+      }}
+    </span>
     <button
-      v-if="row.gridRow === nowLabel?.gridRow && nowLabel.toggleable"
+      v-else-if="row.gridRow === nowLabel?.gridRow && nowLabel.toggleable"
       type="button"
       :aria-label="`${nowLabel.text ?? row.startTime}, ${t('schedule.actions.toggle_time_display')}`"
-      class="rounded-full px-0.5 min-w-11 text-center text-xs tabular-nums ring-2 transition-colors duration-300 cursor-pointer touch-target after:min-w-11 after:min-h-11"
-      :class="
-        nowLabel.text !== null
-          ? 'bg-accent ring-accent text-on-accent font-semibold'
-          : 'ring-accent/45 text-accent font-semibold'
-      "
+      class="min-w-11 text-center text-xs font-medium tabular-nums text-accent transition-colors duration-300 cursor-pointer touch-target after:min-w-11 after:min-h-11"
       @click="emit('toggle-now-time')"
     >
       {{ nowLabel.text ?? row.startTime }}
     </button>
     <span
       v-else
-      class="rounded-full px-0.5 min-w-11 text-center text-xs tabular-nums ring-2 transition-colors duration-300"
-      :class="
-        row.gridRow === nowLabel?.gridRow && nowLabel.text !== null
-          ? 'bg-accent ring-accent text-on-accent font-semibold'
-          : 'ring-transparent'
-      "
+      class="min-w-11 text-center text-xs tabular-nums transition-colors duration-300"
+      :class="{
+        'font-medium text-accent': row.gridRow === nowLabel?.gridRow,
+      }"
     >
       {{
-        row.gridRow === nowLabel?.gridRow && nowLabel.text !== null
-          ? nowLabel.text
-          : row.startTime
+        (row.gridRow === nowLabel?.gridRow && nowLabel.text) || row.startTime
       }}
     </span>
   </component>

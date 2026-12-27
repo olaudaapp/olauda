@@ -111,4 +111,29 @@ describe('now marker', () => {
       minutesLeft: null,
     });
   });
+
+  it('runs through a cancelled lesson before the first one', () => {
+    const rows: ScheduleRow[] = [
+      {
+        kind: 'cancelled',
+        gridRow: 2,
+        firstSlot: 1,
+        lastSlot: 2,
+        startTime: '08:00',
+      },
+      lesson(3, '10:00'),
+      { kind: 'dayEnd', gridRow: 4, afterSlot: 3, startTime: '10:45' },
+    ];
+    const cells = [
+      { firstRow: 2, lastRow: 2 },
+      { firstRow: 3, lastRow: 3 },
+    ];
+    expect(nowMarkerOf(rows, cells, at('08:30'))).toEqual({
+      firstRow: 2,
+      lastRow: 2,
+      progress: 0.25,
+      labelRow: 2,
+      minutesLeft: 90,
+    });
+  });
 });

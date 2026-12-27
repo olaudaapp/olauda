@@ -140,3 +140,75 @@ describe('week layout', () => {
     ]);
   });
 });
+
+describe('cancelled cells past the last lesson', () => {
+  const config: ScheduleConfig = {
+    startTime: '08:00',
+    totalSlots: 8,
+    lessonDurationMins: 45,
+    breaks: {},
+    dayBreaks: {},
+  };
+  const layout = buildScheduleLayout(config, [1], {
+    dayEndSlots: new Set([2]),
+    maxSlot: 2,
+    cancelledCells: [{ firstSlot: 4, lastSlot: 5 }],
+    deadlinesByDay: new Map([[1, [16 * 60]]]),
+  });
+
+  it('take one row each, between the end of the day and its deadlines', () => {
+    expect(layout.rows.map(({ kind, gridRow }) => [kind, gridRow])).toEqual([
+      ['lesson', 2],
+      ['lesson', 3],
+      ['dayEnd', 4],
+      ['cancelled', 5],
+      ['deadline', 6],
+    ]);
+  });
+
+  it('hold their lessons in that row, without the height of a lesson', () => {
+    const style = layout.groupStyle(group(4, 2).lessons, 2);
+    expect(style.gridRow).toBe('5 / 6');
+    expect(style.minHeight).not.toBe(
+      layout.groupStyle(group(1).lessons, 2).minHeight,
+    );
+  });
+
+  it('name no time of their own, which is the usual one', () => {
+    expect(layout.differingTimeOf(group(4, 2).lessons)).toBeNull();
+  });
+});
+
+describe('cancelled cells before the first lesson', () => {
+  const layout = buildScheduleLayout(
+    {
+      startTime: '08:00',
+      totalSlots: 8,
+      lessonDurationMins: 45,
+      breaks: { 2: 20 },
+      dayBreaks: {},
+    },
+    [1],
+    {
+      breaksBeforeSlot: () => Infinity,
+      minSlot: 3,
+      maxSlot: 4,
+      cancelledCells: [{ firstSlot: 1, lastSlot: 2 }],
+    },
+  );
+
+  it('take one row each, with no break before the first lesson', () => {
+    expect(
+      layout.rows.map(({ kind, gridRow, startTime }) => [
+        kind,
+        gridRow,
+        startTime,
+      ]),
+    ).toEqual([
+      ['cancelled', 2, '08:00'],
+      ['lesson', 3, '09:50'],
+      ['lesson', 4, '10:35'],
+    ]);
+    expect(layout.gridRowOfSlot(2)).toBe(2);
+  });
+});

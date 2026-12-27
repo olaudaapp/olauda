@@ -18,6 +18,7 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Holiday, Lesson, Substitution } from '@/modules/schedule/types';
 import {
   groupOverlappingLessons,
+  lessonGroupsByDay,
   lessonLastSlot,
   lessonsSlotRange,
 } from '@/modules/schedule/utils/lesson';
@@ -53,6 +54,12 @@ import { holidayOn } from '@/modules/schedule/utils/holidays';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
+import {
+  daySlots,
+  freeUntilMinutes,
+  isAttended,
+  type DayCells,
+} from '@/modules/schedule/utils/cancelledLessons';
 import type { ScheduleDeadline } from '@/modules/schedule/utils/deadlines';
 import { useScheduleDeadlines } from './useScheduleDeadlines';
 import { useScheduleDisplay } from './useScheduleDisplay';
@@ -377,13 +384,26 @@ export function useSchedule(
       (lesson) => days.value.includes(lesson.day) && !holidays.has(lesson.day),
     );
     const groupedLessons = groupOverlappingLessons(effectiveLessons);
+    const groupsOfDay = lessonGroupsByDay(groupedLessons);
     /** The last slot of each day that shows a lesson at all. */
     const lastShownSlotByDay = lastSlotByDayOf(effectiveLessons);
+    const attendedLessons = effectiveLessons.filter(isAttended);
     /** The last slot of each day the member actually has to attend. */
-    const lastAttendedSlotByDay = lastSlotByDayOf(
-      effectiveLessons.filter(
-        (lesson) => !lesson.cancelled && !lesson.outsideCourseSelection,
-      ),
+    const lastAttendedSlotByDay = lastSlotByDayOf(attendedLessons);
+    const daySlotsByDay = new Map(
+      [...groupsOfDay].map(([day, groups]) => [day, daySlots(groups)]),
+    );
+
+    const freeUntilByLesson = new Map(
+      effectiveLessons.map((lesson) => [
+        lesson.id,
+        freeUntilMinutes(
+          lesson,
+          effectiveLessons.filter(({ day }) => day === lesson.day),
+          scheduleConfig.value,
+          hasCourseSelection.value,
+        ),
+      ]),
     );
 
     const freeRunsByDay = new Map(
@@ -397,7 +417,10 @@ export function useSchedule(
                 {},
               )
             : [];
-        return [day, runs];
+        // Before the first lesson, the cancelled ones already tell how long
+        // the member is free.
+        const firstSlot = daySlotsByDay.get(day)?.firstSlot ?? 1;
+        return [day, runs.filter((run) => run.firstSlot >= firstSlot)];
       }),
     );
     const freeRunsOfDay = (day: number) => freeRunsByDay.get(day) ?? [];
@@ -464,7 +487,10 @@ export function useSchedule(
      * no day of the layout shows a break in are left out instead of staying
      * empty. While loading, every break holds its place for the skeletons.
      */
-    const buildLayout = (dayList: readonly number[], maxSlot?: number) =>
+    const buildLayout = (
+      dayList: readonly number[],
+      { firstSlot, lastSlot, cancelledCells }: Partial<DayCells> = {},
+    ) =>
       loadingLessons.value
         ? buildScheduleLayout(scheduleConfig.value, dayList, {
             breaksBeforeSlot: () => Infinity,
@@ -479,7 +505,9 @@ export function useSchedule(
               dayList.flatMap((day) => lastAttendedSlotByDay.get(day) ?? []),
             ),
             joinedSlots: slotsJoinedToNext(dayList.flatMap(cellsOfDay)),
-            maxSlot,
+            minSlot: firstSlot,
+            maxSlot: lastSlot,
+            cancelledCells,
             deadlinesByDay: deadlineMinutesByDay,
           });
 
@@ -498,12 +526,11 @@ export function useSchedule(
       dayLayouts: new Map(
         days.value.map((day) => [
           day,
-          buildLayout(
-            [day],
-            lastShownSlotByDay.get(day) || scheduleConfig.value.totalSlots,
-          ),
+          buildLayout([day], daySlotsByDay.get(day)),
         ]),
       ),
+      /** When the time a cancelled lesson leaves free ends, if it leaves any. */
+      freeUntilOf: (lesson: Lesson) => freeUntilByLesson.get(lesson.id) ?? null,
     };
   });
 

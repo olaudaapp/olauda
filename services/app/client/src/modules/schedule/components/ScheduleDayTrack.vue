@@ -265,7 +265,7 @@ const panels = computed(() => {
           v-for="{ page, day, week, panel } in panels"
           :key="page"
           :data-page="page"
-          class="grid grid-cols-[2.5rem_1fr] gap-2 w-full col-start-1 row-start-1 self-start [--schedule-sticky-top:calc(var(--schedule-view-top)-var(--panel-drop))]"
+          class="grid grid-cols-[2.5rem_1fr] gap-x-3 gap-y-2 w-full col-start-1 row-start-1 self-start [--schedule-sticky-top:calc(var(--schedule-view-top)-var(--panel-drop))]"
           :class="{ 'transition-transform duration-300 ease-out': settling }"
           :style="[
             panelStyle(page),

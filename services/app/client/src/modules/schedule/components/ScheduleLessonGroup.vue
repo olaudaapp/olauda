@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import type { RouteLocationRaw } from 'vue-router';
 import { Clock, Plus } from '@lucide/vue';
 import ScheduleLessonItem from './ScheduleLessonItem.vue';
-import type { Lesson } from '@/modules/schedule/types';
+import type { Lesson, LessonFreeTime } from '@/modules/schedule/types';
 import { lessonsSlotRange } from '@/modules/schedule/utils/lesson';
 
 const props = withDefaults(
@@ -12,10 +12,17 @@ const props = withDefaults(
     group: Lesson[];
     /** Where each lesson's card links to, for cards that open the lesson. */
     lessonRoute?: (lesson: Lesson) => RouteLocationRaw;
-    /** Accents the card of the lesson whose route is open. */
-    marksCurrentLesson?: boolean;
+    /** The lesson open beside the schedule, whose card stands out. */
+    openLessonId?: string;
+    /**
+     * Now is in the cell's lessons, which an outline around all of them shows.
+     * Parallel courses need it: a line would run through only one of them.
+     */
+    isNow?: boolean;
     /** Whether notes were taken in the lesson, which its card then shows. */
     lessonHasNotes?: (lesson: Lesson) => boolean;
+    /** How long a cancelled lesson leaves the member free, if it does. */
+    lessonFreeTime?: (lesson: Lesson) => LessonFreeTime | undefined;
     /** Every lesson of the cell, or only those the predicate accepts. */
     isClickable?: boolean | ((lesson: Lesson) => boolean);
     /** Non-selectable context lessons rendered quietly behind selectable ones. */
@@ -24,6 +31,8 @@ const props = withDefaults(
     /** Matches a lesson by its own id or the id it was expanded from. */
     selectedLessonIds?: ReadonlySet<string>;
     singleSelect?: boolean;
+    /** Names every course, also the member's own, among all of the group's. */
+    namesEveryCourse?: boolean;
     canAddLesson?: boolean;
     /** When the cell takes place, for a day whose times differ from the rows'. */
     time?: string | null;
@@ -60,9 +69,8 @@ const lessonHasContextMenu = (lesson: Lesson) =>
     ? props.hasContextMenu(lesson)
     : props.hasContextMenu;
 
-const allMuted = computed(
-  () => props.group.length > 0 && props.group.every(isLessonMuted),
-);
+/** Muted lessons have no card, so the others no longer join up to one block. */
+const standsApart = computed(() => props.group.some(isLessonMuted));
 
 const isLessonSelected = (lesson: Lesson) =>
   !!props.selectedLessonIds &&
@@ -89,12 +97,8 @@ const periodLabel = (lesson: Lesson) => {
 
 <template>
   <div
-    class="rounded-lg border flex flex-col overflow-hidden z-[2]"
-    :class="
-      allMuted
-        ? 'border-dashed border-ghost-border shadow-none'
-        : 'bg-surface border-ghost-border shadow-input'
-    "
+    class="@container z-[2] flex flex-col gap-0.5 rounded-xl"
+    :class="{ 'outline-2 outline-offset-2 outline-accent': isNow }"
   >
     <span
       v-if="time"
@@ -104,16 +108,17 @@ const periodLabel = (lesson: Lesson) => {
       {{ time }}
     </span>
 
-    <!-- The cell clips what reaches past a card, so the card draws its focus
-         outline inside. -->
     <ScheduleLessonItem
       v-for="(lesson, index) in group"
       :key="index"
       :lesson="lesson"
-      :has-border="index < group.length - 1"
+      :is-stacked="group.length > 1"
+      :stands-apart="standsApart"
       :period-label="periodLabel(lesson)"
+      :names-course="namesEveryCourse"
       :to="lessonRoute?.(lesson)"
-      :marks-current="marksCurrentLesson"
+      :is-open="openLessonId === lesson.id"
+      :free-time="lessonFreeTime?.(lesson)"
       :has-notes="lessonHasNotes?.(lesson) ?? false"
       :is-clickable="isLessonClickable(lesson)"
       :is-muted="isLessonMuted(lesson)"
@@ -130,7 +135,7 @@ const periodLabel = (lesson: Lesson) => {
       v-if="canAddLesson"
       type="button"
       :aria-label="t('schedule.actions.add_parallel_lesson')"
-      class="flex items-center justify-center gap-1 py-1 border-t border-dashed border-ghost-border text-on-ghost-muted hover:text-action hover:bg-action/5 transition-colors cursor-pointer"
+      class="flex items-center justify-center gap-1 py-1 rounded-xl border border-dashed border-ghost-border text-on-ghost-muted hover:text-action hover:bg-action/5 transition-colors cursor-pointer"
       @click.stop="emit('add-lesson')"
     >
       <Plus :size="16" />

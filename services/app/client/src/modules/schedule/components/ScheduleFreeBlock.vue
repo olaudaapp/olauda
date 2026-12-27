@@ -6,12 +6,6 @@ defineProps<{
   firstRow: number;
   lastRow: number;
   detail: string;
-  /** Where now is, so it carries on from the now marker's label. */
-  isNow?: boolean;
-}>();
-
-const emit = defineEmits<{
-  (e: 'toggle-time'): void;
 }>();
 
 const { t } = useI18n();
@@ -26,20 +20,6 @@ const { t } = useI18n();
     }"
   >
     <span class="text-base font-bold">{{ t('schedule.free') }}</span>
-    <button
-      v-if="isNow"
-      type="button"
-      :aria-label="t('schedule.actions.toggle_time_display')"
-      class="rounded-md px-1.5 py-0.5 text-xs tabular-nums text-accent font-medium transition-colors duration-300 cursor-pointer touch-target after:min-w-11 after:min-h-11"
-      @click="emit('toggle-time')"
-    >
-      {{ detail }}
-    </button>
-    <span
-      v-else
-      class="text-xs tabular-nums text-on-ghost-muted transition-colors duration-300"
-    >
-      {{ detail }}
-    </span>
+    <span class="text-xs tabular-nums text-on-ghost-muted">{{ detail }}</span>
   </div>
 </template>
