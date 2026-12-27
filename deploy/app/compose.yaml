@@ -83,7 +83,8 @@ services:
   client:
     image: ghcr.io/olaudaapp/olauda-app-client:${APP_CLIENT_IMAGE_TAG:?}
     restart: unless-stopped
-    # Static files only, so no route to anything but the proxy.
+    # Static files only, so no route to anything but the proxy, and on its
+    # network the API, which writes the previews of invite links.
     networks:
       proxy:
         aliases: [olauda-app-client]

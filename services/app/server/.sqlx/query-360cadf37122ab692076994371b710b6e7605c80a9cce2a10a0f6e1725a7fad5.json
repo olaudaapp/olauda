@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.preferences->>'language' AS language\n               FROM group_invites gi\n               JOIN users u ON u.id = gi.created_by\n               WHERE gi.token = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "language",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "360cadf37122ab692076994371b710b6e7605c80a9cce2a10a0f6e1725a7fad5"
+}

@@ -15,6 +15,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(create_group).layer(rate_limit::group_creation()))
         .routes(routes!(get_groups_status))
         .routes(routes!(get_invite))
+        .routes(routes!(get_invite_link_preview))
         .routes(routes!(accept_invite).layer(rate_limit::per_visit()))
 }
 

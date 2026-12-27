@@ -23,7 +23,7 @@ import { SeedFiles } from './files.mjs';
 import { GroupSeed } from './group.mjs';
 import { PERSONAS, classmates } from './people.mjs';
 import * as platform from './platform.mjs';
-import { id } from './random.mjs';
+import { id, inviteToken } from './random.mjs';
 import { Rows } from './rows.mjs';
 import {
   FRENCH_CLASS,
@@ -269,7 +269,7 @@ function addInvites(rows, group, now) {
   const invite = (name, createdHoursAgo, expiresInHours, rest = {}) =>
     rows.add('group_invites', {
       id: id('invite', name),
-      token: (id('token', name) + id('token 2', name)).replaceAll('-', ''),
+      token: inviteToken('invite', name),
       tenant_id: group.id,
       created_by: group.members[0].user.id,
       created_at: new Date(now.getTime() - createdHoursAgo * HOUR_MS),

@@ -4846,6 +4846,47 @@
         }
       }
     },
+    "/invites/{token}/link-preview": {
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "The tags messengers build an invite link's preview from, for the head of\nthe link's page.",
+        "operationId": "get_invite_link_preview",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/invites/{token}/accept": {
       "post": {
         "tags": [

@@ -5,6 +5,7 @@ use crate::{
         cloudinary::{Cloudinary, Delivery},
         extractors::TenantContext,
         group_type::GroupType,
+        locale::Locale,
         names::DisplayName,
         open_holidays::HolidayRegion,
         permission::{GroupPermissions, Standing},
@@ -18,6 +19,7 @@ use crate::{
             InviteCreatedDto, InvitePreviewDto, ScheduleConfigDto,
         },
         invite_token::InviteToken,
+        link_preview::LinkPreview,
         member_policy::{self, Caller, Target},
     },
     holidays::dto::HolidayRegionDto,
@@ -567,6 +569,34 @@ impl GroupService {
             member_count: invite.member_count,
             already_member: invite.viewer_is_member,
             group_id: invite.viewer_is_member.then_some(invite.group_id),
+        })
+    }
+
+    /// What messengers show under the link. Their request says nothing about
+    /// who reads the chat, so the text is in the language of whoever created
+    /// the invite.
+    pub async fn get_link_preview(&self, token: &InviteToken) -> AppResult<LinkPreview> {
+        let invite = self
+            .find_open_invite(token, None)
+            .await?
+            .ok_or(AppError::InvalidInvite)?;
+        let language = sqlx::query_scalar!(
+            r#"SELECT u.preferences->>'language' AS language
+               FROM group_invites gi
+               JOIN users u ON u.id = gi.created_by
+               WHERE gi.token = $1"#,
+            token.as_str()
+        )
+        .fetch_optional(&self.db)
+        .await?
+        .flatten();
+
+        Ok(LinkPreview {
+            group_name: invite.group_name,
+            picture_url: invite
+                .avatar_public_id
+                .map(|id| self.cloudinary.image_url(&id, Delivery::LinkPreview)),
+            locale: Locale::from_stored(language.as_deref()),
         })
     }
 

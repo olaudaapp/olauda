@@ -1,3 +1,7 @@
-# No indexing for authenticated dashboard application
+# No indexing for authenticated dashboard application. Messengers that follow
+# these rules still get to read an invite's preview and the icon it may show;
+# the page itself tells search engines to leave it out (index.html).
 User-agent: *
+Allow: /invite/
+Allow: /icon-512.png
 Disallow: /

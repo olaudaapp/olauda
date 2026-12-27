@@ -65,6 +65,9 @@ pub enum Delivery {
     /// A square picture for a notification. Fetched by the system's own
     /// image decoders, which may not read whatever format `f_auto` picks.
     NotificationAvatar,
+    /// A square picture for the preview of a shared link. Messengers want at
+    /// least 300 pixels, and not all of them read what `f_auto` picks.
+    LinkPreview,
 }
 
 impl Delivery {
@@ -77,6 +80,7 @@ impl Delivery {
             Self::PdfPreview => format!("{BASE},{TILE},pg_1"),
             Self::PdfPage(page) => format!("{BASE},c_limit,dn_200,w_1600,pg_{page}"),
             Self::NotificationAvatar => format!("f_png,{TILE}"),
+            Self::LinkPreview => "f_jpg,q_auto,c_fill,h_600,w_600".to_owned(),
         }
     }
 }

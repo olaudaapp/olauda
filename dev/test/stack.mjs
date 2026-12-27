@@ -168,6 +168,26 @@ export async function checkStack(config) {
       scheduleConfig: group.scheduleConfig,
     });
   });
+  await check('an invite link has a preview, an unknown one none', async () => {
+    const invites = await api(
+      jonas,
+      'GET',
+      `/groups/${tenth.id}/admin/invites`,
+    );
+    const { token } = invites.find((invite) => invite.token);
+    const preview = await fetch(
+      `${config.appOrigin}/api/invites/${token}/link-preview`,
+    );
+    const tags = await preview.text();
+    expect(preview.ok && tags.includes('content="10b ☠'), tags);
+    const picture = /"og:image" content="([^"]+)"/.exec(tags)?.[1];
+    expect(picture && (await fetch(picture)).ok, `No picture: ${tags}`);
+
+    const unknown = await fetch(
+      `${config.appOrigin}/api/invites/${'a'.repeat(12)}/link-preview`,
+    );
+    expect(unknown.status === 404, `Unknown link: ${unknown.status}`);
+  });
   await check('a classmate’s task arrives as a live update', async () => {
     // It answers only once there is something to send.
     const opening = fetch(`${config.appOrigin}/api/events`, {

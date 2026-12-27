@@ -27,6 +27,7 @@ use axum::{
     Json,
     extract::{Path, Query, State},
     http::StatusCode,
+    response::Html,
 };
 
 /// Only the owner and superadmins may manage what decides everybody's rights.
@@ -80,6 +81,27 @@ pub async fn get_invite(
             .get_invite(&token, user.map(|u| u.user_id))
             .await?,
     ))
+}
+
+/// The tags messengers build an invite link's preview from, for the head of
+/// the link's page.
+#[utoipa::path(
+    get,
+    path = "/invites/{token}/link-preview",
+    tag = "groups",
+    params(("token" = String, Path)),
+    responses((status = 200, body = String, content_type = "text/html")),
+)]
+pub async fn get_invite_link_preview(
+    State(s): State<AppState>,
+    Path(token): Path<String>,
+) -> AppResult<Html<String>> {
+    let token: InviteToken = token.parse()?;
+    let preview = GroupService::from_state(&s)
+        .get_link_preview(&token)
+        .await?;
+
+    Ok(Html(preview.to_html(&s.config.app_origin)))
 }
 
 #[utoipa::path(

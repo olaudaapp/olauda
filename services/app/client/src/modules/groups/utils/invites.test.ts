@@ -9,8 +9,8 @@ import {
   savePendingInvite,
 } from './invites';
 
-const TOKEN_A = 'a'.repeat(64);
-const TOKEN_B = 'b'.repeat(64);
+const TOKEN_A = 'a'.repeat(12);
+const TOKEN_B = 'b'.repeat(12);
 
 describe('invite links', () => {
   it('are active until they expire or the server withholds the token', () => {
@@ -84,8 +84,16 @@ describe('pending invite storage', () => {
   });
 
   it('ignores malformed tokens', () => {
-    savePendingInvite('not-a-valid-token');
-    expect(consumePendingInvite()).toBeNull();
+    for (const token of ['not-a-valid-token', '0'.repeat(12), 'a'.repeat(13)]) {
+      savePendingInvite(token);
+      expect(consumePendingInvite()).toBeNull();
+    }
+  });
+
+  it('still takes the longer tokens of links shared earlier', () => {
+    const token = '0a'.repeat(32);
+    savePendingInvite(token);
+    expect(consumePendingInvite()).toBe(token);
   });
 
   it('only consumes a matching token when onlyToken is given', () => {

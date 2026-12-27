@@ -75,8 +75,9 @@ export function inviteRoute(token: string): RouteLocationNamedRaw {
  */
 const STORAGE_KEY = 'olauda:pending-invite';
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
-// Mirrors the server's token format (32 random bytes, hex-encoded).
-const TOKEN_PATTERN = /^[0-9a-f]{64}$/;
+// Mirrors the server's token format. The 64 hex digits are those of invites
+// from before tokens got shorter; the server's `invite_token.rs` says when they go.
+const TOKEN_PATTERN = /^(?:[1-9A-HJ-NP-Za-km-z]{12}|[0-9a-f]{64})$/;
 
 interface StoredInvite {
   token: string;
