@@ -4,6 +4,7 @@ import { visibleSections } from '@/modules/search/utils/sections';
 import { useGroupCreateActions } from '@/modules/groups/composables/useGroupCreateActions';
 import { useTouchSearch } from './useTouchSearch';
 import { useActiveItem } from './useActiveItem';
+import { useRecentSearches } from './useRecentSearches';
 import { useRootSearchView } from './useRootSearchView';
 import { usePickerSearchViews } from './usePickerSearchViews';
 import type { SearchItem } from '@/modules/search/types';
@@ -24,12 +25,17 @@ export function useSearchPalette(close: () => void, pageSize: () => number) {
   );
 
   const touch = useTouchSearch();
-  const launching = computed(
-    () => !touch.value && !isNested.value && !searchesContent.value,
-  );
+  const isBlank = computed(() => !isNested.value && !searchesContent.value);
+  const launching = computed(() => !touch.value && isBlank.value);
+  const browsing = computed(() => touch.value && isBlank.value);
   const createActions = useGroupCreateActions();
+  const recent = useRecentSearches();
   const views = {
-    default: useRootSearchView(searchesContent, launching, createActions),
+    default: useRootSearchView(
+      { searching: searchesContent, launching, browsing },
+      createActions,
+      recent,
+    ),
     ...usePickerSearchViews(createActions),
   };
   const view = computed(() => views[mode.value].value);
@@ -37,7 +43,7 @@ export function useSearchPalette(close: () => void, pageSize: () => number) {
   const items = computed(() => sections.value.flatMap(({ items }) => items));
 
   const { activeItem, keyboard, resetActive, moveActive, setActive } =
-    useActiveItem(items, launching);
+    useActiveItem(items, isBlank);
 
   let rootQuery = '';
   watch(
@@ -61,7 +67,34 @@ export function useSearchPalette(close: () => void, pageSize: () => number) {
     searchModal.mode = 'default';
   }
 
+  let picked: SearchItem | undefined;
+  function rememberPicked() {
+    if (picked) recent.remember(picked);
+    picked = undefined;
+  }
+  // Only once the search is out of sight, so its rows don't trade places while
+  // it fades. Synchronous, as the search unmounts right after.
+  watch(
+    () => searchModal.isVisible,
+    (visible) => {
+      if (!visible) rememberPicked();
+    },
+    { flush: 'sync' },
+  );
+
+  /** A task that is merely due next was not searched for. */
+  function isSearched({ id }: SearchItem) {
+    return (
+      searchesContent.value ||
+      recent.recentSearches.value.some((search) => search.id === id)
+    );
+  }
+
   function select(item: SearchItem) {
+    if (touch.value && !isNested.value && !item.unsaved && isSearched(item)) {
+      rememberPicked();
+      picked = item;
+    }
     if ('opens' in item) {
       searchModal.mode = item.opens;
       return;

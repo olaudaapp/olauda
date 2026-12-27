@@ -3,6 +3,8 @@
   "palette": {
     "title": "Schnellsuche",
     "placeholder": "Aufgaben, Seiten und mehr suchen",
+    "recent": "Zuletzt gesucht",
+    "upcoming": "Anstehende Aufgaben",
     "pages": "Seiten",
     "actions": "Aktionen",
     "results": "Ergebnisse"

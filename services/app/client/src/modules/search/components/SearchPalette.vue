@@ -65,6 +65,12 @@ function backToFullList() {
   shell.value?.focus();
 }
 
+// The button leaves with the list it clears, taking focus with it.
+function clearRecent() {
+  view.value.clear?.();
+  shell.value?.focus();
+}
+
 // iOS needs focus in the opening tap or touchend. A preview already has a
 // mounted input, but must leave the page in control until that release.
 watch(
@@ -125,9 +131,11 @@ useOverlayLayer(() => search.isOpen, {
       :active-item="highlightedItem"
       :keyboard="keyboard"
       :touch="touch"
+      :clearable="!!view.clear"
       @select="select"
       @activate="setActive"
       @back="backToFullList"
+      @clear="clearRecent"
     />
   </component>
 </template>

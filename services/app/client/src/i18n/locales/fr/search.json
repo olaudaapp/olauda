@@ -3,6 +3,8 @@
   "palette": {
     "title": "Recherche rapide",
     "placeholder": "Rechercher des tâches, des pages et plus",
+    "recent": "Recherches récentes",
+    "upcoming": "Prochaines tâches",
     "pages": "Pages",
     "actions": "Actions",
     "results": "Résultats"

@@ -6,7 +6,7 @@ import { clamp } from '@/common/utils/clamp';
  * as group data loads, so hold that choice by id, not by position. */
 export function useActiveItem(
   items: Readonly<Ref<SearchItem[]>>,
-  launcher: Readonly<Ref<boolean>>,
+  blank: Readonly<Ref<boolean>>,
 ) {
   const selectedId = ref<string>();
   const keyboard = ref(false);
@@ -17,8 +17,8 @@ export function useActiveItem(
       );
       if (index >= 0) return index;
     }
-    // A blank launcher waits for a choice. A query always has a best match.
-    return launcher.value ? -1 : 0;
+    // Before typing, nothing is chosen yet. A query always has a best match.
+    return blank.value ? -1 : 0;
   });
   const activeItem = computed(() => items.value[activeIndex.value]);
 

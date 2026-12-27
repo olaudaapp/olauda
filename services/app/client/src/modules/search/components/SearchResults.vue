@@ -22,12 +22,15 @@ const props = defineProps<{
   activeItem?: SearchItem;
   keyboard: boolean;
   touch: boolean;
+  /** Offers to clear the list, beside its title. */
+  clearable: boolean;
 }>();
 
 const emit = defineEmits<{
   select: [item: SearchItem];
   activate: [item: SearchItem];
   back: [];
+  clear: [];
 }>();
 
 const { t } = useI18n();
@@ -85,7 +88,7 @@ watch(
 <!-- Pressing an item must not take focus from the input: arrow keys and typing
      go on working, and on phones the keyboard stays up. -->
 <template>
-  <div ref="results" @mousedown.prevent>
+  <div ref="results" class="relative" @mousedown.prevent>
     <BaseRow v-if="nested && touch" class="m-2">
       <BaseButton
         :icon="ChevronLeft"
@@ -149,14 +152,24 @@ watch(
       </template>
     </div>
 
+    <!-- Not within the listbox, which may hold only options. -->
+    <BaseButton
+      v-if="clearable"
+      class="absolute! top-0 right-1"
+      size="sm"
+      @click="emit('clear')"
+    >
+      {{ t('common.actions.clear') }}
+    </BaseButton>
+
     <div
-      v-if="!sections.length && loading"
+      v-if="!sections.length && loading && query.trim()"
       class="flex items-center justify-center h-40"
     >
       <BaseSpinner size="24px" />
     </div>
     <BaseEmptyState
-      v-else-if="!sections.length"
+      v-else-if="!sections.length && query.trim()"
       :icon="touch ? Search : undefined"
       class="px-4 wrap-anywhere"
       :class="{ 'pb-8!': !touch }"

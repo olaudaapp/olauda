@@ -3,6 +3,8 @@
   "palette": {
     "title": "Hızlı arama",
     "placeholder": "Görev, sayfa ve daha fazlasını ara",
+    "recent": "Son aramalar",
+    "upcoming": "Yaklaşan görevler",
     "pages": "Sayfalar",
     "actions": "İşlemler",
     "results": "Sonuçlar"

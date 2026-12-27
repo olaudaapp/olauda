@@ -30,20 +30,42 @@ import {
 import type { Task } from '@/modules/tasks/types';
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import { taskRoute } from '@/modules/tasks/utils/routes';
-import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
+import {
+  taskChecksQuery,
+  taskListQuery,
+} from '@/modules/tasks/utils/taskQueries';
 import type { NoteSummary } from '@/modules/notes/types';
 import { noteListQuery } from '@/modules/notes/utils/noteQueries';
 import { noteRoute } from '@/modules/notes/utils/routes';
 import type { SearchItem } from '@/modules/search/types';
+import type { RecentSearch } from '@/modules/search/utils/recentSearches';
+import { upcomingTasks } from '@/modules/search/utils/upcomingTasks';
+
+type ContentKind = 'task' | 'note' | 'member' | 'subject' | 'announcement';
+
+/** What has to load for an item to show, by the first part of its id. */
+const KIND_BY_PREFIX: Record<string, ContentKind | undefined> = {
+  task: 'task',
+  note: 'note',
+  member: 'member',
+  subject: 'subject',
+  course: 'subject',
+  announcement: 'announcement',
+};
 
 /**
  * What the search finds besides pages and actions: the user's groups, and
  * the tasks (archive included), notes, members, subjects and announcements of
- * the group its group actions target. All of it is
- * search-only, so nothing loads before the user starts `searching`. A failed
- * load leaves its kind out silently: pages and actions still fill the search.
+ * the group its group actions target. All of it is search-only and loads once
+ * the user starts `searching`. While `browsing` the recent searches, only what
+ * those need loads, and the tasks, which stand in where there are none. A
+ * failed load leaves its kind out silently.
  */
-export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
+export function useContentSearchItems(
+  searching: Readonly<Ref<boolean>>,
+  browsing: Readonly<Ref<boolean>>,
+  recentSearches: Readonly<Ref<RecentSearch[]>>,
+) {
   const i18n = useI18n();
   const t = i18n.t.bind(i18n);
   const te = i18n.te.bind(i18n);
@@ -58,7 +80,21 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
   const groupPersonalized = computed(
     () => findGroup(contextGroupId.value)?.personalized ?? false,
   );
-  const loadsGroup = computed(() => searching.value && !!contextGroupId.value);
+  const recentKinds = computed(
+    () =>
+      new Set(
+        recentSearches.value
+          .filter((search) => search.groupId)
+          .map(({ id }) => KIND_BY_PREFIX[id.slice(0, id.indexOf('-'))]),
+      ),
+  );
+  const needs = (kind: ContentKind) =>
+    !!contextGroupId.value &&
+    (searching.value || (browsing.value && recentKinds.value.has(kind)));
+  const needsTasks = computed(
+    () => !!contextGroupId.value && (searching.value || browsing.value),
+  );
+  const needsChecks = computed(() => needsTasks.value && browsing.value);
 
   // The task list's unfiltered views, so the two share their cache entries.
   const taskList = (archived: boolean) =>
@@ -69,34 +105,35 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
           hideChecked: false,
           personalized: groupPersonalized.value,
         }),
-        enabled: loadsGroup.value,
+        enabled: archived ? needs('task') : needsTasks.value,
       })),
     );
   const tasks = taskList(false);
   const archivedTasks = taskList(true);
+  const checks = useQuery({ ...taskChecksQuery(), enabled: needsChecks });
   // The library's view, so the two share their cache entry.
   const notes = useQuery(
     computed(() => ({
       ...noteListQuery(groupId.value, groupPersonalized.value),
-      enabled: loadsGroup.value,
+      enabled: needs('note'),
     })),
   );
   const members = useQuery(
     computed(() => ({
       ...groupMembersQuery(groupId.value),
-      enabled: loadsGroup.value,
+      enabled: needs('member'),
     })),
   );
   const subjects = useQuery(
     computed(() => ({
       ...subjectsQuery(groupId.value),
-      enabled: loadsGroup.value,
+      enabled: needs('subject'),
     })),
   );
   const announcements = useQuery(
     computed(() => ({
       ...groupAnnouncementsQuery(groupId.value),
-      enabled: loadsGroup.value,
+      enabled: needs('announcement'),
     })),
   );
 
@@ -111,7 +148,7 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
     if (activeGroupId.value === targetGroupId) announcementListModal.show();
   }
 
-  function taskItem(task: Task, parent: string, icon: Component): SearchItem {
+  function taskItem(task: Task, icon: Component, parent?: string): SearchItem {
     return {
       id: `task-${task.id}`,
       label: task.title,
@@ -132,6 +169,7 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
       icon,
       run: () => router.push(taskRoute(groupId.value, task.id)),
       searchOnly: true,
+      groupId: groupId.value,
     };
   }
 
@@ -144,12 +182,20 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
       (task) => !currentIds.has(task.id),
     );
     return [
-      ...current.map((task) => taskItem(task, t('tasks.list.title'), ListTodo)),
+      ...current.map((task) => taskItem(task, ListTodo, t('tasks.list.title'))),
       ...archived.map((task) =>
-        taskItem(task, t('tasks.filters.archive'), Archive),
+        taskItem(task, Archive, t('tasks.filters.archive')),
       ),
     ];
   });
+
+  const upcoming = computed<SearchItem[]>(() =>
+    upcomingTasks(tasks.data.value?.items ?? [], {
+      checkedIds: new Set(checks.data.value?.itemIds),
+      now: new Date(),
+      timeZone: timeZoneOf(groupId.value),
+    }).map((task) => taskItem(task, ListTodo)),
+  );
 
   // A note is found by its topic and the start of its text, too, which the
   // description carries. One of another course says whose it is.
@@ -170,6 +216,7 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
     icon: NotebookText,
     run: () => router.push(noteRoute(groupId.value, note.id)),
     searchOnly: true,
+    groupId: groupId.value,
   });
 
   const noteItems = computed<SearchItem[]>(() =>
@@ -186,6 +233,7 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
       avatar: { name: member.name, picture: member.avatarUrl },
       run: () => router.push(groupMemberRoute(groupId.value, member.userId)),
       searchOnly: true,
+      groupId: groupId.value,
     })),
   );
 
@@ -204,6 +252,7 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
           icon: Library,
           run: open,
           searchOnly: true,
+          groupId: groupId.value,
         },
         ...subject.courses.map((course): SearchItem => ({
           id: `course-${course.id}`,
@@ -213,6 +262,7 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
           icon: GraduationCap,
           run: open,
           searchOnly: true,
+          groupId: groupId.value,
         })),
       ];
     }),
@@ -227,6 +277,7 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
       avatar: { name: group.name, picture: group.avatarUrl },
       run: () => group.id !== activeGroupId.value && openGroup(group.id),
       searchOnly: true,
+      unsaved: true,
     })),
   );
 
@@ -240,15 +291,19 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
       icon: Megaphone,
       run: () => showAnnouncementsOf(groupId.value),
       searchOnly: true,
+      groupId: groupId.value,
     })),
   );
 
   const loading = computed(
     () =>
-      loadsGroup.value &&
-      [tasks, archivedTasks, notes, members, subjects, announcements].some(
-        (query) => query.isLoading.value,
-      ),
+      (needsTasks.value && tasks.isLoading.value) ||
+      (needsChecks.value && checks.isLoading.value) ||
+      (needs('task') && archivedTasks.isLoading.value) ||
+      (needs('note') && notes.isLoading.value) ||
+      (needs('member') && members.isLoading.value) ||
+      (needs('subject') && subjects.isLoading.value) ||
+      (needs('announcement') && announcements.isLoading.value),
   );
 
   const items = computed(() => [
@@ -259,5 +314,5 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
     ...groupItems.value,
     ...announcementItems.value,
   ]);
-  return { items, loading };
+  return { items, upcoming, loading };
 }

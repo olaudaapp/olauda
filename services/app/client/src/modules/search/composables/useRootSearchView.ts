@@ -64,13 +64,21 @@ import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 import type { PermissionKey } from '@/modules/groups/types';
-import type { SearchItem, SearchView } from '@/modules/search/types';
+import type {
+  SearchItem,
+  SearchSection,
+  SearchView,
+} from '@/modules/search/types';
 import { languageFollowsDevice } from '@/i18n';
 import { useContentSearchItems } from './useContentSearchItems';
+import type { useRecentSearches } from './useRecentSearches';
 
 type Command = SearchItem & { available?: boolean };
 
 const isAvailable = (command: Command) => command.available ?? true;
+
+/** Before typing on touch; more would not fit above the on-screen keyboard. */
+const LISTED_ITEMS = 6;
 
 /** A page of a settings page, opened by the route's `tab` and `subTab`. */
 interface SettingsPage {
@@ -192,13 +200,20 @@ const settingsPageParams = ({
   subTab ? { tab, subTab } : { tab };
 
 /**
- * The search's full list: every page and app-wide action the user may reach,
- * and once `searching`, the content it finds.
+ * The search's full list: once `searching`, every page and app-wide action the
+ * user may reach and the content it finds. Before that, a keyboard is
+ * `launching` pages and actions. On touch the tab bar and the menus lead to
+ * those, so `browsing` lists the recent searches instead, or while there are
+ * none, the tasks due next.
  */
 export function useRootSearchView(
-  searching: Readonly<Ref<boolean>>,
-  launching: Readonly<Ref<boolean>>,
+  {
+    searching,
+    launching,
+    browsing,
+  }: Record<'searching' | 'launching' | 'browsing', Readonly<Ref<boolean>>>,
   createActions: ComputedRef<GroupCreateAction[]>,
+  { recentSearches, clear }: ReturnType<typeof useRecentSearches>,
 ): ComputedRef<SearchView> {
   const { t } = useI18n();
   const router = useRouter();
@@ -221,7 +236,7 @@ export function useRootSearchView(
   const createGroupModal = useCreateGroupModal();
   const deleteAccountModal = useDeleteAccountModal();
   const accountAction = useAccountAction();
-  const content = useContentSearchItems(searching);
+  const content = useContentSearchItems(searching, browsing, recentSearches);
 
   const navigate = (to: RouteLocationRaw) => router.push(to);
 
@@ -245,6 +260,7 @@ export function useRootSearchView(
         kind: 'link',
         icon: Home,
         run: () => navigateInGroup('group-home'),
+        unsaved: true,
       },
       {
         id: 'tasks',
@@ -253,6 +269,7 @@ export function useRootSearchView(
         kind: 'link',
         icon: ListTodo,
         run: () => navigateInGroup('group-tasks'),
+        unsaved: true,
       },
       {
         id: 'schedule',
@@ -261,6 +278,7 @@ export function useRootSearchView(
         kind: 'link',
         icon: CalendarDays,
         run: () => navigateInGroup('group-schedule'),
+        unsaved: true,
       },
       {
         id: 'notes',
@@ -269,6 +287,7 @@ export function useRootSearchView(
         kind: 'link',
         icon: NotebookText,
         run: () => navigateInGroup('group-notes'),
+        unsaved: true,
       },
       {
         id: 'admin',
@@ -593,6 +612,7 @@ export function useRootSearchView(
         icon: Trash2,
         run: () => deleteAccountModal.open(),
         searchOnly: true,
+        unsaved: true,
       },
       {
         id: 'logout',
@@ -602,11 +622,37 @@ export function useRootSearchView(
         icon: LogOut,
         run: performLogout,
         searchOnly: true,
+        unsaved: true,
       },
     ];
   });
 
-  return computed(() => {
+  const recentItems = computed<SearchItem[]>(() => {
+    const items: SearchItem[] = [
+      ...pages.value.filter(isAvailable),
+      ...actions.value.filter(isAvailable),
+      ...content.items.value,
+    ];
+    const byId = new Map(items.map((item) => [item.id, item]));
+    return recentSearches.value.flatMap(({ id }) => byId.get(id) ?? []);
+  });
+
+  // Waits for all it lists, so no row pushes another aside as it arrives.
+  const browsedSection = computed<SearchSection>(() => {
+    if (content.loading.value) return { items: [] };
+    const [title, items] = recentItems.value.length
+      ? [t('search.palette.recent'), recentItems.value]
+      : [t('search.palette.upcoming'), content.upcoming.value];
+    return {
+      title,
+      items: items
+        .slice(0, LISTED_ITEMS)
+        .map((item) => ({ ...item, searchOnly: false })),
+    };
+  });
+
+  const sections = computed<SearchSection[]>(() => {
+    if (browsing.value) return [browsedSection.value];
     const pageSection = {
       title: t('search.palette.pages'),
       items: pages.value.filter(isAvailable),
@@ -615,18 +661,20 @@ export function useRootSearchView(
       title: t('search.palette.actions'),
       items: actions.value.filter(isAvailable),
     };
-
-    return {
-      title: t('search.palette.title'),
-      placeholder: t('search.palette.placeholder'),
-      resultsTitle: t('search.palette.results'),
-      loading: content.loading.value,
-      sections: [
-        ...(launching.value
-          ? [actionSection, pageSection]
-          : [pageSection, actionSection]),
-        { items: searching.value ? content.items.value : [] },
-      ],
-    };
+    return launching.value
+      ? [actionSection, pageSection]
+      : [pageSection, actionSection, { items: content.items.value }];
   });
+
+  return computed(() => ({
+    title: t('search.palette.title'),
+    placeholder: t('search.palette.placeholder'),
+    resultsTitle: t('search.palette.results'),
+    loading: content.loading.value,
+    sections: sections.value,
+    clear:
+      browsing.value && !content.loading.value && recentItems.value.length
+        ? clear
+        : undefined,
+  }));
 }

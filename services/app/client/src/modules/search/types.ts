@@ -21,6 +21,13 @@ interface SearchItemDisplay {
   checked?: boolean;
   /** Too specific for the unfiltered list; only shown once it matches a query. */
   searchOnly?: boolean;
+  /** The only group that has it. */
+  groupId?: string;
+  /**
+   * Never listed as a recent search: a tab or menu leads there anyway, or a
+   * slip of the finger would cost too much.
+   */
+  unsaved?: boolean;
 }
 
 /** A command closes search. Pickers keep it open. */
@@ -39,4 +46,6 @@ export interface SearchView {
   sections: SearchSection[];
   /** Heading over the ranked matches; without one they are listed untitled. */
   resultsTitle?: string;
+  /** Forgets the recent searches, while those are listed. */
+  clear?: () => void;
 }
