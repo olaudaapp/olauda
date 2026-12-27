@@ -3,13 +3,25 @@ import type { Component } from 'vue';
 import {
   lockAxis,
   MAX_FLING_SPEED,
-  rubberBand,
-  SCROLL_EDGE_STIFFNESS,
   VelocityTracker,
 } from '@/common/utils/gesture';
 import { Spring, type SpringConfig } from '@/common/utils/spring';
 import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { tabIcon } from '@/common/utils/tabIcon';
+import {
+  landingIndex,
+  nearestTab,
+  outsidePill,
+  overdragAt,
+  pillEdges,
+  pillMetrics,
+  progressAlong,
+  px,
+  resist,
+  valueAlong,
+  type PillMetrics,
+  type Span,
+} from '@/common/utils/tabPill';
 
 export interface NavItem {
   id: string;
@@ -41,39 +53,11 @@ const PRESS: SpringConfig = { response: 0.22, dampingRatio: 1 };
 
 /** How far the held pill draws in from every side, in px. */
 const PRESS_INSET = 2;
-/**
- * The room the pill leaves either side of a label, in px, reaching over onto
- * the neighbouring tabs where they sit closer than that. It matches a segmented
- * control's outer padding, so at the row's ends the pill meets the wall.
- */
-const PILL_PADDING = 20;
-/** The least the pill keeps clear of a neighbouring label, in px, giving up padding for it. */
-const LABEL_CLEARANCE = 6;
-/**
- * How far ahead a release's momentum is projected when picking the tab it
- * lands on, in seconds: the reach of UIScrollView's fast deceleration.
- */
-const PROJECTION = 0.1;
-/** The most the pill can be pushed past the first or last tab, in px. */
-const OVERDRAG_LIMIT = 12;
 const AUTOSCROLL_EDGE = 40;
 const AUTOSCROLL_SPEED = 900;
-/** How long after a drag the click its pointer may still produce is swallowed. */
-const CLICK_SUPPRESS_WINDOW = 400;
 
 const CAPTURE = { capture: true } as const;
 const CAPTURE_ACTIVE = { capture: true, passive: false } as const;
-
-/** Where the pill sits on each tab along the row, in layout px. */
-interface Metrics {
-  lefts: number[];
-  rights: number[];
-  centers: number[];
-  /** How far each tab's contents move from where layout puts them to sit centred in the pill. */
-  contentShifts: number[];
-  /** The row's height: the narrowest the pill is ever squeezed to. */
-  height: number;
-}
 
 interface Gesture {
   pointerId: number;
@@ -91,151 +75,6 @@ interface Gesture {
   scroll: number;
   /** The tab the held pill sits nearest, so passing onto another one ticks. */
   nearestTab: number;
-}
-
-/**
- * How far along the ascending `stops` the value `x` lies, counted in stops:
- * 1.5 is halfway between the second and the third. Past either end the
- * nearest segment carries on.
- */
-function progressAlong(stops: readonly number[], x: number) {
-  const last = stops.length - 1;
-  if (last < 1) return 0;
-
-  let index = 0;
-  while (index < last - 1 && x >= stops[index + 1]!) index++;
-
-  const from = stops[index]!;
-  return index + (x - from) / (stops[index + 1]! - from);
-}
-
-/** The value `progress` stops along the ascending `stops`; undoes `progressAlong`. */
-function valueAlong(stops: readonly number[], progress: number) {
-  const last = stops.length - 1;
-  if (last < 1) return stops[0] ?? 0;
-
-  const index = clamp(Math.floor(progress), 0, last - 1);
-  const from = stops[index]!;
-  return from + (stops[index + 1]! - from) * (progress - index);
-}
-
-/** Keeps a pill centre over the tabs, giving way ever more reluctantly past the ends. */
-function resist(metrics: Metrics, center: number) {
-  const first = metrics.centers[0]!;
-  const last = metrics.centers[metrics.centers.length - 1]!;
-
-  if (center < first)
-    return (
-      first - rubberBand(first - center, OVERDRAG_LIMIT, SCROLL_EDGE_STIFFNESS)
-    );
-  if (center > last)
-    return (
-      last + rubberBand(center - last, OVERDRAG_LIMIT, SCROLL_EDGE_STIFFNESS)
-    );
-  return center;
-}
-
-/**
- * The pill's edges for a centre anywhere along the row. Between two tabs both
- * edges travel in step from one tab's edges to the other's, so the pill
- * reshapes continuously on its way. Pushed past the first or last tab, its
- * outer edge stays against the wall and the pill is squeezed instead.
- */
-function pillEdges(metrics: Metrics, center: number): [number, number] {
-  const { lefts, rights, centers, height } = metrics;
-  const last = centers.length - 1;
-  const first = centers[0]!;
-  const final = centers[last]!;
-
-  if (center < first) {
-    const left = lefts[0]!;
-    const right = rights[0]!;
-    const narrowest = Math.min(height, right - left);
-    return [left, Math.max(right - 2 * (first - center), left + narrowest)];
-  }
-
-  if (center > final) {
-    const left = lefts[last]!;
-    const right = rights[last]!;
-    const narrowest = Math.min(height, right - left);
-    return [Math.min(left + 2 * (center - final), right - narrowest), right];
-  }
-
-  const progress = progressAlong(centers, center);
-  return [valueAlong(lefts, progress), valueAlong(rights, progress)];
-}
-
-/**
- * The tab a released pill lands on: the one nearest to where its momentum
- * would carry it, but never more than one past the tab it was let go over.
- */
-function landingIndex(metrics: Metrics, center: number, speed: number) {
-  const last = metrics.centers.length - 1;
-  const here = nearestTab(metrics, center);
-  const ahead = Math.round(
-    progressAlong(metrics.centers, center + speed * PROJECTION),
-  );
-
-  return clamp(ahead, Math.max(here - 1, 0), Math.min(here + 1, last));
-}
-
-/** The tab whose centre is closest to a pill centre. */
-function nearestTab(metrics: Metrics, center: number) {
-  return clamp(
-    Math.round(progressAlong(metrics.centers, center)),
-    0,
-    metrics.centers.length - 1,
-  );
-}
-
-/** How much `el` is drawn scaled by the transforms around it; 1 when unscaled. */
-function drawnScale(el: HTMLElement, rect = el.getBoundingClientRect()) {
-  const scale = el.offsetWidth > 0 ? rect.width / el.offsetWidth : 1;
-  return Math.abs(scale - 1) < 0.0005 ? 1 : scale;
-}
-
-/** A length for inline CSS, rounded so it never serialises in exponent notation. */
-function px(value: number) {
-  return `${Math.round(value * 100) / 100}px`;
-}
-
-const SOLID = 'linear-gradient(#000 0 0)';
-const ROUND =
-  'radial-gradient(closest-side, #000 calc(100% - 0.5px), transparent calc(100% + 0.5px))';
-
-/**
- * A mask for everything outside the pill: the whole row, less the pill's two
- * round ends and the bar joining them. Masks leave hit testing alone, unlike a
- * clip, so every tab stays pressable.
- */
-function outsidePill(left: number, top: number, width: number, height: number) {
-  const radius = Math.min(width, height) / 2;
-  const diameter = 2 * radius;
-  const layer = (image: string, x: number, y: number, w: number, h: number) =>
-    `${image} ${px(x)} ${px(y)} / ${px(w)} ${px(h)} no-repeat add`;
-
-  const layers = [
-    `${SOLID} 0 0 / 100% 100% no-repeat subtract`,
-    layer(ROUND, left, top, diameter, diameter),
-    layer(
-      ROUND,
-      left + width - diameter,
-      top + height - diameter,
-      diameter,
-      diameter,
-    ),
-  ];
-
-  const horizontalSpan = width - diameter;
-  if (horizontalSpan > 0) {
-    layers.push(layer(SOLID, left + radius, top, horizontalSpan, height));
-  }
-  const verticalSpan = height - diameter;
-  if (verticalSpan > 0) {
-    layers.push(layer(SOLID, left, top + radius, width, verticalSpan));
-  }
-
-  return layers.join(', ');
 }
 </script>
 
@@ -346,7 +185,7 @@ function contentStyle(index: number) {
 const pill = new Spring(SELECT);
 const press = new Spring(PRESS);
 
-let metrics: Metrics | null = null;
+let metrics: PillMetrics | null = null;
 /** The tab the pill rests on or is heading for; -1 while there is none. */
 let targetIndex = activeIndex.value;
 let pillShown = false;
@@ -355,7 +194,10 @@ let paintedMask = '';
 let frameId = 0;
 let lastFrame = 0;
 let gesture: Gesture | null = null;
-let suppressClicksUntil = 0;
+/** Whether the click a press may still produce is the pill's, which has dealt with it. */
+let swallowClick = false;
+/** Whether the selected tab has yet to be scrolled into view, once there is a layout. */
+let needsReveal = true;
 let observer: ResizeObserver | null = null;
 
 function reduceMotion() {
@@ -380,18 +222,22 @@ function tabElements() {
   return Array.from(tabsRef.value?.children ?? []) as HTMLElement[];
 }
 
+/** An element's width before any scaling: fractional, where `offsetWidth` rounds. */
+function layoutWidth(el: HTMLElement) {
+  return parseFloat(getComputedStyle(el).width) || 0;
+}
+
+/** How much an element is drawn scaled by the transforms around it; 1 when unscaled. */
+function drawnScale(drawnWidth: number, width: number) {
+  const scale = width > 0 ? drawnWidth / width : 1;
+  return Math.abs(scale - 1) < 0.0005 ? 1 : scale;
+}
+
 /**
  * Reads where the pill sits on every tab, with the row's scaling undone, so a
  * modal that is still scaling in reports its settled geometry.
- *
- * The pill covers its tab, and never less than the label with room either side:
- * tabs that sit close together or split the row evenly would otherwise cramp a
- * long label inside it. It is centred on the label, except at the row's ends,
- * where it meets the wall and the label moves over to stay centred in it.
- * Where the row is tight, the pill gives up padding before it crowds the
- * labels beside it.
  */
-function measure(): Metrics | null {
+function measure(): PillMetrics | null {
   const row = rowRef.value;
   const tabs = tabElements();
   if (!row || tabs.length === 0 || tabs.length !== props.items.length) {
@@ -404,8 +250,9 @@ function measure(): Metrics | null {
   // Fractional, unlike layout offsets: tabs sharing the row evenly rarely come
   // out at whole pixels, and a rounded one shows as a label off centre.
   const origin = row.getBoundingClientRect();
-  const scale = drawnScale(row, origin);
-  const along = (el: Element | null, shift = 0): [number, number] => {
+  const width = layoutWidth(row);
+  const scale = drawnScale(origin.width, width);
+  const along = (el: Element | null, shift = 0): Span => {
     const rect = el?.getBoundingClientRect();
     if (!rect) return [0, 0];
     return [
@@ -414,66 +261,15 @@ function measure(): Metrics | null {
     ];
   };
 
-  const last = tabs.length - 1;
-  const tabBoxes = tabs.map((tab) => along(tab));
-  const tabLefts = tabBoxes.map(([left]) => left);
-  const tabRights = tabBoxes.map(([, right]) => right);
-  // Where layout puts each tab's contents, before they are moved.
-  const contentBoxes = tabs.map((tab, i) =>
-    along(tab.lastElementChild, contentShifts.value[i] ?? 0),
+  return pillMetrics(
+    tabs.map((tab) => along(tab)),
+    // Where layout puts each tab's contents, before they are moved.
+    tabs.map((tab, i) =>
+      along(tab.lastElementChild, contentShifts.value[i] ?? 0),
+    ),
+    width,
+    origin.height / scale,
   );
-  const contentHalves = contentBoxes.map(([left, right]) => (right - left) / 2);
-  const laidOut = contentBoxes.map(([left, right]) => (left + right) / 2);
-  const contentCenters = [...laidOut];
-  const halves = tabs.map(() => 0);
-
-  const contentLeft = (i: number) => contentCenters[i]! - contentHalves[i]!;
-  const contentRight = (i: number) => contentCenters[i]! + contentHalves[i]!;
-
-  /** Half the pill's width, with at most `room` to reach into on either side. */
-  const pillHalf = (i: number, room: number) => {
-    const wanted = Math.max(
-      contentHalves[i]! + PILL_PADDING,
-      (tabRights[i]! - tabLefts[i]!) / 2,
-    );
-    return Math.max(Math.min(wanted, room), contentHalves[i]!);
-  };
-
-  // The ends go first: their labels move, and their neighbours keep clear of
-  // where they land.
-  const firstLimit =
-    last > 0 ? contentLeft(1) - LABEL_CLEARANCE : tabRights[0]!;
-  halves[0] = pillHalf(0, (firstLimit - tabLefts[0]!) / 2);
-  contentCenters[0] = tabLefts[0]! + halves[0];
-
-  if (last > 0) {
-    const lastLimit = contentRight(last - 1) + LABEL_CLEARANCE;
-    halves[last] = pillHalf(last, (tabRights[last]! - lastLimit) / 2);
-    contentCenters[last] = tabRights[last]! - halves[last];
-  }
-
-  for (let i = 1; i < last; i++) {
-    const room =
-      Math.min(
-        contentCenters[i]! - contentRight(i - 1),
-        contentLeft(i + 1) - contentCenters[i]!,
-      ) - LABEL_CLEARANCE;
-    halves[i] = pillHalf(i, room);
-  }
-
-  const centers = contentCenters;
-  if (centers.some((center, i) => i > 0 && center <= centers[i - 1]!)) {
-    return null;
-  }
-
-  const width = origin.width / scale;
-  return {
-    lefts: centers.map((center, i) => Math.max(center - halves[i]!, 0)),
-    rights: centers.map((center, i) => Math.min(center + halves[i]!, width)),
-    centers,
-    contentShifts: centers.map((center, i) => center - laidOut[i]!),
-    height: origin.height / scale,
-  };
 }
 
 /**
@@ -486,7 +282,11 @@ function updateSlack() {
   const tabs = tabElements();
   if (!isTabBar.value || !bar || !row || tabs.length === 0) return false;
 
-  const scale = drawnScale(row);
+  // Hidden, everything measures zero; what was read before still holds.
+  if (row.clientWidth <= 0) return false;
+
+  const rowWidth = layoutWidth(row);
+  const scale = drawnScale(row.getBoundingClientRect().width, rowWidth);
   let contents = 0;
   for (const tab of tabs) {
     const width = tab.lastElementChild?.getBoundingClientRect().width ?? 0;
@@ -498,7 +298,7 @@ function updateSlack() {
   naturalWidth.value = contents + bar.offsetWidth - row.clientWidth;
 
   const slack = Math.max(
-    Math.floor((row.clientWidth - contents) / (2 * tabs.length)),
+    Math.floor((rowWidth - contents) / (2 * tabs.length)),
     0,
   );
   if (slack === tabSlack.value) return false;
@@ -518,10 +318,18 @@ function refresh() {
   if (bar) isScrollable.value = bar.scrollWidth - bar.clientWidth > 1;
 
   const next = measure();
-  if (!next) return;
+  if (!next) {
+    needsReveal = true;
+    return;
+  }
 
   const previous = metrics;
   metrics = next;
+  if (gesture) locateRow();
+  if (needsReveal) {
+    needsReveal = false;
+    reveal(targetIndex, false);
+  }
   if (
     next.contentShifts.length !== contentShifts.value.length ||
     next.contentShifts.some(
@@ -607,9 +415,14 @@ function frame(now: number) {
   let moving = true;
 
   if (g) {
+    locateRow();
     autoscroll(g, elapsed, now);
-    const reach = rowX(g.clientX) + g.lag.sample(now)[0];
+    const [lag, catchingUp] = g.lag.settle(now);
+    const reach = rowX(g.clientX) + lag;
     center = resist(m, reach);
+    // Under a still finger only a row that scrolls has anything left to draw;
+    // the next move starts the frames again.
+    moving = catchingUp || isScrollable.value;
     tickOnNewTab(g, m, center);
     reportOverdrag(overdragAt(m, reach));
   } else {
@@ -644,7 +457,7 @@ function render(now: number) {
  * otherwise tint the edges of their copies on top. The tab bar keeps every
  * tab's colour, so its pill is only a background behind the row.
  */
-function paint(m: Metrics, center: number, inset: number) {
+function paint(m: PillMetrics, center: number, inset: number) {
   const el = pillRef.value;
   const tabs = tabsRef.value;
   if (!el || !tabs) return;
@@ -727,29 +540,39 @@ function pageTabAttrs(item: NavItem, index: number) {
 
 // ─── Dragging ────────────────────────────────────────────────────────────────
 
+/** Where the row is drawn: the viewport x it starts at when not scrolled, and its scaling. */
+let rowPlace = { left: 0, scale: 1 };
+
+/**
+ * Reads where the row is drawn, once per frame of a drag. Not while the pill is
+ * pushed past an end: the placement may stretch the row after the finger then,
+ * and measured along a stretched row the finger falls back, which would let the
+ * stretch go again, back and forth.
+ */
+function locateRow() {
+  const row = rowRef.value;
+  if (!row || !metrics || reportedOverdrag !== 0) return;
+
+  const { left, width } = row.getBoundingClientRect();
+  const scale = drawnScale(width, metrics.width);
+  rowPlace = { left: left + scrolled() * scale, scale };
+}
+
+function scrolled() {
+  return isScrollable.value ? (barRef.value?.scrollLeft ?? 0) : 0;
+}
+
 /** A viewport x as a distance along the row, with scroll and any scaling undone. */
 function rowX(clientX: number) {
-  const row = rowRef.value;
-  if (!row) return 0;
-
-  const rect = row.getBoundingClientRect();
-  return (clientX - rect.left) / drawnScale(row, rect);
+  return (clientX - rowPlace.left) / rowPlace.scale + scrolled();
 }
 
 /** The held pill: centred under the finger, less however far it is still catching up. */
-function dragCenter(g: Gesture, m: Metrics, time: number) {
+function dragCenter(g: Gesture, m: PillMetrics, time: number) {
   return resist(m, rowX(g.clientX) + g.lag.sample(time)[0]);
 }
 
-/** How far the finger holds the pill past the first or last tab, before any resistance. */
-function overdragAt(m: Metrics, reach: number) {
-  const first = m.centers[0]!;
-  const last = m.centers[m.centers.length - 1]!;
-  if (reach < first) return reach - first;
-  if (reach > last) return reach - last;
-  return 0;
-}
-
+/** How far the finger last held the pill past the first or last tab, before any resistance. */
 let reportedOverdrag = 0;
 
 function reportOverdrag(distance: number) {
@@ -758,7 +581,7 @@ function reportOverdrag(distance: number) {
   emit('overdrag', distance);
 }
 
-function tickOnNewTab(g: Gesture, m: Metrics, center: number) {
+function tickOnNewTab(g: Gesture, m: PillMetrics, center: number) {
   const tab = nearestTab(m, center);
   if (tab === g.nearestTab) return;
 
@@ -766,6 +589,10 @@ function tickOnNewTab(g: Gesture, m: Metrics, center: number) {
   haptic('selection');
 }
 
+/**
+ * `time` is when the pointer was there, not when a busy page got round to
+ * hearing of it: moves handled in one go would look like a flick.
+ */
 function record(g: Gesture, time: number) {
   g.tracker.record(time, rowX(g.clientX));
 }
@@ -779,7 +606,7 @@ function setPressed(pressed: boolean) {
 
 function onPointerDown(event: PointerEvent) {
   // A new press owns whatever click comes next.
-  suppressClicksUntil = 0;
+  swallowClick = false;
   if (!event.isPrimary || event.button !== 0) return;
 
   // In a row that scrolls, a finger landing beside the pill is scrolling it.
@@ -791,6 +618,7 @@ function onPointerDown(event: PointerEvent) {
 function isOnPill(event: PointerEvent) {
   const m = metrics;
   if (!m) return false;
+  locateRow();
   const [left, right] = pillEdges(m, pill.sample(performance.now())[0]);
   const x = rowX(event.clientX);
   return x >= left && x <= right;
@@ -841,6 +669,7 @@ function pickUp(event: PointerEvent, claimed: boolean, fromFinger = false) {
     return false;
   }
 
+  locateRow();
   const now = performance.now();
   const [center, velocity] = pill.sample(now);
   const [left, right] = pillEdges(m, center);
@@ -864,7 +693,7 @@ function pickUp(event: PointerEvent, claimed: boolean, fromFinger = false) {
   else g.lag.launch(center - x, onPill ? 0 : velocity, 0, now);
 
   gesture = g;
-  record(g, now);
+  record(g, event.timeStamp);
   setPressed(true);
   isDragging.value = true;
   prepareHaptic('selection');
@@ -896,7 +725,7 @@ function onPointerMove(event: PointerEvent) {
     // single touch move has been taken, leaves the browser free to scroll it.
     // Once claimed, no amount of vertical travel takes the pill back.
     if (axis === 'y') {
-      end(true);
+      end(true, event.timeStamp);
       return;
     }
 
@@ -905,7 +734,7 @@ function onPointerMove(event: PointerEvent) {
 
   if (axis) g.moved = true;
 
-  record(g, performance.now());
+  record(g, event.timeStamp);
   schedule();
 }
 
@@ -914,12 +743,14 @@ function onPointerUp(event: PointerEvent) {
   if (!g || event.pointerId !== g.pointerId) return;
 
   g.clientX = event.clientX;
-  record(g, performance.now());
-  end(false);
+  record(g, event.timeStamp);
+  end(false, event.timeStamp);
 }
 
 function onPointerCancel(event: PointerEvent) {
-  if (gesture && event.pointerId === gesture.pointerId) end(true);
+  if (gesture && event.pointerId === gesture.pointerId) {
+    end(true, event.timeStamp);
+  }
 }
 
 /**
@@ -945,7 +776,7 @@ function onBlur() {
   end(true);
 }
 
-function end(cancelled: boolean) {
+function end(cancelled: boolean, time = performance.now()) {
   const g = gesture;
   if (!g) return;
 
@@ -960,14 +791,14 @@ function end(cancelled: boolean) {
   setPressed(false);
   isDragging.value = false;
   reportOverdrag(0);
-  suppressClicksUntil = performance.now() + CLICK_SUPPRESS_WINDOW;
+  swallowClick = true;
 
   const bar = barRef.value;
   if (bar?.hasPointerCapture(g.pointerId)) {
     bar.releasePointerCapture(g.pointerId);
   }
 
-  release(g, cancelled);
+  release(g, cancelled, time);
 }
 
 /**
@@ -975,13 +806,13 @@ function end(cancelled: boolean) {
  * there from exactly where it is, at exactly the speed it is going, so the
  * hand-off from finger to spring never shows.
  */
-function release(g: Gesture, cancelled: boolean) {
+function release(g: Gesture, cancelled: boolean, time: number) {
   const m = metrics;
   if (!m) return;
 
   const now = performance.now();
   const reach = rowX(g.clientX);
-  const speed = g.tracker.velocity(now) * 1000;
+  const speed = g.tracker.velocity(time) * 1000;
 
   // On screen the pill may still be catching up, or giving way at an end, so
   // its real speed is measured across the next millisecond.
@@ -1015,11 +846,9 @@ function release(g: Gesture, cancelled: boolean) {
 /** Scrolls an overflowing row while the dragging finger pushes into one of its ends. */
 function autoscroll(g: Gesture, elapsed: number, now: number) {
   const bar = barRef.value;
-  if (!bar || elapsed === 0) return;
+  if (!bar || elapsed === 0 || !isScrollable.value) return;
 
   const max = bar.scrollWidth - bar.clientWidth;
-  if (max <= 0) return;
-
   const { left, right, width } = bar.getBoundingClientRect();
   const edge = Math.min(AUTOSCROLL_EDGE, width / 4);
 
@@ -1046,11 +875,15 @@ function autoscroll(g: Gesture, elapsed: number, now: number) {
   record(g, now);
 }
 
-/** The click a drag's pointer may still produce must not pick the tab it ended on. */
+/**
+ * The click of a press the pill has dealt with must not pick a tab again. It
+ * has no deadline, since a page busy opening delivers it late. Clicks from the
+ * keyboard or a screen reader count no presses, and always go through.
+ */
 function onClickCapture(event: MouseEvent) {
-  if (performance.now() > suppressClicksUntil) return;
+  if (!swallowClick || event.detail === 0) return;
 
-  suppressClicksUntil = 0;
+  swallowClick = false;
   event.preventDefault();
   event.stopPropagation();
 }
@@ -1065,10 +898,10 @@ watch(
       end(true);
       targetIndex = index;
       metrics = null;
-      pillShown = false;
+      needsReveal = true;
+      hidePill();
       observe();
       onResize();
-      void nextTick(() => reveal(targetIndex, false));
       return;
     }
 
@@ -1092,7 +925,6 @@ onMounted(() => {
   observer = new ResizeObserver(onResize);
   observe();
   onResize();
-  void nextTick(() => reveal(targetIndex, false));
 });
 
 onBeforeUnmount(() => {
