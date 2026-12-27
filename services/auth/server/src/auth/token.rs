@@ -1,12 +1,13 @@
 use crate::{
     common::{
-        account::{IpLocation, SessionInfo},
+        account::{IpLocation, SessionApp, SessionInfo},
+        app_build::{AppBuild, AppPlatform},
         client::ClientInfo,
         geoip::GeoIp,
         keys::SigningKey,
         tokens::{
             ACCESS_TOKEN_TTL, ACCESS_TOKEN_TYPE, AccessClaims, AgentAccessClaims,
-            FIRST_PARTY_CLIENT_IDS, agent_scope, now_secs,
+            FIRST_PARTY_CLIENT_IDS, NATIVE_CLIENT_ID, agent_scope, now_secs,
         },
     },
     config::{REFRESH_REUSE_GRACE, REFRESH_TOKEN_TTL, chrono_ttl},
@@ -73,6 +74,7 @@ pub struct IssueTokenParams<'a> {
     /// The client the session belongs to; only it can refresh the tokens.
     pub client_id: &'a str,
     pub client: &'a ClientInfo,
+    pub app: &'a AppBuild,
     pub origin: SessionOrigin,
     pub access: Access,
 }
@@ -282,9 +284,11 @@ impl TokenService {
             // A rotation keeps the browser sign-in of the token it replaces.
             r#"INSERT INTO refresh_tokens
                 (user_id, client_id, token_hash, family_id, parent_id, expires_at,
-                 user_agent, ip_address, authenticated_at, browser_session_id)
+                 user_agent, ip_address, authenticated_at, browser_session_id,
+                 app_platform, app_version)
                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,
-                       COALESCE($10, (SELECT browser_session_id FROM refresh_tokens WHERE id = $5)))"#,
+                       COALESCE($10, (SELECT browser_session_id FROM refresh_tokens WHERE id = $5)),
+                       $11, $12)"#,
             p.user_id,
             p.client_id,
             token_hash,
@@ -295,6 +299,8 @@ impl TokenService {
             p.client.ip.map(IpNetwork::from),
             authenticated_at,
             browser_session_id,
+            p.app.platform as Option<AppPlatform>,
+            p.app.version.as_deref(),
         )
         .execute(&mut *conn)
         .await?;
@@ -400,6 +406,7 @@ impl TokenService {
         presented_token: &str,
         client_id: &str,
         client: &ClientInfo,
+        app: &AppBuild,
         access: Access,
     ) -> Result<Result<IssuedTokens, RefreshRejection>, AppError> {
         let hash = hash_token(presented_token);
@@ -482,6 +489,7 @@ impl TokenService {
                     email: &user.email,
                     client_id,
                     client,
+                    app,
                     origin: SessionOrigin::Rotation {
                         parent_id: row.id,
                         family_id: row.family_id,
@@ -590,7 +598,8 @@ impl TokenService {
         let rows = sqlx::query!(
             r#"SELECT DISTINCT ON (family_id)
                       family_id, issued_at, last_used_at, user_agent,
-                      host(ip_address) as ip_address
+                      host(ip_address) as ip_address, client_id,
+                      app_platform AS "app_platform: AppPlatform", app_version
                FROM refresh_tokens
                WHERE user_id = $1
                  AND client_id = ANY($2)
@@ -635,6 +644,12 @@ impl TokenService {
                     .ip_address
                     .as_deref()
                     .and_then(|ip| locations.get(ip).cloned()),
+                app: (row.client_id == NATIVE_CLIENT_ID).then(|| SessionApp {
+                    platform: row
+                        .app_platform
+                        .unwrap_or_else(|| AppPlatform::of_user_agent(row.user_agent.as_deref())),
+                    version: row.app_version.clone(),
+                }),
             })
             .collect();
 

@@ -57,12 +57,12 @@ export function useAdminUserSessions(user: MaybeRefOrGetter<AdminUser>) {
 
   async function signOutSession(session: SessionInfo) {
     const target = toValue(user);
+    const device = { ...sessionDevice(session, t), email: target.email };
     const isConfirmed = await confirmModal.ask({
       title: t('account.sessions.confirm_sign_out.title'),
-      content: t('admin.users.confirm_sign_out_device.description', {
-        ...sessionDevice(session.userAgent, t),
-        email: target.email,
-      }),
+      content: device.isApp
+        ? t('admin.users.confirm_sign_out_device.description_app', device)
+        : t('admin.users.confirm_sign_out_device.description', device),
       submitText: t('auth.actions.sign_out'),
       danger: true,
     });

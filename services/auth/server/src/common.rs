@@ -1,4 +1,5 @@
 pub mod account;
+pub mod app_build;
 pub mod client;
 pub mod email;
 pub mod encryption;

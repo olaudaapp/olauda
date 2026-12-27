@@ -2820,6 +2820,8 @@ export interface components {
             lessonDate: string;
             answer: components["schemas"]["HomeworkAnswer"];
         };
+        /** @enum {string} */
+        AppPlatform: "ios" | "android";
         /**
          * @description When checked tasks leave the list for the archive. The task list query
          *     reads the stored names, so they must not change.
@@ -4513,6 +4515,15 @@ export interface components {
              */
             memoryTotalBytes?: number | null;
         };
+        /** @description The native app a session runs in, as the app names itself. */
+        SessionApp: {
+            platform: components["schemas"]["AppPlatform"];
+            /**
+             * @description As of the session's last refresh; unset for app versions that do not
+             *     name theirs yet.
+             */
+            version?: string | null;
+        };
         SessionInfo: {
             /** Format: uuid */
             familyId: string;
@@ -4523,6 +4534,7 @@ export interface components {
             userAgent?: string | null;
             ipAddress?: string | null;
             location?: components["schemas"]["IpLocation"] | null;
+            app?: components["schemas"]["SessionApp"] | null;
         };
         SessionListDto: {
             sessions: components["schemas"]["SessionInfo"][];
@@ -5066,6 +5078,7 @@ export type AnnouncementDto = components['schemas']['AnnouncementDto'];
 export type AnnouncementSuggestionDto = components['schemas']['AnnouncementSuggestionDto'];
 export type AnnouncementSuggestionRequestDto = components['schemas']['AnnouncementSuggestionRequestDto'];
 export type AnswerHomeworkQuestionDto = components['schemas']['AnswerHomeworkQuestionDto'];
+export type AppPlatform = components['schemas']['AppPlatform'];
 export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];
 export type AttachmentQuota = components['schemas']['AttachmentQuota'];
@@ -5227,6 +5240,7 @@ export type SecurityAnomaliesDto = components['schemas']['SecurityAnomaliesDto']
 export type ServerCapabilities = components['schemas']['ServerCapabilities'];
 export type ServerInfo = components['schemas']['ServerInfo'];
 export type ServerMetricsDto = components['schemas']['ServerMetricsDto'];
+export type SessionApp = components['schemas']['SessionApp'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
 export type SetHolidayDto = components['schemas']['SetHolidayDto'];

@@ -179,7 +179,7 @@
           "title": "Oturumlar ve güvenlik",
           "paragraphs": ["Hesabını ve hizmeti korumak için aşağıdaki veriler saklanır."],
           "items": [
-            "Her oturum için IP adresi, tarayıcı tanımlayıcısı ve zaman damgaları kaydedilir. Bu sayede hesap ayarlarında oturum açtığın cihazlar ve yaklaşık konumları gösterilir. Konum kendi sunucusundaki veri tabanıyla belirlenir. Olauda bu amaçla IP adresini paylaşmaz.",
+            "Her oturum için IP adresi, tarayıcı tanımlayıcısı ve zaman damgaları, iOS ve Android uygulamalarında ayrıca uygulamanın platformu ve sürümü kaydedilir. Bu sayede hesap ayarlarında oturum açtığın cihazlar ve yaklaşık konumları gösterilir. Konum kendi sunucusundaki veri tabanıyla belirlenir. Olauda bu amaçla IP adresini paylaşmaz.",
             "IP adresi ve tarayıcı tanımlayıcısını içeren güvenlik günlüğünde oturum açma, başarısız giriş denemeleri ve çıkışlar, şifre, geçiş anahtarı, iki faktörlü doğrulama, Google ve Apple bağlantısı değişiklikleri, hesabı dışa aktarma ve silme, grup oluşturma ve silme, davetler, üyelik, rol ve grup izinlerindeki değişiklikler, yapay zeka asistanı bağlama ve bağlantısını kesme ile tüm yönetici işlemleri yer alır.",
             "Güvenlik günlüğü kayıtları bir geçiş anahtarının, yapay zeka asistanının veya grubun adı gibi adlar da içerebilir. Olauda bir hesabı silerse ilgili kayıt hesabın e-posta adresini içerir."
           ],

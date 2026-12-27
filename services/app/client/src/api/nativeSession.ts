@@ -5,6 +5,7 @@ import authApi, { asForm } from './authClient';
 import api, { unwrap } from './client';
 import { ApiError } from './errors';
 import { codeChallenge, randomUrlSafe } from './pkce';
+import { appVersion, clientPlatform } from './platform';
 
 /**
  * The native apps' session. They are a public OAuth client (`olauda-native`):
@@ -17,6 +18,12 @@ import { codeChallenge, randomUrlSafe } from './pkce';
 const CLIENT_ID = 'olauda-native';
 const SCOPE = 'openid email offline_access';
 const ISSUER: string = import.meta.env.VITE_AUTH_URL;
+
+/** Sent with every token request, so superadmins see which app a session is. */
+const APP_BUILD = {
+  client_platform: clientPlatform,
+  client_version: appVersion,
+};
 
 // The debug build installs beside the store app under an id of its own and
 // comes back on a link of its own, so neither catches the other's sign-ins.
@@ -218,6 +225,7 @@ async function completeSignIn(link: URL): Promise<NativeSignInResult> {
           code,
           code_verifier: pending.verifier,
           redirect_uri: await callbackUrl(),
+          ...APP_BUILD,
         },
         ...asForm,
       }),
@@ -280,6 +288,7 @@ async function refreshTokens(): Promise<string> {
       grant_type: 'refresh_token',
       client_id: CLIENT_ID,
       refresh_token: refreshToken,
+      ...APP_BUILD,
     },
     ...asForm,
   });

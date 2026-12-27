@@ -168,13 +168,15 @@
     "title": "Wo du angemeldet bist",
     "description": "Melde jedes Gerät ab, das du nicht kennst.",
     "device": "{browser} auf {os}",
+    "app": "Olauda-App auf {os}",
     "unknown_browser": "Unbekannter Browser",
     "unknown_os": "Unbekanntes System",
     "unknown_location": "Unbekannter Standort",
     "this_device": "Dieses Gerät",
     "confirm_sign_out": {
       "title": "Gerät abmelden?",
-      "description": "Damit wird {browser} auf {os} abgemeldet."
+      "description": "Damit wird {browser} auf {os} abgemeldet.",
+      "description_app": "Damit wird die Olauda-App auf {os} abgemeldet."
     },
     "confirm_sign_out_others": {
       "title": "Alle anderen Geräte abmelden?",

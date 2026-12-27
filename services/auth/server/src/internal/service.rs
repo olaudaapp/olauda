@@ -264,7 +264,10 @@ impl InternalService {
                       COALESCE(array_agg(DISTINCT host(ip_address))
                                FILTER (WHERE ip_address IS NOT NULL), '{}') AS "ip_addresses!",
                       COALESCE(array_agg(DISTINCT user_agent)
-                               FILTER (WHERE user_agent IS NOT NULL), '{}') AS "user_agents!"
+                               FILTER (WHERE user_agent IS NOT NULL), '{}') AS "user_agents!",
+                      max(app_platform) AS "app_platform?",
+                      COALESCE(array_agg(DISTINCT app_version)
+                               FILTER (WHERE app_version IS NOT NULL), '{}') AS "app_versions!"
                FROM refresh_tokens
                WHERE user_id = $1
                GROUP BY family_id

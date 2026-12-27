@@ -11,10 +11,11 @@ use super::{
 use crate::{
     auth::token::{LOGOUT, TokenService},
     common::{
+        app_build::AppBuild,
         client::ClientInfo,
         tokens::{
             self, ACCESS_TOKEN_TYPE, AGENT_CLIENT_PREFIX, AGENT_READ_SCOPE, AGENT_WRITE_SCOPE,
-            AccessClaims, Expected, JWT_TYPE,
+            AccessClaims, Expected, JWT_TYPE, NATIVE_CLIENT_ID,
         },
     },
     config::Config,
@@ -355,6 +356,15 @@ pub async fn token(
             ));
         }
 
+        let app = if client.id == NATIVE_CLIENT_ID {
+            AppBuild::named(
+                form.client_platform.as_deref(),
+                form.client_version.as_deref(),
+            )
+        } else {
+            AppBuild::default()
+        };
+
         match form.grant_type.as_str() {
             "authorization_code" => {
                 let (Some(code), Some(redirect_uri), Some(verifier)) =
@@ -364,7 +374,7 @@ pub async fn token(
                         "code, redirect_uri and code_verifier are required.",
                     ));
                 };
-                oidc.redeem_code(&client, code, redirect_uri, verifier, &client_info)
+                oidc.redeem_code(&client, code, redirect_uri, verifier, &client_info, &app)
                     .await
             }
             "refresh_token" => {
@@ -372,7 +382,7 @@ pub async fn token(
                     .refresh_token
                     .as_deref()
                     .ok_or(OAuthError::invalid_request("refresh_token is required."))?;
-                oidc.refresh(&client, token, &client_info).await
+                oidc.refresh(&client, token, &client_info, &app).await
             }
             "client_credentials" => {
                 if client.kind != ClientKind::Confidential {

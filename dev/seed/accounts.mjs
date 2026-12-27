@@ -8,6 +8,7 @@ import {
   randomBytes,
   scryptSync,
 } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { PASSWORD } from '../config.mjs';
 import { emailOf, personId } from './people.mjs';
 import { between, chance, id, pick } from './random.mjs';
@@ -15,6 +16,13 @@ import { between, chance, id, pick } from './random.mjs';
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 const SESSION_DAYS = 7;
+
+const { version: APP_VERSION } = JSON.parse(
+  readFileSync(
+    new URL('../../services/app/client/package.json', import.meta.url),
+    'utf8',
+  ),
+);
 
 /** The authenticator secret of every account with two-factor authentication. */
 export const TOTP_SECRET = 'OLAUDADEVOLAUDADEVOLAUDADEVOLAUD';
@@ -242,6 +250,10 @@ function addSessions(auth, person, userId, seenAt) {
   const count = 1 + between(0, 2, person.key, 'sessions');
   for (let i = 0; i < count; i++) {
     const device = deviceOf(person.key, i);
+    const isApp = device.platform !== 'web';
+    // The device used last runs the newest app; the others one from before
+    // the apps named themselves.
+    const namesApp = isApp && i === 0;
     const usedAt = new Date(
       seenAt.getTime() - i * between(3, 40, person.key, i, 'gap') * HOUR_MS,
     );
@@ -250,7 +262,7 @@ function addSessions(auth, person, userId, seenAt) {
     );
     auth.add('refresh_tokens', {
       user_id: userId,
-      client_id: device.platform === 'web' ? 'olauda-api' : 'olauda-native',
+      client_id: isApp ? 'olauda-native' : 'olauda-api',
       token_hash: createHash('sha256')
         .update(`seed/${person.key}/${i}`)
         .digest('hex'),
@@ -261,6 +273,8 @@ function addSessions(auth, person, userId, seenAt) {
       expires_at: new Date(usedAt.getTime() + SESSION_DAYS * DAY_MS),
       user_agent: device.agent,
       ip_address: addressOf(person.key, i),
+      app_platform: namesApp ? device.platform : null,
+      app_version: namesApp ? APP_VERSION : null,
     });
   }
 }

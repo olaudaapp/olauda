@@ -74,6 +74,8 @@ Native apps send `X-Client-Platform` and `X-Client-Version` (`YYYY.MMDD.N`, numb
 
 Superadmins set the minimum once a newer version is live in that store. Nothing expires by the calendar, as a slow store review would lock everyone out, and the newest version the API was built with is always served. The minimums live in memory (`AppVersionGate`), as the API runs as one instance.
 
+The apps also name platform and version to the AS with every token request, and it keeps them with the session for superadmins to see. They are form parameters there, not headers: a header would take a CORS preflight, which an older AS refuses, so rolling the AS back would lock the newest apps out. An unknown parameter is ignored (RFC 6749). It is only the app's word: show it, never decide by it. Whether a session is an app at all comes from its `client_id`.
+
 ## Between the servers
 
 Triggers record every session that starts or ends and every change of how an account signs in (`sessionStarted`, `sessionEnded`, `signInMethodsChanged`), so no code path can forget one. The API ends the web sessions among them and publishes live updates (`identity::auth_events`). See [event-architecture.md](event-architecture.md).

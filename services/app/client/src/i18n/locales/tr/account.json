@@ -168,13 +168,15 @@
     "title": "Oturum açtığın cihazlar",
     "description": "Tanımadığın cihazların oturumunu kapat.",
     "device": "{os} üzerinde {browser}",
+    "app": "{os} üzerinde Olauda uygulaması",
     "unknown_browser": "Bilinmeyen tarayıcı",
     "unknown_os": "Bilinmeyen sistem",
     "unknown_location": "Bilinmeyen konum",
     "this_device": "Bu cihaz",
     "confirm_sign_out": {
       "title": "Cihazın oturumu kapatılsın mı?",
-      "description": "{os} üzerinde {browser} oturumu kapatılır."
+      "description": "{os} üzerinde {browser} oturumu kapatılır.",
+      "description_app": "{os} üzerinde Olauda uygulamasının oturumu kapatılır."
     },
     "confirm_sign_out_others": {
       "title": "Diğer tüm cihazların oturumu kapatılsın mı?",

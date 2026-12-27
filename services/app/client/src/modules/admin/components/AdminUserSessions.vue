@@ -32,6 +32,14 @@ const { sessions, loading, loadFailed, reload, signingOutId, signOutSession } =
         <dl
           class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 m-0 mt-2 text-sm"
         >
+          <template v-if="session.app">
+            <dt class="text-on-ghost-muted">
+              {{ t('admin.users.sessions.fields.app_version') }}
+            </dt>
+            <dd class="m-0 tabular-nums select-all">
+              {{ session.app.version ?? t('common.unknown') }}
+            </dd>
+          </template>
           <dt class="text-on-ghost-muted">
             {{ t('admin.users.sessions.fields.signed_in') }}
           </dt>

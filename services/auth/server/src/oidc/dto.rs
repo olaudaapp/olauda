@@ -59,6 +59,13 @@ pub struct TokenRequestForm {
     pub client_id: Option<String>,
     pub client_assertion_type: Option<String>,
     pub client_assertion: Option<String>,
+    // Not headers, as the native apps send the API: those would take a CORS
+    // preflight here, which an older server refuses, while it ignores a
+    // parameter it does not know (RFC 6749 section 3.2).
+    /// The native app that asks, `ios` or `android`; shown with its session.
+    pub client_platform: Option<String>,
+    /// That app's version, `YYYY.MMDD.N`.
+    pub client_version: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

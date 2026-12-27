@@ -22,6 +22,7 @@ import type {
 } from '@/api/schema';
 
 export type {
+  AppPlatform,
   EventSource,
   MemberRole,
   MetricPoint,
@@ -161,9 +162,6 @@ export type DatabaseStats = DatabasesDto['app'];
 export type AccessControls = AdminAccessControlsDto;
 
 export type AccessControlSwitch = 'registrationPaused' | 'shutdown';
-
-/** The platforms whose apps the API serves only from a minimum version on. */
-export type AppPlatform = 'ios' | 'android';
 
 /** A point in the viewport, e.g. where a chart's tooltip points. */
 export interface ViewportPoint {

@@ -179,7 +179,7 @@
           "title": "Sign-ins and security",
           "paragraphs": ["To protect your account and the service, we store:"],
           "items": [
-            "for each sign-in (session) the IP address, browser identifier and timestamps. In your account settings we use this to show your signed-in devices with an approximate location. We determine the location with a database on our own server and do not pass your IP address on for this;",
+            "for each sign-in (session) the IP address, browser identifier and timestamps, and in the iOS and Android apps also the platform and version of the app. In your account settings we use this to show your signed-in devices with an approximate location. We determine the location with a database on our own server and do not pass your IP address on for this;",
             "a security log with IP address and browser identifier: sign-ins, failed sign-in attempts and sign-outs, changes to your password, passkeys, two-factor authentication and the links to Google and Apple, the export and deletion of your account, the creation and deletion of groups, invites, changes to memberships, roles and group permissions, connecting and disconnecting AI assistants, and every action by admins.",
             "Entries in the security log can also contain names, for example of a passkey, an AI assistant or a group. If we delete an account, the entry about it contains the account’s email address."
           ],

@@ -7708,6 +7708,13 @@
           }
         }
       },
+      "AppPlatform": {
+        "type": "string",
+        "enum": [
+          "ios",
+          "android"
+        ]
+      },
       "ArchiveCheckedTasks": {
         "type": "string",
         "description": "When checked tasks leave the list for the archive. The task list query\nreads the stored names, so they must not change.",
@@ -12588,6 +12595,25 @@
           }
         }
       },
+      "SessionApp": {
+        "type": "object",
+        "description": "The native app a session runs in, as the app names itself.",
+        "required": [
+          "platform"
+        ],
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/AppPlatform"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As of the session's last refresh; unset for app versions that do not\nname theirs yet."
+          }
+        }
+      },
       "SessionInfo": {
         "type": "object",
         "required": [
@@ -12624,6 +12650,17 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/IpLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "app": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SessionApp",
+                "description": "Unset for a session on the web."
               },
               {
                 "type": "null"

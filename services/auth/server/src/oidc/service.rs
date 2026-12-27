@@ -15,6 +15,7 @@ use crate::{
         TokenService,
     },
     common::{
+        app_build::AppBuild,
         client::ClientInfo,
         tokens::{
             ACCESS_TOKEN_TTL, ACCESS_TOKEN_TYPE, AGENT_CLIENT_PREFIX, JWT_TYPE, ServiceClaims,
@@ -172,6 +173,7 @@ impl OidcService {
         redirect_uri: &str,
         code_verifier: &str,
         client_info: &ClientInfo,
+        app: &AppBuild,
     ) -> Result<TokenResponseDto, OAuthError> {
         let tokens = TokenService::from_state(&self.state);
         let mut tx = self.db().begin().await?;
@@ -232,6 +234,7 @@ impl OidcService {
                     email: &grant.email,
                     client_id: &client.id,
                     client: client_info,
+                    app,
                     origin: SessionOrigin::Authorization {
                         authenticated_at: grant.authenticated_at,
                         browser_session_id: grant.browser_session_id,
@@ -288,6 +291,7 @@ impl OidcService {
         client: &Client,
         refresh_token: &str,
         client_info: &ClientInfo,
+        app: &AppBuild,
     ) -> Result<TokenResponseDto, OAuthError> {
         let tokens = TokenService::from_state(&self.state);
         let access = if client.is_agent() {
@@ -304,7 +308,7 @@ impl OidcService {
         };
 
         let rotated = tokens
-            .rotate(refresh_token, &client.id, client_info, access)
+            .rotate(refresh_token, &client.id, client_info, app, access)
             .await
             .map_err(OAuthError::from)?;
 

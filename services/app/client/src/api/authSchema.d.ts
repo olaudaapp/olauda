@@ -1575,6 +1575,8 @@ export interface components {
             id: string;
             mfaEnabled: boolean;
         };
+        /** @enum {string} */
+        AppPlatform: "ios" | "android";
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: string;
@@ -2173,6 +2175,18 @@ export interface components {
             revokedReason?: string | null;
             ipAddresses: string[];
             userAgents: string[];
+            /** @description The native app it ran in, `ios` or `android`; unset on the web. */
+            appPlatform?: string | null;
+            appVersions: string[];
+        };
+        /** @description The native app a session runs in, as the app names itself. */
+        SessionApp: {
+            platform: components["schemas"]["AppPlatform"];
+            /**
+             * @description As of the session's last refresh; unset for app versions that do not
+             *     name theirs yet.
+             */
+            version?: string | null;
         };
         SessionInfo: {
             /** Format: uuid */
@@ -2184,6 +2198,7 @@ export interface components {
             userAgent?: string | null;
             ipAddress?: string | null;
             location?: components["schemas"]["IpLocation"] | null;
+            app?: components["schemas"]["SessionApp"] | null;
         };
         SessionListDto: {
             sessions: components["schemas"]["SessionInfo"][];
@@ -2325,6 +2340,10 @@ export interface components {
             client_id?: string | null;
             client_assertion_type?: string | null;
             client_assertion?: string | null;
+            /** @description The native app that asks, `ios` or `android`; shown with its session. */
+            client_platform?: string | null;
+            /** @description That app's version, `YYYY.MMDD.N`. */
+            client_version?: string | null;
         };
         TokenResponseDto: {
             access_token: string;
@@ -2365,6 +2384,7 @@ export type AccountLanguageDto = components['schemas']['AccountLanguageDto'];
 export type AccountProfileDto = components['schemas']['AccountProfileDto'];
 export type AccountSecurityStatsDto = components['schemas']['AccountSecurityStatsDto'];
 export type AccountSummaryDto = components['schemas']['AccountSummaryDto'];
+export type AppPlatform = components['schemas']['AppPlatform'];
 export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
 export type ClientRegistrationRequest = components['schemas']['ClientRegistrationRequest'];
 export type ClientRegistrationResponse = components['schemas']['ClientRegistrationResponse'];
@@ -2434,6 +2454,7 @@ export type SecurityEventPageDto = components['schemas']['SecurityEventPageDto']
 export type SecurityEventRecord = components['schemas']['SecurityEventRecord'];
 export type SecurityEventSearchDto = components['schemas']['SecurityEventSearchDto'];
 export type Session = components['schemas']['Session'];
+export type SessionApp = components['schemas']['SessionApp'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
 export type SetPasswordDto = components['schemas']['SetPasswordDto'];

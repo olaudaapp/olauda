@@ -3513,6 +3513,13 @@
           }
         }
       },
+      "AppPlatform": {
+        "type": "string",
+        "enum": [
+          "ios",
+          "android"
+        ]
+      },
       "ChangePasswordDto": {
         "type": "object",
         "required": [
@@ -5286,7 +5293,8 @@
           "lastUsedAt",
           "expiresAt",
           "ipAddresses",
-          "userAgents"
+          "userAgents",
+          "appVersions"
         ],
         "properties": {
           "id": {
@@ -5329,6 +5337,38 @@
             "items": {
               "type": "string"
             }
+          },
+          "appPlatform": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The native app it ran in, `ios` or `android`; unset on the web."
+          },
+          "appVersions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SessionApp": {
+        "type": "object",
+        "description": "The native app a session runs in, as the app names itself.",
+        "required": [
+          "platform"
+        ],
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/AppPlatform"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As of the session's last refresh; unset for app versions that do not\nname theirs yet."
           }
         }
       },
@@ -5368,6 +5408,17 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/IpLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "app": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SessionApp",
+                "description": "Unset for a session on the web."
               },
               {
                 "type": "null"
@@ -5734,6 +5785,20 @@
               "string",
               "null"
             ]
+          },
+          "client_platform": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The native app that asks, `ios` or `android`; shown with its session."
+          },
+          "client_version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "That app's version, `YYYY.MMDD.N`."
           }
         }
       },

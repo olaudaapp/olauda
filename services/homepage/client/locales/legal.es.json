@@ -179,7 +179,7 @@
           "title": "Inicios de sesión y seguridad",
           "paragraphs": ["Para proteger tu cuenta y el servicio se guardan los siguientes datos."],
           "items": [
-            "En cada sesión, la dirección IP, el identificador del navegador y las marcas de tiempo. Esto permite mostrar los dispositivos conectados con su ubicación aproximada en la configuración de tu cuenta. Se calcula con una base de datos propia en el servidor sin compartir tu IP para ese fin.",
+            "En cada sesión, la dirección IP, el identificador del navegador y las marcas de tiempo y, en las aplicaciones para iOS y Android, también la plataforma y la versión de la app. Esto permite mostrar los dispositivos conectados con su ubicación aproximada en la configuración de tu cuenta. Se calcula con una base de datos propia en el servidor sin compartir tu IP para ese fin.",
             "Un registro de seguridad con IP e identificador del navegador que incluye inicios de sesión, intentos fallidos y cierres de sesión, cambios de contraseña, llaves de acceso, autenticación de dos factores y conexiones con Google y Apple, exportación y eliminación de la cuenta, creación y eliminación de grupos, invitaciones, cambios de miembros, roles y permisos, conexión y desconexión de asistentes de IA y todas las acciones de administradores.",
             "Las entradas del registro de seguridad también pueden contener nombres, por ejemplo de una llave de acceso, un asistente de IA o un grupo. Si Olauda elimina una cuenta, la entrada correspondiente contiene su dirección de correo."
           ],

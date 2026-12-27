@@ -168,13 +168,15 @@
     "title": "Où tu es connecté",
     "description": "Déconnecte tout appareil que tu ne reconnais pas.",
     "device": "{browser} sur {os}",
+    "app": "App Olauda sur {os}",
     "unknown_browser": "Navigateur inconnu",
     "unknown_os": "Système inconnu",
     "unknown_location": "Lieu inconnu",
     "this_device": "Cet appareil",
     "confirm_sign_out": {
       "title": "Déconnecter l’appareil ?",
-      "description": "Cela déconnecte {browser} sur {os}."
+      "description": "Cela déconnecte {browser} sur {os}.",
+      "description_app": "Cela déconnecte l’app Olauda sur {os}."
     },
     "confirm_sign_out_others": {
       "title": "Déconnecter tous les autres appareils ?",

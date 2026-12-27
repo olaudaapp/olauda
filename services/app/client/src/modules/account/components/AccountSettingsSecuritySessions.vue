@@ -74,12 +74,12 @@ const revokeOthers = useMutation({
 const revokingAll = revokeOthers.isPending;
 
 async function revokeSession(session: SessionInfo) {
+  const device = sessionDevice(session, t);
   const isConfirmed = await confirmModal.ask({
     title: t('account.sessions.confirm_sign_out.title'),
-    content: t(
-      'account.sessions.confirm_sign_out.description',
-      sessionDevice(session.userAgent, t),
-    ),
+    content: device.isApp
+      ? t('account.sessions.confirm_sign_out.description_app', device)
+      : t('account.sessions.confirm_sign_out.description', device),
     submitText: t('auth.actions.sign_out'),
     danger: true,
   });

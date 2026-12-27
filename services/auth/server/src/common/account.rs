@@ -5,6 +5,7 @@
 //! types it passes on and checks them against `openapi.json`, so a change to
 //! those is a change of the service API.
 
+use crate::common::app_build::AppPlatform;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -148,6 +149,18 @@ pub struct SessionInfo {
     pub user_agent: Option<String>,
     pub ip_address: Option<String>,
     pub location: Option<IpLocation>,
+    /// Unset for a session on the web.
+    pub app: Option<SessionApp>,
+}
+
+/// The native app a session runs in, as the app names itself.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionApp {
+    pub platform: AppPlatform,
+    /// As of the session's last refresh; unset for app versions that do not
+    /// name theirs yet.
+    pub version: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]

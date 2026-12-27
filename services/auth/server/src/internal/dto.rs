@@ -159,6 +159,9 @@ pub struct Session {
     pub revoked_reason: Option<String>,
     pub ip_addresses: Vec<String>,
     pub user_agents: Vec<String>,
+    /// The native app it ran in, `ios` or `android`; unset on the web.
+    pub app_platform: Option<String>,
+    pub app_versions: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]

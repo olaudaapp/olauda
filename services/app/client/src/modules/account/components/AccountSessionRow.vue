@@ -29,7 +29,7 @@ const DEVICE_ICONS = {
   unknown: Monitor,
 } satisfies Record<SessionDeviceKind, unknown>;
 
-const device = computed(() => sessionDevice(props.session.userAgent, t));
+const device = computed(() => sessionDevice(props.session, t));
 const location = computed(() => sessionLocation(props.session.location, t));
 </script>
 
@@ -44,7 +44,11 @@ const location = computed(() => sessionLocation(props.session.location, t));
 
     <div class="flex flex-col flex-1 min-w-0">
       <span class="text-base font-semibold text-on-ghost truncate">
-        {{ t('account.sessions.device', device) }}
+        {{
+          device.isApp
+            ? t('account.sessions.app', device)
+            : t('account.sessions.device', device)
+        }}
       </span>
       <span class="flex flex-wrap gap-x-3 text-sm text-on-ghost-muted">
         <span>{{ location }}</span>

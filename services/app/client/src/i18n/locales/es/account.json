@@ -168,13 +168,15 @@
     "title": "Dónde tienes sesión iniciada",
     "description": "Cierra la sesión en cualquier dispositivo que no reconozcas.",
     "device": "{browser} en {os}",
+    "app": "App de Olauda en {os}",
     "unknown_browser": "Navegador desconocido",
     "unknown_os": "Sistema desconocido",
     "unknown_location": "Ubicación desconocida",
     "this_device": "Este dispositivo",
     "confirm_sign_out": {
       "title": "¿Cerrar sesión en el dispositivo?",
-      "description": "Se cierra la sesión de {browser} en {os}."
+      "description": "Se cierra la sesión de {browser} en {os}.",
+      "description_app": "Se cierra la sesión de la app de Olauda en {os}."
     },
     "confirm_sign_out_others": {
       "title": "¿Cerrar sesión en los demás dispositivos?",

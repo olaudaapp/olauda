@@ -179,7 +179,7 @@
           "title": "Anmeldungen und Sicherheit",
           "paragraphs": ["Zum Schutz deines Kontos und des Dienstes speichern wir:"],
           "items": [
-            "für jede Anmeldung (Sitzung) IP-Adresse, Browserkennung und Zeitpunkte. In den Kontoeinstellungen zeigen wir dir daraus deine angemeldeten Geräte mit ungefährem Ort. Den Ort ermitteln wir mit einer Datenbank auf unserem eigenen Server, die IP-Adresse geben wir dafür nicht weiter;",
+            "für jede Anmeldung (Sitzung) IP-Adresse, Browserkennung und Zeitpunkte, in den Apps für iOS und Android auch Plattform und Version der App. In den Kontoeinstellungen zeigen wir dir daraus deine angemeldeten Geräte mit ungefährem Ort. Den Ort ermitteln wir mit einer Datenbank auf unserem eigenen Server, die IP-Adresse geben wir dafür nicht weiter;",
             "ein Sicherheitsprotokoll mit IP-Adresse und Browserkennung: Anmeldungen, fehlgeschlagene Anmeldeversuche und Abmeldungen, Änderungen an Passwort, Passkeys, Zwei-Faktor-Authentifizierung und den Verknüpfungen mit Google und Apple, den Export und die Löschung deines Kontos, das Erstellen und Löschen von Gruppen, Einladungen, Änderungen an Mitgliedschaften, Rollen und Gruppenrechten, das Verbinden und Trennen von KI-Assistenten sowie alle Aktionen von Admins.",
             "Einträge im Sicherheitsprotokoll können auch Namen enthalten, etwa den eines Passkeys, eines KI-Assistenten oder einer Gruppe. Löschen wir ein Konto, enthält der Eintrag dazu dessen E-Mail-Adresse."
           ],

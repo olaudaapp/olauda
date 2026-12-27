@@ -159,6 +159,7 @@
       "title": "Appareils connectés",
       "empty": "Aucun appareil connecté.",
       "fields": {
+        "app_version": "Version de l’app",
         "signed_in": "Connecté",
         "last_active": "Dernière activité",
         "ip_address": "Adresse IP",
@@ -166,7 +167,8 @@
       }
     },
     "confirm_sign_out_device": {
-      "description": "{browser} sur {os} est déconnecté pour {email}."
+      "description": "{browser} sur {os} est déconnecté pour {email}.",
+      "description_app": "L’app Olauda sur {os} est déconnectée pour {email}."
     }
   },
   "groups": {

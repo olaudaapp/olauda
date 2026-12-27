@@ -181,7 +181,7 @@
             "Pour protéger ton compte et le service, Olauda conserve les données suivantes."
           ],
           "items": [
-            "Pour chaque session, l’adresse IP, l’identifiant du navigateur et les horodatages. Les paramètres du compte affichent ainsi tes appareils connectés et leur localisation approximative, déterminée avec une base de données sur le serveur d’Olauda sans transmettre ton adresse IP à cet effet.",
+            "Pour chaque session, l’adresse IP, l’identifiant du navigateur et les horodatages, ainsi que, dans les applications pour iOS et Android, la plateforme et la version de l’application. Les paramètres du compte affichent ainsi tes appareils connectés et leur localisation approximative, déterminée avec une base de données sur le serveur d’Olauda sans transmettre ton adresse IP à cet effet.",
             "Un journal de sécurité avec adresse IP et identifiant du navigateur recense les connexions, tentatives infructueuses et déconnexions, modifications du mot de passe, des clés d’accès, du deuxième facteur et des liens Google et Apple, export et suppression du compte, création et suppression de groupes, invitations, modifications des adhésions, rôles et autorisations, connexions et déconnexions des assistants IA et toute action des administrateurs.",
             "Les entrées du journal de sécurité peuvent aussi contenir des noms, par exemple d’une clé d’accès, d’un assistant IA ou d’un groupe. Si Olauda supprime un compte, l’entrée correspondante contient son adresse e-mail."
           ],

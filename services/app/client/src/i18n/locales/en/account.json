@@ -168,13 +168,15 @@
     "title": "Where You’re Signed In",
     "description": "Sign out any device you don’t recognize.",
     "device": "{browser} on {os}",
+    "app": "Olauda app on {os}",
     "unknown_browser": "Unknown browser",
     "unknown_os": "Unknown system",
     "unknown_location": "Unknown location",
     "this_device": "This device",
     "confirm_sign_out": {
       "title": "Sign Out Device?",
-      "description": "This signs out {browser} on {os}."
+      "description": "This signs out {browser} on {os}.",
+      "description_app": "This signs out the Olauda app on {os}."
     },
     "confirm_sign_out_others": {
       "title": "Sign Out All Other Devices?",

@@ -31,6 +31,25 @@ pub struct SessionInfo {
     pub user_agent: Option<String>,
     pub ip_address: Option<String>,
     pub location: Option<IpLocation>,
+    /// Unset for a session on the web.
+    pub app: Option<SessionApp>,
+}
+
+/// The native app a session runs in, as the app names itself.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionApp {
+    pub platform: AppPlatform,
+    /// As of the session's last refresh; unset for app versions that do not
+    /// name theirs yet.
+    pub version: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum AppPlatform {
+    Ios,
+    Android,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
