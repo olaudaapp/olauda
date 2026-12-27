@@ -19,20 +19,42 @@ describe('pull to search', () => {
     matchMedia: () => ({ matches: false }),
     requestAnimationFrame: (frame: FrameRequestCallback) =>
       setTimeout(frame, 16),
+    cancelAnimationFrame: (id: number) => clearTimeout(id),
   };
+  /** Between two touch events, in ms. This long, the finger counts as resting. */
+  const RESTING = 200;
+  let interval = RESTING;
+  let time = 0;
   const finger = (clientY: number, clientX = 0) => ({ clientX, clientY });
 
   function touch(type: string, ...touches: ReturnType<typeof finger>[]) {
     const event = Object.assign(new Event(type, { cancelable: true }), {
       touches,
     });
+    time += interval;
+    Object.defineProperty(event, 'timeStamp', { value: time });
     main.dispatchEvent(event);
     return event;
   }
 
+  /** Pulls down by `distance` at `speed` px/ms and lets go on the move. */
+  function flick(distance: number, speed: number) {
+    const steps = 5;
+    interval = distance / steps / speed;
+    touch('touchstart', finger(100));
+    for (let step = 1; step <= steps; step++)
+      touch('touchmove', finger(100 + (distance * step) / steps));
+    interval = 0;
+    touch('touchend');
+  }
+
+  const pageOffset = () =>
+    parseFloat(main.style.translate.split(' ')[1] ?? '0');
+
   beforeEach(() => {
     vi.useFakeTimers();
     viewport.scrollY = 0;
+    interval = RESTING;
     vi.stubGlobal('window', viewport);
     vi.stubGlobal('Element', class {});
     setActivePinia(createPinia());
@@ -52,20 +74,20 @@ describe('pull to search', () => {
     const search = useSearchModal();
     touch('touchstart', finger(100));
     expect(touch('touchmove', finger(200)).defaultPrevented).toBe(true);
-    const halfway = parseFloat(main.style.translate.split(' ')[1]!);
+    const halfway = pageOffset();
     expect(halfway).toBeGreaterThan(0);
     expect(halfway).toBeLessThan(100);
     expect(search.pullProgress).toBe(0.5);
     touch('touchmove', finger(300));
     expect(search.pullProgress).toBe(1);
-    const full = parseFloat(main.style.translate.split(' ')[1]!);
+    const full = pageOffset();
     expect(full).toBeGreaterThan(halfway);
     expect(full).toBeLessThan(halfway * 2);
     touch('touchmove', finger(200));
     expect(search.pullProgress).toBe(0.5);
     touch('touchend');
     vi.advanceTimersByTime(80);
-    expect(search.pullProgress).toBeGreaterThan(0.35);
+    expect(search.pullProgress).toBeGreaterThan(0.3);
     expect(search.pullProgress).toBeLessThan(0.5);
     vi.runAllTimers();
     expect(main.style.translate).toBe('');
@@ -86,6 +108,64 @@ describe('pull to search', () => {
     expect(main.style.translate).toBe('');
   });
 
+  it.each([
+    ['short but fast', 60, 1.5, true],
+    ['longer and less fast', 130, 0.6, true],
+    ['short and only brisk', 60, 0.6, false],
+    ['slow, just before the threshold', 190, 0.2, false],
+    ['fast, but barely a pull', 20, 4, false],
+  ])('decides a pull by its speed too: %s', (_, distance, speed, opens) => {
+    flick(distance, speed);
+    expect(useSearchModal().isOpen).toBe(opens);
+    expect(haptic).toHaveBeenCalledTimes(opens ? 1 : 0);
+    vi.runAllTimers();
+    expect(main.style.translate).toBe('');
+    expect(useSearchModal().pullProgress).toBeNull();
+  });
+
+  it('carries the speed of a flick on before the page returns', () => {
+    flick(60, 1.5);
+    const released = pageOffset();
+    const { pullProgress } = useSearchModal();
+    vi.advanceTimersByTime(48);
+    expect(pageOffset()).toBeGreaterThan(released);
+    expect(useSearchModal().pullProgress).toBeGreaterThan(pullProgress!);
+  });
+
+  it('keeps following the finger past the threshold and springs back', () => {
+    const search = useSearchModal();
+    touch('touchstart', finger(100));
+    touch('touchmove', finger(300));
+    const threshold = pageOffset();
+    expect(search.pullStretch).toBe(0);
+    touch('touchmove', finger(400));
+    const further = search.pullStretch;
+    expect(further).toBeCloseTo(pageOffset() - threshold);
+    touch('touchmove', finger(600));
+    expect(search.pullStretch).toBeGreaterThan(further);
+    expect(search.pullProgress).toBe(1);
+    touch('touchend');
+    vi.advanceTimersByTime(96);
+    expect(search.pullStretch).toBeGreaterThan(0);
+    expect(search.pullStretch).toBeLessThan(further * 2);
+    expect(search.pullProgress).toBe(1);
+    vi.runAllTimers();
+    expect(search.pullProgress).toBeNull();
+    expect(search.isOpen).toBe(true);
+  });
+
+  it('leaves the search alone once it is closed on its way open', () => {
+    const search = useSearchModal();
+    flick(60, 1.5);
+    vi.advanceTimersByTime(48);
+    search.close();
+    vi.advanceTimersByTime(48);
+    expect(search.pullProgress).toBeNull();
+    expect(search.isOpen).toBe(false);
+    vi.runAllTimers();
+    expect(main.style.translate).toBe('');
+  });
+
   it('opens only on release, then settles the page behind search', () => {
     touch('touchstart', finger(100));
     viewport.scrollY = -20;
@@ -95,8 +175,8 @@ describe('pull to search', () => {
     expect(useSearchModal().isOpen).toBe(false);
     touch('touchend');
     expect(useSearchModal().isOpen).toBe(true);
-    expect(useSearchModal().pullProgress).toBeNull();
     vi.runAllTimers();
+    expect(useSearchModal().pullProgress).toBeNull();
     expect(main.style.translate).toBe('');
     expect(useSearchModal().isOpen).toBe(true);
   });
@@ -130,7 +210,7 @@ describe('pull to search', () => {
     touch('touchstart', finger(100));
     touch('touchmove', finger(120));
     expect(search.pullProgress).toBeCloseTo(0.6);
-    expect(parseFloat(main.style.translate.split(' ')[1]!)).toBeLessThan(20);
+    expect(pageOffset()).toBeLessThan(20);
     touch('touchmove', finger(200));
     expect(search.isOpen).toBe(false);
     touch('touchend');

@@ -102,7 +102,7 @@ defineExpose({ focus });
     <!-- Laid out like AppHeader's row, so the bar ends where the search
          button sits and the cancel button takes the account button's place. -->
     <div
-      class="fixed top-0 lg:top-6 inset-x-0 lg:max-w-180 mx-auto z-(--z-modal) h-(--header-height) flex justify-center pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+      class="search-row fixed top-0 lg:top-6 inset-x-0 lg:max-w-180 mx-auto z-(--z-modal) h-(--header-height) flex justify-center pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
     >
       <BaseScrollFade
         v-show="resultsScrollY > 0"
@@ -169,17 +169,28 @@ defineExpose({ focus });
   inherits: true;
   initial-value: 0;
 }
+/* How far the finger draws the search down once it is all there. */
+@property --search-stretch {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 
 .search-reveal {
   --search-reveal: 0;
-  transition: --search-reveal 290ms cubic-bezier(0.29, 0.32, 0.28, 1);
+  --search-stretch: 0px;
+  transition: 290ms cubic-bezier(0.29, 0.32, 0.28, 1);
+  transition-property: --search-reveal, --search-stretch;
 }
 .search-reveal.search-open {
   --search-reveal: 1;
-  transition: --search-reveal 440ms cubic-bezier(0.21, 0.68, 0.28, 1);
+  transition-duration: 440ms;
+  transition-timing-function: cubic-bezier(0.21, 0.68, 0.28, 1);
 }
+/* Also while a released pull springs open, hence after .search-open. */
 .search-reveal.search-pull {
   --search-reveal: var(--pull);
+  --search-stretch: var(--pull-stretch);
   transition: none;
 }
 @starting-style {
@@ -240,7 +251,11 @@ defineExpose({ focus });
   opacity: calc(var(--progress) * var(--progress) * (3 - 2 * var(--progress)));
 }
 .search-results {
-  translate: 0 calc((var(--progress) - 1) * 0.75rem);
+  translate: 0 calc((var(--progress) - 1) * 0.75rem + var(--search-stretch));
+}
+/* Hangs from the top edge, so it gives less than the results below it. */
+.search-row {
+  translate: 0 calc(var(--search-stretch) / 3);
 }
 .search-cancel {
   opacity: clamp(0, var(--search-reveal) * 2 - 0.4, 1);
