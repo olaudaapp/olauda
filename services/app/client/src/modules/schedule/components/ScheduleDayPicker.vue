@@ -45,7 +45,10 @@ const groupName = useId();
         :aria-current="item.isToday ? 'date' : undefined"
         @change="emit('change', item.id)"
       />
+      <!-- Keeps its layer after the press animation: on displays scaled by a
+           fraction, dropping it redraws the number a pixel higher. -->
       <ScheduleDayCircle
+        class="will-change-transform"
         :label="item.label"
         :is-today="item.isToday"
         :is-filled="item.id === activeId"
