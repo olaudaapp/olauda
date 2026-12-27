@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
-import { daySlots, freeUntilMinutes } from './cancelledLessons';
+import { daySlots, freeTimeAfter } from './cancelledLessons';
 import { groupOverlappingLessons } from './lesson';
 
 const config: ScheduleConfig = {
@@ -30,7 +30,8 @@ const at = (hours: number, minutes: number) => hours * 60 + minutes;
 
 describe('free time after a cancelled lesson', () => {
   const freeUntil = (first: Lesson, others: Lesson[], knowsCourses = true) =>
-    freeUntilMinutes(first, [first, ...others], config, knowsCourses);
+    freeTimeAfter(first, [first, ...others], config, knowsCourses)?.until ??
+    null;
 
   it('lasts until the next lesson, a break before it included', () => {
     expect(freeUntil(cancelled(1, 2), [lesson(3)])).toBe(at(9, 50));
@@ -65,6 +66,19 @@ describe('free time after a cancelled lesson', () => {
     expect(freeUntil(cancelled(3), [parallel, lesson(5)], false)).toBe(
       at(11, 20),
     );
+  });
+
+  it('ends with the start of school when no lesson comes before it', () => {
+    const isBeforeSchool = (first: Lesson, others: Lesson[]) =>
+      freeTimeAfter(first, [first, ...others], config, false)?.isBeforeSchool;
+    expect(isBeforeSchool(cancelled(2), [cancelled(1), lesson(3)])).toBe(true);
+    expect(isBeforeSchool(cancelled(2), [lesson(1), lesson(3)])).toBe(false);
+    expect(
+      isBeforeSchool(cancelled(1), [
+        lesson(1, 1, { courseId: 'other' }),
+        lesson(2),
+      ]),
+    ).toBe(false);
   });
 });
 

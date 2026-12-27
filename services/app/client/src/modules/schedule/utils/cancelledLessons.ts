@@ -11,19 +11,25 @@ export const isAttended = (
   lesson: Pick<Lesson, 'cancelled' | 'outsideCourseSelection'>,
 ) => !lesson.cancelled && !lesson.outsideCourseSelection;
 
+export interface FreeTimeAfterLesson {
+  /** When it ends, in minutes since midnight. */
+  until: number;
+  /** No lesson comes before it, so its end is when school starts. */
+  isBeforeSchool: boolean;
+}
+
 /**
- * When the time a cancelled lesson leaves free ends, in minutes since
- * midnight: as the next lesson of its day starts, breaks and free slots before
- * it included. Where the member's courses are not known, that lesson may not
- * be theirs, so this is the least they have free. Null when no lesson follows
- * or the lesson leaves them no free time.
+ * The time a cancelled lesson leaves free, until the next lesson of its day
+ * starts, breaks and free slots before it included. Where the member's courses
+ * are not known, that lesson may not be theirs, so this is the least they have
+ * free. Null when no lesson follows or the lesson leaves them no free time.
  */
-export function freeUntilMinutes(
+export function freeTimeAfter(
   lesson: Lesson,
   dayLessons: readonly Lesson[],
   config: ScheduleConfig,
   knowsCourses: boolean,
-): number | null {
+): FreeTimeAfterLesson | null {
   if (!lesson.cancelled || lesson.outsideCourseSelection) return null;
   const attended = dayLessons.filter(isAttended);
   const lastSlot = lessonLastSlot(lesson);
@@ -32,12 +38,13 @@ export function freeUntilMinutes(
   );
   if (knowsCourses && attendsAnother) return null;
 
-  const laterSlots = attended
-    .map(({ slot }) => slot)
-    .filter((slot) => slot > lastSlot);
-  return laterSlots.length > 0
-    ? slotStartMinutes(config, lesson.day, Math.min(...laterSlots))
-    : null;
+  const slots = attended.map(({ slot }) => slot);
+  const laterSlots = slots.filter((slot) => slot > lastSlot);
+  if (laterSlots.length === 0) return null;
+  return {
+    until: slotStartMinutes(config, lesson.day, Math.min(...laterSlots)),
+    isBeforeSchool: laterSlots.length === slots.length,
+  };
 }
 
 export interface DayCells extends SlotRange {

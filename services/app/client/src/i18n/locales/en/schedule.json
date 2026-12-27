@@ -48,6 +48,8 @@
   "free": "Free",
   "free_left": "Free for {minutes} min",
   "free_until": "Free until {time}",
+  "day_starts_at": "Day starts at {time}",
+  "day_starts_in": "Day starts in {minutes} min",
   "free_with_breaks": "{minutes} min including breaks",
   "cancelled": "Canceled",
   "room_change": "Room {room} instead of {original}",

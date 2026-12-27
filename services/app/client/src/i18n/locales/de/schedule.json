@@ -48,6 +48,8 @@
   "free": "Frei",
   "free_left": "Noch {minutes} Min. frei",
   "free_until": "Bis {time} frei",
+  "day_starts_at": "Schule ab {time}",
+  "day_starts_in": "Schule in {minutes} Min.",
   "free_with_breaks": "{minutes} Min. inklusive Pausen",
   "cancelled": "Fällt aus",
   "room_change": "Raum {room} statt {original}",

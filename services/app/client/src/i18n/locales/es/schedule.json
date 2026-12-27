@@ -48,6 +48,8 @@
   "free": "Libre",
   "free_left": "Aún {minutes} min libres",
   "free_until": "Libre hasta las {time}",
+  "day_starts_at": "Inicio a las {time}",
+  "day_starts_in": "Inicio en {minutes} min",
   "free_with_breaks": "{minutes} min con descansos incluidos",
   "cancelled": "Cancelada",
   "room_change": "Salón {room} en lugar de {original}",

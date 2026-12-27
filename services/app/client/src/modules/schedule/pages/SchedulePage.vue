@@ -606,20 +606,35 @@ const freeTimeNow = (day: number, week: number) =>
   freeBlocksOf(day, week).find((block) => isNowIn(block, markerOf(day, week)));
 
 /** Counts down once it has begun, unless set to keep telling when it ends. */
-const freeTimeText = (until: number, isNow: boolean) =>
-  isNow && settings.value.nowMarkerTime === 'remaining'
-    ? t('schedule.free_left', { minutes: until - minutesToday.value })
-    : t('schedule.free_until', { time: formatTimeOfDay(until) });
+const freeTimeText = (
+  until: number,
+  {
+    isNow,
+    isBeforeSchool = false,
+  }: { isNow: boolean; isBeforeSchool?: boolean },
+) => {
+  if (isNow && settings.value.nowMarkerTime === 'remaining') {
+    const minutes = until - minutesToday.value;
+    return isBeforeSchool
+      ? t('schedule.day_starts_in', { minutes })
+      : t('schedule.free_left', { minutes });
+  }
+  const time = formatTimeOfDay(until);
+  return isBeforeSchool
+    ? t('schedule.day_starts_at', { time })
+    : t('schedule.free_until', { time });
+};
 
 /** A lesson counts down for itself once now is in it and nothing beside it. */
 const lessonFreeTimeIn =
   (week: number) =>
   (lesson: Lesson): LessonFreeTime | undefined => {
-    const until = scheduleOfWeek(week).freeUntilOf(lesson);
-    if (until === null) return undefined;
+    const freeTime = scheduleOfWeek(week).freeTimeAfterLesson(lesson);
+    if (!freeTime) return undefined;
+    const { until, isBeforeSchool } = freeTime;
     const current = lessonsNow(lesson.day, week);
     const isNow = current?.length === 1 && current[0]?.id === lesson.id;
-    return { text: freeTimeText(until, isNow), isNow };
+    return { text: freeTimeText(until, { isNow, isBeforeSchool }), isNow };
   };
 
 /**
@@ -633,7 +648,7 @@ const drawnMarkerOf = (day: number, week: number) => {
   return {
     marker: markerOf(day, week),
     hasLine: !!current || !!free,
-    label: free && freeTimeText(free.time.end, true),
+    label: free && freeTimeText(free.time.end, { isNow: true }),
   };
 };
 

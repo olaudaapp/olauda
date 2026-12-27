@@ -171,7 +171,7 @@ const hasDetails = computed(
       </span>
       <span
         v-if="marksCancelledInTitle"
-        class="shrink-0 font-medium text-danger"
+        class="shrink-0 text-danger"
         data-now-clear
       >
         {{ t('schedule.cancelled') }}

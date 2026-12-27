@@ -48,6 +48,8 @@
   "free": "Boş",
   "free_left": "{minutes} dk. daha boş",
   "free_until": "{time} saatine kadar boş",
+  "day_starts_at": "Başlangıç {time}",
+  "day_starts_in": "Başlangıca {minutes} dk.",
   "free_with_breaks": "Teneffüsler dahil {minutes} dk.",
   "cancelled": "İptal edildi",
   "room_change": "Derslik {room} ({original} yerine)",

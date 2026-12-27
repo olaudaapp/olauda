@@ -56,7 +56,7 @@ import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
 import {
   daySlots,
-  freeUntilMinutes,
+  freeTimeAfter,
   isAttended,
   type DayCells,
 } from '@/modules/schedule/utils/cancelledLessons';
@@ -394,10 +394,10 @@ export function useSchedule(
       [...groupsOfDay].map(([day, groups]) => [day, daySlots(groups)]),
     );
 
-    const freeUntilByLesson = new Map(
+    const freeTimeByLesson = new Map(
       effectiveLessons.map((lesson) => [
         lesson.id,
-        freeUntilMinutes(
+        freeTimeAfter(
           lesson,
           effectiveLessons.filter(({ day }) => day === lesson.day),
           scheduleConfig.value,
@@ -529,8 +529,9 @@ export function useSchedule(
           buildLayout([day], daySlotsByDay.get(day)),
         ]),
       ),
-      /** When the time a cancelled lesson leaves free ends, if it leaves any. */
-      freeUntilOf: (lesson: Lesson) => freeUntilByLesson.get(lesson.id) ?? null,
+      /** The time a cancelled lesson leaves free, if it leaves any. */
+      freeTimeAfterLesson: (lesson: Lesson) =>
+        freeTimeByLesson.get(lesson.id) ?? null,
     };
   });
 
