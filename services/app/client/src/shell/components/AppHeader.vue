@@ -18,19 +18,14 @@ import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import {
-  ChevronLeft,
-  ChevronDown,
-  Plus,
-  ArrowLeftRight,
-  Search,
-} from '@lucide/vue';
+import { ChevronLeft, ChevronDown, Search } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
-import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useTouchSearch } from '@/modules/search/composables/useTouchSearch';
 import AccountMenu from '@/modules/account/components/AccountMenu.vue';
 import GroupMenuActions from '@/modules/groups/components/GroupMenuActions.vue';
+import GroupMenuGroups from '@/modules/groups/components/GroupMenuGroups.vue';
+import { useOpenGroup } from '@/modules/groups/composables/useOpenGroup';
 import { useLogout } from '@/modules/auth/composables/useLogout';
 import type { HeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import {
@@ -100,8 +95,7 @@ watchEffect(() => {
 const { groupName, activeGroup, activeGroupId, activeGroupAvatarUrl } =
   useGroups();
 const router = useRouter();
-
-const createGroupModal = useCreateGroupModal();
+const { openGroup } = useOpenGroup();
 
 // Only the layout without a sidebar has a search button to grow out of.
 const touchSearch = useTouchSearch();
@@ -118,6 +112,11 @@ const groupButtonRef = ref<HTMLElement | null>(null);
 const { handlers: groupMenuTrigger } = useMenuTrigger(groupMenuOpen, () => {
   groupMenuOpen.value = !groupMenuOpen.value;
 });
+
+function switchGroup(groupId: string) {
+  groupMenuOpen.value = false;
+  void openGroup(groupId);
+}
 
 function openGroupsPage() {
   groupMenuOpen.value = false;
@@ -256,25 +255,17 @@ defineExpose({ groupButton: groupButtonRef });
           :class="{ 'min-w-80!': activeGroup?.courseSetup === 'done' }"
           @close="groupMenuOpen = false"
         >
-          <BaseMenuButton
-            :icon="Plus"
-            @click="
-              groupMenuOpen = false;
-              createGroupModal.open();
-            "
-          >
-            {{ t('groups.actions.create') }}
-          </BaseMenuButton>
-
-          <BaseMenuButton :icon="ArrowLeftRight" @click="openGroupsPage">
-            {{ t('groups.actions.switch') }}
-          </BaseMenuButton>
-
-          <GroupMenuActions
-            v-if="activeGroup"
-            :group="activeGroup"
-            @chosen="groupMenuOpen = false"
-          />
+          <template v-if="activeGroup">
+            <GroupMenuGroups
+              :group="activeGroup"
+              @open="switchGroup"
+              @show-all="openGroupsPage"
+            />
+            <GroupMenuActions
+              :group="activeGroup"
+              @chosen="groupMenuOpen = false"
+            />
+          </template>
         </BaseMenu>
       </div>
       <div

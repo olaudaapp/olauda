@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { ChevronDown, UsersRound } from '@lucide/vue';
+import { ChevronDown } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import GroupMenuActions from '@/modules/groups/components/GroupMenuActions.vue';
-import {
-  useGroups,
-  type UserGroup,
-} from '@/modules/groups/composables/useGroups';
+import GroupMenuGroups from '@/modules/groups/components/GroupMenuGroups.vue';
+import type { UserGroup } from '@/modules/groups/composables/useGroups';
 
 const props = defineProps<{
   group: UserGroup;
@@ -18,15 +15,11 @@ const props = defineProps<{
   tabs: readonly string[];
 }>();
 
-/** The group on screen included. */
-const LISTED_GROUPS = 3;
 /** Clears the closed sidebar's edge as well. */
 const RAIL_MENU_OFFSET = 16;
 
-const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
-const { groupsByVisit } = useGroups();
 
 const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
   useFloatingMenu({
@@ -39,13 +32,6 @@ const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
 const { handlers: menuTrigger } = useMenuTrigger(isOpen, toggle);
 
 watch(() => route.fullPath, close);
-
-const listedGroups = computed(() =>
-  [
-    props.group,
-    ...groupsByVisit.value.filter(({ id }) => id !== props.group.id),
-  ].slice(0, LISTED_GROUPS),
-);
 
 function openGroup(groupId: string) {
   close();
@@ -116,29 +102,11 @@ defineExpose({ trigger: triggerRef });
       :style="menuStyles"
       @close="close"
     >
-      <BaseMenuButton
-        v-for="listed in listedGroups"
-        :key="listed.id"
-        is-select
-        :active="listed.id === group.id"
-        class="pl-2.5!"
-        @click="openGroup(listed.id)"
-      >
-        <template #icon="{ size }">
-          <BaseAvatar
-            :name="listed.name"
-            :picture="listed.avatarUrl"
-            :size="size / 4"
-            aria-hidden="true"
-          />
-        </template>
-        {{ listed.name }}
-      </BaseMenuButton>
-
-      <BaseMenuButton :icon="UsersRound" @click="openAllGroups">
-        {{ t('groups.actions.show_all') }}
-      </BaseMenuButton>
-
+      <GroupMenuGroups
+        :group="group"
+        @open="openGroup"
+        @show-all="openAllGroups"
+      />
       <GroupMenuActions :group="group" @chosen="close" />
     </BaseMenu>
   </Teleport>

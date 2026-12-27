@@ -17,6 +17,8 @@ const props = defineProps<{
   forceHover?: boolean;
   danger?: boolean;
   icon?: Component;
+  /** The system's menu goes without the icon slot's drawing, such as a picture. */
+  optionalIcon?: boolean;
   disabled?: boolean;
 }>();
 
@@ -27,7 +29,7 @@ const buttonEl = ref<HTMLButtonElement | null>(null);
 const slots = useSlots();
 const sfSymbol = computed(() => sfSymbolOf(props.icon));
 const hasCustomIcon = computed(
-  () => !sfSymbol.value && !!(props.icon || slots.icon),
+  () => !sfSymbol.value && !props.optionalIcon && !!(props.icon || slots.icon),
 );
 
 defineExpose({
