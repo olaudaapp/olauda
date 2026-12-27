@@ -8,7 +8,7 @@ import {
   useTemplateRef,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarOff, CalendarRange, CalendarSync } from '@lucide/vue';
+import { CalendarOff, CalendarRange } from '@lucide/vue';
 import {
   onBeforeRouteLeave,
   useRoute,
@@ -88,7 +88,6 @@ import ScheduleWeekNav from '@/modules/schedule/components/ScheduleWeekNav.vue';
 import ScheduleMonthView from '@/modules/schedule/components/ScheduleMonthView.vue';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
 import ScheduleLessonMenu from '@/modules/schedule/components/ScheduleLessonMenu.vue';
-import ScheduleCalendarModal from '@/modules/schedule/components/ScheduleCalendarModal.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 import {
   scrollPageToTop,
@@ -152,8 +151,6 @@ const ScheduleLessonPage = defineAsyncComponent(
 const split = useSplitView();
 // Touch swipes between weeks and opens the months from the page actions.
 const { inputMode } = useInputMode();
-
-const showCalendarModal = ref(false);
 
 const route = useRoute();
 const router = useRouter();
@@ -907,18 +904,6 @@ const isEmptyScheduleDay = (day: number, week: number) =>
 
       <AppPageActions v-slot="{ size }">
         <BaseTooltip
-          :content="t('schedule.calendar_feed.title')"
-          placement="top"
-        >
-          <BaseButton
-            variant="glass"
-            :size="size"
-            :aria-label="t('schedule.calendar_feed.title')"
-            :icon="CalendarSync"
-            @click="showCalendarModal = true"
-          />
-        </BaseTooltip>
-        <BaseTooltip
           v-if="!showsMonths"
           :content="t('schedule.actions.show_months')"
           placement="top"
@@ -1113,12 +1098,6 @@ const isEmptyScheduleDay = (day: number, week: number) =>
         v-bind="lessonChangeProps"
         @close="closeChange"
         @saved="closeChange"
-      />
-
-      <ScheduleCalendarModal
-        :open="showCalendarModal"
-        :group-id="groupId"
-        @cancel="showCalendarModal = false"
       />
     </div>
     <template #detail>

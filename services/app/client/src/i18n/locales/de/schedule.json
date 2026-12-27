@@ -178,17 +178,27 @@
     }
   },
   "calendar_feed": {
-    "title": "Kalender-Abo",
-    "description": "Füge deine Stunden mit Planänderungen und Ferien deiner Kalender-App hinzu. Der Kalender aktualisiert sich von selbst.",
-    "google_on_computer": "Google Kalender abonniert Kalender nur am Computer: Wähle auf calendar.google.com neben „Weitere Kalender“ das „+“ und dann „Per URL“ aus und gib den Link ein. Danach erscheint der Kalender auch in der Google-Kalender-App, sobald du dort in seinen Einstellungen „Synchronisieren“ einschaltest.",
-    "privacy": "Jeder mit dem Link sieht deinen Stundenplan. Setze ihn zurück, wenn jemand ihn nicht haben soll.",
-    "confirm_reset": {
-      "title": "Link zurücksetzen?",
-      "description": "Kalender, die den bisherigen Link abonniert haben, werden nicht mehr aktualisiert."
+    "title": "Kalender-App",
+    "description": "Wähle, in welchem Kalender du deine Stunden sehen möchtest. Planänderungen kommen automatisch dazu, manchmal erst am nächsten Tag.",
+    "apps": {
+      "apple": "Apple Kalender",
+      "google": "Google Kalender",
+      "other": "Andere App"
     },
-    "confirm_delete": {
-      "title": "Link löschen?",
-      "description": "Kalender, die diesen Link abonniert haben, werden nicht mehr aktualisiert."
+    "apple_setup": {
+      "description": "Scanne diesen Code mit deinem iPhone oder iPad und wähle dort Apple Kalender aus. Auf dem Mac öffnest du diese Seite unter {site}.",
+      "qr_code": "QR-Code dieser Seite"
+    },
+    "google_steps": {
+      "description": "Google Kalender lässt sich nur am Computer einrichten.",
+      "open": "Öffne {site} am Computer.",
+      "select": "Gehe dort auf diese Seite und wähle Google Kalender aus.",
+      "sync": "Schalte in der Google-Kalender-App für den neuen Kalender „Synchronisieren“ ein."
+    },
+    "other_app": "Abonniere in deiner Kalender-App einen neuen Kalender und füge dort diesen Link ein. Jeder mit dem Link sieht deinen Stundenplan.",
+    "confirm_disconnect": {
+      "title": "Kalender trennen?",
+      "description": "Deine Stunden werden dort nicht mehr aktualisiert und kopierte Links funktionieren nicht mehr."
     }
   },
   "editor": {
@@ -272,12 +282,7 @@
     "more_periods": "Eine Stunde mehr",
     "import_image": "Aus Bild importieren",
     "toggle_time_display": "Zeitanzeige wechseln",
-    "create_calendar_link": "Link erstellen",
-    "add_to_calendar": "Zum Kalender hinzufügen",
-    "add_to_google_calendar": "Zu Google Kalender hinzufügen",
-    "share_calendar_link": "Link teilen",
-    "reset_calendar_link": "Link zurücksetzen",
-    "delete_calendar_link": "Link löschen"
+    "disconnect_calendars": "Kalender trennen"
   },
   "errors": {
     "load": "Der Stundenplan konnte nicht geladen werden.",
@@ -294,10 +299,9 @@
     "import_unsupported": "Wähle ein Bild des Stundenplans aus.",
     "import_unavailable": "Das Importieren aus einem Bild ist gerade nicht verfügbar.",
     "import_rate_limited": "Das Limit für den Stundenplan-Import ist erreicht. Versuch es später noch einmal.",
-    "load_calendar_link": "Der Kalender-Link konnte nicht geladen werden.",
-    "create_calendar_link": "Der Kalender-Link konnte nicht erstellt werden.",
-    "reset_calendar_link": "Der Kalender-Link konnte nicht zurückgesetzt werden.",
-    "delete_calendar_link": "Der Kalender-Link konnte nicht gelöscht werden."
+    "load_calendars": "Deine Kalender konnten nicht geladen werden.",
+    "connect_calendar": "Der Kalender konnte nicht verbunden werden.",
+    "disconnect_calendars": "Die Kalender konnten nicht getrennt werden."
   },
   "import": {
     "reading": "Stundenplan wird aus dem Bild gelesen",

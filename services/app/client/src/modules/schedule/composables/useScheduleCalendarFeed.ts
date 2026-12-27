@@ -1,4 +1,4 @@
-import { computed, toValue, type MaybeRefOrGetter } from 'vue';
+import { computed } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import {
@@ -7,24 +7,16 @@ import {
 } from '@/modules/schedule/utils/scheduleQueries';
 
 /**
- * The member's calendar feed of the group's schedule: its link, loaded while
- * `active`, and creating, resetting and deleting it.
+ * The member's calendar feed of the group's schedule: its link, and creating
+ * and deleting it.
  */
-export function useScheduleCalendarFeed(
-  groupId: string,
-  active: MaybeRefOrGetter<boolean>,
-) {
+export function useScheduleCalendarFeed(groupId: string) {
   const queryClient = useQueryClient();
-  const query = useQuery(
-    computed(() => ({
-      ...calendarFeedQuery(groupId),
-      enabled: toValue(active),
-    })),
-  );
+  const query = useQuery(calendarFeedQuery(groupId));
 
   const feedUrl = computed(() => query.data.value?.url ?? null);
 
-  const renew = useMutation({
+  const create = useMutation({
     mutationFn: () =>
       unwrap(
         api.PUT('/groups/{group_id}/schedule/calendar-feed', {
@@ -48,5 +40,5 @@ export function useScheduleCalendarFeed(
       }),
   });
 
-  return { query, feedUrl, renew, remove };
+  return { query, feedUrl, create, remove };
 }

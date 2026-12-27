@@ -178,17 +178,27 @@
     }
   },
   "calendar_feed": {
-    "title": "Suscripción de calendario",
-    "description": "Agrega tus clases a tu app de calendario, con los cambios de horario y las vacaciones. El calendario se actualiza solo.",
-    "google_on_computer": "Google Calendar se suscribe a calendarios solo en una computadora: en calendar.google.com, junto a “Otros calendarios”, selecciona “+” y luego “Desde URL”, e ingresa el enlace. Después, el calendario también aparece en la app Google Calendar cuando activas “Sincronizar” en su configuración.",
-    "privacy": "Cualquier persona con el enlace puede ver tu horario. Restablécelo si alguien no debería tenerlo.",
-    "confirm_reset": {
-      "title": "¿Restablecer enlace?",
-      "description": "Los calendarios suscritos con el enlace actual dejan de actualizarse."
+    "title": "App de calendario",
+    "description": "Elige en qué calendario quieres ver tus clases. Los cambios de horario se agregan automáticamente, a veces recién al día siguiente.",
+    "apps": {
+      "apple": "Calendario de Apple",
+      "google": "Google Calendar",
+      "other": "Otra app"
     },
-    "confirm_delete": {
-      "title": "¿Eliminar enlace?",
-      "description": "Los calendarios suscritos con este enlace dejan de actualizarse."
+    "apple_setup": {
+      "description": "Escanea este código con tu iPhone o iPad y selecciona ahí Calendario de Apple. En una Mac, abre esta página en {site}.",
+      "qr_code": "Código QR de esta página"
+    },
+    "google_steps": {
+      "description": "Google Calendar solo se puede configurar en una computadora.",
+      "open": "Abre {site} en una computadora.",
+      "select": "Ve ahí a esta página y selecciona Google Calendar.",
+      "sync": "En la app Google Calendar, activa “Sincronizar” para el calendario nuevo."
+    },
+    "other_app": "En tu app de calendario, elige suscribirte a un calendario y pega este enlace. Cualquier persona con el enlace puede ver tu horario.",
+    "confirm_disconnect": {
+      "title": "¿Desconectar calendarios?",
+      "description": "Tus clases ya no se actualizan ahí y los enlaces copiados dejan de funcionar."
     }
   },
   "editor": {
@@ -272,12 +282,7 @@
     "more_periods": "Una hora más",
     "import_image": "Importar desde imagen",
     "toggle_time_display": "Cambiar visualización de tiempo",
-    "create_calendar_link": "Crear enlace",
-    "add_to_calendar": "Agregar al calendario",
-    "add_to_google_calendar": "Agregar a Google Calendar",
-    "share_calendar_link": "Compartir enlace",
-    "reset_calendar_link": "Restablecer enlace",
-    "delete_calendar_link": "Eliminar enlace"
+    "disconnect_calendars": "Desconectar calendarios"
   },
   "errors": {
     "load": "No se pudo cargar el horario.",
@@ -294,10 +299,9 @@
     "import_unsupported": "Selecciona una imagen del horario.",
     "import_unavailable": "La importación desde una imagen no está disponible en este momento.",
     "import_rate_limited": "Alcanzaste el límite de importaciones de horario. Inténtalo más tarde.",
-    "load_calendar_link": "No se pudo cargar el enlace del calendario.",
-    "create_calendar_link": "No se pudo crear el enlace del calendario.",
-    "reset_calendar_link": "No se pudo restablecer el enlace del calendario.",
-    "delete_calendar_link": "No se pudo eliminar el enlace del calendario."
+    "load_calendars": "No se pudieron cargar tus calendarios.",
+    "connect_calendar": "No se pudo conectar el calendario.",
+    "disconnect_calendars": "No se pudieron desconectar los calendarios."
   },
   "import": {
     "reading": "Leyendo horario de la imagen",

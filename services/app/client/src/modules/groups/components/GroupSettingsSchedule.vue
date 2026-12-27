@@ -3,7 +3,13 @@ import { computed, markRaw, ref, watch, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
-import { ArrowLeftRight, CalendarOff, Clock, Table } from '@lucide/vue';
+import {
+  ArrowLeftRight,
+  CalendarOff,
+  CalendarSync,
+  Clock,
+  Table,
+} from '@lucide/vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import {
@@ -13,6 +19,7 @@ import {
 } from '@/modules/groups/utils/routes';
 import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState.vue';
 import { timetableQuery } from '@/modules/schedule/utils/scheduleQueries';
+import GroupSettingsScheduleCalendar from './GroupSettingsScheduleCalendar.vue';
 import GroupSettingsScheduleChanges from './GroupSettingsScheduleChanges.vue';
 import GroupSettingsScheduleConfig from './GroupSettingsScheduleConfig.vue';
 import GroupSettingsScheduleDaysOff from './GroupSettingsScheduleDaysOff.vue';
@@ -56,6 +63,12 @@ const pages = computed<
     label: t('schedule.days_off.title'),
     icon: markRaw(CalendarOff),
     content: markRaw(GroupSettingsScheduleDaysOff),
+  },
+  {
+    id: 'calendar',
+    label: t('schedule.calendar_feed.title'),
+    icon: markRaw(CalendarSync),
+    content: markRaw(GroupSettingsScheduleCalendar),
   },
 ]);
 
