@@ -1,164 +1,135 @@
 <script setup lang="ts">
-import { ref, onBeforeUnmount, computed, type CSSProperties } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import { useEventListener } from '@vueuse/core';
-import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/vue';
+import { useMenuPosition } from '@/common/composables/useMenuPosition';
+import { shortcutText } from '@/common/utils/shortcutLabel';
 import {
   claimActiveTooltip,
   coolDownTooltips,
+  LINGER_MS,
   releaseActiveTooltip,
   tooltipOpenDelay,
 } from '@/common/utils/tooltipGroup';
-
-type Side = 'top' | 'bottom' | 'left' | 'right';
 
 const props = withDefaults(
   defineProps<{
     content?: string;
     shortcut?: string[];
     disabled?: boolean;
-    placement?: Side;
+    placement?: 'top' | 'bottom' | 'left' | 'right';
+    /** Distance in px between the trigger and the tooltip. */
+    offset?: number;
   }>(),
   {
     placement: 'right',
+    offset: 8,
   },
 );
 
-const isVisible = ref(false);
-const openedWarm = ref(false);
 const triggerRef = ref<HTMLElement | null>(null);
 const tooltipRef = ref<HTMLElement | null>(null);
-
-const { floatingStyles, isPositioned, placement } = useFloating(
-  triggerRef,
-  tooltipRef,
-  {
-    strategy: 'fixed',
-    placement: () => props.placement,
-    whileElementsMounted: autoUpdate,
-    transform: false,
-    middleware: [offset(8), flip(), shift({ padding: 8 })],
-  },
-);
-const tooltipStyle = computed<CSSProperties>(() => ({
-  ...floatingStyles.value,
-  opacity: isPositioned.value ? undefined : 0,
-}));
-
-let showTimeout: ReturnType<typeof setTimeout> | undefined;
-
-const clearTimers = () => clearTimeout(showTimeout);
-
-/** Slides the last bit out of its trigger, on whichever side it has room. */
-const transitionClasses = computed(() => {
-  const directions: Record<Side, string> = {
-    top: 'translate-y-1',
-    bottom: '-translate-y-1',
-    left: 'translate-x-1',
-    right: '-translate-x-1',
-  };
-
-  return {
-    enter: openedWarm.value
-      ? 'transition-opacity duration-75 ease-out'
-      : 'transition duration-150 ease-out',
-    leave: 'transition duration-100 ease-in',
-    from: openedWarm.value
-      ? 'opacity-0'
-      : `opacity-0 ${directions[placement.value as Side]}`,
-    to: 'opacity-100 translate-0',
-  };
+const tooltipStyles = useMenuPosition(triggerRef, tooltipRef, {
+  placement: () => props.placement,
+  offset: () => props.offset,
 });
 
-const forceHide = () => {
-  clearTimers();
-  isVisible.value = false;
-};
+const isOpen = ref(false);
+/** One tooltip takes over from another: they trade places without a motion. */
+const isSwap = ref(false);
+let timer: ReturnType<typeof setTimeout> | undefined;
 
-const openNow = (warm: boolean) => {
+function giveWay() {
+  clearTimeout(timer);
+  isSwap.value = true;
+  isOpen.value = false;
+}
+
+function open() {
+  clearTimeout(timer);
   if (props.disabled || !props.content) return;
-  openedWarm.value = warm;
-  claimActiveTooltip(forceHide);
-  isVisible.value = true;
-};
+  isSwap.value = claimActiveTooltip(giveWay);
+  isOpen.value = true;
+}
 
-const showOnHover = () => {
-  if (props.disabled || !props.content) return;
-  clearTimers();
+function close() {
+  clearTimeout(timer);
+  if (!isOpen.value) return;
+  isSwap.value = false;
+  isOpen.value = false;
+  releaseActiveTooltip(giveWay);
+}
 
-  const delay = tooltipOpenDelay();
-  if (delay === 0) {
-    openNow(true);
-    return;
-  }
+function closeSoon() {
+  clearTimeout(timer);
+  timer = setTimeout(close, LINGER_MS);
+}
 
-  showTimeout = setTimeout(() => openNow(false), delay);
-};
-
-const showOnFocus = () => {
-  clearTimers();
-  openNow(true);
-};
-
-const hide = () => {
-  clearTimers();
-  if (isVisible.value) {
-    isVisible.value = false;
-    releaseActiveTooltip(forceHide);
-  }
-};
-
-const immediateHide = () => {
-  hide();
+function dismiss() {
+  close();
   coolDownTooltips();
-};
+}
 
-const handleKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && isVisible.value) immediateHide();
-};
+// A finger never hovers; browsers only pretend it does once it lets go.
+function onPointerEnter(event: PointerEvent) {
+  if (event.pointerType === 'touch') return;
+  clearTimeout(timer);
+  timer = setTimeout(open, tooltipOpenDelay());
+}
+
+// Not on every focus: a press focuses its control too, and a closing menu
+// hands focus back to its own.
+function onFocusIn(event: FocusEvent) {
+  if ((event.target as Element).matches(':focus-visible')) open();
+}
 
 // Only a tooltip on screen listens, so a page full of closed ones costs
 // nothing on every key.
-const visibleDocument = () => (isVisible.value ? document : null);
-useEventListener(visibleDocument, 'keydown', handleKeydown);
+useEventListener(
+  () => (isOpen.value ? document : null),
+  'keydown',
+  (event: KeyboardEvent) => {
+    if (event.key === 'Escape') dismiss();
+  },
+);
 
-onBeforeUnmount(forceHide);
+watch(
+  () => props.disabled || !props.content,
+  (isOff) => {
+    if (isOff) close();
+  },
+);
+onBeforeUnmount(close);
 </script>
 
 <template>
   <div
     ref="triggerRef"
     class="inline-block"
-    @mouseenter="showOnHover"
-    @mouseleave="hide"
-    @focusin="showOnFocus"
-    @focusout="hide"
-    @click="immediateHide"
+    @pointerenter="onPointerEnter"
+    @pointerleave="closeSoon"
+    @pointerdown="dismiss"
+    @focusin="onFocusIn"
+    @focusout="closeSoon"
+    @click="dismiss"
   >
     <slot></slot>
 
+    <!-- The corners make a capsule of one line and stay the same on more. -->
     <Teleport to="body">
-      <Transition
-        :enter-active-class="transitionClasses.enter"
-        :enter-from-class="transitionClasses.from"
-        :enter-to-class="transitionClasses.to"
-        :leave-active-class="transitionClasses.leave"
-        :leave-from-class="transitionClasses.to"
-        :leave-to-class="transitionClasses.from"
-      >
+      <Transition name="fade-dropdown" :css="!isSwap">
         <div
-          v-if="isVisible"
+          v-if="isOpen"
           ref="tooltipRef"
           role="tooltip"
-          class="z-(--z-tooltip) pointer-events-none px-2 py-1.5 bg-action text-on-action text-xs/4 font-medium rounded-md shadow-lg whitespace-nowrap"
-          :style="tooltipStyle"
+          class="pointer-events-none z-(--z-tooltip) w-max max-w-80 rounded-[14px] border border-ghost-border bg-surface px-2.75 py-1.25 text-xs/4 font-medium break-words shadow-menu"
+          :style="tooltipStyles"
         >
           {{ content }}
-          <BaseKbdGroup
+          <span
             v-if="shortcut"
-            :keys="shortcut"
-            on="action"
-            class="ml-2"
-          />
+            class="ml-1.5 font-normal whitespace-nowrap text-on-ghost-muted"
+            >{{ shortcutText(shortcut) }}</span
+          >
         </div>
       </Transition>
     </Teleport>

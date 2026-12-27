@@ -1,10 +1,15 @@
 /**
- * Coordinates hover tooltips so passing the cursor over controls stays quiet
- * (long initial delay), while moving directly from one tooltip to the next
- * opens instantly without waiting again.
+ * Coordinates tooltips so passing the pointer over controls stays quiet (long
+ * initial delay), while moving from one control to the next swaps their
+ * tooltips at once.
  */
 export const COLD_OPEN_DELAY_MS = 600;
 export const WARM_WINDOW_MS = 400;
+/**
+ * How long a tooltip outlasts the pointer: long enough to cross the gap to the
+ * next control, whose tooltip then takes its place instead of crossing its fade.
+ */
+export const LINGER_MS = 100;
 
 let activeHide: (() => void) | null = null;
 let warmUntil = 0;
@@ -17,13 +22,13 @@ export function tooltipOpenDelay(now = Date.now()): number {
   return isTooltipWarm(now) ? 0 : COLD_OPEN_DELAY_MS;
 }
 
-export function claimActiveTooltip(hide: () => void): void {
-  if (activeHide && activeHide !== hide) {
-    const previous = activeHide;
-    activeHide = null;
-    previous();
-  }
+/** Hides the tooltip on screen, if any, and tells whether there was one to take over from. */
+export function claimActiveTooltip(hide: () => void): boolean {
+  const previous = activeHide;
   activeHide = hide;
+  if (!previous || previous === hide) return false;
+  previous();
+  return true;
 }
 
 export function releaseActiveTooltip(hide: () => void, now = Date.now()): void {
@@ -32,7 +37,7 @@ export function releaseActiveTooltip(hide: () => void, now = Date.now()): void {
   warmUntil = now + WARM_WINDOW_MS;
 }
 
-/** Ends the warm window after an explicit dismiss (click or Escape). */
+/** Ends the warm window after an explicit dismiss (press or Escape). */
 export function coolDownTooltips(): void {
   warmUntil = 0;
 }

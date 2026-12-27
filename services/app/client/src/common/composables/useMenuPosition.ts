@@ -52,8 +52,8 @@ const growthOrigin: Middleware = {
 };
 
 /**
- * The styles that place a desktop `BaseMenu` at its trigger, an element or a
- * point, and keep it on screen. Hidden until placed.
+ * The styles that place a desktop `BaseMenu` or a tooltip at its trigger, an
+ * element or a point, and keep it on screen. Hidden until placed.
  */
 export function useMenuPosition(
   reference: Readonly<Ref<ReferenceElement | null>>,

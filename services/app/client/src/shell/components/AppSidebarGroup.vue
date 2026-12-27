@@ -7,6 +7,7 @@ import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import GroupMenuActions from '@/modules/groups/components/GroupMenuActions.vue';
 import GroupMenuGroups from '@/modules/groups/components/GroupMenuGroups.vue';
 import type { UserGroup } from '@/modules/groups/composables/useGroups';
+import { BESIDE_SIDEBAR_OFFSET } from '@/shell/utils/sidebarOffset';
 
 const props = defineProps<{
   group: UserGroup;
@@ -14,9 +15,6 @@ const props = defineProps<{
   /** The group pages the sidebar leads to, which switching groups stays on. */
   tabs: readonly string[];
 }>();
-
-/** Clears the closed sidebar's edge as well. */
-const RAIL_MENU_OFFSET = 16;
 
 const route = useRoute();
 const router = useRouter();
@@ -27,7 +25,7 @@ const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
       props.expanded ? 'bottom-start' : 'right-start',
     ),
     offset: ({ placement }) =>
-      placement.startsWith('bottom') ? 4 : RAIL_MENU_OFFSET,
+      placement.startsWith('bottom') ? 4 : BESIDE_SIDEBAR_OFFSET,
   });
 const { handlers: menuTrigger } = useMenuTrigger(isOpen, toggle);
 
@@ -52,6 +50,7 @@ defineExpose({ trigger: triggerRef });
   <BaseTooltip
     :content="group.name"
     placement="right"
+    :offset="BESIDE_SIDEBAR_OFFSET"
     :disabled="expanded || isOpen"
     class="flex w-fit"
   >

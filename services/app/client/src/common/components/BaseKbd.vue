@@ -1,16 +1,5 @@
-<script setup lang="ts">
-withDefaults(
-  defineProps<{
-    on?: 'ghost' | 'action';
-  }>(),
-  {
-    on: 'ghost',
-  },
-);
-</script>
-
 <template>
-  <kbd :class="on">
+  <kbd>
     <slot></slot>
   </kbd>
 </template>
@@ -24,18 +13,10 @@ kbd {
   line-height: 1rem;
   padding: 0 6px;
   border-radius: var(--radius-sm);
+  background-color: var(--color-ghost-hover);
+  color: var(--color-on-ghost-muted);
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
-}
-
-kbd.ghost {
-  background-color: var(--color-ghost-hover);
-  color: var(--color-on-ghost-muted);
-}
-
-kbd.action {
-  background-color: var(--color-action-hover);
-  color: var(--color-on-action-muted);
 }
 </style>

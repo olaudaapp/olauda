@@ -26,15 +26,24 @@ describe('tooltipGroup', () => {
     expect(tooltipOpenDelay(1_100 + WARM_WINDOW_MS)).toBe(COLD_OPEN_DELAY_MS);
   });
 
-  it('closes the previous active tooltip when a second one claims focus', () => {
+  it('lets a second tooltip take over from the one on screen', () => {
     const hideFirst = vi.fn();
     const hideSecond = vi.fn();
 
-    claimActiveTooltip(hideFirst);
-    claimActiveTooltip(hideSecond);
+    expect(claimActiveTooltip(hideFirst)).toBe(false);
+    expect(claimActiveTooltip(hideSecond)).toBe(true);
 
     expect(hideFirst).toHaveBeenCalledTimes(1);
     expect(hideSecond).not.toHaveBeenCalled();
+  });
+
+  it('keeps a tooltip on screen that the pointer comes back to', () => {
+    const hide = vi.fn();
+
+    claimActiveTooltip(hide);
+    expect(claimActiveTooltip(hide)).toBe(false);
+
+    expect(hide).not.toHaveBeenCalled();
   });
 
   it('cools down right away on explicit dismissal', () => {

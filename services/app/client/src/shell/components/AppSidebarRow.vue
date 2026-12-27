@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
+import { BESIDE_SIDEBAR_OFFSET } from '@/shell/utils/sidebarOffset';
 
 defineOptions({ inheritAttrs: false });
 
@@ -32,6 +33,7 @@ defineProps<{
   <BaseTooltip
     :content="label"
     placement="right"
+    :offset="BESIDE_SIDEBAR_OFFSET"
     :shortcut="shortcut"
     :disabled="!tooltip"
     class="flex w-fit"

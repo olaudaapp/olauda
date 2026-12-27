@@ -11,7 +11,7 @@ import {
   Search,
 } from '@lucide/vue';
 import { useScrollFade } from '@/common/composables/useScrollFade';
-import { devicePlatform } from '@/common/utils/devicePlatform';
+import { shortcutText } from '@/common/utils/shortcutLabel';
 import AccountMenu from '@/modules/account/components/AccountMenu.vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useAdminNav } from '@/modules/admin/composables/useAdminNav';
@@ -23,6 +23,7 @@ import { useDestination } from '@/shell/composables/useDestination';
 import { useSidebarMotion } from '@/shell/composables/useSidebarMotion';
 import { useSidebarPages } from '@/shell/composables/useSidebarPages';
 import { useSidebarStore } from '@/shell/stores/useSidebarStore';
+import { BESIDE_SIDEBAR_OFFSET } from '@/shell/utils/sidebarOffset';
 import AppLogo from './AppLogo.vue';
 import AppSidebarGroup from './AppSidebarGroup.vue';
 import AppSidebarList, { type SidebarEntry } from './AppSidebarList.vue';
@@ -31,6 +32,7 @@ import AppSidebarRow from './AppSidebarRow.vue';
 import AppSidebarSection from './AppSidebarSection.vue';
 
 const TOGGLE_SHORTCUT = ['ctrl', 'shift', 'd'];
+const SEARCH_SHORTCUT = ['ctrl', 'k'];
 
 const { t } = useI18n();
 const performLogout = useLogout();
@@ -106,9 +108,6 @@ const { fadeMask, onScroll } = useScrollFade(scroller, {
   relayout: [showsPages, loaded, pinned, recent],
 });
 
-const { isMac, shortcutSymbol } = devicePlatform();
-const searchShortcut = isMac ? `${shortcutSymbol}K` : `${shortcutSymbol} K`;
-
 const groupSwitcher = useTemplateRef('groupSwitcher');
 defineExpose({
   groupButton: computed(() => groupSwitcher.value?.trigger ?? null),
@@ -147,6 +146,7 @@ defineExpose({
           :shortcut="TOGGLE_SHORTCUT"
           :disabled="!expanded"
           placement="right"
+          :offset="BESIDE_SIDEBAR_OFFSET"
           class="absolute top-0 left-50"
         >
           <button
@@ -167,13 +167,13 @@ defineExpose({
         :label="t('search.title')"
         :icon="Search"
         :tooltip="!expanded"
-        :shortcut="['ctrl', 'k']"
+        :shortcut="SEARCH_SHORTCUT"
         aria-haspopup="dialog"
         :class="{ 'bg-transparent!': searchModal.isOpen }"
         @click="searchModal.open()"
       >
         <template #trailing>
-          <span aria-hidden="true">{{ searchShortcut }}</span>
+          <span aria-hidden="true">{{ shortcutText(SEARCH_SHORTCUT) }}</span>
         </template>
       </AppSidebarRow>
 
@@ -248,6 +248,7 @@ defineExpose({
           :shortcut="TOGGLE_SHORTCUT"
           :disabled="expanded"
           placement="right"
+          :offset="BESIDE_SIDEBAR_OFFSET"
           class="flex w-fit"
         >
           <button

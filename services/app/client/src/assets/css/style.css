@@ -688,8 +688,8 @@ button {
       opacity 80ms ease-out;
   }
 
-  /* A menu grows out of its trigger, where its transform-origin lies
-     (useMenuPosition). */
+  /* A menu or a tooltip grows out of its trigger, where its transform-origin
+     lies (useMenuPosition). */
   .fade-dropdown-enter-active {
     transition:
       transform 250ms cubic-bezier(0.16, 1, 0.3, 1),

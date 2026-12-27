@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n';
 import { useAccountMenu } from '@/modules/account/composables/useAccountMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import type { UserData } from '@/modules/account/stores/useUserStore';
+import { BESIDE_SIDEBAR_OFFSET } from '@/shell/utils/sidebarOffset';
 
 const { t } = useI18n();
 
@@ -55,6 +56,7 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
     <BaseTooltip
       :content="email"
       :placement="tooltipPlacement"
+      :offset="iconOnly ? undefined : BESIDE_SIDEBAR_OFFSET"
       class="flex w-full"
     >
       <button
