@@ -624,6 +624,8 @@ export function useSchedule(
     formatWeekMonth,
     formatDayInitials,
     lessons,
+    /** The regular timetable as the member sees it, before any week's changes. */
+    memberLessons: expandedLessons,
     subjects: subjectsResult.data,
     substitutionsOf,
     substitutionsLoadedFor,

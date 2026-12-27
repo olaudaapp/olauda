@@ -12,8 +12,10 @@ withDefaults(
     isFilled?: boolean;
     /** Sits on an action-colored surface behind the circle (a holiday band). */
     onAction?: boolean;
+    /** Steps back, as the day has nothing on it. */
+    isMuted?: boolean;
   }>(),
-  { isToday: false, isFilled: false, onAction: false },
+  { isToday: false, isFilled: false, onAction: false, isMuted: false },
 );
 </script>
 
@@ -48,7 +50,9 @@ withDefaults(
                 ? 'text-accent font-bold'
                 : onAction
                   ? 'text-on-action font-bold'
-                  : 'text-on-ghost font-medium',
+                  : isMuted
+                    ? 'text-on-ghost-muted font-medium'
+                    : 'text-on-ghost font-medium',
             ]
       "
     >

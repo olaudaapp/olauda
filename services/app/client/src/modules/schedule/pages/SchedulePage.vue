@@ -107,6 +107,7 @@ const {
   isPersonalized,
   hiddenLessonCount,
   lessons: scheduleLessons,
+  memberLessons,
   loadingLessons,
   lessonsLoadError,
   scheduleConfig,
@@ -955,6 +956,9 @@ const isEmptyScheduleDay = (day: number, week: number) =>
         :today="todayDate"
         :selected-date="split ? selectedDate : undefined"
         :weekday-label="formatDayInitials"
+        :lessons="
+          loadingLessons || lessonsLoadError ? undefined : memberLessons
+        "
         :open-tasks-on="openTasksOn"
         :stage="zoom.stage.value"
         @select="openMonthDay"

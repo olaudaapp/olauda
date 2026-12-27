@@ -21,6 +21,8 @@ const props = defineProps<{
   selectedDate?: string;
   /** The holidays known around the month, which may run into it. */
   holidays: readonly Holiday[];
+  /** Whether a day has lessons, undefined until they have loaded. */
+  hasLessonsOn: (date: Date) => boolean | undefined;
   /** A day's open tasks, undefined until they have loaded. */
   openTasksOn: (isoDate: string) => OpenTaskCounts | undefined;
   /** The zoom between a day and the months, while it runs through this month. */
@@ -65,6 +67,16 @@ function taskLabelsOf(iso: string) {
     labels.push(t('tasks.open_count_short', counts.assignments));
   }
   return labels;
+}
+
+/** Known to have neither lessons nor open tasks, so opening it shows nothing. */
+function isEmptyDay(day: MonthDay) {
+  const counts = props.openTasksOn(day.iso);
+  return (
+    props.hasLessonsOn(day.date) === false &&
+    counts?.exams === 0 &&
+    counts.assignments === 0
+  );
 }
 
 /**
@@ -225,6 +237,7 @@ const isFilled = (day: MonthDay, monday: string) =>
             :on-action="
               holidaysByDate.has(day.iso) && pickedIn(week.monday) === null
             "
+            :is-muted="pickedIn(week.monday) === null && isEmptyDay(day)"
           />
         </span>
         <!-- Room for both labels in every row, so rows keep one height and
