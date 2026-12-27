@@ -156,6 +156,29 @@ export class Spring {
   }
 }
 
+/**
+ * The way of a spring from `from` to `to`, sampled every `stepMs` until it
+ * settles, for Web Animations to play back as keyframes with linear easing
+ * between them.
+ */
+export function springSteps(
+  config: SpringConfig,
+  { from, to, velocity = 0 }: { from: number; to: number; velocity?: number },
+  { restDistance, stepMs }: { restDistance: number; stepMs: number },
+): { duration: number; steps: number[] } {
+  const spring = new Spring(config, restDistance);
+  spring.launch(from, velocity, to, 0);
+
+  const steps: number[] = [];
+  let moving = true;
+  while (moving) {
+    let position: number;
+    [position, moving] = spring.settle(steps.length * stepMs);
+    steps.push(position);
+  }
+  return { duration: (steps.length - 1) * stepMs, steps };
+}
+
 /** Between two samples the browser moves in a straight line, too short here to tell from the curve. */
 const TIMING_SAMPLE_MS = 16;
 
@@ -164,19 +187,11 @@ const TIMING_SAMPLE_MS = 16;
  * Web Animation, which plays on the compositor however busy the page is.
  */
 export function springTiming(config: SpringConfig, velocity = 0) {
-  const spring = new Spring(config, 0.005);
-  spring.launch(0, velocity, 1, 0);
-
-  const samples: number[] = [];
-  let moving = true;
-  while (moving) {
-    let position: number;
-    [position, moving] = spring.settle(samples.length * TIMING_SAMPLE_MS);
-    samples.push(Math.round(position * 1000) / 1000);
-  }
-
-  return {
-    duration: (samples.length - 1) * TIMING_SAMPLE_MS,
-    easing: `linear(${samples.join(', ')})`,
-  };
+  const { duration, steps } = springSteps(
+    config,
+    { from: 0, to: 1, velocity },
+    { restDistance: 0.005, stepMs: TIMING_SAMPLE_MS },
+  );
+  const samples = steps.map((step) => Math.round(step * 1000) / 1000);
+  return { duration, easing: `linear(${samples.join(', ')})` };
 }

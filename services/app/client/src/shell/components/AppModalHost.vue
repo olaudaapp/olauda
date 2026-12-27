@@ -3,6 +3,7 @@ import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
 import { haptic } from '@/common/utils/haptics';
+import { whenIdle } from '@/common/utils/whenIdle';
 import { storeToRefs } from 'pinia';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
@@ -76,14 +77,7 @@ function useMountedOnceOpened(isOpen: () => boolean) {
 // Prefetch the search palette once the browser is idle so it never competes
 // with the initial page load while still feeling instant when invoked.
 onMounted(() => {
-  const prefetch = () => void loadSearchPalette().catch(() => {});
-  if (typeof window.requestIdleCallback === 'function') {
-    const handle = window.requestIdleCallback(prefetch, { timeout: 3000 });
-    onUnmounted(() => window.cancelIdleCallback(handle));
-  } else {
-    const handle = window.setTimeout(prefetch, 1500);
-    onUnmounted(() => window.clearTimeout(handle));
-  }
+  onUnmounted(whenIdle(() => void loadSearchPalette().catch(() => {})));
 });
 
 const { t } = useI18n();

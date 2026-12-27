@@ -1,4 +1,4 @@
-import { Spring, type SpringConfig } from '@/common/utils/spring';
+import { springSteps, type SpringConfig } from '@/common/utils/spring';
 
 /*
  * Something appearing or leaving the way a menu does: it fades, blurs and
@@ -41,21 +41,9 @@ export function presenceSteps(
   from: number,
   to: number,
 ): { duration: number; steps: number[] } {
-  if (from === to) return { duration: 0, steps: [to] };
-
-  const spring = new Spring(
+  return springSteps(
     to > from ? PRESENCE_IN : PRESENCE_OUT,
-    PRESENCE_REST,
+    { from, to },
+    { restDistance: PRESENCE_REST, stepMs: STEP_MS },
   );
-  spring.launch(from, 0, to, 0);
-
-  const steps: number[] = [];
-  let time = 0;
-  for (;;) {
-    const [shown, moving] = spring.settle(time);
-    steps.push(shown);
-    if (!moving) break;
-    time += STEP_MS;
-  }
-  return { duration: time, steps };
 }

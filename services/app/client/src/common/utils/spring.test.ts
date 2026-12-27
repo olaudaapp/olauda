@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   Spring,
   springMatchingOvershoot,
+  springSteps,
   springTiming,
   type SpringConfig,
 } from './spring';
@@ -44,6 +45,30 @@ describe('springMatchingOvershoot', () => {
   it('falls back to the base without a way to cover', () => {
     expect(springMatchingOvershoot(base, 0, 100)).toBe(base);
     expect(springMatchingOvershoot(base, 300, 0)).toBe(base);
+  });
+});
+
+describe('springSteps', () => {
+  const config: SpringConfig = { response: 0.5, dampingRatio: 0.9 };
+  const sampling = { restDistance: 0.002, stepMs: 16 };
+
+  it('turns around without a jump, first carried on by its speed', () => {
+    const spring = new Spring(config);
+    spring.launch(0, 0, 1, 0);
+    const [from, velocity] = spring.sample(150);
+    const { steps } = springSteps(config, { from, to: 0, velocity }, sampling);
+    expect(steps[0]).toBe(from);
+    expect(steps[1]).toBeGreaterThan(from);
+    expect(steps.at(-1)).toBe(0);
+  });
+
+  it('spaces its steps evenly over its duration', () => {
+    const { duration, steps } = springSteps(
+      config,
+      { from: 1, to: 0 },
+      sampling,
+    );
+    expect(duration).toBe((steps.length - 1) * sampling.stepMs);
   });
 });
 

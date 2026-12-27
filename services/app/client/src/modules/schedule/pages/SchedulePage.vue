@@ -2,9 +2,9 @@
 import {
   computed,
   defineAsyncComponent,
-  ref,
   watch,
   onActivated,
+  onMounted,
   useTemplateRef,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -175,22 +175,25 @@ const monthRange = useScheduleMonthRange(
   monthView,
   computed(() => showsMonths.value && !isZooming.value),
 );
-/** Rendered once first opened, then kept for the way back. */
-const hasMonthView = ref(false);
 const todayDate = computed(() => isoDate(now.value));
 /** Today's date on a calendar page, the SF Symbol for a "Today" without room. */
 const todaySymbol = computed(() => `${now.value.getDate()}.calendar`);
 
+onMounted(() =>
+  monthRange.prepare(monthIndexOf(dateOfPage(selectedPage.value))),
+);
+
 async function openMonths() {
-  if (isZooming.value) return;
   const date = dateOfPage(selectedPage.value);
-  hasMonthView.value = true;
-  await monthRange.include(monthIndexOf(date));
+  // Turned around on the way, the months are already there.
+  if (!isZooming.value) {
+    await monthRange.include(monthIndexOf(date));
+  }
   void zoom.openMonths(monthRowOf(date), isoDate(date));
 }
 
 function openMonthDay(date: string, row: MonthRow) {
-  if (isZooming.value) return;
+  if (!zoom.canOpenDay(row)) return;
   skipToPage(pageOfDate(parseIsoDate(date)));
   void zoom.openDay(row, date);
 }
@@ -939,10 +942,14 @@ const isEmptyScheduleDay = (day: number, week: number) =>
         </BaseButton>
       </AppPageActions>
 
+      <!-- Out of sight, the months keep their layout where the browser can,
+           so they are back the moment they are asked for. -->
       <ScheduleMonthView
-        v-if="hasMonthView"
-        v-show="showsMonths || isZooming"
         ref="monthView"
+        :class="{
+          'hidden supports-[content-visibility:hidden]:block supports-[content-visibility:hidden]:[content-visibility:hidden]':
+            !showsMonths && !isZooming,
+        }"
         :months="monthRange.months.value"
         :days="days"
         :today="todayDate"
@@ -953,13 +960,19 @@ const isEmptyScheduleDay = (day: number, week: number) =>
         @select="openMonthDay"
       />
 
-      <!-- While the views zoom, the day lies beneath the months, its own
-         docked picker and heading included. -->
+      <!-- While the views zoom, the day lies beneath the months, its docked
+         heading included. A row of the months stands in for its picker, whose
+         circle would show through below the row otherwise. Fading, the day no
+         longer has the page behind it, so it brings the page's color along,
+         out to the screen's edges, or the heading's blur would turn black. -->
       <div
         v-show="!showsMonths || isZooming"
         ref="dayView"
         class="flex flex-1 flex-col"
-        :class="{ isolate: isZooming }"
+        :class="{
+          'isolate bg-canvas shadow-[0_0_0_--spacing(4)_var(--color-canvas)] **:data-day-picker:invisible':
+            isZooming,
+        }"
       >
         <CoursePersonalizedViewNotice
           :show="showPersonalizedNotice"

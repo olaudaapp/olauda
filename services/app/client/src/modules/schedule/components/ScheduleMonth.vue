@@ -236,7 +236,7 @@ const isFilled = (day: MonthDay, monday: string) =>
           :class="
             pickedIn(week.monday) !== null
               ? 'opacity-0 duration-150'
-              : 'duration-300 delay-200'
+              : 'duration-250 delay-200'
           "
         >
           <span

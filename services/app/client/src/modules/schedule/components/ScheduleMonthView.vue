@@ -28,6 +28,10 @@ const emit = defineEmits<{
 
 const holidays = useScheduleMonthHolidays(() => props.months);
 
+const weekdays = computed(() =>
+  props.days.map((day) => ({ day, label: props.weekdayLabel(day) })),
+);
+
 const { y: scrollY } = useWindowScroll();
 const isScrolled = computed(() => scrollY.value > 0);
 </script>
@@ -48,8 +52,8 @@ const isScrolled = computed(() => scrollY.value > 0);
       data-month-layer
       :class="
         stage
-          ? 'fixed inset-y-0 -ml-4 w-[calc(100cqw+--spacing(8))] z-(--z-docked) overflow-hidden touch-none'
-          : 'contents'
+          ? 'fixed inset-y-0 -ml-4 w-[calc(100cqw+--spacing(8))] z-(--z-docked) overflow-hidden'
+          : undefined
       "
       :style="
         stage ? { clipPath: `inset(${stage.clipTop}px 0 0 0)` } : undefined
@@ -83,11 +87,11 @@ const isScrolled = computed(() => scrollY.value > 0);
         "
       >
         <span
-          v-for="day in days"
+          v-for="{ day, label } in weekdays"
           :key="day"
           class="text-center text-xs font-medium text-on-ghost-muted"
         >
-          {{ weekdayLabel(day) }}
+          {{ label }}
         </span>
       </div>
 

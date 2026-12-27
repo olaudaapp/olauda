@@ -1,25 +1,22 @@
 import { nextTick, ref, shallowRef, type Ref } from 'vue';
-import { usePreferredReducedMotion } from '@vueuse/core';
+import { useEventListener, usePreferredReducedMotion } from '@vueuse/core';
+import { clamp } from '@/common/utils/clamp';
+import { Spring, springSteps, type SpringConfig } from '@/common/utils/spring';
 import { scrollKeepingTabBar } from '@/shell/composables/useTabBarScroll';
 import type { MonthRow } from '@/modules/schedule/utils/monthWeeks';
 
 /**
- * Leaves rest softly with no initial jolt, glides evenly through the middle
- * and feathers into place over a long tail — smooth and fluid for a
- * full-screen spatial parting rather than a gesture-driven throw.
+ * Quick off the mark, so the tap is answered at once, then a long, soft
+ * landing. Damped just enough that the months settle without a visible swing.
  */
-const ZOOM_EASING = 'cubic-bezier(0.28, 0, 0.2, 1)';
+const ZOOM: SpringConfig = { response: 0.5, dampingRatio: 0.9 };
+/** The share of the way too short to see, about a pixel of the longest. */
+const ZOOM_REST = 0.002;
+/** Between two samples the browser moves in a straight line, too short here to tell from the curve. */
+const ZOOM_STEP_MS = 16;
 
-/**
- * Long enough to follow the row and parting months smoothly without dragging.
- * Held at its end until the views have swapped, so no frame shows the day
- * jumping back to where it started.
- */
-const ZOOM_TIMING: KeyframeAnimationOptions = {
-  duration: 520,
-  easing: ZOOM_EASING,
-  fill: 'forwards',
-};
+/** How blurred the day is while the months cover it, in px. */
+const COVERED_DAY_BLUR = 6;
 
 const nextFrame = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
@@ -46,11 +43,25 @@ export interface MonthZoomStage {
   instant: boolean;
 }
 
-/** An element's look with the months at rest, and with them parted around the day. */
+/**
+ * An element that moves with the zoom, and its look at every point of it:
+ * from 0, the months at rest, to 1, parted around the day.
+ */
 interface ZoomPart {
   el: Element;
-  closed: Keyframe;
-  open: Keyframe;
+  lookAt: (parted: number) => Keyframe;
+}
+
+/** A zoom on its way, which can turn around at any point. */
+interface Zoom {
+  row: MonthRow;
+  months: HTMLElement;
+  /** Where the page is scrolled to with the months at rest. */
+  scrollTop: number;
+  parts: ZoomPart[];
+  /** How far the months are parted, on the clock of `animations`. */
+  parted: Spring;
+  animations: Animation[];
 }
 
 /** Where the months rest around a row, and where on screen that puts them. */
@@ -62,10 +73,23 @@ interface MonthRest {
   weekdaysTop: number;
 }
 
-const shift = (y: number): Keyframe => ({ transform: `translateY(${y}px)` });
-const clipAbove = (y: number): Keyframe => ({
-  clipPath: `inset(${y}px 0 0 0)`,
-});
+/** A zoom yet to set off, with the months parted as far as `parted`. */
+function zoomOf(
+  zoom: Pick<Zoom, 'row' | 'months' | 'scrollTop' | 'parts'>,
+  parted: number,
+): Zoom {
+  const spring = new Spring(ZOOM, ZOOM_REST);
+  spring.jump(parted);
+  return { ...zoom, parted: spring, animations: [] };
+}
+
+const shift = (y: number) => `translateY(${y}px)`;
+
+/** How far `parted` has come between `start` and `end`, eased at both. */
+function shareOf(parted: number, start: number, end: number) {
+  const share = clamp((parted - start) / (end - start), 0, 1);
+  return share * share * (3 - 2 * share);
+}
 
 const find = (root: ParentNode, selector: string) =>
   root.querySelector<HTMLElement>(selector);
@@ -106,8 +130,25 @@ export function useScheduleMonthZoom(
   const view = ref<ScheduleView>('day');
   const stage = shallowRef<MonthZoomStage | null>(null);
 
+  /** The zoom on its way, once it is known where everything goes. */
+  let running: Zoom | null = null;
+
   /** The row a day was last opened from, and where on screen it was. */
   let leftAt: { row: MonthRow; top: number } | null = null;
+
+  /*
+   * Keeps the page from scrolling beneath the zoom. `touch-action` would too,
+   * but changing it has the browser restyle every day of every month, just
+   * when the tap should be answered.
+   */
+  useEventListener(
+    () => (stage.value ? monthView.value : null),
+    'touchmove',
+    (event: TouchEvent) => {
+      if (event.cancelable) event.preventDefault();
+    },
+    { passive: false },
+  );
 
   /*
    * Back where the months were left while the row shows there in full, so
@@ -172,7 +213,7 @@ export function useScheduleMonthZoom(
     day: HTMLElement,
     row: HTMLElement,
     restsScrolled: boolean,
-  ): ZoomPart[] | null {
+  ): ZoomPart[] {
     const picker = find(day, '[data-day-picker]');
     const pickerDates = picker && find(picker, '[data-day-circle]');
     const layer = find(months, '[data-month-layer]');
@@ -191,7 +232,7 @@ export function useScheduleMonthZoom(
       !below ||
       !dates
     ) {
-      return null;
+      return [];
     }
 
     const rise = dates.top - pickerDates.getBoundingClientRect().top;
@@ -204,13 +245,18 @@ export function useScheduleMonthZoom(
 
     const rises = (el: Element): ZoomPart => ({
       el,
-      closed: shift(0),
-      open: shift(-rise),
+      lookAt: (parted) => ({ transform: shift(-rise * parted) }),
     });
     const falls = (el: Element): ZoomPart => ({
       el,
-      closed: shift(0),
-      open: shift(fall),
+      lookAt: (parted) => ({ transform: shift(fall * parted) }),
+    });
+    const fades = ({ el, lookAt }: ZoomPart): ZoomPart => ({
+      el,
+      lookAt: (parted) => ({
+        ...lookAt(parted),
+        opacity: 1 - shareOf(parted, 0, 0.8),
+      }),
     });
     const isOnScreen = (el: Element) => {
       const { top, bottom } = el.getBoundingClientRect();
@@ -219,38 +265,41 @@ export function useScheduleMonthZoom(
 
     const blocks = Array.from(months.querySelectorAll('[data-month-block]'));
     const rowIndex = blocks.indexOf(row);
-    const blockParts = blocks.flatMap((block, index) => {
-      if (!isOnScreen(block)) return [];
-      if (index === rowIndex) return [rises(block)];
-      const move = index < rowIndex ? rises(block) : falls(block);
-      return [
-        {
-          el: block,
-          closed: { ...move.closed, opacity: 1 },
-          open: { ...move.open, opacity: 0 },
-        },
-      ];
-    });
     const parts: ZoomPart[] = [
       rises(above),
       falls(below),
-      ...blockParts,
+      ...blocks.flatMap((block, index) => {
+        if (!isOnScreen(block)) return [];
+        if (index === rowIndex) return [rises(block)];
+        return [fades(index < rowIndex ? rises(block) : falls(block))];
+      }),
       {
+        // Gone before the row's own labels are back in the place of its
+        // heading, rather than both showing through each other.
         el: day,
-        closed: { ...shift(rise), opacity: 0 },
-        open: { ...shift(0), opacity: 1 },
+        lookAt: (parted) => {
+          const shown = shareOf(parted, 0.2, 0.7);
+          return {
+            transform: shift(rise * (1 - parted)),
+            opacity: shown,
+            filter: `blur(${COVERED_DAY_BLUR * (1 - shown)}px)`,
+          };
+        },
       },
     ];
+    // Without anything above the picker, the weekdays already sit on its
+    // captions, and neither they nor the clip above them move.
     const shiftsWeekdays = Math.abs(weekdayShift) > 0.5;
-    // Skip animating the weekday bar and layer clip when the picker already
-    // sits at the exact same height as the weekdays (the common case).
+    const weekdaysAt = (parted: number): Keyframe =>
+      shiftsWeekdays ? { transform: shift(weekdayShift * parted) } : {};
     if (shiftsWeekdays) {
       parts.push(
-        { el: weekdays, closed: shift(0), open: shift(weekdayShift) },
+        { el: weekdays, lookAt: weekdaysAt },
         {
           el: layer,
-          closed: clipAbove(weekdaysTop),
-          open: clipAbove(weekdaysTop + weekdayShift),
+          lookAt: (parted) => ({
+            clipPath: `inset(${weekdaysTop + weekdayShift * parted}px 0 0 0)`,
+          }),
         },
       );
     }
@@ -258,51 +307,96 @@ export function useScheduleMonthZoom(
     if (restsScrolled) {
       parts.push({
         el: fade,
-        closed: shiftsWeekdays ? { ...shift(0), opacity: 1 } : { opacity: 1 },
-        open: shiftsWeekdays
-          ? { ...shift(weekdayShift), opacity: 0 }
-          : { opacity: 0 },
+        lookAt: (parted) => ({ ...weekdaysAt(parted), opacity: 1 - parted }),
       });
     }
     return parts;
   }
 
-  /** Plays the zoom, then hands back how to let go of where it ended. */
-  async function zoom(parts: ZoomPart[], opening: boolean) {
-    const animations = parts.map(({ el, closed, open }) => {
-      const animation = el.animate(
-        opening ? [closed, open] : [open, closed],
-        ZOOM_TIMING,
-      );
-      // Hold frame 0 while the newly revealed view paints and uploads layers,
-      // so the opening frames are never dropped into a visible jump.
-      animation.pause();
-      return animation;
-    });
-    await nextFrame();
-    await nextFrame();
-    if (!parts[0]?.el.isConnected) {
-      animations.forEach((animation) => animation.cancel());
-      return () => {};
+  /**
+   * Carries the zoom on to the view it heads `to`, from wherever it is and at
+   * the speed it moves. Tells whether it got there, or was turned around.
+   */
+  async function play(zoom: Zoom, to: ScheduleView) {
+    const turned = zoom.animations;
+    const time = Number(turned[0]?.currentTime ?? 0);
+    const [from, velocity] = zoom.parted.sample(time);
+    const target = to === 'day' ? 1 : 0;
+    zoom.parted.launch(from, velocity, target, 0);
+    const { duration, steps } = springSteps(
+      ZOOM,
+      { from, to: target, velocity },
+      { restDistance: ZOOM_REST, stepMs: ZOOM_STEP_MS },
+    );
+
+    // Sampled rather than eased, as not every browser plays a spring's easing,
+    // and held at the end until the views have swapped.
+    const animations = zoom.parts.map(({ el, lookAt }) =>
+      el.animate(steps.map(lookAt), { duration, fill: 'both' }),
+    );
+    zoom.animations = animations;
+    if (turned.length) {
+      turned.forEach((animation) => animation.cancel());
+    } else {
+      // Holds still while the view coming in paints for the first time, so
+      // the opening frames are never dropped into a visible jump.
+      animations.forEach((animation) => animation.pause());
+      await nextFrame();
+      await nextFrame();
+      if (zoom.animations !== animations) return false;
+      animations.forEach((animation) => animation.play());
     }
-    animations.forEach((animation) => animation.play());
-    await Promise.allSettled(animations.map((animation) => animation.finished));
-    return () => animations.forEach((animation) => animation.cancel());
+    await Promise.allSettled(animations.map(({ finished }) => finished));
+    return zoom.animations === animations;
+  }
+
+  /** Zooms to a view, then puts the months back into the page or out of sight. */
+  async function run(zoom: Zoom, to: ScheduleView) {
+    running = zoom;
+    if (!(await play(zoom, to))) return;
+    running = null;
+    stage.value = null;
+    await nextTick();
+    // Left for another page on the way, the window is that page's now.
+    if (to === 'month' && zoom.months.isConnected) {
+      scrollKeepingTabBar(() =>
+        window.scrollTo({ top: zoom.scrollTop, behavior: 'instant' }),
+      );
+    }
+    zoom.animations.forEach((animation) => animation.cancel());
+  }
+
+  /** Turns the zoom on its way around, its row showing `picked` from now on. */
+  function turnAround(zoom: Zoom, to: ScheduleView, picked: string | null) {
+    view.value = to;
+    if (stage.value) stage.value = { ...stage.value, picked, instant: false };
+    return run(zoom, to);
+  }
+
+  /** While the months still close, only the row they close over opens again. */
+  function canOpenDay({ month, monday }: MonthRow) {
+    if (view.value === 'day') return false;
+    if (!stage.value) return true;
+    const row = running?.row;
+    return row?.month === month && row.monday === monday;
   }
 
   /** Opens the day picked in `row` of the months, which part around it. */
   async function openDay(row: MonthRow, date: string) {
+    if (!canOpenDay(row)) return;
+    if (running) return turnAround(running, 'day', date);
+
     const months = monthView.value;
     const day = dayView.value;
     const rowEl = months && rowIn(months, row);
     const list = months && find(months, '[data-month-list]');
     const weekdays = months && find(months, '[data-month-weekdays]');
     const dates = rowEl && datesOf(rowEl);
-    if (stage.value || !day || !rowEl || !list || !weekdays || !dates) return;
+    if (!day || !rowEl || !list || !weekdays || !dates) return;
 
     const rowBox = rowEl.getBoundingClientRect();
     leftAt = { row, top: rowBox.top };
-    const restsScrolled = window.scrollY > 0;
+    const scrollTop = window.scrollY;
     const weekdaysTop = weekdays.getBoundingClientRect().top;
     view.value = 'day';
     if (reducedMotion.value !== 'reduce') {
@@ -312,7 +406,7 @@ export function useScheduleMonthZoom(
         aboveBottom: dates.bottom,
         belowTop: rowBox.bottom,
         clipTop: weekdaysTop,
-        hasFade: restsScrolled,
+        hasFade: scrollTop > 0,
         picked: date,
         instant: false,
       };
@@ -322,15 +416,15 @@ export function useScheduleMonthZoom(
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (!stage.value) return;
 
-    const parts = partsOf(months, day, rowEl, restsScrolled);
-    const release = parts ? await zoom(parts, true) : null;
-    stage.value = null;
-    await nextTick();
-    release?.();
+    const parts = partsOf(months, day, rowEl, scrollTop > 0);
+    await run(zoomOf({ row, months, scrollTop, parts }, 0), 'day');
   }
 
   /** Closes the months over the day shown, which sinks into `row`. */
   async function openMonths(row: MonthRow, date: string) {
+    if (view.value === 'month') return;
+    if (running) return turnAround(running, 'month', null);
+
     const months = monthView.value;
     const day = dayView.value;
     if (stage.value || !months || !day) return;
@@ -389,17 +483,9 @@ export function useScheduleMonthZoom(
       instant: false,
     };
     await nextTick();
-    const release = parts ? await zoom(parts, false) : null;
-    stage.value = null;
-    await nextTick();
-    // Left for another page on the way, the window is that page's now.
-    if (months.isConnected) {
-      scrollKeepingTabBar(() =>
-        window.scrollTo({ top: rest.scrollTop, behavior: 'instant' }),
-      );
-    }
-    release?.();
+    const { scrollTop } = rest;
+    await run(zoomOf({ row, months, scrollTop, parts }, 1), 'month');
   }
 
-  return { view, stage, openDay, openMonths };
+  return { view, stage, canOpenDay, openDay, openMonths };
 }
