@@ -54,3 +54,29 @@ it('keeps a date chosen while waiting and respects cleared duration and time', (
   expect(timing.timeChoice.value).toEqual({ kind: 'lesson' });
   expect(timing.lengthMins.value).toBeNull();
 });
+
+it('knows a picked day from one that follows the subject', () => {
+  const following = form(false);
+  expect(following.isChanged.value).toBe(false);
+  following.date.value = '2027-01-12';
+  expect(following.isChanged.value).toBe(true);
+
+  const given = form(true);
+  given.date.value = '2027-01-12';
+  expect(given.isChanged.value).toBe(false);
+  given.date.value = '2027-01-13';
+  expect(given.isChanged.value).toBe(true);
+});
+
+it('knows a changed time, length or range from the one it opened with', () => {
+  const timing = form(true);
+  timing.timeChoice.value = { kind: 'period', slot: 2 };
+  expect(timing.isChanged.value).toBe(true);
+  timing.timeChoice.value = { kind: 'lesson' };
+  expect(timing.isChanged.value).toBe(false);
+  timing.lengthMins.value = 45;
+  expect(timing.isChanged.value).toBe(true);
+  timing.lengthMins.value = null;
+  timing.individualDatesOn.value = true;
+  expect(timing.isChanged.value).toBe(true);
+});

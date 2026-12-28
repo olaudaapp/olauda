@@ -23,6 +23,10 @@ import {
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import { taskKeys, uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 import { taskRoute } from '@/modules/tasks/utils/routes';
+import {
+  hasUnsavedChoice,
+  type TaskFormChoices,
+} from '@/modules/tasks/utils/taskFormChoices';
 import { useTaskFileUpload } from '@/modules/tasks/composables/useTaskFileUpload';
 import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
 import {
@@ -225,6 +229,13 @@ const initialSubjectOther =
 const subjectOther = ref(initialSubjectOther);
 const description = ref(initial?.description || '');
 const courseSel = ref(initial?.courseId ?? prefill.courseId ?? '');
+const choices = (): TaskFormChoices => ({
+  type: selectedType.value,
+  subject: subjectSel.value,
+  course: courseSel.value,
+});
+/** Before the form fills in the member's own course. */
+const openedChoices = choices();
 
 const titleError = ref('');
 const subjectError = ref('');
@@ -724,12 +735,17 @@ function viewExisting() {
   void router.push(taskRoute(groupId.value, doubleTaskOriginalItem.value.id));
 }
 
-/** What would be lost on closing: typed text, and a new task's files. */
+/** What would be lost on closing: text, choices, and a new task's files. */
 const hasUnsavedInput = computed(
   () =>
     title.value !== (initial?.title || '') ||
     description.value !== (initial?.description || '') ||
     subjectOther.value !== initialSubjectOther ||
+    hasUnsavedChoice(choices(), openedChoices, {
+      isNew: !initial,
+      ownCourse: enrolledCourseId(subjectSel.value),
+    }) ||
+    timing.isChanged.value ||
     (!initial && (formFiles.value.length > 0 || filesUploading.value)),
 );
 

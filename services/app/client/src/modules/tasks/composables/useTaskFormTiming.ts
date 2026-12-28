@@ -150,6 +150,22 @@ export function useTaskFormTiming({
   /** The one day the task is saved and listed with, YYYY-MM-DD. */
   const dueDate = computed(() => listedDueDate(timing.value.due));
 
+  const choices = () =>
+    JSON.stringify([
+      timeChoice.value,
+      lengthMins.value,
+      individualDatesOn.value,
+      individualDatesInLessons.value,
+      pickedLatestDate.value,
+    ]);
+  const openedChoices = choices();
+  /** Whether anything of it was picked; a day that follows its subject was not. */
+  const isChanged = computed(
+    () =>
+      (dateGiven ? shownDate.value !== initialDate : datePicked.value) ||
+      choices() !== openedChoices,
+  );
+
   const draftFields = {
     time: timeChoice,
     length: lengthMins,
@@ -205,5 +221,6 @@ export function useTaskFormTiming({
     lengthMins,
     timing,
     dueDate,
+    isChanged,
   };
 }
