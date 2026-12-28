@@ -170,17 +170,24 @@ function isAborted(err: unknown): boolean {
   return err instanceof DOMException && err.name === 'AbortError';
 }
 
+/** Whether the request got no answer in the time it was given. */
+function isTimeout(err: unknown): boolean {
+  return err instanceof DOMException && err.name === 'TimeoutError';
+}
+
 /**
  * Whether the request failed for a reason that passes on its own: no answer at
- * all (offline, or the API restarting during a deploy), an unexpected server
- * error or a rate limit. Such a failure says nothing about the session. A
+ * all (offline, too slow, or the API restarting during a deploy), an unexpected
+ * server error or a rate limit. Such a failure says nothing about the session. A
  * server error the API names with a code is none of these: shutdown or a
  * misconfigured external service lasts until someone acts, so retrying is
  * futile.
  */
 export function isTransientFailure(err: unknown): boolean {
   if (isAborted(err)) return false;
-  if (!(err instanceof ApiError)) return err instanceof TypeError;
+  if (!(err instanceof ApiError)) {
+    return err instanceof TypeError || isTimeout(err);
+  }
   if (err.status === TOO_MANY_REQUESTS) return true;
   return err.status >= FIRST_SERVER_ERROR && err.code === undefined;
 }

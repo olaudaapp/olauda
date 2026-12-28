@@ -187,11 +187,17 @@ const refreshedSince = (time: number): boolean => {
 };
 
 const postRefresh = async (): Promise<void> => {
-  await unwrap(
-    api.POST('/auth/refresh', {
-      signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
-    }),
-  );
+  const timeout = AbortSignal.timeout(REFRESH_TIMEOUT_MS);
+  try {
+    await unwrap(api.POST('/auth/refresh', { signal: timeout }));
+  } catch (error) {
+    // Chrome and Android WebViews before 124 report a timeout as an abort,
+    // which reads as if the refresh was given up on purpose.
+    if (timeout.aborted && !(error instanceof ApiError)) {
+      throw new DOMException('The refresh got no answer', 'TimeoutError');
+    }
+    throw error;
+  }
   recordRefresh();
 };
 

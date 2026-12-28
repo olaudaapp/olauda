@@ -8,6 +8,7 @@ const failure = (status: number, code?: string) =>
 describe('isTransientFailure', () => {
   it('retries what passes on its own', () => {
     expect(isTransientFailure(new TypeError('Failed to fetch'))).toBe(true);
+    expect(isTransientFailure(new DOMException('', 'TimeoutError'))).toBe(true);
     expect(isTransientFailure(failure(502))).toBe(true);
     expect(isTransientFailure(failure(429, 'RATE_LIMITED'))).toBe(true);
   });

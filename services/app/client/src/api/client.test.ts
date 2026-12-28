@@ -9,7 +9,7 @@ import {
 } from 'vitest';
 import type * as ClientModule from './client';
 import { setAiConsentHandler } from './aiConsent';
-import { ApiError } from './errors';
+import { ApiError, isTransientFailure } from './errors';
 import { setReauthHandler } from './reauth';
 
 const BASE_URL = 'http://api.test';
@@ -210,6 +210,18 @@ describe('api', () => {
 
     await expect(client.refreshSession()).rejects.toBeInstanceOf(ApiError);
     expect(signOuts()).toBe(0);
+  });
+
+  it('reports a refresh without an answer as passing, also where a timeout reads as an abort', async () => {
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValue(AbortSignal.abort());
+    vi.stubGlobal('fetch', () =>
+      Promise.reject(new DOMException('', 'AbortError')),
+    );
+
+    await expect(client.refreshSession()).rejects.toSatisfy(isTransientFailure);
+    timeout.mockRestore();
   });
 
   it('repeats a sensitive request once the user confirmed who they are', async () => {
