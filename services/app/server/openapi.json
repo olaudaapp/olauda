@@ -2029,6 +2029,48 @@
         }
       }
     },
+    "/groups/{group_id}/items/completions": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "items"
+        ],
+        "summary": "How many other members completed each of the group's tasks, without names.",
+        "operationId": "get_item_completions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCompletionsDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/items/reports": {
       "parameters": [
         {
@@ -10061,6 +10103,7 @@
           "members",
           "settings",
           "taskMarks",
+          "taskCompletions",
           "courses",
           "suggestions",
           "calendarFeed"
@@ -10596,6 +10639,26 @@
           "assignment",
           "exam"
         ]
+      },
+      "ItemCompletionsDto": {
+        "type": "object",
+        "properties": {
+          "byOthers": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "How many other members completed each task, by its id, where any did.\nThe caller is left out, so that their own check counts the moment they\nset it. `None` in a group so small that a number would give away who\nit was.",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "propertyNames": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
       },
       "ItemDto": {
         "type": "object",

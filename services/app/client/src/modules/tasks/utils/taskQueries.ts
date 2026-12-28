@@ -27,6 +27,7 @@ export const taskKeys = {
     [...taskKeys.lists(groupId), params] as const,
   detail: (groupId: string, taskId: string) =>
     [...taskKeys.all(groupId), 'detail', taskId] as const,
+  completions: (groupId: string) => groupKeys.topic(groupId, 'taskCompletions'),
   marks: () => ['taskMarks'] as const,
   checks: () => [...taskKeys.marks(), 'checks'] as const,
   pins: () => [...taskKeys.marks(), 'pins'] as const,
@@ -53,6 +54,18 @@ export const taskQuery = (groupId: string, taskId: string) =>
       unwrap(
         api.GET('/groups/{group_id}/items/{id}', {
           params: { path: { group_id: groupId, id: taskId } },
+          signal,
+        }),
+      ),
+  });
+
+export const taskCompletionsQuery = (groupId: string) =>
+  queryOptions({
+    queryKey: taskKeys.completions(groupId),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/groups/{group_id}/items/completions', {
+          params: { path: { group_id: groupId } },
           signal,
         }),
       ),

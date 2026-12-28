@@ -70,6 +70,8 @@ pub enum GroupTopic {
     Settings,
     /// The recipient's own checks, pins and archive of the group's tasks.
     TaskMarks,
+    /// How many members completed each task.
+    TaskCompletions,
     /// The recipient's own course selection and course filter in the group.
     Courses,
     /// Answers to what home suggests, such as whether a lesson gave

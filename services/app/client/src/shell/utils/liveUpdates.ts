@@ -27,11 +27,13 @@ const SHOWN_IN: Record<GroupTopic, readonly GroupTopic[]> = {
   // Suggestions ask about the lessons the member had.
   schedule: ['notes', 'suggestions'],
   subjects: ['schedule', 'tasks', 'notes', 'suggestions'],
-  // Muted members are asked nothing.
-  members: ['suggestions'],
+  // Muted members are asked nothing. Only members' completions count, and
+  // only a group large enough is told.
+  members: ['suggestions', 'taskCompletions'],
   // The member list says what the viewer may do to each member.
   settings: ['members'],
   taskMarks: ['tasks'],
+  taskCompletions: [],
   courses: ['schedule', 'tasks', 'notes', 'suggestions'],
   suggestions: [],
   calendarFeed: [],

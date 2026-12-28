@@ -72,7 +72,7 @@
       },
       "tasks": {
         "title": "Ödevler ve sınavlar",
-        "body": "Bir kişi ödevi veya sınavı ekler, dersteki herkes tarihi ve dosyaları görür. Ödevi tamamlandı olarak işaretlediğinde yalnızca senin listen değişir."
+        "body": "Bir kişi ödevi veya sınavı ekler, dersteki herkes tarihi ve dosyaları görür. Ödevi tamamlandı olarak işaretlediğinde diğerleri yalnızca kaç kişinin bitirdiğini görür."
       },
       "notes": {
         "title": "Ders notları",
@@ -111,7 +111,7 @@
       },
       "tasks": {
         "title": "Ödevi tüm sınıfla paylaş",
-        "body": "Ödevi veya sınavı tarih ve dosyalarıyla ekle. Arkadaşların eksik çalışma kâğıdını ekleyebilir. İşaretleme, sabitleme ve arşivleme yalnızca senin listeni değiştirir.",
+        "body": "Ödevi veya sınavı tarih ve dosyalarıyla ekle. Arkadaşların eksik çalışma kâğıdını ekleyebilir. Bir görevi işaretlediğinde yalnızca kaç kişinin bitirdiğini görürler. Sabitleme ve arşivleme yalnızca senin listeni değiştirir.",
         "label": "Görevler"
       },
       "schedule": {

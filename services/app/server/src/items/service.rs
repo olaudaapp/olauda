@@ -7,8 +7,10 @@ use crate::{
     items::{
         attachments::{self, AttachmentDto},
         category::{ItemCategory, ItemType},
+        completions,
         dto::{
-            CreateItemDto, ItemDto, ItemEditorDto, ItemListDto, SolutionStreamEvent, UpdateItemDto,
+            CreateItemDto, ItemCompletionsDto, ItemDto, ItemEditorDto, ItemListDto,
+            SolutionStreamEvent, UpdateItemDto,
         },
         duplicates::{self, CandidateTask, DraftTask},
         exam_conflicts::{ExamAudience, GroupTimetable, WeeklyLesson},
@@ -444,6 +446,18 @@ impl ItemsService {
             include_creator_email,
             self.gemini.generation_configured(),
         ))
+    }
+
+    pub async fn get_completions(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+    ) -> AppResult<ItemCompletionsDto> {
+        let mut conn = self.db.acquire().await?;
+
+        Ok(ItemCompletionsDto {
+            by_others: completions::by_others(&mut conn, tenant_id, user_id).await?,
+        })
     }
 
     async fn ensure_dalton_enabled(&self, tenant_id: Uuid) -> AppResult<()> {

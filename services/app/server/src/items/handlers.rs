@@ -57,6 +57,24 @@ pub async fn get_items(
     Ok(Json(list))
 }
 
+/// How many other members completed each of the group's tasks, without names.
+#[utoipa::path(
+    get,
+    path = "/items/completions",
+    tag = "items",
+    responses((status = 200, body = ItemCompletionsDto)),
+)]
+pub async fn get_item_completions(
+    State(s): State<AppState>,
+    tc: TenantContext,
+) -> AppResult<Json<ItemCompletionsDto>> {
+    Ok(Json(
+        ItemsService::from_state(&s)
+            .get_completions(tc.tenant_id, tc.user.user_id)
+            .await?,
+    ))
+}
+
 #[utoipa::path(
     get,
     path = "/items/{id}",

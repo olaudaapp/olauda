@@ -30,6 +30,7 @@ import { categoryOfType } from '@/modules/tasks/utils/taskTypes';
 
 import { useTaskFilters, type TaskFilters } from './useTaskFilters';
 import { useTaskMarks } from './useTaskMarks';
+import { useTaskCompletions } from './useTaskCompletions';
 import { useTaskDismissals } from './useTaskDismissals';
 import { useTaskItems } from './useTaskItems';
 import { useTaskDueOrder } from './useTaskDueOrder';
@@ -77,6 +78,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   const { tab, typeFilter, showOldEntries, subjectFilter, hideChecked } =
     filters;
   const marks = useTaskMarks(groupId, isLoggedIn);
+  const completions = useTaskCompletions(groupId, isLoggedIn);
   const dismissals = useTaskDismissals({
     showOldEntries,
     hideChecked,
@@ -298,6 +300,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     loading,
     initialLoad,
     marksLoading: marks.loading,
+    completionsLoading: completions.loading,
     tab,
     typeFilter,
     subjectFilter,
@@ -335,6 +338,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     openCreateForm,
     isChecked: marks.isChecked,
     toggleCheck,
+    completedByOthers: completions.completedByOthers,
     isPinned: marks.isPinned,
     togglePin: marks.togglePin,
     isInArchive: marks.isInArchive,

@@ -273,28 +273,72 @@ export async function checkStack(config) {
     );
     expect(unknown.status === 404, `Unknown link: ${unknown.status}`);
   });
-  await check('a classmate’s task arrives as a live update', async () => {
+  const expectLiveUpdate = async (cookie, topic, work) => {
     // It answers only once there is something to send.
     const opening = fetch(`${config.appOrigin}/api/events`, {
-      headers: { cookie: jonas },
+      headers: { cookie },
     });
     await sleep(500);
-    await (
-      await tools('POST', '/happen', {
-        cookie: jonas,
-        body: { what: 'task', groupId: tenth.id },
-      })
-    ).json();
+    await work();
     const stream = await opening;
     const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
     let received = '';
     const until = Date.now() + 5_000;
-    while (!received.includes('"tasks"') && Date.now() < until) {
+    while (!received.includes(`"${topic}"`) && Date.now() < until) {
       const next = await Promise.race([reader.read(), sleep(5_000)]);
       received += next?.value ?? '';
     }
     await reader.cancel();
-    expect(received.includes('"tasks"'), `Got: ${received}`);
+    expect(received.includes(`"${topic}"`), `Got: ${received}`);
+  };
+  await check('a classmate’s task arrives as a live update', () =>
+    expectLiveUpdate(jonas, 'tasks', async () => {
+      await (
+        await tools('POST', '/happen', {
+          cookie: jonas,
+          body: { what: 'task', groupId: tenth.id },
+        })
+      ).json();
+    }),
+  );
+  await check('others see how many completed a task, live', async () => {
+    const ben = await signIn('ben');
+    const [{ items }, { itemIds }] = await Promise.all([
+      api(ben, 'GET', `/groups/${tenth.id}/items`),
+      api(ben, 'GET', '/user/checks'),
+    ]);
+    const { id } = items.find((item) => !itemIds.includes(item.id));
+    const check = `/groups/${tenth.id}/items/${id}/check`;
+    const othersFor = async (cookie) =>
+      (await api(cookie, 'GET', `/groups/${tenth.id}/items/completions`))
+        .byOthers[id] ?? 0;
+    const before = { jonas: await othersFor(jonas), ben: await othersFor(ben) };
+    try {
+      await expectLiveUpdate(jonas, 'taskCompletions', () =>
+        api(ben, 'POST', check),
+      );
+      expect((await othersFor(jonas)) === before.jonas + 1, 'Not counted');
+      expect((await othersFor(ben)) === before.ben, 'Ben counts himself');
+    } finally {
+      await api(ben, 'DELETE', check);
+    }
+    expect((await othersFor(jonas)) === before.jonas, 'Still counted');
+  });
+  await check('a very small group isn’t told who completed what', async () => {
+    const { id } = await api(jonas, 'POST', '/groups', {
+      groupName: 'zu klein test',
+      groupType: 'regular',
+    });
+    try {
+      const { byOthers } = await api(
+        jonas,
+        'GET',
+        `/groups/${id}/items/completions`,
+      );
+      expect(byOthers === null, `Told: ${JSON.stringify(byOthers)}`);
+    } finally {
+      await api(jonas, 'DELETE', `/groups/${id}`);
+    }
   });
   await check(
     'signing out elsewhere ends the web session (through Redis)',

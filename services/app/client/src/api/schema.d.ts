@@ -663,6 +663,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/items/completions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /** How many other members completed each of the group's tasks, without names. */
+        get: operations["get_item_completions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/items/reports": {
         parameters: {
             query?: never;
@@ -3616,7 +3635,7 @@ export interface components {
          * @description A part of one group.
          * @enum {string}
          */
-        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "courses" | "suggestions" | "calendarFeed";
+        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "taskCompletions" | "courses" | "suggestions" | "calendarFeed";
         /**
          * @description How a group organises its subjects and its schedule.
          *
@@ -3829,6 +3848,17 @@ export interface components {
          * @enum {string}
          */
         ItemCategory: "assignment" | "exam";
+        ItemCompletionsDto: {
+            /**
+             * @description How many other members completed each task, by its id, where any did.
+             *     The caller is left out, so that their own check counts the moment they
+             *     set it. `None` in a group so small that a number would give away who
+             *     it was.
+             */
+            byOthers?: {
+                [key: string]: number;
+            } | null;
+        };
         ItemDto: {
             /** Format: uuid */
             id: string;
@@ -5232,6 +5262,7 @@ export type InviteCreatedDto = components['schemas']['InviteCreatedDto'];
 export type InvitePreviewDto = components['schemas']['InvitePreviewDto'];
 export type IpLocation = components['schemas']['IpLocation'];
 export type ItemCategory = components['schemas']['ItemCategory'];
+export type ItemCompletionsDto = components['schemas']['ItemCompletionsDto'];
 export type ItemDto = components['schemas']['ItemDto'];
 export type ItemEditorDto = components['schemas']['ItemEditorDto'];
 export type ItemIdsDto = components['schemas']['ItemIdsDto'];
@@ -6803,6 +6834,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CreatedDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_item_completions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemCompletionsDto"];
                 };
             };
             /** @description The request failed */

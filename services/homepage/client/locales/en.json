@@ -72,7 +72,7 @@
       },
       "tasks": {
         "title": "Assignments and exams",
-        "body": "One person adds an assignment or exam for the course. Everyone gets the date and files. When you check it off, only your list changes."
+        "body": "One person adds an assignment or exam for the course. Everyone gets the date and files. When you check it off, others only see how many are done."
       },
       "notes": {
         "title": "Class notes",
@@ -111,7 +111,7 @@
       },
       "tasks": {
         "title": "Share an assignment with the whole course",
-        "body": "Add homework or an exam with its date and files. Classmates can attach a missing worksheet. Checking off, pinning, and archiving only change your own list.",
+        "body": "Add homework or an exam with its date and files. Classmates can attach a missing worksheet. When you check something off, they only see how many are done. Pinning and archiving only change your own list.",
         "label": "Tasks"
       },
       "schedule": {

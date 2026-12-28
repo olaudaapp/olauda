@@ -7,11 +7,12 @@ use crate::{
     assets::service::{AssetPurpose, claim},
     common::{names::DisplayName, wakeup::Wakeup},
     error::{AppError, AppResult},
+    items::completions,
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
     state::AppState,
 };
 use serde_json::json;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use std::collections::HashSet;
 use uuid::Uuid;
 
@@ -550,7 +551,8 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        publish(&mut *tx, [marks_changed(user_id, tenant_id)]).await?;
+        let notices = check_changed(&mut tx, user_id, tenant_id).await?;
+        publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
         Ok(())
@@ -580,7 +582,8 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        publish(&mut *tx, [marks_changed(user_id, tenant_id)]).await?;
+        let notices = check_changed(&mut tx, user_id, tenant_id).await?;
+        publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
         Ok(())
@@ -650,4 +653,18 @@ impl UserService {
 /// A member's checks, pins and archive change only what they see.
 const fn marks_changed(user_id: Uuid, group_id: Uuid) -> Notice {
     Notice::member(user_id, group_id, GroupTopic::TaskMarks)
+}
+
+/// A check also counts towards how many completed the task. The group sees
+/// that, unless it is too small to be told.
+async fn check_changed(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    group_id: Uuid,
+) -> AppResult<Vec<Notice>> {
+    let mut notices = vec![marks_changed(user_id, group_id)];
+    if completions::are_shown(conn, group_id).await? {
+        notices.push(Notice::group(group_id, GroupTopic::TaskCompletions));
+    }
+    Ok(notices)
 }

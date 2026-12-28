@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "İşaretle",
-            "text": "Bitirdiğinde görevin yanındaki daireyi seç."
+            "text": "Bitirdiğinde görevin yanındaki daireyi seç. Altında, gruptan kaç kişinin tamamladığı yazar."
           },
           {
             "term": "Sabitle",
@@ -19,7 +19,8 @@
           }
         ]
       },
-      "Son ikisi :ellipsis: menüsündedir. Telefonda görevi yana da kaydırabilirsin. Bunların hiçbiri diğerlerinin gördüğünü değiştirmez."
+      "Son ikisi :ellipsis: menüsündedir. Telefonda görevi yana da kaydırabilirsin. Bu ikisi diğerlerinin gördüğünü değiştirmez.",
+      "Bir görevi kimin işaretlediğini kimse öğrenmez. 5 üyeden az olan gruplarda sayı görünmez, çünkü bunu ele verirdi."
     ]
   },
   {

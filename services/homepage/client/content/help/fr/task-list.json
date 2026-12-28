@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "Cocher",
-            "text": "Sélectionne le cercle à côté d’une tâche quand tu l’as finie."
+            "text": "Sélectionne le cercle à côté d’une tâche quand tu l’as finie. En dessous figure le nombre de membres du groupe qui l’ont terminée."
           },
           {
             "term": "Épingler",
@@ -19,7 +19,8 @@
           }
         ]
       },
-      "Les deux dernières actions sont dans le menu :ellipsis:. Sur un téléphone, tu peux aussi faire glisser une tâche sur le côté. Rien ne change pour les autres."
+      "Les deux dernières actions sont dans le menu :ellipsis:. Sur un téléphone, tu peux aussi faire glisser une tâche sur le côté. Elles ne changent rien pour les autres.",
+      "Personne ne sait qui a coché une tâche. Dans les groupes de moins de 5 membres, le nombre n’apparaît pas, car il le révélerait."
     ]
   },
   {

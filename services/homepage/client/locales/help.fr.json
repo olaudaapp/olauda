@@ -207,7 +207,7 @@
       },
       "task-list": {
         "title": "Suivre tes tâches",
-        "description": "Coche, épingle, archive et filtre les tâches. Seule ta propre liste change.",
+        "description": "Coche, épingle, archive et filtre les tâches. Les autres voient tout au plus combien ont fini.",
         "keywords": "terminée cocher épingler archives filtre finie masquée manque disparue"
       },
       "notes": {

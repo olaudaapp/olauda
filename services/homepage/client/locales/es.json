@@ -72,7 +72,7 @@
       },
       "tasks": {
         "title": "Tareas y exámenes",
-        "body": "Una persona registra la tarea o el examen y todo el curso recibe la fecha y los archivos. Cuando marcas una tarea como hecha, solo cambia tu lista."
+        "body": "Una persona registra la tarea o el examen y todo el curso recibe la fecha y los archivos. Cuando marcas una tarea como hecha, los demás solo ven cuántos terminaron."
       },
       "notes": {
         "title": "Apuntes de clase",
@@ -111,7 +111,7 @@
       },
       "tasks": {
         "title": "Comparte una tarea con todo el curso",
-        "body": "Agrega un trabajo o examen con su fecha y archivos. Tus compañeros pueden adjuntar una ficha. Completar, fijar o archivar solo cambia tu lista.",
+        "body": "Agrega un trabajo o examen con su fecha y archivos. Tus compañeros pueden adjuntar una ficha. Cuando completas algo, solo ven cuántos terminaron. Fijar o archivar solo cambia tu lista.",
         "label": "Tareas"
       },
       "schedule": {

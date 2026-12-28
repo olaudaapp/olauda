@@ -36,6 +36,8 @@ const CACHED: QueryKey[] = [
   ['groups', GROUP, 'suggestions', 'current'],
   ['groups', OTHER_GROUP, 'suggestions', 'current'],
   ['groups', GROUP, 'calendarFeed'],
+  ['groups', GROUP, 'taskCompletions'],
+  ['groups', OTHER_GROUP, 'taskCompletions'],
 ];
 
 /** The cached keys a live update marks stale. */
@@ -70,6 +72,16 @@ describe('invalidationsFor', () => {
     ]);
   });
 
+  it('reloads only the numbers, not the tasks, when someone completed one', () => {
+    expect(
+      invalidatedBy({
+        scope: 'group',
+        groupId: GROUP,
+        topic: 'taskCompletions',
+      }),
+    ).toEqual([['groups', GROUP, 'taskCompletions']]);
+  });
+
   it('reloads only the suggestions of the group when one was answered', () => {
     expect(
       invalidatedBy({ scope: 'group', groupId: GROUP, topic: 'suggestions' }),
@@ -89,6 +101,7 @@ describe('invalidationsFor', () => {
       ['session'],
       ['groups', GROUP, 'members', 'list'],
       ['groups', GROUP, 'suggestions', 'current'],
+      ['groups', GROUP, 'taskCompletions'],
     ]);
   });
 

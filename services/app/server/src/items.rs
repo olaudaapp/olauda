@@ -1,5 +1,6 @@
 pub mod attachments;
 pub mod category;
+pub(crate) mod completions;
 pub mod dto;
 mod duplicates;
 mod exam_conflicts;

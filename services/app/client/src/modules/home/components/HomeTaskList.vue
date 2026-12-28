@@ -23,6 +23,7 @@ const {
   canAttachFiles,
   isChecked,
   toggleCheck,
+  completedByOthers,
   isPinned,
   triggerFileDrop,
 } = useTasks();
@@ -65,6 +66,7 @@ const {
         :hide-due-date="hideDueDate"
         :is-archive-view="false"
         :is-checked="isChecked(task.id)"
+        :completed-by-others="completedByOthers(task.id)"
         :is-pinned="isPinned(task.id)"
         :is-menu-open="openMenuId === task.id"
         :can-check="!!user"

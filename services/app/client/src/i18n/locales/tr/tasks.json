@@ -25,6 +25,10 @@
     "practical_exam": "Uygulamalı sınav"
   },
   "pinned": "Sabitlendi",
+  "completions": {
+    "count": "{count} kişi tamamladı | {count} kişi tamamladı",
+    "count_with_you": "Sen ve {count} kişi daha tamamladınız | Sen ve {count} kişi daha tamamladınız"
+  },
   "sections": {
     "pinned": "Sabitlenenler",
     "last_week": "Geçen hafta",
@@ -183,7 +187,7 @@
       },
       {
         "title": "Tamamlanan görevler",
-        "description": "Yaptıklarını işaretle. İlerlemen hesabına kaydedilir."
+        "description": "Yaptıklarını işaretle. İlerlemen hesabına kaydedilir. En az 5 üyeli gruplarda işaretin altındaki sayı kaç kişinin bitirdiğini gösterir, kimlerin bitirdiğini göstermez."
       },
       {
         "title": "Kişiselleştirilmiş kurslar",

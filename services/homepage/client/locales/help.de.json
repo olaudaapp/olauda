@@ -207,7 +207,7 @@
       },
       "task-list": {
         "title": "Aufgaben im Blick behalten",
-        "description": "Aufgaben abhaken, anheften, archivieren und filtern. Dabei ändert sich nur deine eigene Liste.",
+        "description": "Aufgaben abhaken, anheften, archivieren und filtern. Andere sehen höchstens, wie viele fertig sind.",
         "keywords": "erledigt abhaken anheften archiv filter fertig versteckt fehlt weg verschwunden"
       },
       "notes": {

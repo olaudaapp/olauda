@@ -207,7 +207,7 @@
       },
       "task-list": {
         "title": "Organizar tus tareas",
-        "description": "Completa, fija, archiva y filtra tareas. Solo cambia tu propia lista.",
+        "description": "Completa, fija, archiva y filtra tareas. Los demás ven, como máximo, cuántos terminaron.",
         "keywords": "completada marcar fijar archivo filtro terminada oculta falta desapareció"
       },
       "notes": {

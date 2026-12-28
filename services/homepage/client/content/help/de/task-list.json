@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "Abhaken",
-            "text": "Wähle den Kreis neben einer Aufgabe, wenn du fertig bist."
+            "text": "Wähle den Kreis neben einer Aufgabe, wenn du fertig bist. Darunter steht, wie viele in der Gruppe sie erledigt haben."
           },
           {
             "term": "Anheften",
@@ -19,7 +19,8 @@
           }
         ]
       },
-      "Die beiden letzten findest du im Menü :ellipsis:. Auf dem Handy kannst du eine Aufgabe auch zur Seite wischen. Für andere ändert sich dadurch nichts."
+      "Die beiden letzten findest du im Menü :ellipsis:. Auf dem Handy kannst du eine Aufgabe auch zur Seite wischen. Für andere ändert sich dadurch nichts.",
+      "Wer eine Aufgabe abgehakt hat, erfährt niemand. In Gruppen mit weniger als 5 Mitgliedern fehlt die Zahl, weil sie es verraten würde."
     ]
   },
   {

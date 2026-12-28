@@ -72,7 +72,7 @@
       },
       "tasks": {
         "title": "Devoirs et examens",
-        "body": "Une seule personne ajoute un devoir ou un examen pour le cours. Tout le monde retrouve la date et les fichiers. Quand tu coches un devoir, seule ta liste change."
+        "body": "Une seule personne ajoute un devoir ou un examen pour le cours. Tout le monde retrouve la date et les fichiers. Quand tu coches un devoir, les autres voient seulement combien l’ont fini."
       },
       "notes": {
         "title": "Notes de cours",
@@ -111,7 +111,7 @@
       },
       "tasks": {
         "title": "Partage un devoir avec tout le groupe",
-        "body": "Ajoute un devoir ou un examen avec sa date et ses fichiers. Un camarade peut joindre une fiche oubliée. Cocher, épingler ou archiver ne modifie que ta liste.",
+        "body": "Ajoute un devoir ou un examen avec sa date et ses fichiers. Un camarade peut joindre une fiche oubliée. Quand tu coches une tâche, les autres voient seulement combien l’ont finie. Épingler ou archiver ne modifie que ta liste.",
         "label": "Tâches"
       },
       "schedule": {

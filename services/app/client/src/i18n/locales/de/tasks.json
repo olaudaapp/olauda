@@ -25,6 +25,10 @@
     "practical_exam": "Praktische Prüfung"
   },
   "pinned": "Angeheftet",
+  "completions": {
+    "count": "Von {count} Person erledigt | Von {count} Personen erledigt",
+    "count_with_you": "Von dir und {count} anderen Person erledigt | Von dir und {count} anderen erledigt"
+  },
   "sections": {
     "pinned": "Angeheftet",
     "last_week": "Letzte Woche",
@@ -183,7 +187,7 @@
       },
       {
         "title": "Erledigte Aufgaben",
-        "description": "Hake ab, was du erledigt hast. Dein Fortschritt wird in deinem Konto gespeichert."
+        "description": "Hake ab, was du erledigt hast. Dein Fortschritt wird in deinem Konto gespeichert. In Gruppen ab 5 Mitgliedern steht unter dem Haken, wie viele fertig sind, aber nicht wer."
       },
       {
         "title": "Personalisierte Kurse",

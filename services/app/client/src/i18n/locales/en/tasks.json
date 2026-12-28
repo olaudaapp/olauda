@@ -25,6 +25,10 @@
     "practical_exam": "Practical Exam"
   },
   "pinned": "Pinned",
+  "completions": {
+    "count": "Completed by {count} person | Completed by {count} people",
+    "count_with_you": "Completed by you and {count} other | Completed by you and {count} others"
+  },
   "sections": {
     "pinned": "Pinned",
     "last_week": "Last Week",
@@ -183,7 +187,7 @@
       },
       {
         "title": "Completed Tasks",
-        "description": "Check off what you’ve done. Your progress is saved to your account."
+        "description": "Check off what you’ve done. Your progress is saved to your account. In groups of 5 or more, the number below the check shows how many are done, but not who."
       },
       {
         "title": "Personalized Courses",

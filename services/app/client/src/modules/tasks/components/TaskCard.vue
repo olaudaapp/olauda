@@ -21,6 +21,7 @@ import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
 import type { Task, TaskMenuAction } from '@/modules/tasks/types';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
+import TaskCheckbox from './TaskCheckbox.vue';
 import TaskSwipeActions from './TaskSwipeActions.vue';
 import TaskMenu from './TaskMenu.vue';
 import TaskMeta from './TaskMeta.vue';
@@ -35,13 +36,14 @@ const props = withDefaults(
     hideDueDate?: boolean;
     isArchiveView: boolean;
     isChecked: boolean;
+    completedByOthers?: number;
     isPinned: boolean;
     isMenuOpen: boolean;
     canCheck: boolean;
     canAttachFiles: boolean;
     canDelete: boolean;
   }>(),
-  { showType: true, listQuery: undefined },
+  { showType: true, listQuery: undefined, completedByOthers: undefined },
 );
 
 const emit = defineEmits<{
@@ -185,14 +187,14 @@ function runSecondarySwipeAction(event: MouseEvent) {
            whole card, so the controls are lifted above it instead. -->
       <div class="flex select-none">
         <div class="flex flex-1 gap-3 min-w-0 mt-2 mx-3 md:mx-2 mb-1.5">
-          <span v-if="canCheck" class="relative z-10 flex">
-            <BaseCheckbox
-              class="checkbox"
-              :aria-label="t('tasks.fields.completed', { title: item.title })"
-              :checked="isChecked"
-              @change="$emit('toggle-check')"
-            />
-          </span>
+          <TaskCheckbox
+            v-if="canCheck"
+            class="z-10"
+            :task-title="item.title"
+            :is-checked="isChecked"
+            :completed-by-others="completedByOthers"
+            @change="$emit('toggle-check')"
+          />
           <div class="flex flex-col gap-1 flex-1 min-w-0">
             <div class="flex items-center gap-2">
               <h3

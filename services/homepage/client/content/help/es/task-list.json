@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "Marcar como completada",
-            "text": "Selecciona el círculo junto a la tarea cuando la termines."
+            "text": "Selecciona el círculo junto a la tarea cuando la termines. Debajo aparece cuántos del grupo la completaron."
           },
           {
             "term": "Fijar",
@@ -19,7 +19,8 @@
           }
         ]
       },
-      "Las dos últimas están en el menú :ellipsis:. En el celular también puedes deslizar una tarea hacia un lado. Nada de esto cambia lo que ven los demás."
+      "Las dos últimas están en el menú :ellipsis:. En el celular también puedes deslizar una tarea hacia un lado. Ninguna de las dos cambia lo que ven los demás.",
+      "Nadie sabe quién marcó una tarea como completada. En grupos de menos de 5 miembros no aparece el número, porque lo revelaría."
     ]
   },
   {

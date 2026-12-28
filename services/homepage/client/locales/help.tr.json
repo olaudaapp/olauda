@@ -207,7 +207,7 @@
       },
       "task-list": {
         "title": "Görevlerini takip et",
-        "description": "Görevleri işaretle, sabitle, arşivle ve filtrele. Yalnızca kendi listen değişir.",
+        "description": "Görevleri işaretle, sabitle, arşivle ve filtrele. Diğerleri en fazla kaç kişinin bitirdiğini görür.",
         "keywords": "tamamlandı işaretle sabitle arşiv filtre bitti gizli eksik kayboldu"
       },
       "notes": {

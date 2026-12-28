@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "Check off",
-            "text": "Select the circle next to a task when you’re done."
+            "text": "Select the circle next to a task when you’re done. Below it is how many in the group have completed it."
           },
           {
             "term": "Pin",
@@ -19,7 +19,8 @@
           }
         ]
       },
-      "You find both in the :ellipsis: menu. On a phone, you can also swipe a task to the side. None of this changes what others see."
+      "You find both in the :ellipsis: menu. On a phone, you can also swipe a task to the side. Neither changes what others see.",
+      "Nobody learns who checked a task off. Groups with fewer than 5 members don’t get the number, because it would give that away."
     ]
   },
   {

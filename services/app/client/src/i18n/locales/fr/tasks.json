@@ -25,6 +25,10 @@
     "practical_exam": "Examen pratique"
   },
   "pinned": "Épinglée",
+  "completions": {
+    "count": "Terminée par {count} personne | Terminée par {count} personnes",
+    "count_with_you": "Terminée par toi et {count} autre | Terminée par toi et {count} autres"
+  },
   "sections": {
     "pinned": "Épinglées",
     "last_week": "Semaine dernière",
@@ -183,7 +187,7 @@
       },
       {
         "title": "Tâches terminées",
-        "description": "Coche ce que tu as fini. Ta progression est enregistrée dans ton compte."
+        "description": "Coche ce que tu as fini. Ta progression est enregistrée dans ton compte. Dans les groupes d’au moins 5 membres, le nombre sous la coche indique combien ont fini, mais pas qui."
       },
       {
         "title": "Cours personnalisés",

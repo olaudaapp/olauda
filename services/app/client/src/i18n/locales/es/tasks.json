@@ -25,6 +25,10 @@
     "practical_exam": "Examen práctico"
   },
   "pinned": "Fijada",
+  "completions": {
+    "count": "Completada por {count} persona | Completada por {count} personas",
+    "count_with_you": "Completada por ti y {count} persona más | Completada por ti y {count} personas más"
+  },
   "sections": {
     "pinned": "Fijadas",
     "last_week": "Semana pasada",
@@ -183,7 +187,7 @@
       },
       {
         "title": "Tareas completadas",
-        "description": "Marca como completado lo que ya hiciste. Tu progreso se guarda en tu cuenta."
+        "description": "Marca como completado lo que ya hiciste. Tu progreso se guarda en tu cuenta. En grupos de 5 miembros o más, el número debajo de la marca indica cuántos terminaron, pero no quiénes."
       },
       {
         "title": "Cursos personalizados",

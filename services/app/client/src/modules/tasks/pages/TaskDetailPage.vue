@@ -15,6 +15,7 @@ import type { Attachment, Task, TaskMenuAction } from '@/modules/tasks/types';
 
 import TaskFileInfoModal from '@/modules/tasks/components/TaskFileInfoModal.vue';
 import TaskFileMenu from '@/modules/tasks/components/TaskFileMenu.vue';
+import TaskCompletions from '@/modules/tasks/components/TaskCompletions.vue';
 import TaskDescription from '@/modules/tasks/components/TaskDescription.vue';
 import TaskFileGrid from '@/modules/tasks/components/TaskFileGrid.vue';
 import TaskMenu from '@/modules/tasks/components/TaskMenu.vue';
@@ -41,6 +42,7 @@ const {
   openedItemError,
   retryOpenedItem,
   marksLoading,
+  completionsLoading,
   onMenuAction,
   toggleArchive,
   deleteItem,
@@ -59,6 +61,7 @@ const {
   deleteNote,
   isChecked,
   toggleCheck,
+  completedByOthers,
   isPinned,
   isInArchive,
   fileMenu,
@@ -72,8 +75,11 @@ const {
 } = useTasks();
 
 // Checks and pins decide the controls, so the task waits for them rather
-// than flipping its checkbox a moment after it appeared.
-const isReady = computed(() => !!item.value && !marksLoading.value);
+// than flipping its checkbox a moment after it appeared. How many completed it
+// takes up a line, which would push down what is already being read.
+const isReady = computed(
+  () => !!item.value && !marksLoading.value && !completionsLoading.value,
+);
 
 const hasNote = computed(
   () =>
@@ -256,6 +262,11 @@ onMounted(() => {
             </h2>
           </div>
           <TaskMeta :item="item" :group-id="groupId" show-category exact-date />
+          <TaskCompletions
+            class="mt-1"
+            :others="completedByOthers(item.id)"
+            :is-checked="isChecked(item.id)"
+          />
         </header>
 
         <TaskNote

@@ -6,6 +6,7 @@ use super::{
 use crate::{common::patch, error::ErrorCode, reports::dto::ReportCategory};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 use validator::Validate;
@@ -205,6 +206,16 @@ pub struct ItemListDto {
     /// Whether the group currently has any tasks at all, regardless of active
     /// filters, archive state, or course selection.
     pub has_any_items: bool,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemCompletionsDto {
+    /// How many other members completed each task, by its id, where any did.
+    /// The caller is left out, so that their own check counts the moment they
+    /// set it. `None` in a group so small that a number would give away who
+    /// it was.
+    pub by_others: Option<HashMap<Uuid, i64>>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

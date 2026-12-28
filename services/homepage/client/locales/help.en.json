@@ -207,7 +207,7 @@
       },
       "task-list": {
         "title": "Keep track of your tasks",
-        "description": "Check off, pin, archive, and filter tasks. Only your own list changes.",
+        "description": "Check off, pin, archive, and filter tasks. Others see at most how many are done.",
         "keywords": "done complete check off pin archive filter overdue finished hidden missing task"
       },
       "notes": {

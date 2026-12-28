@@ -72,7 +72,7 @@
       },
       "tasks": {
         "title": "Aufgaben und Klausuren",
-        "body": "Eine Person trägt die Aufgabe oder Klausur ein. Der ganze Kurs hat den Termin und die Dateien. Wenn du etwas abhakst, ändert sich nur deine Liste."
+        "body": "Eine Person trägt die Aufgabe oder Klausur ein. Der ganze Kurs hat den Termin und die Dateien. Wenn du etwas abhakst, sehen die anderen nur, wie viele fertig sind."
       },
       "notes": {
         "title": "Mitschriften",
@@ -111,7 +111,7 @@
       },
       "tasks": {
         "title": "Aufgaben mit dem ganzen Kurs teilen",
-        "body": "Trage Hausaufgaben oder Prüfungen mit Datum und Dateien ein. Andere können fehlende Arbeitsblätter ergänzen. Abhaken, Anheften und Archivieren betrifft nur deine Liste.",
+        "body": "Trage Hausaufgaben oder Prüfungen mit Datum und Dateien ein. Andere können fehlende Arbeitsblätter ergänzen. Hakst du etwas ab, sehen sie nur, wie viele fertig sind. Anheften und Archivieren betrifft nur deine Liste.",
         "label": "Aufgaben"
       },
       "schedule": {

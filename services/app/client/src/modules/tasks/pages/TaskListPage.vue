@@ -88,6 +88,7 @@ const {
   goType,
   isChecked,
   toggleCheck,
+  completedByOthers,
   isPinned,
   triggerFileDrop,
   subjectOptions,
@@ -399,6 +400,7 @@ onDeactivated(settleCardEntrance);
               :hide-due-date="row.hidesDueDate"
               :is-archive-view="showOldEntries"
               :is-checked="isChecked(row.task.id)"
+              :completed-by-others="completedByOthers(row.task.id)"
               :is-pinned="isPinned(row.task.id)"
               :is-menu-open="openMenuId === row.task.id"
               :can-check="!!user"
