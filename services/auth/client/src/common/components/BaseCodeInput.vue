@@ -49,6 +49,8 @@ function onInput(event: Event) {
   // Rejected characters leave the model unchanged, so Vue would not patch
   // them back out of the DOM on its own.
   input.value = code;
+  // One more digit in a full field must not submit the same code again.
+  if (code === model.value) return;
   model.value = code;
   if (code.length === props.length) emit('complete', code);
 }
@@ -106,6 +108,8 @@ defineExpose({
       ></span>
     </div>
 
+    <!-- No maxlength: the browser would cut a pasted "123 456" to six
+         characters before its space is taken out. -->
     <input
       :id="props.id"
       ref="inputRef"
@@ -113,7 +117,6 @@ defineExpose({
       type="text"
       inputmode="numeric"
       pattern="[0-9]*"
-      :maxlength="props.length"
       autocomplete="one-time-code"
       autocapitalize="off"
       autocorrect="off"
