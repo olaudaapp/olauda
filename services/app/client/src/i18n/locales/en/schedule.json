@@ -88,6 +88,10 @@
     "notes": "Notes",
     "no_notes": "No notes from this lesson.",
     "has_notes": "Has Notes",
+    "only_in_ab_week": {
+      "A": "Week A only",
+      "B": "Week B only"
+    },
     "not_found": {
       "title": "Lesson Not Found",
       "description": "The lesson may have been removed from the schedule."
@@ -152,6 +156,20 @@
   "school_days": {
     "title": "School Days",
     "description": "The schedule shows these days. Lessons on a day you turn off are kept and show up again when you turn it back on."
+  },
+  "ab_weeks": {
+    "title": "A/B Weeks",
+    "description": "Lessons can take place every week, or only in week A or only in week B.",
+    "unknown": "Choose whether that’s week A or week B. The other weeks go by it.",
+    "this_week": "This Week",
+    "options": {
+      "A": "Week A",
+      "B": "Week B"
+    },
+    "coming": {
+      "title": "Coming Weeks",
+      "description": "Weeks A and B alternate. If your school continues differently after holidays, change the first week after them. The weeks that follow go by it."
+    }
   },
   "days_off": {
     "title": "Days Off",
@@ -227,7 +245,11 @@
         "label": "Room",
         "placeholder": "A101"
       },
-      "duration": "Duration in Periods"
+      "duration": "Duration in Periods",
+      "ab_week": {
+        "label": "Weeks",
+        "every": "All"
+      }
     },
     "no_subjects": {
       "title": "No Subjects Yet",
@@ -293,6 +315,7 @@
     "load_holidays": "Couldn’t load the holidays.",
     "load_days_off": "Couldn’t load the days off.",
     "save": "Couldn’t save the schedule. No changes were applied.",
+    "save_ab_weeks": "Couldn’t save the A/B weeks.",
     "save_change": "Couldn’t save the change.",
     "delete_change": "Couldn’t delete the change.",
     "save_day_off": "Couldn’t save the day off.",

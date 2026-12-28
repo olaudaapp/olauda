@@ -18,7 +18,7 @@ use crate::{
     schedule::{
         dto::{CourseDto, LessonDto, SubstitutionDto},
         service::ScheduleService,
-        timetable::{monday_of, weeks_between},
+        timetable::{monday_of, takes_place_in_week, weeks_between},
     },
 };
 use chrono::{Datelike, NaiveDate};
@@ -268,7 +268,9 @@ impl Tools<'_> {
         let current = subs.iter().find(|sub| sub.lesson_id == lesson.id);
 
         let weekday = weekday_of(args.date);
-        if weekday != lesson.day && current.and_then(|change| change.day) != Some(weekday) {
+        let is_on_weekday =
+            weekday == lesson.day || current.and_then(|change| change.day) == Some(weekday);
+        if !is_on_weekday || !takes_place_in_week(&lesson, schedule.ab_weeks.as_ref(), monday) {
             return Err(AppError::bad_request(
                 "The lesson isn't on that day. get_day shows when it is.",
             ));
@@ -349,6 +351,7 @@ mod tests {
             course_id,
             course_name: None,
             is_dalton: false,
+            ab_week: None,
         }
     }
 

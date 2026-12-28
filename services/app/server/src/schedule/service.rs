@@ -5,7 +5,7 @@ use super::{
 use crate::{
     common::{
         group_type::{GroupType, SubjectCategory},
-        school_week::WeekStart,
+        school_week::{AbWeek, AbWeeks, WeekStart},
     },
     error::AppResult,
     state::AppState,
@@ -30,9 +30,11 @@ impl ScheduleService {
         tenant_id: Uuid,
         user_id: Option<Uuid>,
     ) -> AppResult<ScheduleDto> {
+        // A lesson's week counts only while the group has A and B weeks.
         let lessons = sqlx::query_as!(
             LessonDto,
             r#"SELECT s.id, s.day, s.slot, s.duration, s.room, s.course_id, s.is_dalton,
+                      CASE WHEN g.ab_weeks IS NOT NULL THEN s.ab_week END AS "ab_week: AbWeek",
                       sub.id AS "subject_id?", sub.name AS "subject_name?",
                       c.name AS "course_name?"
                FROM schedules s
@@ -44,10 +46,12 @@ impl ScheduleService {
         )
         .fetch_all(&self.db)
         .await?;
+        let ab_weeks = self.ab_weeks(tenant_id).await?;
 
         let Some(enrolled) = self.enrolled_courses(tenant_id, user_id).await? else {
             return Ok(ScheduleDto {
                 lessons,
+                ab_weeks,
                 hidden_by_courses: 0,
             });
         };
@@ -61,7 +65,15 @@ impl ScheduleService {
         Ok(ScheduleDto {
             hidden_by_courses: lesson_count - lessons.len(),
             lessons,
+            ab_weeks,
         })
+    }
+
+    async fn ab_weeks(&self, tenant_id: Uuid) -> AppResult<Option<AbWeeks>> {
+        let stored = sqlx::query_scalar!(r#"SELECT ab_weeks FROM groups WHERE id = $1"#, tenant_id)
+            .fetch_optional(&self.db)
+            .await?;
+        Ok(stored.flatten().and_then(AbWeeks::from_stored))
     }
 
     /// The member's timetable as the app shows it to them, for those who read
@@ -80,11 +92,9 @@ impl ScheduleService {
             .into_iter()
             .map(|subject| (subject.id, subject.courses))
             .collect();
-        Ok(personal_timetable(
-            schedule.lessons,
-            &subject_courses,
-            &choice,
-        ))
+        let mut timetable = personal_timetable(schedule.lessons, &subject_courses, &choice);
+        timetable.ab_weeks = schedule.ab_weeks;
+        Ok(timetable)
     }
 
     /// How the member picked their courses in the group; a caller who is not

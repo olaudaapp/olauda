@@ -2,10 +2,11 @@ import type {
   Lesson,
   ScheduleConfig,
   Substitution,
+  Timetable,
 } from '@/modules/schedule/types';
 import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
 import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
-import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
+import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import {
   addDays,
   isoDate,
@@ -22,9 +23,8 @@ export interface LessonOccurrence extends NoteLesson {
   lastSlot: number;
 }
 
-export interface OccurrenceSchedule {
-  /** The weekly timetable, as the member sees it. */
-  lessons: readonly Lesson[];
+/** The timetable, as the member sees it, with the changes of its weeks. */
+export interface OccurrenceSchedule extends Timetable {
   substitutionsOfWeek: (weekStart: string) => readonly Substitution[];
 }
 
@@ -50,9 +50,11 @@ const tookPlace = (lesson: Lesson) =>
 /** Every lesson of the week of `monday` that takes place, with its date. */
 function occurrencesOfWeek(
   monday: Date,
-  { lessons, substitutionsOfWeek }: OccurrenceSchedule,
+  schedule: OccurrenceSchedule,
 ): LessonOccurrence[] {
-  return withSubstitutions(lessons, substitutionsOfWeek(isoDate(monday)))
+  const weekStart = isoDate(monday);
+  const substitutions = schedule.substitutionsOfWeek(weekStart);
+  return lessonsOfWeek(schedule, weekStart, substitutions)
     .filter(tookPlace)
     .map((lesson) => ({
       lessonId: lesson._originalId ?? lesson.id,

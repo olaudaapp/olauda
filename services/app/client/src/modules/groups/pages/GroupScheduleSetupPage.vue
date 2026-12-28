@@ -21,9 +21,12 @@ import { useScheduleDraftSave } from '@/modules/groups/composables/useScheduleDr
 import { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
 import type { GroupSetupStep } from '@/modules/groups/utils/groupSetup';
 import { importedDraft } from '@/modules/groups/utils/importedSchedule';
+import type { ScheduleDraft } from '@/modules/groups/types';
+import type { AbWeeks } from '@/modules/schedule/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { sameTimes } from '@/modules/schedule/utils/breaks';
 import { withLessonDays } from '@/modules/groups/utils/draftLessons';
+import GroupAbWeeksField from '@/modules/groups/components/GroupAbWeeksField.vue';
 import GroupScheduleSetupOptions from '@/modules/groups/components/GroupScheduleSetupOptions.vue';
 import GroupSchoolDaysPicker from '@/modules/groups/components/GroupSchoolDaysPicker.vue';
 import GroupSettingsScheduleDraft from '@/modules/groups/components/GroupSettingsScheduleDraft.vue';
@@ -40,6 +43,7 @@ const { checkPermission } = useGroups();
 const { days: groupDays, scheduleConfig } = useScheduleDisplay();
 const {
   lessons: savedLessons,
+  abWeeks: savedAbWeeks,
   lessonsLoaded,
   lessonsLoadFailed,
   loadLessons,
@@ -89,10 +93,17 @@ watch(
 
 /** Lessons, times and days stay a draft until the last step saves them together. */
 const draft = useScheduleDraft();
-draft.load({
-  lessons: [],
+type ScheduleFrame = Omit<ScheduleDraft, 'lessons'>;
+const savedFrame = computed<ScheduleFrame>(() => ({
   config: scheduleConfig.value,
   schoolDays: groupDays.value,
+  abWeeks: savedAbWeeks.value,
+}));
+draft.load({ lessons: [], ...savedFrame.value });
+// The A and B weeks come with the lessons, unlike the times and days.
+whenever(isReady, () => draft.load({ lessons: [], ...savedFrame.value }), {
+  immediate: true,
+  once: true,
 });
 const times = useScheduleConfigForm(draft.config);
 // Times changed among the lessons or read from a photo show in their step too.
@@ -100,8 +111,18 @@ watch(draft.config, times.reset);
 /** The days as their step shows them, which follow the draft like the times. */
 const schoolDays = ref<readonly number[]>(draft.schoolDays.value);
 watch(draft.schoolDays, (days) => (schoolDays.value = days));
-const sameDays = (a: readonly number[], b: readonly number[]) =>
-  a.join() === b.join();
+const abWeeks = ref<AbWeeks | null>(draft.abWeeks.value);
+watch(draft.abWeeks, (weeks) => (abWeeks.value = weeks));
+/** What the lessons are placed in, as chosen in its step. */
+const chosenFrame = computed<ScheduleFrame>(() => ({
+  config: times.draftConfig.value,
+  schoolDays: schoolDays.value,
+  abWeeks: abWeeks.value,
+}));
+const isChosen = (frame: ScheduleFrame) =>
+  sameTimes(chosenFrame.value.config, frame.config) &&
+  chosenFrame.value.schoolDays.join() === frame.schoolDays.join() &&
+  JSON.stringify(chosenFrame.value.abWeeks) === JSON.stringify(frame.abWeeks);
 /** The import being checked, which can have left out subjects it did not know. */
 const imported = shallowRef<ImportedScheduleDto | null>(null);
 const unmatchedSubjects = computed(
@@ -113,8 +134,7 @@ const hasUnsavedDraft = computed(
     !isSaved.value &&
     (draft.lessons.value.length > 0 ||
       draft.canUndo.value ||
-      !sameDays(schoolDays.value, groupDays.value) ||
-      !sameTimes(times.draftConfig.value, scheduleConfig.value)),
+      !isChosen(savedFrame.value)),
 );
 
 useLeaveGuard(hasUnsavedDraft, () =>
@@ -185,7 +205,7 @@ const progress = computed(() =>
 
 function reviewImport(schedule: ImportedScheduleDto) {
   draft.load({
-    ...importedDraft(schedule),
+    ...importedDraft(schedule, draft.abWeeks.value),
     schoolDays: draft.schoolDays.value,
   });
   imported.value = schedule;
@@ -194,22 +214,14 @@ function reviewImport(schedule: ImportedScheduleDto) {
 
 /** The chosen times and days are where the lessons start from, not a step to undo. */
 function enterLessons() {
-  const config = times.draftConfig.value;
-  if (
-    !sameTimes(config, draft.config.value) ||
-    !sameDays(schoolDays.value, draft.schoolDays.value)
-  ) {
-    draft.load({
-      lessons: draft.lessons.value,
-      config,
-      schoolDays: schoolDays.value,
-    });
-  }
-  if (
-    !sameTimes(config, scheduleConfig.value) ||
-    !sameDays(schoolDays.value, groupDays.value)
-  ) {
-    saveTimes(config, schoolDays.value);
+  const drafted = {
+    config: draft.config.value,
+    schoolDays: draft.schoolDays.value,
+    abWeeks: draft.abWeeks.value,
+  };
+  if (!isChosen(savedFrame.value)) saveTimes(chosenFrame.value);
+  if (!isChosen(drafted)) {
+    draft.load({ lessons: draft.lessons.value, ...chosenFrame.value });
   }
   void openStep('lessons');
 }
@@ -315,6 +327,11 @@ async function save() {
             :label="t('schedule.school_days.title')"
             class="mb-4"
           />
+          <GroupAbWeeksField
+            v-model="abWeeks"
+            :school-days="schoolDays"
+            class="mb-4"
+          />
           <GroupSettingsScheduleTimes
             :times="times"
             :school-days="schoolDays"
@@ -397,7 +414,10 @@ async function save() {
                   form
                   variant="action"
                   :loading="saving"
-                  :disabled="draft.lessons.value.length === 0"
+                  :disabled="
+                    draft.lessons.value.length === 0 ||
+                    draft.asksForAbWeek.value
+                  "
                   @click="save"
                 >
                   {{ t('common.actions.save') }}

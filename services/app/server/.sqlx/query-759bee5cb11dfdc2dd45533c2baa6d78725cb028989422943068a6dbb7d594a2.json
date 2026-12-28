@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT s.id, s.day, s.slot, s.duration, s.room, s.course_id, s.is_dalton,\n                      sub.id AS \"subject_id?\", sub.name AS \"subject_name?\",\n                      c.name AS \"course_name?\"\n               FROM schedules s\n               JOIN groups g ON g.id = s.tenant_id\n               LEFT JOIN subjects sub ON sub.id = s.subject_id\n               LEFT JOIN courses c ON c.id = s.course_id\n               WHERE s.tenant_id = $1 AND s.day = ANY(g.school_days)",
+  "query": "SELECT s.id, s.day, s.slot, s.duration, s.room, s.course_id, s.is_dalton,\n                      CASE WHEN g.ab_weeks IS NOT NULL THEN s.ab_week END AS \"ab_week: AbWeek\",\n                      sub.id AS \"subject_id?\", sub.name AS \"subject_name?\",\n                      c.name AS \"course_name?\"\n               FROM schedules s\n               JOIN groups g ON g.id = s.tenant_id\n               LEFT JOIN subjects sub ON sub.id = s.subject_id\n               LEFT JOIN courses c ON c.id = s.course_id\n               WHERE s.tenant_id = $1 AND s.day = ANY(g.school_days)",
   "describe": {
     "columns": [
       {
@@ -82,6 +82,12 @@
       },
       {
         "ordinal": 7,
+        "name": "ab_week: AbWeek",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
         "name": "subject_id?",
         "type_info": "Uuid",
         "origin": {
@@ -92,7 +98,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "subject_name?",
         "type_info": "Text",
         "origin": {
@@ -103,7 +109,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "course_name?",
         "type_info": "Text",
         "origin": {
@@ -127,10 +133,11 @@
       true,
       true,
       false,
+      null,
       true,
       true,
       true
     ]
   },
-  "hash": "4863fea9340755a4ebaf7df1019e570a3f668b70fe92e44cdadcb5b577e84016"
+  "hash": "759bee5cb11dfdc2dd45533c2baa6d78725cb028989422943068a6dbb7d594a2"
 }

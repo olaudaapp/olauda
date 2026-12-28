@@ -81,6 +81,7 @@ impl Timetable {
     fn school_days<'a>(&'a self, config: &'a ScheduleConfigDto) -> SchoolDays<'a> {
         SchoolDays {
             lessons: &self.schedule.lessons,
+            ab_weeks: self.schedule.ab_weeks.as_ref(),
             subs: &self.subs,
             config,
             holidays: self.holidays.as_deref().unwrap_or_default(),

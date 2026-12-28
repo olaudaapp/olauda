@@ -1,7 +1,8 @@
 use crate::{
     common::{
         cloudinary::Cloudinary, content_actor::ContentActor, gemini::Gemini,
-        generation_limits::GenerationLimits, names::DisplayName, text::DisplayText, wakeup::Wakeup,
+        generation_limits::GenerationLimits, names::DisplayName, school_week::AbWeek,
+        text::DisplayText, wakeup::Wakeup,
     },
     error::{AppError, AppResult, ErrorCode},
     items::{
@@ -511,8 +512,11 @@ impl ItemsService {
 
         let lessons = sqlx::query_as!(
             WeeklyLesson,
-            r#"SELECT day, slot, duration, subject_id, course_id
-               FROM schedules WHERE tenant_id = $1 AND subject_id IS NOT NULL"#,
+            r#"SELECT s.day, s.slot, s.duration, s.subject_id, s.course_id,
+                      CASE WHEN g.ab_weeks IS NOT NULL THEN s.ab_week END AS "ab_week: AbWeek"
+               FROM schedules s
+               JOIN groups g ON g.id = s.tenant_id
+               WHERE s.tenant_id = $1 AND s.subject_id IS NOT NULL"#,
             tenant_id
         )
         .fetch_all(&self.db)

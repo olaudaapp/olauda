@@ -88,6 +88,10 @@
     "notes": "Notlar",
     "no_notes": "Bu ders saatinden not yok.",
     "has_notes": "Not var",
+    "only_in_ab_week": {
+      "A": "Yalnızca A haftasında",
+      "B": "Yalnızca B haftasında"
+    },
     "not_found": {
       "title": "Ders saati bulunamadı",
       "description": "Ders saati ders programından kaldırılmış olabilir."
@@ -152,6 +156,20 @@
   "school_days": {
     "title": "Okul günleri",
     "description": "Ders programı bu günleri gösterir. Kapattığın bir günün ders saatleri korunur ve günü yeniden açtığında tekrar görünür."
+  },
+  "ab_weeks": {
+    "title": "A/B haftaları",
+    "description": "Dersler her hafta, yalnızca A haftasında ya da yalnızca B haftasında olabilir.",
+    "unknown": "Bunun A haftası mı yoksa B haftası mı olduğunu seç. Diğer haftalar buna göre belirlenir.",
+    "this_week": "Bu hafta",
+    "options": {
+      "A": "A haftası",
+      "B": "B haftası"
+    },
+    "coming": {
+      "title": "Gelecek haftalar",
+      "description": "A ve B haftaları dönüşümlü ilerler. Okulunda sıra tatilden sonra farklı devam ediyorsa tatili izleyen ilk haftayı değiştir. Sonraki haftalar buna göre belirlenir."
+    }
   },
   "days_off": {
     "title": "Tatil günleri",
@@ -227,7 +245,11 @@
         "label": "Derslik",
         "placeholder": "A101"
       },
-      "duration": "Ders saati olarak süre"
+      "duration": "Ders saati olarak süre",
+      "ab_week": {
+        "label": "Haftalar",
+        "every": "Tümü"
+      }
     },
     "no_subjects": {
       "title": "Henüz ders yok",
@@ -293,6 +315,7 @@
     "load_holidays": "Tatiller yüklenemedi.",
     "load_days_off": "Tatil günleri yüklenemedi.",
     "save": "Ders programı kaydedilemedi. Hiçbir değişiklik uygulanmadı.",
+    "save_ab_weeks": "A/B haftaları kaydedilemedi.",
     "save_change": "Değişiklik kaydedilemedi.",
     "delete_change": "Değişiklik silinemedi.",
     "save_day_off": "Tatil günü kaydedilemedi.",

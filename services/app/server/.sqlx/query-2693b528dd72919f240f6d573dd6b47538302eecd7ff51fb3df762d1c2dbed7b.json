@@ -1,0 +1,70 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE groups\n               SET schedule_config = $1, school_days = COALESCE($3, school_days),\n                   ab_weeks = CASE WHEN $4 THEN $5 ELSE ab_weeks END\n               WHERE id = $2\n               RETURNING new.school_days AS \"school_days!\",\n                         (old.schedule_config, old.school_days)\n                         IS DISTINCT FROM (new.schedule_config, new.school_days) AS \"changed!\",\n                         old.ab_weeks AS \"previous_ab_weeks?\", new.ab_weeks AS \"ab_weeks?\",\n                         (now() AT TIME ZONE time_zone)::date AS \"today!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "school_days!",
+        "type_info": "Int4Array",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "school_days"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "changed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "previous_ab_weeks?",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "ab_weeks"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "ab_weeks?",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "ab_weeks"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "today!",
+        "type_info": "Date",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Jsonb",
+        "Uuid",
+        "Int4Array",
+        "Bool",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "2693b528dd72919f240f6d573dd6b47538302eecd7ff51fb3df762d1c2dbed7b"
+}

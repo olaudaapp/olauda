@@ -5,7 +5,7 @@ import {
   sameLesson,
   withLessonDays,
 } from '@/modules/groups/utils/draftLessons';
-import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
+import type { AbWeeks, Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { sameTimes } from '@/modules/schedule/utils/breaks';
 import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
 import { scheduleConfigOrDefault } from '@/modules/schedule/utils/slotTimes';
@@ -26,6 +26,7 @@ export function useScheduleDraft() {
     lessons: [],
     config: scheduleConfigOrDefault(null),
     schoolDays: DEFAULT_SCHOOL_DAYS,
+    abWeeks: null,
   });
   const history = useManualRefHistory(draft, {
     clone: true,
@@ -34,7 +35,15 @@ export function useScheduleDraft() {
   /** Whether a form has changed something that is no step yet. */
   const hasOpenEdit = ref(false);
 
-  const lessons = computed(() => draft.value.lessons);
+  const abWeeks = computed(() => draft.value.abWeeks);
+  /** Turned off, A and B weeks leave every lesson taking place each week. */
+  const lessons = computed(() =>
+    abWeeks.value
+      ? draft.value.lessons
+      : draft.value.lessons.map((lesson) =>
+          lesson.abWeek ? { ...lesson, abWeek: null } : lesson,
+        ),
+  );
   const config = computed(() => draft.value.config);
   /** The days picked, and every other one a lesson is on, such as from an import. */
   const schoolDays = computed(() =>
@@ -91,6 +100,8 @@ export function useScheduleDraft() {
   const editSchoolDays = (changed: readonly number[]) =>
     edit({ schoolDays: changed });
 
+  const editAbWeeks = (changed: AbWeeks | null) => edit({ abWeeks: changed });
+
   /** Starts over from a schedule, with nothing to undo. */
   function load(schedule: ScheduleDraft) {
     hasOpenEdit.value = false;
@@ -103,6 +114,9 @@ export function useScheduleDraft() {
     lessons,
     config,
     schoolDays,
+    abWeeks,
+    /** Whether someone has yet to say which of A and B weeks a week is. */
+    asksForAbWeek: computed(() => abWeeks.value?.length === 0),
     lastUsedSlot,
     canUndo: computed(() => hasOpenEdit.value || history.canUndo.value),
     canRedo: computed(() => !hasOpenEdit.value && history.canRedo.value),
@@ -121,6 +135,7 @@ export function useScheduleDraft() {
     editLesson,
     editConfig,
     editSchoolDays,
+    editAbWeeks,
     finishEdit,
     deleteLessons: (ids: ReadonlySet<string>) =>
       change({ lessons: lessons.value.filter(({ id }) => !ids.has(id)) }),

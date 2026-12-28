@@ -21,16 +21,18 @@ const change = (extra: Partial<Substitution>): Substitution => ({
   ...extra,
 });
 
+const everyWeek = { lessons: [mondayLesson], abWeeks: null };
+
 describe('lessonDays', () => {
   it('repeats the timetable every week', () => {
-    const hasLessons = lessonDays([mondayLesson], []);
+    const hasLessons = lessonDays(everyWeek, []);
     expect(hasLessons(parseIsoDate('2024-01-01'))).toBe(true);
     expect(hasLessons(parseIsoDate('2024-01-08'))).toBe(true);
     expect(hasLessons(parseIsoDate('2024-01-09'))).toBe(false);
   });
 
   it('follows a lesson moved to another day in its week only', () => {
-    const hasLessons = lessonDays([mondayLesson], [change({ day: 2 })]);
+    const hasLessons = lessonDays(everyWeek, [change({ day: 2 })]);
     expect(hasLessons(parseIsoDate('2024-01-08'))).toBe(false);
     expect(hasLessons(parseIsoDate('2024-01-09'))).toBe(true);
     expect(hasLessons(parseIsoDate('2024-01-15'))).toBe(true);
@@ -38,10 +40,20 @@ describe('lessonDays', () => {
   });
 
   it('counts a cancelled lesson, which the day still shows', () => {
-    const hasLessons = lessonDays(
-      [mondayLesson],
-      [change({ cancelled: true })],
-    );
+    const hasLessons = lessonDays(everyWeek, [change({ cancelled: true })]);
     expect(hasLessons(parseIsoDate('2024-01-08'))).toBe(true);
+  });
+
+  it('finds a lesson of only B weeks every other week', () => {
+    const hasLessons = lessonDays(
+      {
+        lessons: [{ ...mondayLesson, abWeek: 'B' }],
+        abWeeks: [{ from: '2024-01-01', week: 'A' }],
+      },
+      [],
+    );
+    expect(hasLessons(parseIsoDate('2024-01-01'))).toBe(false);
+    expect(hasLessons(parseIsoDate('2024-01-08'))).toBe(true);
+    expect(hasLessons(parseIsoDate('2024-01-15'))).toBe(false);
   });
 });

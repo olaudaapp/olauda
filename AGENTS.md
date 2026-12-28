@@ -60,6 +60,7 @@ Read [docs/auth-architecture.md](docs/auth-architecture.md) before changing anyt
 - Server data lives in TanStack Query, never in Pinia. A module's keys and `queryOptions` are in one `utils/<concept>Queries.ts`; group data is keyed `groupKeys.topic(groupId, topic)`, and new topics join `shell/utils/liveUpdates.ts` with a test.
 - Write the cache optimistically only for toggles and reordering. Never await `cancelQueries` before the write: it reverts within the call.
 - `useLoadErrorToast` reports a failed load only when the view stays empty. Background refetches fail silently.
+- What takes place in a week comes from `lessonsOfWeek` (on the server `timetable::lessons_on`), never from the timetable's weekdays: some lessons are only in A or only in B weeks.
 - Load native-only code with `import()` behind `isNativeApp`, so the web bundle has no Capacitor plugin.
 - iOS shows the system's tab bar above the web view, even on iPad, which has no web sidebar: style what sits beside the sidebar with the `sidebar` variant, not `lg`. Menus open as system menus when built from `BaseMenuButton`, `BaseSubmenu` and `BaseMenuDivider`. Icons imported from `@lucide/vue` are swapped by `appIcons.ts` and, on iOS, `iosIcons.ts`.
 

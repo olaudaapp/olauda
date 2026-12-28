@@ -112,6 +112,7 @@ const lesson: Lesson = {
   subjectName: 'Mathematics',
   isDalton: false,
 };
+const everyWeek = (lessons: Lesson[]) => ({ lessons, abWeeks: null });
 const change: Substitution = {
   id: 'sub',
   lessonId: 'math',
@@ -127,12 +128,12 @@ describe('schedule timeline', () => {
   it('updates at the exact lesson boundaries with personal changes and weekday breaks', () => {
     const { entries, timeZone } = scheduleTimeline(
       context,
-      [
+      everyWeek([
         lesson,
         { ...lesson, id: 'other', outsideCourseSelection: true },
         { ...lesson, id: 'music', slot: 3 },
         { ...lesson, id: 'english', slot: 4 },
-      ],
+      ]),
       {
         ...DEFAULT_SCHEDULE_CONFIG,
         startTime: '08:00',
@@ -168,7 +169,7 @@ describe('schedule timeline', () => {
   it('follows the group’s school days, a Saturday included', () => {
     const { entries } = scheduleTimeline(
       { ...context, schoolDays: [1, 6] },
-      [lesson, { ...lesson, id: 'art', day: 6 }],
+      everyWeek([lesson, { ...lesson, id: 'art', day: 6 }]),
       DEFAULT_SCHEDULE_CONFIG,
       [{ monday: '2026-03-23', changes: [] }],
       [],
@@ -178,10 +179,27 @@ describe('schedule timeline', () => {
     expect(entries[0]?.rows?.[0]?.path).toContain('art');
   });
 
+  it('shows a lesson of only B weeks in the week that has it', () => {
+    const { entries } = scheduleTimeline(
+      context,
+      {
+        lessons: [{ ...lesson, abWeek: 'B' }],
+        abWeeks: [{ from: '2026-03-23', week: 'A' }],
+      },
+      DEFAULT_SCHEDULE_CONFIG,
+      [
+        { monday: '2026-03-23', changes: [] },
+        { monday: '2026-03-30', changes: [] },
+      ],
+      [],
+    );
+    expect(entries[0]?.path).toContain('2026-04-03');
+  });
+
   it('hands off to the next school day over a weekend, even with no lessons today', () => {
     const { entries } = scheduleTimeline(
       context,
-      [{ ...lesson, day: 1 }],
+      everyWeek([{ ...lesson, day: 1 }]),
       DEFAULT_SCHEDULE_CONFIG,
       [
         { monday: '2026-03-23', changes: [] },
@@ -208,7 +226,7 @@ describe('schedule around holidays', () => {
   ) =>
     scheduleTimeline(
       { ...context, today },
-      lessons,
+      everyWeek(lessons),
       { ...DEFAULT_SCHEDULE_CONFIG, startTime: '08:00' },
       weeks,
       holidays,

@@ -26,6 +26,10 @@ describe('sameLesson', () => {
     expect(sameLesson(lesson({ room: 'A1' }), lesson({}))).toBe(false);
     expect(sameLesson(lesson({ duration: 2 }), lesson({}))).toBe(false);
   });
+
+  it('tells a lesson of every week and one of only A weeks apart', () => {
+    expect(sameLesson(lesson({ abWeek: 'A' }), lesson({}))).toBe(false);
+  });
 });
 
 describe('missingSubjectNames', () => {

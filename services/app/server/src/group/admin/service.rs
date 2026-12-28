@@ -8,7 +8,7 @@ use crate::{
         open_holidays::HolidayRegion,
         permission::{GroupPermissions, Permission},
         role::{MemberRole, Role},
-        school_week::{SchoolDays, is_weekday},
+        school_week::{AbWeek, AbWeeks, SchoolDays, is_weekday},
         wakeup::Wakeup,
     },
     error::{AppError, AppResult},
@@ -23,11 +23,14 @@ use crate::{
     },
     holidays::dto::HolidayRegionDto,
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
-    schedule::dto::{CourseDto, SubjectDto, SubstitutionDto},
+    schedule::{
+        dto::{CourseDto, SubjectDto, SubstitutionDto},
+        timetable::monday_of,
+    },
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
-use chrono::{DateTime, NaiveTime, Utc};
+use chrono::{DateTime, Days, NaiveDate, NaiveTime, Utc};
 use serde::Serialize;
 use serde_json::json;
 use sqlx::{PgConnection, PgExecutor, PgPool};
@@ -105,6 +108,9 @@ struct LessonColumns {
     subject_ids: Vec<Option<Uuid>>,
     course_ids: Vec<Option<Uuid>>,
     is_dalton: Vec<bool>,
+    ab_weeks: Vec<Option<&'static str>>,
+    /// Whether the lesson was sent with its week, even if none.
+    has_ab_week: Vec<bool>,
 }
 
 impl From<Vec<ScheduleLessonDto>> for LessonColumns {
@@ -119,6 +125,8 @@ impl From<Vec<ScheduleLessonDto>> for LessonColumns {
             subject_ids: Vec::with_capacity(n),
             course_ids: Vec::with_capacity(n),
             is_dalton: Vec::with_capacity(n),
+            ab_weeks: Vec::with_capacity(n),
+            has_ab_week: Vec::with_capacity(n),
         };
 
         for lesson in lessons {
@@ -135,6 +143,10 @@ impl From<Vec<ScheduleLessonDto>> for LessonColumns {
             columns.subject_ids.push(lesson.subject_id);
             columns.course_ids.push(lesson.course_id);
             columns.is_dalton.push(lesson.is_dalton);
+            columns
+                .ab_weeks
+                .push(lesson.ab_week.flatten().map(AbWeek::as_str));
+            columns.has_ab_week.push(lesson.ab_week.is_some());
         }
 
         columns
@@ -321,6 +333,45 @@ fn validate_dalton_lesson(
     }
 
     Ok(())
+}
+
+/// Whether this week or the next has other lessons now. A change further ahead,
+/// such as after the next holidays, is no news yet.
+fn ab_weeks_change_soon(
+    previous: Option<&AbWeeks>,
+    current: Option<&AbWeeks>,
+    today: NaiveDate,
+) -> bool {
+    let this_monday = monday_of(today);
+    [this_monday, this_monday + Days::new(7)]
+        .into_iter()
+        .any(|monday| {
+            let week_in = |weeks: Option<&AbWeeks>| weeks.map(|weeks| weeks.week_of(monday));
+            week_in(previous) != week_in(current)
+        })
+}
+
+/// The courses to tell about changed A and B weeks: those with a lesson that
+/// takes place in only one of them.
+async fn courses_moved_by_ab_weeks(
+    db: &mut PgConnection,
+    tenant_id: Uuid,
+    previous: Option<serde_json::Value>,
+    current: Option<serde_json::Value>,
+    today: NaiveDate,
+) -> AppResult<Vec<Option<Vec<Uuid>>>> {
+    let [previous, current] = [previous, current].map(|weeks| weeks.and_then(AbWeeks::from_stored));
+    if !ab_weeks_change_soon(previous.as_ref(), current.as_ref(), today) {
+        return Ok(Vec::new());
+    }
+
+    Ok(sqlx::query_scalar!(
+        r#"SELECT lesson_push_courses(tenant_id, subject_id, course_id) AS "courses?"
+           FROM schedules WHERE tenant_id = $1 AND ab_week IS NOT NULL"#,
+        tenant_id
+    )
+    .fetch_all(db)
+    .await?)
 }
 
 impl GroupAdminService {
@@ -1268,14 +1319,19 @@ impl GroupAdminService {
 
         let week = sqlx::query!(
             r#"UPDATE groups
-               SET schedule_config = $1, school_days = COALESCE($3, school_days)
+               SET schedule_config = $1, school_days = COALESCE($3, school_days),
+                   ab_weeks = CASE WHEN $4 THEN $5 ELSE ab_weeks END
                WHERE id = $2
                RETURNING new.school_days AS "school_days!",
                          (old.schedule_config, old.school_days)
-                         IS DISTINCT FROM (new.schedule_config, new.school_days) AS "changed!""#,
+                         IS DISTINCT FROM (new.schedule_config, new.school_days) AS "changed!",
+                         old.ab_weeks AS "previous_ab_weeks?", new.ab_weeks AS "ab_weeks?",
+                         (now() AT TIME ZONE time_zone)::date AS "today!""#,
             schedule_config,
             tenant_id,
-            dto.school_days.as_ref().map(SchoolDays::as_slice)
+            dto.school_days.as_ref().map(SchoolDays::as_slice),
+            dto.ab_weeks.is_some(),
+            dto.ab_weeks.flatten().map(|weeks| json!(weeks))
         )
         .fetch_one(&mut *tx)
         .await?;
@@ -1299,11 +1355,16 @@ impl GroupAdminService {
         .fetch_all(&mut *tx)
         .await?;
 
+        // While A and B weeks are off, nobody sees what a lesson has of them,
+        // so saving it changes nothing about that.
         let changed = sqlx::query!(
-            r#"INSERT INTO schedules (id, tenant_id, day, slot, duration, room, subject_id, course_id, is_dalton)
-               SELECT t.id, $1, t.day, t.slot, t.duration, t.room, t.subject_id, t.course_id, t.is_dalton
-               FROM UNNEST($2::uuid[], $3::int4[], $4::int4[], $5::int4[], $6::text[], $7::uuid[], $8::uuid[], $9::bool[])
-                    AS t(id, day, slot, duration, room, subject_id, course_id, is_dalton)
+            r#"INSERT INTO schedules (id, tenant_id, day, slot, duration, room, subject_id, course_id, is_dalton, ab_week)
+               SELECT t.id, $1, t.day, t.slot, t.duration, t.room, t.subject_id, t.course_id, t.is_dalton,
+                      CASE WHEN $12 AND t.has_ab_week THEN t.ab_week ELSE stored.ab_week END
+               FROM UNNEST($2::uuid[], $3::int4[], $4::int4[], $5::int4[], $6::text[], $7::uuid[], $8::uuid[], $9::bool[],
+                           $10::text[], $11::bool[])
+                    AS t(id, day, slot, duration, room, subject_id, course_id, is_dalton, ab_week, has_ab_week)
+               LEFT JOIN schedules stored ON stored.id = t.id AND stored.tenant_id = $1
                ON CONFLICT (id) DO UPDATE SET
                  day = EXCLUDED.day,
                  slot = EXCLUDED.slot,
@@ -1311,13 +1372,14 @@ impl GroupAdminService {
                  room = EXCLUDED.room,
                  subject_id = EXCLUDED.subject_id,
                  course_id = EXCLUDED.course_id,
-                 is_dalton = EXCLUDED.is_dalton
+                 is_dalton = EXCLUDED.is_dalton,
+                 ab_week = EXCLUDED.ab_week
                WHERE schedules.tenant_id = EXCLUDED.tenant_id
                  AND (schedules.day, schedules.slot, schedules.duration, schedules.room,
-                      schedules.subject_id, schedules.course_id, schedules.is_dalton)
+                      schedules.subject_id, schedules.course_id, schedules.is_dalton, schedules.ab_week)
                      IS DISTINCT FROM
                      (EXCLUDED.day, EXCLUDED.slot, EXCLUDED.duration, EXCLUDED.room,
-                      EXCLUDED.subject_id, EXCLUDED.course_id, EXCLUDED.is_dalton)
+                      EXCLUDED.subject_id, EXCLUDED.course_id, EXCLUDED.is_dalton, EXCLUDED.ab_week)
                RETURNING CASE WHEN old.id IS NULL THEN ARRAY[]::uuid[]
                               ELSE lesson_push_courses(old.tenant_id, old.subject_id, old.course_id)
                          END AS "previous?",
@@ -1330,7 +1392,10 @@ impl GroupAdminService {
             &lessons.rooms as &[Option<String>],
             &lessons.subject_ids as &[Option<Uuid>],
             &lessons.course_ids as &[Option<Uuid>],
-            &lessons.is_dalton
+            &lessons.is_dalton,
+            &lessons.ab_weeks as &[Option<&str>],
+            &lessons.has_ab_week,
+            week.ab_weeks.is_some()
         )
         .fetch_all(&mut *tx)
         .await?;
@@ -1342,7 +1407,17 @@ impl GroupAdminService {
                     .into_iter()
                     .flat_map(|lesson| [lesson.previous, lesson.current]),
             )
-            .chain(week.changed.then_some(None));
+            .chain(week.changed.then_some(None))
+            .chain(
+                courses_moved_by_ab_weeks(
+                    &mut tx,
+                    tenant_id,
+                    week.previous_ab_weeks,
+                    week.ab_weeks,
+                    week.today,
+                )
+                .await?,
+            );
         crate::push::schedule(&mut tx, tenant_id, user_id, affected).await?;
 
         sqlx::query!(
@@ -1384,11 +1459,14 @@ impl GroupAdminService {
 
         let saved = sqlx::query!(
             r#"UPDATE groups
-               SET schedule_config = $1, school_days = $2
+               SET schedule_config = $1, school_days = $2,
+                   ab_weeks = CASE WHEN $4 THEN $5 ELSE ab_weeks END
                WHERE id = $3 AND NOT EXISTS (SELECT 1 FROM schedules WHERE tenant_id = $3)"#,
             schedule_config,
             dto.school_days.as_slice(),
-            tenant_id
+            tenant_id,
+            dto.ab_weeks.is_some(),
+            dto.ab_weeks.flatten().map(|weeks| json!(weeks))
         )
         .execute(&mut *tx)
         .await?
@@ -1408,7 +1486,59 @@ impl GroupAdminService {
         .execute(&mut *tx)
         .await?;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Settings)]).await?;
+        // The A and B weeks are part of the schedule, the rest of the settings.
+        publish(
+            &mut *tx,
+            [
+                Notice::group(tenant_id, GroupTopic::Schedule),
+                Notice::group(tenant_id, GroupTopic::Settings),
+            ],
+        )
+        .await?;
+        tx.commit().await?;
+
+        Ok(())
+    }
+
+    pub async fn save_ab_weeks(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        ab_weeks: Option<AbWeeks>,
+    ) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
+
+        let saved = sqlx::query!(
+            r#"UPDATE groups SET ab_weeks = $2 WHERE id = $1
+               RETURNING old.ab_weeks AS "previous?", new.ab_weeks AS "current?",
+                         (now() AT TIME ZONE time_zone)::date AS "today!""#,
+            tenant_id,
+            ab_weeks.map(|weeks| json!(weeks))
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| AppError::not_found("Group not found"))?;
+
+        let moved = courses_moved_by_ab_weeks(
+            &mut tx,
+            tenant_id,
+            saved.previous,
+            saved.current,
+            saved.today,
+        )
+        .await?;
+        crate::push::schedule(&mut tx, tenant_id, user_id, moved).await?;
+
+        sqlx::query!(
+            r#"INSERT INTO user_activity (user_id, type, meta)
+               VALUES ($1, 'group-admin:schedule:ab-weeks', $2)"#,
+            user_id,
+            json!({ "tenantId": tenant_id })
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
         tx.commit().await?;
 
         Ok(())
@@ -1967,6 +2097,27 @@ mod tests {
 
         assert!(notices.contains(&Notice::admin(AdminTopic::Users)));
         assert!(notices.contains(&Notice::admin(AdminTopic::Groups)));
+    }
+
+    #[test]
+    fn only_changed_a_and_b_weeks_of_this_and_the_next_week_are_news() {
+        let weeks = |json: &str| AbWeeks::from_stored(serde_json::from_str(json).unwrap());
+        let known = weeks(r#"[{"from":"2026-11-02","week":"A"}]"#);
+        // A Wednesday in a B week.
+        let today = "2026-11-11".parse().unwrap();
+        let changes_soon = |current: Option<AbWeeks>| {
+            ab_weeks_change_soon(known.as_ref(), current.as_ref(), today)
+        };
+
+        assert!(!changes_soon(known.clone()));
+        assert!(changes_soon(weeks(r#"[{"from":"2026-11-09","week":"A"}]"#)));
+        assert!(changes_soon(None));
+        assert!(changes_soon(weeks(
+            r#"[{"from":"2026-11-02","week":"A"},{"from":"2026-11-16","week":"B"}]"#
+        )));
+        assert!(!changes_soon(weeks(
+            r#"[{"from":"2026-11-02","week":"A"},{"from":"2027-01-11","week":"A"}]"#
+        )));
     }
 
     #[test]

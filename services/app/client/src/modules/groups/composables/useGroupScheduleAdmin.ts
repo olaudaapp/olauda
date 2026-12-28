@@ -8,10 +8,13 @@ import { useToast } from '@/common/composables/useToast';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useGroupPageId } from './useGroupPageId';
 import { useSession } from '@/modules/auth/composables/useSession';
+import type { ScheduleDraft } from '@/modules/groups/types';
 import type {
+  AbWeeks,
   Lesson,
   ScheduleBreaks,
   ScheduleConfig,
+  Timetable,
 } from '@/modules/schedule/types';
 import { isUuid } from '@/common/utils/uuid';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
@@ -29,6 +32,7 @@ function scheduleLessonPayload(lesson: Lesson): ScheduleLessonDto {
     subjectId: isDalton ? null : (lesson.subjectId ?? null),
     courseId: isDalton ? null : (lesson.courseId ?? null),
     isDalton,
+    abWeek: lesson.abWeek ?? null,
   };
 }
 
@@ -38,6 +42,12 @@ function scheduleConfigPayload(config: ScheduleConfig): ScheduleConfigDto {
   );
   return { ...config, dayBreaks: Object.fromEntries(dayBreaks) };
 }
+
+/** What is left out stays as the group has it. */
+type SavedSchedule = Pick<ScheduleDraft, 'lessons' | 'config'> &
+  Partial<Pick<ScheduleDraft, 'schoolDays' | 'abWeeks'>>;
+
+const abWeeksPayload = (abWeeks: AbWeeks | null) => abWeeks && [...abWeeks];
 
 /** The group's weekly schedule, as admins edit it. */
 export function useGroupScheduleAdmin() {
@@ -49,56 +59,61 @@ export function useGroupScheduleAdmin() {
 
   const query = useQuery(timetableQuery(groupId));
   const lessons = computed<Lesson[]>(() => query.data.value?.lessons ?? []);
+  const abWeeks = computed<AbWeeks | null>(
+    () => query.data.value?.abWeeks ?? null,
+  );
+
+  // The session's group list carries the school days and their layout.
+  const reload = () =>
+    Promise.all([
+      checkAuthStatus(),
+      queryClient.invalidateQueries({
+        queryKey: groupKeys.topic(groupId, 'schedule'),
+      }),
+    ]);
 
   useLoadErrorToast(query, (error) =>
     apiErrorMessage(error, t('schedule.errors.load')),
   );
 
   const save = useMutation({
-    mutationFn: (body: {
-      lessons: Lesson[];
-      config: ScheduleConfig;
-      schoolDays?: readonly number[];
-    }) =>
+    mutationFn: (schedule: SavedSchedule) =>
       unwrap(
         api.PUT('/groups/{group_id}/admin/schedule', {
           params: { path: { group_id: groupId } },
           body: {
-            lessons: body.lessons.map(scheduleLessonPayload),
-            scheduleConfig: scheduleConfigPayload(body.config),
-            ...(body.schoolDays ? { schoolDays: [...body.schoolDays] } : {}),
+            lessons: schedule.lessons.map(scheduleLessonPayload),
+            scheduleConfig: scheduleConfigPayload(schedule.config),
+            ...(schedule.schoolDays && {
+              schoolDays: [...schedule.schoolDays],
+            }),
+            ...(schedule.abWeeks !== undefined && {
+              abWeeks: abWeeksPayload(schedule.abWeeks),
+            }),
           },
         }),
       ),
-    // The session's group list carries the school days and their layout.
-    onSuccess: () =>
-      Promise.all([
-        checkAuthStatus(),
-        queryClient.invalidateQueries({
-          queryKey: groupKeys.topic(groupId, 'schedule'),
-        }),
-      ]),
+    onSuccess: reload,
   });
 
   const saveTimesOnly = useMutation({
     mutationFn: ({
       config,
       schoolDays,
-    }: {
-      config: ScheduleConfig;
-      schoolDays: readonly number[];
-    }) =>
+      abWeeks,
+    }: Omit<ScheduleDraft, 'lessons'>) =>
       unwrap(
         api.PUT('/groups/{group_id}/admin/schedule/times', {
           params: { path: { group_id: groupId } },
           body: {
             scheduleConfig: scheduleConfigPayload(config),
             schoolDays: [...schoolDays],
+            // Not known yet which week is which, they are asked for again.
+            abWeeks: abWeeks?.length ? abWeeksPayload(abWeeks) : null,
           },
         }),
       ),
-    // The session's group list carries them.
-    onSuccess: () => checkAuthStatus(),
+    onSuccess: reload,
   });
 
   /**
@@ -106,18 +121,13 @@ export function useGroupScheduleAdmin() {
    * there another time. Fails silently, since they are saved with the lessons
    * again.
    */
-  function saveTimes(config: ScheduleConfig, schoolDays: readonly number[]) {
-    saveTimesOnly.mutate({ config, schoolDays });
+  function saveTimes(times: Omit<ScheduleDraft, 'lessons'>) {
+    saveTimesOnly.mutate(times);
   }
 
-  /** Saves the whole schedule; the group keeps its school days without any given. */
-  async function saveScheduleBatch(
-    updatedLessons: Lesson[],
-    config: ScheduleConfig,
-    schoolDays?: readonly number[],
-  ): Promise<boolean> {
+  async function saveScheduleBatch(schedule: SavedSchedule): Promise<boolean> {
     try {
-      await save.mutateAsync({ lessons: updatedLessons, config, schoolDays });
+      await save.mutateAsync(schedule);
       return true;
     } catch (error) {
       toast.error(apiErrorMessage(error, t('schedule.errors.save')));
@@ -127,6 +137,11 @@ export function useGroupScheduleAdmin() {
 
   return {
     lessons,
+    abWeeks,
+    timetable: computed<Timetable>(() => ({
+      lessons: lessons.value,
+      abWeeks: abWeeks.value,
+    })),
     loadingLessons: query.isPending,
     lessonsLoaded: query.isSuccess,
     lessonsLoadFailed: query.isLoadingError,

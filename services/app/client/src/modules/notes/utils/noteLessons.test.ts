@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Lesson, Substitution } from '@/modules/schedule/types';
+import type { AbWeeks, Lesson, Substitution } from '@/modules/schedule/types';
 import { DEFAULT_SCHEDULE_CONFIG } from '@/modules/schedule/utils/slotTimes';
 import {
   currentOccurrence,
@@ -35,8 +35,10 @@ function change(overrides: Partial<Substitution>): Substitution {
 const schedule = (
   lessons: Lesson[],
   changes: Substitution[] = [],
+  abWeeks: AbWeeks | null = null,
 ): OccurrenceSchedule => ({
   lessons,
+  abWeeks,
   substitutionsOfWeek: (weekStart) =>
     changes.filter((sub) => sub.weekStart === weekStart),
 });
@@ -66,6 +68,21 @@ describe('recentOccurrences', () => {
       'wed 2026-11-18',
       'mon 2026-11-16',
     ]);
+  });
+
+  it('goes back over the weeks that had the lesson', () => {
+    const found = recentOccurrences(
+      schedule(
+        [lesson({ id: 'lab', abWeek: 'B' })],
+        [],
+        [{ from: '2026-11-23', week: 'A' }],
+      ),
+      { subjectId: 'math', courseId: null },
+      NOW,
+      4,
+    );
+
+    expect(found.map(({ date }) => date)).toEqual(['2026-11-16', '2026-11-02']);
   });
 
   it('leaves out cancelled lessons and follows moved ones', () => {

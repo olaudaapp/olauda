@@ -12,7 +12,7 @@ use crate::{
         gemini::{Gemini, GeminiError, HELIUM_MODEL, InputContent},
         group_type::{CourseType, GroupType, SubjectCategory, resolve_course_type},
         names::{COURSE_NAME_MAX_CHARS, DisplayName, SUBJECT_NAME_MAX_CHARS},
-        school_week::is_weekday,
+        school_week::{AbWeek, is_weekday},
     },
     error::{AppError, AppResult, ErrorCode},
     group::dto::ScheduleConfigDto,
@@ -117,6 +117,8 @@ struct RawLesson {
     subject_label: Option<String>,
     #[serde(default)]
     is_dalton: bool,
+    #[serde(default)]
+    ab_week: Option<String>,
 }
 
 const fn default_duration() -> i32 {
@@ -466,7 +468,22 @@ pub struct ProvisionedOutcome {
     pub created_courses: usize,
 }
 
-type LessonKey = (i32, i32, Option<Uuid>, Option<Uuid>, bool);
+/// Adds a lesson read off the image. One that is there already is not added
+/// again; read as the same in the A and in the B week, it is one of every week.
+fn add_lesson(lessons: &mut Vec<ImportedLessonDto>, lesson: ImportedLessonDto) {
+    let known = lessons.iter_mut().find(|known| {
+        let shares_a_week =
+            known.ab_week.is_none() || lesson.ab_week.is_none() || known.ab_week == lesson.ab_week;
+        (known.day, known.slot) == (lesson.day, lesson.slot)
+            && (known.subject_id, known.course_id) == (lesson.subject_id, lesson.course_id)
+            && (shares_a_week || (known.duration, &known.room) == (lesson.duration, &lesson.room))
+    });
+    match known {
+        Some(known) if known.ab_week != lesson.ab_week => known.ab_week = None,
+        Some(_) => {}
+        None => lessons.push(lesson),
+    }
+}
 
 /// Resolves all lessons and schedule configuration against the group's full
 /// subject list (existing + newly provisioned).
@@ -484,9 +501,7 @@ pub fn finalize(
     let mut lessons = Vec::new();
     let mut unmatched_subjects = Vec::new();
     let mut seen_unmatched: HashSet<String> = HashSet::new();
-    let mut seen_lessons: HashSet<LessonKey> = HashSet::new();
     let mut skipped_lessons = 0usize;
-    let mut max_lesson_end_slot = 0i32;
 
     for entry in raw.lessons {
         if lessons.len() >= MAX_IMPORTED_LESSONS {
@@ -507,6 +522,7 @@ pub fn finalize(
                     .collect::<String>()
             })
             .filter(|r| !r.is_empty());
+        let ab_week = entry.ab_week.as_deref().and_then(parse_ab_week);
 
         let key_is_dalton = entry.subject_key.as_deref().is_some_and(|k| {
             plan.dalton_subject_keys
@@ -518,21 +534,21 @@ pub fn finalize(
             .is_some_and(|l| normalize_token(l) == "dalton");
 
         if (entry.is_dalton || key_is_dalton || label_is_dalton) && dalton_enabled {
-            if !seen_lessons.insert((entry.day, entry.slot, None, None, true)) {
-                continue;
-            }
-            max_lesson_end_slot = max_lesson_end_slot.max(entry.slot + duration - 1);
-            lessons.push(ImportedLessonDto {
-                day: entry.day,
-                slot: entry.slot,
-                duration,
-                room,
-                subject_id: None,
-                subject_name: None,
-                course_id: None,
-                course_name: None,
-                is_dalton: true,
-            });
+            add_lesson(
+                &mut lessons,
+                ImportedLessonDto {
+                    day: entry.day,
+                    slot: entry.slot,
+                    duration,
+                    room,
+                    subject_id: None,
+                    subject_name: None,
+                    course_id: None,
+                    course_name: None,
+                    is_dalton: true,
+                    ab_week,
+                },
+            );
             continue;
         }
 
@@ -560,31 +576,28 @@ pub fn finalize(
         };
 
         let matched_course = resolve_course(entry.course_key.as_deref(), subject, &index);
-        let dedup = (
-            entry.day,
-            entry.slot,
-            Some(subject.id),
-            matched_course.map(|c| c.id),
-            false,
+        add_lesson(
+            &mut lessons,
+            ImportedLessonDto {
+                day: entry.day,
+                slot: entry.slot,
+                duration,
+                room,
+                subject_id: Some(subject.id),
+                subject_name: Some(subject.name.clone()),
+                course_id: matched_course.map(|c| c.id),
+                course_name: matched_course.map(|c| c.name.clone()),
+                is_dalton: false,
+                ab_week,
+            },
         );
-        if !seen_lessons.insert(dedup) {
-            continue;
-        }
-
-        max_lesson_end_slot = max_lesson_end_slot.max(entry.slot + duration - 1);
-        lessons.push(ImportedLessonDto {
-            day: entry.day,
-            slot: entry.slot,
-            duration,
-            room,
-            subject_id: Some(subject.id),
-            subject_name: Some(subject.name.clone()),
-            course_id: matched_course.map(|c| c.id),
-            course_name: matched_course.map(|c| c.name.clone()),
-            is_dalton: false,
-        });
     }
 
+    let max_lesson_end_slot = lessons
+        .iter()
+        .map(|lesson| lesson.slot + lesson.duration - 1)
+        .max()
+        .unwrap_or(0);
     let (schedule_config, detected_config) = resolve_schedule_config(
         raw.schedule_config.as_ref(),
         raw.total_slots,
@@ -696,6 +709,14 @@ fn resolve_schedule_config(
     };
 
     (config, detected)
+}
+
+fn parse_ab_week(raw: &str) -> Option<AbWeek> {
+    match raw.trim() {
+        "A" | "a" => Some(AbWeek::A),
+        "B" | "b" => Some(AbWeek::B),
+        _ => None,
+    }
 }
 
 fn parse_hh_mm(raw: &str) -> Option<String> {
@@ -951,6 +972,10 @@ fn build_prompt(
         out,
         "- `subject_label`: the raw subject text visible in the timetable cell."
     );
+    let _ = writeln!(
+        out,
+        "- `ab_week`: null for a lesson of every week, as in most timetables. Some schools alternate between two weeks (A/B, 1/2, odd/even such as 'gerade/ungerade', 'semaine A/B') and mark lessons that take place in only one of them: set 'A' for the first of the two (A, 1, odd) and 'B' for the other. Lessons sharing a cell because they take turns are separate entries with the same `day` and `slot`. Only marks for weeks count; the same letters can also belong to a room, course, or class name. If the image shows a separate grid for each week, a lesson that is the same in both is one entry with null."
+    );
 
     let _ = writeln!(out, "\n## Existing Group Subjects and Courses");
     if subjects.is_empty() {
@@ -1081,7 +1106,8 @@ fn response_schema() -> serde_json::Value {
                         "subject_key": { "type": ["string", "null"] },
                         "course_key": { "type": ["string", "null"] },
                         "subject_label": { "type": ["string", "null"] },
-                        "is_dalton": { "type": "boolean" }
+                        "is_dalton": { "type": "boolean" },
+                        "ab_week": { "type": ["string", "null"] }
                     },
                     "required": ["day", "slot", "duration", "is_dalton"]
                 }
@@ -1678,6 +1704,7 @@ mod tests {
                     course_key: Some("new_c0".to_owned()),
                     subject_label: Some("IF LK1".to_owned()),
                     is_dalton: false,
+                    ab_week: None,
                 },
                 RawLesson {
                     day: 2,
@@ -1688,6 +1715,7 @@ mod tests {
                     course_key: None,
                     subject_label: Some("Dalton".to_owned()),
                     is_dalton: false,
+                    ab_week: Some("B".to_owned()),
                 },
             ],
             total_slots: None,
@@ -1723,9 +1751,45 @@ mod tests {
         assert_eq!(result.lessons[0].subject_id, Some(cs_id));
         assert_eq!(result.lessons[0].course_id, Some(course_id));
         assert_eq!(result.lessons[0].room.as_deref(), Some("C12"));
+        assert_eq!(result.lessons[0].ab_week, None);
         assert!(result.lessons[1].is_dalton);
+        assert_eq!(result.lessons[1].ab_week, Some(AbWeek::B));
         assert_eq!(result.created_subjects, vec!["cs"]);
         assert_eq!(result.created_courses, 1);
         assert_eq!(result.schedule_config.breaks.get(&2), Some(&20));
+    }
+
+    #[test]
+    fn a_lesson_read_for_both_weeks_is_one_of_every_week() {
+        let lesson = |subject: u128, room: &str, ab_week| ImportedLessonDto {
+            day: 1,
+            slot: 3,
+            duration: 1,
+            room: Some(room.to_owned()),
+            subject_id: Some(Uuid::from_u128(subject)),
+            subject_name: None,
+            course_id: None,
+            course_name: None,
+            is_dalton: false,
+            ab_week,
+        };
+        let added = |read: Vec<ImportedLessonDto>| -> Vec<Option<AbWeek>> {
+            let mut lessons = Vec::new();
+            for lesson in read {
+                add_lesson(&mut lessons, lesson);
+            }
+            lessons.iter().map(|lesson| lesson.ab_week).collect()
+        };
+        let (a, b) = (Some(AbWeek::A), Some(AbWeek::B));
+
+        assert_eq!(added(vec![lesson(1, "N1", a), lesson(1, "N1", b)]), [None]);
+        assert_eq!(added(vec![lesson(1, "N1", a), lesson(1, "N1", a)]), [a]);
+        assert_eq!(
+            added(vec![lesson(1, "N1", None), lesson(1, "N2", b)]),
+            [None]
+        );
+        // In another room or another subject, they really take turns.
+        assert_eq!(added(vec![lesson(1, "N1", a), lesson(1, "N2", b)]), [a, b]);
+        assert_eq!(added(vec![lesson(1, "N1", a), lesson(2, "N1", b)]), [a, b]);
     }
 }

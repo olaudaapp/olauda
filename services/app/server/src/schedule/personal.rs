@@ -3,7 +3,7 @@
 //! so a calendar feed or an AI assistant shows the member what the app shows.
 
 use super::dto::{CourseDto, LessonDto};
-use crate::common::group_type::GroupType;
+use crate::common::{group_type::GroupType, school_week::AbWeeks};
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
@@ -35,6 +35,8 @@ impl CourseChoice {
 #[derive(Debug, Default)]
 pub struct PersonalTimetable {
     pub lessons: Vec<LessonDto>,
+    /// How the group's A and B weeks alternate; none without them.
+    pub ab_weeks: Option<AbWeeks>,
     /// Lessons listed although the member does not take their course, because
     /// they look at the whole group's timetable.
     outside_course_selection: HashSet<Uuid>,
@@ -58,7 +60,7 @@ pub fn personal_timetable(
     let courses_scheduled_individually = choice.group_type == GroupType::Abitur;
     let mut timetable = PersonalTimetable {
         lessons: Vec::with_capacity(lessons.len()),
-        outside_course_selection: HashSet::new(),
+        ..PersonalTimetable::default()
     };
 
     for mut lesson in lessons {
@@ -121,6 +123,7 @@ mod tests {
             course_id,
             course_name: None,
             is_dalton: false,
+            ab_week: None,
         }
     }
 
@@ -184,7 +187,7 @@ mod tests {
                 &subject_courses(),
                 &choice(GroupType::Regular, true, courses),
             );
-            lessons_on(monday, &timetable.lessons, subs)[0].cancelled
+            lessons_on(monday, &timetable.lessons, None, subs)[0].cancelled
         };
 
         assert!(cancelled_lesson(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isUuid } from '@/common/utils/uuid';
+import type { AbWeek, AbWeeks } from '@/modules/schedule/types';
 import { importedDraft } from './importedSchedule';
 
 const scheduleConfig = {
@@ -25,7 +26,7 @@ describe('importedDraft', () => {
       { ...chemistry, courseName: 'SY', room: 'A12' },
       { ...chemistry, day: 2, slot: 1 },
     ];
-    const draft = importedDraft({ lessons, scheduleConfig });
+    const draft = importedDraft({ lessons, scheduleConfig }, null);
 
     expect(draft.lessons).toMatchObject(lessons);
     const ids = draft.lessons.map(({ id }) => id);
@@ -34,8 +35,22 @@ describe('importedDraft', () => {
   });
 
   it('takes over the times read from the image', () => {
-    expect(importedDraft({ lessons: [], scheduleConfig }).config).toEqual(
+    expect(importedDraft({ lessons: [], scheduleConfig }, null).config).toEqual(
       scheduleConfig,
     );
+  });
+
+  it('turns on A and B weeks it reads, without claiming to know which it is', () => {
+    const abWeeksOf = (abWeek: AbWeek | null, known: AbWeeks | null = null) =>
+      importedDraft(
+        { lessons: [{ ...chemistry, abWeek }], scheduleConfig },
+        known,
+      ).abWeeks;
+    const known: AbWeeks = [{ from: '2026-11-02', week: 'A' }];
+
+    expect(abWeeksOf('B')).toEqual([]);
+    expect(abWeeksOf('B', known)).toEqual(known);
+    expect(abWeeksOf(null, known)).toEqual(known);
+    expect(abWeeksOf(null)).toBeNull();
   });
 });

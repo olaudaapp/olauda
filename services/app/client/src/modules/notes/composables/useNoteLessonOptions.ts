@@ -59,6 +59,7 @@ export function useNoteLessonOptions(
     const subs = substitutions.data.value ?? NO_SUBSTITUTIONS;
     return {
       lessons: lessons.data.value?.lessons ?? [],
+      abWeeks: lessons.data.value?.abWeeks ?? null,
       substitutionsOfWeek: (weekStart) =>
         subs.filter((sub) => sub.weekStart === weekStart),
     };

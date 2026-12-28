@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Lesson, Substitution } from '@/modules/schedule/types';
+import type { AbWeek, Lesson, Substitution } from '@/modules/schedule/types';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 import {
   changeDayHeading,
@@ -59,7 +59,14 @@ const rows = scheduleChangeRows(
       duration: 2,
     },
   ],
-  [lesson, { ...lesson, id: 'art', day: 3 }, { ...lesson, id: 'music' }],
+  {
+    lessons: [
+      lesson,
+      { ...lesson, id: 'art', day: 3 },
+      { ...lesson, id: 'music' },
+    ],
+    abWeeks: null,
+  },
   [{ id: 'subject', name: 'Math', courses: [{ id: 'b', name: 'B' }] }],
 );
 const today = '2026-04-01';
@@ -98,7 +105,22 @@ describe('group schedule changes', () => {
     expect(ids('upcoming', 'subject')).toEqual(['later']);
   });
   it('leaves out changes of lessons that are gone', () => {
-    expect(scheduleChangeRows([change], [], [])).toEqual([]);
+    expect(
+      scheduleChangeRows([change], { lessons: [], abWeeks: null }, []),
+    ).toEqual([]);
+  });
+  it('leaves out changes of a week that no longer has the lesson', () => {
+    const rowsIn = (week: AbWeek) =>
+      scheduleChangeRows(
+        [change],
+        {
+          lessons: [{ ...lesson, abWeek: 'A' }],
+          abWeeks: [{ from: change.weekStart, week }],
+        },
+        [],
+      );
+    expect(rowsIn('A')).toHaveLength(1);
+    expect(rowsIn('B')).toEqual([]);
   });
   it('names the days around today by how near they are, others by their weekday', () => {
     const heading = (date: string, locale = 'en') =>

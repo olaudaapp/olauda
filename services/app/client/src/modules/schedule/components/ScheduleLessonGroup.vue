@@ -33,8 +33,12 @@ const props = withDefaults(
     /** Matches a lesson by its own id or the id it was expanded from. */
     selectedLessonIds?: ReadonlySet<string>;
     singleSelect?: boolean;
-    /** Names every course, also the member's own, among all of the group's. */
-    namesEveryCourse?: boolean;
+    /**
+     * The regular timetable rather than one of its weeks: every course is
+     * named, also the member's own, and lessons say which of A and B weeks
+     * they take place in.
+     */
+    isTimetable?: boolean;
     canAddLesson?: boolean;
     /** When the cell takes place, for a day whose times differ from the rows'. */
     time?: string | null;
@@ -117,7 +121,7 @@ const periodLabel = (lesson: Lesson) => {
       :is-stacked="group.length > 1"
       :stands-apart="standsApart"
       :period-label="periodLabel(lesson)"
-      :names-course="namesEveryCourse"
+      :is-timetable="isTimetable"
       :to="lessonRoute?.(lesson)"
       :is-open="openLessonId === lesson.id"
       :free-time="lessonFreeTime?.(lesson)"

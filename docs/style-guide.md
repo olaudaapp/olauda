@@ -85,6 +85,7 @@ One term per concept. For anything not listed, use the word the locales already 
 | lesson, period | Stunde | clase, hora | ders saati | heure de cours, heure | |
 | schedule | Stundenplan | horario | ders programı | emploi du temps | Tabs: Plan, Horario, Program, Horaire. |
 | schedule change | Planänderung | cambio de horario | program değişikliği | changement d’horaire | |
+| week A, week B | A-Woche, B-Woche | semana A, semana B | A haftası, B haftası | semaine A, semaine B | The feature: A/B weeks. |
 | school day | Schultag | día de clases | okul günü | jour de cours | |
 | day off | freier Tag | día libre | tatil günü | jour de congé | Added by the group. |
 | holiday | Feiertag, Ferien | feriado, vacaciones | resmi tatil, okul tatili | jour férié, vacances | Comes with the region. |

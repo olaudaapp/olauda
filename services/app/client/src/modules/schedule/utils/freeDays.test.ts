@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Holiday } from '@/modules/schedule/types';
-import { areHolidays, daysUntilSchool, freeDaysAround } from './freeDays';
+import {
+  areHolidays,
+  daysUntilSchool,
+  freeDaysAround,
+  schoolWeekFrom,
+} from './freeDays';
+import { isoDate } from './weekday';
 
 const WEEKDAYS = [1, 2, 3, 4, 5];
 
@@ -24,6 +30,23 @@ const holiday = (
 
 // Wednesday, December 23 to Saturday, January 2.
 const christmas = holiday('2026-12-23', '2027-01-02');
+
+describe('schoolWeekFrom', () => {
+  const mondayFor = (month: number, day: number) =>
+    isoDate(
+      schoolWeekFrom(new Date(2026, month - 1, day), [christmas], WEEKDAYS),
+    );
+
+  it('is this week while it still has school', () => {
+    expect(mondayFor(12, 16)).toBe('2026-12-14');
+    expect(mondayFor(12, 22)).toBe('2026-12-21');
+  });
+
+  it('is the week school starts again in at the weekend and in the holidays', () => {
+    expect(mondayFor(12, 19)).toBe('2026-12-21');
+    expect(mondayFor(12, 23)).toBe('2027-01-04');
+  });
+});
 
 describe('freeDaysAround', () => {
   it('finds none on a school day', () => {

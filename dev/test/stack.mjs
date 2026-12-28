@@ -4,6 +4,7 @@
  * on the real Postgres, and events travel all the way.
  */
 import { setTimeout as sleep } from 'node:timers/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { PASSWORD } from '../config.mjs';
 import { linkToken } from '../seed/random.mjs';
 import { authenticatorCode, document, png } from './fixtures.mjs';
@@ -173,6 +174,66 @@ export async function checkStack(config) {
       lessons,
       scheduleConfig: group.scheduleConfig,
     });
+  });
+  await check('A and B weeks decide which weeks have a lesson', async () => {
+    const chloe = await signIn('chloe');
+    const { user: owner } = await (
+      await tools('GET', '/state', { cookie: chloe })
+    ).json();
+    const group = `/groups/${owner.groups[0].id}`;
+    const schedule = () => api(chloe, 'GET', `${group}/schedule`);
+    const setAbWeeks = (abWeeks) =>
+      api(chloe, 'PUT', `${group}/admin/schedule/ab-weeks`, { abWeeks });
+    const { url } = await api(chloe, 'PUT', `${group}/schedule/calendar-feed`);
+    const daysInCalendar = async (lessonId) => {
+      const feed = await fetch(
+        `${config.appOrigin}/api/calendar/${url.split('/').at(-1)}`,
+      );
+      const events = (await feed.text()).replaceAll('\r\n ', '');
+      return [
+        ...events.matchAll(new RegExp(`UID:${lessonId}-(\\d{8})@`, 'g')),
+      ].map(([, day]) => day);
+    };
+    const weeksOf = ({ lessons }) =>
+      Object.fromEntries(lessons.map(({ id, abWeek }) => [id, abWeek ?? null]));
+
+    const before = await schedule();
+    const lesson = before.lessons.find(({ abWeek }) => abWeek === 'A');
+    try {
+      const days = await daysInCalendar(lesson.id);
+      const [{ from }] = before.abWeeks;
+      await setAbWeeks([{ from, week: 'B' }]);
+      const swapped = await daysInCalendar(lesson.id);
+      expect(
+        days.length > 3 &&
+          swapped.length > 3 &&
+          !swapped.some((day) => days.includes(day)),
+        `In A weeks ${days}, swapped ${swapped}`,
+      );
+
+      await setAbWeeks(null);
+      const off = await schedule();
+      expect(
+        !off.abWeeks && off.lessons.every(({ abWeek }) => !abWeek),
+        'Lessons still have a week',
+      );
+      await setAbWeeks(before.abWeeks);
+      // As the native apps that predate A and B weeks save it.
+      const { scheduleConfig } = await api(chloe, 'GET', group);
+      await api(chloe, 'PUT', `${group}/admin/schedule`, {
+        lessons: before.lessons.map(({ abWeek: _, ...rest }) => rest),
+        scheduleConfig,
+      });
+      const after = await schedule();
+      expect(
+        JSON.stringify(after.abWeeks) === JSON.stringify(before.abWeeks) &&
+          isDeepStrictEqual(weeksOf(after), weeksOf(before)),
+        'Lessons lost their weeks',
+      );
+    } finally {
+      await setAbWeeks(before.abWeeks);
+      await api(chloe, 'DELETE', `${group}/schedule/calendar-feed`);
+    }
   });
   await check('a new group keeps its times until it has lessons', async () => {
     const { id } = await api(jonas, 'POST', '/groups', {

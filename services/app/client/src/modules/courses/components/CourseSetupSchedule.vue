@@ -124,7 +124,7 @@ async function toggle(lesson: Lesson) {
         :is-muted="isUnselectable"
         :selected-lesson-ids="settledLessonIds"
         single-select
-        names-every-course
+        is-timetable
         :time="dayLayout.differingTimeOf(group)"
         :get-display-name="getDisplayName"
         :style="dayLayout.groupStyle(group, column)"

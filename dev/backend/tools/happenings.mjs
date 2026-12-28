@@ -3,6 +3,7 @@
  * group signs in and uses the API, so permissions, checks and notices are the
  * real ones.
  */
+import { abWeekOf, addDays } from '../../seed/calendar.mjs';
 import { DATABASES, withClient } from '../databases.mjs';
 import { signIn } from './sign-in.mjs';
 
@@ -110,17 +111,24 @@ const HAPPENINGS = {
   cancelled: {
     label: 'cancels the next lesson',
     async run(api, group) {
-      const { lessons } = await api('GET', `/groups/${group}/schedule`);
+      const { lessons, abWeeks } = await api(
+        'GET',
+        `/groups/${group}/schedule`,
+      );
       if (!lessons.length) throw new Error('This group has no lessons.');
       const now = new Date();
       const today = now.getDay() || 7;
       const minutes = now.getHours() * 60 + now.getMinutes();
       // Roughly: a lesson of today counts until its slot began.
       const ahead = (lesson) => {
-        const days = (lesson.day - today + 7) % 7;
-        const started =
-          days === 0 && minutes > 7 * 60 + 50 + (lesson.slot - 1) * 50;
-        return (started ? days + 7 : days) * 100 + lesson.slot;
+        let days = (lesson.day - today + 7) % 7;
+        if (days === 0 && minutes > 7 * 60 + 50 + (lesson.slot - 1) * 50) {
+          days += 7;
+        }
+        const isOtherWeek =
+          lesson.abWeek &&
+          lesson.abWeek !== abWeekOf(addDays(now, days), abWeeks);
+        return (isOtherWeek ? days + 7 : days) * 100 + lesson.slot;
       };
       const next = [...lessons].sort((a, b) => ahead(a) - ahead(b))[0];
       const date = new Date(

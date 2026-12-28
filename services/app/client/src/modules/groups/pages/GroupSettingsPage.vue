@@ -141,6 +141,9 @@ const activeTabLabel = computed(() => {
   if (route.params.tab === 'schedule' && route.params.subTab === 'setup') {
     return t('schedule.config.title');
   }
+  if (route.params.tab === 'schedule' && route.params.subTab === 'ab-weeks') {
+    return t('schedule.ab_weeks.title');
+  }
   if (route.params.tab === 'schedule' && route.params.subTab === 'changes') {
     return t('schedule.changes.title');
   }

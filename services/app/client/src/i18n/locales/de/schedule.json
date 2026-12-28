@@ -88,6 +88,10 @@
     "notes": "Notizen",
     "no_notes": "Keine Notizen aus dieser Stunde.",
     "has_notes": "Mit Notizen",
+    "only_in_ab_week": {
+      "A": "Nur in A-Wochen",
+      "B": "Nur in B-Wochen"
+    },
     "not_found": {
       "title": "Stunde nicht gefunden",
       "description": "Die Stunde wurde vielleicht aus dem Stundenplan entfernt."
@@ -152,6 +156,20 @@
   "school_days": {
     "title": "Schultage",
     "description": "Der Stundenplan zeigt diese Tage. Stunden an einem Tag, den du ausschaltest, bleiben erhalten und erscheinen wieder, wenn du ihn einschaltest."
+  },
+  "ab_weeks": {
+    "title": "A/B-Wochen",
+    "description": "Stunden können jede Woche stattfinden oder nur in A- oder nur in B-Wochen.",
+    "unknown": "Wähle aus, ob das eine A- oder eine B-Woche ist. Die anderen Wochen richten sich danach.",
+    "this_week": "Diese Woche",
+    "options": {
+      "A": "A-Woche",
+      "B": "B-Woche"
+    },
+    "coming": {
+      "title": "Kommende Wochen",
+      "description": "A- und B-Wochen wechseln sich ab. Geht es an deiner Schule nach Ferien anders weiter, ändere die erste Woche danach. Die folgenden Wochen richten sich nach ihr."
+    }
   },
   "days_off": {
     "title": "Freie Tage",
@@ -227,7 +245,11 @@
         "label": "Raum",
         "placeholder": "A101"
       },
-      "duration": "Dauer in Stunden"
+      "duration": "Dauer in Stunden",
+      "ab_week": {
+        "label": "Wochen",
+        "every": "Alle"
+      }
     },
     "no_subjects": {
       "title": "Noch keine Fächer",
@@ -293,6 +315,7 @@
     "load_holidays": "Die Ferien konnten nicht geladen werden.",
     "load_days_off": "Die freien Tage konnten nicht geladen werden.",
     "save": "Der Stundenplan konnte nicht gespeichert werden. Es wurden keine Änderungen übernommen.",
+    "save_ab_weeks": "Die A/B-Wochen konnten nicht gespeichert werden.",
     "save_change": "Die Änderung konnte nicht gespeichert werden.",
     "delete_change": "Die Änderung konnte nicht gelöscht werden.",
     "save_day_off": "Der freie Tag konnte nicht gespeichert werden.",

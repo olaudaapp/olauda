@@ -9,6 +9,7 @@ import {
   ArrowLeftRight,
   Blocks,
   Clock,
+  Columns2,
   Table,
   Home,
   ListTodo,
@@ -130,6 +131,13 @@ const GROUP_SETTINGS_PAGES: GroupSettingsPage[] = [
     subTab: 'setup',
     label: 'schedule.config.title',
     icon: Clock,
+  },
+  {
+    tab: 'schedule',
+    subTab: 'ab-weeks',
+    label: 'schedule.ab_weeks.title',
+    icon: Columns2,
+    permission: 'edit_schedule',
   },
   {
     tab: 'schedule',

@@ -1,6 +1,7 @@
 /* The start data keeps to what the servers accept, whatever day it is. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { isoDay, occurrences } from '../../seed/calendar.mjs';
 import { buildSeed } from '../../seed/index.mjs';
 import * as timetables from '../../seed/timetables.mjs';
 
@@ -84,6 +85,21 @@ describe('start data', () => {
   });
 });
 
+it('finds a lesson only in its A or B week', () => {
+  const days = (now, options) =>
+    occurrences([{ day: 1, slot: 1, abWeek: 'B' }], new Date(now), 2, {
+      abWeeks: [{ from: '2026-10-19', week: 'A' }],
+      ...options,
+    }).map(({ date }) => isoDay(date));
+
+  // Across the end of summer time.
+  assert.deepEqual(days('2026-10-20T12:00'), ['2026-10-26', '2026-11-09']);
+  assert.deepEqual(days('2026-10-20T12:00', { past: true }), [
+    '2026-10-12',
+    '2026-09-28',
+  ]);
+});
+
 describe('timetables', () => {
   for (const [name, { lessons, config, subjects }] of Object.entries(
     timetables,
@@ -91,20 +107,23 @@ describe('timetables', () => {
     it(`${name} has no clashes and no unknown subject`, () => {
       const known = new Set(subjects.map((subject) => subject.name));
       const taken = new Map();
-      for (const { day, slot, duration, subject, course, dalton } of lessons) {
+      for (const lesson of lessons) {
+        const { day, slot, duration, subject, course, dalton, abWeek } = lesson;
         assert.ok(dalton || known.has(subject), subject);
         for (let at = slot; at < slot + duration; at++) {
           assert.ok(
             at <= config.totalSlots,
             `${subject} on ${day} ends too late`,
           );
-          // Courses run side by side, a whole class only once.
-          const other = taken.get(`${day}/${at}`);
-          assert.ok(
-            !other || (course && other.course),
-            `${day}/${at}: ${subject}`,
-          );
-          taken.set(`${day}/${at}`, { course });
+          // Courses run side by side, a whole class only once a week.
+          for (const week of abWeek ? [abWeek] : ['A', 'B']) {
+            const other = taken.get(`${day}/${at}/${week}`);
+            assert.ok(
+              !other || (course && other.course),
+              `${day}/${at}: ${subject}`,
+            );
+            taken.set(`${day}/${at}/${week}`, { course });
+          }
         }
       }
     });

@@ -42,9 +42,11 @@ function stopEditing() {
 }
 
 async function submit() {
-  if (await saveScheduleBatch(lessons.value, times.draftConfig.value)) {
-    stopEditing();
-  }
+  const isSaved = await saveScheduleBatch({
+    lessons: lessons.value,
+    config: times.draftConfig.value,
+  });
+  if (isSaved) stopEditing();
 }
 </script>
 

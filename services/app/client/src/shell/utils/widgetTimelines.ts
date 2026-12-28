@@ -4,9 +4,9 @@ import { formatTimeOfDay } from '@/common/utils/timeOfDay';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import type {
   Holiday,
-  Lesson,
   ScheduleConfig,
   Substitution,
+  Timetable,
 } from '@/modules/schedule/types';
 import {
   daysBetween,
@@ -16,7 +16,7 @@ import {
 import { lessonDisplayName } from '@/modules/schedule/utils/lesson';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
-import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
+import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import {
   addDays,
   DAYS_PER_WEEK,
@@ -268,7 +268,7 @@ export interface WidgetWeek {
 
 export function scheduleTimeline(
   context: WidgetContext,
-  lessons: readonly Lesson[],
+  timetable: Timetable,
   config: ScheduleConfig,
   weeks: readonly WidgetWeek[],
   holidays: readonly Holiday[],
@@ -282,7 +282,7 @@ export function scheduleTimeline(
   });
   const events = weeks
     .flatMap(({ monday, changes }) =>
-      withSubstitutions(lessons, changes).flatMap((lesson) => {
+      lessonsOfWeek(timetable, monday, changes).flatMap((lesson) => {
         if (lesson.cancelled || lesson.outsideCourseSelection) return [];
         // Lessons on a day turned off are kept, unseen, until it is back.
         if (!schoolDays.includes(lesson.day)) return [];

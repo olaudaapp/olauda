@@ -13,7 +13,9 @@ use super::{
 };
 use crate::{
     agents::subject_names::SubjectNames,
-    common::{locale::Locale, open_holidays::HolidayKind, sealed::SealingKey},
+    common::{
+        locale::Locale, open_holidays::HolidayKind, school_week::AbWeeks, sealed::SealingKey,
+    },
     error::{AppError, AppResult},
     group::dto::ScheduleConfigDto,
     holidays::{dto::HolidayDto, service::HolidayService},
@@ -202,6 +204,7 @@ impl CalendarFeedService {
             first,
             last,
             &timetable.lessons,
+            timetable.ab_weeks.as_ref(),
             &subs,
             &holidays,
             &subscriber.schedule_config,
@@ -394,6 +397,7 @@ fn lessons_between<'a>(
     first: NaiveDate,
     last: NaiveDate,
     lessons: &'a [LessonDto],
+    ab_weeks: Option<&AbWeeks>,
     subs: &'a [SubstitutionDto],
     holidays: &[HolidayDto],
     config: &ScheduleConfigDto,
@@ -407,7 +411,7 @@ fn lessons_between<'a>(
                 .any(|holiday| holiday.start_date <= *date && *date <= holiday.end_date)
         })
         .flat_map(|date| {
-            lessons_on(date, lessons, subs)
+            lessons_on(date, lessons, ab_weeks, subs)
                 .into_iter()
                 .filter_map(move |lesson| {
                     let (starts, ends) =
@@ -479,6 +483,7 @@ mod tests {
             course_id: None,
             course_name: None,
             is_dalton: false,
+            ab_week: None,
         }
     }
 
@@ -542,6 +547,7 @@ mod tests {
             date("2026-11-23"),
             date("2026-12-06"),
             &lessons,
+            None,
             &[],
             &holidays,
             &config(),
@@ -576,6 +582,7 @@ mod tests {
             date("2026-11-23"),
             date("2026-11-29"),
             &lessons,
+            None,
             &[],
             &holidays,
             &config(),
@@ -615,7 +622,7 @@ mod tests {
             cancelled: true,
             created_at: DateTime::<Utc>::from_timestamp(0, 0).unwrap(),
         }];
-        let day = lessons_on(date("2026-11-23"), &lessons, &subs);
+        let day = lessons_on(date("2026-11-23"), &lessons, None, &subs);
 
         assert_eq!(
             lesson_summary(&day[0], SubjectNames::new(Locale::En), Locale::En).as_deref(),
@@ -633,7 +640,7 @@ mod tests {
         dalton.is_dalton = true;
         dalton.subject_name = None;
         let lessons = [dalton];
-        let day = lessons_on(date("2026-11-23"), &lessons, &[]);
+        let day = lessons_on(date("2026-11-23"), &lessons, None, &[]);
 
         assert_eq!(
             lesson_summary(&day[0], SubjectNames::new(Locale::En), Locale::En).as_deref(),

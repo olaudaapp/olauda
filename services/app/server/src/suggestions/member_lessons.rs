@@ -2,6 +2,7 @@
 //! and when a lesson's course meets next or met before.
 
 use crate::{
+    common::school_week::AbWeeks,
     group::dto::ScheduleConfigDto,
     holidays::dto::HolidayDto,
     schedule::{
@@ -55,6 +56,7 @@ impl MemberCourses {
 /// The group's timetable around a day, with its holidays.
 pub struct SchoolDays<'a> {
     pub lessons: &'a [LessonDto],
+    pub ab_weeks: Option<&'a AbWeeks>,
     /// The changes of every week looked at.
     pub subs: &'a [SubstitutionDto],
     pub config: &'a ScheduleConfigDto,
@@ -71,7 +73,7 @@ impl<'a> SchoolDays<'a> {
         if is_holiday {
             Vec::new()
         } else {
-            lessons_on(date, self.lessons, self.subs)
+            lessons_on(date, self.lessons, self.ab_weeks, self.subs)
         }
     }
 
@@ -219,6 +221,7 @@ mod tests {
             course_id: course,
             course_name: None,
             is_dalton: false,
+            ab_week: None,
         }
     }
 
@@ -285,6 +288,7 @@ mod tests {
         let config = config();
         let school = SchoolDays {
             lessons: &lessons,
+            ab_weeks: None,
             subs: &[],
             config: &config,
             holidays: &[],
@@ -319,6 +323,7 @@ mod tests {
         let config = config();
         let school = SchoolDays {
             lessons: &lessons,
+            ab_weeks: None,
             subs: &subs,
             config: &config,
             holidays: &[],
@@ -335,6 +340,7 @@ mod tests {
         let holidays = [holiday("2026-11-23", "2026-11-27")];
         let school = SchoolDays {
             lessons: &lessons,
+            ab_weeks: None,
             subs: &[],
             config: &config,
             holidays: &holidays,
@@ -353,6 +359,7 @@ mod tests {
         let config = config();
         let school = SchoolDays {
             lessons: &lessons,
+            ab_weeks: None,
             subs: &[],
             config: &config,
             holidays: &[],
@@ -384,6 +391,7 @@ mod tests {
         let holidays = [holiday("2026-11-30", "2026-12-04")];
         let school = SchoolDays {
             lessons: &lessons,
+            ab_weeks: None,
             subs: &subs,
             config: &config,
             holidays: &holidays,
@@ -408,6 +416,7 @@ mod tests {
         let config = config();
         let school = SchoolDays {
             lessons: &lessons,
+            ab_weeks: None,
             subs: &[],
             config: &config,
             holidays: &[],
@@ -440,6 +449,7 @@ mod tests {
         let holidays = [holiday("2026-11-25", "2026-11-27")];
         let school = SchoolDays {
             lessons: &lessons,
+            ab_weeks: None,
             subs: &subs,
             config: &config,
             holidays: &holidays,
@@ -459,6 +469,7 @@ mod tests {
         let holidays = [holiday("2026-11-24", "2026-12-31")];
         let school = SchoolDays {
             lessons: &lessons,
+            ab_weeks: None,
             subs: &[],
             config: &config,
             holidays: &holidays,

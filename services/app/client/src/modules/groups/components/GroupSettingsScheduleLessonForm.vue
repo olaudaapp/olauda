@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Library, Plus, Trash2 } from '@lucide/vue';
+import type { RadioOption } from '@/common/components/BaseRadioGroup.vue';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { clamp } from '@/common/utils/clamp';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -14,7 +15,8 @@ import {
 import type { LessonFormTarget } from '@/modules/groups/types';
 import { missingSubjectNames } from '@/modules/groups/utils/draftLessons';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
-import type { Lesson } from '@/modules/schedule/types';
+import type { AbWeek, Lesson } from '@/modules/schedule/types';
+import { AB_WEEKS, freeAbWeek } from '@/modules/schedule/utils/abWeeks';
 import {
   findLessonSubject,
   lessonLastSlot,
@@ -65,7 +67,7 @@ const te = i18n.te.bind(i18n);
 const { activeGroupDaltonEnabled, activeGroupType } = useGroups();
 const { schedulesCoursesIndividually, formatDayName } = useScheduleDisplay();
 const { subjects, canEditSubjects } = props.subjectAdmin;
-const { lessons, config, editLesson, finishEdit } = props.draft;
+const { lessons, config, abWeeks, editLesson, finishEdit } = props.draft;
 
 const { day, slot } = props.target;
 const lessonId = ref(props.target.id);
@@ -85,6 +87,23 @@ const subjectOption = ref(subjectOptionOf(opened));
 const courseId = ref(opened.courseId ?? '');
 const room = ref(opened.room ?? '');
 const enteredDuration = ref(opened.duration ?? 1);
+
+/** A new lesson beside one of only A or only B weeks takes turns with it. */
+const lessonsAlongside = lessons.value.filter(
+  (other) =>
+    other.day === day && other.slot <= slot && slot <= lessonLastSlot(other),
+);
+const abWeek = ref<AbWeek | ''>(
+  (opened.id ? opened.abWeek : freeAbWeek(lessonsAlongside)) ?? '',
+);
+const abWeekOptions = computed<RadioOption<AbWeek | ''>[]>(() => [
+  { value: '', label: t('schedule.editor.fields.ab_week.every') },
+  ...AB_WEEKS.map((week) => ({
+    value: week,
+    label: week,
+    fullLabel: t(`schedule.lesson.only_in_ab_week.${week}`),
+  })),
+]);
 
 /** Lists the subjects a group can add and resolves the name of its own one. */
 const newSubject = useSubjectNamePicker(activeGroupType);
@@ -213,6 +232,7 @@ const entered = computed<Omit<Lesson, 'id'> | null>(() => {
     courseId: isDalton ? null : (course?.id ?? null),
     courseName: isDalton ? null : (course?.name ?? null),
     isDalton,
+    abWeek: abWeek.value || null,
   };
 });
 
@@ -317,6 +337,13 @@ defineExpose({
           :placeholder="t('schedule.editor.fields.room.placeholder')"
         />
       </BaseFormGroup>
+
+      <BaseRadioGroup
+        v-if="abWeeks"
+        v-model="abWeek"
+        :options="abWeekOptions"
+        :label="t('schedule.editor.fields.ab_week.label')"
+      />
 
       <div class="flex items-center justify-between gap-3">
         <span class="text-sm text-on-ghost-muted">{{

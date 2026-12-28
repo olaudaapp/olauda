@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
+import type { AbWeeks, Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { useScheduleDraft } from './useScheduleDraft';
 
 const lesson = (id: string, slot: number, duration = 1): Lesson => ({
@@ -20,10 +20,13 @@ const config: ScheduleConfig = {
 
 const schoolDays = [1, 2, 3, 4];
 
+/** What the lessons are placed in. */
+const frame = { config, schoolDays, abWeeks: null };
+
 describe('useScheduleDraft', () => {
   it('starts from a loaded schedule with nothing to undo', () => {
     const draft = useScheduleDraft();
-    draft.load({ lessons: [lesson('a', 1)], config, schoolDays });
+    draft.load({ lessons: [lesson('a', 1)], ...frame });
 
     expect(draft.lessons.value).toEqual([lesson('a', 1)]);
     expect(draft.config.value).toEqual(config);
@@ -32,7 +35,7 @@ describe('useScheduleDraft', () => {
 
   it('undoes lessons and times in the order they were changed', () => {
     const draft = useScheduleDraft();
-    draft.load({ lessons: [], config, schoolDays });
+    draft.load({ lessons: [], ...frame });
     draft.editLesson(lesson('ignored', 1));
     draft.finishEdit();
     draft.editConfig({ ...config, startTime: '07:45' });
@@ -51,7 +54,7 @@ describe('useScheduleDraft', () => {
 
   it('replaces lessons and times in one step', () => {
     const draft = useScheduleDraft();
-    draft.load({ lessons: [lesson('a', 1)], config, schoolDays });
+    draft.load({ lessons: [lesson('a', 1)], ...frame });
     draft.replace({
       lessons: [lesson('b', 2)],
       config: { ...config, totalSlots: 10 },
@@ -66,8 +69,7 @@ describe('useScheduleDraft', () => {
     const draft = useScheduleDraft();
     draft.load({
       lessons: [lesson('a', 1), lesson('b', 2)],
-      config,
-      schoolDays,
+      ...frame,
     });
     draft.editLesson({ ...lesson('a', 1), room: 'A101' }, 'a');
     draft.editLesson(lesson('ignored', 3));
@@ -83,7 +85,7 @@ describe('useScheduleDraft', () => {
 
   it('undoes all a form changed in one step, even while it is open', () => {
     const draft = useScheduleDraft();
-    draft.load({ lessons: [], config, schoolDays });
+    draft.load({ lessons: [], ...frame });
     const id = draft.editLesson(lesson('ignored', 1));
     draft.editLesson({ ...lesson('ignored', 1), room: 'A' }, id);
     draft.editLesson({ ...lesson('ignored', 1), room: 'A1' }, id);
@@ -98,7 +100,7 @@ describe('useScheduleDraft', () => {
 
   it('takes the same lesson or times for no change', () => {
     const draft = useScheduleDraft();
-    draft.load({ lessons: [lesson('a', 1)], config, schoolDays });
+    draft.load({ lessons: [lesson('a', 1)], ...frame });
     draft.editLesson({ ...lesson('a', 1), room: null }, 'a');
     draft.editConfig({ ...config, breaks: { ...config.breaks } });
 
@@ -107,7 +109,7 @@ describe('useScheduleDraft', () => {
 
   it('does not bring back a lesson that is gone', () => {
     const draft = useScheduleDraft();
-    draft.load({ lessons: [lesson('a', 1)], config, schoolDays });
+    draft.load({ lessons: [lesson('a', 1)], ...frame });
     draft.deleteLessons(new Set(['a']));
     draft.editLesson({ ...lesson('a', 1), room: 'A1' }, 'a');
 
@@ -115,7 +117,7 @@ describe('useScheduleDraft', () => {
   });
 
   it('leaves the schedule it was loaded from alone', () => {
-    const saved = { lessons: [lesson('a', 1)], config, schoolDays };
+    const saved = { lessons: [lesson('a', 1)], ...frame };
     const draft = useScheduleDraft();
     draft.load(saved);
     draft.lessons.value[0]!.room = 'A101';
@@ -129,15 +131,14 @@ describe('useScheduleDraft', () => {
 
     draft.load({
       lessons: [lesson('a', 1), lesson('b', 5, 2)],
-      config,
-      schoolDays,
+      ...frame,
     });
     expect(draft.lastUsedSlot.value).toBe(6);
   });
 
   it('has school on the days picked and on every day with a lesson', () => {
     const draft = useScheduleDraft();
-    draft.load({ lessons: [], config, schoolDays });
+    draft.load({ lessons: [], ...frame });
     draft.replace({ lessons: [{ ...lesson('a', 1), day: 6 }] });
     expect(draft.schoolDays.value).toEqual([1, 2, 3, 4, 6]);
 
@@ -149,5 +150,31 @@ describe('useScheduleDraft', () => {
     expect(draft.schoolDays.value).toEqual([1, 2]);
     draft.undo();
     expect(draft.schoolDays.value).toEqual(schoolDays);
+  });
+
+  it('shows every lesson each week while A and B weeks are off', () => {
+    const draft = useScheduleDraft();
+    const abWeeks: AbWeeks = [{ from: '2026-11-02', week: 'A' }];
+    const lab: Lesson = { ...lesson('lab', 1), abWeek: 'B' };
+    draft.load({ ...frame, lessons: [lab], abWeeks });
+    expect(draft.lessons.value).toEqual([lab]);
+
+    draft.editAbWeeks(null);
+    expect(draft.lessons.value[0]?.abWeek).toBeNull();
+
+    // Turned off by mistake, the lessons are still in their weeks.
+    draft.editAbWeeks(abWeeks);
+    expect(draft.lessons.value).toEqual([lab]);
+  });
+
+  it('asks which week it is until someone says so', () => {
+    const draft = useScheduleDraft();
+    expect(draft.asksForAbWeek.value).toBe(false);
+
+    draft.editAbWeeks([]);
+    expect(draft.asksForAbWeek.value).toBe(true);
+
+    draft.editAbWeeks([{ from: '2026-11-02', week: 'A' }]);
+    expect(draft.asksForAbWeek.value).toBe(false);
   });
 });

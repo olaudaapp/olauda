@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { bestMatch, readTimetable } from '../../backend/outside/gemini.mjs';
-import { YEAR_GROUP } from '../../seed/timetables.mjs';
+import { FRENCH_CLASS, YEAR_GROUP } from '../../seed/timetables.mjs';
 
 const line = (key, title) =>
   `[${key}] category=assignment, type=homework, subject=math, course=all, due=2026-11-20, title="${title}", description=""`;
@@ -22,4 +22,12 @@ it('reads every lesson of a timetable with its course', () => {
   for (const lesson of lessons) {
     assert.ok(lesson.is_dalton || courses.has(lesson.course_key));
   }
+});
+
+it('reads which lessons take place only in A or only in B weeks', () => {
+  const { lessons } = readTimetable(FRENCH_CLASS);
+  assert.deepEqual(
+    [...new Set(lessons.map((lesson) => lesson.ab_week))].sort(),
+    ['A', 'B', null],
+  );
 });

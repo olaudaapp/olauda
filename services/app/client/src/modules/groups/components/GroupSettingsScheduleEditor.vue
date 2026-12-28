@@ -10,6 +10,7 @@ import type {
 } from '@/modules/schedule/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
+import { freeAbWeek } from '@/modules/schedule/utils/abWeeks';
 import {
   buildScheduleLayout,
   lessonRowsOf,
@@ -159,8 +160,13 @@ const dayNames = computed(
   () => new Map(props.days.map((day) => [day, formatDayName(day)])),
 );
 
-// Adds another lesson to a slot that is already taken, which in an Abitur
-// group is how a second course of the same hour gets scheduled.
+/*
+ * A taken slot still takes more where courses run in parallel, and where its
+ * lessons leave one of A and B weeks free.
+ */
+const canAddTo = (group: Lesson[]) =>
+  props.isEditable && (props.individualCourses || freeAbWeek(group) !== null);
+
 const onAddToGroup = (group: Lesson[]) => {
   const [first] = group;
   if (!first) return;
@@ -198,8 +204,8 @@ watch(selectedPage, (page) => (shownDay.value = props.days[page]));
         :is-clickable="isEditable"
         :has-context-menu="isEditable"
         :selected-lesson-ids="selectedLessonIds"
-        names-every-course
-        :can-add-lesson="isEditable && individualCourses"
+        is-timetable
+        :can-add-lesson="canAddTo(group)"
         :time="dayLayout.differingTimeOf(group)"
         :get-display-name="getDisplayName"
         :style="dayLayout.groupStyle(group, column)"

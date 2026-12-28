@@ -88,6 +88,10 @@
     "notes": "Apuntes",
     "no_notes": "No hay apuntes de esta clase.",
     "has_notes": "Tiene apuntes",
+    "only_in_ab_week": {
+      "A": "Solo en la semana A",
+      "B": "Solo en la semana B"
+    },
     "not_found": {
       "title": "Clase no encontrada",
       "description": "Puede que la clase se haya quitado del horario."
@@ -152,6 +156,20 @@
   "school_days": {
     "title": "Días de clases",
     "description": "El horario muestra estos días. Las clases de un día que desactivas se conservan y vuelven a aparecer cuando lo activas."
+  },
+  "ab_weeks": {
+    "title": "Semanas A/B",
+    "description": "Las clases pueden ser todas las semanas, o solo en la semana A o solo en la semana B.",
+    "unknown": "Elige si esa es una semana A o una semana B. Las demás semanas se calculan a partir de ella.",
+    "this_week": "Esta semana",
+    "options": {
+      "A": "Semana A",
+      "B": "Semana B"
+    },
+    "coming": {
+      "title": "Próximas semanas",
+      "description": "Las semanas A y B se alternan. Si en tu colegio continúan de otra forma después de las vacaciones, cambia la primera semana que sigue. Las demás se calculan a partir de ella."
+    }
   },
   "days_off": {
     "title": "Días libres",
@@ -227,7 +245,11 @@
         "label": "Salón",
         "placeholder": "A101"
       },
-      "duration": "Duración en horas"
+      "duration": "Duración en horas",
+      "ab_week": {
+        "label": "Semanas",
+        "every": "Todas"
+      }
     },
     "no_subjects": {
       "title": "Aún no hay materias",
@@ -293,6 +315,7 @@
     "load_holidays": "No se pudieron cargar las vacaciones.",
     "load_days_off": "No se pudieron cargar los días libres.",
     "save": "No se pudo guardar el horario. No se aplicó ningún cambio.",
+    "save_ab_weeks": "No se pudieron guardar las semanas A/B.",
     "save_change": "No se pudo guardar el cambio.",
     "delete_change": "No se pudo eliminar el cambio.",
     "save_day_off": "No se pudo guardar el día libre.",

@@ -110,7 +110,7 @@ const {
   isPersonalized,
   hiddenLessonCount,
   lessons: scheduleLessons,
-  memberLessons,
+  memberTimetable,
   loadingLessons,
   lessonsLoadError,
   scheduleConfig,
@@ -125,6 +125,7 @@ const {
   dateOfPage,
   pageOfDate,
   pageOfDay,
+  abWeekOf,
   formatDayDate,
   formatDayHeading,
   formatWeekMonth,
@@ -261,6 +262,17 @@ const openTasksOf = (day: number, week: number) => {
     ? [t('tasks.exam_count', counts.exams), assignments]
     : [assignments];
 };
+
+/** Whether it is an A or a B week; schools need not count one off, so not then. */
+const abWeekLabelsOf = (day: number, week: number) => {
+  const abWeek = holidayOf(day, week) ? null : abWeekOf(week);
+  return abWeek ? [t(`schedule.ab_weeks.options.${abWeek}`)] : [];
+};
+
+const daySublinesOf = (day: number, week: number) => [
+  ...abWeekLabelsOf(day, week),
+  ...openTasksOf(day, week),
+];
 
 const pageOfQueryDate = (date: unknown) => {
   if (typeof date !== 'string') return null;
@@ -987,8 +999,8 @@ const isEmptyScheduleDay = (day: number, week: number) =>
         :today="todayDate"
         :selected-date="split ? selectedDate : undefined"
         :weekday-label="formatDayInitials"
-        :lessons="
-          loadingLessons || lessonsLoadError ? undefined : memberLessons
+        :timetable="
+          loadingLessons || lessonsLoadError ? undefined : memberTimetable
         "
         :open-tasks-on="openTasksOn"
         :stage="zoom.stage.value"
@@ -1064,7 +1076,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
           :tab-label="formatDayDate"
           :tab-caption="formatDayInitials"
           :day-heading="formatDayHeading"
-          :day-subheading="openTasksOf"
+          :day-subheading="daySublinesOf"
           :current-page="todayPage"
           @toggle-now-time="toggleNowMarkerTime"
         >

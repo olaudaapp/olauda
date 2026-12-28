@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE groups SET ab_weeks = $2 WHERE id = $1\n               RETURNING old.ab_weeks AS \"previous?\", new.ab_weeks AS \"current?\",\n                         (now() AT TIME ZONE time_zone)::date AS \"today!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "previous?",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "ab_weeks"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "current?",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "ab_weeks"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "today!",
+        "type_info": "Date",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "4c40f5509be0a4a494f75a5bcba330ac8dda943935bf319a98743b8682547e4f"
+}

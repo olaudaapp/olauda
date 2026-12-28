@@ -1479,6 +1479,51 @@
         }
       }
     },
+    "/groups/{group_id}/admin/schedule/ab-weeks": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Turns A and B weeks on or off, or changes which weeks are which.",
+        "operationId": "save_ab_weeks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAbWeeksDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/admin/schedule/subs": {
       "parameters": [
         {
@@ -8220,6 +8265,37 @@
   },
   "components": {
     "schemas": {
+      "AbWeek": {
+        "type": "string",
+        "description": "The two weeks some schools alternate between.",
+        "enum": [
+          "A",
+          "B"
+        ]
+      },
+      "AbWeekStart": {
+        "type": "object",
+        "description": "A week known to be an A or a B week, from which on the two alternate.",
+        "required": [
+          "from",
+          "week"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/WeekStart"
+          },
+          "week": {
+            "$ref": "#/components/schemas/AbWeek"
+          }
+        }
+      },
+      "AbWeeks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AbWeekStart"
+        },
+        "description": "How a group's A and B weeks alternate: from each entry on until the next\none, in order, and back from the first. There is always at least one."
+      },
       "AcceptJoinRequestDto": {
         "type": "object",
         "properties": {
@@ -11307,6 +11383,16 @@
           },
           "isDalton": {
             "type": "boolean"
+          },
+          "abWeek": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbWeek"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -11957,6 +12043,17 @@
           },
           "isDalton": {
             "type": "boolean"
+          },
+          "abWeek": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbWeek",
+                "description": "Set when the lesson takes place only in A or only in B weeks."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -12855,6 +12952,17 @@
                 "type": "null"
               }
             ]
+          },
+          "abWeeks": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbWeeks",
+                "description": "`null` turns A and B weeks off. Left out, the group keeps them as they\nare."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -13329,6 +13437,25 @@
           }
         ]
       },
+      "SaveAbWeeksDto": {
+        "type": "object",
+        "required": [
+          "abWeeks"
+        ],
+        "properties": {
+          "abWeeks": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbWeeks",
+                "description": "How A and B weeks alternate; `null` turns them off. Lessons keep what\nthey have then, for when the group turns them on again."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "SaveDayOffDto": {
         "type": "object",
         "required": [
@@ -13449,6 +13576,17 @@
               "$ref": "#/components/schemas/LessonDto"
             }
           },
+          "abWeeks": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbWeeks",
+                "description": "How A and B weeks alternate; none in a group without them."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "hiddenByCourses": {
             "type": "integer",
             "description": "How many lessons a personalized timetable left out because they belong\nto courses the member does not take.",
@@ -13506,6 +13644,17 @@
           },
           "isDalton": {
             "type": "boolean"
+          },
+          "abWeek": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbWeek",
+                "description": "`null` for a lesson of every week. Native apps that predate A and B\nweeks leave it out, which keeps what the lesson has."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -13618,6 +13767,17 @@
           },
           "schoolDays": {
             "$ref": "#/components/schemas/SchoolDays"
+          },
+          "abWeeks": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbWeeks",
+                "description": "`null` turns A and B weeks off. Left out, the group keeps them as they\nare."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },

@@ -15,7 +15,7 @@ use crate::common::{
     patch,
     permission::{GroupPermissions, Permission},
     role::{MemberRole, Role},
-    school_week::{SchoolDays, WeekStart},
+    school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart},
 };
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -296,6 +296,11 @@ pub struct ReplaceScheduleDto {
     pub schedule_config: ScheduleConfigDto,
     /// Left out, the group keeps its school days.
     pub school_days: Option<SchoolDays>,
+    /// `null` turns A and B weeks off. Left out, the group keeps them as they
+    /// are.
+    #[serde(default, deserialize_with = "patch::nullable")]
+    #[schema(value_type = Option<AbWeeks>)]
+    pub ab_weeks: Option<Option<AbWeeks>>,
 }
 
 /// The layout of the school day in a group that has no lessons yet.
@@ -304,6 +309,21 @@ pub struct ReplaceScheduleDto {
 pub struct ScheduleTimesDto {
     pub schedule_config: ScheduleConfigDto,
     pub school_days: SchoolDays,
+    /// `null` turns A and B weeks off. Left out, the group keeps them as they
+    /// are.
+    #[serde(default, deserialize_with = "patch::nullable")]
+    #[schema(value_type = Option<AbWeeks>)]
+    pub ab_weeks: Option<Option<AbWeeks>>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveAbWeeksDto {
+    /// How A and B weeks alternate; `null` turns them off. Lessons keep what
+    /// they have then, for when the group turns them on again.
+    #[serde(deserialize_with = "Option::deserialize")]
+    #[schema(required = true)]
+    pub ab_weeks: Option<AbWeeks>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -319,6 +339,11 @@ pub struct ScheduleLessonDto {
     pub course_id: Option<Uuid>,
     #[serde(default)]
     pub is_dalton: bool,
+    /// `null` for a lesson of every week. Native apps that predate A and B
+    /// weeks leave it out, which keeps what the lesson has.
+    #[serde(default, deserialize_with = "patch::nullable")]
+    #[schema(value_type = Option<AbWeek>)]
+    pub ab_week: Option<Option<AbWeek>>,
 }
 
 /// When the school day starts and how its slots and breaks are laid out.

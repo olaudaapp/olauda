@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT day, slot, duration, subject_id, course_id\n               FROM schedules WHERE tenant_id = $1 AND subject_id IS NOT NULL",
+  "query": "SELECT s.day, s.slot, s.duration, s.subject_id, s.course_id,\n                      CASE WHEN g.ab_weeks IS NOT NULL THEN s.ab_week END AS \"ab_week: AbWeek\"\n               FROM schedules s\n               JOIN groups g ON g.id = s.tenant_id\n               WHERE s.tenant_id = $1 AND s.subject_id IS NOT NULL",
   "describe": {
     "columns": [
       {
@@ -57,6 +57,12 @@
             "name": "course_id"
           }
         }
+      },
+      {
+        "ordinal": 5,
+        "name": "ab_week: AbWeek",
+        "type_info": "Text",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -69,8 +75,9 @@
       false,
       false,
       true,
-      true
+      true,
+      null
     ]
   },
-  "hash": "15c19f88a93e141e4a34f0888d5835d3926a0054facb6ef8e1fecb9e2ffced04"
+  "hash": "1fa2d8954302fbd55791f70eae495f9009446a6c9ca7d27d615b2a68a92014ca"
 }

@@ -2,7 +2,10 @@
 //! lessons, and when each period starts and ends.
 
 use super::dto::{LessonDto, ScheduleSubsQuery, SubstitutionDto};
-use crate::{common::school_week::WeekStart, group::dto::ScheduleConfigDto};
+use crate::{
+    common::school_week::{AbWeeks, WeekStart},
+    group::dto::ScheduleConfigDto,
+};
 use chrono::{Datelike, Days, NaiveDate, NaiveTime, TimeDelta};
 use std::collections::HashMap;
 use uuid::Uuid;
@@ -35,12 +38,26 @@ pub struct DayLesson<'a> {
     pub cancelled: bool,
 }
 
+/// Whether the week starting on `monday` has the lesson, which one of A or B
+/// weeks has only every other time.
+pub fn takes_place_in_week(
+    lesson: &LessonDto,
+    ab_weeks: Option<&AbWeeks>,
+    monday: NaiveDate,
+) -> bool {
+    match (lesson.ab_week, ab_weeks) {
+        (Some(own), Some(ab_weeks)) => ab_weeks.week_of(monday) == own,
+        _ => true,
+    }
+}
+
 /// The lessons that take place on `date`, with the changes of its week
 /// applied as the app applies them: a lesson has at most one change a week,
 /// the latest wins, and a change for one course leaves the others alone.
 pub fn lessons_on<'a>(
     date: NaiveDate,
     lessons: &'a [LessonDto],
+    ab_weeks: Option<&AbWeeks>,
     subs: &'a [SubstitutionDto],
 ) -> Vec<DayLesson<'a>> {
     let monday = monday_of(date);
@@ -58,6 +75,7 @@ pub fn lessons_on<'a>(
 
     let mut day: Vec<DayLesson<'a>> = lessons
         .iter()
+        .filter(|lesson| takes_place_in_week(lesson, ab_weeks, monday))
         .map(|lesson| {
             let sub = latest
                 .get(&lesson.id)
@@ -116,6 +134,7 @@ fn period_start(config: &ScheduleConfigDto, weekday: i32, period: i32) -> Option
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::common::school_week::{AbWeek, AbWeekStart};
     use chrono::{DateTime, Utc};
     use std::collections::BTreeMap;
 
@@ -141,6 +160,7 @@ mod tests {
             course_id: course.map(Uuid::from_u128),
             course_name: None,
             is_dalton: false,
+            ab_week: None,
         }
     }
 
@@ -204,12 +224,45 @@ mod tests {
         ];
         let monday = date("2026-11-23");
 
-        let day = lessons_on(monday, &lessons, &[]);
+        let day = lessons_on(monday, &lessons, None, &[]);
         assert_eq!(
             day.iter().map(|l| l.lesson.id).collect::<Vec<_>>(),
             [Uuid::from_u128(2), Uuid::from_u128(1)]
         );
-        assert!(lessons_on(date("2026-11-29"), &lessons, &[]).is_empty());
+        assert!(lessons_on(date("2026-11-29"), &lessons, None, &[]).is_empty());
+    }
+
+    #[test]
+    fn a_week_has_only_the_lessons_of_its_a_or_b_week() {
+        let only_in = |id, slot, week| LessonDto {
+            ab_week: Some(week),
+            ..lesson(id, 1, slot, None)
+        };
+        let lessons = [
+            lesson(1, 1, 1, None),
+            only_in(2, 2, AbWeek::A),
+            only_in(3, 2, AbWeek::B),
+        ];
+        let (a_week, b_week) = (date("2026-11-23"), date("2026-11-30"));
+        let ab_weeks = AbWeeks::try_from(vec![AbWeekStart {
+            from: WeekStart::try_from(a_week).unwrap(),
+            week: AbWeek::A,
+        }])
+        .unwrap();
+        // Its change counts only in a week that has the lesson.
+        let mut cancelled = change(3, a_week, 10);
+        cancelled.cancelled = true;
+        let subs = [cancelled];
+        let ids = |monday, ab_weeks| -> Vec<u128> {
+            lessons_on(monday, &lessons, ab_weeks, &subs)
+                .iter()
+                .map(|day_lesson| day_lesson.lesson.id.as_u128())
+                .collect()
+        };
+
+        assert_eq!(ids(a_week, Some(&ab_weeks)), [1, 2]);
+        assert_eq!(ids(b_week, Some(&ab_weeks)), [1, 3]);
+        assert_eq!(ids(b_week, None), [1, 2, 3]);
     }
 
     #[test]
@@ -224,7 +277,7 @@ mod tests {
         next_week.room = Some("B2".to_owned());
 
         let subs = [moved, cancelled, next_week];
-        let day = lessons_on(monday, &lessons, &subs);
+        let day = lessons_on(monday, &lessons, None, &subs);
         assert_eq!(day.len(), 1);
         assert!(day[0].cancelled && day[0].changed);
         assert_eq!(day[0].room, Some("A1"));
@@ -239,8 +292,8 @@ mod tests {
         moved.slot = Some(5);
         let subs = [moved];
 
-        assert!(lessons_on(monday, &lessons, &subs).is_empty());
-        let wednesday = lessons_on(date("2026-11-25"), &lessons, &subs);
+        assert!(lessons_on(monday, &lessons, None, &subs).is_empty());
+        let wednesday = lessons_on(date("2026-11-25"), &lessons, None, &subs);
         assert_eq!(wednesday[0].period, 5);
     }
 
@@ -253,7 +306,7 @@ mod tests {
         other_course.cancelled = true;
 
         let subs = [other_course];
-        let day = lessons_on(monday, &lessons, &subs);
+        let day = lessons_on(monday, &lessons, None, &subs);
         assert!(!day[0].cancelled && !day[0].changed);
     }
 
@@ -267,10 +320,10 @@ mod tests {
         room_only.room = Some("B2".to_owned());
         let subs = [given_away, room_only];
 
-        let day = lessons_on(monday, &lessons, &subs);
+        let day = lessons_on(monday, &lessons, None, &subs);
         assert!(day[0].subject_changed);
         assert_eq!(day[0].subject, Some("physics"));
-        let next_week = lessons_on(date("2026-11-30"), &lessons, &subs);
+        let next_week = lessons_on(date("2026-11-30"), &lessons, None, &subs);
         assert!(!next_week[0].subject_changed);
         assert_eq!(next_week[0].subject, Some("math"));
     }

@@ -7,6 +7,7 @@
 //! taking the one clashes in the weekly schedule with every way of taking the
 //! other, as courses of the same block do.
 
+use crate::common::school_week::AbWeek;
 use std::collections::HashMap;
 use uuid::Uuid;
 
@@ -40,6 +41,8 @@ pub struct WeeklyLesson {
     pub duration: i32,
     pub subject_id: Option<Uuid>,
     pub course_id: Option<Uuid>,
+    /// Set when it takes place only in A or only in B weeks.
+    pub ab_week: Option<AbWeek>,
 }
 
 impl WeeklyLesson {
@@ -47,6 +50,11 @@ impl WeeklyLesson {
         self.day == other.day
             && self.slot < other.slot + other.duration
             && other.slot < self.slot + self.duration
+            && self.shares_a_week_with(other)
+    }
+
+    fn shares_a_week_with(&self, other: &Self) -> bool {
+        self.ab_week.is_none() || other.ab_week.is_none() || self.ab_week == other.ab_week
     }
 }
 
@@ -165,6 +173,7 @@ mod tests {
             duration: 2,
             subject_id: Some(subject_id),
             course_id,
+            ab_week: None,
         }
     }
 
@@ -252,6 +261,35 @@ mod tests {
             subject_id: BIOLOGY,
         };
         assert!(!class.can_share_a_student(physics, biology));
+    }
+
+    #[test]
+    fn subjects_taking_turns_in_a_and_b_weeks_share_their_students() {
+        let in_week = |subject_id, ab_week| WeeklyLesson {
+            ab_week,
+            ..lesson(2, 5, subject_id, None)
+        };
+        let share_a_student = |physics_week, biology_week| {
+            GroupTimetable::new(
+                vec![
+                    in_week(PHYSICS, physics_week),
+                    in_week(BIOLOGY, biology_week),
+                ],
+                [],
+            )
+            .can_share_a_student(
+                ExamAudience::Subject {
+                    subject_id: PHYSICS,
+                },
+                ExamAudience::Subject {
+                    subject_id: BIOLOGY,
+                },
+            )
+        };
+
+        assert!(share_a_student(Some(AbWeek::A), Some(AbWeek::B)));
+        assert!(!share_a_student(Some(AbWeek::A), Some(AbWeek::A)));
+        assert!(!share_a_student(Some(AbWeek::A), None));
     }
 
     #[test]

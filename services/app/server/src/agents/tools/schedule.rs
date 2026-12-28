@@ -7,13 +7,19 @@ use super::{
 };
 use crate::{
     agents::subject_names::SubjectNames,
-    common::{open_holidays::HolidayKind, school_week::SchoolDays},
+    common::{
+        open_holidays::HolidayKind,
+        school_week::{AbWeek, SchoolDays},
+    },
     error::{AppError, AppResult},
     group::{dto::ScheduleConfigDto, service::GroupService},
     holidays::{dto::HolidayDto, handlers::HOLIDAY_YEARS_AROUND_NOW, service::HolidayService},
     schedule::{
+        dto::LessonDto,
         service::ScheduleService,
-        timetable::{DayLesson, lesson_span, lessons_on, monday_of, weeks_between},
+        timetable::{
+            DayLesson, lesson_span, lessons_on, monday_of, takes_place_in_week, weeks_between,
+        },
     },
 };
 use chrono::{Datelike, Days, NaiveDate, NaiveTime};
@@ -54,6 +60,9 @@ struct AgentSchedule {
     periods_per_day: i32,
     /// The weekdays with school, from 1 for Monday to 7 for Sunday.
     school_weekdays: SchoolDays,
+    /// What this week is, in a group with A and B weeks.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    this_week: Option<AbWeek>,
     lessons: Vec<AgentLesson>,
     changes: Vec<AgentScheduleChange>,
 }
@@ -62,6 +71,9 @@ struct AgentSchedule {
 #[serde(rename_all = "camelCase")]
 struct AgentLesson {
     id: Uuid,
+    /// Set when it takes place only in A or only in B weeks.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ab_week: Option<AbWeek>,
     /// 1 for Monday to 7 for Sunday.
     weekday: i32,
     period: i32,
@@ -125,6 +137,9 @@ struct AgentDay {
     date: NaiveDate,
     /// 1 for Monday to 7 for Sunday.
     weekday: u32,
+    /// What its week is, in a group with A and B weeks.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ab_week: Option<AbWeek>,
     /// The holiday the day falls in; its lessons don't take place.
     holiday: Option<String>,
     lessons: Vec<AgentDayLesson>,
@@ -178,19 +193,35 @@ impl Tools<'_> {
 
         let config = summary.schedule_config;
         // A change for one course is not the member's when their lesson is
-        // another course's.
-        let course_of: HashMap<Uuid, Option<Uuid>> = schedule
+        // another course's, and one of a week without the lesson is nobody's.
+        let ab_weeks = schedule.ab_weeks.as_ref();
+        let lesson_by_id: HashMap<Uuid, &LessonDto> = schedule
             .lessons
             .iter()
-            .map(|lesson| (lesson.id, lesson.course_id))
+            .map(|lesson| (lesson.id, lesson))
             .collect();
-        let changes = subs.into_iter().filter(|sub| {
-            course_of.get(&sub.lesson_id).is_some_and(|course_id| {
-                sub.course_id
-                    .is_none_or(|changed| Some(changed) == *course_id)
+        let changes = subs
+            .into_iter()
+            .filter(|sub| {
+                lesson_by_id.get(&sub.lesson_id).is_some_and(|lesson| {
+                    sub.course_id
+                        .is_none_or(|changed| Some(changed) == lesson.course_id)
+                        && takes_place_in_week(lesson, ab_weeks, sub.week_start)
+                })
             })
-        });
+            .map(|sub| AgentScheduleChange {
+                week_starting: sub.week_start,
+                lesson_id: sub.lesson_id,
+                cancelled: sub.cancelled,
+                weekday: sub.day,
+                period: sub.slot,
+                periods: sub.duration,
+                subject: sub.subject.as_deref().map(|s| names.subject(s)),
+                room: sub.room,
+            })
+            .collect();
         Ok(AgentSchedule {
+            this_week: ab_weeks.map(|ab_weeks| ab_weeks.week_of(this_monday)),
             lessons: schedule
                 .lessons
                 .into_iter()
@@ -199,6 +230,7 @@ impl Tools<'_> {
                         lesson_times(&config, lesson.day, lesson.slot, lesson.duration);
                     AgentLesson {
                         id: lesson.id,
+                        ab_week: lesson.ab_week,
                         weekday: lesson.day,
                         period: lesson.slot,
                         periods: lesson.duration,
@@ -210,18 +242,7 @@ impl Tools<'_> {
                     }
                 })
                 .collect(),
-            changes: changes
-                .map(|sub| AgentScheduleChange {
-                    week_starting: sub.week_start,
-                    lesson_id: sub.lesson_id,
-                    cancelled: sub.cancelled,
-                    weekday: sub.day,
-                    period: sub.slot,
-                    periods: sub.duration,
-                    subject: sub.subject.as_deref().map(|s| names.subject(s)),
-                    room: sub.room,
-                })
-                .collect(),
+            changes,
             first_period_starts: config.start_time,
             period_minutes: config.lesson_duration_mins,
             periods_per_day: config.total_slots,
@@ -296,7 +317,7 @@ impl Tools<'_> {
                 let lessons = if holiday.is_some() {
                     Vec::new()
                 } else {
-                    lessons_on(date, &schedule.lessons, &subs)
+                    lessons_on(date, &schedule.lessons, schedule.ab_weeks.as_ref(), &subs)
                         .into_iter()
                         .map(|lesson| day_lesson(config, lesson, names))
                         .collect()
@@ -304,6 +325,10 @@ impl Tools<'_> {
                 AgentDay {
                     date,
                     weekday: date.weekday().number_from_monday(),
+                    ab_week: schedule
+                        .ab_weeks
+                        .as_ref()
+                        .map(|ab_weeks| ab_weeks.week_of(monday_of(date))),
                     holiday,
                     lessons,
                     tasks_due: Vec::new(),

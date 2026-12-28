@@ -21,7 +21,8 @@ import { useScheduleDraftImport } from '@/modules/groups/composables/useSchedule
 import type { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
 import type { LessonFormTarget } from '@/modules/groups/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
-import type { Lesson } from '@/modules/schedule/types';
+import type { AbWeeks, Lesson } from '@/modules/schedule/types';
+import GroupAbWeeksField from './GroupAbWeeksField.vue';
 import GroupSettingsScheduleEditor from './GroupSettingsScheduleEditor.vue';
 import GroupSettingsScheduleLessonForm from './GroupSettingsScheduleLessonForm.vue';
 import GroupSettingsScheduleLessonMenu from './GroupSettingsScheduleLessonMenu.vue';
@@ -59,7 +60,7 @@ const groupId = useGroupPageId();
 const { usesAiProcessing } = useGroups();
 const { schedulesCoursesIndividually, getDisplayName } = useScheduleDisplay();
 const { subjects } = props.subjectAdmin;
-const { lessons, config, schoolDays, canUndo, canRedo } = props.draft;
+const { lessons, config, schoolDays, abWeeks, canUndo, canRedo } = props.draft;
 
 const { selectedLessonIds, deselectAll, selectOnly, selectByClick, selectDay } =
   useLessonSelection(lessons);
@@ -147,8 +148,32 @@ function redo() {
 const canImportImage = computed(() => usesAiProcessing(groupId));
 const { importing, importDraft } = useScheduleDraftImport(groupId);
 
+/**
+ * An imported schedule can have A and B weeks without saying which one it is
+ * now. Asked here once, so the answer can be seen and changed until saved.
+ */
+const showsAbWeeks = ref(false);
+watch(
+  () => props.editing && props.draft.asksForAbWeek.value,
+  (asks) => {
+    if (asks) showsAbWeeks.value = true;
+  },
+  { immediate: true },
+);
+watch(
+  () => props.editing,
+  (editing) => {
+    if (!editing) showsAbWeeks.value = false;
+  },
+);
+
+function setAbWeeks(changed: AbWeeks | null) {
+  props.draft.editAbWeeks(changed);
+  props.draft.finishEdit();
+}
+
 async function importFromImage() {
-  const imported = await importDraft(lessons.value.length > 0);
+  const imported = await importDraft(props.draft);
   if (!imported) return;
   props.draft.replace(imported);
   clearSelection();
@@ -324,6 +349,14 @@ useEventListener('click', ({ target }: MouseEvent) => {
           </div>
         </div>
       </div>
+
+      <GroupAbWeeksField
+        v-if="showsAbWeeks"
+        :model-value="abWeeks"
+        :school-days="schoolDays"
+        class="mb-6 w-full max-w-120"
+        @update:model-value="setAbWeeks"
+      />
 
       <p v-if="loading" class="m-0 p-8 text-center text-on-ghost-muted">
         {{ t('common.states.loading') }}

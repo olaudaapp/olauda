@@ -14,7 +14,7 @@ import type {
   SubjectDto,
   SubstitutionDto,
 } from '@/api/schema';
-import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
+import type { AbWeeks, Lesson, ScheduleConfig } from '@/modules/schedule/types';
 
 export type MemberRole = ApiMemberRole;
 
@@ -34,6 +34,11 @@ export interface ScheduleDraft {
   config: ScheduleConfig;
   /** The weekdays with school, numbered from Monday = 1. */
   schoolDays: readonly number[];
+  /**
+   * Null without A and B weeks. Empty once they are turned on, until someone
+   * says which one a week is.
+   */
+  abWeeks: AbWeeks | null;
 }
 
 /** The lesson of a draft being edited, or where a new one goes. */

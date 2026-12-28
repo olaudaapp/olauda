@@ -519,6 +519,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/admin/schedule/ab-weeks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Turns A and B weeks on or off, or changes which weeks are which. */
+        put: operations["save_ab_weeks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/admin/schedule/subs": {
         parameters: {
             query?: never;
@@ -3024,6 +3043,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description The two weeks some schools alternate between.
+         * @enum {string}
+         */
+        AbWeek: "A" | "B";
+        /** @description A week known to be an A or a B week, from which on the two alternate. */
+        AbWeekStart: {
+            from: components["schemas"]["WeekStart"];
+            week: components["schemas"]["AbWeek"];
+        };
+        /**
+         * @description How a group's A and B weeks alternate: from each entry on until the next
+         *     one, in order, and back from the first. There is always at least one.
+         */
+        AbWeeks: components["schemas"]["AbWeekStart"][];
         AcceptJoinRequestDto: {
             secret?: string | null;
         };
@@ -4109,6 +4143,7 @@ export interface components {
             courseId?: string | null;
             courseName?: string | null;
             isDalton: boolean;
+            abWeek?: components["schemas"]["AbWeek"] | null;
         };
         ImportedScheduleDto: {
             lessons: components["schemas"]["ImportedLessonDto"][];
@@ -4368,6 +4403,7 @@ export interface components {
             courseId?: string | null;
             courseName?: string | null;
             isDalton: boolean;
+            abWeek?: components["schemas"]["AbWeek"] | null;
         };
         /**
          * @description What the group knows about the homework due in a lesson, beyond the tasks
@@ -4675,6 +4711,7 @@ export interface components {
             lessons: components["schemas"]["ScheduleLessonDto"][];
             scheduleConfig: components["schemas"]["ScheduleConfigDto"];
             schoolDays?: components["schemas"]["SchoolDays"] | null;
+            abWeeks?: components["schemas"]["AbWeeks"] | null;
         };
         /**
          * @description What a superadmin does about a report. Deleting the content and banning
@@ -4824,6 +4861,9 @@ export interface components {
             jsonrpc: string;
             id?: components["schemas"]["RpcId"] | null;
         };
+        SaveAbWeeksDto: {
+            abWeeks: components["schemas"]["AbWeeks"] | null;
+        };
         SaveDayOffDto: {
             name: string;
             /** Format: date */
@@ -4870,6 +4910,7 @@ export interface components {
         };
         ScheduleDto: {
             lessons: components["schemas"]["LessonDto"][];
+            abWeeks?: components["schemas"]["AbWeeks"] | null;
             /**
              * @description How many lessons a personalized timetable left out because they belong
              *     to courses the member does not take.
@@ -4894,6 +4935,7 @@ export interface components {
             /** Format: uuid */
             courseId?: string | null;
             isDalton?: boolean;
+            abWeek?: components["schemas"]["AbWeek"] | null;
         };
         SchedulePreferencesDto: {
             highlightNextLesson?: boolean | null;
@@ -4925,6 +4967,7 @@ export interface components {
         ScheduleTimesDto: {
             scheduleConfig: components["schemas"]["ScheduleConfigDto"];
             schoolDays: components["schemas"]["SchoolDays"];
+            abWeeks?: components["schemas"]["AbWeeks"] | null;
         };
         /**
          * @description The weekdays a group has school on, each once and from Monday on. There is
@@ -5595,6 +5638,9 @@ export interface components {
     headers: never;
     pathItems: never;
 }
+export type AbWeek = components['schemas']['AbWeek'];
+export type AbWeekStart = components['schemas']['AbWeekStart'];
+export type AbWeeks = components['schemas']['AbWeeks'];
 export type AcceptJoinRequestDto = components['schemas']['AcceptJoinRequestDto'];
 export type AccessStatusDto = components['schemas']['AccessStatusDto'];
 export type AccountAction = components['schemas']['AccountAction'];
@@ -5774,6 +5820,7 @@ export type RpcId = components['schemas']['RpcId'];
 export type RpcOutcome = components['schemas']['RpcOutcome'];
 export type RpcRequest = components['schemas']['RpcRequest'];
 export type RpcResponse = components['schemas']['RpcResponse'];
+export type SaveAbWeeksDto = components['schemas']['SaveAbWeeksDto'];
 export type SaveDayOffDto = components['schemas']['SaveDayOffDto'];
 export type SaveSystemAnnouncementDto = components['schemas']['SaveSystemAnnouncementDto'];
 export type ScheduleConfigDto = components['schemas']['ScheduleConfigDto'];
@@ -6913,6 +6960,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ScheduleTimesDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    save_ab_weeks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAbWeeksDto"];
             };
         };
         responses: {

@@ -8,6 +8,7 @@ import {
   CalendarOff,
   CalendarSync,
   Clock,
+  Columns2,
   Table,
 } from '@lucide/vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -19,6 +20,7 @@ import {
 } from '@/modules/groups/utils/routes';
 import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState.vue';
 import { timetableQuery } from '@/modules/schedule/utils/scheduleQueries';
+import GroupSettingsScheduleAbWeeks from './GroupSettingsScheduleAbWeeks.vue';
 import GroupSettingsScheduleCalendar from './GroupSettingsScheduleCalendar.vue';
 import GroupSettingsScheduleChanges from './GroupSettingsScheduleChanges.vue';
 import GroupSettingsScheduleConfig from './GroupSettingsScheduleConfig.vue';
@@ -31,6 +33,12 @@ const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
 const { checkPermission } = useGroups();
+
+const timetable = useQuery(timetableQuery(groupId));
+/** Without A and B weeks, only who can turn them on is told about them. */
+const showsAbWeeks = computed(
+  () => checkPermission('edit_schedule') || !!timetable.data.value?.abWeeks,
+);
 
 const pages = computed<
   {
@@ -52,6 +60,16 @@ const pages = computed<
     icon: markRaw(Clock),
     content: markRaw(GroupSettingsScheduleConfig),
   },
+  ...(showsAbWeeks.value
+    ? [
+        {
+          id: 'ab-weeks' as const,
+          label: t('schedule.ab_weeks.title'),
+          icon: markRaw(Columns2),
+          content: markRaw(GroupSettingsScheduleAbWeeks),
+        },
+      ]
+    : []),
   {
     id: 'changes',
     label: t('schedule.changes.title'),
@@ -77,8 +95,6 @@ const shownPageId = route.params.subTab;
 const shownPage = computed(() =>
   pages.value.find(({ id }) => id === shownPageId),
 );
-
-const timetable = useQuery(timetableQuery(groupId));
 
 /** The months show days off with or without lessons between them. */
 const needsSchedule = shownPageId !== 'days-off';

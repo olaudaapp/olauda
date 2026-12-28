@@ -29,6 +29,10 @@ export class GroupSeed {
     this.members = members;
     this.timetable = timetable ?? { subjects: [], lessons: [] };
     this.createdAt = new Date(now.getTime() - ageDays * 24 * HOUR_MS);
+    // The week people look at is an A week, whenever the data is filled in.
+    this.abWeeks = this.timetable.lessons.some(({ abWeek }) => abWeek)
+      ? [{ from: isoDay(currentMonday(now)), week: 'A' }]
+      : null;
 
     rows.add('groups', {
       id: this.id,
@@ -38,6 +42,7 @@ export class GroupSeed {
       holiday_subdivision: 'DE-NW',
       ...(timetable && { schedule_config: timetable.config }),
       ...(timetable?.schoolDays && { school_days: timetable.schoolDays }),
+      ab_weeks: this.abWeeks,
       ...group,
     });
     this.#addTimetable();
@@ -74,6 +79,7 @@ export class GroupSeed {
         course_id:
           lesson.course && this.courseId(lesson.subject, lesson.course),
         is_dalton: Boolean(lesson.dalton),
+        ab_week: lesson.abWeek ?? null,
       });
     }
   }
@@ -146,6 +152,13 @@ export class GroupSeed {
       (lesson) =>
         lesson.subject === subject && (!course || lesson.course === course),
     );
+  }
+
+  #occurrences(lessons, count, options) {
+    return occurrences(lessons, this.now, count, {
+      abWeeks: this.abWeeks,
+      ...options,
+    });
   }
 
   memberIds(...seed) {
@@ -260,7 +273,7 @@ export class GroupSeed {
         ? this.lessonsOf(task.subject, task.course)
         : [];
       const due = task.subject
-        ? (occurrences(lessons, this.now, task.lesson).at(-1)?.date ??
+        ? (this.#occurrences(lessons, task.lesson).at(-1)?.date ??
           addDays(this.now, task.lesson * 3))
         : addDays(this.now, task.days);
       const hoursAgo = between(2, 90, this.key, i, task.title);
@@ -282,9 +295,8 @@ export class GroupSeed {
       )?.courses;
       for (const course of courses?.map((c) => c.name) ?? [undefined]) {
         const lessons = this.lessonsOf(subject, course);
-        const past = occurrences(
+        const past = this.#occurrences(
           lessons,
-          this.now,
           weeks * new Set(lessons.map((l) => l.day)).size,
           { past: true },
         );
@@ -381,9 +393,8 @@ export class GroupSeed {
       const noteId = id('note', this.key, i);
       const createdBy = this.author(note.by, 'note', i);
       const past = note.subject
-        ? occurrences(
+        ? this.#occurrences(
             this.lessonsOf(note.subject, note.course),
-            this.now,
             1 + (i % 7),
             { past: true },
           ).at(-1)

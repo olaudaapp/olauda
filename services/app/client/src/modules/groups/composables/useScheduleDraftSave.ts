@@ -39,11 +39,12 @@ export function useScheduleDraftSave(
       const known = await addMissingSubjects();
       return (
         known !== null &&
-        (await saveSchedule(
-          withSubjectIds(draft.lessons.value, known),
-          draft.config.value,
-          draft.schoolDays.value,
-        ))
+        (await saveSchedule({
+          lessons: withSubjectIds(draft.lessons.value, known),
+          config: draft.config.value,
+          schoolDays: draft.schoolDays.value,
+          abWeeks: draft.abWeeks.value,
+        }))
       );
     } finally {
       saving.value = false;

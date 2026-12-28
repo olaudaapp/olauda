@@ -21,6 +21,19 @@ export const mondayOf = (date) => addDays(date, 1 - weekday(date));
 export const currentMonday = (now) =>
   weekday(now) > 5 ? addDays(mondayOf(now), 7) : mondayOf(now);
 
+const WEEK_MS = 7 * 24 * 3_600_000;
+
+/** Whether a date's week is an A or a B week, from a group's `abWeeks`. */
+export function abWeekOf(date, abWeeks) {
+  const { from, week } =
+    abWeeks.findLast((start) => start.from <= isoDay(date)) ?? abWeeks[0];
+  // Rounded, as clock changes make some weeks an hour short or long.
+  const weeks = Math.round(
+    (mondayOf(date) - new Date(`${from}T00:00`)) / WEEK_MS,
+  );
+  return weeks % 2 === 0 ? week : week === 'A' ? 'B' : 'A';
+}
+
 export function slotStart(config, day, slot) {
   const [hours, minutes] = config.startTime.split(':').map(Number);
   const breaks = config.dayBreaks[day] ?? config.breaks;
@@ -35,13 +48,22 @@ export function slotStart(config, day, slot) {
  * The days `lessons` take place on, `count` of them: ahead of `now`, or
  * going back from it. Each comes with the first lesson of its day.
  */
-export function occurrences(lessons, now, count, { past = false } = {}) {
+export function occurrences(
+  lessons,
+  now,
+  count,
+  { past = false, abWeeks } = {},
+) {
   const found = [];
   if (lessons.length === 0) return found;
   for (let days = past ? -1 : 1; found.length < count; days += past ? -1 : 1) {
     const date = addDays(now, days);
     const lesson = lessons
-      .filter((l) => l.day === weekday(date))
+      .filter(
+        (l) =>
+          l.day === weekday(date) &&
+          (!l.abWeek || l.abWeek === abWeekOf(date, abWeeks)),
+      )
       .sort((a, b) => a.slot - b.slot)[0];
     if (lesson) found.push({ date, lesson });
   }

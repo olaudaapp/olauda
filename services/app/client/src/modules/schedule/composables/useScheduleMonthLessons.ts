@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useQueries } from '@tanstack/vue-query';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import type { Lesson } from '@/modules/schedule/types';
+import type { Timetable } from '@/modules/schedule/types';
 import { lessonDays } from '@/modules/schedule/utils/lessonDays';
 import { firstDayOfMonth } from '@/modules/schedule/utils/monthWeeks';
 import { substitutionsQuery } from '@/modules/schedule/utils/scheduleQueries';
@@ -14,7 +14,7 @@ import { isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
  */
 export function useScheduleMonthLessons(
   months: MaybeRefOrGetter<readonly number[]>,
-  lessons: MaybeRefOrGetter<readonly Lesson[] | undefined>,
+  timetable: MaybeRefOrGetter<Timetable | undefined>,
 ) {
   const groupId = useGroupPageId();
 
@@ -35,7 +35,7 @@ export function useScheduleMonthLessons(
   });
 
   const hasLessons = computed(() => {
-    const known = toValue(lessons);
+    const known = toValue(timetable);
     return (
       known &&
       lessonDays(

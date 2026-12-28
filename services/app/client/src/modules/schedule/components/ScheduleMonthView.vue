@@ -5,7 +5,8 @@ import ScheduleMonth from './ScheduleMonth.vue';
 import { useScheduleMonthHolidays } from '@/modules/schedule/composables/useScheduleMonthHolidays';
 import { useScheduleMonthLessons } from '@/modules/schedule/composables/useScheduleMonthLessons';
 import type { MonthZoomStage } from '@/modules/schedule/composables/useScheduleMonthZoom';
-import type { Lesson } from '@/modules/schedule/types';
+import type { Timetable } from '@/modules/schedule/types';
+import { abWeekOf } from '@/modules/schedule/utils/abWeeks';
 import type { MonthRow } from '@/modules/schedule/utils/monthWeeks';
 import type { OpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCounts';
 
@@ -19,7 +20,7 @@ const props = defineProps<{
   /** The weekday heading a column, as the day picker captions it. */
   weekdayLabel: (day: number) => string;
   /** The member's regular timetable, undefined until it has loaded. */
-  lessons: readonly Lesson[] | undefined;
+  timetable: Timetable | undefined;
   /** A day's open tasks, undefined until they have loaded. */
   openTasksOn: (isoDate: string) => OpenTaskCounts | undefined;
   /** The zoom between a day and the months, while it runs. */
@@ -33,8 +34,10 @@ const emit = defineEmits<{
 const holidays = useScheduleMonthHolidays(() => props.months);
 const hasLessonsOn = useScheduleMonthLessons(
   () => props.months,
-  () => props.lessons,
+  () => props.timetable,
 );
+const abWeekStartingOn = (monday: string) =>
+  abWeekOf(props.timetable?.abWeeks ?? null, monday);
 
 const weekdays = computed(() =>
   props.days.map((day) => ({ day, label: props.weekdayLabel(day) })),
@@ -132,6 +135,7 @@ const isScrolled = computed(() => scrollY.value > 0);
           :selected-date="selectedDate"
           :holidays="holidays"
           :has-lessons-on="hasLessonsOn"
+          :ab-week-of="abWeekStartingOn"
           :open-tasks-on="openTasksOn"
           :stage="stage?.row.month === month ? stage : null"
           @select="(date, monday) => emit('select', date, { month, monday })"

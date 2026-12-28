@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ScheduleDayCircle from './ScheduleDayCircle.vue';
 import type { MonthZoomStage } from '@/modules/schedule/composables/useScheduleMonthZoom';
-import type { Holiday } from '@/modules/schedule/types';
+import type { AbWeek, Holiday } from '@/modules/schedule/types';
 import type { OpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCounts';
 import { localizedName } from '@/common/utils/localizedName';
 import { monthHolidaysOf } from '@/modules/schedule/utils/holidays';
@@ -23,6 +23,8 @@ const props = defineProps<{
   holidays: readonly Holiday[];
   /** Whether a day has lessons, undefined until they have loaded. */
   hasLessonsOn: (date: Date) => boolean | undefined;
+  /** Whether the week of a Monday is an A or a B week, in a group with them. */
+  abWeekOf: (monday: string) => AbWeek | null;
   /** A day's open tasks, undefined until they have loaded. */
   openTasksOn: (isoDate: string) => OpenTaskCounts | undefined;
   /** The zoom between a day and the months, while it runs through this month. */
@@ -151,6 +153,20 @@ function holidayBandStyle(iso: string) {
   return mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined;
 }
 
+/** The A and B weeks by Monday, without weeks off, which schools need not count. */
+const abWeeks = computed(
+  () =>
+    new Map(
+      weeks.value.flatMap(({ monday, days }) => {
+        const hasSchool = days.some(
+          (day) => day.inMonth && !holidaysByDate.value.has(day.iso),
+        );
+        const abWeek = hasSchool ? props.abWeekOf(monday) : null;
+        return abWeek ? [[monday, abWeek] as const] : [];
+      }),
+    ),
+);
+
 /** The row turning into the day picker, which then shows a day picked. */
 const pickedIn = (monday: string) =>
   props.stage?.row.monday === monday ? props.stage.picked : null;
@@ -186,18 +202,33 @@ const isFilled = (day: MonthDay, monday: string) =>
       :key="week.monday"
       data-month-block
       :data-month-row="week.monday"
-      class="grid auto-cols-fr grid-flow-col py-2 select-none transition-colors ease-out not-first-of-type:border-t motion-reduce:transition-none"
+      class="relative grid auto-cols-fr grid-flow-col py-2 select-none transition-colors ease-out not-first-of-type:border-t motion-reduce:transition-none"
       :class="[
         pickedIn(week.monday) === null
           ? 'border-ghost-border duration-300 delay-150'
           : 'border-transparent duration-200',
         {
-          'relative z-2': stage?.row.monday === week.monday,
+          'z-2': stage?.row.monday === week.monday,
           'transition-none! [&_*]:transition-none!':
             stage?.instant && stage.row.monday === week.monday,
         },
       ]"
     >
+      <!-- In the gutter beside its dates, as calendars number their weeks. -->
+      <span
+        v-if="abWeeks.has(week.monday)"
+        class="pointer-events-none absolute -left-4 top-5 w-4 text-center text-xs/4 font-medium text-on-ghost-muted transition-opacity ease-out motion-reduce:transition-none"
+        :class="
+          pickedIn(week.monday) !== null
+            ? 'opacity-0 duration-150'
+            : 'duration-250 delay-200'
+        "
+      >
+        <span aria-hidden="true">{{ abWeeks.get(week.monday) }}</span>
+        <span class="sr-only">{{
+          t(`schedule.ab_weeks.options.${abWeeks.get(week.monday)}`)
+        }}</span>
+      </span>
       <button
         v-for="day in week.days"
         :key="day.iso"

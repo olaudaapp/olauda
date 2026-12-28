@@ -2,7 +2,9 @@ import type {
   Lesson,
   ScheduleSubject,
   Substitution,
+  Timetable,
 } from '@/modules/schedule/types';
+import { abWeekOf, takesPlaceIn } from './abWeeks';
 import { findLessonSubject } from './lesson';
 
 const isSet = <T>(value: T | null | undefined | ''): value is T =>
@@ -57,18 +59,25 @@ function latestSubstitutionByLesson(
   return byLesson;
 }
 
-/** A week's lessons with its changes applied; each keeps its original. */
-export function withSubstitutions(
-  lessons: readonly Lesson[],
+/**
+ * The lessons of the week starting on `monday`, without those of the other of
+ * A and B weeks and with the week's changes applied; each keeps its original.
+ */
+export function lessonsOfWeek(
+  { lessons, abWeeks }: Timetable,
+  monday: string,
   subs: readonly Substitution[],
 ): Lesson[] {
+  const week = abWeekOf(abWeeks, monday);
   const substitutionByLesson = latestSubstitutionByLesson(subs);
-  return lessons.map((original) => {
-    const sub = substitutionByLesson.get(original._originalId || original.id);
-    const applies =
-      sub && (!sub.courseId || sub.courseId === original.courseId);
-    return applies
-      ? applySubstitution(original, sub)
-      : { ...original, _original: original };
-  });
+  return lessons
+    .filter((lesson) => takesPlaceIn(lesson, week))
+    .map((original) => {
+      const sub = substitutionByLesson.get(original._originalId || original.id);
+      const applies =
+        sub && (!sub.courseId || sub.courseId === original.courseId);
+      return applies
+        ? applySubstitution(original, sub)
+        : { ...original, _original: original };
+    });
 }

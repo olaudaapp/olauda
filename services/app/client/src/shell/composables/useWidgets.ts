@@ -284,7 +284,7 @@ function observeSchedule(
     }));
     return scheduleTimeline(
       context,
-      lessons,
+      { lessons, abWeeks: schedule.data.value.abWeeks ?? null },
       scheduleConfigOrDefault(group.scheduleConfig),
       weeks,
       known.value,

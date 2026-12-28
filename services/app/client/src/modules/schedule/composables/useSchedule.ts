@@ -15,7 +15,13 @@ import { apiErrorMessage } from '@/api/errors';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import type { Holiday, Lesson, Substitution } from '@/modules/schedule/types';
+import type {
+  Holiday,
+  Lesson,
+  Substitution,
+  Timetable,
+} from '@/modules/schedule/types';
+import { abWeekOf as abWeekStartingOn } from '@/modules/schedule/utils/abWeeks';
 import {
   groupOverlappingLessons,
   lessonGroupsByDay,
@@ -53,7 +59,7 @@ import {
 } from '@/modules/schedule/utils/scheduleQueries';
 import { holidayOn } from '@/modules/schedule/utils/holidays';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
-import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
+import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
 import {
   daySlots,
@@ -147,6 +153,7 @@ export function useSchedule(
   const lessons = computed<Lesson[]>(
     () => scheduleResult.data.value?.lessons ?? [],
   );
+  const abWeeks = computed(() => scheduleResult.data.value?.abWeeks ?? null);
   /** A failed reload keeps the schedule that is already shown. */
   const lessonsLoadError = computed(() => scheduleResult.isLoadingError.value);
   toastLoadError(scheduleResult, 'schedule.errors.load');
@@ -166,6 +173,9 @@ export function useSchedule(
   const weekKeyOf = (week: number) => isoDate(weekStartOf(week));
   const dateOf = (day: number, week: number) =>
     dateOfDay(firstMonday, week, day);
+  /** Whether it is an A or a B week; null in a group without them. */
+  const abWeekOf = (week: number) =>
+    abWeekStartingOn(abWeeks.value, weekKeyOf(week));
 
   const todayWeek = computed(() =>
     weeksBetween(firstMonday, mondayOf(now.value)),
@@ -361,7 +371,11 @@ export function useSchedule(
     }),
   );
 
-  const expandedLessons = computed(() => personalLessonList.value.lessons);
+  /** The regular timetable as the member sees it, before any week's changes. */
+  const memberTimetable = computed<Timetable>(() => ({
+    lessons: personalLessonList.value.lessons,
+    abWeeks: abWeeks.value,
+  }));
 
   /** Lessons the member does not see because of their course selection. */
   const hiddenLessonCount = computed(
@@ -385,8 +399,9 @@ export function useSchedule(
     const holidays = holidaysOfWeek(week);
     // A holiday leaves its day as if the timetable had no lessons on it, and
     // a change can have moved a lesson to a day that has no school anymore.
-    const effectiveLessons = withSubstitutions(
-      expandedLessons.value,
+    const effectiveLessons = lessonsOfWeek(
+      memberTimetable.value,
+      weekKeyOf(week),
       substitutionsOf(week),
     ).filter(
       (lesson) => days.value.includes(lesson.day) && !holidays.has(lesson.day),
@@ -622,6 +637,7 @@ export function useSchedule(
     dateOfPage,
     pageOfDate,
     pageOfDay,
+    abWeekOf,
     weekStartOf,
     weekKeyOf,
     getDisplayName,
@@ -631,8 +647,7 @@ export function useSchedule(
     formatWeekMonth,
     formatDayInitials,
     lessons,
-    /** The regular timetable as the member sees it, before any week's changes. */
-    memberLessons: expandedLessons,
+    memberTimetable,
     subjects: subjectsResult.data,
     substitutionsOf,
     substitutionsLoadedFor,

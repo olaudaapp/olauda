@@ -10,7 +10,7 @@ import {
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
-import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
+import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import { daltonTimeAt } from '@/modules/schedule/utils/daltonTime';
 import { isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
 import { useScheduleDisplay } from './useScheduleDisplay';
@@ -57,16 +57,24 @@ export function useDaltonTime() {
   // Split into the member's own courses whatever their view setting, so a
   // lesson of a subject counts as one of their courses either way.
   const todaysLessons = computed(() => {
-    const lessons = scheduleResult.data.value?.lessons;
+    const schedule = scheduleResult.data.value;
     const substitutions = substitutionsResult.data.value;
-    if (!lessons || !substitutions) return [];
-    const own = personalLessons(lessons, subjectsResult.data.value ?? [], {
-      courseIds: takenCourseIds.value,
-      hasCourseSelection: findGroup(groupId)?.courseSetup === 'done',
-      isPersonalized: true,
-      schedulesCoursesIndividually: schedulesCoursesIndividually.value,
-    }).lessons;
-    return withSubstitutions(own, substitutions);
+    if (!schedule || !substitutions) return [];
+    const { lessons } = personalLessons(
+      schedule.lessons,
+      subjectsResult.data.value ?? [],
+      {
+        courseIds: takenCourseIds.value,
+        hasCourseSelection: findGroup(groupId)?.courseSetup === 'done',
+        isPersonalized: true,
+        schedulesCoursesIndividually: schedulesCoursesIndividually.value,
+      },
+    );
+    return lessonsOfWeek(
+      { lessons, abWeeks: schedule.abWeeks ?? null },
+      weekKey.value,
+      substitutions,
+    );
   });
 
   const daltonTime = computed(() => {

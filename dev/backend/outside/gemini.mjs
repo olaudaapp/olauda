@@ -4,7 +4,11 @@
  * one instead.
  */
 import { setTimeout as sleep } from 'node:timers/promises';
-import { SCHOOL_CLASS, YEAR_GROUP } from '../../seed/timetables.mjs';
+import {
+  FRENCH_CLASS,
+  SCHOOL_CLASS,
+  YEAR_GROUP,
+} from '../../seed/timetables.mjs';
 import { readBody, readJson, sendJson } from './http.mjs';
 import { noise } from './noise.mjs';
 
@@ -13,6 +17,7 @@ export const modes = {
   reports: 'Finds uploads doubtful (files a report)',
   blocks: 'Blocks every upload',
   illegible: 'Finds uploads illegible and off topic',
+  abWeeks: 'Reads a schedule with A and B weeks',
   slow: 'Slow',
   overloaded: 'Overloaded (503)',
   down: 'Unreachable',
@@ -205,8 +210,14 @@ export function readTimetable(timetable) {
         : null,
       subject_label: lesson.subject ?? 'Dalton',
       is_dalton: Boolean(lesson.dalton),
+      ab_week: lesson.abWeek ?? null,
     })),
   };
+}
+
+function pickTimetable(prompt, mode) {
+  if (mode === 'abWeeks') return FRENCH_CLASS;
+  return /ABITUR/.test(prompt) ? YEAR_GROUP : SCHOOL_CLASS;
 }
 
 const DRAFT_TITLES = [
@@ -292,7 +303,7 @@ export async function handle({ request, response, url, path, mode, realKeys }) {
   const properties = body.response_format.schema.properties;
   const answer =
     'lessons' in properties
-      ? readTimetable(/ABITUR/.test(text) ? YEAR_GROUP : SCHOOL_CLASS)
+      ? readTimetable(pickTimetable(text, mode))
       : draftFiles(text, body.input, properties);
   return sendJson(response, 200, {
     steps: [

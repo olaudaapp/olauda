@@ -896,6 +896,28 @@ pub async fn save_schedule_times(
     Ok(StatusCode::NO_CONTENT)
 }
 
+/// Turns A and B weeks on or off, or changes which weeks are which.
+#[utoipa::path(
+    put,
+    path = "/admin/schedule/ab-weeks",
+    tag = "groups",
+    request_body = SaveAbWeeksDto,
+    responses((status = 204)),
+)]
+pub async fn save_ab_weeks(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Json(dto): Json<SaveAbWeeksDto>,
+) -> AppResult<StatusCode> {
+    require_permission!(tc, Permission::EditSchedule);
+
+    GroupAdminService::from_state(&s)
+        .save_ab_weeks(tc.tenant_id, tc.user.user_id, dto.ab_weeks)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
 /// Readable by every member, like `/schedule/subs`.
 #[utoipa::path(
     get,

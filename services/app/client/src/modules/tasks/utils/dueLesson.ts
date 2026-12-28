@@ -3,6 +3,7 @@ import type {
   Lesson,
   ScheduleConfig,
   Substitution,
+  Timetable,
 } from '@/modules/schedule/types';
 import type { Task } from '@/modules/tasks/types';
 import { holidayOn } from '@/modules/schedule/utils/holidays';
@@ -15,7 +16,7 @@ import {
   dayEndMinutesOf,
   slotStartMinutes,
 } from '@/modules/schedule/utils/slotTimes';
-import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
+import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import {
   addDays,
   daysSinceMonday,
@@ -40,8 +41,7 @@ const DUE_LESSON_RANK: Record<DueLesson['kind'], number> = {
   cancelled: 2,
 };
 
-export interface DueLessonSchedule {
-  lessons: readonly Lesson[];
+export interface DueLessonSchedule extends Timetable {
   substitutionsOfWeek: (weekStart: string) => readonly Substitution[];
   /** The courses the member takes. */
   courses: readonly { subjectId: string; courseId: string }[];
@@ -164,11 +164,12 @@ export function inDueOrder<T extends DueTask & Pick<Task, 'takesCourse'>>(
   { ownCoursesFirst }: { ownCoursesFirst: boolean },
 ): T[] {
   const lessonsByWeek = new Map<string, Lesson[]>();
-  const lessonsOfWeek = (weekStart: string) => {
+  const lessonsIn = (weekStart: string) => {
     let weekLessons = lessonsByWeek.get(weekStart);
     if (!weekLessons) {
-      weekLessons = withSubstitutions(
-        schedule.lessons,
+      weekLessons = lessonsOfWeek(
+        schedule,
+        weekStart,
         schedule.substitutionsOfWeek(weekStart),
       );
       lessonsByWeek.set(weekStart, weekLessons);
@@ -180,7 +181,7 @@ export function inDueOrder<T extends DueTask & Pick<Task, 'takesCourse'>>(
   const entries = tasks.map((task, index) => {
     const schoolDay = schoolDayOfTask(task, schedule.timeZone);
     if (!dayOrder.has(schoolDay.key)) dayOrder.set(schoolDay.key, index);
-    const dayLessons = lessonsOfWeek(schoolDay.weekStart).filter(
+    const dayLessons = lessonsIn(schoolDay.weekStart).filter(
       (lesson) => lesson.day === schoolDay.day,
     );
     return {
@@ -257,8 +258,7 @@ export function isDueInLesson(
 }
 
 /** The member's timetable for the days ahead, as a new task's form looks into it. */
-export interface LessonCalendar {
-  lessons: readonly Lesson[];
+export interface LessonCalendar extends Timetable {
   substitutionsOfWeek: (weekStart: string) => readonly Substitution[];
   holidays: readonly Holiday[];
   /** The courses the member takes. */
@@ -271,9 +271,11 @@ function lessonsOnDay(date: string, calendar: LessonCalendar): Lesson[] {
   if (holidayOn(calendar.holidays, date)) return [];
   const day = parseIsoDate(date);
   const weekday = daysSinceMonday(day) + 1;
-  return withSubstitutions(
-    calendar.lessons,
-    calendar.substitutionsOfWeek(isoDate(mondayOf(day))),
+  const weekStart = isoDate(mondayOf(day));
+  return lessonsOfWeek(
+    calendar,
+    weekStart,
+    calendar.substitutionsOfWeek(weekStart),
   ).filter((lesson) => lesson.day === weekday);
 }
 

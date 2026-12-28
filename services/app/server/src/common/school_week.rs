@@ -91,6 +91,94 @@ impl From<SchoolDays> for Vec<i32> {
     }
 }
 
+/// The two weeks some schools alternate between.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[sqlx(type_name = "text")]
+pub enum AbWeek {
+    A,
+    B,
+}
+
+impl AbWeek {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::A => "A",
+            Self::B => "B",
+        }
+    }
+
+    const fn other(self) -> Self {
+        match self {
+            Self::A => Self::B,
+            Self::B => Self::A,
+        }
+    }
+}
+
+/// A week known to be an A or a B week, from which on the two alternate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct AbWeekStart {
+    pub from: WeekStart,
+    pub week: AbWeek,
+}
+
+/// A few entries a school year are plenty; more are a mistake.
+const MAX_AB_WEEK_STARTS: usize = 200;
+
+/// How a group's A and B weeks alternate: from each entry on until the next
+/// one, in order, and back from the first. There is always at least one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(try_from = "Vec<AbWeekStart>", into = "Vec<AbWeekStart>")]
+pub struct AbWeeks(Vec<AbWeekStart>);
+
+impl AbWeeks {
+    /// Whether the week starting on `monday` is an A or a B week.
+    pub fn week_of(&self, monday: NaiveDate) -> AbWeek {
+        let next = self
+            .0
+            .partition_point(|start| start.from.monday() <= monday);
+        let start = self.0[next.saturating_sub(1)];
+        let weeks_apart = (monday - start.from.monday()).num_weeks();
+        if weeks_apart % 2 == 0 {
+            start.week
+        } else {
+            start.week.other()
+        }
+    }
+
+    /// Only checked weeks are ever stored, so stored ones that do not read
+    /// are a bug; the group then shows every lesson.
+    pub fn from_stored(stored: serde_json::Value) -> Option<Self> {
+        serde_json::from_value(stored)
+            .inspect_err(|err| tracing::error!("Unreadable A and B weeks: {err}"))
+            .ok()
+    }
+}
+
+impl TryFrom<Vec<AbWeekStart>> for AbWeeks {
+    type Error = &'static str;
+
+    fn try_from(mut starts: Vec<AbWeekStart>) -> Result<Self, Self::Error> {
+        if starts.is_empty() {
+            return Err("One week has to be known to be an A or a B week.");
+        }
+        if starts.len() > MAX_AB_WEEK_STARTS {
+            return Err("There are too many weeks A and B weeks alternate from.");
+        }
+        starts.sort_unstable_by_key(|start| start.from);
+        if starts.windows(2).any(|pair| pair[0].from == pair[1].from) {
+            return Err("A week is either an A or a B week.");
+        }
+        Ok(Self(starts))
+    }
+}
+
+impl From<AbWeeks> for Vec<AbWeekStart> {
+    fn from(weeks: AbWeeks) -> Self {
+        weeks.0
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -122,5 +210,54 @@ mod tests {
         assert!(days(&[0, 1]).is_err());
         assert!(days(&[1, 8]).is_err());
         assert!(serde_json::from_str::<SchoolDays>("[]").is_err());
+    }
+
+    fn ab_weeks(starts: &[(&str, AbWeek)]) -> Result<AbWeeks, &'static str> {
+        let starts: Vec<AbWeekStart> = starts
+            .iter()
+            .map(|(from, week)| AbWeekStart {
+                from: WeekStart::try_from(from.parse::<NaiveDate>().unwrap()).unwrap(),
+                week: *week,
+            })
+            .collect();
+        AbWeeks::try_from(starts)
+    }
+
+    #[test]
+    fn a_and_b_weeks_alternate_from_the_known_week_both_ways() {
+        let weeks = ab_weeks(&[("2026-11-02", AbWeek::A)]).unwrap();
+        let week_of = |monday: &str| weeks.week_of(monday.parse().unwrap());
+
+        assert_eq!(week_of("2026-11-02"), AbWeek::A);
+        assert_eq!(week_of("2026-11-09"), AbWeek::B);
+        assert_eq!(week_of("2026-11-16"), AbWeek::A);
+        assert_eq!(week_of("2026-10-26"), AbWeek::B);
+        assert_eq!(week_of("2026-10-19"), AbWeek::A);
+        // Goes by the weeks that passed, whatever number the year gives them:
+        // 2026 has a week 53.
+        assert_eq!(week_of("2026-12-28"), AbWeek::A);
+        assert_eq!(week_of("2027-01-04"), AbWeek::B);
+    }
+
+    #[test]
+    fn another_known_week_starts_anew_and_leaves_those_before_alone() {
+        let weeks = ab_weeks(&[("2027-01-11", AbWeek::B), ("2026-11-02", AbWeek::A)]).unwrap();
+        let week_of = |monday: &str| weeks.week_of(monday.parse().unwrap());
+
+        assert_eq!(week_of("2027-01-04"), AbWeek::B);
+        assert_eq!(week_of("2027-01-11"), AbWeek::B);
+        assert_eq!(week_of("2027-01-18"), AbWeek::A);
+        assert_eq!(week_of("2026-11-09"), AbWeek::B);
+    }
+
+    #[test]
+    fn at_least_one_week_is_known_and_none_twice() {
+        assert!(ab_weeks(&[]).is_err());
+        assert!(ab_weeks(&[("2026-11-02", AbWeek::A), ("2026-11-02", AbWeek::B)]).is_err());
+        assert!(serde_json::from_str::<AbWeeks>("[]").is_err());
+
+        let json = r#"[{"from":"2026-11-02","week":"A"}]"#;
+        let weeks: AbWeeks = serde_json::from_str(json).unwrap();
+        assert_eq!(serde_json::to_string(&weeks).unwrap(), json);
     }
 }

@@ -1,3 +1,5 @@
+import type { AbWeek } from '@/modules/schedule/types';
+import { AB_WEEKS } from '@/modules/schedule/utils/abWeeks';
 import { lessonSpan } from '@/modules/schedule/utils/lesson';
 
 /** Course ids per subject id that a member could still attend. */
@@ -11,6 +13,7 @@ export interface CourseLesson {
   day: number;
   slot: number;
   duration?: number | null;
+  abWeek?: AbWeek | null;
 }
 
 /**
@@ -34,7 +37,8 @@ export interface CourseResolution {
   states: ReadonlyMap<string, CourseState>;
 }
 
-const slotKey = (day: number, slot: number) => `${day}-${slot}`;
+const slotKey = (day: number, slot: number, week: AbWeek) =>
+  `${day}-${slot}-${week}`;
 
 function buildCourseGraph(
   candidates: CourseCandidates,
@@ -49,8 +53,13 @@ function buildCourseGraph(
   for (const lesson of lessons) {
     if (!lesson.courseId || !subjectOf.has(lesson.courseId)) continue;
     const slots = slotsOf.get(lesson.courseId) ?? new Set<string>();
-    for (let offset = 0; offset < lessonSpan(lesson); offset++) {
-      slots.add(slotKey(Number(lesson.day), Number(lesson.slot) + offset));
+    // A lesson of every week takes its slots in A and in B weeks.
+    for (const week of lesson.abWeek ? [lesson.abWeek] : AB_WEEKS) {
+      for (let offset = 0; offset < lessonSpan(lesson); offset++) {
+        slots.add(
+          slotKey(Number(lesson.day), Number(lesson.slot) + offset, week),
+        );
+      }
     }
     slotsOf.set(lesson.courseId, slots);
   }

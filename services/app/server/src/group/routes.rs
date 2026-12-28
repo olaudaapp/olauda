@@ -53,6 +53,7 @@ pub fn group_router() -> OpenApiRouter<AppState> {
             routes!(replace_schedule_admin).layer(DefaultBodyLimit::max(SCHEDULE_BODY_LIMIT_BYTES)),
         )
         .routes(routes!(save_schedule_times))
+        .routes(routes!(save_ab_weeks))
         .routes(routes!(get_schedule_subs_admin))
         .routes(routes!(save_schedule_sub).layer(rate_limit::content_creation()))
         .routes(routes!(delete_schedule_sub))

@@ -19,7 +19,7 @@ const { t } = useI18n();
 const groupId = useGroupPageId();
 const { checkPermission, usesAiProcessing } = useGroups();
 const { days, scheduleConfig } = useScheduleDisplay();
-const { lessons, loadingLessons, lessonsLoaded, saveScheduleBatch } =
+const { lessons, abWeeks, loadingLessons, lessonsLoaded, saveScheduleBatch } =
   useGroupScheduleAdmin();
 const subjectAdmin = useSubjectAdmin();
 
@@ -44,9 +44,10 @@ const showSaved = () =>
     lessons: lessons.value,
     config: scheduleConfig.value,
     schoolDays: days.value,
+    abWeeks: abWeeks.value,
   });
 watch(
-  [lessons, scheduleConfig, days],
+  [lessons, scheduleConfig, days, abWeeks],
   () => {
     if (!isEditing.value) showSaved();
   },
@@ -88,7 +89,7 @@ async function save() {
 }
 
 async function editImportedImage() {
-  const imported = await importDraft(lessons.value.length > 0);
+  const imported = await importDraft(draft);
   if (!imported) return;
   isEditing.value = true;
   draft.replace(imported);
@@ -167,7 +168,7 @@ async function editImportedImage() {
               form
               variant="action"
               :loading="saving"
-              :disabled="!hasUnsavedDraft"
+              :disabled="!hasUnsavedDraft || draft.asksForAbWeek.value"
               @click="save"
             >
               {{ t('schedule.actions.save_changes') }}

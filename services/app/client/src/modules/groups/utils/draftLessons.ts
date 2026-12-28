@@ -9,6 +9,7 @@ const COMPARED_FIELDS = [
   'subjectName',
   'courseId',
   'isDalton',
+  'abWeek',
 ] as const satisfies readonly (keyof Lesson)[];
 
 /** Whether two lessons are the same to whoever reads the schedule. */

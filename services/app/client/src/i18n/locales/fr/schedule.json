@@ -88,6 +88,10 @@
     "notes": "Notes",
     "no_notes": "Aucune note pour cette heure de cours.",
     "has_notes": "Contient des notes",
+    "only_in_ab_week": {
+      "A": "Semaine A uniquement",
+      "B": "Semaine B uniquement"
+    },
     "not_found": {
       "title": "Heure de cours introuvable",
       "description": "Cette heure de cours a peut-être été retirée de l’emploi du temps."
@@ -152,6 +156,20 @@
   "school_days": {
     "title": "Jours de cours",
     "description": "L’emploi du temps affiche ces jours. Les heures de cours d’un jour que tu désactives sont conservées et réapparaissent quand tu le réactives."
+  },
+  "ab_weeks": {
+    "title": "Semaines A/B",
+    "description": "Les heures de cours peuvent avoir lieu toutes les semaines, ou seulement en semaine A ou en semaine B.",
+    "unknown": "Choisis si c’est une semaine A ou une semaine B. Les autres semaines en découlent.",
+    "this_week": "Cette semaine",
+    "options": {
+      "A": "Semaine A",
+      "B": "Semaine B"
+    },
+    "coming": {
+      "title": "Semaines à venir",
+      "description": "Les semaines A et B alternent. Si ton école reprend autrement après des vacances, change la première semaine qui suit. Les semaines suivantes en découlent."
+    }
   },
   "days_off": {
     "title": "Jours de congé",
@@ -227,7 +245,11 @@
         "label": "Salle",
         "placeholder": "A101"
       },
-      "duration": "Durée en heures"
+      "duration": "Durée en heures",
+      "ab_week": {
+        "label": "Semaines",
+        "every": "Toutes"
+      }
     },
     "no_subjects": {
       "title": "Aucune matière pour le moment",
@@ -293,6 +315,7 @@
     "load_holidays": "Impossible de charger les vacances.",
     "load_days_off": "Impossible de charger les jours de congé.",
     "save": "Impossible d’enregistrer l’emploi du temps. Aucune modification n’a été appliquée.",
+    "save_ab_weeks": "Impossible d’enregistrer les semaines A/B.",
     "save_change": "Impossible d’enregistrer le changement.",
     "delete_change": "Impossible de supprimer le changement.",
     "save_day_off": "Impossible d’enregistrer le jour de congé.",

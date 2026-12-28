@@ -91,6 +91,7 @@ export function useTaskFormCalendar(
 
   return computed<LessonCalendar>(() => ({
     lessons: schedule.data.value?.lessons ?? [],
+    abWeeks: schedule.data.value?.abWeeks ?? null,
     substitutionsOfWeek: (weekStart) =>
       substitutionsByWeek.value.get(weekStart) ?? NO_SUBSTITUTIONS,
     holidays: holidays.value,

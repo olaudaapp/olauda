@@ -1,7 +1,7 @@
 use crate::{
     common::{
         group_type::{CourseType, SubjectCategory},
-        school_week::WeekStart,
+        school_week::{AbWeek, AbWeeks, WeekStart},
     },
     group::dto::ScheduleConfigDto,
 };
@@ -35,12 +35,16 @@ pub struct LessonDto {
     pub course_id: Option<Uuid>,
     pub course_name: Option<String>,
     pub is_dalton: bool,
+    /// Set when the lesson takes place only in A or only in B weeks.
+    pub ab_week: Option<AbWeek>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ScheduleDto {
     pub lessons: Vec<LessonDto>,
+    /// How A and B weeks alternate; none in a group without them.
+    pub ab_weeks: Option<AbWeeks>,
     /// How many lessons a personalized timetable left out because they belong
     /// to courses the member does not take.
     pub hidden_by_courses: usize,
@@ -106,6 +110,7 @@ pub struct ImportedLessonDto {
     pub course_id: Option<Uuid>,
     pub course_name: Option<String>,
     pub is_dalton: bool,
+    pub ab_week: Option<AbWeek>,
 }
 
 /// Which parts of the daily schedule layout were deciphered from the uploaded

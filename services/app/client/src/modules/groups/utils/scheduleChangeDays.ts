@@ -1,8 +1,9 @@
 import type {
-  Lesson,
   ScheduleSubject,
   Substitution,
+  Timetable,
 } from '@/modules/schedule/types';
+import { abWeekOf, takesPlaceIn } from '@/modules/schedule/utils/abWeeks';
 import {
   addDays,
   isoDate,
@@ -26,7 +27,7 @@ export type ChangeKind = (typeof changeKinds)[number];
 /** The changes with their lessons, before and after. */
 export function scheduleChangeRows(
   changes: readonly Substitution[],
-  lessons: readonly Lesson[],
+  { lessons, abWeeks }: Timetable,
   subjects: readonly ScheduleSubject[],
 ) {
   const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
@@ -35,6 +36,8 @@ export function scheduleChangeRows(
     // A deleted lesson takes its changes along; only a list loaded just before
     // still holds them.
     if (!original) return [];
+    // Once A and B weeks swapped, the week no longer has the changed lesson.
+    if (!takesPlaceIn(original, abWeekOf(abWeeks, change.weekStart))) return [];
     const lesson = changedGroupLesson(original, change, subjects);
     const monday = parseIsoDate(change.weekStart);
     return {

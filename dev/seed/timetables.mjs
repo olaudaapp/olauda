@@ -4,13 +4,14 @@
  */
 
 /** `[day, slot, duration, subject, room, course]` */
-const lesson = ([day, slot, duration, subject, room, course]) => ({
+const lesson = ([day, slot, duration, subject, room, course], abWeek) => ({
   day,
   slot,
   duration,
   subject,
   room: room ?? null,
   course: course ?? null,
+  ...(abWeek && { abWeek }),
 });
 
 const parallel = (day, slot, duration, subject, rooms) =>
@@ -332,10 +333,13 @@ export const HALF_ENTERED_CLASS = {
     [2, 4, 1, 'math', '12'],
     [2, 5, 2, 'Bio oder Physik (epochal)', 'N3 oder N4'],
     [3, 1, 2, 'german', '12'],
-  ].map(lesson),
+  ].map((entry) => lesson(entry)),
 };
 
-/** A French class: no Wednesday afternoon, lessons on Saturday. */
+/**
+ * A French class: no Wednesday afternoon, lessons on Saturday, and some only
+ * in semaine A or semaine B.
+ */
 export const FRENCH_CLASS = {
   config: {
     startTime: '08:05',
@@ -365,7 +369,8 @@ export const FRENCH_CLASS = {
     lesson([1, 1, 2, 'math', '214']),
     lesson([1, 3, 1, 'english', '108']),
     lesson([1, 4, 1, 'SES', '214']),
-    lesson([1, 5, 2, 'physics', 'Labo 2']),
+    lesson([1, 5, 2, 'physics', 'Labo 2'], 'A'),
+    lesson([1, 5, 2, 'SVT', 'Labo 1'], 'B'),
     lesson([2, 1, 1, 'french', '214']),
     lesson([2, 2, 2, 'Histoire-Géo', '214']),
     ...parallel(2, 4, 1, 'LV2', {
@@ -382,7 +387,7 @@ export const FRENCH_CLASS = {
       'allemand (Mme Vogel)': '112',
     }),
     lesson([4, 5, 1, 'math', '214']),
-    lesson([4, 6, 1, 'SNT', 'salle info']),
+    lesson([4, 6, 1, 'SNT', 'salle info'], 'B'),
     lesson([5, 1, 1, 'Histoire-Géo', '214']),
     lesson([5, 2, 1, 'SES', '214']),
     lesson([5, 3, 2, 'french', '214']),
@@ -391,6 +396,6 @@ export const FRENCH_CLASS = {
       espagnol: '110',
       'allemand (Mme Vogel)': '112',
     }),
-    lesson([6, 3, 1, 'math', null]),
+    lesson([6, 3, 1, 'math', null], 'A'),
   ],
 };

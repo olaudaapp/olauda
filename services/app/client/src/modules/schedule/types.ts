@@ -1,10 +1,16 @@
 import type { StyleValue } from 'vue';
 import type {
+  AbWeekStart,
   DayOffDto,
   HolidayDto,
   LessonDto,
   SubstitutionDto,
 } from '@/api/schema';
+
+export type { AbWeek } from '@/api/schema';
+
+/** The weeks known to be an A or a B week, from each of which on the two alternate. */
+export type AbWeeks = readonly AbWeekStart[];
 
 /** A lesson as the server sends it, plus what the client works out for it. */
 export interface Lesson extends LessonDto {
@@ -20,6 +26,13 @@ export interface Lesson extends LessonDto {
   outsideCourseSelection?: boolean;
   /** How many courses a lesson for a whole subject stands for. */
   courseCount?: number;
+}
+
+/** The regular lessons, and which weeks have those of A and B weeks. */
+export interface Timetable {
+  lessons: readonly Lesson[];
+  /** Null in a group without A and B weeks. */
+  abWeeks: AbWeeks | null;
 }
 
 /**

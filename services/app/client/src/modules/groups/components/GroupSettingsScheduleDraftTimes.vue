@@ -5,6 +5,7 @@ import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { useScheduleConfigForm } from '@/modules/groups/composables/useScheduleConfigForm';
 import type { EditableScheduleDraft } from '@/modules/groups/composables/useScheduleDraft';
 import { withLessonDays } from '@/modules/groups/utils/draftLessons';
+import GroupAbWeeksField from './GroupAbWeeksField.vue';
 import GroupSchoolDaysPicker from './GroupSchoolDaysPicker.vue';
 import GroupSettingsScheduleTimes from './GroupSettingsScheduleTimes.vue';
 
@@ -21,9 +22,11 @@ const {
   config,
   lessons,
   schoolDays,
+  abWeeks,
   lastUsedSlot,
   editConfig,
   editSchoolDays,
+  editAbWeeks,
   finishEdit,
 } = props.draft;
 const times = useScheduleConfigForm(config);
@@ -48,6 +51,12 @@ useHeaderOverlay(() => ({
       :label="t('schedule.school_days.title')"
       class="mb-4"
       @update:model-value="editSchoolDays"
+    />
+    <GroupAbWeeksField
+      :model-value="abWeeks"
+      :school-days="schoolDays"
+      class="mb-4"
+      @update:model-value="editAbWeeks"
     />
 
     <GroupSettingsScheduleTimes

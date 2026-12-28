@@ -28,8 +28,11 @@ const props = defineProps<{
   singleSelect?: boolean;
   hasContextMenu?: boolean;
   periodLabel?: string;
-  /** Names the course even where it goes without saying. */
-  namesCourse?: boolean;
+  /**
+   * Of the regular timetable rather than one of its weeks: names the course
+   * even where it goes without saying, and its A or B week.
+   */
+  isTimetable?: boolean;
   /** Notes were taken in the lesson. */
   hasNotes?: boolean;
   /** How long it leaves the member free, being cancelled. */
@@ -98,12 +101,17 @@ const courseIsImplied = useImpliedCourse(() => ({
 }));
 
 const shownCourse = computed(() =>
-  courseIsImplied.value && !props.namesCourse
+  courseIsImplied.value && !props.isTimetable
     ? undefined
     : props.lesson.courseName,
 );
 
 const showsCourseCount = computed(() => (props.lesson.courseCount ?? 0) > 1);
+
+/** Goes without saying in one of its weeks. */
+const shownAbWeek = computed(() =>
+  props.isTimetable ? props.lesson.abWeek : undefined,
+);
 
 /** Beside the name, unless a course already takes that room. */
 const marksCancelledInTitle = computed(
@@ -210,6 +218,16 @@ const hasDetails = computed(
         data-now-clear
       >
         {{ shownCourse }}
+      </span>
+      <span
+        v-if="shownAbWeek"
+        class="shrink-0"
+        :class="{ 'ml-auto': !hasNotes && !showsCourseCount && !shownCourse }"
+      >
+        <span aria-hidden="true">{{ shownAbWeek }}</span>
+        <span class="sr-only">{{
+          t(`schedule.ab_weeks.options.${shownAbWeek}`)
+        }}</span>
       </span>
     </div>
 

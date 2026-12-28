@@ -94,6 +94,7 @@ function schedule(
 ): DueLessonSchedule {
   return {
     lessons,
+    abWeeks: null,
     substitutionsOfWeek: (weekStart) =>
       substitutions.filter((sub) => sub.weekStart === weekStart),
     courses,
@@ -520,6 +521,7 @@ describe('the lesson calendar of a new task', () => {
   ): LessonCalendar {
     return {
       lessons,
+      abWeeks: null,
       substitutionsOfWeek: (weekStart) =>
         substitutions.filter((sub) => sub.weekStart === weekStart),
       holidays,
@@ -615,6 +617,16 @@ describe('the lesson calendar of a new task', () => {
     });
 
     expect(nextLessonDay(math, days, TUESDAY_0900, 14)).toBe('2026-10-21');
+  });
+
+  it('waits for the week that has the lesson', () => {
+    const days: LessonCalendar = {
+      ...calendar([{ ...lesson('lab', 'math', 2, 1), abWeek: 'A' }]),
+      abWeeks: [{ from: WEEK, week: 'A' }],
+    };
+
+    // Today's has started, and next week is a B week.
+    expect(nextLessonDay(math, days, TUESDAY_0900, 14)).toBe('2026-10-27');
   });
 
   it('looks no further ahead than it is told', () => {

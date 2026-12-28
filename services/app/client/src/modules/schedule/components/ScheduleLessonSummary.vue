@@ -78,6 +78,9 @@ const periodLabel = computed(() => {
     <ul class="flex flex-col text-lg text-on-ghost">
       <li>
         {{ dayHeading }}
+        <span v-if="lesson.abWeek" class="ml-2 text-on-ghost-muted">{{
+          t(`schedule.lesson.only_in_ab_week.${lesson.abWeek}`)
+        }}</span>
       </li>
       <li>
         {{ time }}

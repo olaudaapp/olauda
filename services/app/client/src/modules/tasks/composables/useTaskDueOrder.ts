@@ -62,6 +62,7 @@ export function useTaskDueOrder(
       items.value,
       {
         lessons: schedule.data.value?.lessons ?? [],
+        abWeeks: schedule.data.value?.abWeeks ?? null,
         substitutionsOfWeek: (weekStart) =>
           substitutions.data.value?.get(weekStart) ?? [],
         courses: user.value?.courses ?? [],
