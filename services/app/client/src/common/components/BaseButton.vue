@@ -54,29 +54,29 @@ const isSolid = computed(
 const classes = computed(() => {
   const variantClasses: Record<NonNullable<Props['variant']>, string> = {
     ghost: props.surface
-      ? 'bg-(--button-backing) bg-linear-to-r from-ghost-hover to-ghost-hover hover-overlay text-on-ghost'
-      : 'bg-transparent text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press',
+      ? 'bg-(--button-backing) bg-linear-to-r from-ghost-hover to-ghost-hover hover-overlay disabled:before:hidden text-on-ghost'
+      : 'bg-transparent text-on-ghost enabled:hover:bg-ghost-hover enabled:active:bg-ghost-hover press:bg-ghost-press',
     input: [
       'bg-surface text-on-ghost border border-ghost-border',
       'shadow-input rounded-lg! px-3! py-2! w-full',
-      'hover:bg-surface-highlight active:bg-surface-highlight press:bg-surface-press',
+      'enabled:hover:bg-surface-highlight enabled:active:bg-surface-highlight press:bg-surface-press',
     ].join(' '),
     action: [
       'bg-action text-on-action',
       // Forced colors drop the fill, which often marks the chosen option.
       'forced-colors:bg-[ButtonText] forced-colors:text-[ButtonFace] forced-colors:forced-color-adjust-none',
-      'hover:bg-action-hover active:bg-action-hover press:bg-action-press',
+      'enabled:hover:bg-action-hover enabled:active:bg-action-hover press:bg-action-press',
     ].join(' '),
     danger: [
       'bg-danger text-on-danger',
-      'hover:bg-danger-highlight active:bg-danger-highlight press:bg-danger-shade',
+      'enabled:hover:bg-danger-highlight enabled:active:bg-danger-highlight press:bg-danger-shade',
     ].join(' '),
     success: [
       'bg-success text-on-success',
-      'hover:bg-success-shade active:bg-success-shade',
+      'enabled:hover:bg-success-shade enabled:active:bg-success-shade',
     ].join(' '),
     glass: [
-      'bg-transparent hover-overlay',
+      'bg-transparent hover-overlay disabled:before:hidden',
       props.highlighted ? 'text-on-action' : 'text-on-ghost',
     ].join(' '),
   };
@@ -129,7 +129,7 @@ defineExpose({
       loading
         ? 'cursor-default'
         : [
-            'cursor-pointer',
+            'cursor-pointer disabled:cursor-not-allowed',
             isSolid
               ? 'disabled:opacity-(--button-disabled-opacity,50%)'
               : 'disabled:opacity-50',
