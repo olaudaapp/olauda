@@ -1,7 +1,6 @@
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import api, { unwrap } from '@/api/client';
 import type {
   HomeworkAnswer,
   HomeworkQuestionDto,
@@ -13,6 +12,7 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useTaskPermissions } from '@/modules/tasks/composables/useTaskPermissions';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import {
+  saveHomeworkAnswer,
   suggestionKeys,
   suggestionsQuery,
 } from '@/modules/home/utils/suggestionQueries';
@@ -65,17 +65,7 @@ export function useHomeworkQuestion() {
     }: {
       asked: HomeworkQuestionDto;
       answer: HomeworkAnswer;
-    }) =>
-      unwrap(
-        api.PUT('/groups/{group_id}/suggestions/homework-answer', {
-          params: { path: { group_id: groupId } },
-          body: {
-            lessonId: asked.lessonId,
-            lessonDate: asked.lessonDate,
-            answer,
-          },
-        }),
-      ),
+    }) => saveHomeworkAnswer(groupId, asked, answer),
     onMutate: () => {
       void queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<SuggestionsDto>(queryKey);
@@ -96,8 +86,10 @@ export function useHomeworkQuestion() {
         apiErrorMessage(error, t('home.errors.answer_homework_question')),
       );
     },
-    // The member may have had another lesson to ask about.
-    onSettled: () => queryClient.invalidateQueries({ queryKey }),
+    // The member may have had another lesson to ask about, and the answer
+    // tells what is due in the next one.
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: suggestionKeys.all(groupId) }),
   });
 
   function answer(value: HomeworkAnswer) {

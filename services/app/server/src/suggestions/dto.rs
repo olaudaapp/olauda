@@ -1,6 +1,6 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
-use utoipa::ToSchema;
+use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 /// What home suggests to the member just now.
@@ -13,7 +13,40 @@ pub struct SuggestionsDto {
     pub recheck_at: DateTime<Utc>,
 }
 
-/// Asks whether a lesson the member just had gave homework.
+/// One of the group's lessons on a day it takes place.
+#[derive(Debug, Deserialize, IntoParams)]
+#[serde(rename_all = "camelCase")]
+#[into_params(parameter_in = Query)]
+pub struct LessonHomeworkQuery {
+    pub lesson_id: Uuid,
+    pub date: NaiveDate,
+}
+
+/// What the group knows about the homework due in a lesson, beyond the tasks
+/// it has for it.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct LessonHomeworkDto {
+    pub homework: KnownHomework,
+    /// For a member who may tell and has not yet, while it is `unsure`.
+    pub question: Option<HomeworkQuestionDto>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum KnownHomework {
+    /// Nobody can tell: the course's lesson before is still ahead, or there
+    /// was none lately. Also for a lesson that has begun.
+    Unknown,
+    /// The lesson before may have given homework.
+    Unsure,
+    /// It gave homework that nobody has added.
+    Missing,
+    /// It gave none, or none that is not in the group yet.
+    Settled,
+}
+
+/// Asks whether a lesson the member had gave homework.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct HomeworkQuestionDto {

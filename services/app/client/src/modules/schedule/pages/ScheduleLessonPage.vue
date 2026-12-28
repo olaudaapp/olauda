@@ -201,6 +201,7 @@ useGroupCreateContext({
           :lesson="lesson"
           :date="lessonDate"
           :day-lessons="dayLessons"
+          :has-begun="hasBegun"
         />
       </div>
 

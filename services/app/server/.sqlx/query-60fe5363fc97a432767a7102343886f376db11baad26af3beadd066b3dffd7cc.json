@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT answer = 'yes' AS \"has_homework!\"\n               FROM homework_answers\n               WHERE homework_lesson_id = $1 AND user_id = $2 AND answer <> 'dismissed'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "has_homework!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "60fe5363fc97a432767a7102343886f376db11baad26af3beadd066b3dffd7cc"
+}

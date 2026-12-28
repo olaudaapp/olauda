@@ -3038,6 +3038,68 @@
         }
       }
     },
+    "/groups/{group_id}/suggestions/lesson-homework": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "suggestions"
+        ],
+        "summary": "What is known about the homework due in one of the member's lessons, and\nthe question to a member who can tell.",
+        "operationId": "get_lesson_homework",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonHomeworkDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/suggestions/homework-answer": {
       "parameters": [
         {
@@ -3054,7 +3116,7 @@
         "tags": [
           "suggestions"
         ],
-        "summary": "Answers, or dismisses, the question whether a lesson the member had today\ngave homework.",
+        "summary": "Answers, or dismisses, the question whether a lesson the member had gave\nhomework.",
         "operationId": "answer_homework_question",
         "requestBody": {
           "content": {
@@ -10209,7 +10271,7 @@
       },
       "HomeworkQuestionDto": {
         "type": "object",
-        "description": "Asks whether a lesson the member just had gave homework.",
+        "description": "Asks whether a lesson the member had gave homework.",
         "required": [
           "lessonId",
           "lessonDate",
@@ -10820,6 +10882,15 @@
           "practical_exam"
         ]
       },
+      "KnownHomework": {
+        "type": "string",
+        "enum": [
+          "unknown",
+          "unsure",
+          "missing",
+          "settled"
+        ]
+      },
       "LessonDto": {
         "type": "object",
         "description": "A lesson of the weekly timetable.",
@@ -10884,6 +10955,29 @@
           },
           "isDalton": {
             "type": "boolean"
+          }
+        }
+      },
+      "LessonHomeworkDto": {
+        "type": "object",
+        "description": "What the group knows about the homework due in a lesson, beyond the tasks\nit has for it.",
+        "required": [
+          "homework"
+        ],
+        "properties": {
+          "homework": {
+            "$ref": "#/components/schemas/KnownHomework"
+          },
+          "question": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HomeworkQuestionDto",
+                "description": "For a member who may tell and has not yet, while it is `unsure`."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },

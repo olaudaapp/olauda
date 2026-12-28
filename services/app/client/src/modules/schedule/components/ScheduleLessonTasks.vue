@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { Plus } from '@lucide/vue';
@@ -9,6 +9,7 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import { provideTasks } from '@/modules/tasks/composables/useTasks';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { isDueInLesson } from '@/modules/tasks/utils/dueLesson';
+import { useLessonHomework } from '@/modules/schedule/composables/useLessonHomework';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import {
   lessonCourseId,
@@ -27,9 +28,11 @@ const props = defineProps<{
   date: string;
   /** Every lesson of that day, with the week's changes applied. */
   dayLessons: readonly Lesson[];
+  hasBegun: boolean;
 }>();
 
 const { t } = useI18n();
+const emptyTextId = useId();
 const { user } = storeToRefs(useUserStore());
 const groupId = useGroupPageId();
 const { timeZoneOf } = useGroups();
@@ -106,7 +109,50 @@ function addTask() {
   });
 }
 
-const showSkeleton = computed(() => loading.value && initialLoad.value);
+/** Whether homework can still be due in it that nobody has added. */
+const isHomeworkOpen = computed(
+  () => !props.hasBegun && !props.lesson.cancelled && !props.lesson.isDalton,
+);
+const {
+  checking: checkingHomework,
+  homework,
+  isAsked,
+  answer,
+} = useLessonHomework(
+  () => props.lesson,
+  () => props.date,
+  isHomeworkOpen,
+);
+
+/** Without tasks, says there are none only where that is known. */
+const emptyText = computed(() => {
+  if (props.lesson.isDalton) return t('schedule.lesson.no_dalton_tasks');
+  if (homework.value === 'missing')
+    return t('schedule.lesson.homework_missing');
+  if (isAsked.value) return t('schedule.lesson.homework_question');
+  return isHomeworkOpen.value && homework.value !== 'settled'
+    ? t('schedule.lesson.no_tasks_yet')
+    : t('schedule.lesson.no_tasks');
+});
+
+function addHomework() {
+  taskFormModal.openNew(groupId, {
+    category: 'assignment',
+    local: true,
+    prefill: {
+      type: 'homework',
+      subjectId: lessonSubjectId(props.lesson) ?? undefined,
+      courseId: lessonCourseId(props.lesson) ?? undefined,
+      dueDate: props.date,
+    },
+  });
+}
+
+const showSkeleton = computed(
+  () =>
+    (loading.value && initialLoad.value) ||
+    (checkingHomework.value && lessonTasks.value.length === 0),
+);
 
 // Stays in the flow while it folds away, so the rows below follow it up.
 function collapseLeavingRow(el: Element, done: () => void) {
@@ -199,16 +245,31 @@ const {
           {{ t('tasks.errors.load') }}
         </BaseLoadError>
 
-        <p
+        <div
           v-else-if="!loading && lessonTasks.length === 0"
-          class="m-0 py-6 text-center text-on-ghost-muted"
+          class="flex flex-col items-center gap-3 py-6 text-center"
+          :role="isAsked ? 'group' : undefined"
+          :aria-labelledby="isAsked ? emptyTextId : undefined"
         >
-          {{
-            lesson.isDalton
-              ? t('schedule.lesson.no_dalton_tasks')
-              : t('schedule.lesson.no_tasks')
-          }}
-        </p>
+          <p :id="emptyTextId" class="m-0 text-pretty text-on-ghost-muted">
+            {{ emptyText }}
+          </p>
+          <div v-if="isAsked" class="flex gap-2">
+            <BaseButton surface @click="answer(true)">
+              {{ t('common.yes') }}
+            </BaseButton>
+            <BaseButton surface @click="answer(false)">
+              {{ t('common.no') }}
+            </BaseButton>
+          </div>
+          <BaseButton
+            v-else-if="homework === 'missing' && canCreate"
+            surface
+            @click="addHomework"
+          >
+            {{ t('home.suggestions.homework.actions.new_homework') }}
+          </BaseButton>
+        </div>
       </template>
     </div>
 

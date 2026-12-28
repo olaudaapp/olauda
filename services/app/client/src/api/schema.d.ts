@@ -946,6 +946,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/suggestions/lesson-homework": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * What is known about the homework due in one of the member's lessons, and
+         *     the question to a member who can tell.
+         */
+        get: operations["get_lesson_homework"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/suggestions/homework-answer": {
         parameters: {
             query?: never;
@@ -957,8 +979,8 @@ export interface paths {
         };
         get?: never;
         /**
-         * Answers, or dismisses, the question whether a lesson the member had today
-         *     gave homework.
+         * Answers, or dismisses, the question whether a lesson the member had gave
+         *     homework.
          */
         put: operations["answer_homework_question"];
         post?: never;
@@ -3674,7 +3696,7 @@ export interface components {
          * @enum {string}
          */
         HomeworkAnswer: "yes" | "no" | "dismissed";
-        /** @description Asks whether a lesson the member just had gave homework. */
+        /** @description Asks whether a lesson the member had gave homework. */
         HomeworkQuestionDto: {
             /** Format: uuid */
             lessonId: string;
@@ -3909,6 +3931,8 @@ export interface components {
          * @enum {string}
          */
         ItemType: "homework" | "dalton" | "project" | "submission" | "preparation" | "written_exam" | "test" | "oral_exam" | "presentation" | "practical_exam";
+        /** @enum {string} */
+        KnownHomework: "unknown" | "unsure" | "missing" | "settled";
         /** @description A lesson of the weekly timetable. */
         LessonDto: {
             /** Format: uuid */
@@ -3936,6 +3960,14 @@ export interface components {
             courseId?: string | null;
             courseName?: string | null;
             isDalton: boolean;
+        };
+        /**
+         * @description What the group knows about the homework due in a lesson, beyond the tasks
+         *     it has for it.
+         */
+        LessonHomeworkDto: {
+            homework: components["schemas"]["KnownHomework"];
+            question?: components["schemas"]["HomeworkQuestionDto"] | null;
         };
         LinkedProviderDto: {
             provider: string;
@@ -5206,7 +5238,9 @@ export type ItemIdsDto = components['schemas']['ItemIdsDto'];
 export type ItemListDto = components['schemas']['ItemListDto'];
 export type ItemSubjectDto = components['schemas']['ItemSubjectDto'];
 export type ItemType = components['schemas']['ItemType'];
+export type KnownHomework = components['schemas']['KnownHomework'];
 export type LessonDto = components['schemas']['LessonDto'];
+export type LessonHomeworkDto = components['schemas']['LessonHomeworkDto'];
 export type LinkedProviderDto = components['schemas']['LinkedProviderDto'];
 export type Locale = components['schemas']['Locale'];
 export type LocalizedNameDto = components['schemas']['LocalizedNameDto'];
@@ -7487,6 +7521,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuggestionsDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_lesson_homework: {
+        parameters: {
+            query: {
+                lessonId: string;
+                date: string;
+            };
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonHomeworkDto"];
                 };
             };
             /** @description The request failed */

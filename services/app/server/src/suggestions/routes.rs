@@ -10,5 +10,6 @@ pub fn router() -> OpenApiRouter<AppState> {
 pub fn group_router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(get_suggestions))
+        .routes(routes!(get_lesson_homework))
         .routes(routes!(answer_homework_question))
 }

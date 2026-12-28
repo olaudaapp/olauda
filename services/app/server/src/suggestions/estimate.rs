@@ -3,6 +3,7 @@
 //! each member's answer, weighed by how far that member can be trusted. A
 //! course stands in for its teacher.
 
+use super::dto::KnownHomework;
 use crate::common::role::MemberRole;
 
 /// How many of a course's last settled lessons tell what it usually does.
@@ -124,6 +125,30 @@ pub fn worth_asking(homework_added: bool, evidence: &Evidence) -> bool {
     !homework_added && clear_outcome(homework_probability(evidence)) != Some(Outcome::NoHomework)
 }
 
+/// What a member can be told before the course meets again. While that is not
+/// clear, their own answer stands for them: whoever knows of homework can add
+/// it, but there is none only as long as nobody says otherwise.
+pub fn known_homework(
+    homework_added: bool,
+    evidence: &Evidence,
+    own_answer: Option<bool>,
+) -> KnownHomework {
+    if homework_added {
+        return KnownHomework::Settled;
+    }
+    match clear_outcome(homework_probability(evidence)) {
+        Some(Outcome::Homework) => KnownHomework::Missing,
+        Some(Outcome::NoHomework) => KnownHomework::Settled,
+        None => match own_answer {
+            Some(true) => KnownHomework::Missing,
+            Some(false) if evidence.answers.iter().all(|answer| !answer.has_homework) => {
+                KnownHomework::Settled
+            }
+            _ => KnownHomework::Unsure,
+        },
+    }
+}
+
 /// What the lesson turned out to give, once it is over; `None` when that
 /// stayed unclear. The course's record alone tells nothing new about the
 /// lesson, and counting it would only repeat the record.
@@ -203,6 +228,49 @@ mod tests {
     fn homework_nobody_added_yet_is_still_asked_about() {
         let yes = [answer(true), answer(true), answer(true)];
         assert!(worth_asking(false, &evidence(NO_RECORD, &yes)));
+    }
+
+    #[test]
+    fn members_are_told_only_what_is_clear() {
+        let known = |answers: &[Answer], own_answer| {
+            known_homework(false, &evidence(NO_RECORD, answers), own_answer)
+        };
+        let (yes, no) = (answer(true), answer(false));
+
+        assert_eq!(known(&[], None), KnownHomework::Unsure);
+        assert_eq!(known(&[no], None), KnownHomework::Unsure);
+        assert_eq!(known(&[no, no], None), KnownHomework::Settled);
+        assert_eq!(known(&[yes, yes], None), KnownHomework::Missing);
+        assert_eq!(known(&[yes, no], None), KnownHomework::Unsure);
+    }
+
+    #[test]
+    fn a_members_own_answer_stands_until_the_others_say_otherwise() {
+        let known = |answers: &[Answer], own_answer| {
+            known_homework(false, &evidence(NO_RECORD, answers), Some(own_answer))
+        };
+        let (yes, no) = (answer(true), answer(false));
+
+        assert_eq!(known(&[no], false), KnownHomework::Settled);
+        assert_eq!(known(&[no, yes], false), KnownHomework::Unsure);
+        assert_eq!(
+            known(&[no, yes, yes, yes, yes], false),
+            KnownHomework::Missing
+        );
+
+        assert_eq!(known(&[yes], true), KnownHomework::Missing);
+        // They can still add what they know of.
+        assert_eq!(known(&[yes, no], true), KnownHomework::Missing);
+        assert_eq!(known(&[yes, no, no, no, no], true), KnownHomework::Settled);
+    }
+
+    #[test]
+    fn added_homework_leaves_nothing_to_tell() {
+        let yes = [answer(true), answer(true)];
+        assert_eq!(
+            known_homework(true, &evidence(NO_RECORD, &yes), None),
+            KnownHomework::Settled
+        );
     }
 
     #[test]

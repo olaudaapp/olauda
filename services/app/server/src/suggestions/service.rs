@@ -1,5 +1,8 @@
 use super::{
-    dto::{AnswerHomeworkQuestionDto, HomeworkAnswer, HomeworkQuestionDto, SuggestionsDto},
+    dto::{
+        AnswerHomeworkQuestionDto, HomeworkAnswer, HomeworkQuestionDto, KnownHomework,
+        LessonHomeworkDto, LessonHomeworkQuery, SuggestionsDto,
+    },
     estimate::{
         self, Answer, AnswerRecord, COURSE_RECORD_LESSONS, CourseRecord, Evidence, Outcome,
     },
@@ -62,8 +65,7 @@ struct Member {
     dismissed_in_a_row: i64,
 }
 
-/// The group's timetable from today on, as far as a lesson's next one is
-/// looked for.
+/// The group's timetable, with what changes in it from one day to another.
 struct Timetable {
     schedule: ScheduleDto,
     subs: Vec<SubstitutionDto>,
@@ -121,7 +123,7 @@ impl SuggestionService {
         let now = member.now.time();
         let (courses, timetable) = tokio::try_join!(
             self.member_courses(tenant_id, user_id, &member),
-            self.timetable(tenant_id, today),
+            self.timetable(tenant_id, today, days_after(today, MAX_DAYS_TO_NEXT_LESSON)),
         )?;
         let school = timetable.school_days(&member.config);
         let lessons = member_lessons(&school.lessons_on(today), &courses, &school);
@@ -155,8 +157,72 @@ impl SuggestionService {
         })
     }
 
-    /// Records the member's answer to the question about one of today's
-    /// lessons they had.
+    /// What the group knows about the homework due in a lesson, told by the
+    /// course's lesson before it.
+    pub async fn lesson_homework(
+        &self,
+        tc: &TenantContext,
+        LessonHomeworkQuery { lesson_id, date }: LessonHomeworkQuery,
+    ) -> AppResult<LessonHomeworkDto> {
+        const UNKNOWN: LessonHomeworkDto = LessonHomeworkDto {
+            homework: KnownHomework::Unknown,
+            question: None,
+        };
+        let (tenant_id, user_id) = (tc.tenant_id, tc.user.user_id);
+        let member = self.member(tenant_id, user_id).await?;
+        let today = member.now.date();
+        // The lesson before is over by now, and this one is still ahead.
+        if date < today || date > days_after(today, MAX_DAYS_TO_NEXT_LESSON) {
+            return Ok(UNKNOWN);
+        }
+
+        let first_day = days_before(date, MAX_DAYS_TO_NEXT_LESSON);
+        let (courses, timetable) = tokio::try_join!(
+            self.member_courses(tenant_id, user_id, &member),
+            self.timetable(tenant_id, first_day, date),
+        )?;
+        // Without the holidays, the lesson before may never have taken place.
+        if timetable.holidays.is_none() {
+            return Ok(UNKNOWN);
+        }
+        let school = timetable.school_days(&member.config);
+        let lessons = member_lessons(&school.lessons_on(date), &courses, &school);
+        let Some(lesson) = lessons
+            .iter()
+            .find(|lesson| lesson.lesson.id == lesson_id)
+            .filter(|lesson| date.and_time(lesson.starts) > member.now)
+        else {
+            return Ok(UNKNOWN);
+        };
+        let Some((given_on, giving)) = school
+            .previous_lesson(lesson, date, &courses)
+            .filter(|(day, lesson)| day.and_time(lesson.ends) <= member.now)
+        else {
+            return Ok(UNKNOWN);
+        };
+
+        let due = date.and_time(lesson.starts);
+        let occurrence = self
+            .occurrence(tenant_id, &giving, given_on, Some(due))
+            .await?;
+        let (evidence, own_answer) = tokio::try_join!(
+            self.evidence(occurrence.id),
+            self.own_answer(occurrence.id, user_id),
+        )?;
+        let homework =
+            estimate::known_homework(evidence.homework_added, &evidence.evidence(), own_answer);
+        let may_answer =
+            member.role.is_some() && tc.ensure_not_muted().is_ok() && own_answer.is_none();
+
+        Ok(LessonHomeworkDto {
+            homework,
+            question: (homework == KnownHomework::Unsure && may_answer)
+                .then(|| question_about(&giving, given_on, Some(date))),
+        })
+    }
+
+    /// Records the member's answer to the question about a lesson they had,
+    /// today or as long as its course has not met again.
     pub async fn answer_homework_question(
         &self,
         tc: &TenantContext,
@@ -168,29 +234,29 @@ impl SuggestionService {
         if member.role.is_none() {
             return Err(AppError::forbidden("Only members answer suggestions."));
         }
-        let today = member.now.date();
-        if dto.lesson_date != today {
+        let (date, today) = (dto.lesson_date, member.now.date());
+        if date > today || date < days_before(today, MAX_DAYS_TO_NEXT_LESSON) {
             return Err(no_longer_asked());
         }
 
+        let last_day = days_after(date, MAX_DAYS_TO_NEXT_LESSON);
         let (courses, timetable) = tokio::try_join!(
             self.member_courses(tenant_id, user_id, &member),
-            self.timetable(tenant_id, today),
+            self.timetable(tenant_id, date, last_day),
         )?;
         let school = timetable.school_days(&member.config);
-        let lessons = member_lessons(&school.lessons_on(today), &courses, &school);
-        let now = member.now.time();
+        let lessons = member_lessons(&school.lessons_on(date), &courses, &school);
         let lesson = lessons
             .iter()
-            .find(|lesson| lesson.lesson.id == dto.lesson_id && lesson.ends <= now)
+            .find(|lesson| lesson.lesson.id == dto.lesson_id)
+            .filter(|lesson| date.and_time(lesson.ends) <= member.now)
             .ok_or_else(no_longer_asked)?;
+        let next_lesson = school.next_lesson_start(lesson, date);
+        if date != today && next_lesson.is_none_or(|starts| starts <= member.now) {
+            return Err(no_longer_asked());
+        }
         let occurrence = self
-            .occurrence(
-                tenant_id,
-                lesson,
-                today,
-                school.next_lesson_start(lesson, today),
-            )
+            .occurrence(tenant_id, lesson, date, next_lesson)
             .await?;
 
         let mut tx = self.db.begin().await?;
@@ -273,15 +339,11 @@ impl SuggestionService {
             }
             let evidence = self.evidence(occurrence.id).await?;
             if estimate::worth_asking(evidence.homework_added, &evidence.evidence()) {
-                return Ok(Some(HomeworkQuestionDto {
-                    lesson_id: lesson.lesson.id,
-                    lesson_date: today,
-                    subject_id: lesson.subject_id,
-                    subject_name: lesson.lesson.subject_name.clone().unwrap_or_default(),
-                    course_id: lesson.lesson.course_id,
-                    course_name: lesson.lesson.course_name.clone(),
-                    next_lesson_date: next_lesson.map(|starts| starts.date()),
-                }));
+                return Ok(Some(question_about(
+                    lesson,
+                    today,
+                    next_lesson.map(|starts| starts.date()),
+                )));
             }
         }
 
@@ -349,17 +411,19 @@ impl SuggestionService {
         ))
     }
 
-    async fn timetable(&self, tenant_id: Uuid, today: NaiveDate) -> AppResult<Timetable> {
-        let last_day = today
-            .checked_add_days(Days::new(MAX_DAYS_TO_NEXT_LESSON))
-            .unwrap_or(today);
+    async fn timetable(
+        &self,
+        tenant_id: Uuid,
+        first_day: NaiveDate,
+        last_day: NaiveDate,
+    ) -> AppResult<Timetable> {
         let (schedule, subs, holidays) = tokio::join!(
             self.schedules.get_schedule(tenant_id, None),
             self.schedules.get_subs(
                 tenant_id,
-                weeks_between(monday_of(today), monday_of(last_day))
+                weeks_between(monday_of(first_day), monday_of(last_day))
             ),
-            self.holidays_between(tenant_id, today, last_day),
+            self.holidays_between(tenant_id, first_day, last_day),
         );
 
         Ok(Timetable {
@@ -474,6 +538,20 @@ impl SuggestionService {
             id: recorded.id,
             settled: recorded.settled,
         })
+    }
+
+    /// Whether the member said the lesson gave homework; `None` without an
+    /// answer, or if they dismissed the question.
+    async fn own_answer(&self, occurrence_id: Uuid, user_id: Uuid) -> AppResult<Option<bool>> {
+        Ok(sqlx::query_scalar!(
+            r#"SELECT answer = 'yes' AS "has_homework!"
+               FROM homework_answers
+               WHERE homework_lesson_id = $1 AND user_id = $2 AND answer <> 'dismissed'"#,
+            occurrence_id,
+            user_id
+        )
+        .fetch_optional(&self.db)
+        .await?)
     }
 
     async fn evidence(&self, occurrence_id: Uuid) -> AppResult<LessonEvidence> {
@@ -629,6 +707,30 @@ impl SuggestionService {
         .fetch_one(&self.db)
         .await?)
     }
+}
+
+fn question_about(
+    lesson: &HadLesson,
+    date: NaiveDate,
+    next_lesson_date: Option<NaiveDate>,
+) -> HomeworkQuestionDto {
+    HomeworkQuestionDto {
+        lesson_id: lesson.lesson.id,
+        lesson_date: date,
+        subject_id: lesson.subject_id,
+        subject_name: lesson.lesson.subject_name.clone().unwrap_or_default(),
+        course_id: lesson.lesson.course_id,
+        course_name: lesson.lesson.course_name.clone(),
+        next_lesson_date,
+    }
+}
+
+fn days_after(date: NaiveDate, days: u64) -> NaiveDate {
+    date.checked_add_days(Days::new(days)).unwrap_or(date)
+}
+
+fn days_before(date: NaiveDate, days: u64) -> NaiveDate {
+    date.checked_sub_days(Days::new(days)).unwrap_or(date)
 }
 
 fn next_day(date: NaiveDate) -> NaiveDate {

@@ -1,5 +1,5 @@
 //! The lessons a member had on a day, as the homework question looks at them,
-//! and when a lesson's course meets next.
+//! and when a lesson's course meets next or met before.
 
 use crate::{
     group::dto::ScheduleConfigDto,
@@ -93,6 +93,26 @@ impl<'a> SchoolDays<'a> {
             })
     }
 
+    /// The member's last lesson of the course before the lesson on the day,
+    /// which is the one to have given what is due in it, and its day.
+    pub fn previous_lesson(
+        &self,
+        lesson: &HadLesson,
+        date: NaiveDate,
+        courses: &MemberCourses,
+    ) -> Option<(NaiveDate, HadLesson<'a>)> {
+        (0..=MAX_DAYS_TO_NEXT_LESSON)
+            .filter_map(|back| date.checked_sub_days(Days::new(back)))
+            .find_map(|day| {
+                member_lessons(&self.lessons_on(day), courses, self)
+                    .into_iter()
+                    .filter(|other| lesson.shares_course_with(other.lesson))
+                    .filter(|other| day != date || other.starts < lesson.starts)
+                    .max_by_key(|other| other.starts)
+                    .map(|other| (day, other))
+            })
+    }
+
     fn times(&self, lesson: &DayLesson) -> Option<(NaiveTime, NaiveTime)> {
         lesson_span(self.config, lesson.weekday, lesson.period, lesson.periods)
     }
@@ -108,14 +128,17 @@ pub struct HadLesson<'a> {
 }
 
 impl HadLesson<'_> {
+    fn meets_again_in(&self, other: &DayLesson) -> bool {
+        takes_place_for_its_subject(other) && self.shares_course_with(other.lesson)
+    }
+
     /// Whether another lesson continues this one's course: the same subject,
     /// and the same course unless either is for the whole subject.
-    fn meets_again_in(&self, other: &DayLesson) -> bool {
-        takes_place_for_its_subject(other)
-            && other.lesson.subject_id == Some(self.subject_id)
+    fn shares_course_with(&self, other: &LessonDto) -> bool {
+        other.subject_id == Some(self.subject_id)
             && (self.lesson.course_id.is_none()
-                || other.lesson.course_id.is_none()
-                || other.lesson.course_id == self.lesson.course_id)
+                || other.course_id.is_none()
+                || other.course_id == self.lesson.course_id)
     }
 }
 
@@ -372,6 +395,61 @@ mod tests {
             school.next_lesson_start(monday, date(MONDAY)),
             Some(date("2026-12-07").and_time(time("08:00")))
         );
+    }
+
+    #[test]
+    fn the_previous_lesson_is_the_last_one_the_member_had() {
+        let lessons = [
+            lesson(1, 1, 1, MATH, Some(MATH_LK)),
+            lesson(2, 2, 1, MATH, Some(MATH_GK)),
+            lesson(3, 3, 1, MATH, None),
+            lesson(4, 3, 5, MATH, Some(MATH_LK)),
+        ];
+        let config = config();
+        let school = SchoolDays {
+            lessons: &lessons,
+            subs: &[],
+            config: &config,
+            holidays: &[],
+        };
+        let courses = MemberCourses::new([(MATH, MATH_LK)], [MATH]);
+        let wednesday = date("2026-11-25");
+        let had = had_on(&school, wednesday, &courses);
+        let previous = |id: u128| {
+            let lesson = had
+                .iter()
+                .find(|had| had.lesson.id.as_u128() == id)
+                .unwrap();
+            school
+                .previous_lesson(lesson, wednesday, &courses)
+                .map(|(day, had)| (day, had.lesson.id.as_u128()))
+        };
+
+        // Tuesday's lesson is another course's.
+        assert_eq!(previous(3), Some((date(MONDAY), 1)));
+        assert_eq!(previous(4), Some((wednesday, 3)));
+    }
+
+    #[test]
+    fn the_previous_lesson_is_one_that_took_place() {
+        let lessons = [lesson(1, 1, 1, MATH, None), lesson(2, 3, 1, MATH, None)];
+        let mut cancelled = change(1, date("2026-11-30"));
+        cancelled.cancelled = true;
+        let subs = [cancelled];
+        let config = config();
+        let holidays = [holiday("2026-11-25", "2026-11-27")];
+        let school = SchoolDays {
+            lessons: &lessons,
+            subs: &subs,
+            config: &config,
+            holidays: &holidays,
+        };
+        let courses = MemberCourses::default();
+        let wednesday = date("2026-12-02");
+        let had = had_on(&school, wednesday, &courses);
+
+        let previous = school.previous_lesson(&had[0], wednesday, &courses);
+        assert_eq!(previous.map(|(day, _)| day), Some(date(MONDAY)));
     }
 
     #[test]

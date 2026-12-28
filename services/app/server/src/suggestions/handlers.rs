@@ -1,5 +1,5 @@
 use super::{
-    dto::{AnswerHomeworkQuestionDto, SuggestionsDto},
+    dto::{AnswerHomeworkQuestionDto, LessonHomeworkDto, LessonHomeworkQuery, SuggestionsDto},
     service::SuggestionService,
 };
 use crate::{
@@ -7,7 +7,11 @@ use crate::{
     error::AppResult,
     state::AppState,
 };
-use axum::{Json, extract::State, http::StatusCode};
+use axum::{
+    Json,
+    extract::{Query, State},
+    http::StatusCode,
+};
 
 /// What home suggests to the member just now.
 #[utoipa::path(
@@ -25,8 +29,29 @@ pub async fn get_suggestions(
     ))
 }
 
-/// Answers, or dismisses, the question whether a lesson the member had today
-/// gave homework.
+/// What is known about the homework due in one of the member's lessons, and
+/// the question to a member who can tell.
+#[utoipa::path(
+    get,
+    path = "/suggestions/lesson-homework",
+    tag = "suggestions",
+    params(LessonHomeworkQuery),
+    responses((status = 200, body = LessonHomeworkDto)),
+)]
+pub async fn get_lesson_homework(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Query(query): Query<LessonHomeworkQuery>,
+) -> AppResult<Json<LessonHomeworkDto>> {
+    Ok(Json(
+        SuggestionService::from_state(&s)
+            .lesson_homework(&tc, query)
+            .await?,
+    ))
+}
+
+/// Answers, or dismisses, the question whether a lesson the member had gave
+/// homework.
 #[utoipa::path(
     put,
     path = "/suggestions/homework-answer",

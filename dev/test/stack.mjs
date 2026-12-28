@@ -7,6 +7,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { PASSWORD } from '../config.mjs';
 import { authenticatorCode, document, png } from './fixtures.mjs';
 
+const isoDate = (day) =>
+  [day.getFullYear(), day.getMonth() + 1, day.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');
+
 const cookies = (response) =>
   response.headers
     .getSetCookie()
@@ -210,6 +215,43 @@ export async function checkStack(config) {
     } finally {
       await api(jonas, 'DELETE', `/groups/${id}`);
     }
+  });
+  await check('a lesson ahead asks about its homework only once', async () => {
+    const ben = await signIn('ben');
+    const { lessons } = await api(ben, 'GET', `/groups/${tenth.id}/schedule`);
+    const homeworkOf = (lessonId, date) =>
+      api(
+        ben,
+        'GET',
+        `/groups/${tenth.id}/suggestions/lesson-homework?lessonId=${lessonId}&date=${date}`,
+      );
+    const week = Array.from({ length: 7 }, (_, ahead) => {
+      const day = new Date();
+      day.setDate(day.getDate() + ahead + 1);
+      return { date: isoDate(day), weekday: day.getDay() || 7 };
+    });
+    for (const { date, weekday } of week) {
+      for (const { id } of lessons.filter(({ day }) => day === weekday)) {
+        const { question } = await homeworkOf(id, date);
+        if (!question) continue;
+        await api(
+          ben,
+          'PUT',
+          `/groups/${tenth.id}/suggestions/homework-answer`,
+          {
+            lessonId: question.lessonId,
+            lessonDate: question.lessonDate,
+            answer: 'yes',
+          },
+        );
+        const answered = await homeworkOf(id, date);
+        return expect(
+          !answered.question && answered.homework === 'missing',
+          `Afterwards: ${JSON.stringify(answered)}`,
+        );
+      }
+    }
+    throw new Error('No lesson of the next seven days was asked about');
   });
   await check('an invite link has a preview, an unknown one none', async () => {
     const invites = await api(
