@@ -15,6 +15,8 @@ const props = defineProps<{
   fileUploadError: string;
   canAttachFiles: boolean;
   canRemoveFile: (file: TaskFile) => boolean;
+  /** The file being deleted. */
+  removingId: string | null;
 }>();
 const emit = defineEmits<{
   pick: [];
@@ -124,6 +126,7 @@ function openFile(index: number) {
               variant="danger"
               :icon="X"
               size="xs"
+              :loading="file.id === removingId"
               :aria-label="t('common.actions.delete')"
               @click="emit('remove', file)"
             />

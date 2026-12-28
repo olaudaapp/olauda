@@ -26,6 +26,10 @@ vi.mock('@/common/composables/useToast', () => ({
       }),
     }),
 }));
+const confirmModal = vi.hoisted(() => ({ ask: vi.fn() }));
+vi.mock('@/shell/stores/useConfirmModal', () => ({
+  useConfirmModal: () => confirmModal,
+}));
 vi.mock('@/modules/account/stores/useUserStore', () => ({
   useUserStore: () => ({ user: { id: 'me' }, isSuperadmin: false }),
 }));
@@ -58,14 +62,16 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function uploadTo(groupId: string, apply: () => void) {
+const detach = vi.fn();
+
+function uploadsOf(groupId: string) {
   const app = createApp({});
   app.use(VueQueryPlugin, { queryClient: new QueryClient() });
-  const { uploadFiles } = app.runWithContext(() =>
+  return app.runWithContext(() =>
     scope.run(() =>
       useAttachmentUpload(ref(groupId), {
         attach: vi.fn(),
-        detach: vi.fn(),
+        detach,
         invalidate: vi.fn(),
         quotaMessages: {
           own: { reached: '', exceeded: '' },
@@ -74,12 +80,14 @@ async function uploadTo(groupId: string, apply: () => void) {
       }),
     ),
   )!;
-  return uploadFiles([worksheet], {
+}
+
+const uploadTo = (groupId: string, apply: () => void) =>
+  uploadsOf(groupId).uploadFiles([worksheet], {
     draft: { kind: 'note', today: '2026-12-21', apply },
     quota: () => undefined,
     held: [],
   });
-}
 
 it('drafts from the files where the group uses AI processing', async () => {
   const apply = vi.fn();
@@ -94,4 +102,21 @@ it('only stores the files where the group does without it', async () => {
   expect(files.uploadTaskFile).toHaveBeenCalledWith('without-ai', worksheet);
   expect(files.uploadFilesForDraft).not.toHaveBeenCalled();
   expect(apply).not.toHaveBeenCalled();
+});
+
+it('deletes a file only once that is confirmed', async () => {
+  const { removeAttachment, removingId } = uploadsOf('with-ai');
+
+  confirmModal.ask.mockResolvedValue(false);
+  expect(await removeAttachment('task', 'file')).toBe(false);
+  expect(detach).not.toHaveBeenCalled();
+
+  confirmModal.ask.mockResolvedValue(true);
+  detach.mockImplementation(() => {
+    expect(removingId.value).toBe('file');
+    return Promise.resolve();
+  });
+  expect(await removeAttachment('task', 'file')).toBe(true);
+  expect(detach).toHaveBeenCalledWith('with-ai', 'task', 'file');
+  expect(removingId.value).toBeNull();
 });

@@ -1,6 +1,4 @@
 import { reactive, ref, type Ref } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { Attachment, Task } from '@/modules/tasks/types';
 import { chooseFiles } from '@/modules/tasks/utils/acceptedFiles';
 import type { TaskPermissions } from './useTaskPermissions';
@@ -18,9 +16,6 @@ export function useTaskFiles({
   fileUpload,
   permissions,
 }: TaskFilesOptions) {
-  const { t } = useI18n();
-  const confirmModal = useConfirmModal();
-
   const fileMenu = reactive({
     visible: false,
     x: 0,
@@ -29,7 +24,6 @@ export function useTaskFiles({
     file: null as Attachment | null,
   });
 
-  const deletingFile = ref(false);
   const infoFile = ref<Attachment | null>(null);
 
   function handleFileContextMenu(
@@ -80,21 +74,10 @@ export function useTaskFiles({
 
   async function triggerFileDelete() {
     const { file, item: task } = fileMenu;
-    if (!file || !task || deletingFile.value) return;
+    if (!file || !task) return;
 
     closeFileMenu();
-
-    const isConfirmed = await confirmModal.ask({
-      title: t('tasks.confirm_delete_file.title'),
-      content: t('tasks.confirm_delete_file.description'),
-      submitText: t('common.actions.delete'),
-      danger: true,
-    });
-    if (!isConfirmed) return;
-
-    deletingFile.value = true;
     await fileUpload.removeAttachment(task.id, file.id);
-    deletingFile.value = false;
   }
 
   return {

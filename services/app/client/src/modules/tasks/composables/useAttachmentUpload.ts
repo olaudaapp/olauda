@@ -18,6 +18,7 @@ import type {
 import { useToast } from '@/common/composables/useToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { TaskFile } from '@/modules/tasks/types';
 import {
   isAcceptedFile,
@@ -87,6 +88,7 @@ export function useAttachmentUpload(
 ) {
   const { t } = useI18n();
   const toast = useToast();
+  const confirmModal = useConfirmModal();
   const userStore = useUserStore();
   const { usesAiProcessing } = useGroups();
   // Until the limits arrive, the server alone checks them.
@@ -94,6 +96,8 @@ export function useAttachmentUpload(
 
   const uploading = ref(false);
   const uploadError = ref('');
+  /** The attachment being deleted, once that was confirmed. */
+  const removingId = ref<string | null>(null);
 
   const invalidate = () => void owner.invalidate(toValue(groupId));
 
@@ -391,14 +395,30 @@ export function useAttachmentUpload(
     }
   }
 
-  /** Resolves to whether the attachment is gone. */
+  /**
+   * Asks first, wherever the file is deleted from: it is gone at once and for
+   * everyone, even if the form around it is cancelled. Resolves to whether
+   * the attachment is gone.
+   */
   async function removeAttachment(ownerId: string, attachmentId: string) {
+    if (removingId.value) return false;
+    const isConfirmed = await confirmModal.ask({
+      title: t('tasks.confirm_delete_file.title'),
+      content: t('tasks.confirm_delete_file.description'),
+      submitText: t('common.actions.delete'),
+      danger: true,
+    });
+    if (!isConfirmed) return false;
+
+    removingId.value = attachmentId;
     try {
       await attachmentRemoval.mutateAsync({ ownerId, attachmentId });
       return true;
     } catch (e) {
       toast.error(apiErrorMessage(e, t('tasks.errors.delete_file')));
       return false;
+    } finally {
+      removingId.value = null;
     }
   }
 
@@ -406,6 +426,7 @@ export function useAttachmentUpload(
     uploading,
     uploadError,
     uploadFiles,
+    removingId,
     removeAttachment,
   };
 }

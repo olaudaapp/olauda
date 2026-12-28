@@ -81,6 +81,7 @@ export function useTaskFileUpload(groupId: MaybeRefOrGetter<string>) {
     uploading: upload.uploading,
     uploadError: upload.uploadError,
     uploadFiles,
+    removingId: upload.removingId,
     removeAttachment: upload.removeAttachment,
   };
 }

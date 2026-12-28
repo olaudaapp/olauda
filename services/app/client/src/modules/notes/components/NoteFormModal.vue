@@ -296,6 +296,7 @@ const {
   uploading: filesUploading,
   uploadError: fileUploadError,
   uploadFiles,
+  removingId,
   removeAttachment,
 } = useNoteFileUpload(groupId);
 
@@ -620,6 +621,7 @@ onMounted(() => {
         :file-upload-error="fileUploadError"
         :can-attach-files="canAttachFiles"
         :can-remove-file="canRemoveFile"
+        :removing-id="removingId"
         @pick="pickFiles"
         @scan="scanFiles"
         @remove="removeFile"
