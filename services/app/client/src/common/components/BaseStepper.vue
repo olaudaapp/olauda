@@ -26,14 +26,16 @@ function stepBy(direction: 1 | -1) {
 <template>
   <span
     role="group"
-    class="flex items-stretch w-fit rounded-full border border-ghost-border bg-surface shadow-input"
+    class="isolate flex items-stretch w-fit rounded-full bg-ghost-hover"
   >
+    <!-- Both touch targets are wider than their halves. Minus lies over that of
+         plus and moves its own outwards, so each half answers up to its edge. -->
     <BaseButton
       size="sm"
       :icon="Minus"
       :disabled="value <= min"
       :aria-label="decrementLabel"
-      class="rounded-r-none px-3"
+      class="z-1 rounded-r-none px-3 after:-ml-1"
       @click="stepBy(-1)"
     />
     <span aria-hidden="true" class="my-1.5 w-px bg-ghost-border" />

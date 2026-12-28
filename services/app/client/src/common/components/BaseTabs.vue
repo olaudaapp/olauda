@@ -151,7 +151,7 @@ const structure = computed(() => props.items.map((item) => item.id).join('\n'));
 const tabClass = computed(() =>
   isTabBar.value
     ? 'flex grow basis-0 items-center justify-center whitespace-nowrap px-[min(var(--tab-padding),var(--tab-slack,var(--tab-padding)))] py-1.5 text-2xs font-medium sm:py-1 sm:text-xs'
-    : 'flex min-h-9 min-w-9 shrink-0 grow items-center justify-center whitespace-nowrap px-3.5 py-2 text-sm/4 font-medium first:pl-5 last:pr-5',
+    : 'flex min-h-8 min-w-8 shrink-0 grow items-center justify-center whitespace-nowrap px-3.5 py-1.5 text-sm/4 font-medium first:pl-5 last:pr-5',
 );
 const contentClass = computed(() =>
   isTabBar.value
@@ -946,96 +946,101 @@ onBeforeUnmount(() => {
     <BaseGlass v-if="isTabBar && surface" />
     <div
       ref="barRef"
-      class="relative isolate flex max-w-full overflow-x-auto overflow-y-hidden rounded-full border scrollbar-hide select-none [-webkit-touch-callout:none]"
+      class="relative isolate flex max-w-full overflow-x-auto overflow-y-hidden rounded-full border border-transparent scrollbar-hide select-none [-webkit-touch-callout:none]"
       :class="[
         isTabBar
-          ? 'border-transparent p-1 sm:h-10'
-          : 'border-ghost-border bg-surface shadow-input has-focus-visible:focus-outline',
+          ? 'p-1 sm:h-10'
+          : 'bg-ghost-hover has-focus-visible:focus-outline',
         'w-full',
         isDragging && 'cursor-grabbing **:cursor-grabbing',
       ]"
       @pointerdown="onPointerDown"
       @click.capture="onClickCapture"
     >
-      <div
-        ref="rowRef"
-        :role="isTabBar ? undefined : 'radiogroup'"
-        :aria-label="isTabBar ? undefined : label"
-        data-tabs-row
-        class="relative grid overflow-x-clip"
-        :class="isTabBar ? 'w-full' : 'w-full min-w-max'"
-        :style="tabSlack === null ? undefined : { '--tab-slack': px(tabSlack) }"
-      >
-        <div ref="tabsRef" class="col-start-1 row-start-1 flex">
-          <component
-            :is="isTabBar ? 'button' : 'label'"
-            v-for="(item, index) in items"
-            :key="item.id"
-            v-bind="isTabBar ? pageTabAttrs(item, index) : undefined"
-            data-tab
-            class="relative cursor-pointer touch-target after:min-h-12 after:min-w-12"
-            :class="[
-              tabClass,
-              touchAction(index),
-              isTabBar
-                ? 'rounded-full text-on-ghost focus-visible:-outline-offset-2 forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:forced-color-adjust-none'
-                : 'text-on-ghost-muted transition-hover hover:text-on-ghost',
-            ]"
-          >
-            <input
-              v-if="!isTabBar"
-              type="radio"
-              class="sr-only"
-              :name="groupName"
-              :value="item.id"
-              :checked="item.id === activeId"
-              @change="onChange(index)"
-            />
-            <span :class="contentClass" :style="contentStyle(index)">
-              <component
-                :is="tabIcon(item.icon)"
-                v-if="item.icon"
-                class="shrink-0"
-                :class="isTabBar && 'sm:size-5'"
-                :size="isTabBar ? 24 : 20"
-                :stroke-width="1.8"
-                aria-hidden="true"
-              />
-              <span>{{ item.label }}</span>
-            </span>
-          </component>
-        </div>
-
-        <!-- The pill, clipped to its shape: a background behind the tab bar,
-             the same row in the active colours over segmented tabs -->
+      <!-- Keeps the pill 4px inside the track, the bar's border included. It
+           scrolls along, so a row that overflows has it at both ends. -->
+      <div :class="isTabBar ? 'contents' : 'w-full min-w-max p-[3px]'">
         <div
-          ref="pillRef"
-          class="pointer-events-none relative col-start-1 row-start-1 flex [clip-path:inset(0_100%_0_0)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
-          :class="
-            isTabBar
-              ? '-z-1 bg-ghost-hover opacity-[var(--tabs-pill-opacity,1)]'
-              : 'z-1 bg-action text-on-action'
+          ref="rowRef"
+          :role="isTabBar ? undefined : 'radiogroup'"
+          :aria-label="isTabBar ? undefined : label"
+          data-tabs-row
+          class="relative grid w-full overflow-x-clip"
+          :style="
+            tabSlack === null ? undefined : { '--tab-slack': px(tabSlack) }
           "
-          aria-hidden="true"
         >
-          <template v-if="!isTabBar">
-            <span
+          <div ref="tabsRef" class="col-start-1 row-start-1 flex">
+            <component
+              :is="isTabBar ? 'button' : 'label'"
               v-for="(item, index) in items"
               :key="item.id"
-              :class="tabClass"
+              v-bind="isTabBar ? pageTabAttrs(item, index) : undefined"
+              data-tab
+              class="relative cursor-pointer touch-target after:min-h-12 after:min-w-12"
+              :class="[
+                tabClass,
+                touchAction(index),
+                isTabBar
+                  ? 'rounded-full text-on-ghost focus-visible:-outline-offset-2 forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:forced-color-adjust-none'
+                  : 'text-on-ghost-muted transition-hover hover:text-on-ghost',
+              ]"
             >
+              <input
+                v-if="!isTabBar"
+                type="radio"
+                class="sr-only"
+                :name="groupName"
+                :value="item.id"
+                :checked="item.id === activeId"
+                @change="onChange(index)"
+              />
               <span :class="contentClass" :style="contentStyle(index)">
                 <component
                   :is="tabIcon(item.icon)"
                   v-if="item.icon"
                   class="shrink-0"
-                  :size="20"
+                  :class="isTabBar && 'sm:size-5'"
+                  :size="isTabBar ? 24 : 20"
                   :stroke-width="1.8"
+                  aria-hidden="true"
                 />
                 <span>{{ item.label }}</span>
               </span>
-            </span>
-          </template>
+            </component>
+          </div>
+
+          <!-- The pill, clipped to its shape: a background behind the tab bar,
+               the same row in the active colours over segmented tabs -->
+          <div
+            ref="pillRef"
+            class="pointer-events-none relative col-start-1 row-start-1 flex [clip-path:inset(0_100%_0_0)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
+            :class="
+              isTabBar
+                ? '-z-1 bg-ghost-hover opacity-[var(--tabs-pill-opacity,1)]'
+                : 'z-1 bg-ghost-press text-on-ghost'
+            "
+            aria-hidden="true"
+          >
+            <template v-if="!isTabBar">
+              <span
+                v-for="(item, index) in items"
+                :key="item.id"
+                :class="tabClass"
+              >
+                <span :class="contentClass" :style="contentStyle(index)">
+                  <component
+                    :is="tabIcon(item.icon)"
+                    v-if="item.icon"
+                    class="shrink-0"
+                    :size="20"
+                    :stroke-width="1.8"
+                  />
+                  <span>{{ item.label }}</span>
+                </span>
+              </span>
+            </template>
+          </div>
         </div>
       </div>
     </div>
