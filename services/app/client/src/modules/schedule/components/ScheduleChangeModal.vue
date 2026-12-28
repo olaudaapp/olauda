@@ -13,6 +13,8 @@ const props = defineProps<{
   weekStart: string;
   /** The lesson's date in that week. */
   dayLabel: string;
+  /** The course whose lesson was opened, which a new change starts out for. */
+  courseId?: string | null;
   /** Offers to delete the change. */
   deletable?: boolean;
 }>();
@@ -39,6 +41,7 @@ const {
   toRef(props, 'lesson'),
   toRef(props, 'change'),
   toRef(props, 'weekStart'),
+  toRef(props, 'courseId'),
 );
 
 async function submit() {

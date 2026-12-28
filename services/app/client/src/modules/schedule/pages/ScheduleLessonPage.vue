@@ -237,6 +237,7 @@ useGroupCreateContext({
       :change="existingChange"
       :week-start="weekStart"
       :day-label="scheduledDayHeading"
+      :course-id="lesson?.courseId"
       @close="isChanging = false"
       @saved="isChanging = false"
     />

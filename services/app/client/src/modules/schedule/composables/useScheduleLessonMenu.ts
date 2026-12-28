@@ -170,6 +170,7 @@ export function useScheduleLessonMenu(schedule: ScheduleOfLessonMenu) {
     change: changingExistingChange.value,
     weekStart: changingWeekStart.value,
     dayLabel: changingDayHeading.value,
+    courseId: changing.value?.lesson.courseId,
   }));
 
   return {

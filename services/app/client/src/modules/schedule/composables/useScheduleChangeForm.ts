@@ -8,44 +8,16 @@ import { useToast } from '@/common/composables/useToast';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useScheduleDisplay } from './useScheduleDisplay';
 import type { Lesson, Substitution } from '@/modules/schedule/types';
+import {
+  changeFormOf,
+  emptyChangeForm,
+} from '@/modules/schedule/utils/changeForm';
 import { findLessonSubject } from '@/modules/schedule/utils/lesson';
 import { scheduleKeys } from '@/modules/schedule/utils/scheduleQueries';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { courseOptionLabel } from '@/modules/courses/utils/subjectLabels';
 
 type ScheduleChange = Omit<ScheduleSubDto, 'lessonId' | 'weekStart'>;
-
-// A cleared number input hands `v-model.number` back an empty string.
-const emptyChangeForm = () => ({
-  courseId: '',
-  subject: '',
-  room: '',
-  slot: '' as number | '',
-  duration: '' as number | '',
-  day: null as number | null,
-  cancelled: false,
-});
-
-type ChangeForm = ReturnType<typeof emptyChangeForm>;
-
-/**
- * The form as the lesson's existing change fills it in. The lesson's own day
- * stands for "no change", just as the day picker treats it.
- */
-function changeFormOf(lesson: Lesson, change: Substitution | null): ChangeForm {
-  const form = { ...emptyChangeForm(), courseId: lesson.courseId ?? '' };
-  if (!change) return form;
-  const day = change.day ?? null;
-  return {
-    courseId: change.courseId ?? form.courseId,
-    subject: change.subject ?? '',
-    room: change.room ?? '',
-    slot: change.slot ?? '',
-    duration: change.duration ?? '',
-    day: day === lesson.day ? null : day,
-    cancelled: change.cancelled,
-  };
-}
 
 /**
  * The change an admin enters for one lesson of the group's schedule in one
@@ -56,6 +28,7 @@ export function useScheduleChangeForm(
   lesson: Ref<Lesson | null>,
   existingChange: Ref<Substitution | null>,
   weekStart: Ref<string>,
+  shownCourseId: Ref<string | null | undefined>,
 ) {
   const i18n = useI18n();
   const { t } = i18n;
@@ -77,24 +50,29 @@ export function useScheduleChangeForm(
     () => !schedulesCoursesIndividually.value,
   );
 
-  // Only opening another lesson resets the form; the change reloading while
-  // the modal is open must not wipe what is being typed.
-  watch(
-    lesson,
-    (opened) => {
-      if (!opened) return;
-      form.value = changeFormOf(opened, existingChange.value);
-      savedPayload.value = JSON.stringify(changesPayload());
-    },
-    { immediate: true },
-  );
-
   const lessonSubjectName = computed(() =>
     lesson.value ? getDisplayName(lesson.value) || t('common.unknown') : '',
   );
 
   const lessonSubject = computed(() =>
     lesson.value ? findLessonSubject(lesson.value, subjects.value) : undefined,
+  );
+
+  // Only opening another lesson resets the form; the change reloading while
+  // the modal is open must not wipe what is being typed.
+  watch(
+    lesson,
+    (opened) => {
+      if (!opened) return;
+      form.value = changeFormOf(
+        opened,
+        existingChange.value,
+        shownCourseId.value ?? null,
+        lessonSubject.value?.courses ?? [],
+      );
+      savedPayload.value = JSON.stringify(changesPayload());
+    },
+    { immediate: true },
   );
 
   // Only a lesson standing for every course of its subject can narrow the
