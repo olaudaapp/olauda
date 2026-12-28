@@ -1,6 +1,14 @@
 {
   "title": "Home",
   "description": "Today at a glance",
+  "setup": {
+    "title": "Finish Setting Up Your Group",
+    "descriptions": {
+      "method": "The schedule is still missing. A photo of it is enough.",
+      "times": "The schedule is still missing. Start with its times and breaks.",
+      "lessons": "The times are set, but the subjects are still missing."
+    }
+  },
   "invite": {
     "titles": {
       "any": [

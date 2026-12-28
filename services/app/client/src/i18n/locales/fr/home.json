@@ -1,6 +1,14 @@
 {
   "title": "Accueil",
   "description": "La journée en un coup d’œil",
+  "setup": {
+    "title": "Terminer la configuration du groupe",
+    "descriptions": {
+      "method": "Il manque encore l’emploi du temps. Une photo suffit.",
+      "times": "Il manque encore l’emploi du temps. Commence par les horaires et les pauses.",
+      "lessons": "Les horaires sont prêts, mais il manque encore les matières."
+    }
+  },
   "invite": {
     "titles": {
       "any": [

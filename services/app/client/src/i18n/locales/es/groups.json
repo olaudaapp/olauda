@@ -31,6 +31,16 @@
       "detected": "Seleccionada automáticamente según tu ubicación."
     }
   },
+  "setup": {
+    "title": "Configurar grupo",
+    "invite": {
+      "titles": {
+        "regular": "Invitar a tu sección",
+        "abitur": "Invitar a tu promoción"
+      },
+      "description": "Envía este enlace al chat del grupo o deja que los demás escaneen el código. Quien tenga el enlace puede unirse."
+    }
+  },
   "picture": {
     "confirm_delete": {
       "title": "¿Eliminar imagen del grupo?",

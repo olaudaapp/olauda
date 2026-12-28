@@ -80,6 +80,36 @@ export function useGroupScheduleAdmin() {
       ]),
   });
 
+  const saveTimesOnly = useMutation({
+    mutationFn: ({
+      config,
+      schoolDays,
+    }: {
+      config: ScheduleConfig;
+      schoolDays: readonly number[];
+    }) =>
+      unwrap(
+        api.PUT('/groups/{group_id}/admin/schedule/times', {
+          params: { path: { group_id: groupId } },
+          body: {
+            scheduleConfig: scheduleConfigPayload(config),
+            schoolDays: [...schoolDays],
+          },
+        }),
+      ),
+    // The session's group list carries them.
+    onSuccess: () => checkAuthStatus(),
+  });
+
+  /**
+   * Keeps the times of a schedule without lessons, for its setup to go on from
+   * there another time. Fails silently, since they are saved with the lessons
+   * again.
+   */
+  function saveTimes(config: ScheduleConfig, schoolDays: readonly number[]) {
+    saveTimesOnly.mutate({ config, schoolDays });
+  }
+
   /** Saves the whole schedule; the group keeps its school days without any given. */
   async function saveScheduleBatch(
     updatedLessons: Lesson[],
@@ -103,5 +133,6 @@ export function useGroupScheduleAdmin() {
     loadLessons: () => void query.refetch(),
     savingScheduleConfig: save.isPending,
     saveScheduleBatch,
+    saveTimes,
   };
 }

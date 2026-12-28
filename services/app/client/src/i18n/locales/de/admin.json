@@ -494,7 +494,8 @@
           "delete": "Fach gelöscht"
         },
         "schedule": {
-          "replace": "Stundenplan ersetzt"
+          "replace": "Stundenplan ersetzt",
+          "times": "Stundenzeiten festgelegt"
         },
         "course": {
           "create": "Kurs angelegt",

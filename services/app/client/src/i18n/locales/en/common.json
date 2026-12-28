@@ -52,6 +52,7 @@
   "no": "No",
   "just_now": "Just now",
   "step_of_total": "Step {current} of {total}",
+  "count_of_total": "{current} of {total}",
   "search": {
     "empty": {
       "title": "No Results for “{query}”",

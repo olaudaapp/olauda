@@ -1,6 +1,14 @@
 {
   "title": "Start",
   "description": "Der Tag auf einen Blick",
+  "setup": {
+    "title": "Gruppe fertig einrichten",
+    "descriptions": {
+      "method": "Der Stundenplan fehlt noch. Ein Foto davon reicht.",
+      "times": "Der Stundenplan fehlt noch. Fang mit Zeiten und Pausen an.",
+      "lessons": "Die Zeiten stehen, die Fächer fehlen noch."
+    }
+  },
   "invite": {
     "titles": {
       "any": [

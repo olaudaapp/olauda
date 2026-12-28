@@ -9,11 +9,11 @@ import HomeDay from '@/modules/home/components/HomeDay.vue';
 import HomeExam from '@/modules/home/components/HomeExam.vue';
 import HomeGreeting from '@/modules/home/components/HomeGreeting.vue';
 import HomeHomeworkQuestion from '@/modules/home/components/HomeHomeworkQuestion.vue';
-import HomeInvite from '@/modules/home/components/HomeInvite.vue';
 import HomeNewTasks from '@/modules/home/components/HomeNewTasks.vue';
 import HomeNotes from '@/modules/home/components/HomeNotes.vue';
 import HomeScheduleChanges from '@/modules/home/components/HomeScheduleChanges.vue';
 import HomeScheduleNext from '@/modules/home/components/HomeScheduleNext.vue';
+import HomeSetup from '@/modules/home/components/HomeSetup.vue';
 import HomeTasks from '@/modules/home/components/HomeTasks.vue';
 import HomeWeek from '@/modules/home/components/HomeWeek.vue';
 import { useHomeMoment } from '@/modules/home/composables/useHomeMoment';
@@ -53,7 +53,7 @@ const SKELETON_TASK_COUNT = 3;
 
       <div class="flex flex-col gap-8">
         <template v-for="module in moment.modules" :key="module.kind">
-          <HomeInvite v-if="module.kind === 'invite'" />
+          <HomeSetup v-if="module.kind === 'setup'" :setup="home.setup" />
           <HomeTasks
             v-else-if="module.kind === 'tasks'"
             :now="facts.now"

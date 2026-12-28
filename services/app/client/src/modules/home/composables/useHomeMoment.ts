@@ -1,10 +1,10 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useQueries, useQuery } from '@tanstack/vue-query';
+import { useQueries } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import { groupMembersQuery } from '@/modules/groups/utils/groupQueries';
+import { useGroupSetup } from '@/modules/groups/composables/useGroupSetup';
 import { useDaltonTime } from '@/modules/schedule/composables/useDaltonTime';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { freeDaysAround } from '@/modules/schedule/utils/freeDays';
@@ -119,14 +119,7 @@ export function useHomeMoment(
     ),
   );
 
-  // An owner cannot leave, so nobody else is ever alone in a group and has to
-  // load its members for this.
-  const members = useQuery(
-    computed(() => ({
-      ...groupMembersQuery(groupId),
-      enabled: !!user.value && findGroup(groupId)?.ownerId === user.value.id,
-    })),
-  );
+  const setup = useGroupSetup(groupId, () => hasTimetable.value);
 
   const hasNewTasks = computed(
     () =>
@@ -144,6 +137,7 @@ export function useHomeMoment(
     return {
       now: now.value,
       hasTimetable: hasTimetable.value,
+      timetableFailed: schedule.lessonsLoadError.value,
       knowsOwnLessons: coursesKnown.value,
       today: today.value,
       tomorrow: homeDayOf(tomorrow),
@@ -158,7 +152,10 @@ export function useHomeMoment(
       isDalton: !!daltonTime.value?.hasStarted,
       lastVisit: lastVisit.value,
       hasNewTasks: hasNewTasks.value,
-      isAlone: members.data.value?.length === 1,
+      // Lessons that failed to load are not missing.
+      needsSetup:
+        setup.nextStep.value !== null && !schedule.lessonsLoadError.value,
+      isAlone: setup.isAlone.value,
     };
   });
 
@@ -168,7 +165,7 @@ export function useHomeMoment(
       !schedule.loadingLessons.value &&
       !schedule.loadingSubs.value &&
       !tasks.initialLoad.value &&
-      !members.isLoading.value &&
+      !setup.checkingAlone.value &&
       holidayResults.value.every((result) => !result.isPending),
   );
 
@@ -182,6 +179,7 @@ export function useHomeMoment(
   return {
     moment,
     facts,
+    setup,
     isSchoolOver,
     greetingGroups,
     /** The exam the day is about: the next one, or the one just over. */

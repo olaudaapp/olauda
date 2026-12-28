@@ -236,6 +236,14 @@ pub struct ReplaceScheduleDto {
     pub school_days: Option<SchoolDays>,
 }
 
+/// The layout of the school day in a group that has no lessons yet.
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ScheduleTimesDto {
+    pub schedule_config: ScheduleConfigDto,
+    pub school_days: SchoolDays,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ScheduleLessonDto {

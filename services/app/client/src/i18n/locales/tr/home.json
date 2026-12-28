@@ -1,6 +1,14 @@
 {
   "title": "Ana sayfa",
   "description": "Bugüne bir bakış",
+  "setup": {
+    "title": "Grubun kurulumunu tamamla",
+    "descriptions": {
+      "method": "Ders programı henüz eksik. Bir fotoğrafı yeterli.",
+      "times": "Ders programı henüz eksik. Saatler ve teneffüslerle başla.",
+      "lessons": "Saatler hazır ama dersler henüz eksik."
+    }
+  },
   "invite": {
     "titles": {
       "any": [

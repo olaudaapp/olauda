@@ -168,6 +168,49 @@ export async function checkStack(config) {
       scheduleConfig: group.scheduleConfig,
     });
   });
+  await check('a new group keeps its times until it has lessons', async () => {
+    const { id } = await api(jonas, 'POST', '/groups', {
+      groupName: 'einrichten test',
+      groupType: 'regular',
+    });
+    try {
+      const scheduleConfig = {
+        startTime: '08:15',
+        totalSlots: 6,
+        lessonDurationMins: 45,
+        breaks: { 2: 20 },
+        dayBreaks: {},
+      };
+      const times = { scheduleConfig, schoolDays: [1, 2, 3, 4] };
+      await api(jonas, 'PUT', `/groups/${id}/admin/schedule/times`, times);
+      const group = await api(jonas, 'GET', `/groups/${id}`);
+      expect(
+        group.scheduleConfig.startTime === '08:15' &&
+          group.schoolDays.length === 4,
+        `Not saved: ${JSON.stringify(group.scheduleConfig)}`,
+      );
+
+      const { id: subjectId } = await api(
+        jonas,
+        'POST',
+        `/groups/${id}/admin/subjects`,
+        { name: 'Test', category: 'core' },
+      );
+      await api(jonas, 'PUT', `/groups/${id}/admin/schedule`, {
+        lessons: [{ day: 1, slot: 1, duration: 1, subjectId }],
+        scheduleConfig,
+      });
+      const refused = await request(
+        config.appOrigin,
+        'PUT',
+        `/api/groups/${id}/admin/schedule/times`,
+        { cookie: jonas, body: times },
+      );
+      expect(refused.status === 400, `With lessons: ${refused.status}`);
+    } finally {
+      await api(jonas, 'DELETE', `/groups/${id}`);
+    }
+  });
   await check('an invite link has a preview, an unknown one none', async () => {
     const invites = await api(
       jonas,

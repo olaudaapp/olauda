@@ -494,7 +494,8 @@
           "delete": "Ders silindi"
         },
         "schedule": {
-          "replace": "Ders programı değiştirildi"
+          "replace": "Ders programı değiştirildi",
+          "times": "Ders saatleri belirlendi"
         },
         "course": {
           "create": "Kurs eklendi",

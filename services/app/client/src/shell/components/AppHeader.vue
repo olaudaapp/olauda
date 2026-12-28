@@ -291,6 +291,13 @@ defineExpose({ groupButton: groupButtonRef });
         <span class="logo-text font-logo truncate">Olauda</span>
       </router-link>
 
+      <!-- Beside the title, or on narrow screens where the content ends. -->
+      <BaseStepCount
+        v-if="overlay?.step"
+        v-bind="overlay.step"
+        :class="hasSidebar ? 'ml-1' : 'ml-auto pr-2'"
+      />
+
       <div
         v-if="hasSidebar"
         :ref="headerNotice.target"

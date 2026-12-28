@@ -31,6 +31,16 @@
       "detected": "Konumuna göre otomatik olarak seçildi."
     }
   },
+  "setup": {
+    "title": "Grubu kur",
+    "invite": {
+      "titles": {
+        "regular": "Sınıfını davet et",
+        "abitur": "Dönemini davet et"
+      },
+      "description": "Bu bağlantıyı grup sohbetine gönder veya diğerleri kodu tarasın. Bağlantıya sahip olan herkes katılabilir."
+    }
+  },
   "picture": {
     "confirm_delete": {
       "title": "Grup resmi silinsin mi?",

@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { useScheduleLessonMenu } from '@/modules/schedule/composables/useScheduleLessonMenu';
@@ -16,7 +15,6 @@ import { isoDate } from '@/modules/schedule/utils/weekday';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import type { Lesson } from '@/modules/schedule/types';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
-import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState.vue';
 import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayBlock.vue';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
 import ScheduleLessonMenu from '@/modules/schedule/components/ScheduleLessonMenu.vue';
@@ -28,7 +26,6 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const { user } = storeToRefs(useUserStore());
-const { checkPermission } = useGroups();
 const groupId = useGroupPageId();
 
 const {
@@ -124,19 +121,18 @@ const {
 const hasSchedule = computed(
   () => lessons.value.length > 0 || hiddenLessonCount.value > 0,
 );
-const canEditScheduleConfig = computed(() => checkPermission('edit_schedule'));
 
 const loadingSchedule = computed(
   () => loadingLessons.value || loadingSubs.value,
 );
 
 // Waits for the schedule to load, so the section never shows up and then
-// vanishes, whether for a group without a schedule or during the holidays.
-const isVisible = computed(() => {
-  if (loadingSchedule.value) return false;
-  if (hasSchedule.value) return upcomingLessonPreview.value !== null;
-  return canEditScheduleConfig.value;
-});
+// vanishes during the holidays.
+const isVisible = computed(
+  () =>
+    !loadingSchedule.value &&
+    (upcomingLessonPreview.value !== null || lessonsLoadError.value),
+);
 </script>
 
 <template>
@@ -186,11 +182,9 @@ const isVisible = computed(() => {
       </div>
     </div>
 
-    <BaseLoadError v-else-if="lessonsLoadError" @retry="retrySchedule">
+    <BaseLoadError v-else @retry="retrySchedule">
       {{ t('schedule.errors.load') }}
     </BaseLoadError>
-
-    <ScheduleEmptyState v-else-if="canEditScheduleConfig" class="py-4!" />
 
     <ScheduleLessonMenu
       v-bind="lessonMenuProps"

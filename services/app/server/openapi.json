@@ -1434,6 +1434,51 @@
         }
       }
     },
+    "/groups/{group_id}/admin/schedule/times": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Saves the times and days on their own, so that setting up the schedule can\ngo on from there later. Only for a group without lessons: with them, both\nare saved together.",
+        "operationId": "save_schedule_times",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleTimesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/admin/schedule/subs": {
       "parameters": [
         {
@@ -12413,6 +12458,22 @@
               "boolean",
               "null"
             ]
+          }
+        }
+      },
+      "ScheduleTimesDto": {
+        "type": "object",
+        "description": "The layout of the school day in a group that has no lessons yet.",
+        "required": [
+          "scheduleConfig",
+          "schoolDays"
+        ],
+        "properties": {
+          "scheduleConfig": {
+            "$ref": "#/components/schemas/ScheduleConfigDto"
+          },
+          "schoolDays": {
+            "$ref": "#/components/schemas/SchoolDays"
           }
         }
       },

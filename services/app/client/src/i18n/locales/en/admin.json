@@ -494,7 +494,8 @@
           "delete": "Deleted a subject"
         },
         "schedule": {
-          "replace": "Replaced the schedule"
+          "replace": "Replaced the schedule",
+          "times": "Set the lesson times"
         },
         "course": {
           "create": "Added a course",

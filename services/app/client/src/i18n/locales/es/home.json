@@ -1,6 +1,14 @@
 {
   "title": "Inicio",
   "description": "El día de un vistazo",
+  "setup": {
+    "title": "Terminar de configurar el grupo",
+    "descriptions": {
+      "method": "Aún falta el horario. Basta una foto.",
+      "times": "Aún falta el horario. Empieza con las horas y los descansos.",
+      "lessons": "Las horas ya están, pero aún faltan las materias."
+    }
+  },
   "invite": {
     "titles": {
       "any": [

@@ -51,6 +51,7 @@ function factsAt(time: string, overrides: Partial<HomeFacts> = {}): HomeFacts {
   return {
     now,
     hasTimetable: true,
+    timetableFailed: false,
     knowsOwnLessons: true,
     today: school('2026-11-11'),
     tomorrow: school('2026-11-12'),
@@ -61,6 +62,7 @@ function factsAt(time: string, overrides: Partial<HomeFacts> = {}): HomeFacts {
     isDalton: false,
     lastVisit: null,
     hasNewTasks: false,
+    needsSetup: false,
     isAlone: false,
     ...overrides,
   };
@@ -252,41 +254,63 @@ describe('homeMomentOf', () => {
     });
   });
 
-  it('offers to set up the schedule and always lists tasks without one', () => {
-    const facts = factsAt('19:00', {
-      hasTimetable: false,
-      today: { ...school('2026-11-11'), lessons: [] },
-      tomorrow: { ...school('2026-11-12'), lessons: [] },
-      exam: { id: 'exam', date: '2026-11-15' },
+  describe('without a timetable', () => {
+    const evening = (overrides: Partial<HomeFacts> = {}) =>
+      factsAt('19:00', {
+        hasTimetable: false,
+        today: { ...school('2026-11-11'), lessons: [] },
+        tomorrow: { ...school('2026-11-12'), lessons: [] },
+        exam: { id: 'exam', date: '2026-11-15' },
+        ...overrides,
+      });
+
+    it('always lists tasks', () => {
+      const { modules } = homeMomentOf(evening());
+      expect(modules.map(({ kind }) => kind)).toEqual(['tasks', 'exam']);
+      expect(modules[0]).toMatchObject({ onlyDue: false });
     });
-    const { modules } = homeMomentOf(facts);
-    expect(modules.map(({ kind }) => kind)).toEqual([
-      'tasks',
-      'exam',
-      'next_lesson',
-    ]);
-    expect(modules[0]).toMatchObject({ onlyDue: false });
+
+    it('offers to load it again only if that failed', () => {
+      expect(modulesOf(evening({ timetableFailed: true }))).toEqual([
+        'tasks',
+        'exam',
+        'next_lesson',
+      ]);
+    });
   });
 
-  it('asks for others first while the member is alone, even in the holidays', () => {
-    const isAlone = true;
-    expect(modulesOf(factsAt('19:00', { isAlone }))).toEqual([
-      'invite',
-      'tasks',
-      'day',
-    ]);
-    expect(
-      modulesOf(
-        onDay('2026-12-24T11:00:00', {
-          isAlone,
-          hasTimetable: false,
-          today: free('2026-12-24'),
-          tomorrow: free('2026-12-25'),
-          freeDays: holidays,
-          freeDaysFromTomorrow: holidays,
-        }),
-      ),
-    ).toEqual(['invite', 'tasks']);
+  describe('in a group that is not set up yet', () => {
+    const inHolidays = {
+      hasTimetable: false,
+      needsSetup: true,
+      today: free('2026-12-24'),
+      tomorrow: free('2026-12-25'),
+      freeDays: holidays,
+      freeDaysFromTomorrow: holidays,
+    };
+
+    it('starts with the setup while the member is alone, even in the holidays', () => {
+      const isAlone = true;
+      expect(
+        modulesOf(factsAt('19:00', { needsSetup: true, isAlone })),
+      ).toEqual(['setup', 'tasks', 'day']);
+      expect(
+        modulesOf(onDay('2026-12-24T11:00:00', { ...inHolidays, isAlone })),
+      ).toEqual(['setup', 'tasks']);
+    });
+
+    it('keeps the setup below the rest once others are there, and out of the holidays', () => {
+      const facts = factsAt('19:00', {
+        hasTimetable: false,
+        needsSetup: true,
+        today: { ...school('2026-11-11'), lessons: [] },
+        tomorrow: { ...school('2026-11-12'), lessons: [] },
+      });
+      expect(modulesOf(facts)).toEqual(['tasks', 'setup']);
+      expect(modulesOf(onDay('2026-12-24T11:00:00', inHolidays))).toEqual([
+        'tasks',
+      ]);
+    });
   });
 
   describe('without knowing when school ends', () => {

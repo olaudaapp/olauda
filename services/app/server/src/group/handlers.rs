@@ -754,6 +754,30 @@ pub async fn replace_schedule_admin(
     Ok(StatusCode::NO_CONTENT)
 }
 
+/// Saves the times and days on their own, so that setting up the schedule can
+/// go on from there later. Only for a group without lessons: with them, both
+/// are saved together.
+#[utoipa::path(
+    put,
+    path = "/admin/schedule/times",
+    tag = "groups",
+    request_body = ScheduleTimesDto,
+    responses((status = 204)),
+)]
+pub async fn save_schedule_times(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Json(dto): Json<ScheduleTimesDto>,
+) -> AppResult<StatusCode> {
+    require_permission!(tc, Permission::EditSchedule);
+
+    GroupAdminService::from_state(&s)
+        .save_schedule_times(tc.tenant_id, tc.user.user_id, dto)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
 /// Readable by every member, like `/schedule/subs`.
 #[utoipa::path(
     get,

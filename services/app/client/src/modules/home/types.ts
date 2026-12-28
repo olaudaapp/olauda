@@ -30,8 +30,8 @@ export type HomeMomentKind =
 
 /** One part of the page below its greeting. Without anything to show, it takes no space. */
 export type HomeModule =
-  /** Asks to invite others, while nobody else is in the group. */
-  | { kind: 'invite' }
+  /** Goes on with setting up the group: its schedule, then the others in it. */
+  | { kind: 'setup' }
   | {
       kind: 'tasks';
       /** YYYY-MM-DD: tasks due until then take the place of the next ones. */

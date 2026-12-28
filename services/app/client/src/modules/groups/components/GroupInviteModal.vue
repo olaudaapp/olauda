@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { whenever } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { RotateCw } from '@lucide/vue';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
-import { useQrCode } from '@/common/composables/useQrCode';
 import { useShareLink } from '@/common/composables/useShareLink';
 import { useToast } from '@/common/composables/useToast';
 import { useActiveInvites } from '@/modules/groups/composables/useActiveInvites';
+import { useAloneInGroup } from '@/modules/groups/composables/useAloneInGroup';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { usePersonalInvite } from '@/modules/groups/composables/usePersonalInvite';
 import { canManageInvites, inviteRoute } from '@/modules/groups/utils/invites';
-import { timeUntil } from '@/modules/groups/utils/timeAgo';
 import GroupInviteActiveLinks from './GroupInviteActiveLinks.vue';
+import GroupInviteCode from './GroupInviteCode.vue';
 import GroupInviteMenu from './GroupInviteMenu.vue';
 
 const props = defineProps<{
@@ -21,7 +22,7 @@ const props = defineProps<{
 
 defineEmits<{ cancel: [] }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const toast = useToast();
 const { findGroup } = useGroups();
 const { absoluteUrl } = useAbsoluteUrl();
@@ -33,39 +34,64 @@ const mayManage = computed(() =>
 const {
   now,
   groupLink,
+  hasHadGroupLink,
   personalLinks,
-  checking,
+  checking: checkingLinks,
   creating,
+  creationError,
   deletingIds,
   createGroupLink,
+  ensureGroupLink,
   deleteLinks,
 } = useActiveInvites(props.groupId, () => mayManage.value);
+const { isAlone, checkingAlone } = useAloneInGroup(props.groupId);
+const checking = computed(() => checkingLinks.value || checkingAlone.value);
 
-// An open group link lets everyone in, so the dialog starts with it.
 const prefersPersonal = ref(false);
+/**
+ * At the very start everyone is still to come, so the first link is one for
+ * all of them. After that, it is mostly one person at a time.
+ */
+const isStarting = computed(
+  () => mayManage.value && isAlone.value && !hasHadGroupLink.value,
+);
+/** An open group link lets everyone in, so the dialog starts with it. */
+const showsGroupLink = computed(
+  () => !prefersPersonal.value && (!!groupLink.value || isStarting.value),
+);
 const shownGroupLink = computed(() =>
-  prefersPersonal.value ? null : groupLink.value,
+  showsGroupLink.value ? groupLink.value : null,
+);
+whenever(
+  () =>
+    props.open && !checking.value && showsGroupLink.value && !groupLink.value,
+  ensureGroupLink,
+  { immediate: true },
 );
 
 const {
   token: personalToken,
   joined: personalJoined,
-  error,
+  error: personalError,
   createLink,
 } = usePersonalInvite(
   props.groupId,
-  () => props.open && !checking.value && !shownGroupLink.value,
+  () => props.open && !checking.value && !showsGroupLink.value,
 );
 
+const error = computed(() =>
+  showsGroupLink.value ? creationError.value : personalError.value,
+);
 const token = computed(() =>
-  shownGroupLink.value ? shownGroupLink.value.token : personalToken.value,
+  showsGroupLink.value ? shownGroupLink.value?.token : personalToken.value,
 );
 const url = computed(() =>
   token.value ? absoluteUrl(inviteRoute(token.value)) : '',
 );
-const { qrCodeUrl } = useQrCode(url);
-const joined = computed(
-  () => shownGroupLink.value?.useCount ?? personalJoined.value,
+const joined = computed(() =>
+  showsGroupLink.value
+    ? (shownGroupLink.value?.useCount ?? 0)
+    : personalJoined.value,
 );
 
 /** The links for one person that still work, besides the one on screen. */
@@ -76,13 +102,14 @@ const showsOtherLinks = ref(false);
 
 const title = computed(() => {
   if (showsOtherLinks.value) return t('groups.invites.active.title');
-  return shownGroupLink.value
+  return showsGroupLink.value
     ? t('groups.invites.group_link.title')
     : t('groups.invites.share.title');
 });
 
 function retry() {
-  createLink().catch(() => {});
+  if (showsGroupLink.value) ensureGroupLink();
+  else createLink().catch(() => {});
 }
 
 async function replacePersonalLink() {
@@ -127,7 +154,7 @@ function showGroupLink() {
       <template v-else>
         <p class="m-0 text-pretty text-on-ghost-muted">
           {{
-            shownGroupLink
+            showsGroupLink
               ? t('groups.invites.group_link.description')
               : t('groups.invites.share.description')
           }}
@@ -136,51 +163,25 @@ function showGroupLink() {
         <BaseLoadError v-if="error && !token" class="my-6" @retry="retry">
           {{ error }}
         </BaseLoadError>
-        <div v-else class="mt-6 mb-5 flex flex-col items-center gap-3">
-          <div class="grid size-50 place-items-center">
-            <img
-              v-if="qrCodeUrl"
-              :src="qrCodeUrl"
-              :alt="t('groups.invites.share.qr_code')"
-              class="size-50 rounded-md"
-            />
-            <BaseSpinner v-else size="24px" />
-          </div>
-
-          <!-- As tall for both kinds of link, so switching moves nothing. -->
-          <div
-            class="flex min-h-11 flex-col items-center gap-1 text-center text-sm"
+        <GroupInviteCode
+          v-else
+          class="mt-6 mb-5"
+          :url="url"
+          :joined="joined"
+          :group-link="shownGroupLink"
+          :now="now"
+        >
+          <BaseButton
+            v-if="!showsGroupLink"
+            type="button"
+            size="sm"
+            :icon="RotateCw"
+            :disabled="!url"
+            @click="replacePersonalLink"
           >
-            <BaseButton
-              v-if="!shownGroupLink"
-              type="button"
-              size="sm"
-              :icon="RotateCw"
-              :disabled="!url"
-              @click="replacePersonalLink"
-            >
-              {{ t('groups.actions.new_link') }}
-            </BaseButton>
-            <span v-else class="text-on-ghost-muted">
-              {{
-                t('groups.invites.group_link.expires', {
-                  time: timeUntil(
-                    new Date(shownGroupLink.expiresAt),
-                    now,
-                    locale,
-                  ),
-                  max: shownGroupLink.maxUses,
-                })
-              }}
-            </span>
-            <span role="status" class="font-semibold tabular-nums">
-              <BaseNumericText
-                v-if="joined"
-                :value="t('groups.invites.joined', joined)"
-              />
-            </span>
-          </div>
-        </div>
+            {{ t('groups.actions.new_link') }}
+          </BaseButton>
+        </GroupInviteCode>
 
         <!-- Halves of one row; on phones the labels need a row each. -->
         <div
@@ -189,7 +190,7 @@ function showGroupLink() {
         >
           <template v-if="mayManage">
             <BaseButton
-              v-if="shownGroupLink"
+              v-if="showsGroupLink"
               type="button"
               form
               full

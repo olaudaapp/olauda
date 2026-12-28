@@ -15,7 +15,7 @@ use crate::{
     group::{
         dto::{
             BannedMemberDto, GroupInviteDto, ReplaceScheduleDto, ScheduleConfigDto,
-            ScheduleLessonDto, ScheduleSubDto,
+            ScheduleLessonDto, ScheduleSubDto, ScheduleTimesDto,
         },
         invite_token::InviteToken,
         member_policy::{self, Actor, Caller, Target},
@@ -259,6 +259,33 @@ fn validate_schedule_sub(dto: ScheduleSubDto) -> AppResult<ScheduleSubDto> {
 
 /// Every break, on every day, follows one of the configured slots and lasts
 /// between 1 and 180 minutes; only weekdays can have breaks of their own.
+fn validate_schedule_config(config: &ScheduleConfigDto) -> AppResult<()> {
+    if NaiveTime::parse_from_str(&config.start_time, "%H:%M").is_err() {
+        return Err(AppError::bad_request(
+            "Start time must use the HH:MM format.",
+        ));
+    }
+
+    if !(1..=15).contains(&config.total_slots) {
+        return Err(AppError::bad_request(
+            "The schedule must contain between 1 and 15 slots.",
+        ));
+    }
+
+    if !(10..=120).contains(&config.lesson_duration_mins) {
+        return Err(AppError::bad_request(
+            "Lesson duration must be between 10 and 120 minutes.",
+        ));
+    }
+
+    validate_breaks(config)
+}
+
+fn stored_schedule_config(config: &ScheduleConfigDto) -> AppResult<serde_json::Value> {
+    serde_json::to_value(config)
+        .map_err(|_| AppError::internal("Failed to serialize the schedule configuration."))
+}
+
 fn validate_breaks(config: &ScheduleConfigDto) -> AppResult<()> {
     let invalid = |breaks: &BTreeMap<i32, i32>| {
         breaks.iter().any(|(slot, duration)| {
@@ -1163,25 +1190,7 @@ impl GroupAdminService {
         user_id: Uuid,
         dto: ReplaceScheduleDto,
     ) -> AppResult<()> {
-        if NaiveTime::parse_from_str(&dto.schedule_config.start_time, "%H:%M").is_err() {
-            return Err(AppError::bad_request(
-                "Start time must use the HH:MM format.",
-            ));
-        }
-
-        if !(1..=15).contains(&dto.schedule_config.total_slots) {
-            return Err(AppError::bad_request(
-                "The schedule must contain between 1 and 15 slots.",
-            ));
-        }
-
-        if !(10..=120).contains(&dto.schedule_config.lesson_duration_mins) {
-            return Err(AppError::bad_request(
-                "Lesson duration must be between 10 and 120 minutes.",
-            ));
-        }
-
-        validate_breaks(&dto.schedule_config)?;
+        validate_schedule_config(&dto.schedule_config)?;
 
         if dto.lessons.len() > 250 {
             return Err(AppError::bad_request(
@@ -1252,8 +1261,7 @@ impl GroupAdminService {
         self.validate_lesson_references(tenant_id, &references)
             .await?;
 
-        let schedule_config = serde_json::to_value(&dto.schedule_config)
-            .map_err(|_| AppError::internal("Failed to serialize the schedule configuration."))?;
+        let schedule_config = stored_schedule_config(&dto.schedule_config)?;
         let lessons = LessonColumns::from(dto.lessons);
 
         let mut tx = self.db.begin().await?;
@@ -1355,6 +1363,52 @@ impl GroupAdminService {
             ],
         )
         .await?;
+        tx.commit().await?;
+
+        Ok(())
+    }
+
+    /// Refused as soon as there are lessons, which another admin may just
+    /// have saved: they have to fit the times. Without any, nobody has a
+    /// schedule to be notified about.
+    pub async fn save_schedule_times(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        dto: ScheduleTimesDto,
+    ) -> AppResult<()> {
+        validate_schedule_config(&dto.schedule_config)?;
+        let schedule_config = stored_schedule_config(&dto.schedule_config)?;
+
+        let mut tx = self.db.begin().await?;
+
+        let saved = sqlx::query!(
+            r#"UPDATE groups
+               SET schedule_config = $1, school_days = $2
+               WHERE id = $3 AND NOT EXISTS (SELECT 1 FROM schedules WHERE tenant_id = $3)"#,
+            schedule_config,
+            dto.school_days.as_slice(),
+            tenant_id
+        )
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
+        if saved == 0 {
+            return Err(AppError::bad_request(
+                "The group has lessons, which its times are saved with.",
+            ));
+        }
+
+        sqlx::query!(
+            r#"INSERT INTO user_activity (user_id, type, meta)
+               VALUES ($1, 'group-admin:schedule:times', $2)"#,
+            user_id,
+            json!({ "tenantId": tenant_id })
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Settings)]).await?;
         tx.commit().await?;
 
         Ok(())

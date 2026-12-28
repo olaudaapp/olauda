@@ -31,6 +31,16 @@
       "detected": "Sélectionnée automatiquement selon ta position."
     }
   },
+  "setup": {
+    "title": "Configurer le groupe",
+    "invite": {
+      "titles": {
+        "regular": "Inviter ta classe",
+        "abitur": "Inviter ta promotion"
+      },
+      "description": "Envoie ce lien dans le chat du groupe ou laisse les autres scanner le code. Toute personne qui a le lien peut rejoindre le groupe."
+    }
+  },
   "picture": {
     "confirm_delete": {
       "title": "Supprimer la photo du groupe ?",

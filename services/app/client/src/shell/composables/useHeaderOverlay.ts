@@ -15,6 +15,8 @@ export interface HeaderOverlay {
   back: () => void;
   /** The page is as wide as the lesson grid, wider than the settings around it. */
   isWide?: boolean;
+  /** Which of its steps a setup is at. */
+  step?: { current: number; total: number };
 }
 
 type HeaderOverlayGetter = () => HeaderOverlay;
@@ -44,4 +46,9 @@ export function useHeaderOverlay(overlay: HeaderOverlayGetter) {
   onScopeDispose(() => {
     overlays.value = overlays.value.filter((other) => other !== overlay);
   });
+
+  return {
+    /** Whether the header shows it, and not that of a page opened over this one. */
+    isShown: computed(() => overlays.value.at(-1) === overlay),
+  };
 }

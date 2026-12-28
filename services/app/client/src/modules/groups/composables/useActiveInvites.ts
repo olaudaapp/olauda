@@ -26,12 +26,10 @@ export function useActiveInvites(groupId: string, mayManage: () => boolean) {
   const query = useQuery(
     computed(() => ({ ...groupInvitesQuery(groupId), enabled: mayManage() })),
   );
+  /** Those of the last four weeks, whether they still work or not. */
+  const invites = computed(() => (mayManage() ? (query.data.value ?? []) : []));
   const active = computed(() =>
-    mayManage()
-      ? (query.data.value ?? []).filter((invite) =>
-          isActiveInvite(invite, now.value),
-        )
-      : [],
+    invites.value.filter((invite) => isActiveInvite(invite, now.value)),
   );
 
   // Awaited by the mutations, so what they changed is on screen as they end.
@@ -46,9 +44,9 @@ export function useActiveInvites(groupId: string, mayManage: () => boolean) {
         }),
       ),
     onSuccess: reload,
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, t('groups.errors.new_invite_link'))),
   });
+  const creationErrorMessage = (error: unknown) =>
+    apiErrorMessage(error, t('groups.errors.new_invite_link'));
 
   const deletion = useMutation({
     mutationFn: (ids: string[]) =>
@@ -75,7 +73,10 @@ export function useActiveInvites(groupId: string, mayManage: () => boolean) {
       content: t('groups.invites.confirm_group_link.description'),
       submitText: t('groups.actions.create_link'),
     });
-    if (confirmed) creation.mutate();
+    if (!confirmed) return;
+    creation.mutate(undefined, {
+      onError: (error) => toast.error(creationErrorMessage(error)),
+    });
   }
 
   async function deleteLinks(ids: string[]) {
@@ -91,16 +92,23 @@ export function useActiveInvites(groupId: string, mayManage: () => boolean) {
   return {
     now,
     groupLink: computed(() => active.value.find(isGroupLink) ?? null),
+    /** Whether the group has or lately had one. */
+    hasHadGroupLink: computed(() => invites.value.some(isGroupLink)),
     personalLinks: computed(() =>
       active.value.filter((invite) => !isGroupLink(invite)),
     ),
     /** Whether there is a group link is not known yet. */
     checking: computed(() => mayManage() && query.isPending.value),
     creating: creation.isPending,
+    creationError: computed(() =>
+      creation.error.value ? creationErrorMessage(creation.error.value) : null,
+    ),
     deletingIds: computed(() =>
       deletion.isPending.value ? (deletion.variables.value ?? []) : [],
     ),
     createGroupLink,
+    /** Without asking, where the group link is what the page is about. */
+    ensureGroupLink: () => creation.mutate(),
     deleteLinks,
   };
 }

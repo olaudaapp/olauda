@@ -494,7 +494,8 @@
           "delete": "Eliminó una materia"
         },
         "schedule": {
-          "replace": "Reemplazó el horario"
+          "replace": "Reemplazó el horario",
+          "times": "Definió las horas de clase"
         },
         "course": {
           "create": "Agregó un curso",

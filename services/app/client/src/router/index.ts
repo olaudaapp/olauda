@@ -215,6 +215,7 @@ const routes: RouteRecordRaw[] = [
               import('@/modules/groups/pages/GroupScheduleSetupPage.vue'),
             meta: {
               title: 'schedule.setup.title',
+              ownHeading: true,
               fullWidth: true,
               navItem: 'group-schedule',
             },
@@ -512,10 +513,14 @@ const { acceptInvite } = useInvite();
 
 /**
  * Group pages a member with a pending course setup may still open: the setup
- * itself, and the settings, where an admin adding the group's first courses
- * must not be sent away from the subjects they are still editing.
+ * itself, and those where an admin adding the group's first courses must not
+ * be sent away before they are done, the settings and the group's own setup.
  */
-const OPEN_DURING_COURSE_SETUP = new Set(['group-course-setup', 'group-admin']);
+const OPEN_DURING_COURSE_SETUP = new Set([
+  'group-course-setup',
+  'group-admin',
+  'group-schedule-setup',
+]);
 
 const CHUNK_RELOAD_KEY = 'olauda:chunk-reload';
 const CHUNK_RELOAD_COOLDOWN_MS = 10_000;

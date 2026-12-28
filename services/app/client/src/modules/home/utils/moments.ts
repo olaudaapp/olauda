@@ -43,6 +43,8 @@ export interface HomeDay {
 export interface HomeFacts {
   now: Date;
   hasTimetable: boolean;
+  /** The timetable could not be loaded, so there may well be one. */
+  timetableFailed: boolean;
   /** False until the member picked their courses, as any lesson may be another's. */
   knowsOwnLessons: boolean;
   today: HomeDay;
@@ -59,6 +61,8 @@ export interface HomeFacts {
   lastVisit: Date | null;
   /** Whether others added tasks since the last visit. */
   hasNewTasks: boolean;
+  /** Whether the group's setup is unfinished and the member can go on with it. */
+  needsSetup: boolean;
   /** Whether the member is the only one in the group so far. */
   isAlone: boolean;
 }
@@ -289,19 +293,33 @@ const CALM_MOMENTS: ReadonlySet<HomeMomentKind> = new Set([
 
 /**
  * Without lessons to show, the tasks stay even while nothing is due soon, so
- * the page is never empty. The next lesson's place is also where a group sets
- * up its schedule.
+ * the page is never empty. The next lesson's place is also where a timetable
+ * that failed to load can be loaded again.
  */
 function withoutTimetable(
   modules: readonly HomeModule[],
-  offersSetup: boolean,
+  offersRetry: boolean,
 ): HomeModule[] {
   const adapted = modules
     .filter(({ kind }) => kind !== 'next_lesson' && kind !== 'day')
     .map((module) =>
       module.kind === 'tasks' ? { ...module, onlyDue: false } : module,
     );
-  return offersSetup ? [...adapted, { kind: 'next_lesson' }] : adapted;
+  return offersRetry ? [...adapted, { kind: 'next_lesson' }] : adapted;
+}
+
+/**
+ * A new group is of little use before it is set up and the others are in it,
+ * so that goes ahead of everything, at any time. A group that gets along
+ * without a schedule finds it below the rest.
+ */
+function withSetup(
+  modules: readonly HomeModule[],
+  { isAlone }: HomeFacts,
+  isCalm: boolean,
+): HomeModule[] {
+  if (isAlone) return [{ kind: 'setup' }, ...modules];
+  return isCalm ? [...modules] : [...modules, { kind: 'setup' }];
 }
 
 const HOMEWORK_MOMENTS: ReadonlySet<HomeMomentKind> = new Set([
@@ -320,14 +338,14 @@ const HOMEWORK_MOMENTS: ReadonlySet<HomeMomentKind> = new Set([
 /** What home shows at this moment, sorted by what the member needs first. */
 export function homeMomentOf(facts: HomeFacts): HomeMoment {
   const kind = momentKindOf(facts);
+  const isCalm = CALM_MOMENTS.has(kind);
   const usualModules = modulesOf(kind, facts);
   const modules = facts.hasTimetable
     ? usualModules
-    : withoutTimetable(usualModules, !CALM_MOMENTS.has(kind));
+    : withoutTimetable(usualModules, facts.timetableFailed && !isCalm);
   return {
     kind,
-    // At any time, since a group is of little use before the others are in it.
-    modules: facts.isAlone ? [{ kind: 'invite' }, ...modules] : modules,
+    modules: facts.needsSetup ? withSetup(modules, facts, isCalm) : modules,
     asksForHomework: HOMEWORK_MOMENTS.has(kind),
   };
 }

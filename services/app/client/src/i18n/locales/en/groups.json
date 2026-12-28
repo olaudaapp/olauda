@@ -31,6 +31,16 @@
       "detected": "Selected automatically from your location."
     }
   },
+  "setup": {
+    "title": "Set Up Group",
+    "invite": {
+      "titles": {
+        "regular": "Invite Your Class",
+        "abitur": "Invite Your Grade"
+      },
+      "description": "Send this link to your group chat or let the others scan the code. Anyone who has the link can join."
+    }
+  },
   "picture": {
     "confirm_delete": {
       "title": "Delete Group Picture?",

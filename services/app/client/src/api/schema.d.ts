@@ -496,6 +496,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/admin/schedule/times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Saves the times and days on their own, so that setting up the schedule can
+         *     go on from there later. Only for a group without lessons: with them, both
+         *     are saved together.
+         */
+        put: operations["save_schedule_times"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/admin/schedule/subs": {
         parameters: {
             query?: never;
@@ -4440,6 +4463,11 @@ export interface components {
             room?: string | null;
             cancelled?: boolean | null;
         };
+        /** @description The layout of the school day in a group that has no lessons yet. */
+        ScheduleTimesDto: {
+            scheduleConfig: components["schemas"]["ScheduleConfigDto"];
+            schoolDays: components["schemas"]["SchoolDays"];
+        };
         /**
          * @description The weekdays a group has school on, each once and from Monday on. There is
          *     always at least one.
@@ -5234,6 +5262,7 @@ export type ScheduleDto = components['schemas']['ScheduleDto'];
 export type ScheduleLessonDto = components['schemas']['ScheduleLessonDto'];
 export type SchedulePreferencesDto = components['schemas']['SchedulePreferencesDto'];
 export type ScheduleSubDto = components['schemas']['ScheduleSubDto'];
+export type ScheduleTimesDto = components['schemas']['ScheduleTimesDto'];
 export type SchoolDays = components['schemas']['SchoolDays'];
 export type SecondFactorBreakdown = components['schemas']['SecondFactorBreakdown'];
 export type SecurityAnomaliesDto = components['schemas']['SecurityAnomaliesDto'];
@@ -6327,6 +6356,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ReplaceScheduleDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    save_schedule_times: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleTimesDto"];
             };
         };
         responses: {

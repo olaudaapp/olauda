@@ -31,6 +31,16 @@
       "detected": "Automatisch anhand deines Standorts ausgewählt."
     }
   },
+  "setup": {
+    "title": "Gruppe einrichten",
+    "invite": {
+      "titles": {
+        "regular": "Klasse einladen",
+        "abitur": "Jahrgang einladen"
+      },
+      "description": "Schick diesen Link in euren Gruppenchat oder lass die anderen den Code scannen. Wer den Link hat, kann beitreten."
+    }
+  },
   "picture": {
     "confirm_delete": {
       "title": "Gruppenbild löschen?",
