@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson } from '@/modules/schedule/types';
 import { DEFAULT_SCHEDULE_CONFIG } from './slotTimes';
-import { upcomingChanges } from './scheduleChanges';
+import { replacedDetails, upcomingChanges } from './scheduleChanges';
 
 // Monday; the default config starts at 08:00 with 45-minute lessons.
 const WEEK_START = new Date(2024, 0, 1);
@@ -27,12 +27,23 @@ describe('upcomingChanges', () => {
       lesson('room', { room: 'B2' }),
       lesson('cancelled', { cancelled: true }),
       lesson('subject', { isSubstitutedSubject: true }),
+      lesson('day', { day: 2 }),
+      lesson('period', {
+        day: 2,
+        slot: 3,
+        _original: lesson('period', { day: 2 }),
+      }),
+      lesson('longer', {
+        day: 3,
+        duration: 2,
+        _original: lesson('longer', { day: 3 }),
+      }),
       { ...lesson('plain', { room: 'B2' }), _original: undefined },
     ];
     const now = new Date(2024, 0, 1, 7);
     expect(
       ids(upcomingChanges(lessons, DEFAULT_SCHEDULE_CONFIG, WEEK_START, now)),
-    ).toEqual(['room', 'cancelled', 'subject']);
+    ).toEqual(['room', 'cancelled', 'subject', 'day', 'period', 'longer']);
   });
 
   it('leaves out changes of lessons that have ended', () => {
@@ -65,5 +76,25 @@ describe('upcomingChanges', () => {
         ),
       ),
     ).toEqual(['monday', 'friday']);
+  });
+});
+
+describe('replacedDetails', () => {
+  const labels = [
+    ({ day }: Lesson) => `day ${day}`,
+    ({ slot }: Lesson) => `period ${slot}`,
+  ];
+
+  it('names only what is different, as it was', () => {
+    const original = lesson('moved');
+    expect(replacedDetails({ ...original, day: 3 }, original, labels)).toBe(
+      'day 1',
+    );
+    expect(
+      replacedDetails({ ...original, day: 3, slot: 4 }, original, labels),
+    ).toBe('day 1, period 1');
+    expect(replacedDetails({ ...original, room: 'B2' }, original, labels)).toBe(
+      '',
+    );
   });
 });

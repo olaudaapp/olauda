@@ -4,7 +4,10 @@ import { I18nT, useI18n } from 'vue-i18n';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { lessonLastSlot, lessonSpan } from '@/modules/schedule/utils/lesson';
-import { upcomingChanges } from '@/modules/schedule/utils/scheduleChanges';
+import {
+  replacedDetails,
+  upcomingChanges,
+} from '@/modules/schedule/utils/scheduleChanges';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import type { Lesson } from '@/modules/schedule/types';
@@ -51,6 +54,13 @@ const periodLabel = (lesson: Lesson) => {
   return t('schedule.periods', { first: lesson.slot, last });
 };
 
+const replacedBy = (lesson: Lesson) =>
+  replacedDetails(lesson, lesson._original ?? lesson, [
+    getDisplayName,
+    ({ day }) => formatDayName(day),
+    periodLabel,
+  ]);
+
 const scheduleRoute = computed(() => {
   const [earliest] = changes.value;
   return {
@@ -80,23 +90,35 @@ const scheduleRoute = computed(() => {
             {{ formatDayName(change.day) }}
           </span>
 
-          <I18nT
-            v-if="change.room !== change._original?.room"
-            keypath="schedule.room_change"
-            tag="span"
-            class="text-on-ghost-muted block"
-          >
-            <template #room>
-              <strong>{{ change.room }}</strong>
-            </template>
-
-            <template #original>
-              {{ change._original?.room || '?' }}
-            </template>
-          </I18nT>
-
           <span v-if="change.cancelled" class="font-bold text-danger">
             {{ t('schedule.cancelled') }}
+          </span>
+
+          <span
+            v-else
+            class="flex flex-wrap gap-x-3 text-on-ghost-muted sm:justify-end"
+          >
+            <I18nT
+              v-if="change.room !== change._original?.room"
+              keypath="schedule.room_change"
+              tag="span"
+            >
+              <template #room>
+                <strong>{{ change.room }}</strong>
+              </template>
+
+              <template #original>
+                {{ change._original?.room || '?' }}
+              </template>
+            </I18nT>
+
+            <span v-if="replacedBy(change)">
+              {{
+                t('schedule.changes.instead_of', {
+                  original: replacedBy(change),
+                })
+              }}
+            </span>
           </span>
         </RouterLink>
       </template>

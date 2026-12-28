@@ -9,6 +9,7 @@ import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDi
 import type { Lesson } from '@/modules/schedule/types';
 import { lessonsSlotRange } from '@/modules/schedule/utils/lesson';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
+import { replacedDetails } from '@/modules/schedule/utils/scheduleChanges';
 
 const props = defineProps<{
   /** The lesson as its change turns it out. */
@@ -52,16 +53,13 @@ function periodLabel(lesson: Lesson) {
 }
 
 /** The subject, day and periods the change took the place of. */
-const replaced = computed(() => {
-  const { lesson, original } = props;
-  const changedFrom = (label: (lesson: Lesson) => string) =>
-    label(lesson) === label(original) ? [] : [label(original)];
-  return [
-    ...changedFrom(getDisplayName),
-    ...changedFrom(({ day }) => formatDayName(day)),
-    ...changedFrom(periodLabel),
-  ].join(', ');
-});
+const replaced = computed(() =>
+  replacedDetails(props.lesson, props.original, [
+    getDisplayName,
+    ({ day }) => formatDayName(day),
+    periodLabel,
+  ]),
+);
 
 /** The new room, with the old one where nothing else changed. */
 const newRoom = computed(() => {
