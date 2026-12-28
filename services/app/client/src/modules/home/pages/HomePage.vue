@@ -49,7 +49,12 @@ const SKELETON_TASK_COUNT = 3;
     </div>
 
     <template v-else>
-      <HomeHomeworkQuestion v-if="moment.asksForHomework" class="mb-4" />
+      <HomeHomeworkQuestion
+        v-if="moment.asksForHomework"
+        class="mb-4"
+        :today="today"
+        :is-school-over="isSchoolOver"
+      />
 
       <div class="flex flex-col gap-8">
         <template v-for="module in moment.modules" :key="module.kind">

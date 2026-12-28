@@ -70,6 +70,13 @@
         "not_now": "Pas maintenant",
         "not_sure": "Je ne sais pas"
       }
+    },
+    "recap": {
+      "title": "Tu as manqué les cours aujourd’hui ?",
+      "description": "Le récap montre ce que tu as manqué.",
+      "actions": {
+        "view_recap": "Voir le récap"
+      }
     }
   },
   "errors": {

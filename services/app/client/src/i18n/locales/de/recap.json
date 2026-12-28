@@ -1,0 +1,12 @@
+{
+  "title": "Rückblick",
+  "description": "Was du verpasst hast, als du gefehlt hast",
+  "days_missed": "An welchen Tagen hast du gefehlt?",
+  "lesson": {
+    "cancelled": "Fiel aus",
+    "no_homework": "Keine Hausaufgaben",
+    "homework_missing": "Es gab Hausaufgaben, aber noch niemand hat sie hinzugefügt."
+  },
+  "others": "Außerdem",
+  "empty": "Noch niemand hat etwas hinzugefügt."
+}

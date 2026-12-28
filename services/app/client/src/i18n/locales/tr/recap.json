@@ -1,0 +1,12 @@
+{
+  "title": "Özet",
+  "description": "Okulda yokken kaçırdıkların",
+  "days_missed": "Hangi günler okulda yoktun?",
+  "lesson": {
+    "cancelled": "İptal oldu",
+    "no_homework": "Ev ödevi yok",
+    "homework_missing": "Ev ödevi vardı ama henüz kimse eklemedi."
+  },
+  "others": "Ayrıca",
+  "empty": "Henüz kimse bir şey eklemedi."
+}

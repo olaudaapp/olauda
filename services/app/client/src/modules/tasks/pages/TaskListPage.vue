@@ -24,6 +24,7 @@ import { useDueSections } from '@/modules/tasks/composables/useDueSections';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useDaltonBanner } from '@/modules/tasks/composables/useDaltonBanner';
+import { recapRoute } from '@/modules/recap/utils/routes';
 
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
 import TaskCard from '@/modules/tasks/components/TaskCard.vue';
@@ -143,7 +144,8 @@ watch(activeTaskRoute, (current, previous) => {
   }
 });
 
-const { rows } = useDueSections(useGroupPageId(), visibleItems, isPinned);
+const groupId = useGroupPageId();
+const { rows } = useDueSections(groupId, visibleItems, isPinned);
 
 const selectedCategory = computed({
   get: () => tab.value,
@@ -219,6 +221,9 @@ const showSkeleton = computed(() => loading.value && initialLoad.value);
 const showFilterControls = computed(
   () => showSkeleton.value || showFilters.value,
 );
+const showFilterAction = computed(
+  () => showFilterControls.value && !split.value,
+);
 // Enough rows to fill the tallest screens; the ones that don't fit wrap out
 // of view.
 const SKELETON_COUNT = 30;
@@ -273,11 +278,18 @@ onDeactivated(settleCardEntrance);
     expandable
   >
     <div class="flex flex-1 flex-col p-4">
-      <AppPageActions v-if="showFilterControls && !split" v-slot="{ size }">
+      <AppPageActions
+        v-if="showFilterAction || showOldEntries"
+        v-slot="{ size }"
+      >
         <!-- Docked there is no room for the label, and a tooltip never opens on
            a touch device, so the active state has to read from the button
            itself: an action-coloured pill fills it while a filter is on. -->
-        <BaseTooltip :content="t('tasks.filters.title')" placement="top">
+        <BaseTooltip
+          v-if="showFilterAction"
+          :content="t('tasks.filters.title')"
+          placement="top"
+        >
           <BaseButton
             variant="glass"
             :highlighted="hasActiveFilters"
@@ -291,6 +303,15 @@ onDeactivated(settleCardEntrance);
             @click="showFilterModal = true"
           />
         </BaseTooltip>
+        <!-- Whoever looks through what is over may have missed it. -->
+        <BaseButton
+          v-if="showOldEntries"
+          variant="glass"
+          :size="size"
+          @click="router.push(recapRoute(groupId))"
+        >
+          {{ t('recap.title') }}
+        </BaseButton>
       </AppPageActions>
 
       <div

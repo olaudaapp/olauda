@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO recap_days (tenant_id, user_id, day)\n               SELECT $1, $2, missed.day FROM unnest($3::date[]) AS missed (day)\n               WHERE missed.day >= $4\n               ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "DateArray",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2e2b164f20548d28145447b019e41876f9ed255d3a33d8edf0af1db5c380907f"
+}

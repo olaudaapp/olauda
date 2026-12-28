@@ -254,6 +254,51 @@ export async function checkStack(config) {
     }
     throw new Error('No lesson of the next seven days was asked about');
   });
+  await check('a day caught up on is asked about no more', async () => {
+    const emily = await signIn('emily');
+    const suggestions = `/groups/${tenth.id}/suggestions`;
+    const { lessons } = await api(emily, 'GET', `/groups/${tenth.id}/schedule`);
+    const days = Array.from({ length: 7 }, (_, ahead) => {
+      const day = new Date();
+      day.setDate(day.getDate() + ahead + 1);
+      return { date: isoDate(day), weekday: day.getDay() || 7 };
+    });
+    for (const { date, weekday } of days) {
+      for (const { id } of lessons.filter(({ day }) => day === weekday)) {
+        const homework = () =>
+          api(
+            emily,
+            'GET',
+            `${suggestions}/lesson-homework?lessonId=${id}&date=${date}`,
+          );
+        const { question } = await homework();
+        if (!question) continue;
+        await api(emily, 'PUT', `${suggestions}/recap-days`, {
+          days: [question.lessonDate],
+        });
+        const after = await homework();
+        return expect(!after.question, `Asked: ${JSON.stringify(after)}`);
+      }
+    }
+    throw new Error('No lesson of the next seven days was asked about');
+  });
+  await check('a recap knows which lessons gave homework', async () => {
+    const ago = (count) => {
+      const day = new Date();
+      day.setDate(day.getDate() - count);
+      return isoDate(day);
+    };
+    const given = await api(
+      jonas,
+      'GET',
+      `/groups/${tenth.id}/suggestions/given-homework?from=${ago(28)}&to=${ago(7)}`,
+    );
+    expect(
+      given.some(({ gaveHomework }) => gaveHomework) &&
+        given.some(({ gaveHomework }) => !gaveHomework),
+      `Known: ${JSON.stringify(given.slice(0, 5))}`,
+    );
+  });
   await check('an invite link has a preview, an unknown one none', async () => {
     const invites = await api(
       jonas,

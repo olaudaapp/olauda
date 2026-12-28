@@ -271,6 +271,7 @@ pub struct InteractionsExport {
     pub read_announcements: Vec<AnnouncementRead>,
     pub read_system_announcements: Vec<AnnouncementRead>,
     pub homework_answers: Vec<HomeworkAnswerEntry>,
+    pub recap_days: Vec<RecapDay>,
 }
 
 /// A task the user checked off, pinned, archived or kept.
@@ -302,6 +303,15 @@ pub struct HomeworkAnswerEntry {
     pub course: Option<String>,
     pub answer: String,
     pub answered_at: DateTime<Utc>,
+}
+
+/// A day the user caught up on with the recap, so they are not asked about
+/// its homework.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecapDay {
+    pub group_id: Uuid,
+    pub day: NaiveDate,
 }
 
 #[derive(Debug, Serialize)]

@@ -70,6 +70,13 @@
         "not_now": "Jetzt nicht",
         "not_sure": "Weiß ich nicht"
       }
+    },
+    "recap": {
+      "title": "Hast du heute gefehlt?",
+      "description": "Der Rückblick zeigt, was du verpasst hast.",
+      "actions": {
+        "view_recap": "Rückblick ansehen"
+      }
     }
   },
   "errors": {

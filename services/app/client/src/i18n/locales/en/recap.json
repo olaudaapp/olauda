@@ -1,0 +1,12 @@
+{
+  "title": "Recap",
+  "description": "What you missed while you were absent",
+  "days_missed": "Which days did you miss?",
+  "lesson": {
+    "cancelled": "Was canceled",
+    "no_homework": "No homework",
+    "homework_missing": "There was homework, but nobody has added it yet."
+  },
+  "others": "Also",
+  "empty": "Nobody has added anything yet."
+}

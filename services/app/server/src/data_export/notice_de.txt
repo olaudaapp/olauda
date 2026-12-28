@@ -39,8 +39,9 @@ content            Was du selbst angelegt hast: Aufgaben und Klausuren,
                    und Ankündigungen.
 interactions       Aufgaben, die du abgehakt, angeheftet, archiviert oder
                    behalten hast, Aufgaben, die du bearbeitet hast, gelesene
-                   Ankündigungen und deine Antworten auf die Frage, ob eine
-                   Stunde Hausaufgaben aufgab.
+                   Ankündigungen, deine Antworten auf die Frage, ob eine
+                   Stunde Hausaufgaben aufgab, und die Tage, die du dir im
+                   Rückblick angesehen hast.
 reports            Meldungen, die du abgegeben hast, und Meldungen zu Inhalten,
                    die du erstellt hast.
 security           Deine Passkeys, wann deine Wiederherstellungscodes erstellt
@@ -85,6 +86,8 @@ sie hängen.
   Eine Antwort zählt etwas mehr, je öfter deine früheren Antworten zutrafen;
   das kannst du in den Einstellungen zurücksetzen
   (Art. 6 Abs. 1 lit. b DSGVO).
+- Tage, die du dir im Rückblick angesehen hast: damit du zu ihnen nicht nach
+  Hausaufgaben gefragt wirst (Art. 6 Abs. 1 lit. b DSGVO).
 
 
 3. Empfänger
@@ -140,6 +143,7 @@ seine Übermittlungen auf die Standardvertragsklauseln der EU-Kommission (Art.
   gelöscht; unbestätigte Registrierungen mit ihren Bestätigungscodes: 2 Tage.
 - Meldungen: 90 Tage, nachdem wir über sie entschieden haben.
 - Antworten auf die Frage nach Hausaufgaben: ein Jahr nach der Stunde.
+- Tage, die du dir im Rückblick angesehen hast: etwa zwei Wochen nach dem Tag.
 - Angaben zu Einladungslinks: 28 Tage, nachdem der Link verwendet oder
   widerrufen wurde oder abgelaufen ist.
 - Links zu geteilten Aufgaben und Notizen: 7 Tage. Fragen nach einer Einladung:

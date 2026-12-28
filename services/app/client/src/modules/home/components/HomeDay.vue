@@ -18,7 +18,7 @@ import {
 import {
   dayLessonRows,
   type DayLessonRow,
-} from '@/modules/home/utils/dayLessons';
+} from '@/modules/schedule/utils/dayLessons';
 import HomeSection from './HomeSection.vue';
 
 const props = defineProps<{

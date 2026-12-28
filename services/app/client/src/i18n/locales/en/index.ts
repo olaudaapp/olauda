@@ -7,6 +7,7 @@ import courses from './courses.json';
 import home from './home.json';
 import groups from './groups.json';
 import notes from './notes.json';
+import recap from './recap.json';
 import schedule from './schedule.json';
 import search from './search.json';
 import shares from './shares.json';
@@ -23,6 +24,7 @@ export default {
   home,
   groups,
   notes,
+  recap,
   schedule,
   search,
   shares,

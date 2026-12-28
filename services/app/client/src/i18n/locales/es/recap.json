@@ -1,0 +1,12 @@
+{
+  "title": "Resumen",
+  "description": "Lo que te perdiste cuando faltaste",
+  "days_missed": "¿Qué días faltaste?",
+  "lesson": {
+    "cancelled": "Se canceló",
+    "no_homework": "Sin deberes",
+    "homework_missing": "Hubo deberes, pero aún nadie los agregó."
+  },
+  "others": "Además",
+  "empty": "Aún nadie agregó nada."
+}

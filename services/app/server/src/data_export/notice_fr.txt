@@ -40,8 +40,9 @@ content            Ce que tu as créé toi-même : tâches et examens, notes,
                    annonces.
 interactions       Tâches que tu as cochées, épinglées, archivées ou
                    conservées, tâches que tu as modifiées, annonces que tu as
-                   lues et tes réponses à la question de savoir s’il y avait
-                   des devoirs à la maison pendant une heure de cours.
+                   lues, tes réponses à la question de savoir s’il y avait
+                   des devoirs à la maison pendant une heure de cours et les
+                   jours que tu as consultés dans le récap.
 reports            Signalements que tu as envoyés et signalements concernant
                    des contenus que tu as créés.
 security           Tes clés d’accès, quand tes codes de récupération ont été
@@ -89,6 +90,8 @@ joints est supprimée.
   groupes. Une réponse pèse légèrement plus lorsque tes réponses précédentes
   se sont révélées exactes ; tu peux réinitialiser cela dans les paramètres
   (art. 6, par. 1, point b du RGPD).
+- Jours que tu as consultés dans le récap : ne pas t’interroger sur les
+  devoirs à la maison de ces jours (art. 6, par. 1, point b du RGPD).
 
 
 3. Destinataires
@@ -148,6 +151,8 @@ Commission européenne (art. 46, par. 2, point c du RGPD).
 - Signalements : 90 jours après la décision prise à leur sujet.
 - Réponses à la question sur les devoirs à la maison : un an après l’heure de
   cours.
+- Jours que tu as consultés dans le récap : environ deux semaines après le
+  jour.
 - Données des liens d’invitation : 28 jours après l’utilisation, la révocation
   ou l’expiration du lien.
 - Liens vers des tâches et des notes partagées : 7 jours. Invitations demandées

@@ -1,6 +1,7 @@
 import { h, type FunctionalComponent } from 'vue';
 import {
   CalendarOff as LucideCalendarOff,
+  History as LucideHistory,
   createLucideIcon,
 } from 'lucide-original';
 import paths from '@/assets/sfSymbols.json';
@@ -98,6 +99,9 @@ export const FingerprintPattern = symbol('touchid');
 export const Flag = symbol('flag');
 export const Globe = symbol('globe');
 export const GraduationCap = symbol('graduationcap');
+export const History = Object.assign(LucideHistory, {
+  sfSymbol: 'clock.arrow.circlepath',
+});
 // Home is Apple Music's Home tab drawing, with its continuous roofline and
 // open doorway, wherever it shows; never the plain house. The system's tab bar
 // shows it from the app's assets (ios/App/App/Assets.xcassets).

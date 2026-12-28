@@ -6,32 +6,76 @@ import { courseSelectionFor } from '@/modules/courses/types';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import { useHomeworkQuestion } from '@/modules/home/composables/useHomeworkQuestion';
 
+const props = defineProps<{
+  /** YYYY-MM-DD */
+  today: string;
+  /** Whether the member's lessons today are over. */
+  isSchoolOver: boolean;
+}>();
+
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const te = i18n.te.bind(i18n);
 const titleId = useId();
 const subjectStore = useSubjectStore();
 
-const { question, pendingAdd, answer, addHomework, dismissAddPrompt } =
-  useHomeworkQuestion();
+const {
+  question,
+  pendingAdd,
+  offersRecap,
+  answer,
+  addHomework,
+  dismissAddPrompt,
+  openRecap,
+  dismissRecapOffer,
+} = useHomeworkQuestion(
+  () => props.isSchoolOver,
+  () => props.today,
+);
 
-const visible = computed(() => !!pendingAdd.value || !!question.value);
+const step = computed(() => {
+  if (pendingAdd.value) return 'add';
+  if (offersRecap.value) return 'recap';
+  return question.value ? 'ask' : null;
+});
+const visible = computed(() => step.value !== null);
 
 // Outlives the prompt once it is answered or dismissed, which the leave animation needs.
 const activePrompt = computed(() => pendingAdd.value ?? question.value);
 const shownPrompt = ref(activePrompt.value);
-const shownStep = ref<'ask' | 'add'>(pendingAdd.value ? 'add' : 'ask');
+const shownStep = ref(step.value ?? 'ask');
 
 watch(
-  [activePrompt, pendingAdd],
-  ([prompt, adding]) => {
-    if (prompt) {
-      shownPrompt.value = prompt;
-      shownStep.value = adding ? 'add' : 'ask';
-    }
+  [activePrompt, step],
+  ([prompt, current]) => {
+    if (prompt) shownPrompt.value = prompt;
+    if (current) shownStep.value = current;
   },
   { immediate: true },
 );
+
+const title = computed(() => {
+  switch (shownStep.value) {
+    case 'add':
+      return t('home.suggestions.homework.add_prompt.title');
+    case 'recap':
+      return t('home.suggestions.recap.title');
+    default:
+      return t('home.suggestions.homework.title', { subject: subject.value });
+  }
+});
+const description = computed(() => {
+  switch (shownStep.value) {
+    case 'add':
+      return t('home.suggestions.homework.add_prompt.description');
+    case 'recap':
+      return t('home.suggestions.recap.description');
+    default:
+      return isCourseScoped.value
+        ? t('home.suggestions.homework.description_course')
+        : t('home.suggestions.homework.description');
+  }
+});
 
 const subject = computed(() => {
   const asked = shownPrompt.value;
@@ -63,24 +107,8 @@ const isCourseScoped = computed(() => {
           :aria-labelledby="titleId"
         >
           <div class="flex min-w-0 flex-col">
-            <h4 :id="titleId">
-              {{
-                shownStep === 'add'
-                  ? t('home.suggestions.homework.add_prompt.title')
-                  : t('home.suggestions.homework.title', { subject })
-              }}
-            </h4>
-            <span class="text-sm text-on-ghost-muted">
-              {{
-                shownStep === 'add'
-                  ? t('home.suggestions.homework.add_prompt.description')
-                  : t(
-                      isCourseScoped
-                        ? 'home.suggestions.homework.description_course'
-                        : 'home.suggestions.homework.description',
-                    )
-              }}
-            </span>
+            <h4 :id="titleId">{{ title }}</h4>
+            <span class="text-sm text-on-ghost-muted">{{ description }}</span>
           </div>
 
           <div
@@ -91,6 +119,18 @@ const isCourseScoped = computed(() => {
               {{ t('home.suggestions.homework.actions.new_homework') }}
             </BaseButton>
             <BaseButton variant="ghost" @click="dismissAddPrompt">
+              {{ t('home.suggestions.homework.actions.not_now') }}
+            </BaseButton>
+          </div>
+
+          <div
+            v-else-if="shownStep === 'recap'"
+            class="flex flex-wrap items-center gap-2 shrink-0"
+          >
+            <BaseButton variant="action" @click="openRecap">
+              {{ t('home.suggestions.recap.actions.view_recap') }}
+            </BaseButton>
+            <BaseButton variant="ghost" @click="dismissRecapOffer">
               {{ t('home.suggestions.homework.actions.not_now') }}
             </BaseButton>
           </div>

@@ -70,6 +70,13 @@
         "not_now": "Şimdi değil",
         "not_sure": "Bilmiyorum"
       }
+    },
+    "recap": {
+      "title": "Bugün okulda yok muydun?",
+      "description": "Özet, kaçırdıklarını gösterir.",
+      "actions": {
+        "view_recap": "Özeti göster"
+      }
     }
   },
   "errors": {

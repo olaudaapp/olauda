@@ -35,9 +35,9 @@ groups             Grup üyeliklerin ve rollerin, kurs seçimin, gruplardaki
 content            Kendi oluşturdukların: ödevler ve sınavlar, notlar,
                    yüklenen dosyalar, grup ve profil resimleri ve duyurular.
 interactions       İşaretlediğin, sabitlediğin, arşivlediğin veya koruduğun
-                   görevler, düzenlediğin görevler, okuduğun duyurular ve bir
+                   görevler, düzenlediğin görevler, okuduğun duyurular, bir
                    ders saatinde ev ödevi verilip verilmediği sorusuna verdiğin
-                   yanıtlar.
+                   yanıtlar ve özette baktığın günler.
 reports            Gönderdiğin bildirimler ve oluşturduğun içerikler
                    hakkındaki bildirimler.
 security           Geçiş anahtarların, kurtarma kodlarının ne zaman
@@ -78,6 +78,8 @@ dosyalar, bağlı oldukları görev veya not silindiğinde otomatik olarak silin
 - Bir ders saatinde ev ödevi verilip verilmediğine ilişkin yanıtlar:
   gruplarındaki öneriler. Önceki yanıtların ne kadar sık doğru çıktıysa bir
   yanıt biraz daha fazla ağırlık taşır; bunu ayarlarda sıfırlayabilirsin
+  (GDPR Madde 6(1)(b)).
+- Özette baktığın günler: bu günlerin ev ödevinin sana sorulmaması
   (GDPR Madde 6(1)(b)).
 
 
@@ -133,6 +135,7 @@ maddelerine dayandırır (GDPR Madde 46(2)(c)).
 - İçerik bildirimleri: haklarında karar verildikten 90 gün sonra.
 - Bir ders saatinde ev ödevi verilip verilmediğine ilişkin yanıtlar: ders
   saatinden bir yıl sonra.
+- Özette baktığın günler: günden yaklaşık iki hafta sonra.
 - Davet bağlantılarına ait bilgiler: bağlantı kullanıldıktan, iptal edildikten
   veya süresi dolduktan 28 gün sonra.
 - Paylaşılan görev ve notların bağlantıları: 7 gün. İstediğin davetler: 7 gün

@@ -8,7 +8,7 @@ import {
   useTemplateRef,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarOff, CalendarRange } from '@lucide/vue';
+import { CalendarOff, CalendarRange, History } from '@lucide/vue';
 import {
   onBeforeRouteLeave,
   useRoute,
@@ -27,6 +27,8 @@ import { useScheduleLessonMenu } from '@/modules/schedule/composables/useSchedul
 import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupScheduleSettingsRoute } from '@/modules/groups/utils/routes';
+import { useRecapCalendar } from '@/modules/recap/composables/useRecapCalendar';
+import { recapRoute } from '@/modules/recap/utils/routes';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
 import { useScheduleMonthRange } from '@/modules/schedule/composables/useScheduleMonthRange';
@@ -550,6 +552,12 @@ const lessonGroupsOfWeek = useWeekCache<ReadonlyMap<number, LessonGroup[]>>(
       : lessonGroupsByDay(scheduleOfWeek(week).groupedLessons),
 );
 
+const { isRecapDay } = useRecapCalendar(schedule);
+/** A school day that is over leads to what the group has from it. */
+const hasRecap = (day: number, week: number) =>
+  lessonGroupsOf(day, week).length > 0 &&
+  isRecapDay(isoDate(dateOf(day, week)));
+
 const { holidayLabel } = useHolidayLabel(now, days);
 const holidayLabelsOf = (day: number, week: number) => {
   const holiday = holidayOf(day, week);
@@ -912,7 +920,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
          node (no comments beside it) so BasePageStack's transition animates it
          when opening a lesson. -->
 
-      <AppPageActions v-slot="{ size }">
+      <AppPageActions v-slot="{ size, docked }">
         <BaseTooltip
           v-if="!showsMonths"
           :content="t('schedule.actions.show_months')"
@@ -938,6 +946,23 @@ const isEmptyScheduleDay = (day: number, week: number) =>
             :icon="CalendarOff"
             @click="router.push(daysOffRoute)"
           />
+        </BaseTooltip>
+        <!-- Beside the tab bar, there is no room for its name. -->
+        <BaseTooltip
+          v-if="showsMonths"
+          :content="t('recap.title')"
+          :disabled="!docked"
+          placement="top"
+        >
+          <BaseButton
+            variant="glass"
+            :size="size"
+            :aria-label="docked ? t('recap.title') : undefined"
+            :icon="docked ? History : undefined"
+            @click="router.push(recapRoute(groupId))"
+          >
+            <template v-if="!docked" #default>{{ t('recap.title') }}</template>
+          </BaseButton>
         </BaseTooltip>
         <BaseButton
           variant="glass"
@@ -1045,6 +1070,15 @@ const isEmptyScheduleDay = (day: number, week: number) =>
         >
           <template #empty>
             <ScheduleEmptyState />
+          </template>
+
+          <template #day-link="{ day, week }">
+            <BaseLink
+              v-if="hasRecap(day, week)"
+              :to="recapRoute(groupId, [isoDate(dateOf(day, week))])"
+            >
+              {{ t('recap.title') }}
+            </BaseLink>
           </template>
 
           <template #default="{ day, week, column, layout }">

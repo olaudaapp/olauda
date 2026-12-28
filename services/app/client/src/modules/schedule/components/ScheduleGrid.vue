@@ -82,6 +82,8 @@ defineSlots<{
   }): unknown;
   /** Shown across the body of a day or week that `empty` holds. */
   empty?(): unknown;
+  /** Beside the labels below a phone's day heading, where the day leads to. */
+  'day-link'?(slotProps: { day: number; week: number }): unknown;
 }>();
 
 const { days: groupDays, formatDayName } = useScheduleDisplay();
@@ -177,6 +179,9 @@ function onDayClick(day: number, event: MouseEvent) {
             v-show="isScrolled"
             class="top-0 -inset-x-4 -bottom-4"
           />
+        </template>
+        <template v-if="$slots['day-link']" #link>
+          <slot name="day-link" :day="day" :week="week" />
         </template>
       </ScheduleDayHeader>
 

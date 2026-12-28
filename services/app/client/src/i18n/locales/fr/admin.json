@@ -682,6 +682,10 @@
         "label": "Réponses aux devoirs",
         "rule": "Un an après l’heure de cours"
       },
+      "cleanup-recap-days": {
+        "label": "Jours du récap",
+        "rule": "15 jours après chaque jour"
+      },
       "cleanup-system-announcements": {
         "label": "Annonces",
         "rule": "Une fois terminées"

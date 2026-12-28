@@ -70,6 +70,13 @@
         "not_now": "Ahora no",
         "not_sure": "No sé"
       }
+    },
+    "recap": {
+      "title": "¿Faltaste hoy?",
+      "description": "El resumen muestra lo que te perdiste.",
+      "actions": {
+        "view_recap": "Ver resumen"
+      }
     }
   },
   "errors": {

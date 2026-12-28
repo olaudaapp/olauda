@@ -17,6 +17,7 @@ pg_cron deletes old data inside the database, so a restart of the API never skip
 | `cleanup-old-items` | tasks 90 days after their due date |
 | `cleanup-old-schedule-subs` | schedule changes 90 days after their day |
 | `cleanup-old-homework-lessons` | homework records 365 days after the lesson |
+| `cleanup-recap-days` | days caught up on with the recap after 15 days |
 | `cleanup-system-announcements` | platform announcements once they end |
 | `cleanup-decided-reports` | reports 90 days after the decision |
 | `record-table-sizes` | nothing, it records table sizes once a day |

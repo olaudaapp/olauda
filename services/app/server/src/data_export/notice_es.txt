@@ -37,8 +37,9 @@ groups             Tus membresías y roles en grupos, tu selección de cursos,
 content            Lo que creaste tú: tareas y exámenes, apuntes, archivos e
                    imágenes de grupo y de perfil subidos y anuncios.
 interactions       Tareas que marcaste como completadas, fijaste, archivaste o
-                   conservaste, tareas que editaste, anuncios que leíste y tus
-                   respuestas cuando se preguntó si hubo deberes en una clase.
+                   conservaste, tareas que editaste, anuncios que leíste, tus
+                   respuestas cuando se preguntó si hubo deberes en una clase
+                   y los días que consultaste en el resumen.
 reports            Reportes que enviaste y reportes sobre contenido que
                    creaste.
 security           Tus llaves de acceso, cuándo se crearon y usaron tus códigos
@@ -84,6 +85,8 @@ adjuntos.
 - Respuestas sobre si hubo deberes en una clase: sugerencias en tus grupos.
   Una respuesta pesa un poco más cuanto más acertadas fueron tus respuestas
   anteriores; puedes restablecerlo en la configuración (art. 6(1)(b) del RGPD).
+- Días que consultaste en el resumen: no preguntarte por los deberes de esos
+  días (art. 6(1)(b) del RGPD).
 
 
 3. Destinatarios
@@ -141,6 +144,7 @@ Comisión Europea (art. 46(2)(c) del RGPD).
   24 horas; registros sin confirmar con sus códigos de confirmación: 2 días.
 - Reportes: 90 días después de que decidimos sobre ellos.
 - Respuestas sobre si hubo deberes en una clase: un año después de la clase.
+- Días que consultaste en el resumen: unas dos semanas después del día.
 - Datos de los enlaces de invitación: 28 días después de que el enlace se usa,
   se revoca o expira.
 - Enlaces a tareas y apuntes compartidos: 7 días. Invitaciones que pediste: 7

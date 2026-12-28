@@ -41,7 +41,7 @@ impl MemberCourses {
     /// A course's lesson is had by those who take the course. A lesson of the
     /// whole subject is had by everyone where the subject has no courses, and
     /// otherwise by those who take one of them.
-    fn has_lesson(&self, subject_id: Uuid, course_id: Option<Uuid>) -> bool {
+    pub fn has_lesson(&self, subject_id: Uuid, course_id: Option<Uuid>) -> bool {
         match course_id {
             Some(course_id) => self.courses.contains(&course_id),
             None => {

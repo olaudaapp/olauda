@@ -161,6 +161,7 @@ mod tests {
                 read_announcements: vec![],
                 read_system_announcements: vec![],
                 homework_answers: vec![],
+                recap_days: vec![],
             },
             reports: ReportsExport {
                 filed: vec![],

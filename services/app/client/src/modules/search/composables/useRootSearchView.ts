@@ -46,6 +46,7 @@ import {
   Link2,
   MonitorSmartphone,
   GraduationCap,
+  History,
   NotebookText,
 } from '@lucide/vue';
 import type { GroupCreateAction } from '@/modules/groups/composables/useGroupCreateActions';
@@ -288,6 +289,15 @@ export function useRootSearchView(
         icon: NotebookText,
         run: () => navigateInGroup('group-notes'),
         unsaved: true,
+      },
+      {
+        id: 'recap',
+        label: t('recap.title'),
+        description: t('recap.description'),
+        kind: 'link',
+        icon: History,
+        run: () => navigateInGroup('group-recap'),
+        searchOnly: true,
       },
       {
         id: 'admin',

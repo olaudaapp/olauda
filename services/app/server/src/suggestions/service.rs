@@ -1,7 +1,8 @@
 use super::{
     dto::{
-        AnswerHomeworkQuestionDto, HomeworkAnswer, HomeworkQuestionDto, KnownHomework,
-        LessonHomeworkDto, LessonHomeworkQuery, SuggestionsDto,
+        AnswerHomeworkQuestionDto, GivenHomeworkDto, GivenHomeworkQuery, HomeworkAnswer,
+        HomeworkQuestionDto, KnownHomework, LessonHomeworkDto, LessonHomeworkQuery, RecapDaysDto,
+        SuggestionsDto,
     },
     estimate::{
         self, Answer, AnswerRecord, COURSE_RECORD_LESSONS, CourseRecord, Evidence, Outcome,
@@ -39,6 +40,9 @@ const DISMISSALS_BEFORE_PAUSE: i64 = 3;
 /// A lesson whose course does not meet again soon is settled after this many
 /// days.
 const DAYS_TO_SETTLE_WITHOUT_NEXT_LESSON: i32 = 14;
+
+/// How many days in a row someone can be told the homework of.
+const MAX_GIVEN_HOMEWORK_DAYS: i64 = 100;
 
 /// Assignments that can be what a lesson gave as homework; one without a type
 /// can be too.
@@ -121,9 +125,10 @@ impl SuggestionService {
         let member = self.member(tenant_id, user_id).await?;
         let today = member.now.date();
         let now = member.now.time();
-        let (courses, timetable) = tokio::try_join!(
+        let (courses, timetable, missed_today) = tokio::try_join!(
             self.member_courses(tenant_id, user_id, &member),
             self.timetable(tenant_id, today, days_after(today, MAX_DAYS_TO_NEXT_LESSON)),
+            self.is_recap_day(tenant_id, user_id, today),
         )?;
         let school = timetable.school_days(&member.config);
         let lessons = member_lessons(&school.lessons_on(today), &courses, &school);
@@ -131,6 +136,7 @@ impl SuggestionService {
         // Muted members have no say in what the group adds. Without the
         // holidays, a lesson might be asked about that never took place.
         let asks = member.role.is_some()
+            && !missed_today
             && tc.ensure_not_muted().is_ok()
             && member.dismissed_in_a_row < DISMISSALS_BEFORE_PAUSE
             && timetable.holidays.is_some();
@@ -205,14 +211,17 @@ impl SuggestionService {
         let occurrence = self
             .occurrence(tenant_id, &giving, given_on, Some(due))
             .await?;
-        let (evidence, own_answer) = tokio::try_join!(
+        let (evidence, own_answer, missed) = tokio::try_join!(
             self.evidence(occurrence.id),
             self.own_answer(occurrence.id, user_id),
+            self.is_recap_day(tenant_id, user_id, given_on),
         )?;
         let homework =
             estimate::known_homework(evidence.homework_added, &evidence.evidence(), own_answer);
-        let may_answer =
-            member.role.is_some() && tc.ensure_not_muted().is_ok() && own_answer.is_none();
+        let may_answer = member.role.is_some()
+            && !missed
+            && tc.ensure_not_muted().is_ok()
+            && own_answer.is_none();
 
         Ok(LessonHomeworkDto {
             homework,
@@ -288,8 +297,123 @@ impl SuggestionService {
         Ok(())
     }
 
+    /// Which of the member's lessons gave homework and which gave none, for
+    /// whoever missed them. Leaves out those nobody can tell about for sure.
+    pub async fn given_homework(
+        &self,
+        tc: &TenantContext,
+        GivenHomeworkQuery { from, to }: GivenHomeworkQuery,
+    ) -> AppResult<Vec<GivenHomeworkDto>> {
+        if !(0..MAX_GIVEN_HOMEWORK_DAYS).contains(&(to - from).num_days()) {
+            return Err(AppError::bad_request("The days are out of range."));
+        }
+        let (tenant_id, user_id) = (tc.tenant_id, tc.user.user_id);
+        let member = self.member(tenant_id, user_id).await?;
+        let courses = self.member_courses(tenant_id, user_id, &member).await?;
+        self.settle_finished_lessons(tenant_id).await?;
+
+        let answered = sqlx::query!(
+            r#"SELECT hl.id, hl.lesson_id AS "lesson_id!", hl.lesson_date, hl.subject_id,
+                      hl.course_id, hl.outcome
+               FROM homework_lessons hl
+               WHERE hl.tenant_id = $1
+                 AND hl.lesson_id IS NOT NULL
+                 AND hl.lesson_date BETWEEN $2 AND $3
+                 AND (hl.outcome IS NOT NULL
+                      OR (hl.settled_at IS NULL
+                          AND EXISTS (
+                              SELECT 1 FROM homework_answers a
+                              WHERE a.homework_lesson_id = hl.id AND a.answer <> 'dismissed'
+                          )))
+               ORDER BY hl.lesson_date"#,
+            tenant_id,
+            from,
+            to
+        )
+        .fetch_all(&self.db)
+        .await?;
+
+        let mut given = Vec::new();
+        for lesson in answered {
+            if !courses.has_lesson(lesson.subject_id, lesson.course_id) {
+                continue;
+            }
+            let gave_homework = match lesson.outcome {
+                Some(outcome) => Some(outcome == Outcome::Homework.as_str()),
+                None => {
+                    let evidence = self.evidence(lesson.id).await?;
+                    estimate::settled_outcome(evidence.homework_added, &evidence.evidence())
+                        .map(|outcome| outcome == Outcome::Homework)
+                }
+            };
+            given.extend(gave_homework.map(|gave_homework| GivenHomeworkDto {
+                lesson_id: lesson.lesson_id,
+                lesson_date: lesson.lesson_date,
+                gave_homework,
+            }));
+        }
+        Ok(given)
+    }
+
+    /// Whoever catches up on a day missed it, so nothing asks them about its
+    /// lessons anymore, and the questions about them they dismissed no longer
+    /// count towards the pause.
+    pub async fn recap_days(&self, tc: &TenantContext, dto: RecapDaysDto) -> AppResult<()> {
+        let (tenant_id, user_id) = (tc.tenant_id, tc.user.user_id);
+        let member = self.member(tenant_id, user_id).await?;
+        // A superadmin looking into the group is asked nothing anyway.
+        if member.role.is_none() {
+            return Ok(());
+        }
+        let today = member.now.date();
+        let days: Vec<NaiveDate> = dto.days.into_iter().filter(|day| *day <= today).collect();
+
+        let mut tx = self.db.begin().await?;
+        // Older days are no longer asked about, so they are not remembered.
+        let remembered = sqlx::query!(
+            r#"INSERT INTO recap_days (tenant_id, user_id, day)
+               SELECT $1, $2, missed.day FROM unnest($3::date[]) AS missed (day)
+               WHERE missed.day >= $4
+               ON CONFLICT DO NOTHING"#,
+            tenant_id,
+            user_id,
+            &days,
+            days_before(today, MAX_DAYS_TO_NEXT_LESSON)
+        )
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
+        let forgotten = sqlx::query!(
+            r#"DELETE FROM homework_answers a
+               USING homework_lessons hl
+               WHERE hl.id = a.homework_lesson_id
+                 AND hl.tenant_id = $1
+                 AND hl.lesson_date = ANY($3)
+                 AND a.user_id = $2
+                 AND a.answer = 'dismissed'"#,
+            tenant_id,
+            user_id,
+            &days
+        )
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
+
+        if remembered + forgotten > 0 {
+            publish(
+                &mut *tx,
+                [Notice::member(user_id, tenant_id, GroupTopic::Suggestions)],
+            )
+            .await?;
+        }
+        tx.commit().await?;
+
+        Ok(())
+    }
+
     /// Forgets what suggestions learned about the user: the questions they
-    /// dismissed in a row, and how well their answers matched.
+    /// dismissed in a row, how well their answers matched, and the days they
+    /// missed.
     pub async fn reset(&self, user_id: Uuid) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
@@ -299,6 +423,10 @@ impl SuggestionService {
         )
         .execute(&mut *tx)
         .await?;
+
+        sqlx::query!(r#"DELETE FROM recap_days WHERE user_id = $1"#, user_id)
+            .execute(&mut *tx)
+            .await?;
 
         sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type) VALUES ($1, 'profile:suggestions:reset')"#,
@@ -451,6 +579,26 @@ impl SuggestionService {
             }
         }
         Some(found)
+    }
+
+    /// Whether the member caught up on the day with the recap.
+    async fn is_recap_day(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        day: NaiveDate,
+    ) -> AppResult<bool> {
+        Ok(sqlx::query_scalar!(
+            r#"SELECT EXISTS (
+                   SELECT 1 FROM recap_days
+                   WHERE tenant_id = $1 AND user_id = $2 AND day = $3
+               ) AS "is_recap_day!""#,
+            tenant_id,
+            user_id,
+            day
+        )
+        .fetch_one(&self.db)
+        .await?)
     }
 
     async fn answered_lessons(

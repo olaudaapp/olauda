@@ -9,6 +9,7 @@ import {
   ListTodo,
   CalendarDays,
   CalendarOff,
+  History,
   NotebookText,
   ScanEye,
 } from './iosIcons';
@@ -34,6 +35,7 @@ describe('iOS icons', () => {
 
   it('names a system symbol for an icon that keeps its Lucide drawing', async () => {
     expect(sfSymbolOf(CalendarOff)).toBe('calendar.badge.minus');
+    expect(sfSymbolOf(History)).toBe('clock.arrow.circlepath');
     expect(await renderToString(h(CalendarOff))).toContain(
       'viewBox="0 0 24 24"',
     );

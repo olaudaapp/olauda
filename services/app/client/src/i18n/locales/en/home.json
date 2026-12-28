@@ -70,6 +70,13 @@
         "not_now": "Not Now",
         "not_sure": "I Don’t Know"
       }
+    },
+    "recap": {
+      "title": "Were You Absent?",
+      "description": "Recap shows what you missed.",
+      "actions": {
+        "view_recap": "View Recap"
+      }
     }
   },
   "errors": {

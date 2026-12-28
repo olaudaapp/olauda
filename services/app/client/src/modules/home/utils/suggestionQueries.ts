@@ -3,6 +3,12 @@ import api, { unwrap } from '@/api/client';
 import type { HomeworkAnswer, HomeworkQuestionDto } from '@/api/schema';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
+/** From one YYYY-MM-DD day to another, both included. */
+export interface DayRange {
+  from: string;
+  to: string;
+}
+
 /** What a group suggests and knows about homework sits below its `suggestions` topic. */
 export const suggestionKeys = {
   all: (groupId: string) => groupKeys.topic(groupId, 'suggestions'),
@@ -15,6 +21,8 @@ export const suggestionKeys = {
       lessonId,
       date,
     ] as const,
+  givenHomework: (groupId: string, days: DayRange) =>
+    [...suggestionKeys.all(groupId), 'given-homework', days] as const,
 };
 
 /** Every group's suggestions, which forgetting what they learned changes at once. */
@@ -51,6 +59,31 @@ export const lessonHomeworkQuery = (
         }),
       ),
   });
+
+/** Which of the member's lessons gave homework and which none, where that is clear. */
+export const givenHomeworkQuery = (groupId: string, days: DayRange) =>
+  queryOptions({
+    queryKey: suggestionKeys.givenHomework(groupId, days),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/groups/{group_id}/suggestions/given-homework', {
+          params: { path: { group_id: groupId }, query: days },
+          signal,
+        }),
+      ),
+  });
+
+/**
+ * Says which days the member caught up on, having missed them: nothing asks
+ * them about the homework of these days anymore.
+ */
+export const saveRecapDays = (groupId: string, days: string[]) =>
+  unwrap(
+    api.PUT('/groups/{group_id}/suggestions/recap-days', {
+      params: { path: { group_id: groupId } },
+      body: { days },
+    }),
+  );
 
 /** Answers whether the lesson asked about gave homework. */
 export const saveHomeworkAnswer = (

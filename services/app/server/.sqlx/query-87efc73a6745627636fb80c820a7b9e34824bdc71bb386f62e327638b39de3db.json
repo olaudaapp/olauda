@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM homework_answers a\n               USING homework_lessons hl\n               WHERE hl.id = a.homework_lesson_id\n                 AND hl.tenant_id = $1\n                 AND hl.lesson_date = ANY($3)\n                 AND a.user_id = $2\n                 AND a.answer = 'dismissed'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "DateArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "87efc73a6745627636fb80c820a7b9e34824bdc71bb386f62e327638b39de3db"
+}

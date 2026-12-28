@@ -1,0 +1,12 @@
+{
+  "title": "Récap",
+  "description": "Ce que tu as manqué pendant ton absence",
+  "days_missed": "Quels jours as-tu manqués ?",
+  "lesson": {
+    "cancelled": "A été annulé",
+    "no_homework": "Pas de devoirs",
+    "homework_missing": "Il y a eu des devoirs à la maison, mais personne ne les a encore ajoutés."
+  },
+  "others": "Et aussi",
+  "empty": "Personne n’a encore rien ajouté."
+}

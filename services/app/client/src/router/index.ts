@@ -207,6 +207,13 @@ const routes: RouteRecordRaw[] = [
                 component: () =>
                   import('@/modules/schedule/pages/SchedulePage.vue'),
               },
+              // Opens over the schedule, but on an address of its own.
+              {
+                path: '/groups/:groupId/recap',
+                name: 'group-recap',
+                component: () => import('@/modules/recap/pages/RecapPage.vue'),
+                meta: { title: 'recap.title', ownHeading: true },
+              },
               {
                 path: ':date/:lessonId',
                 name: 'group-schedule-lesson',

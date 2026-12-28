@@ -682,6 +682,10 @@
         "label": "Homework Answers",
         "rule": "One year after the lesson"
       },
+      "cleanup-recap-days": {
+        "label": "Recap Days",
+        "rule": "15 days after each day"
+      },
       "cleanup-system-announcements": {
         "label": "Announcements",
         "rule": "After they end"

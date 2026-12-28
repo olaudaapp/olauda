@@ -2,6 +2,7 @@ use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
+use validator::Validate;
 
 /// What home suggests to the member just now.
 #[derive(Debug, Serialize, ToSchema)]
@@ -62,12 +63,39 @@ pub struct HomeworkQuestionDto {
     pub next_lesson_date: Option<NaiveDate>,
 }
 
+/// From one day to another, both included.
+#[derive(Debug, Deserialize, IntoParams)]
+#[serde(rename_all = "camelCase")]
+#[into_params(parameter_in = Query)]
+pub struct GivenHomeworkQuery {
+    pub from: NaiveDate,
+    pub to: NaiveDate,
+}
+
+/// Whether a lesson gave homework, where the group's answers make it clear.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct GivenHomeworkDto {
+    pub lesson_id: Uuid,
+    pub lesson_date: NaiveDate,
+    pub gave_homework: bool,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct AnswerHomeworkQuestionDto {
     pub lesson_id: Uuid,
     pub lesson_date: NaiveDate,
     pub answer: HomeworkAnswer,
+}
+
+/// The days a member catches up on with the recap.
+#[derive(Debug, Deserialize, Validate, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RecapDaysDto {
+    /// More than the recap reaches back.
+    #[validate(length(min = 1, max = 100))]
+    pub days: Vec<NaiveDate>,
 }
 
 /// `dismissed` hides the question without counting as an answer. The names

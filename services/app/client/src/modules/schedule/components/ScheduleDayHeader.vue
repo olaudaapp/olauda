@@ -13,9 +13,11 @@ withDefaults(
   },
 );
 
-defineSlots<{
+const slots = defineSlots<{
   /** Painted behind the label, for a header that stays on screen. */
   backdrop?(): unknown;
+  /** Beside the sublines, where the day leads to. */
+  link?(): unknown;
 }>();
 </script>
 
@@ -31,10 +33,11 @@ defineSlots<{
     <slot name="backdrop" />
     {{ label }}
     <span
-      v-if="sublines.length"
+      v-if="sublines.length || slots.link"
       class="flex flex-wrap justify-center gap-x-3 text-sm font-normal text-on-ghost-muted"
     >
       <span v-for="subline in sublines" :key="subline">{{ subline }}</span>
+      <slot name="link"></slot>
     </span>
   </div>
 </template>

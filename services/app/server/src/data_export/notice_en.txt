@@ -34,8 +34,9 @@ groups             Your group memberships and roles, your course selection,
 content            What you created yourself: tasks and exams, notes, uploaded
                    files, group and profile pictures, and announcements.
 interactions       Tasks you checked off, pinned, archived or kept, tasks you
-                   edited, announcements you have read, and your answers when
-                   asked whether a lesson gave homework.
+                   edited, announcements you have read, your answers when
+                   asked whether a lesson gave homework, and the days you
+                   looked at in Recap.
 reports            Reports you filed and reports about content you created.
 security           Your passkeys, when your recovery codes were created and
                    used, your sessions (signed-in devices) with IP addresses
@@ -75,6 +76,8 @@ once the task or note they are attached to is deleted.
 - Answers to whether a lesson gave homework: suggestions in your groups. An
   answer counts slightly more the more often your earlier answers were right;
   you can reset this in the settings (Art. 6(1)(b) GDPR).
+- Days you looked at in Recap: not asking you about the homework of these days
+  (Art. 6(1)(b) GDPR).
 
 
 3. Recipients
@@ -127,6 +130,7 @@ Commission's Standard Contractual Clauses (Art. 46(2)(c) GDPR).
   unconfirmed sign-ups with their confirmation codes: 2 days.
 - Reports: 90 days after we have decided on them.
 - Answers to whether a lesson gave homework: one year after the lesson.
+- Days you looked at in Recap: about two weeks after the day.
 - Details of invite links: 28 days after the link was used, was revoked or
   expired.
 - Links to shared tasks and notes: 7 days. Asking for an invite: 7 days, or 7

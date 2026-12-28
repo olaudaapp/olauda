@@ -34,6 +34,7 @@ const props = withDefaults(
     listQuery?: LocationQuery;
     showCategory: boolean;
     showType?: boolean;
+    hideSubject?: boolean;
     hideDueDate?: boolean;
     isArchiveView: boolean;
     isChecked: boolean;
@@ -252,6 +253,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
               :time-zone="timeZoneOf(groupId)"
               :show-category="showCategory"
               :show-type="showType"
+              :hide-subject="hideSubject"
               :hide-due-date="hideDueDate"
             />
           </div>

@@ -12,4 +12,6 @@ pub fn group_router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_suggestions))
         .routes(routes!(get_lesson_homework))
         .routes(routes!(answer_homework_question))
+        .routes(routes!(get_given_homework))
+        .routes(routes!(recap_days))
 }

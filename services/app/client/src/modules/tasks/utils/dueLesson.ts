@@ -94,7 +94,7 @@ export function dueWeekRange(
  * the whole subject is due in the member's own course of it where they take
  * one, as another course's lesson may come at a different time.
  */
-function isLessonOf(
+export function isLessonOf(
   lesson: Lesson,
   task: DueSubject,
   ownCourseIds: ReadonlySet<string>,
@@ -109,10 +109,10 @@ function isLessonOf(
 }
 
 // A lesson given over to another subject is as good as cancelled for its own.
-const takesPlace = (lesson: Lesson) =>
+export const takesPlace = (lesson: Lesson) =>
   !lesson.cancelled && !lesson.isSubstitutedSubject;
 
-const ownCourseIdsOf = (
+export const ownCourseIdsOf = (
   task: DueSubject,
   courses: DueLessonSchedule['courses'],
 ): ReadonlySet<string> =>

@@ -682,6 +682,10 @@
         "label": "Respuestas sobre deberes",
         "rule": "Un año después de la clase"
       },
+      "cleanup-recap-days": {
+        "label": "Días del resumen",
+        "rule": "15 días después de cada día"
+      },
       "cleanup-system-announcements": {
         "label": "Anuncios",
         "rule": "Después de finalizar"

@@ -682,6 +682,10 @@
         "label": "Ev ödevi yanıtları",
         "rule": "Ders saatinden bir yıl sonra"
       },
+      "cleanup-recap-days": {
+        "label": "Özet günleri",
+        "rule": "Her günden 15 gün sonra"
+      },
       "cleanup-system-announcements": {
         "label": "Duyurular",
         "rule": "Süreleri bittikten sonra"

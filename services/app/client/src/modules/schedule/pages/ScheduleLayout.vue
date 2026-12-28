@@ -7,7 +7,7 @@ const split = useSplitView();
 <template>
   <BasePageStack
     :detail-parent="split ? SchedulePage : undefined"
-    root-page="SchedulePage"
-    pushed-route="group-schedule-lesson"
+    :root-page="['SchedulePage', 'RecapPage']"
+    :pushed-route="['group-recap', 'group-schedule-lesson']"
   />
 </template>

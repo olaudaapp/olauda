@@ -357,6 +357,16 @@ impl DataExportService {
         .fetch_all(&mut *tx)
         .await?;
 
+        let recap_days = sqlx::query_as!(
+            RecapDay,
+            r#"SELECT tenant_id AS group_id, day FROM recap_days
+               WHERE user_id = $1
+               ORDER BY day"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
         let filed_reports = sqlx::query!(
             r#"SELECT report_type, category, reason, reporter_email, reported_at, status,
                       decided_at, details
@@ -478,6 +488,7 @@ impl DataExportService {
                 read_announcements,
                 read_system_announcements,
                 homework_answers,
+                recap_days,
             },
             reports: ReportsExport {
                 filed: filed_reports,

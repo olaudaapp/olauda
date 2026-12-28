@@ -682,6 +682,10 @@
         "label": "Hausaufgabenantworten",
         "rule": "Ein Jahr nach der Stunde"
       },
+      "cleanup-recap-days": {
+        "label": "Tage im Rückblick",
+        "rule": "15 Tage nach dem jeweiligen Tag"
+      },
       "cleanup-system-announcements": {
         "label": "Ankündigungen",
         "rule": "Sobald sie abgelaufen sind"

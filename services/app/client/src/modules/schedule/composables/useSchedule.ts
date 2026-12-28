@@ -72,14 +72,20 @@ const NO_SUBSTITUTIONS: readonly Substitution[] = [];
 /**
  * The group's schedule with the changes of each week applied. The weeks of
  * today and the next school day are always loaded; `shownWeek` adds the week
- * on screen and its neighbours, so a swipe finds them ready.
+ * on screen and its neighbours, so a swipe finds them ready, and `otherWeeks`
+ * any more.
  */
 export function useSchedule(
   shownWeek?: Ref<number>,
   {
     includeDeadlines = false,
     wholeTimetable,
-  }: { includeDeadlines?: boolean; wholeTimetable?: Ref<boolean> } = {},
+    otherWeeks,
+  }: {
+    includeDeadlines?: boolean;
+    wholeTimetable?: Ref<boolean>;
+    otherWeeks?: Readonly<Ref<readonly number[]>>;
+  } = {},
 ) {
   const { locale, t } = useI18n();
   const userStore = useUserStore();
@@ -209,6 +215,7 @@ export function useSchedule(
     if (shownWeek && isMounted.value) {
       weeks.push(shownWeek.value - 1, shownWeek.value, shownWeek.value + 1);
     }
+    weeks.push(...(otherWeeks?.value ?? []));
     return [...new Set(weeks)];
   });
   const neededWeekKeys = computed(() => neededWeeks.value.map(weekKeyOf));

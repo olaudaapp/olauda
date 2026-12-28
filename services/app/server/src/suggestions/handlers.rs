@@ -1,9 +1,12 @@
 use super::{
-    dto::{AnswerHomeworkQuestionDto, LessonHomeworkDto, LessonHomeworkQuery, SuggestionsDto},
+    dto::{
+        AnswerHomeworkQuestionDto, GivenHomeworkDto, GivenHomeworkQuery, LessonHomeworkDto,
+        LessonHomeworkQuery, RecapDaysDto, SuggestionsDto,
+    },
     service::SuggestionService,
 };
 use crate::{
-    common::extractors::{AuthUser, TenantContext},
+    common::extractors::{AuthUser, TenantContext, ValidatedJson},
     error::AppResult,
     state::AppState,
 };
@@ -66,6 +69,47 @@ pub async fn answer_homework_question(
 ) -> AppResult<StatusCode> {
     SuggestionService::from_state(&s)
         .answer_homework_question(&tc, dto)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Which of the member's lessons on past days gave homework and which gave
+/// none. Leaves out those the group's answers don't make clear.
+#[utoipa::path(
+    get,
+    path = "/suggestions/given-homework",
+    tag = "suggestions",
+    params(GivenHomeworkQuery),
+    responses((status = 200, body = Vec<GivenHomeworkDto>)),
+)]
+pub async fn get_given_homework(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Query(query): Query<GivenHomeworkQuery>,
+) -> AppResult<Json<Vec<GivenHomeworkDto>>> {
+    Ok(Json(
+        SuggestionService::from_state(&s)
+            .given_homework(&tc, query)
+            .await?,
+    ))
+}
+
+/// Stops asking the member about the homework of days they missed, once they
+/// catch up on them with the recap.
+#[utoipa::path(
+    put,
+    path = "/suggestions/recap-days",
+    tag = "suggestions",
+    request_body = RecapDaysDto,
+    responses((status = 204)),
+)]
+pub async fn recap_days(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    ValidatedJson(dto): ValidatedJson<RecapDaysDto>,
+) -> AppResult<StatusCode> {
+    SuggestionService::from_state(&s)
+        .recap_days(&tc, dto)
         .await?;
     Ok(StatusCode::NO_CONTENT)
 }

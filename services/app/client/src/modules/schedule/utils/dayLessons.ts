@@ -34,7 +34,7 @@ function attendedOf(
   return own.length > 0 ? own : attended;
 }
 
-/** The lessons of a day as home lists them, earliest first. */
+/** The lessons of a day as a plain list shows them, earliest first. */
 export function dayLessonRows(
   groups: readonly LessonGroup[],
   day: number,

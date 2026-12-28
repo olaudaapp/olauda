@@ -1,5 +1,14 @@
-import { computed, onScopeDispose, ref, watch } from 'vue';
+import {
+  computed,
+  onScopeDispose,
+  ref,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+} from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useLocalStorage } from '@vueuse/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import type {
   HomeworkAnswer,
@@ -8,7 +17,9 @@ import type {
 } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
 import { useToast } from '@/common/composables/useToast';
+import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { recapRoute } from '@/modules/recap/utils/routes';
 import { useTaskPermissions } from '@/modules/tasks/composables/useTaskPermissions';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import {
@@ -20,13 +31,24 @@ import {
 /** Asked a little late, so the server's clock has passed the moment too. */
 const RECHECK_DELAY_MS = 5_000;
 
+/** On this device alone, as it only keeps an offer from coming twice. */
+const RECAP_OFFER_STORAGE_KEY = 'olauda:recap-offered';
+
 /**
  * Asks, after a lesson the member just had, whether it gave homework. Answering
  * yes saves right away and offers a quiet in-place follow-up to add the task
  * without interrupting members who just wanted to answer.
+ *
+ * Whoever doesn't know may have been absent, so once their lessons are over,
+ * they are offered the recap of the day in the same place, once a day.
  */
-export function useHomeworkQuestion() {
+export function useHomeworkQuestion(
+  isSchoolOver: MaybeRefOrGetter<boolean>,
+  today: MaybeRefOrGetter<string>,
+) {
   const groupId = useGroupPageId();
+  const router = useRouter();
+  const userStore = useUserStore();
   const queryClient = useQueryClient();
   const toast = useToast();
   const { t } = useI18n();
@@ -39,6 +61,15 @@ export function useHomeworkQuestion() {
     () => suggestions.data.value?.homeworkQuestion ?? null,
   );
   const pendingAdd = ref<HomeworkQuestionDto | null>(null);
+
+  const offersRecap = ref(false);
+  const lastRecapOffer = useLocalStorage(RECAP_OFFER_STORAGE_KEY, '');
+  function offerRecap() {
+    const offer = `${userStore.user?.id}@${toValue(today)}`;
+    if (!toValue(isSchoolOver) || lastRecapOffer.value === offer) return;
+    lastRecapOffer.value = offer;
+    offersRecap.value = true;
+  }
 
   // A lesson ending changes the question, and nothing announces it.
   let recheckTimer: ReturnType<typeof setTimeout> | undefined;
@@ -98,7 +129,16 @@ export function useHomeworkQuestion() {
     if (value === 'yes' && canCreate.value) {
       pendingAdd.value = asked;
     }
+    if (value === 'dismissed') offerRecap();
     answerWrite.mutate({ asked, answer: value });
+  }
+
+  function openRecap() {
+    void router.push(recapRoute(groupId, [toValue(today)]));
+  }
+
+  function dismissRecapOffer() {
+    offersRecap.value = false;
   }
 
   function addHomework() {
@@ -124,8 +164,11 @@ export function useHomeworkQuestion() {
   return {
     question,
     pendingAdd,
+    offersRecap,
     answer,
     addHomework,
     dismissAddPrompt,
+    openRecap,
+    dismissRecapOffer,
   };
 }

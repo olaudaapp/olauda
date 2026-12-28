@@ -27,6 +27,8 @@ const props = withDefaults(
     showCategory?: boolean;
     /** Redundant under a filter that holds a single type. */
     showType?: boolean;
+    /** Redundant below the lesson it belongs to, unless of another course. */
+    hideSubject?: boolean;
     hideDueDate?: boolean;
     /** Names the date itself, not how near it is, where one task is read closely. */
     exactDate?: boolean;
@@ -47,13 +49,20 @@ const kindLabel = computed(() => {
     ? t(`tasks.categories.${props.item.category}`)
     : null;
 });
+const subjectIsImplied = computed(
+  () => props.hideSubject && (!props.item.courseId || courseIsImplied.value),
+);
 const leadingParts = computed(() => [
-  formatSubjectDisplay(
-    props.item.subjectName,
-    courseIsImplied.value ? null : props.item.courseName,
-    t,
-    te,
-  ),
+  ...(subjectIsImplied.value
+    ? []
+    : [
+        formatSubjectDisplay(
+          props.item.subjectName,
+          courseIsImplied.value ? null : props.item.courseName,
+          t,
+          te,
+        ),
+      ]),
   ...(kindLabel.value ? [kindLabel.value] : []),
 ]);
 const now = useMinuteClock();
