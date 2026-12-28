@@ -35,7 +35,7 @@ const message = computed(() => {
   <Transition name="banner-reveal">
     <div v-if="show" class="banner-reveal" role="status">
       <div class="min-h-0">
-        <section class="rounded-2xl bg-surface border border-ghost-border p-2">
+        <section class="rounded-2xl bg-ghost-hover p-2">
           <div class="flex justify-between max-md:items-start">
             <div class="flex flex-col min-w-0 grow m-2 mt-1 md:mb-1">
               <h4>{{ t('tasks.dalton_lesson.title') }}</h4>

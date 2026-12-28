@@ -103,7 +103,7 @@ const isCourseScoped = computed(() => {
     <div v-if="visible" class="banner-reveal">
       <div class="min-h-0">
         <section
-          class="flex flex-col gap-3 rounded-3xl border border-ghost-border bg-surface p-4 md:flex-row md:items-center md:justify-between md:gap-4 md:rounded-2xl md:px-5 md:py-3.5"
+          class="flex flex-col gap-3 rounded-3xl bg-ghost-hover p-4 md:flex-row md:items-center md:justify-between md:gap-4 md:rounded-2xl md:px-5 md:py-3.5"
           :aria-labelledby="titleId"
         >
           <div class="flex min-w-0 flex-col">

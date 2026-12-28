@@ -118,17 +118,13 @@ async function deactivate() {
 
       <template v-else>
         <div
-          class="flex gap-3 p-3 px-4 rounded-lg border"
-          :class="
-            recoveryCodesLow
-              ? 'bg-danger-hover border-danger text-danger'
-              : 'bg-surface border-ghost-border text-on-ghost-muted'
-          "
+          class="flex items-center gap-2"
+          :class="recoveryCodesLow ? 'text-danger' : 'text-on-ghost-muted'"
         >
           <component
             :is="recoveryCodesLow ? AlertTriangle : LifeBuoy"
             :size="20"
-            class="flex-shrink-0 my-auto"
+            class="shrink-0"
           />
           <p class="m-0 text-sm/[1.4] text-on-ghost">
             {{

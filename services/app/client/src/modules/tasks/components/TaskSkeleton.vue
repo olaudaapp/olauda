@@ -20,13 +20,13 @@ const TITLE_WIDTHS = ['60%', '75%', '50%', '68%'];
         <div class="flex flex-col gap-1 flex-1 min-w-0">
           <div class="flex items-center h-6 -my-[3px]">
             <div
-              class="h-4 rounded-full bg-surface-highlight animate-pulse"
+              class="h-4 rounded-full bg-ghost-hover animate-pulse"
               :style="{ width: TITLE_WIDTHS[(n - 1) % TITLE_WIDTHS.length] }"
             ></div>
           </div>
           <div class="flex items-center h-6">
             <div
-              class="h-3.5 w-2/5 rounded-full bg-surface-highlight animate-pulse"
+              class="h-3.5 w-2/5 rounded-full bg-ghost-hover animate-pulse"
             ></div>
           </div>
         </div>
