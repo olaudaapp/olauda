@@ -53,20 +53,37 @@ export interface EventStreamConnection {
 }
 
 /**
+ * The server sends at least an empty line every 15 seconds. With two of them
+ * missing, the connection is taken for dead.
+ */
+const MAX_SILENCE_MS = 40_000;
+
+/**
  * Opens the stream at `url` and reads its events, one JSON object per line
  * (NDJSON), with `fetch`, the same way on every platform: the web app sends
  * its session cookie, the native apps their access token.
+ *
+ * A connection can also die without closing, such as when a phone changes
+ * networks. Reading from it then waits forever, so silence ends the stream too.
  */
 export function openEventStream(
   url: string,
   callbacks: EventStreamCallbacks,
 ): EventStreamConnection {
   const abort = new AbortController();
+  let isClosed = false;
+  let silence: ReturnType<typeof setTimeout> | undefined;
+  const listen = () => {
+    clearTimeout(silence);
+    silence = setTimeout(() => abort.abort(), MAX_SILENCE_MS);
+  };
 
   void (async () => {
     try {
+      const headers = await streamHeaders();
+      listen();
       const response = await fetch(url, {
-        headers: await streamHeaders(),
+        headers,
         credentials: isNativeApp ? 'omit' : 'include',
         signal: abort.signal,
       });
@@ -84,6 +101,7 @@ export function openEventStream(
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
+          listen();
           for (const line of lines.push(value)) callbacks.onMessage(line);
         }
         // A last event the server ended without its line break.
@@ -93,11 +111,18 @@ export function openEventStream(
       }
       callbacks.onEnd(false);
     } catch {
-      if (!abort.signal.aborted) callbacks.onEnd(false);
+      if (!isClosed) callbacks.onEnd(false);
+    } finally {
+      clearTimeout(silence);
     }
   })();
 
-  return { close: () => abort.abort() };
+  return {
+    close() {
+      isClosed = true;
+      abort.abort();
+    },
+  };
 }
 
 async function streamHeaders(): Promise<Record<string, string>> {

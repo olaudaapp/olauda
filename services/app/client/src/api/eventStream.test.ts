@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LineSplitter, eventStreamUrl, openEventStream } from './eventStream';
 
 describe('eventStreamUrl', () => {
@@ -61,5 +61,57 @@ describe('openEventStream', () => {
   it('reports a refused stream without opening it', async () => {
     const result = await follow(new Response(null, { status: 401 }));
     expect(result).toEqual({ seen: [], refused: true });
+  });
+
+  describe('while the server keeps it open', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function followOpenStream() {
+      let body!: ReadableStreamDefaultController<Uint8Array>;
+      vi.stubGlobal('fetch', (_: string, { signal }: RequestInit) => {
+        const stream = new ReadableStream<Uint8Array>({
+          start: (controller) => {
+            body = controller;
+          },
+        });
+        // What `fetch` does to an answer still being read.
+        signal!.addEventListener('abort', () => body.error(signal!.reason));
+        return Promise.resolve(new Response(stream, { status: 200 }));
+      });
+      const onEnd = vi.fn();
+      const connection = openEventStream('/events', {
+        onOpen: vi.fn(),
+        onMessage: vi.fn(),
+        onEnd,
+      });
+      const send = (text: string) =>
+        body.enqueue(new TextEncoder().encode(text));
+      return { onEnd, connection, send };
+    }
+
+    it('takes silence for a dead connection, but not an empty line', async () => {
+      const { onEnd, send } = followOpenStream();
+      await vi.advanceTimersByTimeAsync(39_000);
+      send('\n');
+      await vi.advanceTimersByTimeAsync(39_000);
+      expect(onEnd).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(onEnd).toHaveBeenCalledExactlyOnceWith(false);
+    });
+
+    it('does not report a stream its caller closed', async () => {
+      const { onEnd, connection } = followOpenStream();
+      await vi.advanceTimersByTimeAsync(1_000);
+      connection.close();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(onEnd).not.toHaveBeenCalled();
+    });
   });
 });
