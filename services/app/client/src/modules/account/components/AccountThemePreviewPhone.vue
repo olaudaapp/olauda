@@ -1,83 +1,89 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+import { CalendarDays, Home, ListTodo, NotebookText } from '@lucide/vue';
+import { tabIcon } from '@/common/utils/tabIcon';
 import type { ThemePreviewPalette } from '@/modules/account/utils/themePreviewPalettes';
+import AccountThemePreviewDays from './AccountThemePreviewDays.vue';
+import AccountThemePreviewLesson from './AccountThemePreviewLesson.vue';
 
 defineProps<{ palette: ThemePreviewPalette }>();
 
-// The last row keeps its separator, so the list reads as continuing under the
-// tab bar. The bar keeps the same gap to the bottom edge as to the sides, like
-// AppTabBar, sized so that gap plus its radius meets the frame's corner radius.
-const rows = [
-  { y: 24, width: 30, metaWidth: 10 },
-  { y: 38, width: 38, metaWidth: 8 },
-  { y: 52, width: 24, metaWidth: 12 },
-  { y: 66, width: 32, metaWidth: 10 },
-];
+const { t } = useI18n();
 
-const tabCenters = [13.125, 28.375, 43.625, 58.875];
+const TABS = [Home, ListTodo, CalendarDays, NotebookText];
+const SCHEDULE_TAB = 2;
+const FIRST_TAB_X = 10;
+const TAB_WIDTH = 25;
+const ICON_SIZE = 10.5;
 </script>
 
 <template>
-  <rect width="72" height="96" :class="palette.canvas" />
+  <rect width="120" height="184" :class="palette.canvas" />
 
-  <rect x="7" y="7" width="24" height="6" rx="3" :class="palette.text" />
-  <circle cx="62" cy="10" r="4" :class="palette.muted" />
+  <AccountThemePreviewDays
+    :palette="palette"
+    :x="60"
+    :y="22"
+    :spacing="21"
+    :radius="10"
+  />
 
-  <g v-for="(row, index) in rows" :key="row.y">
-    <rect
-      x="10"
-      :y="row.y"
-      :width="row.width"
-      height="2.5"
-      rx="1.25"
-      :class="palette.text"
-    />
-    <rect
-      x="10"
-      :y="row.y + 4.5"
-      width="14"
-      height="2"
-      rx="1"
-      :class="palette.muted"
-    />
-    <rect
-      :x="62 - row.metaWidth"
-      :y="row.y + 4.5"
-      :width="row.metaWidth"
-      height="2"
-      rx="1"
-      :class="palette.muted"
-    />
-    <path
-      v-if="index < rows.length - 1"
-      :d="`M10 ${row.y + 10.25}H62`"
-      :class="palette.border"
-      vector-effect="non-scaling-stroke"
-    />
-  </g>
+  <AccountThemePreviewLesson
+    :palette="palette"
+    :name="t('courses.subjects.biology')"
+    room="N204"
+    :x="8"
+    :y="40"
+    :width="104"
+    :height="41"
+    has-notes
+  />
+  <AccountThemePreviewLesson
+    :palette="palette"
+    :name="t('courses.subjects.physics')"
+    room="N108"
+    :x="8"
+    :y="91"
+    :width="104"
+    :height="27.5"
+  />
+  <AccountThemePreviewLesson
+    :palette="palette"
+    :name="t('courses.subjects.music')"
+    room="M02"
+    :x="8"
+    :y="121.5"
+    :width="104"
+    :height="27.5"
+  />
+
+  <rect x="8" y="85.5" width="104" height="1" :class="palette.accent" />
+  <circle cx="8" cy="86" r="2.25" :class="palette.accent" />
 
   <rect
-    x="4"
-    y="80"
-    width="64"
-    height="12"
-    rx="6"
-    :class="[palette.surface, palette.border]"
-    vector-effect="non-scaling-stroke"
+    x="8.3"
+    y="156.3"
+    width="103.4"
+    height="19.4"
+    rx="9.7"
+    stroke-width="0.6"
+    :class="[palette.bar, palette.barRim]"
   />
   <rect
-    x="5.5"
-    y="81.5"
-    width="15.25"
-    height="9"
-    rx="4.5"
-    :class="palette.highlight"
+    :x="FIRST_TAB_X + SCHEDULE_TAB * TAB_WIDTH"
+    y="158"
+    :width="TAB_WIDTH"
+    height="16"
+    rx="8"
+    :class="palette.block"
   />
-  <circle
-    v-for="(cx, index) in tabCenters"
-    :key="cx"
-    :cx="cx"
-    cy="86"
-    r="3"
-    :class="index === 0 ? palette.text : palette.muted"
+  <component
+    :is="tabIcon(icon)"
+    v-for="(icon, index) in TABS"
+    :key="index"
+    :x="FIRST_TAB_X + (index + 0.5) * TAB_WIDTH - ICON_SIZE / 2"
+    :y="166 - ICON_SIZE / 2"
+    :size="ICON_SIZE"
+    :class="palette.ink"
   />
 </template>

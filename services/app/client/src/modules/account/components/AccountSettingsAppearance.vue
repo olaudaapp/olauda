@@ -37,7 +37,7 @@ function selectTheme(theme: ThemeMode) {
         <label
           v-for="option in themeOptions"
           :key="option.value"
-          class="group flex flex-1 flex-col items-center gap-2.5 mx-1.5 max-w-30 md:max-w-42 cursor-pointer rounded-xl has-focus-visible:focus-outline has-focus-visible:outline-offset-8"
+          class="group flex flex-1 flex-col items-center gap-2.5 mx-1.5 max-w-30 sidebar:max-w-42 cursor-pointer rounded-xl has-focus-visible:focus-outline has-focus-visible:outline-offset-8"
         >
           <input
             type="radio"

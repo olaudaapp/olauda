@@ -14,26 +14,27 @@ const scenes = computed<ThemePreviewScene[]>(() =>
   props.theme === 'system' ? ['light', 'dark'] : [props.theme],
 );
 
-const darkHalfId = useId();
+const clipId = useId();
 
-// Each screen size previews its own layout; CSS picks one, so resizing needs no script.
+// Previews the app as it is laid out here, with the sidebar or with the tab bar;
+// CSS picks one, so resizing needs no script.
 const layouts = [
   {
     name: 'phone',
     component: AccountThemePreviewPhone,
-    width: 72,
-    height: 96,
-    // In viewBox units: each corner element's inset plus its own radius, so the
-    // header, avatar and tab bar curve concentric with the frame at any size.
-    cornerRadius: 10,
-    visibility: 'md:hidden',
+    width: 120,
+    height: 184,
+    // In viewBox units: the tab bar's inset plus its own radius, so its corners
+    // share their centre with the frame's at any size.
+    cornerRadius: 18,
+    visibility: 'block sidebar:hidden',
   },
   {
     name: 'desktop',
     component: AccountThemePreviewDesktop,
-    width: 120,
-    height: 80,
-    visibility: 'max-md:hidden',
+    width: 168,
+    height: 112,
+    visibility: 'hidden sidebar:block',
   },
 ] as const;
 
@@ -46,20 +47,26 @@ const phoneCornerRadius = `${(phoneLayout.cornerRadius / phoneLayout.width) * 10
 
 <template>
   <span
-    class="relative block overflow-hidden rounded-(--phone-corner-radius) md:rounded-xl after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-ghost-border"
+    class="relative block overflow-hidden rounded-(--phone-corner-radius) sidebar:rounded-xl after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-ghost-border"
     :style="{ '--phone-corner-radius': phoneCornerRadius }"
   >
     <svg
       v-for="layout in layouts"
       :key="layout.name"
       :viewBox="`0 0 ${layout.width} ${layout.height}`"
-      class="block w-full h-auto"
+      class="w-full h-auto"
       :class="layout.visibility"
       aria-hidden="true"
       focusable="false"
     >
+      <!-- The light half reaches just under the dark one, so no gap shows
+           between them, and no further, or it would shine through the dark
+           half's rounded corners. -->
       <defs v-if="scenes.length > 1">
-        <clipPath :id="`${darkHalfId}-${layout.name}`">
+        <clipPath :id="`${clipId}-${layout.name}-light`">
+          <rect :width="layout.width / 2 + 1" :height="layout.height" />
+        </clipPath>
+        <clipPath :id="`${clipId}-${layout.name}-dark`">
           <rect
             :x="layout.width / 2"
             :width="layout.width / 2"
@@ -69,10 +76,12 @@ const phoneCornerRadius = `${(phoneLayout.cornerRadius / phoneLayout.width) * 10
       </defs>
 
       <g
-        v-for="(scene, index) in scenes"
+        v-for="scene in scenes"
         :key="scene"
         :clip-path="
-          index > 0 ? `url(#${darkHalfId}-${layout.name})` : undefined
+          scenes.length > 1
+            ? `url(#${clipId}-${layout.name}-${scene})`
+            : undefined
         "
       >
         <component
