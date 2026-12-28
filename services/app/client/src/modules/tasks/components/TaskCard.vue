@@ -12,6 +12,7 @@ import { Ellipsis, Pin } from '@lucide/vue';
 import { useLongPress } from '@/common/composables/useLongPress';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useInputMode } from '@/common/composables/useInputMode';
 import {
   useSwipeCard,
@@ -41,6 +42,7 @@ const props = withDefaults(
     isMenuOpen: boolean;
     canCheck: boolean;
     canAttachFiles: boolean;
+    canStopSharing: boolean;
     canDelete: boolean;
   }>(),
   { showType: true, listQuery: undefined, completedByOthers: undefined },
@@ -57,6 +59,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const groupId = useGroupPageId();
+const { timeZoneOf } = useGroups();
 // Touch users open the card menu with a long press.
 const { inputMode } = useInputMode();
 
@@ -246,7 +249,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
 
             <TaskMeta
               :item="item"
-              :group-id="groupId"
+              :time-zone="timeZoneOf(groupId)"
               :show-category="showCategory"
               :show-type="showType"
               :hide-due-date="hideDueDate"
@@ -259,6 +262,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
           :anchor="menuPosition"
           :is-pinned="isPinned"
           :is-in-archive="isArchiveView"
+          :can-stop-sharing="canStopSharing"
           :can-delete="canDelete"
           @action="(action) => $emit('menu-action', action)"
           @close="$emit('close-menu')"

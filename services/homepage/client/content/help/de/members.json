@@ -21,6 +21,14 @@
     ]
   },
   {
+    "id": "requests",
+    "title": "Wenn jemand nach einer Einladung fragt",
+    "blocks": [
+      "Wer etwas sieht, das aus deiner Gruppe [geteilt](tasks#share) wurde, kann dort nach einer Einladung fragen. Den Link dazu schickt die Person dir oder eurem Gruppenchat selbst.",
+      "Öffne ihn und wähle **Erlauben**, wenn du weißt, von wem er kommt. Danach kann nur die Person beitreten, die den Link erstellt hat, und zwar innerhalb von 7 Tagen. Erlauben können es alle, die Mitglieder einladen dürfen."
+    ]
+  },
+  {
     "id": "roles",
     "title": "Rolle ändern",
     "blocks": [
@@ -37,7 +45,7 @@
     "id": "mute",
     "title": "Jemanden stummschalten",
     "blocks": [
-      "Schalte auf der Seite des Mitglieds **Stummschalten** ein. Die Person kann weiter alles lesen, aber nichts mehr hinzufügen, ändern oder hochladen und niemanden einladen. Auch Verlassen und neu Beitreten hebt das nicht auf."
+      "Schalte auf der Seite des Mitglieds **Stummschalten** ein. Die Person kann weiter alles lesen, aber nichts mehr hinzufügen, ändern oder hochladen und niemanden einladen. Was sie außerhalb der Gruppe geteilt hat, ist dort nicht mehr zu sehen. Auch Verlassen und neu Beitreten hebt das nicht auf."
     ]
   },
   {

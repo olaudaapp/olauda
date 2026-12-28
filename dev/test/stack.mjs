@@ -5,6 +5,7 @@
  */
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PASSWORD } from '../config.mjs';
+import { linkToken } from '../seed/random.mjs';
 import { authenticatorCode, document, png } from './fixtures.mjs';
 
 const isoDate = (day) =>
@@ -272,6 +273,35 @@ export async function checkStack(config) {
       `${config.appOrigin}/api/invites/${'a'.repeat(12)}/link-preview`,
     );
     expect(unknown.status === 404, `Unknown link: ${unknown.status}`);
+  });
+  await check('whoever is shown a task can ask for an invite', async () => {
+    const [ben, neu] = [await signIn('ben'), await signIn('neu')];
+    const { items } = await api(ben, 'GET', `/groups/${tenth.id}/items`);
+    const { id, title } = items[0];
+    const [shareToken, token, secret] = ['share', 'request', 'secret'].map(
+      (name) => linkToken('stack test', name, Date.now()),
+    );
+    const shares = `/groups/${tenth.id}/items/${id}/shares`;
+    await api(ben, 'POST', shares, { token: shareToken });
+    const shown = await api(null, 'GET', `/shares/${shareToken}`);
+    expect(
+      shown.content.title === title && !JSON.stringify(shown).includes(id),
+      `Outside: ${JSON.stringify(shown)}`,
+    );
+
+    await api(null, 'POST', '/join-requests', {
+      token,
+      secret,
+      shareToken,
+      language: 'de',
+    });
+    await api(ben, 'POST', `/join-requests/${token}/allow`);
+    await api(ben, 'DELETE', shares);
+    const joined = await api(neu, 'POST', `/join-requests/${token}/accept`, {
+      secret,
+    });
+    await api(neu, 'DELETE', `/groups/${tenth.id}/leave`);
+    expect(joined.taskId === id, `Joined: ${JSON.stringify(joined)}`);
   });
   const expectLiveUpdate = async (cookie, topic, work) => {
     // It answers only once there is something to send.

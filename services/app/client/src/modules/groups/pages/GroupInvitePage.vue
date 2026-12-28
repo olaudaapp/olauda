@@ -10,28 +10,18 @@ import { useToast } from '@/common/composables/useToast';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { haptic } from '@/common/utils/haptics';
 import { apiErrorMessage } from '@/api/errors';
-import { AlertCircle } from '@lucide/vue';
 import {
   clearPendingInvite,
   inviteRoute,
   savePendingInvite,
 } from '@/modules/groups/utils/invites';
 import { saveLoginReturn } from '@/modules/auth/utils/loginReturn';
-import { entranceDelay } from '@/common/utils/entrance';
+import GroupJoinPanel from '@/modules/groups/components/GroupJoinPanel.vue';
 
 const props = defineProps<{ token: string }>();
 const { acceptInvite } = useInvite();
 const { homeRoute } = useGroups();
 const { isLoggedIn } = useSession();
-
-const AVATAR_SIZE = 48;
-
-// The page chrome enters on mount; the invite details run their own wave once
-// they arrive, so each order below counts from its own start.
-const DESCRIPTION_ENTRANCE_ORDER = 1;
-const ACTIONS_ENTRANCE_ORDER = 2;
-const DETAIL_TITLE_ENTRANCE_ORDER = 1;
-const DETAIL_SUBTITLE_ENTRANCE_ORDER = 2;
 
 const { t } = useI18n();
 const router = useRouter();
@@ -139,98 +129,26 @@ function handleLater() {
 </script>
 
 <template>
-  <form
-    novalidate
-    class="flex flex-col w-full max-w-120 max-md:self-stretch md:max-h-[min(56rem,calc(100dvh-5rem))]"
-    @submit.prevent="submitAction"
+  <GroupJoinPanel
+    :title="t(isInvalid ? 'groups.join.invalid.title' : 'groups.join.title')"
+    :description="
+      t(
+        isInvalid
+          ? 'groups.join.invalid.description'
+          : 'groups.join.description',
+      )
+    "
+    :group="
+      invite
+        ? { name: invite.groupName, avatarUrl: invite.avatarUrl }
+        : undefined
+    "
+    :detail="memberCountLabel"
+    :loading="loading"
+    :broken="isInvalid"
+    @submit="submitAction?.()"
   >
-    <div class="flex flex-col flex-1 justify-center gap-12">
-      <div v-if="!isInvalid">
-        <h1 class="mb-2 text-center animate-enter">
-          {{ t('groups.join.title') }}
-        </h1>
-        <p
-          class="text-center m-0 animate-enter"
-          :style="{
-            '--enter-delay': entranceDelay(DESCRIPTION_ENTRANCE_ORDER),
-          }"
-        >
-          {{ t('groups.join.description') }}
-        </p>
-      </div>
-
-      <div
-        v-if="loading || invite"
-        class="flex flex-col gap-4 justify-center items-center text-center"
-      >
-        <div class="grid place-items-center size-48">
-          <div
-            v-if="loading"
-            role="status"
-            class="loading-reveal flex flex-col items-center gap-3 text-sm font-medium text-on-ghost-muted"
-          >
-            <BaseSpinner size="32px" aria-hidden="true" />
-            {{ t('common.states.loading') }}
-          </div>
-          <BaseAvatar
-            v-else-if="invite"
-            :name="invite.groupName"
-            :picture="invite.avatarUrl ?? undefined"
-            :size="AVATAR_SIZE"
-            class="avatar-bloom"
-          />
-        </div>
-        <div>
-          <div class="min-h-lh font-bold text-3xl text-on-ghost">
-            <span
-              v-if="!loading"
-              class="inline-block animate-enter"
-              :style="{
-                '--enter-delay': entranceDelay(DETAIL_TITLE_ENTRANCE_ORDER),
-              }"
-            >
-              {{ invite?.groupName }}
-            </span>
-          </div>
-          <div class="min-h-lh text-base text-on-ghost-muted">
-            <span
-              v-if="!loading"
-              class="inline-block animate-enter"
-              :style="{
-                '--enter-delay': entranceDelay(DETAIL_SUBTITLE_ENTRANCE_ORDER),
-              }"
-            >
-              {{ memberCountLabel }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div v-else-if="isInvalid" class="flex flex-col items-center text-center">
-        <AlertCircle class="mb-4 text-danger avatar-bloom" :size="64" />
-        <h1
-          class="text-center animate-enter"
-          :style="{
-            '--enter-delay': entranceDelay(DETAIL_TITLE_ENTRANCE_ORDER),
-          }"
-        >
-          {{ t('groups.join.invalid.title') }}
-        </h1>
-        <p
-          class="mt-2 mb-0 max-w-sm text-balance animate-enter"
-          :style="{
-            '--enter-delay': entranceDelay(DETAIL_SUBTITLE_ENTRANCE_ORDER),
-          }"
-        >
-          {{ t('groups.join.invalid.description') }}
-        </p>
-      </div>
-    </div>
-
-    <BasePageActions
-      class="mt-16 animate-enter"
-      :style="{ '--enter-delay': entranceDelay(ACTIONS_ENTRANCE_ORDER) }"
-    >
+    <template #actions>
       <BaseButton
         type="submit"
         variant="action"
@@ -238,45 +156,17 @@ function handleLater() {
         class="w-full"
         >{{ submitLabel }}
       </BaseButton>
+    </template>
 
-      <template v-if="invite" #secondary>
-        <BaseButton
-          type="button"
-          surface
-          variant="ghost"
-          class="w-full"
-          @click="handleLater"
-          >{{ t('groups.actions.later') }}
-        </BaseButton>
-      </template>
-    </BasePageActions>
-  </form>
+    <template v-if="invite" #secondary-actions>
+      <BaseButton
+        type="button"
+        surface
+        variant="ghost"
+        class="w-full"
+        @click="handleLater"
+        >{{ t('groups.actions.later') }}
+      </BaseButton>
+    </template>
+  </GroupJoinPanel>
 </template>
-
-<style scoped>
-/* Held back so an invite that resolves quickly never flashes a spinner. */
-.loading-reveal {
-  animation: fade-in 300ms var(--ease-settle) 400ms backwards;
-}
-
-/* Focus and scale settle on separate curves, as in animate-enter, but the
-   avatar grows in place instead of rising so it reads as the page's focal point. */
-.avatar-bloom {
-  animation:
-    bloom-focus 700ms var(--ease-settle) backwards,
-    bloom-grow 1000ms var(--ease-spring) backwards;
-}
-
-@keyframes bloom-focus {
-  from {
-    opacity: 0;
-    filter: blur(16px);
-  }
-}
-
-@keyframes bloom-grow {
-  from {
-    transform: scale(0.8);
-  }
-}
-</style>

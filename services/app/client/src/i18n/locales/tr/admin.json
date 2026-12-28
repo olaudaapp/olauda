@@ -237,6 +237,7 @@
     },
     "reason": "Neden",
     "from": "Gönderen: {email}, {date}",
+    "from_visitor": "Gönderen: hesabı olmayan biri, {date}",
     "actions": {
       "dismiss": "Reddet",
       "delete_content": "İçeriği sil",
@@ -656,6 +657,10 @@
       "cleanup-group-invites": {
         "label": "Davet bağlantıları",
         "rule": "Süre dolumu, kullanım veya iptalden 28 gün sonra"
+      },
+      "cleanup-share-links": {
+        "label": "Paylaşılan bağlantılar",
+        "rule": "Görev, not ve davet isteme bağlantıları süreleri dolunca (7 gün)"
       },
       "cleanup-user-activity": {
         "label": "Etkinlik günlüğü",

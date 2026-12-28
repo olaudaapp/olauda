@@ -1,0 +1,24 @@
+{
+  "title": "Compartido contigo",
+  "files": "{count} archivo, visible solo para miembros | {count} archivos, visibles solo para miembros",
+  "members_see": "Los miembros ven todas las tareas, los apuntes y el horario.",
+  "closed": {
+    "title": "Ya no se comparte",
+    "description": "Solo los miembros del grupo pueden abrirlo todavía."
+  },
+  "confirm_stop_sharing": {
+    "title": "¿Dejar de compartir?",
+    "description": "Los enlaces enviados hasta ahora solo funcionan para los miembros del grupo."
+  },
+  "actions": {
+    "stop_sharing": "Dejar de compartir"
+  },
+  "errors": {
+    "load": "No se pudo cargar lo que se compartió.",
+    "share": "Este enlace solo funciona para los miembros. Comparte de nuevo para que otros también puedan abrirlo.",
+    "stop_sharing": "No se pudo dejar de compartir."
+  },
+  "success": {
+    "stop_sharing": "Ya no se comparte fuera del grupo."
+  }
+}

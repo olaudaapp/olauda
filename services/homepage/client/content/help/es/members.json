@@ -21,6 +21,14 @@
     ]
   },
   {
+    "id": "requests",
+    "title": "Si alguien pide una invitación",
+    "blocks": [
+      "Quien ve algo [compartido](tasks#share) desde tu grupo puede pedir ahí una invitación. Esa misma persona te envía el enlace, a ti o al chat del grupo.",
+      "Ábrelo y selecciona **Permitir** si sabes de quién es. Después solo puede unirse quien creó el enlace, durante 7 días. Pueden permitirlo todos los que pueden invitar miembros."
+    ]
+  },
+  {
     "id": "roles",
     "title": "Cambia un rol",
     "blocks": [
@@ -37,7 +45,7 @@
     "id": "mute",
     "title": "Silencia a alguien",
     "blocks": [
-      "Activa **Silenciar** en la página del miembro. Podrá seguir leyendo todo, pero no agregar, cambiar ni subir nada, ni invitar a otros. Salir del grupo y volver a unirse no lo anula."
+      "Activa **Silenciar** en la página del miembro. Podrá seguir leyendo todo, pero no agregar, cambiar ni subir nada, ni invitar a otros. Lo que compartió fuera del grupo ya no se ve ahí. Salir del grupo y volver a unirse no lo anula."
     ]
   },
   {

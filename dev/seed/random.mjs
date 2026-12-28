@@ -11,14 +11,14 @@ export function id(...names) {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
-const INVITE_TOKEN_ALPHABET =
+const LINK_TOKEN_ALPHABET =
   '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
-/** An invite's token in the API's format (`group/invite_token.rs`). */
-export const inviteToken = (...names) =>
+/** The secret of a link in the API's format (`common/link_token.rs`). */
+export const linkToken = (...names) =>
   [...createHash('sha256').update(names.join('/')).digest()]
     .slice(0, 12)
-    .map((byte) => INVITE_TOKEN_ALPHABET[byte % INVITE_TOKEN_ALPHABET.length])
+    .map((byte) => LINK_TOKEN_ALPHABET[byte % LINK_TOKEN_ALPHABET.length])
     .join('');
 
 /** From 0 to 1. */

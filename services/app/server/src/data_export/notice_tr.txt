@@ -29,7 +29,8 @@ linkedAccounts     Hesabına bağlı oturum açma hizmetleri (Google, Apple), bu
                    hizmetteki hesap kimliğin ve e-posta adresinle birlikte.
 groups             Grup üyeliklerin ve rollerin, kurs seçimin, gruplardaki
                    yasaklar ve sessize almalar, oluşturduğun, kullandığın veya
-                   iptal ettiğin davet bağlantıları ve hangi gruplar için
+                   iptal ettiğin davet bağlantıları, grup dışında bağlantıyla
+                   paylaştıkların, istediğin davetler ve hangi gruplar için
                    takvim aboneliğin olduğu.
 content            Kendi oluşturdukların: ödevler ve sınavlar, notlar,
                    yüklenen dosyalar, grup ve profil resimleri ve duyurular.
@@ -85,6 +86,8 @@ dosyalar, bağlı oldukları görev veya not silindiğinde otomatik olarak silin
 
 - Gruplarının üyeleri orada yayınladığın içerikleri, rolünü, adını ve profil
   resmini görür, ancak e-posta adresini görmez.
+- Bir üyenin paylaştığı görevin veya notun bağlantısını alan herkes onu
+  okuyabilir, ancak dosyalarını ve kimin eklediğini görmez.
 - Hetzner Online GmbH (Almanya) sunucuları ve veritabanlarını Olauda adına
   işletir.
 - Cloudinary Inc. (ABD) yüklenen resimleri ve dosyaları Olauda adına saklar.
@@ -132,6 +135,8 @@ maddelerine dayandırır (GDPR Madde 46(2)(c)).
   saatinden bir yıl sonra.
 - Davet bağlantılarına ait bilgiler: bağlantı kullanıldıktan, iptal edildikten
   veya süresi dolduktan 28 gün sonra.
+- Paylaşılan görev ve notların bağlantıları: 7 gün. İstediğin davetler: 7 gün
+  veya katılmana izin verildikten 7 gün sonra.
 - Takvim abonelikleri: sen silene, gruptan ayrılana veya hesabını silene kadar.
 - Bildirimler için kayıtlı cihazlar: sen çıkış yapana veya uygulama 30 gün
   boyunca açılmayana kadar.
@@ -170,11 +175,11 @@ profil oluşturma dahil otomatik kararlar verilmez (GDPR Madde 22).
 --------------------------------------------------------
 
 - Erişim sırları: şifre özetin, iki faktörlü kimlik doğrulama sırrın, kurtarma
-  kodların, oturum belirteçleri, davet belirteçleri, şifre sıfırlama kodları,
-  takvim aboneliklerinin bağlantıları ve bildirimlerin kimlikleri ile
-  anahtarları. Dosya yanlış ellere geçerse bunlar hesabını riske atar. Mevcut
-  olup olmadıkları data.json dosyasında belirtilir (örneğin hasPassword,
-  mfaEnabled).
+  kodların, oturum belirteçleri, davet belirteçleri, paylaşılan bağlantılar,
+  şifre sıfırlama kodları, takvim aboneliklerinin bağlantıları ve bildirimlerin
+  kimlikleri ile anahtarları. Dosya yanlış ellere geçerse bunlar hesabını riske
+  atar. Mevcut olup olmadıkları data.json dosyasında belirtilir (örneğin
+  hasPassword, mfaEnabled).
 - Başka kişiler hakkındaki bilgiler: içeriğini kimin ve hangi nedenle
   bildirdiği, davetlerini kimin kullandığı, seni kimin yasakladığı, sessize
   aldığı veya rolünü değiştirdiği (bu kişinin IP adresi ve tarayıcı

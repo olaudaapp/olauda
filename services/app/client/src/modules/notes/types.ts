@@ -29,7 +29,8 @@ export interface NotePrefill {
 }
 
 /** What the menu of an opened note offers beside its own buttons. */
-export type NoteMenuAction = 'files' | 'info' | 'report' | 'delete';
+export type NoteMenuAction =
+  'files' | 'stopSharing' | 'info' | 'report' | 'delete';
 
 /** Mirrors the server's limits in `notes::service`. */
 export const NOTE_TITLE_MAX_LENGTH = 80;

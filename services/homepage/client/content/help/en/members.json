@@ -21,6 +21,14 @@
     ]
   },
   {
+    "id": "requests",
+    "title": "If someone asks for an invite",
+    "blocks": [
+      "People who see something [shared](tasks#share) from your group can ask for an invite there. They send the link for it to you or your group chat themselves.",
+      "Open it and select **Allow** if you know who it’s from. Only the person who created the link can then join, within 7 days. Everyone who can invite members can allow it."
+    ]
+  },
+  {
     "id": "roles",
     "title": "Change a role",
     "blocks": [
@@ -37,7 +45,7 @@
     "id": "mute",
     "title": "Mute someone",
     "blocks": [
-      "Turn on **Mute** on the member’s page. They can still read everything but can’t add, change, or upload anything or invite others. Leaving and rejoining doesn’t lift the mute."
+      "Turn on **Mute** on the member’s page. They can still read everything but can’t add, change, or upload anything or invite others. What they shared outside the group can’t be seen there anymore. Leaving and rejoining doesn’t lift the mute."
     ]
   },
   {

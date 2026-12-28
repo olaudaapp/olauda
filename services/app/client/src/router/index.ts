@@ -11,10 +11,18 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { currentUserQuery } from '@/modules/account/utils/accountQueries';
 import i18n, { initialLocaleReady } from '@/i18n';
 import { useInvite } from '@/modules/groups/composables/useInvite';
+import { useJoinRequestActions } from '@/modules/groups/composables/useJoinRequestActions';
+import { useOwnJoinRequests } from '@/modules/groups/composables/useOwnJoinRequests';
 import {
   consumePendingInvite,
   inviteRoute,
 } from '@/modules/groups/utils/invites';
+import { membersOnlyRoute } from '@/modules/groups/utils/routes';
+import {
+  contentRoute,
+  followedShare,
+  sharePageRoute,
+} from '@/modules/shares/utils/routes';
 import { useToast } from '@/common/composables/useToast';
 import {
   consumeLoginReturn,
@@ -466,6 +474,45 @@ const routes: RouteRecordRaw[] = [
   },
 
   {
+    path: '/invite/request/:token',
+    component: AppSimpleLayout,
+    children: [
+      {
+        path: '',
+        name: 'group-join-request',
+        component: () =>
+          import('@/modules/groups/pages/GroupJoinRequestPage.vue'),
+        props: true,
+        meta: { title: 'groups.join_request.others.title', access: 'public' },
+      },
+    ],
+  },
+
+  {
+    // Only by name, see `sharePageRoute`: the address is that of the task or
+    // note itself. Not `:groupId`, which the router treats as opening the
+    // group itself.
+    path: '/groups/:sharedGroupId/:section(tasks|notes)/:contentId',
+    component: AppSimpleLayout,
+    children: [
+      {
+        path: '',
+        name: 'share',
+        component: () => import('@/modules/shares/pages/SharePage.vue'),
+        props: ({ params, query }) => ({
+          token: query.share,
+          groupId: params.sharedGroupId,
+          target: {
+            kind: params.section === 'tasks' ? 'task' : 'note',
+            id: params.contentId,
+          },
+        }),
+        meta: { title: 'shares.title', access: 'public' },
+      },
+    ],
+  },
+
+  {
     // Kept out of the group's own layout until the member is done with it.
     path: '/groups/:groupId/setup',
     component: AppSimpleLayout,
@@ -491,6 +538,21 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
+
+  {
+    // Only by name, see `membersOnlyRoute`: any other address is not found.
+    path: '/:path(.*)*',
+    component: AppLayout,
+    children: [
+      {
+        path: '',
+        name: 'group-members-only',
+        component: () =>
+          import('@/modules/groups/pages/GroupMembersOnlyPage.vue'),
+        meta: { title: 'groups.members_only.title' },
+      },
+    ],
+  },
 ];
 
 const router = createRouter({
@@ -508,8 +570,10 @@ const router = createRouter({
 
 const { start, finish } = useLoadingBar();
 const { isLoggedIn, isAuthReady, isApiUnreachable, initAuth } = useSession();
-const { homeRoute, canShowGroup, showGroup, findGroup } = useGroups();
+const { homeRoute, groupAccess, showGroup, findGroup } = useGroups();
 const { acceptInvite } = useInvite();
+const { joinAsAllowed } = useJoinRequestActions();
+const { takeConfirmedRequest } = useOwnJoinRequests();
 
 /**
  * Group pages a member with a pending course setup may still open: the setup
@@ -611,6 +675,12 @@ router.beforeEach(async (to, from) => {
     return true;
   }
 
+  const share = followedShare(to);
+  if (share && !isLoggedIn.value) {
+    finish();
+    return sharePageRoute(share);
+  }
+
   if (!to.meta.access && !isLoggedIn.value) {
     finish();
     // The start page is home, which after sign-in is the user's own group.
@@ -635,6 +705,29 @@ router.beforeEach(async (to, from) => {
         finish();
         return redirect;
       }
+    }
+
+    // Likewise for whoever was allowed to join and had to sign up first.
+    const allowed = takeConfirmedRequest();
+    if (allowed) {
+      const result = await joinAsAllowed(allowed.token);
+      if (result.ok) {
+        finish();
+        const opens =
+          share?.groupId === result.groupId
+            ? contentRoute(share.groupId, share.target)
+            : result.opens;
+        return { ...opens, replace: true };
+      }
+      if (result.error) toast.error(result.error);
+    }
+
+    if (share) {
+      const isMember = (await groupAccess(share.groupId)) === 'granted';
+      finish();
+      return isMember
+        ? contentRoute(share.groupId, share.target)
+        : sharePageRoute(share);
     }
   }
 
@@ -662,9 +755,12 @@ router.beforeEach(async (to, from) => {
 
   const routeGroupId = to.params.groupId;
   if (typeof routeGroupId === 'string') {
-    if (!(await canShowGroup(routeGroupId))) {
+    const access = await groupAccess(routeGroupId);
+    if (access !== 'granted') {
       finish();
-      return { name: 'groups', replace: true };
+      return access === 'denied'
+        ? membersOnlyRoute(to)
+        : { name: 'groups', replace: true };
     }
 
     const group = findGroup(routeGroupId);
@@ -688,6 +784,8 @@ router.beforeEach(async (to, from) => {
       return {
         name: 'group-course-setup',
         params: { groupId: routeGroupId },
+        // Such as the shared task that brought them here.
+        query: to.name === 'group-home' ? {} : { returnTo: to.fullPath },
         replace: true,
       };
     }

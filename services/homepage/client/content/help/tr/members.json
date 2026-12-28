@@ -21,14 +21,19 @@
     ]
   },
   {
+    "id": "requests",
+    "title": "Biri davet isterse",
+    "blocks": [
+      "Grubundan [paylaşılan](tasks#share) bir şeyi gören kişi orada davet isteyebilir. Bağlantıyı sana veya grup sohbetinize kendisi gönderir.",
+      "Bağlantıyı aç ve kimden geldiğini biliyorsan **İzin ver** seçeneğini seç. Ardından 7 gün içinde yalnızca bağlantıyı oluşturan kişi katılabilir. Üye davet edebilen herkes izin verebilir."
+    ]
+  },
+  {
     "id": "roles",
     "title": "Rol değiştir",
     "blocks": [
       {
-        "steps": [
-          "**Grup ayarları → Üyeler** sayfasını aç ve üyeyi seç.",
-          "Yeni rolü seç."
-        ]
+        "steps": ["**Grup ayarları → Üyeler** sayfasını aç ve üyeyi seç.", "Yeni rolü seç."]
       },
       "Rolü seninkinden düşük olan üyeleri yönetebilirsin. Her rolün neler yapabildiğini [Roller ve izinler](permissions) anlatır."
     ]
@@ -37,7 +42,7 @@
     "id": "mute",
     "title": "Birini sessize al",
     "blocks": [
-      "Üyenin sayfasında **Sessize al** ayarını aç. Üye her şeyi okumaya devam eder ama bir şey ekleyemez, değiştiremez, yükleyemez ve kimseyi davet edemez. Gruptan ayrılıp yeniden katılmak bunu kaldırmaz."
+      "Üyenin sayfasında **Sessize al** ayarını aç. Üye her şeyi okumaya devam eder ama bir şey ekleyemez, değiştiremez, yükleyemez ve kimseyi davet edemez. Grup dışında paylaştıkları da artık orada görünmez. Gruptan ayrılıp yeniden katılmak bunu kaldırmaz."
     ]
   },
   {

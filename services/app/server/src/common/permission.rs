@@ -21,6 +21,7 @@ pub enum Permission {
     EditOtherContent,
     DeleteOtherContent,
     InviteMembers,
+    ShareOutside,
 }
 
 impl Permission {
@@ -40,10 +41,11 @@ impl Permission {
             Self::EditOtherContent => "edit_other_content",
             Self::DeleteOtherContent => "delete_other_content",
             Self::InviteMembers => "invite_members",
+            Self::ShareOutside => "share_outside",
         }
     }
 
-    pub const ALL: [Permission; 14] = [
+    pub const ALL: [Permission; 15] = [
         Self::EditGroupProfile,
         Self::EditGroupConfiguration,
         Self::EditSubjectsCourses,
@@ -58,6 +60,7 @@ impl Permission {
         Self::EditOtherContent,
         Self::DeleteOtherContent,
         Self::InviteMembers,
+        Self::ShareOutside,
     ];
 
     pub fn from_str(s: &str) -> Option<Self> {
@@ -81,7 +84,8 @@ impl Permission {
             | Self::CreateNotes
             | Self::ManageNotes
             | Self::ManageScheduleChanges
-            | Self::InviteMembers => Some(Role::User),
+            | Self::InviteMembers
+            | Self::ShareOutside => Some(Role::User),
         }
     }
 
@@ -110,6 +114,7 @@ pub struct GroupPermissions {
     pub edit_other_content: Role,
     pub delete_other_content: Role,
     pub invite_members: Role,
+    pub share_outside: Role,
 }
 
 impl Default for GroupPermissions {
@@ -128,6 +133,7 @@ impl Default for GroupPermissions {
             edit_other_content: Role::Moderator,
             delete_other_content: Role::Moderator,
             invite_members: Role::User,
+            share_outside: Role::User,
         }
     }
 }
@@ -151,6 +157,7 @@ impl GroupPermissions {
             Permission::EditOtherContent => self.edit_other_content,
             Permission::DeleteOtherContent => self.delete_other_content,
             Permission::InviteMembers => self.invite_members,
+            Permission::ShareOutside => self.share_outside,
         }
     }
 
@@ -170,6 +177,7 @@ impl GroupPermissions {
             Permission::EditOtherContent => &mut self.edit_other_content,
             Permission::DeleteOtherContent => &mut self.delete_other_content,
             Permission::InviteMembers => &mut self.invite_members,
+            Permission::ShareOutside => &mut self.share_outside,
         };
         Some(role)
     }

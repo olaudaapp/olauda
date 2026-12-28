@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT invite_id FROM join_requests WHERE token_hash = $1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "invite_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "join_requests",
+            "name": "invite_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "1462cf56e2d77728b167e602c0573f28ac8fd0b6d0baa2dd05dde4b764fc703c"
+}

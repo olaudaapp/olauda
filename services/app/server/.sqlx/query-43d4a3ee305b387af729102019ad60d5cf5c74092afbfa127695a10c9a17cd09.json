@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM share_links sl\n               WHERE sl.tenant_id = $1 AND (sl.item_id = $4 OR sl.note_id = $5)\n                 AND ($3 OR $2 IN (\n                     sl.created_by,\n                     (SELECT created_by FROM items WHERE id = sl.item_id),\n                     (SELECT created_by FROM notes WHERE id = sl.note_id)\n                 ))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "43d4a3ee305b387af729102019ad60d5cf5c74092afbfa127695a10c9a17cd09"
+}

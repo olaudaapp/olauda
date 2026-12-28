@@ -946,6 +946,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /** The tasks and notes whose links the caller may end. */
+        get: operations["get_shares"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/items/{id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Opens a link that shows the task to anyone who has it, for a week. */
+        post: operations["share_item"];
+        /**
+         * Ends the links to the task: all of them for whoever may delete it, and
+         *     everyone else's own.
+         */
+        delete: operations["stop_sharing_item"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/notes/{id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Opens a link that shows the note to anyone who has it, for a week. */
+        post: operations["share_note"];
+        /** Ends the links to the note like those to a task. */
+        delete: operations["stop_sharing_note"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/shares/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Takes back a link the caller made but then sent to nobody. */
+        delete: operations["withdraw_share"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/suggestions": {
         parameters: {
             query?: never;
@@ -1844,6 +1925,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/join-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Asks to join the group a share link shows something of, signed in or not.
+         *     The caller sends the link to the group themselves.
+         */
+        post: operations["create_join_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/join-requests/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the link of someone who asks to join leads to; signing in is optional. */
+        get: operations["get_join_request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/join-requests/{token}/link-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tags messengers build the link's preview from, for the head of its
+         *     page.
+         */
+        get: operations["get_join_request_link_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/join-requests/{token}/allow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lets whoever made the request join. For members who may invite. */
+        post: operations["allow_join_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/join-requests/{token}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Joins the group once a member allowed it. Only for whoever made the
+         *     request.
+         */
+        post: operations["accept_join_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/holidays/countries": {
         parameters: {
             query?: never;
@@ -1909,6 +2084,63 @@ export interface paths {
         get: operations["get_calendar_file"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shares/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a share link shows. Holding the link is all it takes. */
+        get: operations["get_share"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shares/{token}/link-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tags messengers build a share link's preview from, for the head of the
+         *     link's page.
+         */
+        get: operations["get_share_link_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shares/{token}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reports what the link shows to the superadmins, with or without an
+         *     account: whoever can see content must be able to report it.
+         */
+        post: operations["report_share"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2687,6 +2919,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shares/{token}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tells whoever holds a share link when the task or note behind it changes
+         *     or the link stops opening, signed in or not. The stream ends with the link.
+         */
+        get: operations["share_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/join-requests/{token}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tells whoever asked to join when a member allowed it, signed in or not.
+         *     The stream ends with the request.
+         */
+        get: operations["join_request_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/system/status": {
         parameters: {
             query?: never;
@@ -2708,6 +2980,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptJoinRequestDto: {
+            secret?: string | null;
+        };
         /** @description What the sign-in and sign-up pages need to know before anyone signs in. */
         AccessStatusDto: {
             registrationOpen: boolean;
@@ -3108,6 +3383,18 @@ export interface components {
              */
             confirmExamConflict?: boolean;
         };
+        CreateJoinRequestDto: {
+            /** @description 12 letters and digits the app made up for the link. */
+            token: string;
+            /**
+             * @description As many more that stay on the device. They prove later on that whoever
+             *     joins is the one who asked.
+             */
+            secret: string;
+            /** @description The share link that showed them the group. */
+            shareToken: string;
+            language: components["schemas"]["Locale"];
+        };
         CreateNoteDto: {
             title: string;
             subject: components["schemas"]["ItemSubjectDto"];
@@ -3117,6 +3404,10 @@ export interface components {
             lesson?: components["schemas"]["NoteLessonDto"] | null;
             /** @description Uploads of the creator to attach, in display order. */
             attachmentIds?: string[];
+        };
+        CreateShareDto: {
+            /** @description 12 letters and digits the app made up for the link. */
+            token: string;
         };
         CreateSubjectDto: {
             name: string;
@@ -3577,6 +3868,7 @@ export interface components {
             edit_other_content: components["schemas"]["Role"];
             delete_other_content: components["schemas"]["Role"];
             invite_members: components["schemas"]["Role"];
+            share_outside: components["schemas"]["Role"];
         };
         GroupStatusDto: {
             authenticated: boolean;
@@ -3635,7 +3927,7 @@ export interface components {
          * @description A part of one group.
          * @enum {string}
          */
-        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "taskCompletions" | "courses" | "suggestions" | "calendarFeed";
+        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "taskCompletions" | "courses" | "suggestions" | "calendarFeed" | "shares";
         /**
          * @description How a group organises its subjects and its schedule.
          *
@@ -3961,6 +4253,40 @@ export interface components {
          * @enum {string}
          */
         ItemType: "homework" | "dalton" | "project" | "submission" | "preparation" | "written_exam" | "test" | "oral_exam" | "presentation" | "practical_exam";
+        JoinRequestAcceptedDto: {
+            /** Format: uuid */
+            groupId: string;
+            alreadyMember: boolean;
+            /**
+             * Format: uuid
+             * @description The task they were shown, while it exists.
+             */
+            taskId?: string | null;
+            /**
+             * Format: uuid
+             * @description The note they were shown, while it exists.
+             */
+            noteId?: string | null;
+        };
+        /** @description What the link of someone who asks to join shows. */
+        JoinRequestDto: {
+            groupName: string;
+            avatarUrl?: string | null;
+            status: components["schemas"]["JoinRequestStatus"];
+            /**
+             * @description The caller made the request while signed in. One made signed out is
+             *     known only to the device that keeps its secret.
+             */
+            askedByViewer: boolean;
+            viewerMayAllow: boolean;
+            /**
+             * Format: uuid
+             * @description Only for members.
+             */
+            groupId?: string | null;
+        };
+        /** @enum {string} */
+        JoinRequestStatus: "waiting" | "allowed" | "joined";
         /** @enum {string} */
         KnownHomework: "unknown" | "unsure" | "missing" | "settled";
         /** @description A lesson of the weekly timetable. */
@@ -4217,7 +4543,7 @@ export interface components {
             height?: number | null;
         };
         /** @enum {string} */
-        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "create_notes" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
+        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "create_notes" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members" | "share_outside";
         PlatformOpens: {
             platform: components["schemas"]["ClientPlatform"];
             /** Format: int64 */
@@ -4323,8 +4649,12 @@ export interface components {
             category?: components["schemas"]["ReportCategory"] | null;
             /** @description The member's own words about it. */
             reason?: string | null;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Missing for someone without an account.
+             */
             reportedBy?: string | null;
+            /** @description Someone without an account may leave none. */
             reporterEmail?: string | null;
             /** Format: date-time */
             reportedAt: string;
@@ -4366,6 +4696,15 @@ export interface components {
             items: components["schemas"]["ReportDto"][];
             /** Format: int64 */
             total: number;
+        };
+        ReportShareDto: {
+            category?: components["schemas"]["ReportCategory"] | null;
+            reason?: string | null;
+            /**
+             * @description Where someone without an account can be reached about the report.
+             *     Ignored for anyone signed in.
+             */
+            email?: string | null;
         };
         /**
          * @description Open until a superadmin decides: upheld when the content was deleted or
@@ -4642,6 +4981,55 @@ export interface components {
             /** Format: date */
             endDate: string;
             applies: boolean;
+        };
+        /** @description What a share link shows. */
+        ShareDto: {
+            groupName: string;
+            avatarUrl?: string | null;
+            content: components["schemas"]["SharedContentDto"];
+        };
+        /**
+         * @description The tasks and notes whose links the member may end: what they shared
+         *     themselves, and everything shared if they wrote it or moderate the group.
+         */
+        ShareListDto: {
+            taskIds: string[];
+            noteIds: string[];
+        };
+        /**
+         * @description A task or note as people outside the group see it. It names nobody who
+         *     worked on it, says how many files there are without giving them out, and
+         *     leaves out the course, which groups often name after its teacher.
+         */
+        SharedContentDto: (components["schemas"]["SharedTaskDto"] & {
+            /** @enum {string} */
+            kind: "task";
+        }) | (components["schemas"]["SharedNoteDto"] & {
+            /** @enum {string} */
+            kind: "note";
+        });
+        SharedNoteDto: {
+            title: string;
+            /** @description A `courses.subjects.*` key or the name the group owner typed. */
+            subjectName: string;
+            content: string;
+            /** Format: int64 */
+            fileCount: number;
+        };
+        SharedTaskDto: {
+            category: components["schemas"]["ItemCategory"];
+            type?: components["schemas"]["ItemType"] | null;
+            title: string;
+            /** @description A `courses.subjects.*` key or the name the group owner typed. */
+            subjectName: string;
+            description: string;
+            editorNote: string;
+            /** Format: date-time */
+            dueDate: string;
+            /** @description IANA name of the group's time zone, which decides the day it is due. */
+            timeZone: string;
+            /** Format: int64 */
+            fileCount: number;
         };
         SignInMethods: {
             password: boolean;
@@ -5150,6 +5538,7 @@ export interface components {
     headers: never;
     pathItems: never;
 }
+export type AcceptJoinRequestDto = components['schemas']['AcceptJoinRequestDto'];
 export type AccessStatusDto = components['schemas']['AccessStatusDto'];
 export type AccountAction = components['schemas']['AccountAction'];
 export type AccountActionLinkDto = components['schemas']['AccountActionLinkDto'];
@@ -5198,7 +5587,9 @@ export type CreateAnnouncementDto = components['schemas']['CreateAnnouncementDto
 export type CreateCourseDto = components['schemas']['CreateCourseDto'];
 export type CreateGroupDto = components['schemas']['CreateGroupDto'];
 export type CreateItemDto = components['schemas']['CreateItemDto'];
+export type CreateJoinRequestDto = components['schemas']['CreateJoinRequestDto'];
 export type CreateNoteDto = components['schemas']['CreateNoteDto'];
+export type CreateShareDto = components['schemas']['CreateShareDto'];
 export type CreateSubjectDto = components['schemas']['CreateSubjectDto'];
 export type CreatedDto = components['schemas']['CreatedDto'];
 export type CurrentUserDto = components['schemas']['CurrentUserDto'];
@@ -5269,6 +5660,9 @@ export type ItemIdsDto = components['schemas']['ItemIdsDto'];
 export type ItemListDto = components['schemas']['ItemListDto'];
 export type ItemSubjectDto = components['schemas']['ItemSubjectDto'];
 export type ItemType = components['schemas']['ItemType'];
+export type JoinRequestAcceptedDto = components['schemas']['JoinRequestAcceptedDto'];
+export type JoinRequestDto = components['schemas']['JoinRequestDto'];
+export type JoinRequestStatus = components['schemas']['JoinRequestStatus'];
 export type KnownHomework = components['schemas']['KnownHomework'];
 export type LessonDto = components['schemas']['LessonDto'];
 export type LessonHomeworkDto = components['schemas']['LessonHomeworkDto'];
@@ -5311,6 +5705,7 @@ export type ReportDto = components['schemas']['ReportDto'];
 export type ReportItemDto = components['schemas']['ReportItemDto'];
 export type ReportNoteDto = components['schemas']['ReportNoteDto'];
 export type ReportPageDto = components['schemas']['ReportPageDto'];
+export type ReportShareDto = components['schemas']['ReportShareDto'];
 export type ReportStatus = components['schemas']['ReportStatus'];
 export type ReportType = components['schemas']['ReportType'];
 export type ReportedTaskDto = components['schemas']['ReportedTaskDto'];
@@ -5338,6 +5733,11 @@ export type SessionApp = components['schemas']['SessionApp'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
 export type SetHolidayDto = components['schemas']['SetHolidayDto'];
+export type ShareDto = components['schemas']['ShareDto'];
+export type ShareListDto = components['schemas']['ShareListDto'];
+export type SharedContentDto = components['schemas']['SharedContentDto'];
+export type SharedNoteDto = components['schemas']['SharedNoteDto'];
+export type SharedTaskDto = components['schemas']['SharedTaskDto'];
 export type SignInMethods = components['schemas']['SignInMethods'];
 export type SlowQueryDto = components['schemas']['SlowQueryDto'];
 export type SolutionLength = components['schemas']['SolutionLength'];
@@ -7565,6 +7965,195 @@ export interface operations {
             };
         };
     };
+    get_shares: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareListDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    share_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShareDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    stop_sharing_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    share_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShareDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    stop_sharing_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    withdraw_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_suggestions: {
         parameters: {
             query?: never;
@@ -9307,6 +9896,163 @@ export interface operations {
             };
         };
     };
+    create_join_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateJoinRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_join_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinRequestDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_join_request_link_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    allow_join_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    accept_join_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptJoinRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinRequestAcceptedDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_countries: {
         parameters: {
             query?: never;
@@ -9417,6 +10163,101 @@ export interface operations {
                 content: {
                     "text/calendar": string;
                 };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_share_link_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    report_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportShareDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The request failed */
             default: {
@@ -10993,6 +11834,68 @@ export interface operations {
         };
     };
     invite_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One `Event` per line (NDJSON); empty lines keep the connection alive */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-ndjson": components["schemas"]["Event"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    share_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One `Event` per line (NDJSON); empty lines keep the connection alive */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-ndjson": components["schemas"]["Event"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    join_request_events: {
         parameters: {
             query?: never;
             header?: never;

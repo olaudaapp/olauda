@@ -1,0 +1,24 @@
+{
+  "title": "Mit dir geteilt",
+  "files": "{count} Datei, nur für Mitglieder sichtbar | {count} Dateien, nur für Mitglieder sichtbar",
+  "members_see": "Mitglieder sehen alle Aufgaben, Notizen und den Stundenplan.",
+  "closed": {
+    "title": "Nicht mehr geteilt",
+    "description": "Nur Mitglieder der Gruppe können es noch öffnen."
+  },
+  "confirm_stop_sharing": {
+    "title": "Teilen beenden?",
+    "description": "Die bisherigen Links funktionieren dann nur noch für Mitglieder der Gruppe."
+  },
+  "actions": {
+    "stop_sharing": "Teilen beenden"
+  },
+  "errors": {
+    "load": "Der geteilte Inhalt konnte nicht geladen werden.",
+    "share": "Dieser Link funktioniert nur für Mitglieder. Teile erneut, damit ihn auch andere öffnen können.",
+    "stop_sharing": "Das Teilen konnte nicht beendet werden."
+  },
+  "success": {
+    "stop_sharing": "Nicht mehr außerhalb der Gruppe geteilt."
+  }
+}

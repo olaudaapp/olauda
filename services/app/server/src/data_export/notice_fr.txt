@@ -32,8 +32,9 @@ linkedAccounts     Services de connexion associés à ton compte (Google, Apple)
 groups             Tes adhésions à des groupes et tes rôles, ta sélection de
                    cours, les blocages et mises en sourdine dans les groupes,
                    les liens d’invitation que tu as créés, utilisés ou
-                   révoqués, et les groupes pour lesquels tu as un abonnement
-                   au calendrier.
+                   révoqués, ce que tu as partagé par un lien en dehors d’un
+                   groupe, les invitations que tu as demandées et les groupes
+                   pour lesquels tu as un abonnement au calendrier.
 content            Ce que tu as créé toi-même : tâches et examens, notes,
                    fichiers, photos de groupe et de profil importés, et
                    annonces.
@@ -95,6 +96,8 @@ joints est supprimée.
 
 - Les membres de tes groupes voient les contenus que tu y publies, ton rôle,
   ton nom et ta photo de profil, mais pas ton adresse e-mail.
+- Toute personne qui reçoit le lien d’une tâche ou d’une note partagée par un
+  membre peut la lire, mais ne voit ni ses fichiers ni qui l’a ajoutée.
 - Hetzner Online GmbH (Allemagne) exploite les serveurs et les bases de données
   pour le compte d’Olauda.
 - Cloudinary Inc. (États-Unis) stocke les images et fichiers importés pour le
@@ -147,6 +150,8 @@ Commission européenne (art. 46, par. 2, point c du RGPD).
   cours.
 - Données des liens d’invitation : 28 jours après l’utilisation, la révocation
   ou l’expiration du lien.
+- Liens vers des tâches et des notes partagées : 7 jours. Invitations demandées
+  : 7 jours, ou 7 jours après l’autorisation.
 - Abonnements au calendrier : jusqu’à ce que tu les supprimes, quittes le
   groupe ou supprimes ton compte.
 - Appareils enregistrés pour les notifications : jusqu’à ta déconnexion ou
@@ -190,11 +195,11 @@ manière similaire n’est prise (art. 22 du RGPD).
 
 - Secrets d’accès : l’empreinte de ton mot de passe, ton secret
   d’authentification à deux facteurs, tes codes de récupération, les jetons de
-  session, les jetons d’invitation, les codes de réinitialisation du mot de
-  passe, les liens de tes abonnements au calendrier et les identifiants et clés
-  des notifications. Ils mettraient ton compte en danger si le fichier tombait
-  entre de mauvaises mains. Leur existence est indiquée dans data.json (par
-  exemple hasPassword, mfaEnabled).
+  session, les jetons d’invitation, les liens partagés, les codes de
+  réinitialisation du mot de passe, les liens de tes abonnements au calendrier
+  et les identifiants et clés des notifications. Ils mettraient ton compte en
+  danger si le fichier tombait entre de mauvaises mains. Leur existence est
+  indiquée dans data.json (par exemple hasPassword, mfaEnabled).
 - Informations sur d’autres personnes : qui a signalé ton contenu et pourquoi,
   qui a utilisé tes invitations, t’a bloqué ou mis en sourdine, ou qui a changé
   ton rôle, y compris l’adresse IP et l’identifiant de navigateur de cette

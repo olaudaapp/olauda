@@ -56,6 +56,39 @@
       "description": "Zaten kullanılmış veya artık geçerli değil. Yeni bir tane iste."
     }
   },
+  "join_request": {
+    "message": "Olauda’da “{group}” grubuna katılmak istiyorum. Üye davet edebilen biri buradan izin verebilir:",
+    "waiting": {
+      "title": "Davet istedin",
+      "description": "Biri izin verir vermez buradan katılabilirsin."
+    },
+    "confirm": {
+      "title": "Katılmasına izin verilsin mi?",
+      "description": "Bu bağlantıyı oluşturan kişi bu gruba katılmak istiyor. Yalnızca bağlantının kimden geldiğini biliyorsan izin ver."
+    },
+    "allowed": {
+      "title": "Katılmasına izin verildi",
+      "description": "Bu bağlantıyı oluşturan kişi artık gruba katılabilir.",
+      "description_own": "Artık katılabilirsin.",
+      "description_others": "Bu bağlantıyla yalnızca onu oluşturan kişi katılabilir. Bu kişi sensen bağlantıyı daveti istediğin yerde aç."
+    },
+    "joined": {
+      "title": "Zaten katıldı",
+      "description": "Bu bağlantıyı oluşturan kişi artık grupta."
+    },
+    "others": {
+      "title": "Biri katılmak istiyor",
+      "description": "Buna yalnızca üye davet edebilenler izin verebilir."
+    },
+    "closed": {
+      "title": "Bağlantı çalışmıyor",
+      "description": "Artık geçerli değil. Yeni bir tane iste."
+    }
+  },
+  "members_only": {
+    "title": "Bu grupta değilsin",
+    "description": "Bu bağlantıyı yalnızca üyeler açabilir. Katılmak için bir davet bağlantısı iste."
+  },
   "settings": {
     "title": "Grup ayarları",
     "description": "Üyeler, dersler, ders programı ve izinler",
@@ -240,6 +273,10 @@
         "label": "Not oluştur",
         "description": "Yeni notlar oluşturma ve dosya ekleme"
       },
+      "share_outside": {
+        "label": "Grup dışında paylaş",
+        "description": "Tek tek görevleri ve notları dosyaları olmadan bağlantıyla gösterme"
+      },
       "manage_notes": {
         "label": "Ek açıklamalar",
         "description": "Her görevde ek açıklama ekleme, düzenleme ve silme"
@@ -296,8 +333,11 @@
     "invite": "Üye davet et",
     "join": "Gruba katıl",
     "sign_up_to_join": "Katılmak için kaydol",
+    "ask_for_invite": "Davet iste",
+    "ask_again": "Tekrar iste",
     "later": "Daha sonra",
     "go_to_groups": "Gruplara git",
+    "open_group": "Grubu aç",
     "delete": "Grubu sil",
     "change_picture": "Grup resmini değiştir",
     "remove_and_ban": "Kaldır ve yasakla",
@@ -319,9 +359,12 @@
     "load_members": "Üyeler yüklenemedi.",
     "load_banned": "Yasaklı üyeler yüklenemedi.",
     "load_invite": "Davet bağlantısı yüklenemedi.",
+    "load_join_request": "Bağlantı yüklenemedi.",
     "load_permissions": "İzinler yüklenemedi.",
     "create": "Grup oluşturulamadı.",
     "join": "Gruba katılınamadı.",
+    "ask_for_invite": "Bağlantı oluşturulamadı. Daveti tekrar iste.",
+    "allow": "Katılmasına izin verilemedi.",
     "leave": "Gruptan ayrılınamadı.",
     "delete": "Grup silinemedi.",
     "save_name": "Grup adı kaydedilemedi.",
@@ -349,7 +392,8 @@
   },
   "success": {
     "delete": "Grup silindi.",
-    "new_link": "Önceki bağlantı hâlâ çalışıyor."
+    "new_link": "Önceki bağlantı hâlâ çalışıyor.",
+    "copy_join_request": "Mesaj kopyalandı. Gruptan birine gönder."
   },
   "notices": {
     "already_member": "Zaten bu grubun üyesisin.",

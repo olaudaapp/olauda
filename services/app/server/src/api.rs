@@ -10,7 +10,7 @@ use crate::{
     },
     data_export,
     error::ErrorBody,
-    group, holidays, identity, items, notes, realtime, schedule, security_settings,
+    group, holidays, identity, items, notes, realtime, schedule, security_settings, shares,
     state::AppState,
     suggestions, super_admin, system, system_announcements, user,
 };
@@ -61,6 +61,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(items::routes::group_router())
         .merge(notes::routes::group_router())
         .merge(schedule::routes::group_router())
+        .merge(shares::routes::group_router())
         .merge(suggestions::routes::group_router())
         .merge(user::routes::group_router())
         .route_layer(middleware::from_fn_with_state(
@@ -98,6 +99,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(group::routes::router())
         .merge(holidays::routes::router())
         .merge(schedule::routes::calendar_router())
+        .merge(shares::routes::router())
         .merge(super_admin::routes::router(state.clone()))
         .route_layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,

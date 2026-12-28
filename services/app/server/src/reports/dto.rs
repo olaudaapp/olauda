@@ -49,7 +49,8 @@ pub enum ReportStatus {
     Dismissed,
 }
 
-/// Who filed a report: a member of the group, or automatic media screening.
+/// Who filed a report: a person, whether in the group or shown the content by
+/// a link, or automatic media screening.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum ReportSource {
@@ -151,7 +152,9 @@ pub struct ReportDto {
     pub category: Option<ReportCategory>,
     /// The member's own words about it.
     pub reason: Option<String>,
+    /// Missing for someone without an account.
     pub reported_by: Option<Uuid>,
+    /// Someone without an account may leave none.
     pub reporter_email: Option<String>,
     pub reported_at: DateTime<Utc>,
     pub status: ReportStatus,

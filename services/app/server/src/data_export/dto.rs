@@ -81,6 +81,8 @@ pub struct GroupsExport {
     pub bans: Vec<GroupBan>,
     pub mutes: Vec<GroupMute>,
     pub invites: Vec<GroupInvite>,
+    pub shared_links: Vec<SharedLink>,
+    pub join_requests: Vec<JoinRequest>,
     pub calendar_subscriptions: Vec<CalendarSubscription>,
 }
 
@@ -143,6 +145,31 @@ pub struct GroupInvite {
     pub expires_at: DateTime<Utc>,
     pub used_at: Option<DateTime<Utc>>,
     pub revoked_at: Option<DateTime<Utc>>,
+}
+
+/// A link with which the user showed a task or note to people outside its
+/// group. The link itself is kept only as a digest.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedLink {
+    pub group_id: Uuid,
+    pub group_name: String,
+    pub task_id: Option<Uuid>,
+    pub note_id: Option<Uuid>,
+    pub created_at: DateTime<Utc>,
+    pub expires_at: DateTime<Utc>,
+}
+
+/// The user asked to join while signed in. Who allowed it is another member's
+/// data and stays out.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct JoinRequest {
+    pub group_id: Uuid,
+    pub group_name: String,
+    pub allowed: bool,
+    pub created_at: DateTime<Utc>,
+    pub expires_at: DateTime<Utc>,
 }
 
 /// The link itself opens the schedule without signing in, so it stays out

@@ -41,7 +41,9 @@
     "id": "share",
     "title": "Partager ou signaler une tâche",
     "blocks": [
-      "**Partager** te donne un lien qui ouvre la tâche pour les autres membres. Si quelque chose n’a pas sa place dans ton groupe, choisis **Signaler** dans le menu :ellipsis:. Chaque signalement est examiné."
+      "**Partager** te donne un lien vers la tâche. Les membres ouvrent ainsi la tâche elle-même. Les autres peuvent la lire pendant 7 jours, mais pas ouvrir ses fichiers ni voir qui l’a ajoutée. Ils peuvent aussi y [demander une invitation](members#requests).",
+      "Pour terminer plus tôt, choisis **Arrêter le partage** dans le menu :ellipsis:. Les modérateurs peuvent le faire pour tout ce qui a été partagé.",
+      "Si quelque chose n’a pas sa place dans ton groupe, choisis **Signaler** dans le menu :ellipsis:. Chaque signalement est examiné."
     ]
   }
 ]

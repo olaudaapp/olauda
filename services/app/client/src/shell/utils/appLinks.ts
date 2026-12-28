@@ -1,9 +1,9 @@
 /**
  * The links of the app's domain the store apps open themselves
  * (nginx/render-app-links.sh, android/app/src/release/AndroidManifest.xml):
- * invites and a group's pages.
+ * invites, requests to join and a group's pages.
  */
-const APP_LINK_PATH = /^\/(?:invite\/[^/]+\/?|groups(?:\/.*)?)$/;
+const APP_LINK_PATH = /^\/(?:invite\/(?:request\/)?[^/]+\/?|groups(?:\/.*)?)$/;
 
 /**
  * Where in the app a link that opened it leads, or `null` for any link that is

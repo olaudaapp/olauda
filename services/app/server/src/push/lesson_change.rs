@@ -6,7 +6,7 @@ use crate::{
     agents::subject_names::SubjectNames, common::locale::Locale, group::dto::ScheduleConfigDto,
     schedule::timetable::lesson_span,
 };
-use chrono::{Datelike, Days, NaiveDate, NaiveDateTime};
+use chrono::{Datelike, Days, NaiveDate, NaiveDateTime, Weekday};
 
 /// When a lesson takes place: its day and its periods.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -154,7 +154,7 @@ fn day_of_week(week_start: NaiveDate, weekday: i32) -> Option<NaiveDate> {
 enum Day {
     Today,
     Tomorrow,
-    Weekday(usize),
+    Weekday(Weekday),
 }
 
 impl Day {
@@ -162,7 +162,7 @@ impl Day {
         match (date - today).num_days() {
             0 => Self::Today,
             1 => Self::Tomorrow,
-            _ => Self::Weekday(date.weekday().num_days_from_monday() as usize),
+            _ => Self::Weekday(date.weekday()),
         }
     }
 }
@@ -203,58 +203,11 @@ fn day(locale: Locale, date: NaiveDate, today: NaiveDate) -> String {
         (Locale::Es, Day::Tomorrow) => "mañana".to_owned(),
         (Locale::Fr, Day::Tomorrow) => "demain".to_owned(),
         (Locale::Tr, Day::Tomorrow) => "yarın".to_owned(),
-        (Locale::De, Day::Weekday(day)) => format!(
-            "am {}",
-            [
-                "Montag",
-                "Dienstag",
-                "Mittwoch",
-                "Donnerstag",
-                "Freitag",
-                "Samstag",
-                "Sonntag"
-            ][day]
-        ),
-        (Locale::En, Day::Weekday(day)) => format!(
-            "on {}",
-            [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-                "Sunday"
-            ][day]
-        ),
-        (Locale::Es, Day::Weekday(day)) => format!(
-            "el {}",
-            [
-                "lunes",
-                "martes",
-                "miércoles",
-                "jueves",
-                "viernes",
-                "sábado",
-                "domingo"
-            ][day]
-        ),
-        (Locale::Fr, Day::Weekday(day)) => [
-            "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
-        ][day]
-            .to_owned(),
-        (Locale::Tr, Day::Weekday(day)) => format!(
-            "{} günü",
-            [
-                "pazartesi",
-                "salı",
-                "çarşamba",
-                "perşembe",
-                "cuma",
-                "cumartesi",
-                "pazar"
-            ][day]
-        ),
+        (Locale::De, Day::Weekday(day)) => format!("am {}", locale.weekday(day)),
+        (Locale::En, Day::Weekday(day)) => format!("on {}", locale.weekday(day)),
+        (Locale::Es, Day::Weekday(day)) => format!("el {}", locale.weekday(day)),
+        (Locale::Fr, Day::Weekday(day)) => locale.weekday(day).to_owned(),
+        (Locale::Tr, Day::Weekday(day)) => format!("{} günü", locale.weekday(day)),
     }
 }
 

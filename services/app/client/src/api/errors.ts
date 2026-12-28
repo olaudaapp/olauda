@@ -3,6 +3,7 @@ import type { ErrorBody, ErrorCode } from './schema';
 
 const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
+const NOT_FOUND = 404;
 const TOO_MANY_REQUESTS = 429;
 const FIRST_SERVER_ERROR = 500;
 const SERVICE_UNAVAILABLE = 503;
@@ -54,6 +55,22 @@ export function apiErrorCode(err: unknown): ErrorCode | undefined {
 
 export function apiErrorStatus(err: unknown): number | undefined {
   return err instanceof ApiError ? err.status : undefined;
+}
+
+export function isNotFound(err: unknown): boolean {
+  return apiErrorStatus(err) === NOT_FOUND;
+}
+
+/** What a request loads, or `null` where the API has nothing to load. */
+export async function nullIfNotFound<T>(
+  request: Promise<T>,
+): Promise<T | null> {
+  try {
+    return await request;
+  } catch (error) {
+    if (isNotFound(error)) return null;
+    throw error;
+  }
 }
 
 function isApiErrorWith(

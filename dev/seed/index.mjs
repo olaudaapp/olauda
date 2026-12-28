@@ -3,6 +3,7 @@
  * read a style guide. Everything is relative to now and otherwise the same on
  * every reset.
  */
+import { createHash } from 'node:crypto';
 import { addAccounts } from './accounts.mjs';
 import {
   ANNOUNCEMENTS,
@@ -23,7 +24,7 @@ import { SeedFiles } from './files.mjs';
 import { GroupSeed } from './group.mjs';
 import { PERSONAS, classmates } from './people.mjs';
 import * as platform from './platform.mjs';
-import { id, inviteToken } from './random.mjs';
+import { id, linkToken } from './random.mjs';
 import { Rows } from './rows.mjs';
 import {
   FRENCH_CLASS,
@@ -254,6 +255,7 @@ function addGroups({ rows, files, people, now }) {
   });
 
   addInvites(rows, tenth, now);
+  addShare(rows, tenth, now);
   addPictures({
     rows,
     files,
@@ -269,7 +271,7 @@ function addInvites(rows, group, now) {
   const invite = (name, createdHoursAgo, expiresInHours, rest = {}) =>
     rows.add('group_invites', {
       id: id('invite', name),
-      token: inviteToken('invite', name),
+      token: linkToken('invite', name),
       tenant_id: group.id,
       created_by: group.members[0].user.id,
       created_at: new Date(now.getTime() - createdHoursAgo * HOUR_MS),
@@ -283,6 +285,23 @@ function addInvites(rows, group, now) {
     max_uses: 10,
     revoked_at: new Date(now.getTime() - 80 * HOUR_MS),
     revoked_by: group.members[1].user.id,
+  });
+}
+
+/** So a task's menu offers to stop sharing it. */
+function addShare(rows, group, now) {
+  const task = rows
+    .get('items')
+    .findLast(({ tenant_id }) => tenant_id === group.id);
+  rows.add('share_links', {
+    token_hash: createHash('sha256')
+      .update(linkToken('share', group.key))
+      .digest('hex'),
+    tenant_id: group.id,
+    item_id: task.id,
+    created_by: group.members[3].user.id,
+    created_at: new Date(now.getTime() - 5 * HOUR_MS),
+    expires_at: new Date(now.getTime() + 163 * HOUR_MS),
   });
 }
 
@@ -323,6 +342,7 @@ const APP_TABLES = [
   'homework_lessons',
   'homework_answers',
   'group_invites',
+  'share_links',
   'group_mutes',
   'banned_users',
   'reports',

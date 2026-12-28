@@ -4,13 +4,11 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type { ReportCategory, ReportItemDto } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
-import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
-import { useShareLink } from '@/common/composables/useShareLink';
 import { useToast } from '@/common/composables/useToast';
 import { haptic } from '@/common/utils/haptics';
+import { useSharing } from '@/modules/shares/composables/useSharing';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { Task } from '@/modules/tasks/types';
-import { taskRoute } from '@/modules/tasks/utils/routes';
 import { removeCachedTask, taskKeys } from '@/modules/tasks/utils/taskQueries';
 
 /** Deleting, reporting and sharing a task. */
@@ -19,8 +17,7 @@ export function useTaskActions(groupId: string) {
   const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
-  const { absoluteUrl } = useAbsoluteUrl();
-  const { shareLink } = useShareLink();
+  const { canStopSharing, share, stopSharing } = useSharing(groupId);
 
   const showReportConfirm = ref(false);
   const reportCategory = ref<ReportCategory | null>(null);
@@ -101,9 +98,8 @@ export function useTaskActions(groupId: string) {
     }
   }
 
-  function shareItem(task: Task) {
-    return shareLink(absoluteUrl(taskRoute(groupId, task.id)));
-  }
+  const shareItem = ({ id }: Task) => share({ kind: 'task', id });
+  const stopSharingItem = ({ id }: Task) => stopSharing({ kind: 'task', id });
 
   return {
     showReportConfirm,
@@ -113,6 +109,8 @@ export function useTaskActions(groupId: string) {
     doReport,
     cancelReport,
     deleteItem,
+    canStopSharing,
     shareItem,
+    stopSharingItem,
   };
 }

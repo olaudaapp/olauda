@@ -237,6 +237,7 @@
     },
     "reason": "Motivo",
     "from": "De {email} el {date}",
+    "from_visitor": "De alguien sin cuenta el {date}",
     "actions": {
       "dismiss": "Descartar",
       "delete_content": "Eliminar contenido",
@@ -656,6 +657,10 @@
       "cleanup-group-invites": {
         "label": "Enlaces de invitación",
         "rule": "28 días tras expirar, usarse o revocarse"
+      },
+      "cleanup-share-links": {
+        "label": "Enlaces compartidos",
+        "rule": "Enlaces a tareas y apuntes, y para pedir invitaciones, después de expirar (7 días)"
       },
       "cleanup-user-activity": {
         "label": "Registro de actividad",

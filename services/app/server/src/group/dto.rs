@@ -10,6 +10,8 @@ use crate::holidays::dto::HolidayRegionDto;
 
 use crate::common::{
     group_type::{CourseType, GroupType, SubjectCategory},
+    link_token::LinkToken,
+    locale::Locale,
     patch,
     permission::{GroupPermissions, Permission},
     role::{MemberRole, Role},
@@ -158,6 +160,66 @@ pub struct InviteAcceptedDto {
     pub group_id: Uuid,
     /// The user was a member before, so joining used nothing up.
     pub already_member: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateJoinRequestDto {
+    /// 12 letters and digits the app made up for the link.
+    #[schema(value_type = String)]
+    pub token: LinkToken,
+    /// As many more that stay on the device. They prove later on that whoever
+    /// joins is the one who asked.
+    #[schema(value_type = String)]
+    pub secret: LinkToken,
+    /// The share link that showed them the group.
+    #[schema(value_type = String)]
+    pub share_token: LinkToken,
+    pub language: Locale,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[serde(rename_all = "lowercase")]
+#[sqlx(type_name = "text", rename_all = "lowercase")]
+pub enum JoinRequestStatus {
+    /// Nobody allowed it yet.
+    Waiting,
+    /// Whoever asked may join.
+    Allowed,
+    Joined,
+}
+
+/// What the link of someone who asks to join shows.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct JoinRequestDto {
+    pub group_name: String,
+    pub avatar_url: Option<String>,
+    pub status: JoinRequestStatus,
+    /// The caller made the request while signed in. One made signed out is
+    /// known only to the device that keeps its secret.
+    pub asked_by_viewer: bool,
+    pub viewer_may_allow: bool,
+    /// Only for members.
+    pub group_id: Option<Uuid>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AcceptJoinRequestDto {
+    #[schema(value_type = Option<String>)]
+    pub secret: Option<LinkToken>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct JoinRequestAcceptedDto {
+    pub group_id: Uuid,
+    pub already_member: bool,
+    /// The task they were shown, while it exists.
+    pub task_id: Option<Uuid>,
+    /// The note they were shown, while it exists.
+    pub note_id: Option<Uuid>,
 }
 
 /// An invite as moderators review it. The token is only handed out while the

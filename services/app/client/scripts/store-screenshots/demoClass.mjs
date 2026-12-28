@@ -411,6 +411,7 @@ const ALL_ROLES_USER = Object.fromEntries(
     'edit_other_content',
     'delete_other_content',
     'invite_members',
+    'share_outside',
   ].map((p) => [p, 'admin']),
 );
 Object.assign(ALL_ROLES_USER, {
@@ -418,6 +419,7 @@ Object.assign(ALL_ROLES_USER, {
   create_notes: 'user',
   attach_files: 'user',
   invite_members: 'user',
+  share_outside: 'user',
 });
 
 const GROUP_NAME = {
@@ -569,6 +571,7 @@ export function respond(
       hiddenByCourses: 0,
     }),
     [`GET ${g}/members`]: () => [],
+    [`GET ${g}/shares`]: () => ({ taskIds: [], noteIds: [] }),
     [`GET ${g}/items`]: () => ({
       items:
         query.get('archived') === 'true'

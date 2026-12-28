@@ -53,6 +53,7 @@ const {
   dismissedItems,
   useListTransitions,
   canCreate,
+  canStopSharing,
   canDelete,
   canAttachFiles,
   isChecked,
@@ -228,6 +229,7 @@ const {
               :is-menu-open="openMenuId === task.id"
               :can-check="!!user"
               :can-attach-files="canAttachFiles"
+              :can-stop-sharing="canStopSharing(task)"
               :can-delete="canDelete(task)"
               @toggle-check="toggleCheck(task)"
               @swipe="archiveItem(task)"

@@ -21,6 +21,14 @@
     ]
   },
   {
+    "id": "requests",
+    "title": "Si quelqu’un demande une invitation",
+    "blocks": [
+      "Toute personne qui voit quelque chose de [partagé](tasks#share) depuis ton groupe peut y demander une invitation. Elle envoie elle-même le lien, à toi ou dans le chat du groupe.",
+      "Ouvre-le et sélectionne **Autoriser** si tu sais de qui il vient. Ensuite, seule la personne qui a créé le lien peut rejoindre le groupe, pendant 7 jours. Tous ceux qui peuvent inviter des membres peuvent l’autoriser."
+    ]
+  },
+  {
     "id": "roles",
     "title": "Changer un rôle",
     "blocks": [
@@ -37,7 +45,7 @@
     "id": "mute",
     "title": "Mettre quelqu’un en sourdine",
     "blocks": [
-      "Active **Mettre en sourdine** sur la page du membre. La personne peut toujours tout lire, mais ne peut plus rien ajouter, modifier ou importer, ni inviter quelqu’un. Quitter le groupe et y revenir ne change rien."
+      "Active **Mettre en sourdine** sur la page du membre. La personne peut toujours tout lire, mais ne peut plus rien ajouter, modifier ou importer, ni inviter quelqu’un. Ce qu’elle a partagé en dehors du groupe n’y est plus visible. Quitter le groupe et y revenir ne change rien."
     ]
   },
   {

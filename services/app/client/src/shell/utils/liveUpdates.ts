@@ -14,7 +14,7 @@ import {
   accessStatusKey,
   sessionKey,
 } from '@/modules/auth/utils/sessionQueries';
-import { groupKeys, inviteKeys } from '@/modules/groups/utils/groupQueries';
+import { groupKeys } from '@/modules/groups/utils/groupQueries';
 import { taskKeys } from '@/modules/tasks/utils/taskQueries';
 
 /** Other topics of the same group whose views show what the topic holds. */
@@ -28,15 +28,17 @@ const SHOWN_IN: Record<GroupTopic, readonly GroupTopic[]> = {
   schedule: ['notes', 'suggestions'],
   subjects: ['schedule', 'tasks', 'notes', 'suggestions'],
   // Muted members are asked nothing. Only members' completions count, and
-  // only a group large enough is told.
-  members: ['suggestions', 'taskCompletions'],
-  // The member list says what the viewer may do to each member.
-  settings: ['members'],
+  // only a group large enough is told. Moderators end everyone's shares.
+  members: ['suggestions', 'taskCompletions', 'shares'],
+  // The member list says what the viewer may do to each member, and
+  // permissions decide whose shares they may end.
+  settings: ['members', 'shares'],
   taskMarks: ['tasks'],
   taskCompletions: [],
   courses: ['schedule', 'tasks', 'notes', 'suggestions'],
   suggestions: [],
   calendarFeed: [],
+  shares: [],
 };
 
 /**
@@ -131,9 +133,9 @@ export function invalidationsFor(
       return ADMIN_INVALIDATIONS[event.topic];
     case 'adminUser':
       return adminUserInvalidations(event.userId, event.topic);
-    // Only an invite link's own stream sends it.
+    // Only a link's own stream sends it, see `useLinkUpdates`.
     case 'invite':
-      return [{ queryKey: inviteKeys.all }];
+      return [];
     case 'resync':
       return [resyncFilters(signedIn)];
   }

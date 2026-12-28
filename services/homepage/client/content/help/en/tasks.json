@@ -41,7 +41,9 @@
     "id": "share",
     "title": "Share or report a task",
     "blocks": [
-      "**Share** gives you a link that opens the task for other members. If something doesn’t belong in your group, choose **Report** in the :ellipsis: menu. Every report is reviewed."
+      "**Share** gives you a link to the task. Members open the task itself with it. Anyone else can read the task for 7 days, but can’t open its files or see who added it. They can also [ask for an invite](members#requests) there.",
+      "To end this sooner, choose **Stop Sharing** in the :ellipsis: menu. Moderators can do this with everything that was shared.",
+      "If something doesn’t belong in your group, choose **Report** in the :ellipsis: menu. Every report is reviewed."
     ]
   }
 ]

@@ -35,5 +35,12 @@
     "blocks": [
       "Bir notu yalnızca yazan kişi düzenleyebilir ve ona dosya ekleyebilir. Moderatörler de notu silebilir."
     ]
+  },
+  {
+    "id": "share",
+    "title": "Notu paylaş veya bildir",
+    "blocks": [
+      "**Paylaş** [görevlerdeki](tasks#share) gibi çalışır: grubunda olmayanlar notu 7 gün boyunca okuyabilir ama dosyalarını açamaz ve kimin yazdığını göremez. Notu bildirmek için :ellipsis: menüsünde **Bildir** seçeneğini seç."
+    ]
   }
 ]

@@ -166,6 +166,32 @@ impl DataExportService {
         .fetch_all(&mut *tx)
         .await?;
 
+        let shared_links = sqlx::query_as!(
+            SharedLink,
+            r#"SELECT l.tenant_id AS group_id, g.name AS group_name, l.item_id AS task_id,
+                      l.note_id, l.created_at, l.expires_at
+               FROM share_links l
+               JOIN groups g ON g.id = l.tenant_id
+               WHERE l.created_by = $1
+               ORDER BY l.created_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
+        let join_requests = sqlx::query_as!(
+            JoinRequest,
+            r#"SELECT r.tenant_id AS group_id, g.name AS group_name,
+                      r.invite_id IS NOT NULL AS "allowed!", r.created_at, r.expires_at
+               FROM join_requests r
+               JOIN groups g ON g.id = r.tenant_id
+               WHERE r.user_id = $1
+               ORDER BY r.created_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
         let calendar_subscriptions = sqlx::query_as!(
             CalendarSubscription,
             r#"SELECT f.tenant_id AS group_id, g.name AS group_name, f.created_at
@@ -435,6 +461,8 @@ impl DataExportService {
                 bans,
                 mutes,
                 invites,
+                shared_links,
+                join_requests,
                 calendar_subscriptions,
             },
             content: ContentExport {

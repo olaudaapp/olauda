@@ -35,5 +35,12 @@
     "blocks": [
       "Seule la personne qui a écrit une note peut la modifier et y ajouter des fichiers. Les modérateurs peuvent aussi la supprimer."
     ]
+  },
+  {
+    "id": "share",
+    "title": "Partager ou signaler une note",
+    "blocks": [
+      "**Partager** fonctionne comme pour les [tâches](tasks#share) : les personnes extérieures à ton groupe peuvent lire la note pendant 7 jours, mais pas ouvrir ses fichiers ni voir qui l’a écrite. Pour la signaler, choisis **Signaler** dans son menu :ellipsis:."
+    ]
   }
 ]

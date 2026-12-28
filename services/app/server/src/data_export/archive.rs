@@ -144,6 +144,8 @@ mod tests {
                 bans: vec![],
                 mutes: vec![],
                 invites: vec![],
+                shared_links: vec![],
+                join_requests: vec![],
                 calendar_subscriptions: vec![],
             },
             content: ContentExport {

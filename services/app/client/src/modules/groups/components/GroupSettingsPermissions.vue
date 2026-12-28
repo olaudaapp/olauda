@@ -47,6 +47,7 @@ const PERMISSION_SECTIONS: PermissionSection[] = [
     permissions: [
       { key: 'create_items', lowestRole: 'user' },
       { key: 'create_notes', lowestRole: 'user' },
+      { key: 'share_outside', lowestRole: 'user' },
       { key: 'manage_notes', lowestRole: 'user' },
       { key: 'manage_schedule_changes', lowestRole: 'user' },
       { key: 'manage_announcements', lowestRole: 'moderator' },

@@ -30,8 +30,10 @@ linkedAccounts     Servicios de inicio de sesión vinculados a tu cuenta
                    correo electrónico en ese servicio.
 groups             Tus membresías y roles en grupos, tu selección de cursos,
                    bloqueos y silenciamientos en grupos, los enlaces de
-                   invitación que creaste, usaste o revocaste y para qué grupos
-                   tienes una suscripción al calendario.
+                   invitación que creaste, usaste o revocaste, lo que
+                   compartiste fuera de un grupo con un enlace, las
+                   invitaciones que pediste y para qué grupos tienes una
+                   suscripción al calendario.
 content            Lo que creaste tú: tareas y exámenes, apuntes, archivos e
                    imágenes de grupo y de perfil subidos y anuncios.
 interactions       Tareas que marcaste como completadas, fijaste, archivaste o
@@ -89,6 +91,8 @@ adjuntos.
 
 - Los miembros de tus grupos ven el contenido que publicas ahí, tu rol, tu
   nombre y tu foto de perfil, pero no tu dirección de correo electrónico.
+- Quien reciba el enlace de una tarea o un apunte que compartió un miembro
+  puede leerlo, pero no ve sus archivos ni quién lo agregó.
 - Hetzner Online GmbH (Alemania) opera nuestros servidores y bases de datos por
   encargo nuestro.
 - Cloudinary Inc. (EE. UU.) almacena las imágenes y archivos subidos por
@@ -139,6 +143,8 @@ Comisión Europea (art. 46(2)(c) del RGPD).
 - Respuestas sobre si hubo deberes en una clase: un año después de la clase.
 - Datos de los enlaces de invitación: 28 días después de que el enlace se usa,
   se revoca o expira.
+- Enlaces a tareas y apuntes compartidos: 7 días. Invitaciones que pediste: 7
+  días, o 7 días después de que se te permitió unirte.
 - Suscripciones al calendario: hasta que las elimines, salgas del grupo o
   elimines tu cuenta.
 - Dispositivos registrados para notificaciones: hasta que cierres sesión o la
@@ -181,11 +187,11 @@ RGPD).
 
 - Secretos de acceso: el hash de tu contraseña, el secreto de tu autenticación
   de dos factores, tus códigos de recuperación, tokens de sesión, tokens de
-  invitación, códigos para restablecer la contraseña, los enlaces de tus
-  suscripciones al calendario y los identificadores y claves de las
-  notificaciones. Pondrían en riesgo tu cuenta si el archivo cayera en manos
-  equivocadas. En data.json se indica si existen (por ejemplo, hasPassword,
-  mfaEnabled).
+  invitación, enlaces compartidos, códigos para restablecer la contraseña, los
+  enlaces de tus suscripciones al calendario y los identificadores y claves de
+  las notificaciones. Pondrían en riesgo tu cuenta si el archivo cayera en
+  manos equivocadas. En data.json se indica si existen (por ejemplo,
+  hasPassword, mfaEnabled).
 - Información sobre otras personas: quién reportó tu contenido y por qué, quién
   usó tus invitaciones, te bloqueó, te silenció o cambió tu rol, incluidos la
   dirección IP y el identificador de navegador de esa persona, y quién creó

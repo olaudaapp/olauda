@@ -10,7 +10,7 @@ use crate::{
     },
     error::AppResult,
     items::attachments::AttachmentDto,
-    reports::service::{REASON_MAX_CHARS, ReportsService},
+    reports::service::{REASON_MAX_CHARS, Reporter, ReportsService},
     require_permission,
     state::AppState,
 };
@@ -192,8 +192,7 @@ pub async fn report_note(
     ReportsService::from_state(&s)
         .report_note(
             tc.tenant_id,
-            tc.user.user_id,
-            &tc.user.email,
+            Reporter::from(&tc.user),
             dto.note_id,
             dto.category,
             reason.as_ref(),

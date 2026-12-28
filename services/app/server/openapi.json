@@ -3038,6 +3038,271 @@
         }
       }
     },
+    "/groups/{group_id}/shares": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "shares"
+        ],
+        "summary": "The tasks and notes whose links the caller may end.",
+        "operationId": "get_shares",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareListDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/items/{id}/shares": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "shares"
+        ],
+        "summary": "Opens a link that shows the task to anyone who has it, for a week.",
+        "operationId": "share_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShareDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "shares"
+        ],
+        "summary": "Ends the links to the task: all of them for whoever may delete it, and\neveryone else's own.",
+        "operationId": "stop_sharing_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/notes/{id}/shares": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "shares"
+        ],
+        "summary": "Opens a link that shows the note to anyone who has it, for a week.",
+        "operationId": "share_note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShareDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "shares"
+        ],
+        "summary": "Ends the links to the note like those to a task.",
+        "operationId": "stop_sharing_note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/shares/{token}": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "shares"
+        ],
+        "summary": "Takes back a link the caller made but then sent to nobody.",
+        "operationId": "withdraw_share",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/suggestions": {
       "parameters": [
         {
@@ -5053,6 +5318,207 @@
         }
       }
     },
+    "/join-requests": {
+      "post": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Asks to join the group a share link shows something of, signed in or not.\nThe caller sends the link to the group themselves.",
+        "operationId": "create_join_request",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJoinRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/join-requests/{token}": {
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "What the link of someone who asks to join leads to; signing in is optional.",
+        "operationId": "get_join_request",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinRequestDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/join-requests/{token}/link-preview": {
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "The tags messengers build the link's preview from, for the head of its\npage.",
+        "operationId": "get_join_request_link_preview",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/join-requests/{token}/allow": {
+      "post": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Lets whoever made the request join. For members who may invite.",
+        "operationId": "allow_join_request",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/join-requests/{token}/accept": {
+      "post": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Joins the group once a member allowed it. Only for whoever made the\nrequest.",
+        "operationId": "accept_join_request",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptJoinRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinRequestAcceptedDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/holidays/countries": {
       "get": {
         "tags": [
@@ -5188,6 +5654,132 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shares/{token}": {
+      "get": {
+        "tags": [
+          "shares"
+        ],
+        "summary": "What a share link shows. Holding the link is all it takes.",
+        "operationId": "get_share",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shares/{token}/link-preview": {
+      "get": {
+        "tags": [
+          "shares"
+        ],
+        "summary": "The tags messengers build a share link's preview from, for the head of the\nlink's page.",
+        "operationId": "get_share_link_preview",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shares/{token}/reports": {
+      "post": {
+        "tags": [
+          "shares"
+        ],
+        "summary": "Reports what the link shows to the superadmins, with or without an\naccount: whoever can see content must be able to report it.",
+        "operationId": "report_share",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportShareDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "default": {
             "description": "The request failed",
@@ -6426,7 +7018,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Who filed a report: a member of the group, or automatic media screening.",
+              "description": "Who filed a report: a person, whether in the group or shown the content by\na link, or automatic media screening.",
               "enum": [
                 "member",
                 "automatic"
@@ -7402,6 +7994,88 @@
         }
       }
     },
+    "/shares/{token}/events": {
+      "get": {
+        "tags": [
+          "realtime"
+        ],
+        "summary": "Tells whoever holds a share link when the task or note behind it changes\nor the link stops opening, signed in or not. The stream ends with the link.",
+        "operationId": "share_events",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One `Event` per line (NDJSON); empty lines keep the connection alive",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/join-requests/{token}/events": {
+      "get": {
+        "tags": [
+          "realtime"
+        ],
+        "summary": "Tells whoever asked to join when a member allowed it, signed in or not.\nThe stream ends with the request.",
+        "operationId": "join_request_events",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One `Event` per line (NDJSON); empty lines keep the connection alive",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/system/status": {
       "get": {
         "tags": [
@@ -7436,6 +8110,17 @@
   },
   "components": {
     "schemas": {
+      "AcceptJoinRequestDto": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "AccessStatusDto": {
         "type": "object",
         "description": "What the sign-in and sign-up pages need to know before anyone signs in.",
@@ -8494,6 +9179,32 @@
           }
         }
       },
+      "CreateJoinRequestDto": {
+        "type": "object",
+        "required": [
+          "token",
+          "secret",
+          "shareToken",
+          "language"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "12 letters and digits the app made up for the link."
+          },
+          "secret": {
+            "type": "string",
+            "description": "As many more that stay on the device. They prove later on that whoever\njoins is the one who asked."
+          },
+          "shareToken": {
+            "type": "string",
+            "description": "The share link that showed them the group."
+          },
+          "language": {
+            "$ref": "#/components/schemas/Locale"
+          }
+        }
+      },
       "CreateNoteDto": {
         "type": "object",
         "required": [
@@ -8537,6 +9248,18 @@
               "format": "uuid"
             },
             "description": "Uploads of the creator to attach, in display order."
+          }
+        }
+      },
+      "CreateShareDto": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "12 letters and digits the app made up for the link."
           }
         }
       },
@@ -9346,7 +10069,7 @@
           },
           {
             "type": "object",
-            "description": "The invite link a stream follows shows something else now, or no\nlonger opens.",
+            "description": "The link a stream follows shows something else now, or no longer\nopens. Installed apps know it by the name it had when only invites had\na stream.",
             "required": [
               "scope"
             ],
@@ -9915,7 +10638,8 @@
           "mute_members",
           "edit_other_content",
           "delete_other_content",
-          "invite_members"
+          "invite_members",
+          "share_outside"
         ],
         "properties": {
           "edit_group_profile": {
@@ -9955,6 +10679,9 @@
             "$ref": "#/components/schemas/Role"
           },
           "invite_members": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "share_outside": {
             "$ref": "#/components/schemas/Role"
           }
         }
@@ -10106,7 +10833,8 @@
           "taskCompletions",
           "courses",
           "suggestions",
-          "calendarFeed"
+          "calendarFeed",
+          "shares"
         ]
       },
       "GroupType": {
@@ -10945,6 +11673,85 @@
           "practical_exam"
         ]
       },
+      "JoinRequestAcceptedDto": {
+        "type": "object",
+        "required": [
+          "groupId",
+          "alreadyMember"
+        ],
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "alreadyMember": {
+            "type": "boolean"
+          },
+          "taskId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The task they were shown, while it exists."
+          },
+          "noteId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The note they were shown, while it exists."
+          }
+        }
+      },
+      "JoinRequestDto": {
+        "type": "object",
+        "description": "What the link of someone who asks to join shows.",
+        "required": [
+          "groupName",
+          "status",
+          "askedByViewer",
+          "viewerMayAllow"
+        ],
+        "properties": {
+          "groupName": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/JoinRequestStatus"
+          },
+          "askedByViewer": {
+            "type": "boolean",
+            "description": "The caller made the request while signed in. One made signed out is\nknown only to the device that keeps its secret."
+          },
+          "viewerMayAllow": {
+            "type": "boolean"
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Only for members."
+          }
+        }
+      },
+      "JoinRequestStatus": {
+        "type": "string",
+        "enum": [
+          "waiting",
+          "allowed",
+          "joined"
+        ]
+      },
       "KnownHomework": {
         "type": "string",
         "enum": [
@@ -11679,7 +12486,8 @@
           "mute_members",
           "edit_other_content",
           "delete_other_content",
-          "invite_members"
+          "invite_members",
+          "share_outside"
         ]
       },
       "PlatformOpens": {
@@ -11992,13 +12800,15 @@
                   "string",
                   "null"
                 ],
-                "format": "uuid"
+                "format": "uuid",
+                "description": "Missing for someone without an account."
               },
               "reporterEmail": {
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "Someone without an account may leave none."
               },
               "reportedAt": {
                 "type": "string",
@@ -12126,6 +12936,34 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "ReportShareDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where someone without an account can be reached about the report.\nIgnored for anyone signed in."
           }
         }
       },
@@ -12933,6 +13771,177 @@
           }
         }
       },
+      "ShareDto": {
+        "type": "object",
+        "description": "What a share link shows.",
+        "required": [
+          "groupName",
+          "content"
+        ],
+        "properties": {
+          "groupName": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content": {
+            "$ref": "#/components/schemas/SharedContentDto"
+          }
+        }
+      },
+      "ShareListDto": {
+        "type": "object",
+        "description": "The tasks and notes whose links the member may end: what they shared\nthemselves, and everything shared if they wrote it or moderate the group.",
+        "required": [
+          "taskIds",
+          "noteIds"
+        ],
+        "properties": {
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "noteIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "SharedContentDto": {
+        "oneOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SharedTaskDto"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "task"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SharedNoteDto"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "note"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "description": "A task or note as people outside the group see it. It names nobody who\nworked on it, says how many files there are without giving them out, and\nleaves out the course, which groups often name after its teacher."
+      },
+      "SharedNoteDto": {
+        "type": "object",
+        "required": [
+          "title",
+          "subjectName",
+          "content",
+          "fileCount"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string",
+            "description": "A `courses.subjects.*` key or the name the group owner typed."
+          },
+          "content": {
+            "type": "string"
+          },
+          "fileCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SharedTaskDto": {
+        "type": "object",
+        "required": [
+          "category",
+          "title",
+          "subjectName",
+          "description",
+          "editorNote",
+          "dueDate",
+          "timeZone",
+          "fileCount"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ItemCategory"
+          },
+          "type": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string",
+            "description": "A `courses.subjects.*` key or the name the group owner typed."
+          },
+          "description": {
+            "type": "string"
+          },
+          "editorNote": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA name of the group's time zone, which decides the day it is due."
+          },
+          "fileCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "SignInMethods": {
         "type": "object",
         "required": [
@@ -13698,7 +14707,8 @@
                 "mute_members",
                 "edit_other_content",
                 "delete_other_content",
-                "invite_members"
+                "invite_members",
+                "share_outside"
               ]
             }
           }

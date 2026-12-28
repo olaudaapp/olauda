@@ -8,7 +8,10 @@ use super::{
 use crate::{
     assets::{dto::FileDto, stored_file},
     common::role::Role,
-    common::{client::ClientInfo, cloudinary::Cloudinary, text::DisplayText, wakeup::Wakeup},
+    common::{
+        client::ClientInfo, cloudinary::Cloudinary, extractors::AuthUser, text::DisplayText,
+        wakeup::Wakeup,
+    },
     error::{AppError, AppResult},
     items::category::{ItemCategory, ItemType},
     realtime::event::{AdminTopic, Notice, publish},
@@ -26,6 +29,45 @@ pub const REASON_MAX_CHARS: usize = 5000;
 /// The most reports one list shows; superadmins decide the oldest first, so
 /// the rest come into view as those are decided.
 const PAGE_SIZE: i64 = 100;
+
+/// Who files a report: an account, or someone without one who opened a link
+/// that was shared outside its group.
+#[derive(Debug, Clone, Copy)]
+pub enum Reporter<'a> {
+    Account {
+        id: Uuid,
+        email: &'a str,
+    },
+    Visitor {
+        /// Where they can be reached, if they said so.
+        email: Option<&'a str>,
+    },
+}
+
+impl<'a> Reporter<'a> {
+    fn id(self) -> Option<Uuid> {
+        match self {
+            Self::Account { id, .. } => Some(id),
+            Self::Visitor { .. } => None,
+        }
+    }
+
+    fn email(self) -> Option<&'a str> {
+        match self {
+            Self::Account { email, .. } => Some(email),
+            Self::Visitor { email } => email,
+        }
+    }
+}
+
+impl<'a> From<&'a AuthUser> for Reporter<'a> {
+    fn from(user: &'a AuthUser) -> Self {
+        Self::Account {
+            id: user.user_id,
+            email: &user.email,
+        }
+    }
+}
 
 /// A new report and the content it is about.
 struct NewReport<'a> {
@@ -67,8 +109,7 @@ impl ReportsService {
     pub async fn report_task(
         &self,
         tenant_id: Uuid,
-        reporter_id: Uuid,
-        reporter_email: &str,
+        reporter: Reporter<'_>,
         item_id: Uuid,
         category: Option<ReportCategory>,
         reason: Option<&DisplayText>,
@@ -93,7 +134,7 @@ impl ReportsService {
 
         let mut tx = self.db.begin().await?;
 
-        if Self::already_reported(&mut tx, ReportType::Task, item.id, reporter_id).await? {
+        if Self::already_reported(&mut tx, ReportType::Task, item.id, reporter).await? {
             return Ok(());
         }
 
@@ -106,8 +147,8 @@ impl ReportsService {
                 automatic: false,
                 category,
                 reason: reason.map(DisplayText::as_str),
-                reporter_id: Some(reporter_id),
-                reporter_email: Some(reporter_email),
+                reporter_id: reporter.id(),
+                reporter_email: reporter.email(),
                 author_id: item.creator_id,
                 screening_score: None,
                 details: ReportedTaskDto {
@@ -140,13 +181,16 @@ impl ReportsService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:report', $2)"#,
-            reporter_id,
-            json!({ "itemId": item.id })
-        )
-        .execute(&mut *tx)
-        .await?;
+        if let Some(reporter_id) = reporter.id() {
+            sqlx::query!(
+                r#"INSERT INTO user_activity (user_id, type, meta)
+                   VALUES ($1, 'item:report', $2)"#,
+                reporter_id,
+                json!({ "itemId": item.id })
+            )
+            .execute(&mut *tx)
+            .await?;
+        }
 
         publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
         tx.commit().await?;
@@ -159,8 +203,7 @@ impl ReportsService {
     pub async fn report_note(
         &self,
         tenant_id: Uuid,
-        reporter_id: Uuid,
-        reporter_email: &str,
+        reporter: Reporter<'_>,
         note_id: Uuid,
         category: Option<ReportCategory>,
         reason: Option<&DisplayText>,
@@ -183,7 +226,7 @@ impl ReportsService {
 
         let mut tx = self.db.begin().await?;
 
-        if Self::already_reported(&mut tx, ReportType::Note, note.id, reporter_id).await? {
+        if Self::already_reported(&mut tx, ReportType::Note, note.id, reporter).await? {
             return Ok(());
         }
 
@@ -194,8 +237,8 @@ impl ReportsService {
                 automatic: false,
                 category,
                 reason: reason.map(DisplayText::as_str),
-                reporter_id: Some(reporter_id),
-                reporter_email: Some(reporter_email),
+                reporter_id: reporter.id(),
+                reporter_email: reporter.email(),
                 author_id: note.creator_id,
                 screening_score: None,
                 details: ReportedTaskDto {
@@ -228,13 +271,16 @@ impl ReportsService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'note:report', $2)"#,
-            reporter_id,
-            json!({ "noteId": note.id })
-        )
-        .execute(&mut *tx)
-        .await?;
+        if let Some(reporter_id) = reporter.id() {
+            sqlx::query!(
+                r#"INSERT INTO user_activity (user_id, type, meta)
+                   VALUES ($1, 'note:report', $2)"#,
+                reporter_id,
+                json!({ "noteId": note.id })
+            )
+            .execute(&mut *tx)
+            .await?;
+        }
 
         publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
         tx.commit().await?;
@@ -617,14 +663,18 @@ impl ReportsService {
         Ok(decided)
     }
 
-    /// Whether the member already has an open report about the content, so
-    /// reporting it twice files nothing new.
+    /// Whether the reporter already has an open report about the content, so
+    /// reporting it twice files nothing new. Visitors cannot be told apart,
+    /// so each of their reports counts.
     async fn already_reported(
         conn: &mut PgConnection,
         report_type: ReportType,
         content_id: Uuid,
-        reporter_id: Uuid,
+        reporter: Reporter<'_>,
     ) -> AppResult<bool> {
+        let Some(reporter_id) = reporter.id() else {
+            return Ok(false);
+        };
         let exists = sqlx::query_scalar!(
             r#"SELECT EXISTS (
                    SELECT 1 FROM reports

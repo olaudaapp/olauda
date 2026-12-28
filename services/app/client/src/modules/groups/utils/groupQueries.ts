@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorCode } from '@/api/errors';
+import { apiErrorCode, nullIfNotFound } from '@/api/errors';
 import type { GroupTopic, InvitePreviewDto } from '@/api/schema';
 
 /**
@@ -65,6 +65,26 @@ export const invitePreviewQuery = (token: string) =>
   queryOptions({
     queryKey: inviteKeys.preview(token),
     queryFn: ({ signal }) => loadInvitePreview(token, signal),
+  });
+
+/** Requests to join, by the token of their link, like invites. */
+export const joinRequestKeys = {
+  detail: (token: string) => ['join-requests', token] as const,
+};
+
+/** What became of a request to join, or `null` once its link no longer works. */
+export const joinRequestQuery = (token: string) =>
+  queryOptions({
+    queryKey: joinRequestKeys.detail(token),
+    queryFn: ({ signal }) =>
+      nullIfNotFound(
+        unwrap(
+          api.GET('/join-requests/{token}', {
+            params: { path: { token } },
+            signal,
+          }),
+        ),
+      ),
   });
 
 /**

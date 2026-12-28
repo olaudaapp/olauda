@@ -17,6 +17,11 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_invite))
         .routes(routes!(get_invite_link_preview))
         .routes(routes!(accept_invite).layer(rate_limit::per_visit()))
+        .routes(routes!(create_join_request).layer(rate_limit::join_requests()))
+        .routes(routes!(get_join_request))
+        .routes(routes!(get_join_request_link_preview))
+        .routes(routes!(allow_join_request).layer(rate_limit::content_creation()))
+        .routes(routes!(accept_join_request).layer(rate_limit::per_visit()))
 }
 
 /// Mounted under `/groups/{group_id}` behind the tenant middleware.

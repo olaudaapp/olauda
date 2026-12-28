@@ -82,6 +82,7 @@ const {
   archiveItem,
   useListTransitions,
   canCreate,
+  canStopSharing,
   canDelete,
   canAttachFiles,
   goTab,
@@ -405,6 +406,7 @@ onDeactivated(settleCardEntrance);
               :is-menu-open="openMenuId === row.task.id"
               :can-check="!!user"
               :can-attach-files="canAttachFiles"
+              :can-stop-sharing="canStopSharing(row.task)"
               :can-delete="canDelete(row.task)"
               @toggle-check="toggleCheck(row.task)"
               @swipe="archiveItem(row.task)"

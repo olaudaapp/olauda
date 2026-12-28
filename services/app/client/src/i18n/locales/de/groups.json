@@ -56,6 +56,39 @@
       "description": "Er wurde schon verwendet oder ist nicht mehr gültig. Frag nach einem neuen."
     }
   },
+  "join_request": {
+    "message": "Ich möchte „{group}“ in Olauda beitreten. Wer Mitglieder einladen darf, kann es hier erlauben:",
+    "waiting": {
+      "title": "Du hast nach einer Einladung gefragt",
+      "description": "Du kannst hier beitreten, sobald es jemand erlaubt."
+    },
+    "confirm": {
+      "title": "Beitritt erlauben?",
+      "description": "Wer diesen Link erstellt hat, möchte dieser Gruppe beitreten. Erlaube es nur, wenn du weißt, von wem der Link kommt."
+    },
+    "allowed": {
+      "title": "Beitritt erlaubt",
+      "description": "Wer diesen Link erstellt hat, kann jetzt beitreten.",
+      "description_own": "Du kannst jetzt beitreten.",
+      "description_others": "Nur wer diesen Link erstellt hat, kann damit beitreten. Warst du das, öffne ihn dort, wo du nach der Einladung gefragt hast."
+    },
+    "joined": {
+      "title": "Schon beigetreten",
+      "description": "Wer diesen Link erstellt hat, ist jetzt in der Gruppe."
+    },
+    "others": {
+      "title": "Jemand möchte beitreten",
+      "description": "Nur wer Mitglieder einladen darf, kann es erlauben."
+    },
+    "closed": {
+      "title": "Link funktioniert nicht",
+      "description": "Er ist nicht mehr gültig. Frag nach einem neuen."
+    }
+  },
+  "members_only": {
+    "title": "Du bist nicht in dieser Gruppe",
+    "description": "Nur Mitglieder können diesen Link öffnen. Frag nach einem Einladungslink, um beizutreten."
+  },
   "settings": {
     "title": "Gruppeneinstellungen",
     "description": "Mitglieder, Fächer, Stundenplan und Berechtigungen",
@@ -240,6 +273,10 @@
         "label": "Notizen erstellen",
         "description": "Neue Notizen hinzufügen und Dateien anhängen"
       },
+      "share_outside": {
+        "label": "Außerhalb der Gruppe teilen",
+        "description": "Einzelne Aufgaben und Notizen per Link zeigen, ohne ihre Dateien"
+      },
       "manage_notes": {
         "label": "Anmerkungen",
         "description": "Anmerkungen bei allen Aufgaben hinzufügen, bearbeiten und löschen"
@@ -296,8 +333,11 @@
     "invite": "Mitglieder einladen",
     "join": "Gruppe beitreten",
     "sign_up_to_join": "Registrieren und beitreten",
+    "ask_for_invite": "Nach Einladung fragen",
+    "ask_again": "Erneut fragen",
     "later": "Später",
     "go_to_groups": "Zu den Gruppen",
+    "open_group": "Gruppe öffnen",
     "delete": "Gruppe löschen",
     "change_picture": "Gruppenbild ändern",
     "remove_and_ban": "Entfernen und sperren",
@@ -319,9 +359,12 @@
     "load_members": "Die Mitglieder konnten nicht geladen werden.",
     "load_banned": "Die gesperrten Mitglieder konnten nicht geladen werden.",
     "load_invite": "Der Einladungslink konnte nicht geladen werden.",
+    "load_join_request": "Der Link konnte nicht geladen werden.",
     "load_permissions": "Die Berechtigungen konnten nicht geladen werden.",
     "create": "Die Gruppe konnte nicht erstellt werden.",
     "join": "Du konntest der Gruppe nicht beitreten.",
+    "ask_for_invite": "Der Link konnte nicht erstellt werden. Frag erneut nach einer Einladung.",
+    "allow": "Der Beitritt konnte nicht erlaubt werden.",
     "leave": "Du konntest die Gruppe nicht verlassen.",
     "delete": "Die Gruppe konnte nicht gelöscht werden.",
     "save_name": "Der Gruppenname konnte nicht gespeichert werden.",
@@ -349,7 +392,8 @@
   },
   "success": {
     "delete": "Gruppe gelöscht.",
-    "new_link": "Der vorherige Link funktioniert weiterhin."
+    "new_link": "Der vorherige Link funktioniert weiterhin.",
+    "copy_join_request": "Nachricht kopiert. Schick sie jemandem aus der Gruppe."
   },
   "notices": {
     "already_member": "Du bist schon Mitglied dieser Gruppe.",

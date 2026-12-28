@@ -8,9 +8,9 @@
     
     <title>Olauda</title>
 
-    <!-- What messengers show under a link to the app. For an invite, nginx
-         puts the group's name and picture in place of the block, as the API
-         writes them (nginx/default.conf). -->
+    <!-- What messengers show under a link to the app. For an invite, a request
+         to join and a shared task or note, nginx puts what it is about in place
+         of the block, as the API writes it (nginx/default.conf). -->
     <!--# block name="link-preview" -->
     <meta property="og:site_name" content="Olauda" />
     <meta property="og:type" content="website" />
@@ -18,7 +18,7 @@
     <meta property="og:image" content="%VITE_APP_URL%/icon-512.png" />
     <meta name="twitter:card" content="summary" />
     <!--# endblock -->
-    <!--# include virtual="/invite-link-preview" stub="link-preview" -->
+    <!--# include virtual="/link-preview" stub="link-preview" -->
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -14,7 +14,7 @@ use crate::{
         text::DisplayText,
     },
     error::AppResult,
-    reports::service::{REASON_MAX_CHARS, ReportsService},
+    reports::service::{REASON_MAX_CHARS, Reporter, ReportsService},
     require_permission,
     state::AppState,
 };
@@ -261,8 +261,7 @@ pub async fn report_item(
     ReportsService::from_state(&s)
         .report_task(
             tc.tenant_id,
-            tc.user.user_id,
-            &tc.user.email,
+            Reporter::from(&tc.user),
             dto.item_id,
             dto.category,
             reason.as_ref(),

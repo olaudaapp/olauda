@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import {
   Paperclip,
   Share,
+  EyeOff,
   Flag,
   Trash2,
   Pin,
@@ -26,6 +27,7 @@ const props = defineProps<{
   // Content edits are offered only on the task's own page, never on a card.
   canAttachFiles?: boolean;
   canAddNote?: boolean;
+  canStopSharing: boolean;
   canDelete: boolean;
 }>();
 
@@ -94,6 +96,14 @@ function select(action: TaskMenuAction) {
 
       <BaseMenuButton :icon="Share" @click="select('share')">
         {{ t('tasks.actions.share') }}
+      </BaseMenuButton>
+
+      <BaseMenuButton
+        v-if="canStopSharing"
+        :icon="EyeOff"
+        @click="select('stopSharing')"
+      >
+        {{ t('shares.actions.stop_sharing') }}
       </BaseMenuButton>
 
       <BaseMenuButton :icon="Info" @click="select('info')">

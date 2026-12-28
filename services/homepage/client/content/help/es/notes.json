@@ -35,5 +35,12 @@
     "blocks": [
       "Solo quien escribió un apunte puede editarlo y agregarle archivos. También los moderadores pueden eliminarlo."
     ]
+  },
+  {
+    "id": "share",
+    "title": "Comparte o reporta un apunte",
+    "blocks": [
+      "**Compartir** funciona como con las [tareas](tasks#share): quienes no están en tu grupo pueden leer el apunte durante 7 días, pero no abrir sus archivos ni ver quién lo escribió. Para reportarlo, elige **Reportar** en su menú :ellipsis:."
+    ]
   }
 ]

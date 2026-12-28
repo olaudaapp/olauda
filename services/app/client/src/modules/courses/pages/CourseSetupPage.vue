@@ -12,6 +12,7 @@ import { useCourseSetup } from '@/modules/courses/composables/useCourseSetup';
 import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { isAppPath } from '@/modules/auth/utils/returnPath';
 import { apiErrorMessage } from '@/api/errors';
 import CourseLevelPicker from '@/modules/courses/components/CourseLevelPicker.vue';
 import CourseSetupSchedule from '@/modules/courses/components/CourseSetupSchedule.vue';
@@ -64,12 +65,17 @@ const step = ref<Step>('levels');
 const saving = ref(false);
 const error = ref('');
 
-// Members editing their setup from settings go back there once done.
-const finishedRoute = computed<RouteLocationRaw>(() =>
-  route.query.returnTo === 'settings'
-    ? { name: 'group-admin', params: { groupId, tab: 'courses' } }
-    : { name: 'group-home', params: { groupId } },
-);
+// Members editing their setup from settings go back there once done, and new
+// ones to the page they had opened.
+const finishedRoute = computed<RouteLocationRaw>(() => {
+  const { returnTo } = route.query;
+  if (returnTo === 'settings') {
+    return { name: 'group-admin', params: { groupId, tab: 'courses' } };
+  }
+  return isAppPath(returnTo)
+    ? returnTo
+    : { name: 'group-home', params: { groupId } };
+});
 const isEditingExisting = computed(
   () => findGroup(groupId)?.courseSetup === 'done',
 );

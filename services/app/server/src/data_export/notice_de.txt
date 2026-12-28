@@ -30,8 +30,10 @@ linkedAccounts     Mit deinem Konto verknüpfte Anmeldedienste (Google, Apple)
                    mit der Konto-ID und E-Mail-Adresse bei diesem Dienst.
 groups             Deine Gruppenmitgliedschaften und Rollen, deine Kurswahl,
                    Sperren und Stummschaltungen in Gruppen, Einladungslinks,
-                   die du erstellt, genutzt oder widerrufen hast, und für
-                   welche Gruppen du ein Kalender-Abo hast.
+                   die du erstellt, genutzt oder widerrufen hast, was du per
+                   Link außerhalb einer Gruppe geteilt hast, nach welchen
+                   Einladungen du gefragt hast und für welche Gruppen du ein
+                   Kalender-Abo hast.
 content            Was du selbst angelegt hast: Aufgaben und Klausuren,
                    Notizen, hochgeladene Dateien, Gruppen- und Profilbilder
                    und Ankündigungen.
@@ -90,6 +92,8 @@ sie hängen.
 
 - Mitglieder deiner Gruppen sehen die Inhalte, die du dort veröffentlichst,
   deine Rolle, deinen Namen und dein Profilbild, nicht deine E-Mail-Adresse.
+- Wer den Link einer Aufgabe oder Notiz bekommt, die ein Mitglied geteilt hat,
+  kann sie lesen, sieht aber weder ihre Dateien noch, wer sie hinzugefügt hat.
 - Hetzner Online GmbH (Deutschland) betreibt Server und Datenbanken in unserem
   Auftrag.
 - Cloudinary Inc. (USA) speichert hochgeladene Bilder und Dateien in unserem
@@ -138,6 +142,8 @@ seine Übermittlungen auf die Standardvertragsklauseln der EU-Kommission (Art.
 - Antworten auf die Frage nach Hausaufgaben: ein Jahr nach der Stunde.
 - Angaben zu Einladungslinks: 28 Tage, nachdem der Link verwendet oder
   widerrufen wurde oder abgelaufen ist.
+- Links zu geteilten Aufgaben und Notizen: 7 Tage. Fragen nach einer Einladung:
+  7 Tage oder 7 Tage, nachdem der Beitritt erlaubt wurde.
 - Kalender-Abos: bis du sie löschst, die Gruppe verlässt oder dein Konto
   löschst.
 - Für Benachrichtigungen registrierte Geräte: bis du dich abmeldest oder die
@@ -181,11 +187,11 @@ erheblich beeinträchtigen (Art. 22 DSGVO).
 
 - Zugangsgeheimnisse: den Hash deines Passworts, das Geheimnis der
   Zwei-Faktor-Authentifizierung, deine Wiederherstellungscodes, Sitzungs-Token,
-  Einladungs-Token, Codes zum Zurücksetzen des Passworts, die Links deiner
-  Kalender-Abos sowie Kennungen und Schlüssel für Benachrichtigungen. Sie
-  würden die Sicherheit deines Kontos gefährden, wenn die Datei in falsche
-  Hände gerät. Ob sie vorhanden sind, steht in data.json (z. B. hasPassword,
-  mfaEnabled).
+  Einladungs-Token, geteilte Links, Codes zum Zurücksetzen des Passworts, die
+  Links deiner Kalender-Abos sowie Kennungen und Schlüssel für
+  Benachrichtigungen. Sie würden die Sicherheit deines Kontos gefährden, wenn
+  die Datei in falsche Hände gerät. Ob sie vorhanden sind, steht in data.json
+  (z. B. hasPassword, mfaEnabled).
 - Angaben über andere Personen: wer einen Inhalt von dir gemeldet hat und mit
   welcher Begründung, wer deine Einladungen genutzt, dich gesperrt oder
   stummgeschaltet oder deine Rolle geändert hat, samt IP-Adresse und

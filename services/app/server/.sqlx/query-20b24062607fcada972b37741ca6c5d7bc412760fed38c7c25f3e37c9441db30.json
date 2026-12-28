@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sl.tenant_id, sl.item_id, sl.note_id, sl.expires_at,\n                      g.name AS group_name, g.permissions,\n                      avatar.public_id AS \"avatar_public_id?\",\n                      sharer.preferences->>'language' AS language,\n                      g.owner_id = sl.created_by AS \"sharer_is_owner!\",\n                      (SELECT r.name FROM user_roles ur\n                       JOIN roles r ON r.id = ur.role_id\n                       WHERE ur.user_id = sl.created_by AND ur.tenant_id = g.id) AS sharer_role,\n                      EXISTS (\n                          SELECT 1 FROM user_roles\n                          WHERE user_id = sl.created_by AND tenant_id IS NULL AND role_id = $2\n                      ) AS \"sharer_is_superadmin!\",\n                      EXISTS (\n                          SELECT 1 FROM group_mutes\n                          WHERE tenant_id = g.id AND user_id = sl.created_by\n                      ) AS \"sharer_is_muted!\"\n               FROM share_links sl\n               JOIN groups g ON g.id = sl.tenant_id\n               JOIN users sharer ON sharer.id = sl.created_by\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               WHERE sl.token_hash = $1 AND sl.expires_at > now() AND g.banned_at IS NULL\n                 AND NOT EXISTS (SELECT 1 FROM banned_users WHERE user_id = sl.created_by)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "tenant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "share_links",
+            "name": "tenant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "share_links",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "note_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "share_links",
+            "name": "note_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "share_links",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "group_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "permissions",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "permissions"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "avatar_public_id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "public_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "language",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "sharer_is_owner!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "sharer_role",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "sharer_is_superadmin!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "sharer_is_muted!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "20b24062607fcada972b37741ca6c5d7bc412760fed38c7c25f3e37c9441db30"
+}

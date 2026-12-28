@@ -265,6 +265,8 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
         return marks.togglePin(task);
       case 'share':
         return actions.shareItem(task);
+      case 'stopSharing':
+        return actions.stopSharingItem(task);
       case 'info':
         infoItem.value = task;
     }
@@ -345,6 +347,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     archiveItem,
     toggleArchive,
     deleteItem,
+    canStopSharing: actions.canStopSharing,
     shareItem: actions.shareItem,
     showReportConfirm: actions.showReportConfirm,
     reportCategory: actions.reportCategory,

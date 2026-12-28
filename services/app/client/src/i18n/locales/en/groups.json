@@ -56,6 +56,39 @@
       "description": "It was already used or is no longer valid. Ask for a new one."
     }
   },
+  "join_request": {
+    "message": "I’d like to join “{group}” on Olauda. Anyone who can invite members can allow it here:",
+    "waiting": {
+      "title": "You Asked for an Invite",
+      "description": "You can join here as soon as someone allows it."
+    },
+    "confirm": {
+      "title": "Allow This Person to Join?",
+      "description": "The person who created this link would like to join this group. Allow it only if you know who the link is from."
+    },
+    "allowed": {
+      "title": "Allowed to Join",
+      "description": "The person who created this link can join now.",
+      "description_own": "You can join now.",
+      "description_others": "Only the person who created this link can join with it. If that was you, open it where you asked for the invite."
+    },
+    "joined": {
+      "title": "Already Joined",
+      "description": "The person who created this link is in the group now."
+    },
+    "others": {
+      "title": "Someone Would Like to Join",
+      "description": "Only members who can invite others can allow it."
+    },
+    "closed": {
+      "title": "Link Doesn’t Work",
+      "description": "It’s no longer valid. Ask for a new one."
+    }
+  },
+  "members_only": {
+    "title": "You’re Not in This Group",
+    "description": "Only members can open this link. Ask for an invite link to join."
+  },
   "settings": {
     "title": "Group Settings",
     "description": "Members, subjects, schedule, and permissions",
@@ -240,6 +273,10 @@
         "label": "Create Notes",
         "description": "Add new notes and attach files"
       },
+      "share_outside": {
+        "label": "Share Outside the Group",
+        "description": "Show single tasks and notes by link, without their files"
+      },
       "manage_notes": {
         "label": "Remarks",
         "description": "Add, edit, and delete remarks on every task"
@@ -296,8 +333,11 @@
     "invite": "Invite Members",
     "join": "Join Group",
     "sign_up_to_join": "Sign Up to Join",
+    "ask_for_invite": "Ask for an Invite",
+    "ask_again": "Ask Again",
     "later": "Later",
     "go_to_groups": "Go to Groups",
+    "open_group": "Open Group",
     "delete": "Delete Group",
     "change_picture": "Change Group Picture",
     "remove_and_ban": "Remove and Ban",
@@ -319,9 +359,12 @@
     "load_members": "Couldn’t load the members.",
     "load_banned": "Couldn’t load the banned members.",
     "load_invite": "Couldn’t load the invite link.",
+    "load_join_request": "Couldn’t load the link.",
     "load_permissions": "Couldn’t load the permissions.",
     "create": "Couldn’t create the group.",
     "join": "Couldn’t join the group.",
+    "ask_for_invite": "Couldn’t create the link. Ask for an invite again.",
+    "allow": "Couldn’t allow this person to join.",
     "leave": "Couldn’t leave the group.",
     "delete": "Couldn’t delete the group.",
     "save_name": "Couldn’t save the group name.",
@@ -349,7 +392,8 @@
   },
   "success": {
     "delete": "Group deleted.",
-    "new_link": "The previous link still works."
+    "new_link": "The previous link still works.",
+    "copy_join_request": "Message copied. Send it to someone in the group."
   },
   "notices": {
     "already_member": "You’re already a member of this group.",

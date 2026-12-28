@@ -51,6 +51,7 @@ export type TaskMenuAction =
   | 'pin'
   | 'archive'
   | 'share'
+  | 'stopSharing'
   | 'info'
   | 'report'
   | 'delete';

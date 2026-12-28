@@ -41,7 +41,9 @@
     "id": "share",
     "title": "Aufgabe teilen oder melden",
     "blocks": [
-      "**Teilen** gibt dir einen Link, der die Aufgabe für andere Mitglieder öffnet. Gehört etwas nicht in deine Gruppe, wähle **Melden** im Menü :ellipsis:. Jede Meldung wird geprüft."
+      "**Teilen** gibt dir einen Link zur Aufgabe. Mitglieder öffnen damit die Aufgabe selbst. Alle anderen können sie 7 Tage lang lesen, aber nicht ihre Dateien öffnen oder sehen, wer sie hinzugefügt hat. Dort können sie auch [nach einer Einladung fragen](members#requests).",
+      "Willst du früher aufhören, wähle **Teilen beenden** im Menü :ellipsis:. Moderatoren können das bei allem, was geteilt wurde.",
+      "Gehört etwas nicht in deine Gruppe, wähle **Melden** im Menü :ellipsis:. Jede Meldung wird geprüft."
     ]
   }
 ]

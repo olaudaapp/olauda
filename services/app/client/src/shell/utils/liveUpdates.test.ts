@@ -38,6 +38,8 @@ const CACHED: QueryKey[] = [
   ['groups', GROUP, 'calendarFeed'],
   ['groups', GROUP, 'taskCompletions'],
   ['groups', OTHER_GROUP, 'taskCompletions'],
+  ['groups', GROUP, 'shares'],
+  ['groups', OTHER_GROUP, 'shares'],
 ];
 
 /** The cached keys a live update marks stale. */
@@ -102,13 +104,24 @@ describe('invalidationsFor', () => {
       ['groups', GROUP, 'members', 'list'],
       ['groups', GROUP, 'suggestions', 'current'],
       ['groups', GROUP, 'taskCompletions'],
+      ['groups', GROUP, 'shares'],
     ]);
   });
 
-  it('reloads the member list when the permissions changed', () => {
+  it('reloads only what the member may stop sharing when it changed', () => {
+    expect(
+      invalidatedBy({ scope: 'group', groupId: GROUP, topic: 'shares' }),
+    ).toEqual([['groups', GROUP, 'shares']]);
+  });
+
+  it('reloads what the permissions decide when they changed', () => {
     expect(
       invalidatedBy({ scope: 'group', groupId: GROUP, topic: 'settings' }),
-    ).toEqual([['session'], ['groups', GROUP, 'members', 'list']]);
+    ).toEqual([
+      ['session'],
+      ['groups', GROUP, 'members', 'list'],
+      ['groups', GROUP, 'shares'],
+    ]);
   });
 
   it('reloads the views a course choice filters, and the profile', () => {
@@ -217,10 +230,8 @@ describe('invalidationsFor', () => {
     ]);
   });
 
-  it('reloads the previews of invite links when one changed', () => {
-    expect(invalidatedBy({ scope: 'invite' })).toEqual([
-      ['invites', 'preview', 'token'],
-    ]);
+  it('leaves a link’s own stream to the page that follows it', () => {
+    expect(invalidatedBy({ scope: 'invite' })).toEqual([]);
   });
 
   it('reloads everything after a resync', () => {

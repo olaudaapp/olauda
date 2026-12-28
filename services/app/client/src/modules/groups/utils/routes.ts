@@ -1,5 +1,6 @@
 import type {
   RouteLocationNamedRaw,
+  RouteLocationNormalized,
   RouteLocationNormalizedLoaded,
   RouteRecordName,
 } from 'vue-router';
@@ -25,6 +26,26 @@ export function groupSubjectRoute(
   return {
     name: 'group-admin',
     params: { groupId, tab: 'subjects', subTab: subjectId },
+  };
+}
+
+/**
+ * Says that a page is only for the group's members. Its address stays, so
+ * reloading opens the page once the visitor has joined.
+ */
+export function membersOnlyRoute({
+  path,
+  query,
+  hash,
+}: Pick<
+  RouteLocationNormalized,
+  'path' | 'query' | 'hash'
+>): RouteLocationNamedRaw {
+  return {
+    name: 'group-members-only',
+    params: { path: path.slice(1).split('/').map(decodeURIComponent) },
+    query,
+    hash,
   };
 }
 

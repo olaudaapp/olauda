@@ -64,7 +64,7 @@ describe('sharing app links', () => {
       platform.isNativeApp = native;
       nativeShare.mockRejectedValue(new Error('Share canceled'));
       webShare.mockRejectedValue(new DOMException('Canceled', 'AbortError'));
-      await useShareLink().shareLink(url);
+      expect(await useShareLink().shareLink(url)).toBe(false);
       expect(writeText).not.toHaveBeenCalled();
       expect(toast.error).not.toHaveBeenCalled();
     },
@@ -76,7 +76,7 @@ describe('sharing app links', () => {
       platform.isNativeApp = native;
       nativeShare.mockRejectedValue(new Error('Unavailable'));
       webShare.mockRejectedValue(new DOMException('Denied', 'NotAllowedError'));
-      await useShareLink().shareLink(url);
+      expect(await useShareLink().shareLink(url)).toBe(true);
       expect(writeText).toHaveBeenCalledExactlyOnceWith(url);
       expect(toast).toHaveBeenCalledWith('common.success.copy_link');
     },
@@ -85,7 +85,19 @@ describe('sharing app links', () => {
   it('reports a failed copy when the browser has no share sheet', async () => {
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     writeText.mockRejectedValue(new Error('Denied'));
-    await useShareLink().shareLink(url);
+    expect(await useShareLink().shareLink(url)).toBe(false);
     expect(toast.error).toHaveBeenCalledWith('common.errors.copy_link');
+  });
+
+  it('sends a message and its link in one piece', async () => {
+    const options = { text: 'Let me in:', copied: 'Send it on.' };
+    const message = `Let me in:\n${url}`;
+    expect(await useShareLink().shareLink(url, options)).toBe(true);
+    expect(webShare).toHaveBeenCalledExactlyOnceWith({ text: message });
+
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    await useShareLink().shareLink(url, options);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(message);
+    expect(toast).toHaveBeenCalledExactlyOnceWith('Send it on.');
   });
 });

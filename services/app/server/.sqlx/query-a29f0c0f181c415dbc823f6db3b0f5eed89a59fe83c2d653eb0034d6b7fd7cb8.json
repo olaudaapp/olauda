@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT sl.item_id, sl.note_id\n               FROM share_links sl\n               LEFT JOIN items i ON i.id = sl.item_id\n               LEFT JOIN notes n ON n.id = sl.note_id\n               WHERE sl.tenant_id = $1 AND sl.expires_at > now()\n                 AND ($3 OR $2 IN (sl.created_by, i.created_by, n.created_by))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "share_links",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "note_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "share_links",
+            "name": "note_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "a29f0c0f181c415dbc823f6db3b0f5eed89a59fe83c2d653eb0034d6b7fd7cb8"
+}

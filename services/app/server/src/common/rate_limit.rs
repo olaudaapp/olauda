@@ -124,6 +124,12 @@ pub fn per_visit() -> ClientRateLimit {
     per_client(60, Duration::from_millis(500))
 }
 
+/// Asking to join a group takes no account. The burst covers a class that was
+/// sent the same link; a script gets six a minute.
+pub fn join_requests() -> ClientRateLimit {
+    per_client(30, Duration::from_secs(10))
+}
+
 /// Every report lands in the superadmins' queue, which a flood would bury.
 pub fn reports() -> ClientRateLimit {
     per_client(10, Duration::from_secs(60))

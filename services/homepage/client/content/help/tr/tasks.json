@@ -41,7 +41,9 @@
     "id": "share",
     "title": "Görevi paylaş veya bildir",
     "blocks": [
-      "**Paylaş** sana görevi diğer üyeler için açan bir bağlantı verir. Bir şey grubuna uygun değilse :ellipsis: menüsünde **Bildir** seçeneğini seç. Her bildirim incelenir."
+      "**Paylaş** sana görevin bağlantısını verir. Üyeler bu bağlantıyla görevin kendisini açar. Diğerleri görevi 7 gün boyunca okuyabilir ama dosyalarını açamaz ve kimin eklediğini göremez. Orada [davet de isteyebilirler](members#requests).",
+      "Daha erken bitirmek için :ellipsis: menüsünde **Paylaşımı durdur** seçeneğini seç. Moderatörler bunu paylaşılan her şey için yapabilir.",
+      "Bir şey grubuna uygun değilse :ellipsis: menüsünde **Bildir** seçeneğini seç. Her bildirim incelenir."
     ]
   }
 ]

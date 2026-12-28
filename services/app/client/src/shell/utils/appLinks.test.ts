@@ -5,8 +5,11 @@ const ORIGIN = 'https://app.olauda.com';
 const location = (link: string) => appLinkLocation(new URL(link), ORIGIN);
 
 describe('appLinkLocation', () => {
-  it('opens invites and group pages with their query', () => {
+  it('opens invites, requests to join and group pages with their query', () => {
     expect(location(`${ORIGIN}/invite/abc123`)).toBe('/invite/abc123');
+    expect(location(`${ORIGIN}/invite/request/abc123`)).toBe(
+      '/invite/request/abc123',
+    );
     expect(location(`${ORIGIN}/groups`)).toBe('/groups');
     expect(location(`${ORIGIN}/groups/g1/tasks/t1?x=1#top`)).toBe(
       '/groups/g1/tasks/t1?x=1#top',

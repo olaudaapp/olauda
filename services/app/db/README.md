@@ -11,6 +11,7 @@ pg_cron deletes old data inside the database, so a restart of the API never skip
 | `cleanup-web-sessions` | expired web sessions |
 | `cleanup-deleted-accounts` | markers of deleted accounts after 1 hour |
 | `cleanup-group-invites` | invites 28 days after they expired, were used or revoked |
+| `cleanup-share-links` | links to shared tasks and notes, and requests to join, once they expire |
 | `cleanup-user-activity` | activity log after 28 days |
 | `cleanup-security-events` | security events after 90 days |
 | `cleanup-old-items` | tasks 90 days after their due date |

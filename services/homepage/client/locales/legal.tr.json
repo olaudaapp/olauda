@@ -82,6 +82,8 @@
             "Gruplarda senin ve diğer üyelerin oluşturduğu görevler, sınavlar ve notlar açıklama, görsel ve dosyalarıyla birlikte işlenir. Duyurular, ders programları ve öğretmen değişiklikleri de işlenir. Üyeliğin ve rolün kaydedilir.",
             "Diğer üyeler adını, profil resmini ve grupta paylaştığın her şeyi görür. E-posta adresini göremezler. Adın, sen değiştirene kadar rastgele oluşturulur. Gerçek adını vermen gerekmez. Her görevde kaç üyenin onu tamamladığını görürler, kimlerin tamamladığını göremezler. Beşten az üyesi olan gruplarda bu sayı gösterilmez.",
             "Davet bağlantılarını kimin ne zaman oluşturduğu, kullandığı veya iptal ettiği kaydedilir. Bağlantıya sahip olan herkes grubun adını, resmini ve üye sayısını görür. Bağlantıyı bir mesajlaşma uygulamasıyla gönderirsen uygulama, önizleme için grubun adını ve resmini alır ve saklayabilir.",
+            "Üyeler bir görevi veya notu bağlantıyla grup dışında paylaşabilir. Bağlantıya sahip olan herkes bunu hesabı olmadan da yedi gün boyunca okuyabilir: başlığını, dersini ve metnini, görevlerde ayrıca türünü, tarihini ve ek açıklamasını, bir de kaç dosyası olduğunu; ancak dosyaların kendisini ve neyi kimin eklediğini göremez. Paylaşım durdurulursa veya paylaşan kişinin buna artık izni yoksa, örneğin gruptan ayrıldıysa, bağlantı daha erken sona erer. Bir mesajlaşma uygulaması önizleme için başlığı, dersi, tarihi ve grubun resmini alır ve saklayabilir. Bağlantının süresi dolana kadar kimin neyi ne zaman paylaştığı kaydedilir.",
+            "Böyle bir bağlantıyla davet istenebilir. Bunun için hangi grup için ve ne zaman istendiği, kullanılan dil ve kişi oturum açtıysa hesabı kaydedilir. Gruba mesajı kişi kendisi gönderir. Mesajdaki bağlantıyı açan herkes grubun adını ve resmini ve birinin katılmak istediğini görür, ancak kim olduğunu görmez. Bu bilgiler yedi gün sonra, bir üye katılmasına izin verdiyse izinden yedi gün sonra silinir.",
             "Bir grubu yönetenler üyeleri sessize alabilir veya yasaklayabilir. Olauda, kullanım koşullarını ihlal eden hesapları ve grupları yasaklayabilir. Kimin ne zamandan beri sessize alındığı veya yasaklandığı kaydedilir.",
             "Bir ders saatinden sonra Olauda sana ev ödevi verilip verilmediğini sorabilir. Yanıtın kaydedilir. Olauda tüm üyelerin yanıtlarından grup için ödev verilip verilmediğini belirler. Yanıtın, önceki yanıtlarının ne sıklıkla doğru çıktığına ve gruptaki rolüne göre biraz daha fazla veya az ağırlık taşır. Bunun başka bir etkisi yoktur ve bunu hesap ayarlarından sıfırlayabilirsin.",
             "Bir grubun tatil bölgesini ayarlarken sana bir bölge önerilir. Bunun için IP adresinden yaklaşık ülken ve bölgen, Olauda’nın kendi sunucusundaki bir veri tabanıyla belirlenir. IP adresin bu amaçla paylaşılmaz ve sonuç saklanmaz. Seçilen bölgenin tatilleri OpenHolidays API’den (openholidaysapi.org) alınır; bu API’ye yalnızca bölge gönderilir, seninle ilgili hiçbir veri gönderilmez.",
@@ -198,7 +200,7 @@
         {
           "title": "Şikâyetler",
           "paragraphs": [
-            "Bir görevi veya notu bildirdiğinde inceleme ve gerekirse iletişim için içerik, belirttiğin kategori ve gerekçe, senin ve içeriği oluşturan kişinin e-posta adresleri saklanır. Otomatik kontrol bir yüklemeyi bildirirse (“Yapay zeka özellikleri” bölümüne bak) içerik, kontrolün hesapladığı ihlal olasılığı ve yükleyen kişinin e-posta adresi saklanır. Verilen karar ve zamanı da kaydedilir. Hukuki dayanak güvenli bir hizmet sunmaya yönelik meşru menfaattir (GDPR md. 6/1-f)."
+            "Bir görevi veya notu bildirdiğinde inceleme ve gerekirse iletişim için içerik, belirttiğin kategori ve gerekçe, senin ve içeriği oluşturan kişinin e-posta adresleri saklanır. Paylaşılan içerikler hesap olmadan da bildirilebilir; bu durumda e-posta adresin yalnızca yazarsan saklanır. Otomatik kontrol bir yüklemeyi bildirirse (“Yapay zeka özellikleri” bölümüne bak) içerik, kontrolün hesapladığı ihlal olasılığı ve yükleyen kişinin e-posta adresi saklanır. Verilen karar ve zamanı da kaydedilir. Hukuki dayanak güvenli bir hizmet sunmaya yönelik meşru menfaattir (GDPR md. 6/1-f)."
           ]
         },
         {
@@ -218,9 +220,9 @@
           ],
           "items": [
             "Uygulama ve oturum açma için __Host-session (web oturumu, kullanırken yenilenen 7 gün), __Host-login (devam eden giriş, 30 dakika), __Host-auth_session (oturum açma sayfalarındaki oturum, 12 saat), __Host-mfa_pending (ikinci faktör, 5 dakika), __Host-oauth_state ve __Host-oauth_pending (Google veya Apple ile giriş, 10 ve 15 dakika) ve __Host-account_action (güvenlik ayarı değişikliği, 30 dakika) kullanılır.",
-            "Tarayıcı dil, renk teması, oturumun son yenilenme zamanı, gizlediğin uyarılar, aramada son seçtiklerin (sen temizleyene kadar) ve oturum açana kadar açtığın davet bağlantısını (en fazla 24 saat) yerel olarak saklar.",
+            "Tarayıcı dil, renk teması, oturumun son yenilenme zamanı, gizlediğin uyarılar, aramada son seçtiklerin (sen temizleyene kadar) ve oturum açana kadar açtığın davet bağlantısını (en fazla 24 saat) yerel olarak saklar. Davet istersen bunun bağlantısını ve yalnızca senin katılmanı sağlayan bir anahtarı da saklar (en fazla 14 gün).",
             "Oturum açma sayfaları ve uygulama, oturum açtıktan veya bir güvenlik ayarını değiştirdikten sonra hangi sayfaya döneceğini sekmeyi kapatana kadar hatırlar.",
-            "iOS ve Android uygulamalarında oturum bilgilerin ve bildirimlere izin verdiysen onları şifreleyen anahtar, çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. iPhone ve iPad’de hangi grupların cihaz aramasında yer aldığı da saklanır. Dil, renk teması, gizlenen uyarılar ve son aramalar web uygulamasındaki gibi saklanır.",
+            "iOS ve Android uygulamalarında oturum bilgilerin ve bildirimlere izin verdiysen onları şifreleyen anahtar, çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. iPhone ve iPad’de hangi grupların cihaz aramasında yer aldığı da saklanır. Dil, renk teması, gizlenen uyarılar, son aramalar ve davet istediğin bağlantılar web uygulamasındaki gibi saklanır.",
             "Sitede i18n_locale (dil, 1 yıl) kullanılır."
           ]
         },
@@ -241,6 +243,7 @@
             "Öğretmen değişiklikleri ve iptaller gibi program değişiklikleri ilgili günden 90 gün sonra otomatik olarak silinir.",
             "Ev ödevi sorularına verdiğin yanıtlar ders saatinden bir yıl sonra silinir.",
             "Davet bağlantılarına ait bilgiler, bağlantı kullanıldıktan, iptal edildikten veya süresi dolduktan 28 gün sonra silinir.",
+            "Paylaşılan görev ve notların bağlantıları, süreleri 7 gün sonra dolunca veya paylaşım durdurulunca silinir. Davet isteyen kişinin bilgileri 7 gün sonra veya katılmasına izin verildikten 7 gün sonra silinir.",
             "Sessize alma ve yasaklama kayıtları, bunlar kaldırılana veya hesap ya da grup silinene kadar saklanır.",
             "Şikâyetler, haklarında karar verildikten 90 gün sonra silinir.",
             "Diğer grup içerikleri sen, grup yöneticileri veya Olauda silene kadar ya da grup silinene kadar saklanır."

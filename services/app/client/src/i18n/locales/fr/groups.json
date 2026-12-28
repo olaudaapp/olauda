@@ -56,6 +56,39 @@
       "description": "Il a déjà été utilisé ou n’est plus valide. Demandes-en un nouveau."
     }
   },
+  "join_request": {
+    "message": "J’aimerais rejoindre « {group} » sur Olauda. Toute personne qui peut inviter des membres peut l’autoriser ici :",
+    "waiting": {
+      "title": "Tu as demandé une invitation",
+      "description": "Tu peux rejoindre le groupe ici dès que quelqu’un l’autorise."
+    },
+    "confirm": {
+      "title": "Autoriser cette personne ?",
+      "description": "La personne qui a créé ce lien aimerait rejoindre ce groupe. Autorise-la seulement si tu sais de qui vient le lien."
+    },
+    "allowed": {
+      "title": "Personne autorisée",
+      "description": "La personne qui a créé ce lien peut maintenant rejoindre le groupe.",
+      "description_own": "Tu peux maintenant rejoindre le groupe.",
+      "description_others": "Seule la personne qui a créé ce lien peut s’en servir pour rejoindre le groupe. Si c’est toi, ouvre-le là où tu as demandé l’invitation."
+    },
+    "joined": {
+      "title": "Déjà dans le groupe",
+      "description": "La personne qui a créé ce lien est maintenant dans le groupe."
+    },
+    "others": {
+      "title": "Quelqu’un aimerait rejoindre le groupe",
+      "description": "Seuls les membres qui peuvent inviter d’autres personnes peuvent l’autoriser."
+    },
+    "closed": {
+      "title": "Le lien ne fonctionne pas",
+      "description": "Il n’est plus valide. Demandes-en un nouveau."
+    }
+  },
+  "members_only": {
+    "title": "Tu n’es pas dans ce groupe",
+    "description": "Seuls les membres peuvent ouvrir ce lien. Demande un lien d’invitation pour rejoindre le groupe."
+  },
   "settings": {
     "title": "Paramètres du groupe",
     "description": "Membres, matières, emploi du temps et autorisations",
@@ -240,6 +273,10 @@
         "label": "Créer des notes",
         "description": "Ajouter de nouvelles notes et joindre des fichiers"
       },
+      "share_outside": {
+        "label": "Partager en dehors du groupe",
+        "description": "Montrer une tâche ou une note par un lien, sans ses fichiers"
+      },
       "manage_notes": {
         "label": "Remarques",
         "description": "Ajouter, modifier et supprimer des remarques sur toutes les tâches"
@@ -296,8 +333,11 @@
     "invite": "Inviter des membres",
     "join": "Rejoindre le groupe",
     "sign_up_to_join": "S’inscrire pour rejoindre",
+    "ask_for_invite": "Demander une invitation",
+    "ask_again": "Demander à nouveau",
     "later": "Plus tard",
     "go_to_groups": "Aller aux groupes",
+    "open_group": "Ouvrir le groupe",
     "delete": "Supprimer le groupe",
     "change_picture": "Changer la photo du groupe",
     "remove_and_ban": "Retirer et bloquer",
@@ -319,9 +359,12 @@
     "load_members": "Impossible de charger les membres.",
     "load_banned": "Impossible de charger les membres bloqués.",
     "load_invite": "Impossible de charger le lien d’invitation.",
+    "load_join_request": "Impossible de charger le lien.",
     "load_permissions": "Impossible de charger les autorisations.",
     "create": "Impossible de créer le groupe.",
     "join": "Impossible de rejoindre le groupe.",
+    "ask_for_invite": "Impossible de créer le lien. Demande à nouveau une invitation.",
+    "allow": "Impossible d’autoriser cette personne.",
     "leave": "Impossible de quitter le groupe.",
     "delete": "Impossible de supprimer le groupe.",
     "save_name": "Impossible d’enregistrer le nom du groupe.",
@@ -349,7 +392,8 @@
   },
   "success": {
     "delete": "Groupe supprimé.",
-    "new_link": "Le lien précédent fonctionne toujours."
+    "new_link": "Le lien précédent fonctionne toujours.",
+    "copy_join_request": "Message copié. Envoie-le à quelqu’un du groupe."
   },
   "notices": {
     "already_member": "Tu es déjà membre de ce groupe.",

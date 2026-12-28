@@ -5,6 +5,7 @@ use crate::{
         cloudinary::{Cloudinary, Delivery},
         extractors::TenantContext,
         group_type::GroupType,
+        link_preview::LinkPreview,
         locale::Locale,
         names::DisplayName,
         open_holidays::HolidayRegion,
@@ -19,7 +20,6 @@ use crate::{
             InviteCreatedDto, InvitePreviewDto, ScheduleConfigDto,
         },
         invite_token::InviteToken,
-        link_preview::LinkPreview,
         member_policy::{self, Caller, Target},
     },
     holidays::dto::HolidayRegionDto,
@@ -105,6 +105,62 @@ struct Membership {
     banned: bool,
     muted: bool,
     notifications: bool,
+}
+
+/// An invite for one person, as it was just created.
+pub(super) struct NewInvite {
+    pub id: Uuid,
+    pub token: InviteToken,
+    pub expires_at: DateTime<Utc>,
+}
+
+/// Creates an invite for one person within the caller's transaction.
+pub(super) async fn create_invite_for(
+    conn: &mut PgConnection,
+    tenant_id: Uuid,
+    user_id: Uuid,
+    client: &ClientInfo,
+) -> AppResult<NewInvite> {
+    let token = InviteToken::generate();
+    let expires_at = Utc::now() + INVITE_TTL;
+
+    let id = sqlx::query_scalar!(
+        r#"INSERT INTO group_invites (token, tenant_id, created_by, expires_at)
+           VALUES ($1, $2, $3, $4)
+           RETURNING id"#,
+        token.as_str(),
+        tenant_id,
+        user_id,
+        expires_at
+    )
+    .fetch_one(&mut *conn)
+    .await?;
+
+    SecurityEvent::new(SecurityEventKind::InviteCreated)
+        .actor(user_id)
+        .tenant(tenant_id)
+        .client(client)
+        .metadata(json!({ "inviteId": id, "expiresAt": expires_at }))
+        .record(&mut *conn)
+        .await?;
+
+    publish(&mut *conn, [Notice::group(tenant_id, GroupTopic::Members)]).await?;
+
+    Ok(NewInvite {
+        id,
+        token,
+        expires_at,
+    })
+}
+
+fn invitation(locale: Locale) -> &'static str {
+    match locale {
+        Locale::De => "Du wurdest eingeladen, dieser Gruppe in Olauda beizutreten.",
+        Locale::En => "You’re invited to join this group on Olauda.",
+        Locale::Es => "Te invitaron a unirte a este grupo en Olauda.",
+        Locale::Fr => "Tu es invité à rejoindre ce groupe sur Olauda.",
+        Locale::Tr => "Olauda’da bu gruba katılmaya davet edildin.",
+    }
 }
 
 /// An invite that still opens, as its preview shows it.
@@ -416,36 +472,12 @@ impl GroupService {
         user_id: Uuid,
         client: &ClientInfo,
     ) -> AppResult<InviteCreatedDto> {
-        let token = InviteToken::generate();
-        let expires_at = chrono::Utc::now() + INVITE_TTL;
-
         let mut tx = self.db.begin().await?;
-
-        let invite_id = sqlx::query_scalar!(
-            r#"INSERT INTO group_invites (token, tenant_id, created_by, expires_at)
-               VALUES ($1, $2, $3, $4)
-               RETURNING id"#,
-            token.as_str(),
-            tenant_id,
-            user_id,
-            expires_at
-        )
-        .fetch_one(&mut *tx)
-        .await?;
-
-        SecurityEvent::new(SecurityEventKind::InviteCreated)
-            .actor(user_id)
-            .tenant(tenant_id)
-            .client(client)
-            .metadata(json!({ "inviteId": invite_id, "expiresAt": expires_at }))
-            .record(&mut *tx)
-            .await?;
-
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Members)]).await?;
+        let invite = create_invite_for(&mut tx, tenant_id, user_id, client).await?;
         tx.commit().await?;
 
         Ok(InviteCreatedDto {
-            token: token.as_str().to_owned(),
+            token: invite.token.as_str().to_owned(),
         })
     }
 
@@ -592,11 +624,11 @@ impl GroupService {
         .flatten();
 
         Ok(LinkPreview {
-            group_name: invite.group_name,
+            title: invite.group_name,
+            description: invitation(Locale::from_stored(language.as_deref())).to_owned(),
             picture_url: invite
                 .avatar_public_id
                 .map(|id| self.cloudinary.image_url(&id, Delivery::LinkPreview)),
-            locale: Locale::from_stored(language.as_deref()),
         })
     }
 

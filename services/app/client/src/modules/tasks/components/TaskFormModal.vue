@@ -85,7 +85,7 @@ const { t, locale } = i18n;
 const te = i18n.te.bind(i18n);
 const router = useRouter();
 
-const { findGroup, userGroups } = useGroups();
+const { findGroup, timeZoneOf, userGroups } = useGroups();
 const userStore = useUserStore();
 const groupId = ref(props.groupId);
 const subjectSource = useGroupSubjects(groupId);
@@ -1041,7 +1041,7 @@ const lengthValue = computed({
         <template #meta>
           <TaskMeta
             :item="doubleTaskOriginalItem"
-            :group-id="groupId"
+            :time-zone="timeZoneOf(groupId)"
             show-category
             exact-date
           />

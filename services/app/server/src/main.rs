@@ -18,6 +18,7 @@ mod reports;
 mod schedule;
 mod security_log;
 mod security_settings;
+mod shares;
 mod state;
 mod suggestions;
 mod super_admin;

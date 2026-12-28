@@ -20,6 +20,9 @@ defineProps<{
   /** For reporting something other than a task, such as a note. */
   title?: string;
   actionText?: string;
+  /** Asks for an email address, where there is no account to go by. */
+  asksForEmail?: boolean;
+  emailError?: string;
 }>();
 
 const emit = defineEmits<{ (e: 'confirm' | 'cancel'): void }>();
@@ -28,6 +31,7 @@ const category = defineModel<ReportCategory | null>('category', {
   default: null,
 });
 const reason = defineModel<string>('reason', { default: '' });
+const email = defineModel<string>('email', { default: '' });
 
 // Both the category and the details are optional, so choosing the chosen
 // category again takes it back.
@@ -93,6 +97,21 @@ function toggleCategory(option: ReportCategory) {
           :placeholder="t('tasks.report.details.placeholder')"
           :maxlength="MAX_LENGTH"
         ></BaseInput>
+      </BaseFormGroup>
+
+      <BaseFormGroup v-if="asksForEmail" id="reportEmail" :error="emailError">
+        <BaseLabel for="reportEmail">
+          {{ t('tasks.report.email.label') }}
+        </BaseLabel>
+        <BaseInput
+          id="reportEmail"
+          v-model="email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          maxlength="254"
+          :placeholder="t('tasks.report.email.placeholder')"
+        />
       </BaseFormGroup>
     </template>
 

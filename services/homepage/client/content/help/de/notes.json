@@ -35,5 +35,12 @@
     "blocks": [
       "Nur wer eine Notiz geschrieben hat, kann sie bearbeiten und ihr Dateien hinzufügen. Löschen können sie auch Moderatoren."
     ]
+  },
+  {
+    "id": "share",
+    "title": "Notiz teilen oder melden",
+    "blocks": [
+      "**Teilen** funktioniert wie bei [Aufgaben](tasks#share): Leute außerhalb deiner Gruppe können die Notiz 7 Tage lang lesen, aber nicht ihre Dateien öffnen oder sehen, wer sie geschrieben hat. Zum Melden wählst du **Melden** im Menü :ellipsis:."
+    ]
   }
 ]

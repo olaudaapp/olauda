@@ -35,5 +35,12 @@
     "blocks": [
       "Only the person who wrote a note can edit it and add files to it. They and moderators can delete it."
     ]
+  },
+  {
+    "id": "share",
+    "title": "Share or report a note",
+    "blocks": [
+      "**Share** works as it does for [tasks](tasks#share): people outside your group can read the note for 7 days, but can’t open its files or see who wrote it. To report a note, choose **Report** in its :ellipsis: menu."
+    ]
   }
 ]

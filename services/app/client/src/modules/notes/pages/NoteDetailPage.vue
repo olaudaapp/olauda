@@ -51,7 +51,9 @@ const permissions = useNotePermissions(groupId);
 const { canAttachFiles, canEdit, canDelete, canDeleteFile } = permissions;
 const {
   deleteNote,
+  canStopSharing,
   shareNote,
+  stopSharingNote,
   reportTarget,
   reportCategory,
   reportReason,
@@ -96,6 +98,8 @@ async function onMenuAction(action: NoteMenuAction) {
   switch (action) {
     case 'files':
       return files.pickFiles(shown);
+    case 'stopSharing':
+      return stopSharingNote(shown.id);
     case 'info':
       infoNote.value = shown;
       return;
@@ -208,6 +212,7 @@ onMounted(() => {
             :open="menuPosition !== null"
             :anchor="menuPosition"
             :can-attach-files="canAttachFiles && canEdit(note)"
+            :can-stop-sharing="canStopSharing(note)"
             :can-delete="canDelete(note)"
             @action="onMenuAction"
             @close="menuPosition = null"

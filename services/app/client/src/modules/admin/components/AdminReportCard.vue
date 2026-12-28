@@ -81,16 +81,26 @@ const decidedLine = computed(() => {
             })
           }}
         </template>
-        <i18n-t v-else keypath="admin.reports.from" tag="span">
+        <i18n-t
+          v-else-if="report.reporterEmail"
+          keypath="admin.reports.from"
+          tag="span"
+        >
           <template #email>
             <AdminUserLink
-              v-if="report.reporterEmail"
               :user-id="report.reportedBy"
               :email="report.reporterEmail"
             />
           </template>
           <template #date>{{ fmtDate(report.reportedAt) }}</template>
         </i18n-t>
+        <template v-else>
+          {{
+            t('admin.reports.from_visitor', {
+              date: fmtDate(report.reportedAt),
+            })
+          }}
+        </template>
       </div>
       <div v-if="decidedLine" class="text-sm text-on-ghost-muted">
         {{ decidedLine }}

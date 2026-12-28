@@ -8,4 +8,6 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(events))
         .routes(routes!(public_events))
         .routes(routes!(invite_events))
+        .routes(routes!(share_events))
+        .routes(routes!(join_request_events))
 }

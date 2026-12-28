@@ -237,6 +237,7 @@
     },
     "reason": "Grund",
     "from": "Von {email} am {date}",
+    "from_visitor": "Von jemandem ohne Konto am {date}",
     "actions": {
       "dismiss": "Ablehnen",
       "delete_content": "Inhalt löschen",
@@ -656,6 +657,10 @@
       "cleanup-group-invites": {
         "label": "Einladungslinks",
         "rule": "28 Tage nach Ablauf, Nutzung oder Widerruf"
+      },
+      "cleanup-share-links": {
+        "label": "Geteilte Links",
+        "rule": "Links zu Aufgaben und Notizen und Fragen nach Einladungen nach Ablauf (7 Tage)"
       },
       "cleanup-user-activity": {
         "label": "Aktivitätsprotokoll",

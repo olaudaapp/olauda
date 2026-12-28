@@ -1,0 +1,24 @@
+{
+  "title": "Shared with You",
+  "files": "{count} file, only visible to members | {count} files, only visible to members",
+  "members_see": "Members see all tasks, notes, and the schedule.",
+  "closed": {
+    "title": "No Longer Shared",
+    "description": "Only members of the group can still open it."
+  },
+  "confirm_stop_sharing": {
+    "title": "Stop Sharing?",
+    "description": "Links you or others sent so far only work for members of the group."
+  },
+  "actions": {
+    "stop_sharing": "Stop Sharing"
+  },
+  "errors": {
+    "load": "Couldn’t load what was shared.",
+    "share": "This link only works for members. Share again so others can open it too.",
+    "stop_sharing": "Couldn’t stop sharing."
+  },
+  "success": {
+    "stop_sharing": "No longer shared outside the group."
+  }
+}

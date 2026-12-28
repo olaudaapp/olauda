@@ -122,6 +122,10 @@
       "label": "Details (optional)",
       "placeholder": "Beschreibe das Problem"
     },
+    "email": {
+      "label": "E-Mail (optional)",
+      "placeholder": "Für Rückfragen"
+    },
     "help": {
       "title": "Über das Melden",
       "description": "Jede Meldung wird geprüft, und Inhalte, die gegen die Nutzungsbedingungen oder geltendes Recht verstoßen, werden entfernt. Grund und Details sind optional, helfen aber, wenn das Problem nicht offensichtlich ist."
@@ -239,6 +243,7 @@
     "save_status": "Der Status konnte nicht gespeichert werden.",
     "delete": "Die Aufgabe konnte nicht gelöscht werden.",
     "report": "Die Aufgabe konnte nicht gemeldet werden.",
+    "email_invalid": "Gib eine gültige E-Mail-Adresse ein.",
     "save_remark": "Die Anmerkung konnte nicht gespeichert werden.",
     "delete_remark": "Die Anmerkung konnte nicht gelöscht werden.",
     "upload_files": "Die Dateien konnten nicht hochgeladen werden.",

@@ -15,6 +15,8 @@ pub mod gotenberg;
 pub mod group_type;
 pub mod hetzner;
 pub mod keys;
+pub mod link_preview;
+pub mod link_token;
 pub mod locale;
 pub mod meminfo;
 pub mod metric;

@@ -122,6 +122,10 @@
       "label": "Details (Optional)",
       "placeholder": "Describe the problem"
     },
+    "email": {
+      "label": "Email (Optional)",
+      "placeholder": "In case of questions"
+    },
     "help": {
       "title": "About Reporting",
       "description": "Every report is reviewed, and content that breaks the terms of use or the law is removed. A reason and details are optional but help when the problem isn’t obvious."
@@ -239,6 +243,7 @@
     "save_status": "Couldn’t save the status.",
     "delete": "Couldn’t delete the task.",
     "report": "Couldn’t report the task.",
+    "email_invalid": "Enter a valid email address.",
     "save_remark": "Couldn’t save the remark.",
     "delete_remark": "Couldn’t delete the remark.",
     "upload_files": "Couldn’t upload the files.",

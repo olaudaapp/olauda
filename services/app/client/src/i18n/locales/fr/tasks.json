@@ -122,6 +122,10 @@
       "label": "Détails (facultatif)",
       "placeholder": "Décris le problème"
     },
+    "email": {
+      "label": "E-mail (facultatif)",
+      "placeholder": "En cas de question"
+    },
     "help": {
       "title": "À propos des signalements",
       "description": "Chaque signalement est examiné, et tout contenu contraire aux conditions d’utilisation ou à la loi est retiré. Le motif et les détails sont facultatifs, mais utiles si le problème n’est pas évident."
@@ -239,6 +243,7 @@
     "save_status": "Impossible d’enregistrer le statut.",
     "delete": "Impossible de supprimer la tâche.",
     "report": "Impossible de signaler la tâche.",
+    "email_invalid": "Entre une adresse e-mail valide.",
     "save_remark": "Impossible d’enregistrer la remarque.",
     "delete_remark": "Impossible de supprimer la remarque.",
     "upload_files": "Impossible d’importer les fichiers.",

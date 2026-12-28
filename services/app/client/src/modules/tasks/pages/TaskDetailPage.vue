@@ -7,6 +7,7 @@ import { Ellipsis, Paperclip, Share, Upload } from '@lucide/vue';
 import { useTasks } from '@/modules/tasks/composables/useTasks';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
 import { taskListRoute } from '@/modules/tasks/utils/routes';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
@@ -35,6 +36,7 @@ const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const groupId = useGroupPageId();
+const { timeZoneOf } = useGroups();
 
 const {
   user,
@@ -47,6 +49,7 @@ const {
   toggleArchive,
   deleteItem,
   shareItem,
+  canStopSharing,
   canEdit,
   canDelete,
   canDeleteFile,
@@ -239,6 +242,7 @@ onMounted(() => {
             :is-in-archive="isInArchive(item)"
             :can-attach-files="canAttachFiles"
             :can-add-note="canManageNotes && !item.editorNote"
+            :can-stop-sharing="canStopSharing(item)"
             :can-delete="canDelete(item)"
             @action="onDetailMenuAction"
             @close="menuPosition = null"
@@ -261,7 +265,12 @@ onMounted(() => {
               {{ item.title }}
             </h2>
           </div>
-          <TaskMeta :item="item" :group-id="groupId" show-category exact-date />
+          <TaskMeta
+            :item="item"
+            :time-zone="timeZoneOf(groupId)"
+            show-category
+            exact-date
+          />
           <TaskCompletions
             class="mt-1"
             :others="completedByOthers(item.id)"

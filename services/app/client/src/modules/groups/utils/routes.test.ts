@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { groupSwitchRoute } from './routes';
+import { groupSwitchRoute, membersOnlyRoute } from './routes';
+
+describe('membersOnlyRoute', () => {
+  it('keeps the address, whose parts the router encodes again', () => {
+    expect(
+      membersOnlyRoute({
+        path: '/groups/a/notes/shelves/K%C3%BCnste%20%2F%20Musik',
+        query: { course: 'all' },
+        hash: '#top',
+      }),
+    ).toEqual({
+      name: 'group-members-only',
+      params: { path: ['groups', 'a', 'notes', 'shelves', 'Künste / Musik'] },
+      query: { course: 'all' },
+      hash: '#top',
+    });
+  });
+});
 
 describe('groupSwitchRoute', () => {
   it('opens the fallback outside a group page', () => {

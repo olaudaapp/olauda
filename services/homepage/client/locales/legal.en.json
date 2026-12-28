@@ -82,6 +82,8 @@
             "In groups we process the content you and other members create: tasks, exams and notes with descriptions, images and files, announcements, and timetables and substitutions. We also store your membership and your role.",
             "Other members see your name, your profile picture and everything you post in the group, but not your email address. Your name is randomly generated until you change it; you do not have to give your real name. For each task, they see how many members have completed it, but not who. In groups with fewer than five members, we do not show this number.",
             "For invite links, we store who created, used or revoked them and when. Anyone who has the link sees the group’s name, picture and number of members. If you send it through a messenger, the messenger retrieves the group’s name and picture for a preview and may store them.",
+            "Members can share a task or note by link with people outside the group. Anyone who has the link can read it for seven days, even without an account: its title, subject and text, for a task also its type, date and remark, and how many files it has, but not the files themselves or who added anything. The link ends sooner if someone stops sharing or if the person who shared it is no longer allowed to, for example because they left the group. A messenger retrieves the title, subject and date and the group’s picture for a preview and may store them. Until the link expires, we store who shared what and when.",
+            "With such a link, people can ask for an invite. For this, we store for which group and when they asked, the language they use and, if they are signed in, their account. They send the message to the group themselves. Anyone who opens the link in it sees the group’s name and picture and that someone would like to join, but not who. We delete these details after seven days or, if a member allowed them to join, seven days after that.",
             "Whoever manages a group can mute or ban members, and we can ban accounts and groups that violate our Terms of Service. We store who is muted or banned and since when.",
             "After a lesson, Olauda can ask you whether it gave homework. We store your answer. From the answers of all members, Olauda works out for the group whether there was homework. Your answer counts a little more or less depending on how often your earlier answers were right and which role you have in the group. This has no other effect, and you can reset it in your account settings.",
             "When you set a group’s holiday region, we suggest one. To do so, we determine your approximate country and state from your IP address with a database on our own server; we do not pass your IP address on for this and do not store the result. We load the holidays of the chosen region from the OpenHolidays API (openholidaysapi.org) and send it only the region, no data about you.",
@@ -198,7 +200,7 @@
         {
           "title": "Reports",
           "paragraphs": [
-            "When you report a task or note, we store the reported content, the category and reason you give, your email address and the email address of the person who created the content. This lets us review the report and follow up if needed. When the automatic check reports an uploaded item (see \"AI features\"), we store the item, how likely the check considers a violation, and the email address of the person who uploaded it. We also store what we decided and when. The legal basis is our legitimate interest in a safe service (Art. 6(1)(f) GDPR)."
+            "When you report a task or note, we store the reported content, the category and reason you give, your email address and the email address of the person who created the content. You can report shared content without an account; we then store your email address only if you enter it. This lets us review the report and follow up if needed. When the automatic check reports an uploaded item (see \"AI features\"), we store the item, how likely the check considers a violation, and the email address of the person who uploaded it. We also store what we decided and when. The legal basis is our legitimate interest in a safe service (Art. 6(1)(f) GDPR)."
           ]
         },
         {
@@ -218,9 +220,9 @@
           ],
           "items": [
             "App and sign-in: __Host-session (your session in the web app, 7 days, renewed while you use it), __Host-login (a sign-in in progress, 30 minutes), __Host-auth_session (your sign-in on Olauda’s sign-in pages, 12 hours), __Host-mfa_pending (5 minutes, during the two-factor prompt), __Host-oauth_state and __Host-oauth_pending (10 and 15 minutes, during sign-in with Google or Apple), __Host-account_action (30 minutes, while you change a security setting).",
-            "App, local browser storage: language, colour scheme, time of the last session renewal, notices you have hidden, what you last chose in search (until you clear it) and, until you are signed in, an opened invite link (at most 24 hours).",
+            "App, local browser storage: language, colour scheme, time of the last session renewal, notices you have hidden, what you last chose in search (until you clear it) and, until you are signed in, an opened invite link (at most 24 hours). If you ask for an invite, also its link and a key that lets only you join with it (at most 14 days).",
             "Sign-in pages and app, until you close the tab: which page you return to after signing in or changing a security setting.",
-            "Apps for iOS and Android: your sign-in and, if you allow notifications, the key that encrypts them in the Keychain (iOS) or Keystore (Android) until you sign out; on iPhone and iPad, which groups are included in the device’s search; language, colour scheme, hidden notices and recent searches as in the web app.",
+            "Apps for iOS and Android: your sign-in and, if you allow notifications, the key that encrypts them in the Keychain (iOS) or Keystore (Android) until you sign out; on iPhone and iPad, which groups are included in the device’s search; language, colour scheme, hidden notices, recent searches and links with which you ask for an invite as in the web app.",
             "Website: i18n_locale (language, 1 year)."
           ]
         },
@@ -241,6 +243,7 @@
             "We delete schedule changes such as substitutions and cancellations automatically 90 days after the day they apply to.",
             "We delete your answers about homework one year after the lesson.",
             "We delete details of invite links 28 days after the link was used, was revoked or expired.",
+            "We delete links to shared tasks and notes once they expire after 7 days or sharing is stopped. We delete the details of someone asking for an invite after 7 days, or 7 days after they were allowed to join.",
             "We keep mutes and bans until they are lifted or the account or group is deleted.",
             "We delete reports 90 days after we have decided on them.",
             "All other group content is kept until you, the group admins or we delete it, or the group is deleted."

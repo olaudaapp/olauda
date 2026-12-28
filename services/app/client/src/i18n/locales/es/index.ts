@@ -9,6 +9,7 @@ import groups from './groups.json';
 import notes from './notes.json';
 import schedule from './schedule.json';
 import search from './search.json';
+import shares from './shares.json';
 import shell from './shell.json';
 import tasks from './tasks.json';
 
@@ -24,6 +25,7 @@ export default {
   notes,
   schedule,
   search,
+  shares,
   shell,
   tasks,
 };

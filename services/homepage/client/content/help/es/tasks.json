@@ -41,7 +41,9 @@
     "id": "share",
     "title": "Comparte o reporta una tarea",
     "blocks": [
-      "**Compartir** te da un enlace que abre la tarea para otros miembros. Si algo no debería estar en tu grupo, elige **Reportar** en el menú :ellipsis:. Cada reporte se revisa."
+      "**Compartir** te da un enlace a la tarea. Los miembros abren con él la tarea misma. Los demás pueden leerla durante 7 días, pero no abrir sus archivos ni ver quién la agregó. Ahí también pueden [pedir una invitación](members#requests).",
+      "Para terminar antes, elige **Dejar de compartir** en el menú :ellipsis:. Los moderadores pueden hacerlo con todo lo que se compartió.",
+      "Si algo no debería estar en tu grupo, elige **Reportar** en el menú :ellipsis:. Cada reporte se revisa."
     ]
   }
 ]

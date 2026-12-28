@@ -4,12 +4,10 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type { ReportCategory, ReportNoteDto } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
-import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
-import { useShareLink } from '@/common/composables/useShareLink';
 import { useToast } from '@/common/composables/useToast';
 import { haptic } from '@/common/utils/haptics';
+import { useSharing } from '@/modules/shares/composables/useSharing';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
-import { noteRoute } from '@/modules/notes/utils/routes';
 import { noteKeys, removeCachedNote } from '@/modules/notes/utils/noteQueries';
 
 /** Deleting, reporting and sharing a note. */
@@ -18,8 +16,7 @@ export function useNoteActions(groupId: string) {
   const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
-  const { absoluteUrl } = useAbsoluteUrl();
-  const { shareLink } = useShareLink();
+  const { canStopSharing, share, stopSharing } = useSharing(groupId);
 
   const reportTarget = ref<string | null>(null);
   const reportCategory = ref<ReportCategory | null>(null);
@@ -97,13 +94,14 @@ export function useNoteActions(groupId: string) {
     }
   }
 
-  function shareNote(noteId: string) {
-    return shareLink(absoluteUrl(noteRoute(groupId, noteId)));
-  }
+  const shareNote = (id: string) => share({ kind: 'note', id });
+  const stopSharingNote = (id: string) => stopSharing({ kind: 'note', id });
 
   return {
     deleteNote,
+    canStopSharing,
     shareNote,
+    stopSharingNote,
     reportTarget,
     reportCategory,
     reportReason,

@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.secret_hash, r.user_id, r.item_id, r.note_id,\n                      invite.token AS \"invite_token?\"\n               FROM join_requests r\n               LEFT JOIN group_invites invite ON invite.id = r.invite_id\n               WHERE r.token_hash = $1 AND r.expires_at > now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "secret_hash",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "join_requests",
+            "name": "secret_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "join_requests",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "join_requests",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "note_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "join_requests",
+            "name": "note_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "invite_token?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_invites",
+            "name": "token"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "1d6f43b203b3d2e1e432d914d29d0566166eeb64e46909a7b8dd16cf40ed89b4"
+}

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Flag, Info, Paperclip, Trash2 } from '@lucide/vue';
+import { EyeOff, Flag, Info, Paperclip, Trash2 } from '@lucide/vue';
 import { useAnchoredMenu } from '@/common/composables/useAnchoredMenu';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import type { MenuAnchor } from '@/common/utils/menuAnchor';
@@ -11,6 +11,7 @@ const props = defineProps<{
   open: boolean;
   anchor: MenuAnchor | null;
   canAttachFiles: boolean;
+  canStopSharing: boolean;
   canDelete: boolean;
 }>();
 
@@ -46,6 +47,14 @@ const menuStyles = useAnchoredMenu(
         </BaseMenuButton>
         <BaseMenuDivider />
       </template>
+
+      <BaseMenuButton
+        v-if="canStopSharing"
+        :icon="EyeOff"
+        @click="emit('action', 'stopSharing')"
+      >
+        {{ t('shares.actions.stop_sharing') }}
+      </BaseMenuButton>
 
       <BaseMenuButton :icon="Info" @click="emit('action', 'info')">
         {{ t('tasks.actions.info') }}

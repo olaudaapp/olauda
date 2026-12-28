@@ -9,14 +9,20 @@ import {
   type DueDateNameLength,
 } from '@/modules/tasks/utils/dueDate';
 import { useMinuteClock } from '@/common/composables/useMinuteClock';
-import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
-import { useGroups } from '@/modules/groups/composables/useGroups';
+import {
+  useImpliedCourse,
+  type CourseOfSubject,
+} from '@/modules/courses/composables/useImpliedCourse';
 
 const props = withDefaults(
   defineProps<{
-    item: Task;
-    /** The task's group, whose time zone names the day it is due. */
-    groupId: string;
+    item: Pick<
+      Task,
+      'category' | 'type' | 'subjectName' | 'courseName' | 'dueDate'
+    > &
+      CourseOfSubject;
+    /** The group's, which names the day the task is due. */
+    timeZone: string;
     /** Redundant under a tab that holds a single category. */
     showCategory?: boolean;
     /** Redundant under a filter that holds a single type. */
@@ -50,14 +56,13 @@ const leadingParts = computed(() => [
   ),
   ...(kindLabel.value ? [kindLabel.value] : []),
 ]);
-const { timeZoneOf } = useGroups();
 const now = useMinuteClock();
 const dueDateNamed = (length: DueDateNameLength) =>
   (props.exactDate ? formatDueDate : formatDueDay)(
     new Date(props.item.dueDate),
     i18n.locale.value,
     length,
-    timeZoneOf(props.groupId),
+    props.timeZone,
     now.value,
   );
 // Apart from each other, so a tick of the clock renders nothing anew until

@@ -1,0 +1,24 @@
+{
+  "title": "Seninle paylaşıldı",
+  "files": "{count} dosya, yalnızca üyeler görebilir | {count} dosya, yalnızca üyeler görebilir",
+  "members_see": "Üyeler tüm görevleri, notları ve ders programını görür.",
+  "closed": {
+    "title": "Artık paylaşılmıyor",
+    "description": "Bunu artık yalnızca grubun üyeleri açabilir."
+  },
+  "confirm_stop_sharing": {
+    "title": "Paylaşım durdurulsun mu?",
+    "description": "Şimdiye kadar gönderilen bağlantılar yalnızca grubun üyeleri için çalışır."
+  },
+  "actions": {
+    "stop_sharing": "Paylaşımı durdur"
+  },
+  "errors": {
+    "load": "Paylaşılan içerik yüklenemedi.",
+    "share": "Bu bağlantı yalnızca üyeler için çalışıyor. Başkaları da açabilsin diye tekrar paylaş.",
+    "stop_sharing": "Paylaşım durdurulamadı."
+  },
+  "success": {
+    "stop_sharing": "Artık grup dışında paylaşılmıyor."
+  }
+}

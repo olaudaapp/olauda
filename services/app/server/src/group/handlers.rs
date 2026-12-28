@@ -2,6 +2,7 @@ use super::{
     admin::service::{GroupAdminService, GroupSettingsChanges},
     dto::*,
     invite_token::InviteToken,
+    join_requests::{JoinRequestsService, request_not_found},
     member_policy::Caller,
     service::{AcceptInviteParams, CreateGroupParams, GroupService},
 };
@@ -10,6 +11,7 @@ use crate::{
         client::ClientInfo,
         created::CreatedDto,
         extractors::{AuthUser, OptionalAuth, TenantContext, ValidatedJson},
+        link_token::LinkToken,
         names::{COURSE_NAME_MAX_CHARS, DisplayName, GROUP_NAME_MAX_CHARS, SUBJECT_NAME_MAX_CHARS},
         path_params::{IdPath, MemberPath, SubjectPath},
         permission::{GroupPermissions, Permission},
@@ -126,6 +128,122 @@ pub async fn accept_invite(
                 token: &token,
                 client: &client,
             })
+            .await?,
+    ))
+}
+
+fn parse_request_token(raw: &str) -> AppResult<LinkToken> {
+    raw.parse().map_err(|_| request_not_found())
+}
+
+/// Asks to join the group a share link shows something of, signed in or not.
+/// The caller sends the link to the group themselves.
+#[utoipa::path(
+    post,
+    path = "/join-requests",
+    tag = "groups",
+    request_body = CreateJoinRequestDto,
+    responses((status = 201)),
+)]
+pub async fn create_join_request(
+    State(s): State<AppState>,
+    OptionalAuth(user): OptionalAuth,
+    Json(dto): Json<CreateJoinRequestDto>,
+) -> AppResult<StatusCode> {
+    JoinRequestsService::from_state(&s)
+        .create(&s, user.map(|u| u.user_id), &dto)
+        .await?;
+
+    Ok(StatusCode::CREATED)
+}
+
+/// What the link of someone who asks to join leads to; signing in is optional.
+#[utoipa::path(
+    get,
+    path = "/join-requests/{token}",
+    tag = "groups",
+    params(("token" = String, Path)),
+    responses((status = 200, body = JoinRequestDto)),
+)]
+pub async fn get_join_request(
+    State(s): State<AppState>,
+    OptionalAuth(user): OptionalAuth,
+    Path(token): Path<String>,
+) -> AppResult<Json<JoinRequestDto>> {
+    Ok(Json(
+        JoinRequestsService::from_state(&s)
+            .get(&parse_request_token(&token)?, user)
+            .await?,
+    ))
+}
+
+/// The tags messengers build the link's preview from, for the head of its
+/// page.
+#[utoipa::path(
+    get,
+    path = "/join-requests/{token}/link-preview",
+    tag = "groups",
+    params(("token" = String, Path)),
+    responses((status = 200, body = String, content_type = "text/html")),
+)]
+pub async fn get_join_request_link_preview(
+    State(s): State<AppState>,
+    Path(token): Path<String>,
+) -> AppResult<Html<String>> {
+    let preview = JoinRequestsService::from_state(&s)
+        .link_preview(&parse_request_token(&token)?)
+        .await?;
+
+    Ok(Html(preview.to_html(&s.config.app_origin)))
+}
+
+/// Lets whoever made the request join. For members who may invite.
+#[utoipa::path(
+    post,
+    path = "/join-requests/{token}/allow",
+    tag = "groups",
+    params(("token" = String, Path)),
+    responses((status = 204)),
+)]
+pub async fn allow_join_request(
+    State(s): State<AppState>,
+    user: AuthUser,
+    client: ClientInfo,
+    Path(token): Path<String>,
+) -> AppResult<StatusCode> {
+    JoinRequestsService::from_state(&s)
+        .allow(&parse_request_token(&token)?, user, &client)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Joins the group once a member allowed it. Only for whoever made the
+/// request.
+#[utoipa::path(
+    post,
+    path = "/join-requests/{token}/accept",
+    tag = "groups",
+    params(("token" = String, Path)),
+    request_body = AcceptJoinRequestDto,
+    responses((status = 200, body = JoinRequestAcceptedDto)),
+)]
+pub async fn accept_join_request(
+    State(s): State<AppState>,
+    user: AuthUser,
+    client: ClientInfo,
+    Path(token): Path<String>,
+    Json(dto): Json<AcceptJoinRequestDto>,
+) -> AppResult<Json<JoinRequestAcceptedDto>> {
+    Ok(Json(
+        JoinRequestsService::from_state(&s)
+            .accept(
+                &s,
+                &parse_request_token(&token)?,
+                dto.secret.as_ref(),
+                user.user_id,
+                &client,
+            )
             .await?,
     ))
 }

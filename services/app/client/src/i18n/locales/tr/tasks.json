@@ -122,6 +122,10 @@
       "label": "Ayrıntılar (zorunlu değil)",
       "placeholder": "Sorunu açıkla"
     },
+    "email": {
+      "label": "E-posta (zorunlu değil)",
+      "placeholder": "Sorular için"
+    },
     "help": {
       "title": "Bildirme hakkında",
       "description": "Her bildirim incelenir ve kullanım koşullarını veya yasaları ihlal eden içerikler kaldırılır. Neden ve ayrıntı belirtmek zorunlu değildir ancak sorun açık değilse yardımcı olur."
@@ -239,6 +243,7 @@
     "save_status": "Durum kaydedilemedi.",
     "delete": "Görev silinemedi.",
     "report": "Görev bildirilemedi.",
+    "email_invalid": "Geçerli bir e-posta adresi gir.",
     "save_remark": "Ek açıklama kaydedilemedi.",
     "delete_remark": "Ek açıklama silinemedi.",
     "upload_files": "Dosyalar yüklenemedi.",

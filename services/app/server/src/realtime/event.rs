@@ -33,9 +33,11 @@ pub enum Event {
         user_id: Uuid,
         topic: AdminUserTopic,
     },
-    /// The invite link a stream follows shows something else now, or no
-    /// longer opens.
-    Invite,
+    /// The link a stream follows shows something else now, or no longer
+    /// opens. Installed apps know it by the name it had when only invites had
+    /// a stream.
+    #[serde(rename = "invite")]
+    Link,
     /// Events may have been missed, so everything shown has to be reloaded.
     Resync,
 }
@@ -79,6 +81,8 @@ pub enum GroupTopic {
     Suggestions,
     /// The recipient's own calendar feed of the group's schedule.
     CalendarFeed,
+    /// Which tasks and notes a link shows to people outside the group.
+    Shares,
 }
 
 /// A part of the recipient's own account.
@@ -346,7 +350,7 @@ mod tests {
             serde_json::json!({ "scope": "admin", "topic": "users" })
         );
         assert_eq!(
-            serde_json::to_value(Event::Invite).unwrap(),
+            serde_json::to_value(Event::Link).unwrap(),
             serde_json::json!({ "scope": "invite" })
         );
         assert_eq!(

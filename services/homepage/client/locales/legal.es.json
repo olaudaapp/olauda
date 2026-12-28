@@ -82,6 +82,8 @@
             "Se tratan las tareas, exámenes y apuntes con sus descripciones, imágenes y archivos, los anuncios, horarios y reemplazos que tú y los demás crean en los grupos. También se guardan tu pertenencia al grupo y tu rol.",
             "Los demás miembros ven tu nombre, tu foto de perfil y todo lo que publicas en el grupo. Tu correo permanece privado. El nombre se genera al azar hasta que lo cambias. No tienes que usar tu nombre real. En cada tarea ven cuántos miembros la completaron, pero no quiénes. En grupos de menos de cinco miembros, este número no se muestra.",
             "De los enlaces de invitación se guarda quién los creó, usó o revocó y cuándo. Quien tenga el enlace ve el nombre, la imagen y el número de miembros del grupo. Si lo envías por una aplicación de mensajería, esta obtiene el nombre y la imagen del grupo para una vista previa y puede guardarlos.",
+            "Los miembros pueden compartir una tarea o un apunte con un enlace fuera del grupo. Quien tenga el enlace puede leerlo durante siete días, incluso sin una cuenta: el título, la materia y el texto, en una tarea también el tipo, la fecha y la observación, y cuántos archivos hay, pero no los archivos ni quién agregó algo. El enlace termina antes si se deja de compartir o si quien lo compartió ya no puede hacerlo, por ejemplo porque salió del grupo. Una aplicación de mensajería obtiene el título, la materia, la fecha y la imagen del grupo para una vista previa y puede guardarlos. Hasta que el enlace expira, se guarda quién compartió qué y cuándo.",
+            "Con un enlace así se puede pedir una invitación. Para ello se guarda para qué grupo y cuándo se pidió, el idioma elegido y, si la persona inició sesión, su cuenta. El mensaje al grupo lo envía la propia persona. Quien abre el enlace de ese mensaje ve el nombre y la imagen del grupo y que alguien quiere unirse, pero no quién. Estos datos se eliminan a los siete días o, si un miembro lo permitió, siete días después.",
             "Quien administra un grupo puede silenciar o bloquear a miembros. Olauda puede bloquear cuentas y grupos que infrinjan las condiciones de uso. Se guarda quién está silenciado o bloqueado y desde cuándo.",
             "Después de una clase, Olauda puede preguntarte si hubo deberes. Tu respuesta se guarda. Con las respuestas de todos los miembros, Olauda determina para el grupo si los hubo. La tuya cuenta un poco más o menos según cuántas veces acertaron tus respuestas anteriores y según tu rol en el grupo. No tiene ningún otro efecto y puedes restablecerlo en la configuración de tu cuenta.",
             "Cuando configuras la región de vacaciones de un grupo, se te sugiere una. Para ello se calculan tu país y región aproximados a partir de tu dirección IP con una base de datos propia en el servidor, sin compartir tu IP para ese fin y sin guardar el resultado. Las vacaciones y feriados de la región elegida se obtienen de la OpenHolidays API (openholidaysapi.org), a la que solo se envía la región, ningún dato sobre ti.",
@@ -198,7 +200,7 @@
         {
           "title": "Reportes",
           "paragraphs": [
-            "Si reportas una tarea o un apunte, se guardan el contenido, la categoría y el motivo que indicas, tu correo y el de su autor para revisar el reporte y contactar a los involucrados si hace falta. Si la revisión automática reporta un archivo (ver “Funciones de IA”), se guardan el archivo, la probabilidad de infracción que calculó la revisión y el correo de quien lo subió. También se guarda qué se decidió y cuándo. La base jurídica es el interés legítimo en un servicio seguro (art. 6.1.f del RGPD)."
+            "Si reportas una tarea o un apunte, se guardan el contenido, la categoría y el motivo que indicas, tu correo y el de su autor para revisar el reporte y contactar a los involucrados si hace falta. El contenido compartido se puede reportar sin una cuenta; en ese caso, tu correo solo se guarda si lo indicas. Si la revisión automática reporta un archivo (ver “Funciones de IA”), se guardan el archivo, la probabilidad de infracción que calculó la revisión y el correo de quien lo subió. También se guarda qué se decidió y cuándo. La base jurídica es el interés legítimo en un servicio seguro (art. 6.1.f del RGPD)."
           ]
         },
         {
@@ -218,9 +220,9 @@
           ],
           "items": [
             "Aplicación e inicio de sesión. __Host-session (sesión web, 7 días renovables durante el uso), __Host-login (inicio en curso, 30 minutos), __Host-auth_session (sesión en las páginas de acceso, 12 horas), __Host-mfa_pending (segundo factor, 5 minutos), __Host-oauth_state y __Host-oauth_pending (Google o Apple, 10 y 15 minutos) y __Host-account_action (cambio de ajustes de seguridad, 30 minutos).",
-            "El navegador guarda localmente el idioma, tema de color, hora de la última renovación de sesión, los avisos que ocultaste, lo último que elegiste en la búsqueda (hasta que lo limpies) y, hasta que inicies sesión, el enlace de invitación abierto (máximo 24 horas).",
+            "El navegador guarda localmente el idioma, tema de color, hora de la última renovación de sesión, los avisos que ocultaste, lo último que elegiste en la búsqueda (hasta que lo limpies) y, hasta que inicies sesión, el enlace de invitación abierto (máximo 24 horas). Si pides una invitación, también guarda su enlace y una clave con la que solo tú puedes unirte (máximo 14 días).",
             "Las páginas de inicio de sesión y la aplicación recuerdan, hasta que cierres la pestaña, a qué página vuelves tras iniciar sesión o cambiar un ajuste de seguridad.",
-            "En iOS y Android se guardan la sesión y, si permites notificaciones, la clave que las cifra en el llavero de iOS o Keystore de Android hasta que cierres sesión. En iPhone y iPad también se guarda qué grupos están incluidos en la búsqueda del dispositivo. El idioma, el tema, los avisos ocultos y las búsquedas recientes se guardan como en la web.",
+            "En iOS y Android se guardan la sesión y, si permites notificaciones, la clave que las cifra en el llavero de iOS o Keystore de Android hasta que cierres sesión. En iPhone y iPad también se guarda qué grupos están incluidos en la búsqueda del dispositivo. El idioma, el tema, los avisos ocultos, las búsquedas recientes y los enlaces con los que pides una invitación se guardan como en la web.",
             "El sitio usa i18n_locale (idioma, 1 año)."
           ]
         },
@@ -241,6 +243,7 @@
             "Los cambios de horario, incluidos reemplazos y cancelaciones, se eliminan automáticamente 90 días después del día al que corresponden.",
             "Tus respuestas sobre los deberes se eliminan un año después de la clase.",
             "Los datos de los enlaces de invitación se eliminan 28 días después de que el enlace se usa, se revoca o expira.",
+            "Los enlaces a tareas y apuntes compartidos se eliminan cuando expiran a los 7 días o se deja de compartir. Los datos de quien pide una invitación se eliminan a los 7 días, o 7 días después de que se le permitió unirse.",
             "Los silenciamientos y bloqueos se conservan hasta que se levantan o se elimina la cuenta o el grupo.",
             "Los reportes se eliminan 90 días después de que se decide sobre ellos.",
             "El resto del contenido del grupo se conserva hasta que tú, los administradores u Olauda lo eliminen o se elimine el grupo."

@@ -122,6 +122,10 @@
       "label": "Detalles (opcional)",
       "placeholder": "Describe el problema"
     },
+    "email": {
+      "label": "Correo electrónico (opcional)",
+      "placeholder": "Por si hay preguntas"
+    },
     "help": {
       "title": "Acerca de los reportes",
       "description": "Cada reporte se revisa y se quita el contenido que incumple los términos de uso o la ley. El motivo y los detalles son opcionales, pero ayudan cuando el problema no es evidente."
@@ -239,6 +243,7 @@
     "save_status": "No se pudo guardar el estado.",
     "delete": "No se pudo eliminar la tarea.",
     "report": "No se pudo reportar la tarea.",
+    "email_invalid": "Ingresa una dirección de correo electrónico válida.",
     "save_remark": "No se pudo guardar la observación.",
     "delete_remark": "No se pudo eliminar la observación.",
     "upload_files": "No se pudieron subir los archivos.",

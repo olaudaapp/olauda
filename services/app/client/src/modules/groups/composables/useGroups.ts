@@ -2,7 +2,7 @@ import { ref, computed } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import type { RouteLocationNamedRaw } from 'vue-router';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { apiErrorMessage, apiErrorStatus } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
 import i18n from '@/i18n';
 import {
@@ -25,6 +25,8 @@ import type {
 import type { GroupStatusDto } from '@/api/schema';
 
 export type { UserGroup };
+
+const NOT_FOUND = 404;
 
 const userGroups = computed(() => sessionStatus.value?.groups ?? []);
 const landingGroupId = computed(
@@ -161,17 +163,19 @@ export function useGroups() {
   /**
    * Whether this tab may show `groupId`. Membership is the server's call: a
    * group missing from the list is only reachable for a superadmin, and the
-   * server answers 404 to anyone else.
+   * server answers 404 to anyone else. `unknown` when it didn't answer.
    */
-  async function canShowGroup(groupId: string): Promise<boolean> {
-    if (findGroup(groupId)) return true;
+  async function groupAccess(
+    groupId: string,
+  ): Promise<'granted' | 'denied' | 'unknown'> {
+    if (findGroup(groupId)) return 'granted';
     try {
       foreignGroup.value = await queryClient.fetchQuery(
         groupSummaryQuery(groupId),
       );
-      return true;
-    } catch {
-      return false;
+      return 'granted';
+    } catch (error) {
+      return apiErrorStatus(error) === NOT_FOUND ? 'denied' : 'unknown';
     }
   }
 
@@ -267,7 +271,7 @@ export function useGroups() {
     timeZoneOf,
     usesAiProcessing,
     canInAnyGroup,
-    canShowGroup,
+    groupAccess,
     showGroup,
     setCourseSetup,
     setPersonalized,

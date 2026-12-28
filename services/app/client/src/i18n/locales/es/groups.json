@@ -56,6 +56,39 @@
       "description": "Ya se usó o ya no es válido. Pide uno nuevo."
     }
   },
+  "join_request": {
+    "message": "Quiero unirme a “{group}” en Olauda. Quien pueda invitar miembros puede permitirlo aquí:",
+    "waiting": {
+      "title": "Pediste una invitación",
+      "description": "Puedes unirte aquí en cuanto alguien lo permita."
+    },
+    "confirm": {
+      "title": "¿Permitir que se una?",
+      "description": "Quien creó este enlace quiere unirse a este grupo. Permítelo solo si sabes de quién es el enlace."
+    },
+    "allowed": {
+      "title": "Ya puede unirse",
+      "description": "Quien creó este enlace ya puede unirse al grupo.",
+      "description_own": "Ya puedes unirte.",
+      "description_others": "Solo quien creó este enlace puede unirse con él. Si fuiste tú, ábrelo donde pediste la invitación."
+    },
+    "joined": {
+      "title": "Ya se unió",
+      "description": "Quien creó este enlace ya está en el grupo."
+    },
+    "others": {
+      "title": "Alguien quiere unirse",
+      "description": "Solo quien puede invitar miembros puede permitirlo."
+    },
+    "closed": {
+      "title": "El enlace no funciona",
+      "description": "Ya no es válido. Pide uno nuevo."
+    }
+  },
+  "members_only": {
+    "title": "No estás en este grupo",
+    "description": "Solo los miembros pueden abrir este enlace. Pide un enlace de invitación para unirte."
+  },
   "settings": {
     "title": "Configuración del grupo",
     "description": "Miembros, materias, horario y permisos",
@@ -240,6 +273,10 @@
         "label": "Crear apuntes",
         "description": "Agregar nuevos apuntes y adjuntar archivos"
       },
+      "share_outside": {
+        "label": "Compartir fuera del grupo",
+        "description": "Mostrar tareas y apuntes individuales con un enlace, sin sus archivos"
+      },
       "manage_notes": {
         "label": "Observaciones",
         "description": "Agregar, editar y eliminar observaciones en cualquier tarea"
@@ -296,8 +333,11 @@
     "invite": "Invitar miembros",
     "join": "Unirse al grupo",
     "sign_up_to_join": "Registrarse para unirse",
+    "ask_for_invite": "Pedir una invitación",
+    "ask_again": "Pedir de nuevo",
     "later": "Más tarde",
     "go_to_groups": "Ir a grupos",
+    "open_group": "Abrir grupo",
     "delete": "Eliminar grupo",
     "change_picture": "Cambiar imagen del grupo",
     "remove_and_ban": "Quitar y bloquear",
@@ -319,9 +359,12 @@
     "load_members": "No se pudieron cargar los miembros.",
     "load_banned": "No se pudieron cargar los miembros bloqueados.",
     "load_invite": "No se pudo cargar el enlace de invitación.",
+    "load_join_request": "No se pudo cargar el enlace.",
     "load_permissions": "No se pudieron cargar los permisos.",
     "create": "No se pudo crear el grupo.",
     "join": "No pudiste unirte al grupo.",
+    "ask_for_invite": "No se pudo crear el enlace. Pide una invitación de nuevo.",
+    "allow": "No se pudo permitir que se una.",
     "leave": "No pudiste salir del grupo.",
     "delete": "No se pudo eliminar el grupo.",
     "save_name": "No se pudo guardar el nombre del grupo.",
@@ -349,7 +392,8 @@
   },
   "success": {
     "delete": "Grupo eliminado.",
-    "new_link": "El enlace anterior sigue funcionando."
+    "new_link": "El enlace anterior sigue funcionando.",
+    "copy_join_request": "Mensaje copiado. Envíalo a alguien del grupo."
   },
   "notices": {
     "already_member": "Ya eres miembro de este grupo.",
