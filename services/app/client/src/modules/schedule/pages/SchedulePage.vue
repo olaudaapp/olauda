@@ -19,6 +19,7 @@ import ScheduleDayAgenda from '@/modules/schedule/components/ScheduleDayAgenda.v
 import { useSplitView } from '@/common/composables/useViewport';
 import { useInputMode } from '@/common/composables/useInputMode';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
+import { useDayTurnover } from '@/modules/schedule/composables/useDayTurnover';
 import { useScheduleDayAgenda } from '@/modules/schedule/composables/useScheduleDayAgenda';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
@@ -274,6 +275,11 @@ else skipToPage(linkedPage);
 // Pages count school days, so other ones number them anew; the date stays.
 watch(days, (_, countedIn) => {
   showPage(pageOfDate(dateOfPage(selectedPage.value, countedIn)));
+});
+
+useDayTurnover({ selectedPage, defaultPage, today: todayDate }, () => {
+  // A lesson open beside its day keeps that day.
+  if (!lessonId.value) showPage(defaultPage.value);
 });
 
 const queryDate = computed(() =>
