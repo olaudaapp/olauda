@@ -20,6 +20,7 @@ import {
   typeBelongsToCategory,
   typesForCategory,
 } from '@/modules/tasks/utils/taskTypes';
+import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import { taskKeys, uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { useTaskFileUpload } from '@/modules/tasks/composables/useTaskFileUpload';
@@ -243,13 +244,13 @@ const getSubjectName = (item: Pick<Task, 'subjectName' | 'courseName'>) =>
   formatSubjectDisplay(item.subjectName, item.courseName, t, te);
 
 const doubleTaskDueDate = computed(() => {
-  const raw = doubleTaskOriginalItem.value?.dueDate ?? dueDate.value;
-  try {
-    if (!raw) return '';
-    return parseIsoDate(raw).toLocaleDateString(locale.value);
-  } catch {
-    return raw;
-  }
+  if (!doubleTaskOriginalItem.value) return '';
+  return formatDueDate(
+    new Date(doubleTaskOriginalItem.value.dueDate),
+    locale.value,
+    'long',
+    timeZoneOf(groupId.value),
+  );
 });
 
 const doubleTaskSubjectName = computed(() => {
