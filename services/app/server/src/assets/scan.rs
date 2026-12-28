@@ -7,6 +7,7 @@ use super::image::Rotation;
 use crate::common::gemini::{
     DecisionQuestion, DecisionResponse, Gemini, GeminiError, InputContent,
 };
+use reqwest::StatusCode;
 use std::collections::BTreeMap;
 
 const Q_POLICY: &str = "policy_violation";
@@ -116,9 +117,7 @@ async fn run_scan(
 ) -> MediaScan {
     match gemini.decide(input, questions).await {
         Ok(response) => interpret(&response),
-        Err(GeminiError::Status { status, body })
-            if status.is_client_error() && is_safety_rejection(&body) =>
-        {
+        Err(GeminiError::Status { status, body }) if is_safety_rejection(status, &body) => {
             // Upstream safety filters reject highly explicit or prohibited media
             // before scoring; treat that rejection as a high-confidence block.
             tracing::info!("Gemini rejected media with upstream safety error (HTTP {status})");
@@ -134,7 +133,13 @@ async fn run_scan(
     }
 }
 
-fn is_safety_rejection(body: &str) -> bool {
+/// Whether a failed scan means that the media itself was refused. Only a 400
+/// can: a blocked key or a used-up quota often speaks of "blocked" or a
+/// "policy" too, and would make every upload look like a violation.
+fn is_safety_rejection(status: StatusCode, body: &str) -> bool {
+    if status != StatusCode::BAD_REQUEST {
+        return false;
+    }
     let lower = body.to_ascii_lowercase();
     [
         "safety",
@@ -393,13 +398,28 @@ mod tests {
         assert_eq!(interpret(&empty).policy, PolicyVerdict::Block);
 
         assert!(is_safety_rejection(
+            StatusCode::BAD_REQUEST,
             r#"{"error":{"code":400,"message":"Request blocked due to IMAGE_SAFETY"}}"#
         ));
         assert!(is_safety_rejection(
+            StatusCode::BAD_REQUEST,
             r#"{"error":{"message":"Content is prohibited by policy"}}"#
         ));
         assert!(!is_safety_rejection(
+            StatusCode::BAD_REQUEST,
             r#"{"error":{"code":400,"message":"Invalid JSON payload"}}"#
+        ));
+    }
+
+    #[test]
+    fn does_not_take_a_key_or_quota_error_for_unsafe_media() {
+        assert!(!is_safety_rejection(
+            StatusCode::FORBIDDEN,
+            r#"{"error":{"code":403,"message":"Requests to this API are blocked.","status":"PERMISSION_DENIED"}}"#
+        ));
+        assert!(!is_safety_rejection(
+            StatusCode::TOO_MANY_REQUESTS,
+            r#"{"error":{"code":429,"message":"You exceeded your quota. See the rate limit policy."}}"#
         ));
     }
 }
