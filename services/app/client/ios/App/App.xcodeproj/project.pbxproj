@@ -47,6 +47,7 @@
 		A1D5E1092FF0000100A0C001 /* NativePageActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E10A2FF0000100A0C001 /* NativePageActionsView.swift */; };
 		A1D5E10B2FF0000100A0C001 /* PageActionsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E10C2FF0000100A0C001 /* PageActionsPlugin.swift */; };
 		A1D5E10D2FF0000100A0C001 /* SwipeBackPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E10E2FF0000100A0C001 /* SwipeBackPlugin.swift */; };
+		A1D5E1F12FF0000100A0C001 /* ThemePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1F22FF0000100A0C001 /* ThemePlugin.swift */; };
 		A1D5E10F2FF0000100A0C001 /* SwipeBackWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1102FF0000100A0C001 /* SwipeBackWebView.swift */; };
 		A1D5E0072FF0000100A0C001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E0082FF0000100A0C001 /* PrivacyInfo.xcprivacy */; };
 		A1D5E0092FF0000100A0C001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E00A2FF0000100A0C001 /* InfoPlist.strings */; };
@@ -156,6 +157,7 @@
 		A1D5E10A2FF0000100A0C001 /* NativePageActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePageActionsView.swift; sourceTree = "<group>"; };
 		A1D5E10C2FF0000100A0C001 /* PageActionsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageActionsPlugin.swift; sourceTree = "<group>"; };
 		A1D5E10E2FF0000100A0C001 /* SwipeBackPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeBackPlugin.swift; sourceTree = "<group>"; };
+		A1D5E1F22FF0000100A0C001 /* ThemePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePlugin.swift; sourceTree = "<group>"; };
 		A1D5E1102FF0000100A0C001 /* SwipeBackWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeBackWebView.swift; sourceTree = "<group>"; };
 		A1D5E0082FF0000100A0C001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A1D5E00B2FF0000100A0C001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -258,6 +260,7 @@
 				A1D5E10A2FF0000100A0C001 /* NativePageActionsView.swift */,
 				A1D5E10C2FF0000100A0C001 /* PageActionsPlugin.swift */,
 				A1D5E10E2FF0000100A0C001 /* SwipeBackPlugin.swift */,
+				A1D5E1F22FF0000100A0C001 /* ThemePlugin.swift */,
 				A1D5E1102FF0000100A0C001 /* SwipeBackWebView.swift */,
 				AA42F6000000000000000001 /* EncryptedPushPlugin.swift */,
 				A1D5E30022FF0000100A0C001 /* AppActionsPlugin.swift */,
@@ -458,6 +461,7 @@
 				A1D5E1092FF0000100A0C001 /* NativePageActionsView.swift in Sources */,
 				A1D5E10B2FF0000100A0C001 /* PageActionsPlugin.swift in Sources */,
 				A1D5E10D2FF0000100A0C001 /* SwipeBackPlugin.swift in Sources */,
+				A1D5E1F12FF0000100A0C001 /* ThemePlugin.swift in Sources */,
 				A1D5E10F2FF0000100A0C001 /* SwipeBackWebView.swift in Sources */,
 				AA42F6000000000000000010 /* EncryptedPushPlugin.swift in Sources */,
 				A1D5E30012FF0000100A0C001 /* AppActionsPlugin.swift in Sources */,

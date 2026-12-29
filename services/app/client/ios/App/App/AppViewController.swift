@@ -31,6 +31,7 @@ class AppViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(SheetPlugin())
         bridge?.registerPluginInstance(FilesPlugin())
         bridge?.registerPluginInstance(ExternalLinkPlugin())
+        bridge?.registerPluginInstance(ThemePlugin())
 
         let screenShape = ScreenShapePlugin()
         screenShape.host = self

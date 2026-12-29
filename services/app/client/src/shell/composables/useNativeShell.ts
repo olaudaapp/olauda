@@ -26,9 +26,9 @@ export function useNativeShell(): void {
   const route = useRoute();
   const router = useRouter();
   const account = useUserStore();
-  const widgetScope = effectScope();
+  const nativeScope = effectScope();
   void import('./useWidgets').then(({ useWidgets }) => {
-    if (widgetScope.active) widgetScope.run(() => useWidgets());
+    if (nativeScope.active) nativeScope.run(() => useWidgets());
   });
   const { openPushTarget } = usePushTargets();
   const { runAction, openPath, receiveFiles } = useNativeActions();
@@ -47,6 +47,9 @@ export function useNativeShell(): void {
   if (clientPlatform === 'ios') {
     document.documentElement.dataset.nativeTabs = '';
     useSpotlightIndex();
+    void import('./useNativeTheme').then(({ useNativeTheme }) => {
+      if (nativeScope.active) nativeScope.run(() => useNativeTheme());
+    });
     void import('@/shell/utils/nativeScreenShape').then(
       ({ followScreenShape }) => followScreenShape(),
     );
