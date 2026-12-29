@@ -20,6 +20,10 @@ const darkSchemeQuery =
 
 function applyThemeClass(isDark: boolean) {
   document.documentElement.classList.toggle('dark', isDark);
+  // The installed web app's title and status bar.
+  document
+    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    .forEach((meta) => (meta.content = isDark ? '#0f0f0f' : '#ffffff'));
   appliedThemeClass.value = isDark ? 'dark' : 'light';
 }
 

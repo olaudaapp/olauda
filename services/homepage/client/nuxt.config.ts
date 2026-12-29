@@ -216,7 +216,7 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=2' },
-        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=2' },
         {
           rel: 'preload',
           href: '/fonts/Inter-Latin.woff2',
@@ -266,7 +266,7 @@ export default defineNuxtConfig({
                 '@id': 'https://olauda.com/#organization',
                 name: 'Olauda',
                 url: 'https://olauda.com/',
-                logo: 'https://olauda.com/apple-touch-icon.png',
+                logo: 'https://olauda.com/apple-touch-icon.png?v=2',
                 email: 'contact@olauda.com',
                 contactPoint: {
                   '@type': 'ContactPoint',

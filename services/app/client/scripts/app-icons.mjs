@@ -1,5 +1,6 @@
 /*
- * Writes the native apps' icons from the logo in `src/shell/components/AppLogo.vue`:
+ * Writes the app's icons and splash screens from the logo in
+ * `src/shell/components/AppLogo.vue`:
  *
  *   ios/App/App/AppIcon.icon            Icon Composer document; Xcode renders
  *                                       every size and appearance from it, and
@@ -12,19 +13,29 @@
  *   android/.../drawable(-anydpi-v26)/ic_shortcut_<action>.xml
  *                                       the quick actions' icons (res/xml/shortcuts.xml),
  *                                       drawn as the app draws them
+ *   ios/.../Splash.imageset, android/.../drawable-<qualifiers>/splash.png
+ *                                       the splash screens, light and dark
+ *   public/apple-touch-icon.png, public/icon-*.png
+ *                                       the web app's icons. The auth client and
+ *                                       the homepage hold copies of the first.
+ *                                       Browsers keep them for a year: when they
+ *                                       change, raise the `?v=` where they are
+ *                                       linked
  *
- * The mark is dark on white. Only iOS turns it around, when the person has
- * chosen dark, clear or tinted icons: the system draws its own background
- * then.
+ * The mark is dark on white. Only iOS turns the icon around, when the person
+ * has chosen dark, clear or tinted icons: the system draws its own background
+ * then. Splash screens turn around in dark mode.
  *
  * The logo fills LOGO_SHARE of what the system shows of the icon: the whole
  * canvas on iOS, the 72 of an adaptive icon's 108 dp that a launcher's mask
  * leaves visible, which keeps the logo inside the 66 dp circle no mask cuts.
+ * The web app's icons look the same next to them.
  *
  *   pnpm icons
  *
  * Needs Playwright with Chromium where Node finds it, like the store
- * screenshots; it is no dependency of the app.
+ * screenshots; it is no dependency of the app. Set PLAYWRIGHT_CHANNEL=chrome
+ * (or msedge) to use the installed browser.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -43,6 +54,34 @@ const LOGO_VIEWBOX = 1024;
 /** Adaptive icons: the canvas and the part of it a mask leaves visible. */
 const ADAPTIVE_CANVAS_DP = 108;
 const ADAPTIVE_VISIBLE_DP = 72;
+/**
+ * What a maskable web icon spans of that canvas: Chrome fits its safe zone,
+ * 80% of the icon, to the 66 dp no mask cuts.
+ */
+const MASKABLE_SPAN_DP = 66 / 0.8;
+
+const WEB_ICONS = {
+  'apple-touch-icon': { size: 180, share: LOGO_SHARE },
+  'icon-192': { size: 192, share: LOGO_SHARE },
+  'icon-512': { size: 512, share: LOGO_SHARE },
+  'icon-maskable-512': {
+    size: 512,
+    share: (LOGO_SHARE * ADAPTIVE_VISIBLE_DP) / MASKABLE_SPAN_DP,
+  },
+};
+
+/** The logo on a splash screen, as a share of the longer side. */
+const SPLASH_LOGO_SHARE = 0.16;
+const IOS_SPLASH_SIZE = 2732;
+/** Android's splash screens per density, the shorter and the longer side in px. */
+const ANDROID_SPLASH_SIZES = {
+  ldpi: [240, 320],
+  mdpi: [320, 480],
+  hdpi: [480, 800],
+  xhdpi: [720, 1280],
+  xxhdpi: [960, 1600],
+  xxxhdpi: [1280, 1920],
+};
 
 /** Legacy launcher icons per density, in px (48 dp each). */
 const LEGACY_SIZES = {
@@ -165,7 +204,11 @@ ${paths
 
 async function lucideNodes(name) {
   const icon = await import(
-    root(`node_modules/@lucide/vue/dist/esm/icons/${name}.mjs`)
+    // A URL, since import() takes no Windows path.
+    new URL(
+      `../node_modules/@lucide/vue/dist/esm/icons/${name}.mjs`,
+      import.meta.url,
+    )
   );
   return icon.__iconData.node;
 }
@@ -279,25 +322,90 @@ ${glyphGroup(glyph, LEGACY_SHORTCUT_DP, LEGACY_SHORTCUT_GLYPH_DP)}`,
   }
 }
 
-/** A legacy launcher icon: the logo on the background, square or round. */
-function legacyIcon(paths, size, round) {
-  const logo = size * LOGO_SHARE;
-  const offset = (size - logo) / 2;
-  const corner = round ? size / 2 : size * LEGACY_CORNER_SHARE;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <rect width="${size}" height="${size}" rx="${corner}" fill="${BACKGROUND}"/>
-  <g transform="translate(${offset} ${offset}) scale(${logo / LOGO_VIEWBOX})" fill="${MARK}">
+/** The logo centered on a background, `share` of the longer side wide. */
+function logoImage(
+  paths,
+  { width, height, share, corner = 0, background = BACKGROUND, mark = MARK },
+) {
+  const logo = Math.max(width, height) * share;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect width="${width}" height="${height}" rx="${corner}" fill="${background}"/>
+  <g transform="translate(${(width - logo) / 2} ${(height - logo) / 2}) scale(${logo / LOGO_VIEWBOX})" fill="${mark}">
 ${paths.map((d) => `    <path d="${d}"/>`).join('\n')}
   </g>
 </svg>`;
 }
 
-async function renderPng(page, svg, size) {
-  await page.setViewportSize({ width: size, height: size });
+async function renderPng(page, paths, options) {
+  const { width, height } = options;
+  await page.setViewportSize({ width, height });
   await page.setContent(
-    `<html><body style="margin:0;background:transparent">${svg}</body></html>`,
+    `<html><body style="margin:0;background:transparent">${logoImage(paths, options)}</body></html>`,
   );
   return page.locator('svg').screenshot({ omitBackground: true });
+}
+
+async function writeLegacyIcons(page, paths) {
+  for (const [density, size] of Object.entries(LEGACY_SIZES)) {
+    const dir = `${androidRes}/mipmap-${density}`;
+    await mkdir(dir, { recursive: true });
+    for (const round of [false, true]) {
+      const png = await renderPng(page, paths, {
+        width: size,
+        height: size,
+        share: LOGO_SHARE,
+        corner: round ? size / 2 : size * LEGACY_CORNER_SHARE,
+      });
+      const name = round ? 'ic_launcher_round' : 'ic_launcher';
+      await writeFile(`${dir}/${name}.png`, png);
+    }
+  }
+}
+
+async function writeWebIcons(page, paths) {
+  for (const [name, { size, share }] of Object.entries(WEB_ICONS)) {
+    const png = await renderPng(page, paths, {
+      width: size,
+      height: size,
+      share,
+    });
+    await writeFile(root(`public/${name}.png`), png);
+  }
+}
+
+async function writeSplashScreens(page, paths) {
+  for (const dark of [false, true]) {
+    const splash = (width, height) =>
+      renderPng(page, paths, {
+        width,
+        height,
+        share: SPLASH_LOGO_SHARE,
+        ...(dark && { background: MARK, mark: BACKGROUND }),
+      });
+
+    const ios = await splash(IOS_SPLASH_SIZE, IOS_SPLASH_SIZE);
+    for (const scale of ['1x', '2x', '3x']) {
+      const name = `Default@${scale}~universal~anyany${dark ? '-dark' : ''}.png`;
+      await writeFile(
+        root(`ios/App/App/Assets.xcassets/Splash.imageset/${name}`),
+        ios,
+      );
+    }
+
+    const night = dark ? '-night' : '';
+    const writeAndroid = async (qualifiers, width, height) => {
+      const dir = `${androidRes}/drawable${qualifiers}`;
+      await mkdir(dir, { recursive: true });
+      await writeFile(`${dir}/splash.png`, await splash(width, height));
+    };
+    await writeAndroid(night, ...ANDROID_SPLASH_SIZES.mdpi);
+    for (const [density, [short, long]] of Object.entries(
+      ANDROID_SPLASH_SIZES,
+    )) {
+      await writeAndroid(`-port${night}-${density}`, short, long);
+      await writeAndroid(`-land${night}-${density}`, long, short);
+    }
+  }
 }
 
 async function main() {
@@ -318,18 +426,14 @@ async function main() {
 
   await writeShortcutIcons();
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    channel: process.env.PLAYWRIGHT_CHANNEL,
+  });
   try {
     const page = await browser.newPage({ deviceScaleFactor: 1 });
-    for (const [density, size] of Object.entries(LEGACY_SIZES)) {
-      const dir = `${androidRes}/mipmap-${density}`;
-      await mkdir(dir, { recursive: true });
-      for (const round of [false, true]) {
-        const png = await renderPng(page, legacyIcon(paths, size, round), size);
-        const name = round ? 'ic_launcher_round' : 'ic_launcher';
-        await writeFile(`${dir}/${name}.png`, png);
-      }
-    }
+    await writeLegacyIcons(page, paths);
+    await writeWebIcons(page, paths);
+    await writeSplashScreens(page, paths);
   } finally {
     await browser.close();
   }

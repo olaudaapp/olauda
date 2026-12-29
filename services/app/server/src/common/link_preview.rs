@@ -4,7 +4,7 @@
 //! (`services/app/client/nginx/default.conf`).
 
 /// The app icon, for groups without a picture; its size is in its name.
-const APP_ICON_PATH: &str = "/icon-512.png";
+const APP_ICON_PATH: &str = "/icon-512.png?v=2";
 
 /// A chat keeps a preview the way it was when the link was sent, so it leaves
 /// out what changes from one day to the next.
@@ -89,7 +89,7 @@ mod tests {
     #[test]
     fn a_group_without_a_picture_shows_the_app_icon() {
         assert!(preview("10b", None).contains(
-            r#"<meta property="og:image" content="https://app.example.com/icon-512.png" />"#
+            r#"<meta property="og:image" content="https://app.example.com/icon-512.png?v=2" />"#
         ));
     }
 
