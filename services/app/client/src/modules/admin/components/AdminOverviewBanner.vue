@@ -11,9 +11,19 @@ const query = useQuery(accessControlsQuery());
 // Shutdown closes sign-ups as well, so it is the one worth telling.
 const banner = computed(() => {
   const controls = query.data.value;
-  if (controls?.shutdown) return { key: 'shutdown', icon: Ban };
+  if (controls?.shutdown) {
+    return {
+      title: 'admin.overview.banner.shutdown.title',
+      description: 'admin.overview.banner.shutdown.description',
+      icon: Ban,
+    };
+  }
   if (controls?.registrationPaused) {
-    return { key: 'registration_paused', icon: UserX };
+    return {
+      title: 'admin.overview.banner.registration_paused.title',
+      description: 'admin.overview.banner.registration_paused.description',
+      icon: UserX,
+    };
   }
   return null;
 });
@@ -28,12 +38,8 @@ const banner = computed(() => {
   >
     <component :is="banner.icon" class="shrink-0" :size="32" />
     <span class="flex flex-col gap-1 min-w-0">
-      <span class="font-display text-2xl font-bold">{{
-        t(`admin.overview.banner.${banner.key}.title`)
-      }}</span>
-      <span class="text-base text-on-ghost">{{
-        t(`admin.overview.banner.${banner.key}.description`)
-      }}</span>
+      <span class="font-display text-2xl font-bold">{{ t(banner.title) }}</span>
+      <span class="text-base text-on-ghost">{{ t(banner.description) }}</span>
     </span>
     <ChevronRight class="ml-auto shrink-0" :size="24" aria-hidden="true" />
   </RouterLink>
