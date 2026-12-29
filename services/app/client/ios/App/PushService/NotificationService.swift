@@ -5,59 +5,78 @@ import UserNotifications
 
 final class NotificationService: UNNotificationServiceExtension {
     private struct Alert: Decodable {
+        /// What the text says from a day on (`push::lesson_change::Wording`).
+        struct Wording: Decodable {
+            let from: String
+            let body: String
+        }
+
         let title: String
         let body: String
+        let later: [Wording]?
         let target: [String: String]?
         /// The group's picture (`push::delivery::Alert`); without one, its initial.
         let image: String?
+
+        /// A phone that was off gets a notification days after it was sent, and
+        /// what was "tomorrow" then is "today" now. The ISO dates sort as text.
+        var bodyToday: String {
+            let today = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: .withFullDate)
+            return later?.last(where: { $0.from <= today })?.body ?? body
+        }
     }
 
     private var contentHandler: ((UNNotificationContent) -> Void)?
-    private var decrypted: UNNotificationContent?
+    /// What shows when the time runs out.
+    private var fallback = UNNotificationContent()
+    private var work: Task<Void, Never>?
+    /// The time runs out on a thread of its own.
+    private let lock = NSLock()
 
     override func didReceive(_ request: UNNotificationRequest,
                              withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
-        guard let key = PushKey.read(),
+        self.contentHandler = contentHandler
+        fallback = request.content
+        work = Task { deliver(await content(for: request)) }
+    }
+
+    /// After 30 seconds at most. Neither a phone that stays locked nor a slow
+    /// picture may cost the notification what is known by then.
+    override func serviceExtensionTimeWillExpire() {
+        deliver(lock.withLock { fallback })
+        work?.cancel()
+    }
+
+    private func deliver(_ content: UNNotificationContent) {
+        let contentHandler = lock.withLock {
+            defer { self.contentHandler = nil }
+            return self.contentHandler
+        }
+        contentHandler?(content)
+    }
+
+    private func content(for request: UNNotificationRequest) async -> UNNotificationContent {
+        guard let key = await PushKey.read(),
               let encoded = request.content.userInfo["sealed"] as? String,
               let data = Data(base64Encoded: encoded),
               let box = try? AES.GCM.SealedBox(combined: data),
               let plaintext = try? AES.GCM.open(box, using: SymmetricKey(data: key)),
               let alert = try? JSONDecoder().decode(Alert.self, from: plaintext),
               let content = request.content.mutableCopy() as? UNMutableNotificationContent else {
-            contentHandler(request.content)
-            return
+            return request.content
         }
         content.title = alert.title
-        content.body = alert.body
+        content.body = alert.bodyToday
         // Where a tap leads (EncryptedPushPlugin.openTarget); the ciphertext is dropped.
         content.userInfo = [:]
         if let target = alert.target {
             content.userInfo["target"] = target
         }
         // Platform announcements come from Olauda itself and keep its icon.
-        guard let group = alert.target?["group"] else {
-            contentHandler(content)
-            return
-        }
-        self.contentHandler = contentHandler
-        decrypted = content
-        Task {
-            let picture = await GroupPicture.load(alert.image.flatMap { URL(string: $0) }, name: alert.title)
-            deliver(await Self.fromGroup(content, group: group, picture: picture))
-        }
-    }
-
-    /// A slow picture must not cost the notification its text.
-    override func serviceExtensionTimeWillExpire() {
-        if let decrypted { deliver(decrypted) }
-    }
-
-    private func deliver(_ content: UNNotificationContent) {
-        DispatchQueue.main.async {
-            guard let contentHandler = self.contentHandler else { return }
-            self.contentHandler = nil
-            contentHandler(content)
-        }
+        guard let group = alert.target?["group"] else { return content }
+        lock.withLock { fallback = content }
+        let picture = await GroupPicture.load(alert.image.flatMap { URL(string: $0) }, name: alert.title)
+        return await Self.fromGroup(content, group: group, picture: picture)
     }
 
     /// A communication notification shows the sender's picture in place of the

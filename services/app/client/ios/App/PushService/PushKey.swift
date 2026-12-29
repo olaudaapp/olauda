@@ -27,12 +27,18 @@ enum PushKey {
         return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
     }
 
-    static func read() -> Data? {
+    /// From a restart until the passcode is entered, iOS keeps the key locked.
+    /// Waits for that until the task is cancelled.
+    static func read() async -> Data? {
         guard var item = query else { return nil }
         item[kSecReturnData as String] = true
         var result: CFTypeRef?
-        guard SecItemCopyMatching(item as CFDictionary, &result) == errSecSuccess else { return nil }
-        return result as? Data
+        var status = SecItemCopyMatching(item as CFDictionary, &result)
+        while status == errSecInteractionNotAllowed, !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            status = SecItemCopyMatching(item as CFDictionary, &result)
+        }
+        return status == errSecSuccess ? result as? Data : nil
     }
 
     static func clear() {

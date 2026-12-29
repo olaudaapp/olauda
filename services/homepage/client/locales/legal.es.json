@@ -233,7 +233,7 @@
             "Los registros sin confirmar se eliminan cuando expira el código a los 2 días.",
             "Los códigos para crear o restablecer la contraseña duran 30 minutos. Se eliminan a las 24 horas y hasta entonces permiten limitar los envíos por correo. Lo mismo ocurre con los códigos para cambiar de correo electrónico, que se guardan junto con la nueva dirección.",
             "Los datos de sesión con IP e identificador del navegador se eliminan unos 7 días después del último uso.",
-            "El registro de un dispositivo para notificaciones se elimina cuando cierras sesión, cuando tu sesión termina o si la app no se abre durante 30 días. Las notificaciones aún no entregadas se eliminan como máximo después de una hora.",
+            "El registro de un dispositivo para notificaciones se elimina cuando cierras sesión, cuando tu sesión termina o si la app no se abre durante 30 días. Las notificaciones se eliminan del servidor de Olauda como máximo después de una hora. Si tu dispositivo no está disponible, Google o Apple las conserva cifradas hasta que vuelva a estarlo: como máximo 24 horas o, si cambió una sola clase, hasta que esta tenga lugar, pero nunca más de 28 días.",
             "El enlace de una suscripción al calendario se conserva hasta que lo renuevas o eliminas, sales del grupo o eliminas tu cuenta.",
             "Un asistente permanece conectado hasta que lo desconectes o pase 7 días sin usar Olauda. El registro de un asistente que nadie conecta se elimina tras un día.",
             "El registro de actividad se elimina a los 28 días y el de seguridad a los 90 días, ya que los ataques pueden tardar semanas en detectarse.",

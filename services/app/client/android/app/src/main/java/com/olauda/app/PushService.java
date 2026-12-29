@@ -17,10 +17,15 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Objects;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 public class PushService extends FirebaseMessagingService {
@@ -53,10 +58,28 @@ public class PushService extends FirebaseMessagingService {
             // Platform announcements come from Olauda itself and keep its icon.
             Bitmap picture = group == null ? null
                 : GroupPicture.load(alert.optString("image", null), title);
-            display(manager, message.getMessageId(), title, alert.getString("body"), target, group, picture);
+            display(manager, message.getMessageId(), title, bodyToday(alert), target, group, picture);
         } catch (Exception ignored) {
             // An unauthenticated message or one for a previous sign-in must stay invisible.
         }
+    }
+
+    /**
+     * A phone that was off gets a notification days after it was sent, and what was "tomorrow" then
+     * is "today" now. `later` has what the text says from a day on (push::lesson_change::Wording);
+     * the ISO dates sort as text.
+     */
+    private static String bodyToday(JSONObject alert) throws JSONException {
+        String body = alert.getString("body");
+        JSONArray later = alert.optJSONArray("later");
+        if (later == null) return body;
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+        for (int i = 0; i < later.length(); i++) {
+            JSONObject wording = later.getJSONObject(i);
+            if (wording.getString("from").compareTo(today) > 0) break;
+            body = wording.getString("body");
+        }
+        return body;
     }
 
     /** Where a tap leads (EncryptedPushPlugin.opened); null for platform announcements. */

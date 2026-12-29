@@ -233,7 +233,7 @@
             "We delete unconfirmed sign-ups once their confirmation code has expired after 2 days.",
             "Codes to reset or set your password are valid for 30 minutes. We delete them after 24 hours; until then, we use them to limit how many codes an email address receives. The same applies to codes for changing your email address, which we store together with the new address.",
             "We delete session data with IP address and browser identifier about 7 days after it was last used.",
-            "We delete a device’s registration for notifications when you sign out, your sign-in ends or the app has not been opened for 30 days. We delete notifications not yet delivered after one hour at most.",
+            "We delete a device’s registration for notifications when you sign out, your sign-in ends or the app has not been opened for 30 days. We delete notifications after one hour at most. If your device cannot be reached, Google or Apple keeps them encrypted until it can: for 24 hours at most or, if a single lesson changed, until that lesson takes place, but no longer than 28 days.",
             "We keep the link of a calendar subscription until you renew or delete it, leave the group or delete your account.",
             "An AI assistant stays connected until you disconnect it or it does not use Olauda for 7 days. We delete the registration of an assistant nobody connects after one day.",
             "We delete the activity log after 28 days and the security log after 90 days. Attacks on an account are often noticed only weeks later, so we keep it longer.",

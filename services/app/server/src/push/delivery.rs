@@ -1,7 +1,7 @@
 use super::{
     PushRegistration,
-    lesson_change::{Change, LessonChange, Planned, when},
-    providers::{Outcome, Providers},
+    lesson_change::{Change, LessonChange, Planned, Wording, later_wordings, midnight, when},
+    providers::{LONGEST_STORAGE, Outcome, Providers},
     registration_key,
 };
 use crate::{
@@ -19,12 +19,11 @@ use aes_gcm::{
     aead::{Aead, OsRng, rand_core::RngCore},
 };
 use base64::{Engine, prelude::BASE64_STANDARD};
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{DateTime, Days, NaiveDate, NaiveDateTime, TimeDelta, Utc};
 use futures_util::{StreamExt, stream};
 use serde::Serialize;
 use sqlx::PgPool;
 use std::{
-    borrow::Cow,
     collections::{HashMap, HashSet},
     time::Duration,
 };
@@ -34,6 +33,9 @@ use uuid::Uuid;
 struct Alert<'a> {
     title: &'a str,
     body: &'a str,
+    /// What the app shows instead of the body on a later day.
+    #[serde(skip_serializing_if = "<[_]>::is_empty")]
+    later: &'a [Wording],
     /// Inside the sealed payload, so Apple and Google never learn the group.
     #[serde(skip_serializing_if = "Option::is_none")]
     target: Option<Target>,
@@ -83,6 +85,52 @@ fn next_schedule_message(language: Locale, starts_on: NaiveDate, today: NaiveDat
         Locale::Es => format!("Tu horario cambia {when}."),
         Locale::Fr => format!("Ton emploi du temps change {when}."),
         Locale::Tr => format!("Ders programın {when} değişiyor."),
+    }
+}
+
+/// How long an offline phone still gets a notification without a moment of its
+/// own: long enough for a night, short enough that a "tomorrow" somebody wrote
+/// isn't read days later. The app shows all of them anyway.
+const GENERAL_LIFETIME: TimeDelta = TimeDelta::hours(24);
+
+/// When a notification stops being worth delivering.
+#[derive(Debug, PartialEq)]
+enum Expiry {
+    At(DateTime<Utc>),
+    /// In the group's time zone, whose rules the database knows.
+    InGroup(NaiveDateTime),
+}
+
+/// What a notification says and until when.
+struct Message {
+    body: String,
+    later: Vec<Wording>,
+    expires: Expiry,
+}
+
+impl Message {
+    /// One that says how far a day is, for as long as that helps.
+    fn until(
+        expires: NaiveDateTime,
+        now: NaiveDateTime,
+        body_on: impl Fn(NaiveDate) -> String,
+    ) -> Self {
+        let expires = expires.min(now + LONGEST_STORAGE);
+        Self {
+            body: body_on(now.date()),
+            later: later_wordings(now.date(), expires, body_on),
+            expires: Expiry::InGroup(expires),
+        }
+    }
+
+    /// Leaves out the last wording and expires before the day it is for: an
+    /// outdated text must not arrive. `false` when only the body is left.
+    fn shorten(&mut self) -> bool {
+        let Some(last) = self.later.pop() else {
+            return false;
+        };
+        self.expires = Expiry::InGroup(midnight(last.from));
+        true
     }
 }
 
@@ -174,6 +222,8 @@ struct Delivery {
     group_id: Option<Uuid>,
     group_avatar: Option<String>,
     announcement_id: Option<Uuid>,
+    /// The end of one of Olauda's own announcements.
+    announcement_ends_at: Option<DateTime<Utc>>,
     /// The first day of a schedule that was still ahead.
     timetable_starts_on: Option<NaiveDate>,
     week_start: Option<NaiveDate>,
@@ -189,6 +239,7 @@ struct Delivery {
     change_cancelled: Option<bool>,
     /// The group's wall-clock time.
     group_now: Option<NaiveDateTime>,
+    time_zone: Option<String>,
 }
 
 impl Delivery {
@@ -221,22 +272,32 @@ impl Delivery {
 
     /// `None` for a change to a lesson that already took place. `timetables`
     /// are the group's, without which no lesson has times.
-    fn body(&self, timetables: Option<&Timetables>) -> Option<Cow<'_, str>> {
-        if let Some(announcement) = &self.announcement {
-            return Some(Cow::Borrowed(announcement));
-        }
+    fn message(&self, now: DateTime<Utc>, timetables: Option<&Timetables>) -> Option<Message> {
         let language = Locale::from_stored(self.language.as_deref());
-        if let (Some(lesson), Some(now), Some(timetables)) =
+        if let (Some(lesson), Some(group_now), Some(timetables)) =
             (self.lesson_change(), self.group_now, timetables)
         {
-            return (!lesson.is_over(now, timetables))
-                .then(|| Cow::Owned(lesson.message(language, now.date())));
+            let expires = lesson.expires(group_now, timetables)?;
+            return Some(Message::until(expires, group_now, |today| {
+                lesson.message(language, today)
+            }));
         }
-        if let (Some(starts_on), Some(now)) = (self.next_schedule(), self.group_now) {
-            let message = next_schedule_message(language, starts_on, now.date());
-            return Some(Cow::Owned(message));
+        if let (Some(starts_on), Some(group_now)) = (self.next_schedule(), self.group_now) {
+            let its_first_day_is_over = midnight(starts_on + Days::new(1));
+            return Some(Message::until(its_first_day_is_over, group_now, |today| {
+                next_schedule_message(language, starts_on, today)
+            }));
         }
-        Some(Cow::Borrowed(schedule_message(language)))
+        let body = self.announcement.as_deref();
+        let expires = now + GENERAL_LIFETIME;
+        Some(Message {
+            body: body.unwrap_or(schedule_message(language)).to_owned(),
+            later: Vec::new(),
+            expires: Expiry::At(
+                self.announcement_ends_at
+                    .map_or(expires, |ends| ends.min(expires)),
+            ),
+        })
     }
 }
 
@@ -264,14 +325,15 @@ impl Worker {
                     due_at = now() + interval '1 minute' * (1 << LEAST(attempts, 4))
                 WHERE id IN (SELECT id FROM push_deliveries WHERE due_at <= now()
                              ORDER BY due_at LIMIT 32 FOR UPDATE SKIP LOCKED)
-                RETURNING id, attempts, created_at, tenant_id, announcement_id,
+                RETURNING id, attempts, created_at, tenant_id, system_id, announcement_id,
                           lesson_id, week_start, timetable_starts_on
             )
             SELECT q.id AS "id!", t.session_id AS "session_id!", t.registration AS "registration!",
                    t.title AS "title!", t.announcement, t.language,
                    (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS "eligible!",
                    q.tenant_id AS group_id, avatar.public_id AS "group_avatar?",
-                   q.announcement_id, q.timetable_starts_on, q.week_start,
+                   q.announcement_id, system.ends_at AS "announcement_ends_at?",
+                   q.timetable_starts_on, q.week_start,
                    l.day AS "lesson_day?", planned.slot AS "lesson_slot?",
                    planned.duration AS "lesson_periods?",
                    CASE WHEN l.is_dalton THEN 'dalton' ELSE subject.name END AS "lesson_subject?",
@@ -279,9 +341,11 @@ impl Worker {
                    change.duration AS "change_periods?",
                    change.subject AS "change_subject?", change.room AS "change_room?",
                    change.cancelled AS "change_cancelled?",
-                   now() AT TIME ZONE target.time_zone AS "group_now?"
+                   now() AT TIME ZONE target.time_zone AS "group_now?",
+                   target.time_zone AS "time_zone?"
             FROM claimed q JOIN push_targets t ON t.id = q.id
             LEFT JOIN groups target ON target.id = q.tenant_id
+            LEFT JOIN system_announcements system ON system.id = q.system_id
             LEFT JOIN assets avatar ON avatar.id = target.avatar_id
             LEFT JOIN lessons l ON l.id = q.lesson_id AND l.tenant_id = q.tenant_id
             LEFT JOIN timetable_lessons planned
@@ -321,6 +385,25 @@ impl Worker {
         Ok(true)
     }
 
+    async fn moment(
+        &self,
+        expiry: Expiry,
+        time_zone: Option<&str>,
+    ) -> Result<DateTime<Utc>, sqlx::Error> {
+        match expiry {
+            Expiry::At(moment) => Ok(moment),
+            Expiry::InGroup(local) => {
+                sqlx::query_scalar!(
+                    r#"SELECT ($1::timestamp AT TIME ZONE $2) AS "at!""#,
+                    local,
+                    time_zone
+                )
+                .fetch_one(&self.db)
+                .await
+            }
+        }
+    }
+
     async fn deliver(&self, job: Delivery, timetables: Option<&Timetables>) -> Option<i64> {
         if !job.eligible {
             return Some(job.id);
@@ -332,22 +415,41 @@ impl Worker {
         let Some(device) = device else {
             return Some(job.id);
         };
-        let Some(body) = job.body(timetables) else {
+        let Some(mut message) = job.message(Utc::now(), timetables) else {
             return Some(job.id);
         };
-        let alert = Alert {
-            title: &job.title,
-            body: &body,
-            target: Target::of(job.group_id, job.announcement_id),
-            image: job.group_avatar.as_deref().map(|avatar| {
-                self.cloudinary
-                    .image_url(avatar, ImageDelivery::NotificationAvatar)
-            }),
+        if !device.rewords {
+            while message.shorten() {}
+        }
+        let sealed = loop {
+            let alert = Alert {
+                title: &job.title,
+                body: &message.body,
+                later: &message.later,
+                target: Target::of(job.group_id, job.announcement_id),
+                image: job.group_avatar.as_deref().map(|avatar| {
+                    self.cloudinary
+                        .image_url(avatar, ImageDelivery::NotificationAvatar)
+                }),
+            };
+            if let Some(sealed) = encrypt(&device.key, alert) {
+                break sealed;
+            }
+            if !message.shorten() {
+                return Some(job.id);
+            }
         };
-        let Some(sealed) = encrypt(&device.key, alert) else {
+        let expires = match self.moment(message.expires, job.time_zone.as_deref()).await {
+            Ok(expires) => expires,
+            Err(error) => {
+                tracing::warn!(%error, "Cannot tell when a notification expires");
+                return None;
+            }
+        };
+        if expires <= Utc::now() {
             return Some(job.id);
-        };
-        match self.providers.send(&device, &sealed).await {
+        }
+        match self.providers.send(&device, &sealed, expires).await {
             Outcome::Done => (),
             Outcome::Retry => return None,
             Outcome::Unregistered => {
@@ -371,43 +473,184 @@ impl Worker {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{
+        group::dto::ScheduleConfigDto,
+        schedule::timetable::{Timetable, tests::timetable},
+    };
+    use chrono::TimeZone;
+
+    /// A Wednesday, 18:00 in Berlin.
+    fn evening() -> DateTime<Utc> {
+        Utc.with_ymd_and_hms(2026, 12, 16, 17, 0, 0).unwrap()
+    }
+
+    fn local(day: u32, hour: u32, minute: u32) -> NaiveDateTime {
+        NaiveDate::from_ymd_opt(2026, 12, day)
+            .unwrap()
+            .and_hms_opt(hour, minute, 0)
+            .unwrap()
+    }
+
+    fn general() -> Delivery {
+        Delivery {
+            id: 1,
+            session_id: Uuid::nil(),
+            registration: String::new(),
+            title: "Klasse".to_owned(),
+            announcement: None,
+            language: Some("en".to_owned()),
+            eligible: true,
+            group_id: Some(Uuid::nil()),
+            group_avatar: None,
+            announcement_id: None,
+            announcement_ends_at: None,
+            timetable_starts_on: None,
+            week_start: None,
+            lesson_day: None,
+            lesson_slot: None,
+            lesson_periods: None,
+            lesson_subject: None,
+            change_day: None,
+            change_slot: None,
+            change_periods: None,
+            change_subject: None,
+            change_room: None,
+            change_cancelled: None,
+            group_now: None,
+            time_zone: None,
+        }
+    }
+
+    /// Period 3 is from 9:30 to 10:15.
+    fn timetables() -> Timetables {
+        let timetable = Timetable {
+            config: ScheduleConfigDto::default(),
+            ..timetable(1, None)
+        };
+        Timetables::new(vec![timetable], None, Vec::new())
+    }
+
+    /// Period 3 of a weekday in the week of December 14.
+    fn cancelled_lesson(weekday: i32, group_now: NaiveDateTime) -> Delivery {
+        Delivery {
+            week_start: NaiveDate::from_ymd_opt(2026, 12, 14),
+            lesson_day: Some(weekday),
+            lesson_slot: Some(3),
+            lesson_periods: Some(1),
+            lesson_subject: Some("math".to_owned()),
+            change_cancelled: Some(true),
+            group_now: Some(group_now),
+            time_zone: Some("Europe/Berlin".to_owned()),
+            ..general()
+        }
+    }
+
+    fn moved_lesson(weekday: i32, to: &str, period: i32, group_now: NaiveDateTime) -> Delivery {
+        Delivery {
+            change_cancelled: Some(false),
+            change_day: Some(to.to_owned()),
+            change_slot: Some(period),
+            ..cancelled_lesson(weekday, group_now)
+        }
+    }
+
+    fn expiry(delivery: &Delivery) -> Option<Expiry> {
+        delivery
+            .message(evening(), Some(&timetables()))
+            .map(|message| message.expires)
+    }
 
     #[test]
-    fn a_new_schedule_is_announced_with_its_first_day_until_it_starts() {
-        let body_on = |day| {
-            Delivery {
-                id: 1,
-                session_id: Uuid::nil(),
-                registration: String::new(),
-                title: "Klasse".to_owned(),
-                announcement: None,
-                language: Some("en".to_owned()),
-                eligible: true,
-                group_id: Some(Uuid::nil()),
-                group_avatar: None,
-                announcement_id: None,
-                timetable_starts_on: NaiveDate::from_ymd_opt(2026, 12, 21),
-                week_start: None,
-                lesson_day: None,
-                lesson_slot: None,
-                lesson_periods: None,
-                lesson_subject: None,
-                change_day: None,
-                change_slot: None,
-                change_periods: None,
-                change_subject: None,
-                change_room: None,
-                change_cancelled: None,
-                group_now: NaiveDate::from_ymd_opt(2026, 12, day)
-                    .and_then(|date| date.and_hms_opt(18, 0, 0)),
-            }
-            .body(None)
-            .unwrap()
-            .into_owned()
+    fn a_changed_lesson_is_announced_until_it_starts() {
+        let at = |day, hour, minute| Some(Expiry::InGroup(local(day, hour, minute)));
+        let tomorrow = cancelled_lesson(4, local(16, 18, 0));
+        assert_eq!(expiry(&tomorrow), at(17, 9, 30));
+        let in_minutes = cancelled_lesson(3, local(16, 9, 27));
+        assert_eq!(expiry(&in_minutes), at(16, 9, 30));
+        // While it runs, the change is news until it ends.
+        let running = cancelled_lesson(3, local(16, 9, 40));
+        assert_eq!(expiry(&running), at(16, 10, 15));
+        let over = cancelled_lesson(3, local(16, 10, 15));
+        assert_eq!(expiry(&over), None);
+        let months_ahead = cancelled_lesson(4, local(16, 18, 0) - TimeDelta::days(90));
+        assert_eq!(
+            expiry(&months_ahead),
+            Some(Expiry::InGroup(local(16, 18, 0) - TimeDelta::days(62)))
+        );
+    }
+
+    #[test]
+    fn a_moved_lesson_is_announced_until_the_earlier_start_still_ahead() {
+        let at = |day, hour, minute| Some(Expiry::InGroup(local(day, hour, minute)));
+        let now = local(15, 18, 0);
+        assert_eq!(expiry(&moved_lesson(4, "5", 1, now)), at(17, 9, 30));
+        assert_eq!(expiry(&moved_lesson(5, "4", 1, now)), at(17, 8, 0));
+        assert_eq!(expiry(&moved_lesson(1, "5", 1, now)), at(18, 8, 0));
+    }
+
+    #[test]
+    fn other_notifications_last_a_day_and_never_beyond_the_announcements_end() {
+        let in_hours = |hours| Some(Expiry::At(evening() + TimeDelta::hours(hours)));
+        assert_eq!(expiry(&general()), in_hours(24));
+        let announcement = |ends_in: Option<i64>| Delivery {
+            announcement: Some("Text".to_owned()),
+            announcement_ends_at: ends_in.map(|hours| evening() + TimeDelta::hours(hours)),
+            ..general()
         };
-        assert_eq!(body_on(16), "Your schedule changes on Monday.");
-        assert_eq!(body_on(20), "Your schedule changes tomorrow.");
-        assert_eq!(body_on(21), "Your schedule changed.");
+        assert_eq!(expiry(&announcement(None)), in_hours(24));
+        assert_eq!(expiry(&announcement(Some(2))), in_hours(2));
+        assert_eq!(expiry(&announcement(Some(72))), in_hours(24));
+    }
+
+    #[test]
+    fn a_new_schedule_is_announced_until_its_first_day_is_over() {
+        let starting = |day, group_now| {
+            Delivery {
+                timetable_starts_on: NaiveDate::from_ymd_opt(2026, 12, day),
+                group_now: Some(group_now),
+                ..general()
+            }
+            .message(evening(), None)
+            .unwrap()
+        };
+
+        let on_monday = starting(21, local(16, 18, 0));
+        assert_eq!(on_monday.body, "Your schedule changes on Monday.");
+        assert_eq!(on_monday.expires, Expiry::InGroup(local(22, 0, 0)));
+        assert_eq!(
+            serde_json::to_value(&on_monday.later).unwrap(),
+            serde_json::json!([
+                { "from": "2026-12-20", "body": "Your schedule changes tomorrow." },
+                { "from": "2026-12-21", "body": "Your schedule changes today." },
+            ])
+        );
+
+        // Delivered only after it started, it is news like any other.
+        let started = starting(21, local(21, 7, 0));
+        assert_eq!(started.body, "Your schedule changed.");
+        assert!(started.later.is_empty());
+    }
+
+    #[test]
+    fn without_the_wording_of_a_later_day_it_expires_before_that_day() {
+        let mut message = cancelled_lesson(5, local(16, 18, 0))
+            .message(evening(), Some(&timetables()))
+            .unwrap();
+        assert_eq!(message.body, "Math on Friday (period 3) is canceled.");
+        assert_eq!(
+            serde_json::to_value(&message.later).unwrap(),
+            serde_json::json!([
+                { "from": "2026-12-17", "body": "Math tomorrow (period 3) is canceled." },
+                { "from": "2026-12-18", "body": "Math today (period 3) is canceled." },
+            ])
+        );
+        assert!(message.shorten());
+        assert_eq!(message.expires, Expiry::InGroup(local(18, 0, 0)));
+        assert!(message.shorten());
+        assert_eq!(message.expires, Expiry::InGroup(local(17, 0, 0)));
+        assert!(!message.shorten());
+        assert_eq!(message.expires, Expiry::InGroup(local(17, 0, 0)));
+        assert_eq!(message.body, "Math on Friday (period 3) is canceled.");
     }
 
     #[test]
@@ -419,6 +662,7 @@ mod tests {
                 Alert {
                     title: "Klasse",
                     body,
+                    later: &[],
                     target: Target::of(Some(Uuid::nil()), None),
                     image: None,
                 },
@@ -457,6 +701,7 @@ mod tests {
         let alert = |body| Alert {
             title: "Klasse",
             body,
+            later: &[],
             target: Target::of(Some(Uuid::nil()), None),
             image: Some("https://res.cloudinary.com/cloud/image/upload/avatar".to_owned()),
         };

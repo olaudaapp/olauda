@@ -37,7 +37,7 @@ it('keeps the key on token rotation but replaces it for another account', async 
   registerPush('first');
   await vi.waitFor(() =>
     expect(mocks.put).toHaveBeenCalledWith('/user/push', {
-      body: { token: 'updated', platform: 'iosDebug', key },
+      body: { token: 'updated', platform: 'iosDebug', key, rewords: true },
     }),
   );
   await forgetPush();

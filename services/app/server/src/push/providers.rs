@@ -1,7 +1,7 @@
 use super::{PushPlatform, PushRegistration};
 use anyhow::{Context, Result};
 use base64::{Engine, prelude::BASE64_STANDARD};
-use chrono::Utc;
+use chrono::{DateTime, TimeDelta, Utc};
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use pkcs8::{PrivateKeyInfo, SecretDocument};
 use reqwest::{Client, Response, StatusCode};
@@ -11,6 +11,9 @@ use std::time::Duration;
 use tokio::sync::Mutex;
 
 const GOOGLE_TOKEN: &str = "https://oauth2.googleapis.com/token";
+
+/// Firebase rejects anything longer. Apple keeps a notification for 30 days.
+pub const LONGEST_STORAGE: TimeDelta = TimeDelta::days(28);
 
 pub struct Providers {
     http: Client,
@@ -100,7 +103,13 @@ impl Providers {
         }))
     }
 
-    pub async fn send(&self, device: &PushRegistration, sealed: &str) -> Outcome {
+    /// A device that stays offline until `expires` never gets the notification.
+    pub async fn send(
+        &self,
+        device: &PushRegistration,
+        sealed: &str,
+        expires: DateTime<Utc>,
+    ) -> Outcome {
         let provider = match device.platform {
             PushPlatform::Android => self.google.as_ref(),
             _ => self.apple.as_ref(),
@@ -109,7 +118,7 @@ impl Providers {
             return Outcome::Done;
         };
         // Transport errors can contain the APNs URL, including its device token.
-        match provider.send(&self.http, device, sealed).await {
+        match provider.send(&self.http, device, sealed, expires).await {
             Ok(response) => classify(response).await,
             Err(_) => {
                 tracing::warn!("Push provider request failed");
@@ -164,7 +173,10 @@ impl Provider {
         http: &Client,
         device: &PushRegistration,
         sealed: &str,
+        expires: DateTime<Utc>,
     ) -> Result<Response> {
+        let now = Utc::now();
+        let stored = storage_seconds(expires, now);
         let request = match &self.destination {
             Destination::Firebase { project } => http
                 .post(format!(
@@ -172,7 +184,7 @@ impl Provider {
                 ))
                 .json(&json!({"message": {
                     "token": device.token, "data": {"sealed": sealed},
-                    "android": {"priority": "HIGH", "ttl": "3600s"}
+                    "android": {"priority": "HIGH", "ttl": format!("{stored}s")}
                 }})),
             Destination::Apple { sandbox, .. } => {
                 let host = if *sandbox {
@@ -188,7 +200,7 @@ impl Provider {
                 http.post(format!("https://{host}/3/device/{}", device.token))
                     .header("apns-topic", topic)
                     .header("apns-push-type", "alert")
-                    .header("apns-expiration", Utc::now().timestamp() + 3600)
+                    .header("apns-expiration", now.timestamp() + stored)
                     .json(&json!({
                         "aps": {"alert": {"body": "Olauda"}, "mutable-content": 1, "sound": "default"},
                         "sealed": sealed
@@ -197,6 +209,13 @@ impl Provider {
         };
         Ok(request.bearer_auth(self.bearer(http).await?).send().await?)
     }
+}
+
+/// Firebase rejects a negative time as well.
+fn storage_seconds(expires: DateTime<Utc>, now: DateTime<Utc>) -> i64 {
+    (expires - now)
+        .clamp(TimeDelta::zero(), LONGEST_STORAGE)
+        .num_seconds()
 }
 
 async fn classify(response: Response) -> Outcome {
@@ -218,5 +237,18 @@ async fn classify(response: Response) -> Outcome {
         Outcome::Retry
     } else {
         Outcome::Done
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_notification_is_stored_until_it_expires_but_no_longer_than_firebase_allows() {
+        let now = Utc::now();
+        assert_eq!(storage_seconds(now + TimeDelta::minutes(5), now), 300);
+        assert_eq!(storage_seconds(now + TimeDelta::days(60), now), 2_419_200);
+        assert_eq!(storage_seconds(now - TimeDelta::minutes(1), now), 0);
     }
 }

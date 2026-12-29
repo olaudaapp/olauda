@@ -7,7 +7,8 @@ use crate::{
     common::{locale::Locale, school_week::is_weekday},
     schedule::timetable::{Timetables, day_in_week, lesson_span, monday_of, weekday_of},
 };
-use chrono::{Datelike, NaiveDate, NaiveDateTime, Weekday};
+use chrono::{Datelike, Days, NaiveDate, NaiveDateTime, NaiveTime, Weekday};
+use serde::Serialize;
 
 /// When a lesson takes place: its day and its periods.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -18,13 +19,13 @@ pub struct Slot {
 }
 
 impl Slot {
-    /// Once its last period ended; once its day passed where the group's
-    /// periods have no readable times.
-    fn is_over(self, now: NaiveDateTime, timetables: &Timetables) -> bool {
+    /// The start of its first and the end of its last period. Where the
+    /// group's periods have no readable times, only the end of its day is known.
+    fn span(self, timetables: &Timetables) -> (Option<NaiveDateTime>, NaiveDateTime) {
         let times = timetables.times_on(self.date);
         match lesson_span(&times, weekday_of(self.date), self.period, self.periods) {
-            Some((_, ends)) => self.date.and_time(ends) <= now,
-            None => self.date < now.date(),
+            Some((starts, ends)) => (Some(self.date.and_time(starts)), self.date.and_time(ends)),
+            None => (None, midnight(self.date + Days::new(1))),
         }
     }
 }
@@ -50,6 +51,13 @@ pub enum Outcome<'a> {
     Room(&'a str),
     /// Nothing that can be named.
     Changed,
+}
+
+/// What the message says from a day on.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Wording {
+    pub from: NaiveDate,
+    pub body: String,
 }
 
 /// The lesson as the timetable plans it, in the week of the change.
@@ -112,13 +120,21 @@ impl<'a> LessonChange<'a> {
         })
     }
 
-    /// Whether the lesson already took place, where it was moved to as well.
-    pub fn is_over(&self, now: NaiveDateTime, timetables: &Timetables) -> bool {
-        self.planned.is_over(now, timetables)
-            && match self.outcome {
-                Outcome::Moved(moved) => moved.is_over(now, timetables),
-                _ => true,
-            }
+    /// Until when the message helps, in the group's wall-clock time: the
+    /// lesson's next start, whether planned or moved to, or its end once it
+    /// runs. `None` when it already took place, where it was moved to as well.
+    pub fn expires(&self, now: NaiveDateTime, timetables: &Timetables) -> Option<NaiveDateTime> {
+        let moved = match self.outcome {
+            Outcome::Moved(moved) => Some(moved),
+            _ => None,
+        };
+        let spans = [Some(self.planned), moved]
+            .into_iter()
+            .flatten()
+            .map(|slot| slot.span(timetables));
+        let (starts, ends): (Vec<_>, Vec<_>) = spans.unzip();
+        let next = |times: Vec<NaiveDateTime>| times.into_iter().filter(|time| *time > now).min();
+        next(starts.into_iter().flatten().collect()).or_else(|| next(ends))
     }
 
     pub fn message(&self, locale: Locale, today: NaiveDate) -> String {
@@ -143,8 +159,34 @@ impl<'a> LessonChange<'a> {
     }
 }
 
+/// What a message says instead on later days, until it expires: today's
+/// "tomorrow" is "today" by then.
+pub fn later_wordings(
+    today: NaiveDate,
+    expires: NaiveDateTime,
+    message: impl Fn(NaiveDate) -> String,
+) -> Vec<Wording> {
+    let mut said = message(today);
+    today
+        .iter_days()
+        .skip(1)
+        .take_while(|day| midnight(*day) < expires)
+        .filter_map(|from| {
+            let body = message(from);
+            (body != said).then(|| {
+                said.clone_from(&body);
+                Wording { from, body }
+            })
+        })
+        .collect()
+}
+
 fn day_of_week(week_start: NaiveDate, weekday: i32) -> Option<NaiveDate> {
     is_weekday(weekday).then(|| day_in_week(week_start, weekday))
+}
+
+pub fn midnight(day: NaiveDate) -> NaiveDateTime {
+    day.and_time(NaiveTime::MIN)
 }
 
 /// The day as said within the coming week: today, tomorrow or its weekday.
@@ -310,7 +352,6 @@ mod tests {
         group::dto::ScheduleConfigDto,
         schedule::timetable::{Timetable, tests::timetable},
     };
-    use chrono::NaiveTime;
 
     /// A Wednesday.
     fn today() -> NaiveDate {
@@ -465,22 +506,69 @@ mod tests {
         let timetables = with_times(ScheduleConfigDto::default());
         let at = |hour, minute| today().and_time(NaiveTime::from_hms_opt(hour, minute, 0).unwrap());
         let today_cancelled = LessonChange::of(planned(this_week(), 3, 1), cancelled()).unwrap();
-        assert!(!today_cancelled.is_over(at(10, 0), &timetables));
-        assert!(today_cancelled.is_over(at(10, 15), &timetables));
+        assert!(today_cancelled.expires(at(10, 0), &timetables).is_some());
+        assert_eq!(today_cancelled.expires(at(10, 15), &timetables), None);
         let yesterday = LessonChange::of(planned(this_week(), 2, 1), cancelled()).unwrap();
-        assert!(yesterday.is_over(at(7, 0), &timetables));
+        assert_eq!(yesterday.expires(at(7, 0), &timetables), None);
         let moved_to_friday = Some(Change {
             weekday: Some("5"),
             ..change()
         });
         let moved = LessonChange::of(planned(this_week(), 2, 1), moved_to_friday).unwrap();
-        assert!(!moved.is_over(at(12, 0), &timetables));
+        assert!(moved.expires(at(12, 0), &timetables).is_some());
         let unreadable = with_times(ScheduleConfigDto {
             start_time: "soon".to_owned(),
             ..ScheduleConfigDto::default()
         });
-        assert!(!today_cancelled.is_over(at(23, 0), &unreadable));
-        assert!(yesterday.is_over(at(0, 0), &unreadable));
+        assert!(today_cancelled.expires(at(23, 0), &unreadable).is_some());
+        assert_eq!(yesterday.expires(at(0, 0), &unreadable), None);
+    }
+
+    #[test]
+    fn each_later_day_that_changes_the_wording_gets_its_own_until_it_expires() {
+        let later = |planned, change, expires: NaiveDateTime| {
+            let lesson = LessonChange::of(planned, change).unwrap();
+            later_wordings(today(), expires, |day| lesson.message(Locale::En, day))
+                .into_iter()
+                .map(|wording| (wording.from.to_string(), wording.body))
+                .collect::<Vec<_>>()
+        };
+        let says = |from: &str, body: &str| (from.to_owned(), body.to_owned());
+        let day = |date: &str| midnight(date.parse().unwrap());
+
+        let in_two_weeks = NaiveDate::from_ymd_opt(2026, 12, 28).unwrap();
+        assert_eq!(
+            later(planned(in_two_weeks, 2, 1), cancelled(), day("2026-12-30")),
+            [
+                says("2026-12-21", "Math next week (period 3) is canceled."),
+                says("2026-12-23", "Math on Tuesday (period 3) is canceled."),
+                says("2026-12-28", "Math tomorrow (period 3) is canceled."),
+                says("2026-12-29", "Math today (period 3) is canceled."),
+            ]
+        );
+        // Already past, but moved to a day ahead.
+        let moved_to_friday = Some(Change {
+            weekday: Some("5"),
+            ..change()
+        });
+        assert_eq!(
+            later(
+                planned(this_week(), 3, 1),
+                moved_to_friday,
+                day("2026-12-19")
+            ),
+            [
+                says(
+                    "2026-12-17",
+                    "Math on Wednesday (period 3) is now tomorrow in period 3."
+                ),
+                says(
+                    "2026-12-18",
+                    "Math on Wednesday (period 3) is now today in period 3."
+                ),
+            ]
+        );
+        assert!(later(planned(this_week(), 3, 1), cancelled(), day("2026-12-17")).is_empty());
     }
 
     #[test]

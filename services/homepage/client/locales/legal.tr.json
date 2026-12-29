@@ -233,7 +233,7 @@
             "Doğrulanmayan kayıtlar 2 gün sonra doğrulama kodunun süresi dolunca silinir.",
             "Şifre sıfırlama veya belirleme kodları 30 dakika geçerlidir. 24 saat sonra silinir ve o zamana kadar adres başına gönderilen kod sayısını sınırlamak için kullanılır. E-posta adresini değiştirme kodları için de aynısı geçerlidir; bunlar yeni adresle birlikte saklanır.",
             "IP adresi ve tarayıcı tanımlayıcısı dahil oturum verileri son kullanımdan yaklaşık 7 gün sonra silinir.",
-            "Bir cihazın bildirim kaydı çıkış yaptığında, oturumun sona erdiğinde veya uygulama 30 gün boyunca açılmadığında silinir. Henüz iletilmemiş bildirimler en geç bir saat sonra silinir.",
+            "Bir cihazın bildirim kaydı çıkış yaptığında, oturumun sona erdiğinde veya uygulama 30 gün boyunca açılmadığında silinir. Bildirimler Olauda’nın sunucusundan en geç bir saat sonra silinir. Cihazına ulaşılamıyorsa Google veya Apple bildirimleri, cihazına yeniden ulaşılana kadar şifrelenmiş olarak saklar: en fazla 24 saat, tek bir ders değiştiyse o ders yapılana kadar, ancak en fazla 28 gün.",
             "Takvim aboneliğinin bağlantısı, sen onu yenileyene veya silene, gruptan ayrılana ya da hesabını silene kadar saklanır.",
             "Asistan sen bağlantıyı kesene veya 7 gün boyunca Olauda’yı kullanmayana kadar bağlı kalır. Kimsenin bağlamadığı asistanın kaydı bir gün sonra silinir.",
             "Etkinlik günlüğü 28, güvenlik günlüğü 90 gün sonra silinir. Hesaba yönelik saldırılar bazen haftalar sonra fark edilir.",

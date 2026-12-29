@@ -57,7 +57,10 @@ async function sync(userId: string): Promise<void> {
       : id === 'com.olauda.app.debug'
         ? 'iosDebug'
         : 'ios';
-  await unwrap(api.PUT('/user/push', { body: { token, platform, key } }));
+  // This build's native part shows a later day's wording (`bodyToday`).
+  await unwrap(
+    api.PUT('/user/push', { body: { token, platform, key, rewords: true } }),
+  );
 }
 
 function refresh(): void {
