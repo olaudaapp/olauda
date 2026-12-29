@@ -1,8 +1,20 @@
+use super::provider::Provider;
 use crate::{auth::dto::must_be_accepted, common::locale::Locale};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 use validator::Validate;
+
+/// A sign-up with Google or Apple that waits for the user to accept the terms.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingProviderSignUpDto {
+    pub provider: Provider,
+    /// The address no account uses yet. Missing when Apple hides the user's
+    /// own: they would not recognize the one it made up.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+}
 
 /// Finishes a sign-up with Google or Apple.
 #[derive(Debug, Deserialize, Validate, ToSchema)]

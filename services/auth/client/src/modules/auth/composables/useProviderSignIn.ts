@@ -2,7 +2,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import api, { unwrap } from '@/api/client';
-import type { Provider } from '@/api/schema';
+import type { PendingProviderSignUpDto, Provider } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import i18n from '@/i18n';
 import { authErrorMessage } from '@/modules/auth/utils/authErrors';
@@ -12,8 +12,8 @@ import {
 } from '@/modules/auth/utils/authorization';
 import { parseProvider } from '@/modules/auth/utils/providers';
 
-/** The provider whose sign-up waits for the terms, or `null`. */
-const signUpProvider = ref<Provider | null>(null);
+/** The sign-up with a provider that waits for the terms, or `null`. */
+const pendingSignUp = ref<PendingProviderSignUpDto | null>(null);
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -70,6 +70,14 @@ export function useProviderSignIn() {
     await router.replace({ query });
   }
 
+  async function showPendingSignUp(provider: Provider): Promise<void> {
+    try {
+      pendingSignUp.value = await unwrap(api.GET('/auth/pending-signup'));
+    } catch (err: unknown) {
+      useToast().error(authErrorMessage(err, t(FAILURE_KEYS[provider])));
+    }
+  }
+
   /**
    * The server's redirect is a full page load, so the auth client calls this
    * once with the landing URL. A sign-in that needed nothing more went on to
@@ -94,7 +102,7 @@ export function useProviderSignIn() {
         break;
 
       case 'signup-required':
-        signUpProvider.value = provider;
+        void showPendingSignUp(provider);
         break;
 
       case 'error': {
@@ -124,7 +132,7 @@ export function useProviderSignIn() {
   async function signUp(provider: Provider): Promise<ActionResult> {
     try {
       await unwrap(postSignUp(provider));
-      signUpProvider.value = null;
+      pendingSignUp.value = null;
       return { ok: true };
     } catch (err: unknown) {
       return {
@@ -135,11 +143,11 @@ export function useProviderSignIn() {
   }
 
   function closeSignUpModal(): void {
-    signUpProvider.value = null;
+    pendingSignUp.value = null;
   }
 
   return {
-    signUpProvider,
+    pendingSignUp,
     initiateSignIn,
     handleProviderReturn,
     signUp,

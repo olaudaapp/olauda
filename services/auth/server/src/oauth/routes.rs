@@ -12,6 +12,7 @@ fn per_client_pace() -> rate_limit::ClientRateLimit {
 /// Signing in and up with Google and Apple at the auth client.
 pub fn auth_client_router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
+        .routes(routes!(get_pending_sign_up))
         .routes(routes!(initiate_google_oauth))
         .routes(routes!(sign_up_with_google))
         .routes(routes!(handle_google_callback))

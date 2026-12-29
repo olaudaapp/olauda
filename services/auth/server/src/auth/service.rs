@@ -13,11 +13,15 @@ use crate::{
         account::{EmailCode, SecondFactorProof},
         client::ClientInfo,
         email::{EmailService, SecurityNotice},
+        extractors::MfaPending,
         jwt::JwtService,
         locale::Locale,
         password::{hash_password, validate_password_strength, verify_password},
     },
-    config::{MFA_PENDING_COOKIE, MFA_PENDING_TTL, PASSWORD_RESET_TTL},
+    config::{
+        LAST_SIGN_IN_COOKIE, LAST_SIGN_IN_TTL, MFA_PENDING_COOKIE, MFA_PENDING_TTL,
+        PASSWORD_RESET_TTL,
+    },
     error::{AppError, AppResult, AuthFailure},
     mfa::{
         recovery_codes::RecoveryCodeHasher,
@@ -193,7 +197,7 @@ impl AuthService {
         if mfa_required {
             let mfa_token = self
                 .jwt
-                .sign_mfa_pending(user_id, email, MFA_PENDING_TTL)
+                .sign_mfa_pending(user_id, email, method, MFA_PENDING_TTL)
                 .map_err(|e| AppError::internal(e.to_string()))?;
 
             return Ok(LoginResult::MfaRequired(
@@ -249,6 +253,7 @@ impl AuthService {
         self.open_session(
             jar,
             user_id,
+            method,
             &[method.auth_method()],
             json!({ "method": method.as_str() }),
             client,
@@ -258,11 +263,12 @@ impl AuthService {
 
     /// Records the sign-in and starts the browser's session in one
     /// transaction, so a session never exists without its entry in the
-    /// security log.
+    /// security log. The browser remembers `method`, the first factor.
     async fn open_session(
         &self,
         jar: CookieJar,
         user_id: Uuid,
+        method: SignInMethod,
         methods: &[AuthMethod],
         sign_in: serde_json::Value,
         client: &ClientInfo,
@@ -295,7 +301,7 @@ impl AuthService {
 
         tx.commit().await?;
 
-        Ok(jar)
+        Ok(jar.add(last_sign_in_cookie(method)))
     }
 
     /// Finishes a sign-in with the second factor. Returns how many recovery
@@ -304,9 +310,10 @@ impl AuthService {
         &self,
         jar: CookieJar,
         proof: &SecondFactorProof,
-        user_id: Uuid,
+        pending: &MfaPending,
         client: &ClientInfo,
     ) -> AppResult<(CookieJar, Option<usize>)> {
+        let user_id = pending.user_id;
         let check =
             second_factor::check(&self.db, self.second_factor_keys(), user_id, proof, client)
                 .await?;
@@ -319,7 +326,7 @@ impl AuthService {
             Verified::RecoveryCode { .. } => SecondFactorKind::RecoveryCode,
         };
         let jar = self
-            .finish_two_factor_sign_in(jar, user_id, kind, client)
+            .finish_two_factor_sign_in(jar, pending, kind, client)
             .await?;
 
         let recovery_codes_left = match verified {
@@ -338,17 +345,18 @@ impl AuthService {
     pub async fn finish_two_factor_sign_in(
         &self,
         jar: CookieJar,
-        user_id: Uuid,
+        pending: &MfaPending,
         kind: SecondFactorKind,
         client: &ClientInfo,
     ) -> AppResult<CookieJar> {
-        self.refuse_suspended(user_id, ("secondFactor", kind.as_str()), client)
+        self.refuse_suspended(pending.user_id, ("secondFactor", kind.as_str()), client)
             .await?;
 
         let jar = self
             .open_session(
                 jar,
-                user_id,
+                pending.user_id,
+                pending.method,
                 &[kind.auth_method(), AuthMethod::MultiFactor],
                 json!({ "secondFactor": kind.as_str() }),
                 client,
@@ -1115,6 +1123,20 @@ impl LoginResult {
     }
 }
 
+/// Tells the next visitor of the sign-in page how this browser last signed in.
+/// The page reads it itself, so it is not `HttpOnly`; it names no one. Set by
+/// the server because Safari drops what scripts store after seven days.
+fn last_sign_in_cookie(method: SignInMethod) -> Cookie<'static> {
+    let mut c = Cookie::new(LAST_SIGN_IN_COOKIE, method.as_str());
+    c.set_secure(true);
+    c.set_path("/");
+    c.set_same_site(SameSite::Lax);
+    c.set_max_age(cookie::time::Duration::seconds(
+        LAST_SIGN_IN_TTL.as_secs() as i64
+    ));
+    c
+}
+
 fn mfa_pending_cookie(token: String) -> Cookie<'static> {
     let mut c = Cookie::new(MFA_PENDING_COOKIE, token);
     c.set_http_only(true);
@@ -1157,6 +1179,16 @@ fn password_fingerprint(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_sign_in_page_can_read_how_the_browser_last_signed_in() {
+        let cookie = last_sign_in_cookie(SignInMethod::Google);
+
+        assert_eq!(cookie.value(), "google");
+        assert_ne!(cookie.http_only(), Some(true));
+        assert_eq!(cookie.secure(), Some(true));
+        assert_eq!(cookie.path(), Some("/"));
+    }
 
     #[test]
     fn the_fingerprint_changes_with_the_password() {

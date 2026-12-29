@@ -8,6 +8,7 @@ import { useProviderSignIn } from '@/modules/auth/composables/useProviderSignIn'
 import { usePasskeySignIn } from '@/modules/auth/composables/usePasskeySignIn';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 import { continueAuthorization } from '@/modules/auth/utils/authorization';
+import { parseLastSignIn } from '@/modules/auth/utils/lastSignIn';
 import { useI18n } from 'vue-i18n';
 
 const AuthConfirmSignUpForm = defineAsyncComponent(
@@ -17,6 +18,7 @@ const AuthConfirmSignUpForm = defineAsyncComponent(
 const router = useRouter();
 const { t } = useI18n();
 const { initiateSignIn } = useProviderSignIn();
+const lastSignIn = parseLastSignIn(document.cookie);
 
 const {
   email,
@@ -61,7 +63,11 @@ async function handleSubmit() {
           {{ t('auth.sign_in.title') }}
         </h1>
         <p class="text-sm text-on-ghost-muted mt-2!">
-          {{ t('auth.sign_in.description') }}
+          {{
+            lastSignIn
+              ? t(`auth.sign_in.last_method.${lastSignIn}`)
+              : t('auth.sign_in.description')
+          }}
         </p>
       </div>
 

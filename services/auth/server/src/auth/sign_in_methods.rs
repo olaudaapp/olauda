@@ -7,10 +7,12 @@ use crate::{
     error::{AppError, AppResult, AuthFailure},
     oidc::browser_session::AuthMethod,
 };
+use serde::{Deserialize, Serialize};
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum SignInMethod {
     Password,
     Passkey,

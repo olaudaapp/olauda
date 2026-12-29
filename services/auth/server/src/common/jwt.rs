@@ -1,4 +1,4 @@
-use crate::{config::Config, error::AppError};
+use crate::{auth::sign_in_methods::SignInMethod, config::Config, error::AppError};
 use anyhow::Context;
 use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use serde::{Deserialize, Serialize};
@@ -30,6 +30,8 @@ pub(crate) fn hs256_validation() -> Validation {
 pub struct MfaPendingClaims {
     pub sub: String,
     pub email: String,
+    /// The first factor, which the second one completes.
+    pub method: SignInMethod,
     pub purpose: String,
     pub iat: u64,
     pub exp: u64,
@@ -68,11 +70,13 @@ impl JwtService {
         &self,
         user_id: Uuid,
         email: &str,
+        method: SignInMethod,
         ttl: Duration,
     ) -> anyhow::Result<String> {
         let claims = MfaPendingClaims {
             sub: user_id.to_string(),
             email: email.to_string(),
+            method,
             purpose: "mfa_pending".into(),
             iat: now_secs(),
             exp: exp_secs(ttl),
@@ -138,6 +142,7 @@ mod tests {
         let claims = MfaPendingClaims {
             sub: Uuid::new_v4().to_string(),
             email: "user@example.com".into(),
+            method: SignInMethod::Password,
             purpose: "mfa_pending".into(),
             iat: now_secs(),
             exp,

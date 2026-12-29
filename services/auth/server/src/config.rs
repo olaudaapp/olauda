@@ -299,6 +299,9 @@ pub const AUTHORIZATION_REQUEST_TTL: Duration = Duration::from_secs(30 * 60);
 /// recommends at most ten minutes).
 pub const AUTHORIZATION_CODE_TTL: Duration = Duration::from_secs(60);
 pub const ID_TOKEN_TTL: Duration = Duration::from_secs(5 * 60);
+/// How long a browser remembers how the user last signed in. It has to outlast
+/// the school holidays, in which the sessions run out.
+pub const LAST_SIGN_IN_TTL: Duration = Duration::from_secs(365 * 24 * 60 * 60);
 pub const MFA_PENDING_TTL: Duration = Duration::from_secs(5 * 60);
 pub const PASSWORD_RESET_TTL: Duration = Duration::from_secs(15 * 60);
 pub const PASSWORD_RESET_CODE_TTL: Duration = Duration::from_secs(30 * 60);
@@ -328,6 +331,8 @@ pub fn chrono_ttl(ttl: Duration) -> chrono::TimeDelta {
 // Secure, host-only and on `/`, so no subdomain can set or read it. Browsers
 // accept Secure cookies from http://localhost, so development needs no TLS.
 pub const BROWSER_SESSION_COOKIE: &str = "__Host-auth_session";
+/// The auth client reads it under this name (`lastSignIn.ts`).
+pub const LAST_SIGN_IN_COOKIE: &str = "__Host-last_sign_in";
 pub const MFA_PENDING_COOKIE: &str = "__Host-mfa_pending";
 pub const OAUTH_STATE_COOKIE: &str = "__Host-oauth_state";
 pub const OAUTH_PENDING_COOKIE: &str = "__Host-oauth_pending";

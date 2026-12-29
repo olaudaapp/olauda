@@ -138,6 +138,25 @@ pub async fn handle_apple_callback(
     (jar, Redirect::temporary(&url))
 }
 
+/// The sign-up a callback left waiting for the terms, so the user sees which
+/// address it is for. It is never part of the redirect: addresses would end up
+/// in browser histories and logs.
+#[utoipa::path(
+    get,
+    path = "/auth/pending-signup",
+    tag = "oauth",
+    responses((status = 200, body = PendingProviderSignUpDto)),
+)]
+pub async fn get_pending_sign_up(
+    State(s): State<AppState>,
+    jar: CookieJar,
+) -> AppResult<Json<PendingProviderSignUpDto>> {
+    let pending = OAuthService::from_state(&s)
+        .pending_sign_up(jar.get(OAUTH_PENDING_COOKIE).map(|c| c.value()))?;
+
+    Ok(Json(pending.into()))
+}
+
 /// Finishes a Google sign-up the callback could not complete on its own: the
 /// user has to accept the terms before an account is created.
 #[utoipa::path(

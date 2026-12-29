@@ -17,18 +17,18 @@ const BaseToast = defineAsyncComponent(
   () => import('@/common/components/BaseToast.vue'),
 );
 
-const { signUpProvider, handleProviderReturn, closeSignUpModal } =
+const { pendingSignUp, handleProviderReturn, closeSignUpModal } =
   useProviderSignIn();
 const toast = useToast();
 
-const signUpModalMounted = ref(!!signUpProvider.value);
+const signUpModalMounted = ref(!!pendingSignUp.value);
 const toastMounted = ref(toast.toasts.length > 0);
 // One weight for every icon that asks for none of its own.
 setLucideProps({ strokeWidth: 1.8 });
 
 if (!signUpModalMounted.value) {
-  const stop = watch(signUpProvider, (provider) => {
-    if (!provider) return;
+  const stop = watch(pendingSignUp, (signUp) => {
+    if (!signUp) return;
     signUpModalMounted.value = true;
     stop();
   });
@@ -60,7 +60,7 @@ onMounted(() => {
 
     <AuthProviderSignUpModal
       v-if="signUpModalMounted"
-      :provider="signUpProvider"
+      :pending="pendingSignUp"
       @signed-up="continueAuthorization"
       @cancel="closeSignUpModal"
     />

@@ -1000,6 +1000,37 @@
         }
       }
     },
+    "/auth/pending-signup": {
+      "get": {
+        "tags": [
+          "oauth"
+        ],
+        "summary": "The sign-up a callback left waiting for the terms, so the user sees which\naddress it is for. It is never part of the redirect: addresses would end up\nin browser histories and logs.",
+        "operationId": "get_pending_sign_up",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingProviderSignUpDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/google": {
       "get": {
         "tags": [
@@ -4900,6 +4931,25 @@
           "attempts": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "PendingProviderSignUpDto": {
+        "type": "object",
+        "description": "A sign-up with Google or Apple that waits for the user to accept the terms.",
+        "required": [
+          "provider"
+        ],
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address no account uses yet. Missing when Apple hides the user's\nown: they would not recognize the one it made up."
           }
         }
       },

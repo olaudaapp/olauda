@@ -219,10 +219,11 @@
         {
           "title": "Cookies et stockage local",
           "paragraphs": [
-            "Seuls les cookies et le stockage local techniquement nécessaires ou destinés à conserver tes préférences sont utilisés (art. 25, par. 2, nº 2 TDDDG). Aucun cookie de suivi ou de publicité n’est utilisé."
+            "Seuls les cookies et le stockage local techniquement nécessaires, destinés à conserver tes préférences ou à te rappeler ta dernière façon de te connecter sont utilisés (art. 25, par. 2, nº 2 TDDDG). Aucun cookie de suivi ou de publicité n’est utilisé."
           ],
           "items": [
             "L’application et la connexion utilisent __Host-session (session web, 7 jours renouvelés pendant l’utilisation), __Host-login (connexion en cours, 30 minutes), __Host-auth_session (session sur les pages de connexion, 12 heures), __Host-mfa_pending (deuxième facteur, 5 minutes), __Host-oauth_state et __Host-oauth_pending (Google ou Apple, 10 et 15 minutes) et __Host-account_action (modification de la sécurité, 30 minutes).",
+            "Les pages de connexion utilisent __Host-last_sign_in (ta dernière façon de te connecter, par exemple avec Google ou un mot de passe, 1 an). Cette information y est seulement affichée et n’indique pas qui tu es.",
             "Le navigateur conserve la langue, le thème, la dernière heure de renouvellement de session, les messages que tu as masqués, tes derniers choix dans la recherche (jusqu’à ce que tu les effaces) et, jusqu’à ta connexion, le lien d’invitation ouvert (24 heures maximum). Si tu demandes une invitation, il conserve aussi son lien et une clé qui ne permet qu’à toi de rejoindre le groupe (14 jours maximum).",
             "Les pages de connexion et l’application retiennent, jusqu’à la fermeture de l’onglet, la page à laquelle tu reviens après la connexion ou la modification d’un paramètre de sécurité.",
             "Sur iOS et Android, la connexion et, si tu autorises les notifications, la clé qui les chiffre restent dans le trousseau iOS ou le Keystore Android jusqu’à la déconnexion. Sur iPhone et iPad, l’application retient aussi quels groupes figurent dans la recherche de l’appareil. La langue, le thème, les messages masqués, les recherches récentes et les liens avec lesquels tu demandes une invitation sont conservés comme sur le web.",

@@ -1,4 +1,8 @@
-use super::{apple, dto::OAuthCallbackQuery, provider::Provider};
+use super::{
+    apple,
+    dto::{OAuthCallbackQuery, PendingProviderSignUpDto},
+    provider::Provider,
+};
 use crate::{
     account_actions::{dto::AccountAction, service::AccountActionService},
     auth::{
@@ -102,6 +106,8 @@ struct OAuthStateClaims {
 struct ProviderProfile {
     subject: String,
     email: String,
+    /// Apple made the address up to hide the user's own.
+    email_hidden: bool,
 }
 
 /// The part of a token endpoint's answer this server reads.
@@ -111,7 +117,7 @@ struct TokenResponse {
 }
 
 /// The claims of an ID token this server reads. Google and Apple both send
-/// `email_verified`, Apple sometimes as the string `"true"`.
+/// `email_verified`, only Apple `is_private_email`.
 #[derive(serde::Deserialize)]
 struct IdTokenClaims {
     iss: String,
@@ -119,18 +125,20 @@ struct IdTokenClaims {
     sub: String,
     exp: i64,
     email: Option<String>,
-    email_verified: Option<EmailVerified>,
+    email_verified: Option<BoolClaim>,
+    is_private_email: Option<BoolClaim>,
     nonce: Option<String>,
 }
 
+/// Apple sends its flags sometimes as the string `"true"`.
 #[derive(serde::Deserialize)]
 #[serde(untagged)]
-enum EmailVerified {
+enum BoolClaim {
     Flag(bool),
     Text(String),
 }
 
-impl EmailVerified {
+impl BoolClaim {
     fn is_true(&self) -> bool {
         match self {
             Self::Flag(flag) => *flag,
@@ -193,8 +201,18 @@ pub struct OAuthPendingClaims {
     pub provider: Provider,
     pub subject: String,
     pub email: String,
+    pub email_hidden: bool,
     pub iat: u64,
     pub exp: u64,
+}
+
+impl From<OAuthPendingClaims> for PendingProviderSignUpDto {
+    fn from(pending: OAuthPendingClaims) -> Self {
+        Self {
+            provider: pending.provider,
+            email: (!pending.email_hidden).then_some(pending.email),
+        }
+    }
 }
 
 pub struct OAuthService {
@@ -573,19 +591,27 @@ impl OAuthService {
         c
     }
 
-    /// The identity the provider's callback verified for a sign-up, if the
-    /// pending cookie has not expired and came from that provider.
+    /// The identity a provider's callback verified for a sign-up, if the
+    /// pending cookie has not expired.
+    pub fn pending_sign_up(&self, token: Option<&str>) -> AppResult<OAuthPendingClaims> {
+        token
+            .and_then(|token| {
+                decode_pending_claims(token, self.config.oauth_pending_jwt_secret.as_bytes())
+            })
+            .ok_or_else(authentication_failed)
+    }
+
+    /// The pending sign-up, if it came from that provider.
     pub fn verify_pending_cookie(
         &self,
         token: Option<&str>,
         provider: Provider,
     ) -> AppResult<OAuthPendingClaims> {
-        token
-            .and_then(|token| {
-                decode_pending_claims(token, self.config.oauth_pending_jwt_secret.as_bytes())
-            })
-            .filter(|pending| pending.provider == provider)
-            .ok_or_else(|| AppError::Unauthorized("Authentication failed.".into()))
+        let pending = self.pending_sign_up(token)?;
+        if pending.provider != provider {
+            return Err(authentication_failed());
+        }
+        Ok(pending)
     }
 
     fn auth(&self) -> AuthService {
@@ -957,15 +983,15 @@ impl OAuthService {
             return Err(AppError::Unauthorized("ID token expired.".into()));
         }
 
-        let verified = claims
-            .email_verified
-            .as_ref()
-            .is_some_and(EmailVerified::is_true);
+        let holds = |claim: &Option<BoolClaim>| claim.as_ref().is_some_and(BoolClaim::is_true);
+        let verified = holds(&claims.email_verified);
+        let email_hidden = holds(&claims.is_private_email);
         match claims.email {
             Some(email) if !email.is_empty() && !claims.sub.is_empty() && verified => {
                 Ok(ProviderProfile {
                     subject: claims.sub,
                     email,
+                    email_hidden,
                 })
             }
             _ => Err(AppError::Unauthorized(
@@ -1016,6 +1042,7 @@ impl OAuthService {
             provider,
             subject: profile.subject.clone(),
             email: profile.email.to_lowercase(),
+            email_hidden: profile.email_hidden,
             iat: now,
             exp: now + PENDING_COOKIE_TTL_SECS,
         })
@@ -1074,6 +1101,10 @@ struct SignInAccount {
     user_id: Uuid,
     email: String,
     mfa_required: bool,
+}
+
+fn authentication_failed() -> AppError {
+    AppError::Unauthorized("Authentication failed.".into())
 }
 
 fn decode_pending_claims(token: &str, secret: &[u8]) -> Option<OAuthPendingClaims> {
@@ -1186,6 +1217,7 @@ mod tests {
             provider,
             subject: "subject".into(),
             email: "user@example.com".into(),
+            email_hidden: false,
             iat: now,
             exp: now + PENDING_COOKIE_TTL_SECS,
         };
@@ -1225,6 +1257,24 @@ mod tests {
                 .verify_pending_cookie(Some(&apple), Provider::Google)
                 .is_err()
         );
+    }
+
+    #[test]
+    fn a_pending_sign_up_shows_only_an_address_the_user_knows() {
+        let shown = |email_hidden| {
+            PendingProviderSignUpDto::from(OAuthPendingClaims {
+                provider: Provider::Apple,
+                subject: "subject".into(),
+                email: "user@example.com".into(),
+                email_hidden,
+                iat: 0,
+                exp: 0,
+            })
+            .email
+        };
+
+        assert_eq!(shown(false).as_deref(), Some("user@example.com"));
+        assert_eq!(shown(true), None);
     }
 
     #[tokio::test]
@@ -1269,7 +1319,7 @@ mod tests {
     }
 
     #[test]
-    fn apple_may_send_email_verified_as_text() {
+    fn apple_may_send_its_flags_as_text() {
         let claims = decode_id_token_claims(&id_token(json!({
             "iss": "https://appleid.apple.com",
             "aud": "com.olauda.signin",
@@ -1277,11 +1327,13 @@ mod tests {
             "exp": 4_102_444_800_i64,
             "email": "abc@privaterelay.appleid.com",
             "email_verified": "true",
+            "is_private_email": "true",
             "nonce": "nonce",
         })))
         .unwrap();
 
         assert!(claims.email_verified.unwrap().is_true());
+        assert!(claims.is_private_email.unwrap().is_true());
         assert!(
             !decode_id_token_claims(&id_token(json!({
                 "iss": "https://accounts.google.com",

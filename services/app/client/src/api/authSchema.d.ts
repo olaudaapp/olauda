@@ -445,6 +445,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/pending-signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The sign-up a callback left waiting for the terms, so the user sees which
+         *     address it is for. It is never part of the redirect: addresses would end up
+         *     in browser histories and logs.
+         */
+        get: operations["get_pending_sign_up"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/google": {
         parameters: {
             query?: never;
@@ -2048,6 +2069,15 @@ export interface components {
             /** Format: int32 */
             attempts: number;
         };
+        /** @description A sign-up with Google or Apple that waits for the user to accept the terms. */
+        PendingProviderSignUpDto: {
+            provider: components["schemas"]["Provider"];
+            /**
+             * @description The address no account uses yet. Missing when Apple hides the user's
+             *     own: they would not recognize the one it made up.
+             */
+            email?: string | null;
+        };
         /**
          * @description Google or Apple.
          * @enum {string}
@@ -2496,6 +2526,7 @@ export type PasskeyRegistrationDto = components['schemas']['PasskeyRegistrationD
 export type PasskeySummary = components['schemas']['PasskeySummary'];
 export type PasswordReauthDto = components['schemas']['PasswordReauthDto'];
 export type PasswordReset = components['schemas']['PasswordReset'];
+export type PendingProviderSignUpDto = components['schemas']['PendingProviderSignUpDto'];
 export type Provider = components['schemas']['Provider'];
 export type ProviderSignUpDto = components['schemas']['ProviderSignUpDto'];
 export type RecoveryCodeRecord = components['schemas']['RecoveryCodeRecord'];
@@ -3337,6 +3368,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_pending_sign_up: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingProviderSignUpDto"];
+                };
             };
             /** @description The request failed */
             default: {

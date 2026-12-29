@@ -1,5 +1,6 @@
 use crate::{
     account_actions::service::{AccountActionService, ActiveAccountAction},
+    auth::sign_in_methods::SignInMethod,
     common::tokens::{self, ACCESS_TOKEN_TYPE, ACCOUNTS_SCOPE, Expected, ServiceClaims},
     config::{MFA_PENDING_COOKIE, REAUTH_WINDOW, chrono_ttl},
     error::{AppError, AppResult},
@@ -191,6 +192,7 @@ where
 #[derive(Debug, Clone)]
 pub struct MfaPending {
     pub user_id: Uuid,
+    pub method: SignInMethod,
     pub expires_at: DateTime<Utc>,
 }
 
@@ -231,6 +233,7 @@ where
 
         Ok(MfaPending {
             user_id,
+            method: claims.method,
             expires_at,
         })
     }

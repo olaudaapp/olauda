@@ -8,6 +8,7 @@ use crate::{
     common::{
         client::ClientInfo,
         email::{EmailService, SecurityNotice},
+        extractors::MfaPending,
         names::DisplayName,
     },
     config::{PASSKEY_CEREMONY_TTL, chrono_ttl},
@@ -416,20 +417,20 @@ impl PasskeyService {
     pub async fn finish_second_factor(
         &self,
         jar: CookieJar,
-        user_id: Uuid,
+        pending: &MfaPending,
         challenge_id: Uuid,
         credential: &PublicKeyCredential,
         client: &ClientInfo,
     ) -> AppResult<CookieJar> {
         let rejection = SecurityEvent::new(SecurityEventKind::SecondFactorFailed)
-            .user(user_id)
+            .user(pending.user_id)
             .client(client)
             .metadata(json!({ "factor": SecondFactorKind::Passkey.as_str() }));
-        self.finish_bound_authentication(user_id, challenge_id, credential, rejection)
+        self.finish_bound_authentication(pending.user_id, challenge_id, credential, rejection)
             .await?;
 
         self.auth
-            .finish_two_factor_sign_in(jar, user_id, SecondFactorKind::Passkey, client)
+            .finish_two_factor_sign_in(jar, pending, SecondFactorKind::Passkey, client)
             .await
     }
 

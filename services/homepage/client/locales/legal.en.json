@@ -217,10 +217,11 @@
         {
           "title": "Cookies and local storage",
           "paragraphs": [
-            "We only use cookies and local storage that are technically necessary or that store a setting you chose (Section 25(2) no. 2 TDDDG). We do not use tracking or advertising cookies."
+            "We only use cookies and local storage that are technically necessary, that store a setting you chose, or that remind you how you last signed in (Section 25(2) no. 2 TDDDG). We do not use tracking or advertising cookies."
           ],
           "items": [
             "App and sign-in: __Host-session (your session in the web app, 7 days, renewed while you use it), __Host-login (a sign-in in progress, 30 minutes), __Host-auth_session (your sign-in on Olauda’s sign-in pages, 12 hours), __Host-mfa_pending (5 minutes, during the two-factor prompt), __Host-oauth_state and __Host-oauth_pending (10 and 15 minutes, during sign-in with Google or Apple), __Host-account_action (30 minutes, while you change a security setting).",
+            "Sign-in pages: __Host-last_sign_in (how you last signed in, such as with Google or a password, 1 year). It is only shown to you there and doesn’t say who you are.",
             "App, local browser storage: language, colour scheme, time of the last session renewal, notices you have hidden, what you last chose in search (until you clear it) and, until you are signed in, an opened invite link (at most 24 hours). If you ask for an invite, also its link and a key that lets only you join with it (at most 14 days).",
             "Sign-in pages and app, until you close the tab: which page you return to after signing in or changing a security setting.",
             "Apps for iOS and Android: your sign-in and, if you allow notifications, the key that encrypts them in the Keychain (iOS) or Keystore (Android) until you sign out; on iPhone and iPad, which groups are included in the device’s search; language, colour scheme, hidden notices, recent searches and links with which you ask for an invite as in the web app.",

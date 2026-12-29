@@ -217,10 +217,11 @@
         {
           "title": "Çerezler ve yerel depolama",
           "paragraphs": [
-            "Yalnızca teknik olarak gerekli veya seçtiğin bir ayarı saklayan çerezler ve yerel depolama kullanılır (TDDDG md. 25/2 no. 2). Reklam veya takip çerezleri kullanılmaz."
+            "Yalnızca teknik olarak gerekli olan, seçtiğin bir ayarı saklayan veya en son nasıl oturum açtığını hatırlatan çerezler ve yerel depolama kullanılır (TDDDG md. 25/2 no. 2). Reklam veya takip çerezleri kullanılmaz."
           ],
           "items": [
             "Uygulama ve oturum açma için __Host-session (web oturumu, kullanırken yenilenen 7 gün), __Host-login (devam eden giriş, 30 dakika), __Host-auth_session (oturum açma sayfalarındaki oturum, 12 saat), __Host-mfa_pending (ikinci faktör, 5 dakika), __Host-oauth_state ve __Host-oauth_pending (Google veya Apple ile giriş, 10 ve 15 dakika) ve __Host-account_action (güvenlik ayarı değişikliği, 30 dakika) kullanılır.",
+            "Oturum açma sayfalarında __Host-last_sign_in (en son nasıl oturum açtığın, örneğin Google veya şifre ile, 1 yıl) kullanılır. Bu bilgi yalnızca orada gösterilir ve kim olduğunu belirtmez.",
             "Tarayıcı dil, renk teması, oturumun son yenilenme zamanı, gizlediğin uyarılar, aramada son seçtiklerin (sen temizleyene kadar) ve oturum açana kadar açtığın davet bağlantısını (en fazla 24 saat) yerel olarak saklar. Davet istersen bunun bağlantısını ve yalnızca senin katılmanı sağlayan bir anahtarı da saklar (en fazla 14 gün).",
             "Oturum açma sayfaları ve uygulama, oturum açtıktan veya bir güvenlik ayarını değiştirdikten sonra hangi sayfaya döneceğini sekmeyi kapatana kadar hatırlar.",
             "iOS ve Android uygulamalarında oturum bilgilerin ve bildirimlere izin verdiysen onları şifreleyen anahtar, çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. iPhone ve iPad’de hangi grupların cihaz aramasında yer aldığı da saklanır. Dil, renk teması, gizlenen uyarılar, son aramalar ve davet istediğin bağlantılar web uygulamasındaki gibi saklanır.",
