@@ -323,17 +323,11 @@ pub async fn import_schedule_image(
         &normalized,
         group.group_type,
         group.dalton_enabled,
-        config,
         &existing_subjects,
     )
     .await?;
 
-    let plan = import::plan_provisioning(
-        &raw,
-        group.group_type,
-        group.dalton_enabled,
-        &existing_subjects,
-    );
+    let plan = import::plan_provisioning(&raw, group.group_type, &existing_subjects);
 
     let mut created_subjects = Vec::new();
     let mut created_courses = 0usize;
@@ -350,7 +344,7 @@ pub async fn import_schedule_image(
                     tc.user.user_id,
                     &planned_subject.name,
                     Some(planned_subject.category),
-                    planned_subject.is_dalton,
+                    false,
                 )
                 .await
             {
@@ -408,10 +402,9 @@ pub async fn import_schedule_image(
     let all_subjects = all_subjects.as_deref().unwrap_or(&existing_subjects);
 
     let imported = import::finalize(
-        raw,
+        &raw,
         group.dalton_enabled,
         config,
-        &existing_subjects,
         all_subjects,
         &plan,
         import::ProvisionedOutcome {

@@ -1,6 +1,7 @@
-//! Extracts a full weekly timetable—subjects, courses, daily times/breaks,
-//! and lessons—from an uploaded image using `gemini-helium` at `low`
-//! thinking with structured JSON output.
+//! Reads a timetable off a picture with `gemini-helium` at `low` thinking. The
+//! model first copies the periods and lessons, line by line, and then says what
+//! the codes in them stand for. Times, slots and new subjects and courses are
+//! worked out from that here, so the model never has to calculate.
 
 use super::dto::{
     CourseDto, DetectedScheduleConfigDto, ImportedLessonDto, ImportedScheduleDto, SubjectDto,
@@ -19,7 +20,7 @@ use crate::{
 };
 use chrono::{NaiveTime, Timelike};
 use serde::Deserialize;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use uuid::Uuid;
 
 const MAX_IMPORTED_LESSONS: usize = 250;
@@ -30,99 +31,193 @@ const MAX_BREAK_MINS: i32 = 180;
 const ROOM_MAX_CHARS: usize = 100;
 const MAX_NEW_SUBJECTS: usize = 40;
 const MAX_NEW_COURSES_PER_SUBJECT: usize = 30;
+const DALTON: &str = "dalton";
 
+const READING_RULES: &str = r#"You turn a picture of a school timetable into data for a school app. It can be a photo, a scan or a screenshot of a printed plan, a handwritten plan or a timetable app. A whole class relies on the result, so it has to say what the picture says: no lesson missing, none made up. If the picture shows no timetable, leave every list empty.
+
+# Reading the picture
+- Weekdays are on one side of the grid and periods on the other, either way round. Five columns without names are Monday to Friday.
+- A lesson lasts as long as its box is big, even if its text stands in only one of the periods. Follow the lines of the grid, not the position of the text.
+- Breaks, lunch and free time are not lessons, even where they have a box of their own.
+- Tell from the whole plan which text is the subject, the teacher, the room and the class; every school orders them differently. Names of classes and years (7b, 10A, Q1) and footnote numbers are none of the first three.
+- A plan has one abbreviation for each subject, so the others tell what an unclear one means. Where Ek is Erdkunde, Ge is Geschichte; Sp beside SM and SW for sport is Spanisch; a gym speaks for sport.
+- Notes or a numbered legend beside the grid belong to it: they give full names, rooms and weeks for what is short or cut off in a cell.
+- Printed plans cut off text that does not fit, often without a sign. If most rooms look like A206 and some like A10 or A-1, those have lost their end and name no real room. Take the whole text from another lesson of the same course, but only if it begins the same (A108, not A306), or from the legend. Otherwise end it with "…" (A10…).
+- Leave a lesson out if its subject cannot be read ("...", covered, blurred). Never guess one.
+- Timetable apps show one particular week. A cancelled lesson (struck through, crossed out, grey) still belongs to the timetable, and a substituted one counts as the usual lesson. Ignore events, trips and holidays."#;
+
+const ANSWER_RULES: &str = r#"# Answer
+A JSON object with these three lists, in this order.
+
+## periods
+Every period of the grid in order, without breaks, as `number | start | end`: the number as printed (0 too; count from 1 if there are none) and the times as 24-hour HH:MM, left empty where the picture shows none. If it shows only starts, work out the ends: all lessons are equally long, mostly 45 minutes. For example "1 | 08:00 | 08:45".
+
+## lessons
+Every lesson, going through the grid day by day, as `day | periods | code | room | week`:
+- day: 1 for Monday to 7 for Sunday.
+- periods: the printed number, or first and last such as 1-2. The same lesson in neighbouring periods is one entry.
+- code: the subject as printed, plus the teacher or number if that is what tells courses apart. The same course always has the same code.
+- room: empty if there is none. Never one that is cut off without completing it or ending it with "…".
+- week: empty for a lesson of every week, as nearly all are. Where a plan alternates between two weeks, A for lessons of only the first (A, 1, odd, ungerade, impaire) and B for lessons of only the second. Lessons that take turns in one cell are separate entries. If there is a grid for each week, a lesson that is in both is one entry without a week.
+For example "1 | 1-2 | M | A104" or "3 | 5 | Sp | | B".
+
+## subjects
+What the codes stand for: every subject once, with `name`, `category`, `code` and `courses`. The lessons of a subject without courses use its `code`. In a subject with courses `code` is null, and every course is `code | name | type`.
+- name: one of these keys where the plan means that subject: art, biology, chemistry, cs (Informatik), elective (WPU, WPF, Wahlpflicht), english, enrichment, ethics, french, geography (Erdkunde), german, history, homeroom (Klassenstunde, Klassenrat), italian, latin, math, music, pe (Sport), philosophy, physics, politics (Politik, PW, PoWi), religion, russian, science (NaWi), social_studies (GeWi), spanish, theater (Darstellendes Spiel), turkish.
+- Any other subject keeps the name the school gives it, written out in the language of the plan: SoWi is "Sozialwissenschaften", Päd "Pädagogik", GSP "Geschichte und Politische Bildung".
+- Abbreviations are short for words in the language of the plan. In a German one Spanisch is Spa, Sn or S, so es is some other subject. If you are not sure what an abbreviation stands for, use it as printed, for subjects and courses alike."#;
+
+const DALTON_RULE: &str = r#"
+- Dalton, Flex and self-study periods are a subject named "dalton" without courses."#;
+
+/// Members of a class only pick among the courses of one subject, so what runs
+/// side by side has to become that. Without courses, everyone would see all.
+const SCHOOL_CLASS_RULES: &str = r#"# This group is one school class
+- category `core`: the whole class has the lesson together. No courses, and the teacher does not matter.
+- category `elective`: groups of the class that are taught at the same time. Every student attends exactly one of them, and the app can only ask which if they are courses of ONE subject. So what stands side by side in one cell becomes one subject with a course each:
+  - Religion, Ethik and Philosophie at the same time: subject `religion` with courses such as "Evangelisch", "Katholisch", "Ethik".
+  - Latein, Französisch and Spanisch at the same time: a subject "2. Fremdsprache" with a course for each language.
+  - Wahlpflicht or differentiation choices: subject `elective` with a course for each choice.
+  - One subject in groups, such as maths in levels or sport for girls and boys: that subject with a course for each group, named after what tells them apart.
+  Languages, religions and electives that a cell names in one breath ("Frz. / Rus.", "Religion / Ethik") are such a choice as well: one lesson and one course for each.
+- category `extra`: voluntary, or only for some students (AG, choir, Förderunterricht, DaZ, LRS). A student attends it or not, so it needs at least one course, named after what it is.
+- Two teachers for the same lesson in the same room are one lesson.
+- Courses have no type: "Rev | Evangelisch"."#;
+
+/// `mandatory` is kept to what really everyone takes: members cannot finish
+/// choosing their courses without one of every mandatory subject.
+const YEAR_GROUP_RULES: &str = r#"# This group is a whole year of the upper secondary level
+Every student puts their own timetable together from courses, so every line of a cell is a course. Every subject has at least one, also if it is the only one, since a lesson without a course would be everybody's.
+- name: what tells the course apart from the others of its subject and type: the teacher as printed, or the printed number if no teacher is shown. Two courses of one teacher that the plan prints differently get what differs added: CH-GK1 KS and CH-GK2 KS are "KS 1" and "KS 2". Two that it prints the same stay one here, since the app tells them apart. Never repeat the subject or the type in it.
+- type: `lk` (Leistungskurs), `gk` (Grundkurs) or `zk` (Zusatzkurs). It can be written out (LK1, L1, M-GK2) or hidden in the spelling: many schools write Leistungskurse in capitals and Grundkurse in small letters (E / e, BI1 / bi1). A z added to the subject (GZ1, de-z) stands for Zusatzkurs. Leistungskurse take place about five periods a week, Grundkurse two to four. If nothing tells, `gk`. For example "E KS | KS | lk".
+- Names that differ only because one is cut off (SH and SHR) are one course, named in full (SHR).
+- category `mandatory`: only what every single student has to take, which is german, math and pe. Nobody can finish choosing courses without one course of every mandatory subject.
+- category `optional`: every other subject, also if many take it.
+- category `zk`: Zusatzkurse. They are a subject of their own, such as "Geschichte Zusatzkurs", since a subject of another category has no `zk` courses."#;
+
+/// The model's answer. Periods, lessons and courses are lines with a `|`
+/// between their parts: as objects they took three times the tokens, and the
+/// member waited accordingly longer.
 #[derive(Debug, Deserialize)]
 pub struct RawScheduleImport {
     #[serde(default)]
+    periods: Vec<String>,
+    #[serde(default)]
+    lessons: Vec<String>,
+    #[serde(default)]
     subjects: Vec<RawSubject>,
-    #[serde(default)]
-    new_courses: Vec<RawAttachedCourse>,
-    #[serde(default)]
-    schedule_config: Option<RawScheduleConfig>,
-    #[serde(default)]
-    lessons: Vec<RawLesson>,
-    #[serde(default)]
-    total_slots: Option<i32>,
 }
 
 #[derive(Debug, Deserialize)]
 struct RawSubject {
-    key: String,
     name: String,
     #[serde(default)]
     category: Option<String>,
+    /// What the lessons of the subject go by, unless its courses have codes.
     #[serde(default)]
-    is_dalton: bool,
+    code: Option<String>,
     #[serde(default)]
-    courses: Vec<RawCourse>,
+    courses: Vec<String>,
 }
 
-#[derive(Debug, Deserialize)]
-struct RawCourse {
-    key: String,
-    name: String,
-    #[serde(default)]
-    course_type: Option<String>,
+/// The parts of a line, empty where it ends early.
+fn parts<const N: usize>(line: &str) -> [&str; N] {
+    let mut parts = line.split('|').map(str::trim);
+    std::array::from_fn(|_| parts.next().unwrap_or_default())
 }
 
-#[derive(Debug, Deserialize)]
-struct RawAttachedCourse {
-    key: String,
-    subject_key: String,
-    name: String,
-    #[serde(default)]
-    course_type: Option<String>,
+/// `number | start | end`, the times in minutes since midnight.
+#[derive(Debug, Clone, Copy)]
+struct ReadPeriod {
+    number: i32,
+    start: Option<i32>,
+    end: Option<i32>,
 }
 
-#[derive(Debug, Deserialize)]
-struct RawScheduleConfig {
-    #[serde(default)]
-    start_time: Option<String>,
-    #[serde(default)]
-    lesson_duration_mins: Option<i32>,
-    #[serde(default)]
-    total_slots: Option<i32>,
-    #[serde(default)]
-    breaks: Option<Vec<RawBreak>>,
-    #[serde(default)]
-    day_breaks: Option<Vec<RawDayBreaks>>,
+impl ReadPeriod {
+    fn from_line(line: &str) -> Option<Self> {
+        let [number, start, end] = parts(line);
+        Some(Self {
+            number: number.parse().ok()?,
+            start: parse_time(start),
+            end: parse_time(end),
+        })
+    }
 }
 
-#[derive(Debug, Deserialize)]
-struct RawBreak {
-    after_slot: i32,
-    duration_mins: i32,
-}
-
-#[derive(Debug, Deserialize)]
-struct RawDayBreaks {
+/// `day | periods | code | room | week`, the periods by their printed numbers.
+#[derive(Debug)]
+struct ReadLesson<'a> {
     day: i32,
-    #[serde(default)]
-    breaks: Vec<RawBreak>,
-}
-
-#[derive(Debug, Deserialize)]
-struct RawLesson {
-    day: i32,
-    slot: i32,
-    #[serde(default = "default_duration")]
-    duration: i32,
-    #[serde(default)]
+    first: i32,
+    last: i32,
+    code: &'a str,
     room: Option<String>,
-    #[serde(default, alias = "subject_id")]
-    subject_key: Option<String>,
-    #[serde(default, alias = "course_id")]
-    course_key: Option<String>,
-    #[serde(default)]
-    subject_label: Option<String>,
-    #[serde(default)]
-    is_dalton: bool,
-    #[serde(default)]
-    ab_week: Option<String>,
+    ab_week: Option<AbWeek>,
 }
 
-const fn default_duration() -> i32 {
-    1
+impl<'a> ReadLesson<'a> {
+    fn takes_place(&self, day: i32, period: i32) -> bool {
+        self.day == day && (self.first..=self.last).contains(&period)
+    }
+
+    /// The first and last period of what is in `band`. Where two courses follow
+    /// each other, they look like one long lesson.
+    fn stretches_in(&self, band: &Band) -> Vec<(i32, i32)> {
+        let mut stretches: Vec<(i32, i32)> = Vec::new();
+        for period in (self.first..=self.last).filter(|period| band.contains(&(self.day, *period)))
+        {
+            match stretches.last_mut() {
+                Some((_, last)) if *last + 1 == period => *last = period,
+                _ => stretches.push((period, period)),
+            }
+        }
+        stretches
+    }
+
+    fn from_line(line: &'a str) -> Option<Self> {
+        let [day, periods, code, room, week] = parts(line);
+        let (first, last) = periods.split_once(['-', '–']).unwrap_or((periods, periods));
+        let lesson = Self {
+            day: day.parse().ok()?,
+            first: first.trim().parse().ok()?,
+            last: last.trim().parse().ok()?,
+            code,
+            room: clean_room(room),
+            ab_week: parse_ab_week(week),
+        };
+        let valid = is_weekday(lesson.day)
+            && lesson.first >= 0
+            && lesson.last >= lesson.first
+            && !lesson.code.is_empty();
+        valid.then_some(lesson)
+    }
+}
+
+/// `code | name | type`
+#[derive(Debug, Clone)]
+struct ReadCourse<'a> {
+    code: &'a str,
+    name: DisplayName,
+    course_type: Option<CourseType>,
+    /// When its lessons are, if some of the code's are another course's.
+    band: Option<Band>,
+}
+
+/// Days and periods that have the same courses side by side.
+type Band = BTreeSet<(i32, i32)>;
+
+impl<'a> ReadCourse<'a> {
+    fn from_line(line: &'a str, group_type: GroupType, category: SubjectCategory) -> Option<Self> {
+        let [code, name, course_type] = parts(line);
+        let name = if name.is_empty() { code } else { name };
+        Some(Self {
+            code,
+            name: clean_display_name(name, COURSE_NAME_MAX_CHARS)?,
+            course_type: resolve_planned_course_type(group_type, category, course_type),
+            band: None,
+        })
+    }
 }
 
 /// A subject (and any courses under it) to create in the group before mapping
@@ -131,7 +226,6 @@ const fn default_duration() -> i32 {
 pub struct PlannedSubject {
     pub name: DisplayName,
     pub category: SubjectCategory,
-    pub is_dalton: bool,
     pub courses: Vec<PlannedCourse>,
 }
 
@@ -149,29 +243,56 @@ pub struct PlannedExistingCourse {
     pub course_type: Option<CourseType>,
 }
 
-/// All subjects and courses extracted from the image that do not exist in the
-/// group yet, plus lookup maps from model keys (`new_s0`, `new_c0`) to their
-/// normalized target names so lessons can resolve them after creation.
+/// All subjects and courses read off the picture that do not exist in the
+/// group yet, and what the codes in the lessons stand for once they do.
 #[derive(Debug, Default)]
 pub struct ProvisioningPlan {
     pub new_subjects: Vec<PlannedSubject>,
     pub courses_for_existing: Vec<PlannedExistingCourse>,
-    /// Model `subject_key` -> normalized subject name (lowercase lookup).
-    subject_key_names: HashMap<String, String>,
-    /// Model `subject_key` values that turned out to mean Dalton.
-    dalton_subject_keys: HashSet<String>,
-    /// Model `course_key` -> (normalized subject name, normalized course name).
-    course_key_names: HashMap<String, (String, String)>,
+    /// By code. "Frz. / Rus." stands for two courses, a lesson each.
+    meanings: BTreeMap<String, Vec<Meaning>>,
 }
 
-/// Calls `gemini-helium` at `low` thinking on `image` and returns the raw
-/// structured timetable extraction.
+impl ProvisioningPlan {
+    fn explain(&mut self, code: &str, meaning: Meaning) {
+        self.meanings
+            .entry(code.to_owned())
+            .or_default()
+            .push(meaning);
+    }
+
+    /// Many plans tell E, a Leistungskurs, from e, a Grundkurs, so the case only
+    /// goes unnoticed where no code has the right one.
+    fn meanings_of(&self, code: &str) -> &[Meaning] {
+        self.meanings
+            .get(code)
+            .or_else(|| {
+                let same = |known: &str| known.to_lowercase() == code.to_lowercase();
+                self.meanings
+                    .iter()
+                    .find_map(|(known, meanings)| same(known).then_some(meanings))
+            })
+            .map_or(&[], Vec::as_slice)
+    }
+}
+
+/// What a code stands for, by name since the rows may have yet to be created.
+#[derive(Debug, Clone)]
+enum Meaning {
+    Dalton,
+    Lesson {
+        subject: String,
+        course: Option<String>,
+        band: Option<Band>,
+    },
+}
+
+/// Asks the model for the timetable in `image`.
 pub async fn extract_raw_from_image(
     gemini: &Gemini,
     image: &NormalizedImage,
     group_type: GroupType,
     dalton_enabled: bool,
-    current_config: &ScheduleConfigDto,
     subjects: &[SubjectDto],
 ) -> AppResult<RawScheduleImport> {
     if !gemini.generation_configured() {
@@ -181,21 +302,14 @@ pub async fn extract_raw_from_image(
         });
     }
 
-    let prompt = build_prompt(group_type, dalton_enabled, current_config, subjects);
     gemini
         .interact_json(
             HELIUM_MODEL,
             vec![
                 InputContent::image(&image.bytes, image.encoding.mime_type()),
-                InputContent::text(prompt),
+                InputContent::text(request_text(subjects)),
             ],
-            Some(
-                "You analyze photos and screenshots of school timetables and return strictly \
-                 valid JSON matching the provided schema. Extract every visible weekly lesson, \
-                 the daily time grid (start time, lesson length, breaks, and periods per day) \
-                 when printed or clearly inferable, and every missing subject and course needed \
-                 to represent the timetable cleanly.",
-            ),
+            Some(&system_instruction(group_type, dalton_enabled)),
             Some("low"),
             response_schema(),
         )
@@ -215,250 +329,416 @@ pub async fn extract_raw_from_image(
         })
 }
 
+fn system_instruction(group_type: GroupType, dalton_enabled: bool) -> String {
+    let group_rules = match group_type {
+        GroupType::Regular => SCHOOL_CLASS_RULES,
+        GroupType::Abitur => YEAR_GROUP_RULES,
+    };
+    let dalton_rule = if dalton_enabled { DALTON_RULE } else { "" };
+    format!("{READING_RULES}\n\n{ANSWER_RULES}{dalton_rule}\n\n{group_rules}")
+}
+
+fn request_text(subjects: &[SubjectDto]) -> String {
+    use std::fmt::Write;
+
+    let mut out = "Read this timetable.".to_owned();
+    if subjects.is_empty() {
+        return out;
+    }
+    out.push_str(
+        " The group already has these subjects and courses. Where the plan means one of them, \
+         give it exactly this name and category:",
+    );
+    for subject in subjects {
+        let _ = write!(
+            out,
+            "\n- {:?}, category {}",
+            subject.name,
+            serde_json::json!(subject.category)
+        );
+        for (index, course) in subject.courses.iter().enumerate() {
+            let before = if index == 0 { ", courses " } else { ", " };
+            let _ = write!(out, "{before}{:?}", course.name);
+            if let Some(course_type) = course.course_type {
+                let _ = write!(out, " ({})", type_label(course_type));
+            }
+        }
+    }
+    out
+}
+
+/// Every property is required and none of the numbers is bounded, since not
+/// every model provider accepts more than that in a schema.
+fn response_schema() -> serde_json::Value {
+    let lines = serde_json::json!({ "type": "array", "items": { "type": "string" } });
+    serde_json::json!({
+        "type": "object",
+        "properties": {
+            "periods": lines,
+            "lessons": lines,
+            "subjects": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": { "type": "string" },
+                        "category": { "type": "string" },
+                        "code": { "type": ["string", "null"] },
+                        "courses": lines
+                    },
+                    "required": ["name", "category", "code", "courses"],
+                    "additionalProperties": false
+                }
+            }
+        },
+        "required": ["periods", "lessons", "subjects"],
+        "additionalProperties": false
+    })
+}
+
 /// Builds a deduplicated, validated plan of new subjects and courses to create
 /// from `raw` before finalizing lessons.
 pub fn plan_provisioning(
     raw: &RawScheduleImport,
     group_type: GroupType,
-    dalton_enabled: bool,
     existing_subjects: &[SubjectDto],
 ) -> ProvisioningPlan {
     let mut plan = ProvisioningPlan::default();
+    let lessons: Vec<ReadLesson> = raw
+        .lessons
+        .iter()
+        .filter_map(|line| ReadLesson::from_line(line))
+        .collect();
 
-    let mut existing_by_norm: HashMap<String, &SubjectDto> = HashMap::new();
-    let mut existing_by_key: HashMap<String, &SubjectDto> = HashMap::new();
-    for (i, subject) in existing_subjects.iter().enumerate() {
-        existing_by_key.insert(format!("s{i}"), subject);
-        existing_by_norm.insert(subject_dedup_key(&subject.name), subject);
+    for read in &raw.subjects {
+        plan_subject(&mut plan, read, &lessons, group_type, existing_subjects);
     }
-
-    // Track already-planned subjects by dedup key -> index in `plan.new_subjects`.
-    let mut planned_index: HashMap<String, usize> = HashMap::new();
-    // Track course names already existing or planned per subject dedup key.
-    let mut seen_courses: HashMap<String, HashSet<String>> = HashMap::new();
-    for subject in existing_subjects {
-        let subj_key = subject_dedup_key(&subject.name);
-        let set = seen_courses.entry(subj_key).or_default();
-        for course in &subject.courses {
-            set.insert(course.name.trim().to_lowercase());
-        }
-    }
-
-    for raw_sub in &raw.subjects {
-        let model_key = raw_sub.key.trim().to_ascii_lowercase();
-        let Some(canonical) = canonicalize_subject_name(&raw_sub.name) else {
-            continue;
-        };
-
-        if canonical.eq_ignore_ascii_case("dalton") {
-            if !model_key.is_empty() {
-                plan.dalton_subject_keys.insert(model_key);
-            }
-            continue;
-        }
-
-        let Some(display_name) = clean_display_name(&canonical, SUBJECT_NAME_MAX_CHARS) else {
-            continue;
-        };
-        let dedup_key = subject_dedup_key(display_name.as_str());
-
-        if !model_key.is_empty() {
-            plan.subject_key_names.insert(model_key, dedup_key.clone());
-        }
-
-        if let Some(existing) = existing_by_norm.get(&dedup_key) {
-            // Merge any newly spotted courses onto the existing subject.
-            let course_set = seen_courses.entry(dedup_key.clone()).or_default();
-            for raw_course in &raw_sub.courses {
-                if course_set.len() >= MAX_NEW_COURSES_PER_SUBJECT {
-                    break;
-                }
-                let course_type = resolve_planned_course_type(
-                    group_type,
-                    existing.category,
-                    &raw_course.course_type,
-                );
-                let Some(course_name) =
-                    normalize_planned_course_name(&raw_course.name, course_type, course_set)
-                else {
-                    continue;
-                };
-                let c_norm = course_name.as_str().to_lowercase();
-                let c_key = raw_course.key.trim().to_ascii_lowercase();
-                if !c_key.is_empty() {
-                    plan.course_key_names
-                        .insert(c_key, (dedup_key.clone(), c_norm.clone()));
-                }
-                if course_set.insert(c_norm) {
-                    plan.courses_for_existing.push(PlannedExistingCourse {
-                        subject_id: existing.id,
-                        name: course_name,
-                        course_type,
-                    });
-                }
-            }
-            continue;
-        }
-
-        let idx = if let Some(&idx) = planned_index.get(&dedup_key) {
-            idx
-        } else {
-            if plan.new_subjects.len() >= MAX_NEW_SUBJECTS {
-                continue;
-            }
-            let has_multiple_courses = raw_sub.courses.len() >= 2;
-            let category = resolve_planned_category(
-                group_type,
-                raw_sub.category.as_deref(),
-                has_multiple_courses,
-            );
-            let idx = plan.new_subjects.len();
-            plan.new_subjects.push(PlannedSubject {
-                name: display_name,
-                category,
-                is_dalton: dalton_enabled && raw_sub.is_dalton,
+    // A code the model forgot to explain still names its subject, so that no
+    // lesson is lost.
+    for lesson in &lessons {
+        if plan.meanings_of(lesson.code).is_empty() {
+            let forgotten = RawSubject {
+                name: lesson.code.to_owned(),
+                category: None,
+                code: Some(lesson.code.to_owned()),
                 courses: Vec::new(),
-            });
-            planned_index.insert(dedup_key.clone(), idx);
-            idx
-        };
-
-        let category = plan.new_subjects[idx].category;
-        let course_set = seen_courses.entry(dedup_key.clone()).or_default();
-        for raw_course in &raw_sub.courses {
-            if plan.new_subjects[idx].courses.len() >= MAX_NEW_COURSES_PER_SUBJECT {
-                break;
-            }
-            let course_type =
-                resolve_planned_course_type(group_type, category, &raw_course.course_type);
-            let Some(course_name) =
-                normalize_planned_course_name(&raw_course.name, course_type, course_set)
-            else {
-                continue;
             };
-            let c_norm = course_name.as_str().to_lowercase();
-            let c_key = raw_course.key.trim().to_ascii_lowercase();
-            if !c_key.is_empty() {
-                plan.course_key_names
-                    .insert(c_key, (dedup_key.clone(), c_norm.clone()));
-            }
-            if course_set.insert(c_norm) {
-                plan.new_subjects[idx].courses.push(PlannedCourse {
-                    name: course_name,
-                    course_type,
-                });
-            }
+            plan_subject(
+                &mut plan,
+                &forgotten,
+                &lessons,
+                group_type,
+                existing_subjects,
+            );
         }
-    }
-
-    // Courses attached explicitly to existing subjects (or newly planned ones).
-    for attached in &raw.new_courses {
-        let c_key = attached.key.trim().to_ascii_lowercase();
-        let target_key = attached.subject_key.trim().to_ascii_lowercase();
-
-        if let Some(existing) = existing_by_key.get(&target_key) {
-            let dedup_key = subject_dedup_key(&existing.name);
-            let course_type =
-                resolve_planned_course_type(group_type, existing.category, &attached.course_type);
-            let course_set = seen_courses.entry(dedup_key.clone()).or_default();
-            let Some(course_name) =
-                normalize_planned_course_name(&attached.name, course_type, course_set)
-            else {
-                continue;
-            };
-            let c_norm = course_name.as_str().to_lowercase();
-            if !c_key.is_empty() {
-                plan.course_key_names
-                    .insert(c_key, (dedup_key, c_norm.clone()));
-            }
-            if course_set.len() < MAX_NEW_COURSES_PER_SUBJECT && course_set.insert(c_norm) {
-                plan.courses_for_existing.push(PlannedExistingCourse {
-                    subject_id: existing.id,
-                    name: course_name,
-                    course_type,
-                });
-            }
-        } else if let Some(dedup_key) = plan.subject_key_names.get(&target_key).cloned()
-            && let Some(&idx) = planned_index.get(&dedup_key)
-        {
-            let category = plan.new_subjects[idx].category;
-            let course_type =
-                resolve_planned_course_type(group_type, category, &attached.course_type);
-            let course_set = seen_courses.entry(dedup_key.clone()).or_default();
-            let Some(course_name) =
-                normalize_planned_course_name(&attached.name, course_type, course_set)
-            else {
-                continue;
-            };
-            let c_norm = course_name.as_str().to_lowercase();
-            if !c_key.is_empty() {
-                plan.course_key_names
-                    .insert(c_key, (dedup_key, c_norm.clone()));
-            }
-            if plan.new_subjects[idx].courses.len() < MAX_NEW_COURSES_PER_SUBJECT
-                && course_set.insert(c_norm)
-            {
-                plan.new_subjects[idx].courses.push(PlannedCourse {
-                    name: course_name,
-                    course_type,
-                });
-            }
-        }
-    }
-
-    // Safety net: if a lesson carries a `subject_label` that the model forgot
-    // to list under `subjects`, plan a subject for it too so no lesson is lost.
-    for lesson in &raw.lessons {
-        if lesson.is_dalton {
-            continue;
-        }
-        let has_known_key = lesson
-            .subject_key
-            .as_deref()
-            .map(|k| k.trim().to_ascii_lowercase())
-            .is_some_and(|k| {
-                existing_by_key.contains_key(&k)
-                    || plan.subject_key_names.contains_key(&k)
-                    || plan.dalton_subject_keys.contains(&k)
-            });
-        if has_known_key {
-            continue;
-        }
-        let Some(label) = lesson
-            .subject_label
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-        else {
-            continue;
-        };
-        let Some(canonical) = canonicalize_subject_name(label) else {
-            continue;
-        };
-        if canonical.eq_ignore_ascii_case("dalton") {
-            continue;
-        }
-        let Some(display_name) = clean_display_name(&canonical, SUBJECT_NAME_MAX_CHARS) else {
-            continue;
-        };
-        let dedup_key = subject_dedup_key(display_name.as_str());
-        if existing_by_norm.contains_key(&dedup_key) || planned_index.contains_key(&dedup_key) {
-            continue;
-        }
-        if plan.new_subjects.len() >= MAX_NEW_SUBJECTS {
-            break;
-        }
-        let idx = plan.new_subjects.len();
-        plan.new_subjects.push(PlannedSubject {
-            name: display_name,
-            category: group_type.default_category(),
-            is_dalton: false,
-            courses: Vec::new(),
-        });
-        planned_index.insert(dedup_key, idx);
     }
 
     plan
+}
+
+fn plan_subject(
+    plan: &mut ProvisioningPlan,
+    read: &RawSubject,
+    lessons: &[ReadLesson],
+    group_type: GroupType,
+    existing_subjects: &[SubjectDto],
+) {
+    let subject_code = read
+        .code
+        .as_deref()
+        .map(str::trim)
+        .filter(|c| !c.is_empty());
+    let key = subject_key(&read.name);
+    if key == DALTON {
+        let codes = read.courses.iter().map(|line| parts::<1>(line)[0]);
+        for code in subject_code.into_iter().chain(codes) {
+            plan.explain(code, Meaning::Dalton);
+        }
+        return;
+    }
+    let name = built_in_subject_key(&read.name).unwrap_or(&read.name);
+    let Some(name) = clean_display_name(name, SUBJECT_NAME_MAX_CHARS) else {
+        return;
+    };
+
+    let existing = existing_subjects
+        .iter()
+        .find(|subject| subject_key(&subject.name) == key);
+    let planned = plan
+        .new_subjects
+        .iter()
+        .position(|subject| subject_key(subject.name.as_str()) == key);
+    let category = match (existing, planned) {
+        (Some(subject), _) => subject.category,
+        (None, Some(index)) => plan.new_subjects[index].category,
+        (None, None) => resolve_planned_category(
+            group_type,
+            read.category.as_deref(),
+            !read.courses.is_empty(),
+        ),
+    };
+
+    let mut courses: Vec<ReadCourse> = read
+        .courses
+        .iter()
+        .filter_map(|line| ReadCourse::from_line(line, group_type, category))
+        .collect();
+    let existing_courses = existing.map_or(&[][..], |subject| &subject.courses);
+    if group_type == GroupType::Abitur {
+        courses = split_by_band(&courses, lessons, existing_courses);
+    }
+    let names = unique_course_names(&courses, existing_courses);
+
+    let stored_name = match existing {
+        Some(subject) => subject.name.clone(),
+        None => name.as_str().to_owned(),
+    };
+    if let Some(code) = subject_code {
+        plan.explain(
+            code,
+            Meaning::Lesson {
+                subject: stored_name.clone(),
+                course: None,
+                band: None,
+            },
+        );
+    }
+    for (course, course_name) in courses.iter().zip(&names) {
+        plan.explain(
+            course.code,
+            Meaning::Lesson {
+                subject: stored_name.clone(),
+                course: Some(course_name.as_str().to_owned()),
+                band: course.band.clone(),
+            },
+        );
+    }
+
+    let new_courses = courses
+        .iter()
+        .zip(names)
+        .map(|(course, name)| (name, course.course_type));
+    if let Some(subject) = existing {
+        for (name, course_type) in new_courses {
+            let known = subject
+                .courses
+                .iter()
+                .any(|course| same_name(&course.name, name.as_str()))
+                || plan.courses_for_existing.iter().any(|course| {
+                    course.subject_id == subject.id
+                        && same_name(course.name.as_str(), name.as_str())
+                });
+            let added = plan
+                .courses_for_existing
+                .iter()
+                .filter(|course| course.subject_id == subject.id)
+                .count();
+            if !known && added < MAX_NEW_COURSES_PER_SUBJECT {
+                plan.courses_for_existing.push(PlannedExistingCourse {
+                    subject_id: subject.id,
+                    name,
+                    course_type,
+                });
+            }
+        }
+        return;
+    }
+
+    let index = match planned {
+        Some(index) => index,
+        None if plan.new_subjects.len() >= MAX_NEW_SUBJECTS => return,
+        None => {
+            plan.new_subjects.push(PlannedSubject {
+                name,
+                category,
+                courses: Vec::new(),
+            });
+            plan.new_subjects.len() - 1
+        }
+    };
+    let planned = &mut plan.new_subjects[index].courses;
+    for (name, course_type) in new_courses {
+        let known = planned
+            .iter()
+            .any(|course| same_name(course.name.as_str(), name.as_str()));
+        if !known && planned.len() < MAX_NEW_COURSES_PER_SUBJECT {
+            planned.push(PlannedCourse { name, course_type });
+        }
+    }
+}
+
+/// A plan often prints only the teacher for both of their courses in a subject,
+/// which models easily take for one. The courses of a year group run in bands,
+/// though: two of them have different neighbours, and each takes up as many
+/// periods as the subject's other courses.
+fn split_by_band<'a>(
+    courses: &[ReadCourse<'a>],
+    lessons: &[ReadLesson],
+    existing: &[CourseDto],
+) -> Vec<ReadCourse<'a>> {
+    // In two weeks, since some lessons take place only in every other.
+    let periods = |course: &ReadCourse, band: Option<&Band>| -> usize {
+        lessons
+            .iter()
+            .filter(|lesson| lesson.code == course.code)
+            .map(|lesson| {
+                let weeks = if lesson.ab_week.is_some() { 1 } else { 2 };
+                let own = (lesson.first..=lesson.last)
+                    .filter(|&period| band.is_none_or(|band| band.contains(&(lesson.day, period))));
+                own.count() * weeks
+            })
+            .sum()
+    };
+    let split = |course: &ReadCourse<'a>| {
+        let mut usual: Vec<usize> = courses
+            .iter()
+            .filter(|other| other.code != course.code && other.course_type == course.course_type)
+            .map(|other| periods(other, None))
+            .filter(|&periods| periods > 0)
+            .collect();
+        usual.sort_unstable();
+        let usual = usual
+            .get(usual.len() / 2)
+            .copied()
+            .unwrap_or(match course.course_type {
+                Some(CourseType::Lk) => 2 * 5,
+                _ => 2 * 3,
+            });
+        let bands = bands_of(course.code, lessons)?;
+        if bands.len() < 2 || bands.iter().any(|band| periods(course, Some(band)) < usual) {
+            return None;
+        }
+
+        let name = course.name.as_str();
+        let teacher = name.trim_end_matches(|c: char| c.is_ascii_digit() || c == ' ');
+        let is_known = |name: &str| existing.iter().any(|known| same_name(&known.name, name));
+        // The group uses it as one course already.
+        if is_known(name) && !is_known(&format!("{teacher} 2")) {
+            return None;
+        }
+        let numbered: Vec<ReadCourse> = bands
+            .into_iter()
+            .zip(1..)
+            .filter_map(|(band, number)| {
+                let name = format!("{teacher} {number}");
+                Some(ReadCourse {
+                    name: clean_display_name(&name, COURSE_NAME_MAX_CHARS)?,
+                    band: Some(band),
+                    ..course.clone()
+                })
+            })
+            .collect();
+        let is_taken = |name: &str| {
+            let mut others = courses.iter().filter(|other| other.code != course.code);
+            others.any(|other| same_name(other.name.as_str(), name))
+        };
+        let is_free = numbered.iter().all(|c| !is_taken(c.name.as_str()));
+        is_free.then_some(numbered)
+    };
+
+    courses
+        .iter()
+        .flat_map(|course| split(course).unwrap_or_else(|| vec![course.clone()]))
+        .collect()
+}
+
+/// When the lessons of a code are, together if they share a neighbour. `None` if
+/// one has no neighbour, which leaves open where it belongs.
+fn bands_of(code: &str, lessons: &[ReadLesson]) -> Option<Vec<Band>> {
+    let periods: Band = lessons
+        .iter()
+        .filter(|lesson| lesson.code == code)
+        .flat_map(|lesson| (lesson.first..=lesson.last).map(|period| (lesson.day, period)))
+        .collect();
+    let mut bands: Vec<(HashSet<&str>, Band)> = Vec::new();
+    for (day, period) in periods {
+        let mut neighbours: HashSet<&str> = lessons
+            .iter()
+            .filter(|other| other.code != code && other.takes_place(day, period))
+            .map(|other| other.code)
+            .collect();
+        if neighbours.is_empty() {
+            return None;
+        }
+        let mut band = Band::from([(day, period)]);
+        let (same, others): (Vec<_>, Vec<_>) = bands
+            .into_iter()
+            .partition(|(known, _)| !known.is_disjoint(&neighbours));
+        for (known, periods) in same {
+            neighbours.extend(known);
+            band.extend(periods);
+        }
+        bands = others;
+        bands.push((neighbours, band));
+    }
+    let mut bands: Vec<Band> = bands.into_iter().map(|(_, band)| band).collect();
+    bands.sort();
+    Some(bands)
+}
+
+/// The courses' names without their type, which the app shows beside them. A
+/// subject's names are unique, though: with an LK 1 and a GK 1, or an LK and a
+/// GK of the same teacher, they keep it. Two Grundkurse of one teacher get what
+/// tells their codes apart.
+fn unique_course_names(courses: &[ReadCourse], existing: &[CourseDto]) -> Vec<DisplayName> {
+    let short: Vec<String> = courses
+        .iter()
+        .map(|course| strip_redundant_course_type(course.name.as_str(), course.course_type))
+        .collect();
+    let ambiguous = courses.iter().zip(&short).any(|(course, name)| {
+        let others = courses
+            .iter()
+            .zip(&short)
+            .map(|(other, name)| (name.as_str(), other.course_type));
+        others
+            .chain(existing.iter().map(|c| (c.name.as_str(), c.course_type)))
+            .any(|(other, other_type)| same_name(other, name) && other_type != course.course_type)
+    });
+
+    courses
+        .iter()
+        .zip(short)
+        .map(|(course, short)| {
+            if existing
+                .iter()
+                .any(|c| same_name(&c.name, course.name.as_str()))
+            {
+                return course.name.clone();
+            }
+            let name = match course.course_type {
+                Some(course_type) if ambiguous => format!("{} {short}", type_label(course_type)),
+                _ => short,
+            };
+            let name = match difference_to_namesakes(course, courses) {
+                Some(difference) => format!("{name} {difference}"),
+                None => name,
+            };
+            clean_display_name(&name, COURSE_NAME_MAX_CHARS).unwrap_or_else(|| course.name.clone())
+        })
+        .collect()
+}
+
+/// What tells a course of a year group from others with its name and type: the
+/// number in its code, or the code itself. A code that is only cut off (SH and
+/// SHR) means the same course.
+fn difference_to_namesakes(course: &ReadCourse, courses: &[ReadCourse]) -> Option<String> {
+    course.course_type?;
+    let digits = |code: &str| -> String { code.chars().filter(char::is_ascii_digit).collect() };
+    let mut namesakes = courses
+        .iter()
+        .filter(|other| other.course_type == course.course_type)
+        .filter(|other| same_name(other.name.as_str(), course.name.as_str()))
+        .filter(|other| {
+            !other.code.starts_with(course.code) && !course.code.starts_with(other.code)
+        })
+        .peekable();
+    namesakes.peek()?;
+    let number = digits(course.code);
+    if !number.is_empty() && namesakes.all(|other| digits(other.code) != number) {
+        return Some(number);
+    }
+    let code = course.code.replace(course.name.as_str(), "");
+    Some(code.trim().to_owned())
 }
 
 /// Summary of what provisioning actually created in the group.
@@ -488,128 +768,106 @@ fn add_lesson(lessons: &mut Vec<ImportedLessonDto>, lesson: ImportedLessonDto) {
 /// Resolves all lessons and schedule configuration against the group's full
 /// subject list (existing + newly provisioned).
 pub fn finalize(
-    raw: RawScheduleImport,
+    raw: &RawScheduleImport,
     dalton_enabled: bool,
     current_config: &ScheduleConfigDto,
-    existing_subjects_before: &[SubjectDto],
-    all_subjects_after: &[SubjectDto],
+    all_subjects: &[SubjectDto],
     plan: &ProvisioningPlan,
     outcome: ProvisionedOutcome,
 ) -> ImportedScheduleDto {
-    let index = KeyIndex::build(existing_subjects_before, all_subjects_after, plan);
+    let read: Vec<ReadLesson> = raw
+        .lessons
+        .iter()
+        .filter_map(|line| ReadLesson::from_line(line))
+        .take(MAX_IMPORTED_LESSONS)
+        .collect();
+    // The app counts its slots from 1, so a period 0 only takes one if lessons
+    // are in it.
+    let shift = i32::from(read.iter().any(|lesson| lesson.first == 0));
 
     let mut lessons = Vec::new();
-    let mut unmatched_subjects = Vec::new();
-    let mut seen_unmatched: HashSet<String> = HashSet::new();
+    let mut unmatched_subjects: Vec<String> = Vec::new();
     let mut skipped_lessons = 0usize;
 
-    for entry in raw.lessons {
-        if lessons.len() >= MAX_IMPORTED_LESSONS {
-            break;
-        }
-        if !is_weekday(entry.day) || !(1..=MAX_SLOT).contains(&entry.slot) {
-            continue;
-        }
-        let max_duration = MAX_SLOT - entry.slot + 1;
-        let duration = entry.duration.clamp(1, max_duration);
-        let room = entry
-            .room
-            .map(|r| {
-                r.trim()
-                    .chars()
-                    .filter(|c| !c.is_control())
-                    .take(ROOM_MAX_CHARS)
-                    .collect::<String>()
-            })
-            .filter(|r| !r.is_empty());
-        let ab_week = entry.ab_week.as_deref().and_then(parse_ab_week);
-
-        let key_is_dalton = entry.subject_key.as_deref().is_some_and(|k| {
-            plan.dalton_subject_keys
-                .contains(&k.trim().to_ascii_lowercase())
-        });
-        let label_is_dalton = entry
-            .subject_label
-            .as_deref()
-            .is_some_and(|l| normalize_token(l) == "dalton");
-
-        if (entry.is_dalton || key_is_dalton || label_is_dalton) && dalton_enabled {
-            add_lesson(
-                &mut lessons,
-                ImportedLessonDto {
-                    day: entry.day,
-                    slot: entry.slot,
-                    duration,
-                    room,
+    for lesson in read {
+        for meaning in plan.meanings_of(lesson.code) {
+            let stretches = match meaning {
+                Meaning::Lesson {
+                    band: Some(band), ..
+                } => lesson.stretches_in(band),
+                _ => vec![(lesson.first, lesson.last)],
+            };
+            for (first, last) in stretches {
+                let slot = first + shift;
+                if slot > MAX_SLOT {
+                    continue;
+                }
+                let imported = ImportedLessonDto {
+                    day: lesson.day,
+                    slot,
+                    duration: (last - first + 1).min(MAX_SLOT - slot + 1),
+                    room: lesson.room.clone(),
                     subject_id: None,
                     subject_name: None,
                     course_id: None,
                     course_name: None,
-                    is_dalton: true,
-                    ab_week,
-                },
-            );
-            continue;
-        }
+                    is_dalton: false,
+                    ab_week: lesson.ab_week,
+                };
+                let (subject, course) = match meaning {
+                    Meaning::Dalton if dalton_enabled => {
+                        let dalton = ImportedLessonDto {
+                            is_dalton: true,
+                            ..imported
+                        };
+                        add_lesson(&mut lessons, dalton);
+                        continue;
+                    }
+                    Meaning::Dalton => (lesson.code, None),
+                    Meaning::Lesson {
+                        subject, course, ..
+                    } => (subject.as_str(), course.as_deref()),
+                };
 
-        let matched_subject = resolve_subject(
-            entry.subject_key.as_deref(),
-            entry.subject_label.as_deref(),
-            all_subjects_after,
-            &index,
-        );
-
-        let Some(subject) = matched_subject else {
-            skipped_lessons += 1;
-            if let Some(label) = entry
-                .subject_label
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-            {
-                let key = label.to_lowercase();
-                if seen_unmatched.insert(key) {
-                    unmatched_subjects.push(label.to_owned());
-                }
+                let key = subject_key(subject);
+                let Some(found) = all_subjects.iter().find(|s| subject_key(&s.name) == key) else {
+                    skipped_lessons += 1;
+                    if !unmatched_subjects.iter().any(|name| name == subject) {
+                        unmatched_subjects.push(subject.to_owned());
+                    }
+                    continue;
+                };
+                let course =
+                    course.and_then(|name| found.courses.iter().find(|c| same_name(&c.name, name)));
+                add_lesson(
+                    &mut lessons,
+                    ImportedLessonDto {
+                        subject_id: Some(found.id),
+                        subject_name: Some(found.name.clone()),
+                        course_id: course.map(|c| c.id),
+                        course_name: course.map(|c| c.name.clone()),
+                        ..imported
+                    },
+                );
             }
-            continue;
-        };
-
-        let matched_course = resolve_course(entry.course_key.as_deref(), subject, &index);
-        add_lesson(
-            &mut lessons,
-            ImportedLessonDto {
-                day: entry.day,
-                slot: entry.slot,
-                duration,
-                room,
-                subject_id: Some(subject.id),
-                subject_name: Some(subject.name.clone()),
-                course_id: matched_course.map(|c| c.id),
-                course_name: matched_course.map(|c| c.name.clone()),
-                is_dalton: false,
-                ab_week,
-            },
-        );
+        }
     }
 
-    let max_lesson_end_slot = lessons
+    let last_slot = lessons
         .iter()
         .map(|lesson| lesson.slot + lesson.duration - 1)
-        .max()
-        .unwrap_or(0);
-    let (schedule_config, detected_config) = resolve_schedule_config(
-        raw.schedule_config.as_ref(),
-        raw.total_slots,
-        max_lesson_end_slot,
-        current_config,
-    );
-
-    // Clamp every lesson's duration so it fits inside `schedule_config.total_slots`.
-    for lesson in &mut lessons {
-        let max_dur = (schedule_config.total_slots - lesson.slot + 1).max(1);
-        lesson.duration = lesson.duration.clamp(1, max_dur);
-    }
+        .max();
+    let periods: Vec<ReadPeriod> = raw
+        .periods
+        .iter()
+        .filter_map(|line| ReadPeriod::from_line(line))
+        .map(|period| ReadPeriod {
+            number: period.number + shift,
+            ..period
+        })
+        .collect();
+    let (schedule_config, detected_config) =
+        resolve_schedule_config(&periods, last_slot, current_config);
 
     let suggested_total_slots = (schedule_config.total_slots > current_config.total_slots)
         .then_some(schedule_config.total_slots);
@@ -626,125 +884,142 @@ pub fn finalize(
     }
 }
 
+/// When the day's slots start and end, from the times printed beside `periods`,
+/// whose numbers are slots by now. What the picture does not tell stays as in
+/// `current`. The day ends with the last lesson: many plans have rows for an
+/// evening nobody has school in.
 fn resolve_schedule_config(
-    raw_cfg: Option<&RawScheduleConfig>,
-    top_level_total_slots: Option<i32>,
-    max_lesson_end_slot: i32,
+    periods: &[ReadPeriod],
+    last_slot: Option<i32>,
     current: &ScheduleConfigDto,
 ) -> (ScheduleConfigDto, DetectedScheduleConfigDto) {
-    let mut detected = DetectedScheduleConfigDto::default();
+    let total_slots = last_slot.unwrap_or(current.total_slots);
+    let mut detected = DetectedScheduleConfigDto {
+        total_slots: last_slot.is_some(),
+        ..Default::default()
+    };
+    // A timetable says nothing about short days.
+    let short_day = current.short_day.as_ref().map(|short| ShortDayTimesDto {
+        breaks: filter_breaks_for_slots(&short.breaks, total_slots),
+        ..short.clone()
+    });
 
-    let start_time = raw_cfg
-        .and_then(|c| c.start_time.as_deref())
-        .and_then(parse_hh_mm)
-        .inspect(|_| detected.start_time = true)
-        .unwrap_or_else(|| current.start_time.clone());
-
-    let lesson_duration_mins = raw_cfg
-        .and_then(|c| c.lesson_duration_mins)
-        .filter(|mins| (MIN_LESSON_MINS..=MAX_LESSON_MINS).contains(mins))
-        .inspect(|_| detected.lesson_duration_mins = true)
-        .unwrap_or(current.lesson_duration_mins);
-
-    let raw_slots = raw_cfg
-        .and_then(|c| c.total_slots)
-        .or(top_level_total_slots)
-        .filter(|slots| (1..=MAX_SLOT).contains(slots));
-
-    let total_slots = match raw_slots {
-        Some(slots) => {
-            detected.total_slots = true;
-            slots.max(max_lesson_end_slot).clamp(1, MAX_SLOT)
+    // The (slot, start) of every period whose start is known, in order.
+    let mut starts: Vec<(i32, i32)> = Vec::new();
+    for period in periods {
+        if let Some(start) = period.start
+            && starts.last().map_or(period.number == 1, |&(slot, before)| {
+                period.number > slot && start > before
+            })
+        {
+            starts.push((period.number, start));
         }
-        None => {
-            if max_lesson_end_slot > current.total_slots {
-                detected.total_slots = true;
-            }
-            current
-                .total_slots
-                .max(max_lesson_end_slot)
-                .clamp(1, MAX_SLOT)
+    }
+    let Some(&(_, day_start)) = starts.first() else {
+        let config = ScheduleConfigDto {
+            total_slots,
+            breaks: filter_breaks_for_slots(&current.breaks, total_slots),
+            day_breaks: filter_day_breaks_for_slots(&current.day_breaks, total_slots),
+            short_day,
+            ..current.clone()
+        };
+        return (config, detected);
+    };
+    detected.start_time = true;
+
+    let lesson_duration_mins = match most_common_length(periods) {
+        Some(mins) => {
+            detected.lesson_duration_mins = true;
+            mins
         }
+        None => current.lesson_duration_mins,
     };
 
-    let mut breaks = filter_breaks_for_slots(&current.breaks, total_slots);
-    if let Some(raw_breaks) = raw_cfg.and_then(|c| c.breaks.as_ref()) {
-        let parsed = sanitize_break_list(raw_breaks, total_slots);
-        if !parsed.is_empty() || detected.start_time || detected.lesson_duration_mins {
-            breaks = parsed;
-            if !breaks.is_empty() {
-                detected.breaks = true;
-            }
+    // Every lesson is equally long in the app. After one that is shorter in the
+    // picture the next starts late, until a break is long enough to catch up.
+    let mut breaks = BTreeMap::new();
+    let mut at = day_start;
+    for pair in starts.windows(2) {
+        let [(slot, _), (next_slot, next_start)] = *pair else {
+            continue;
+        };
+        let end = at + (next_slot - slot) * lesson_duration_mins;
+        let pause = (next_start - end).clamp(0, MAX_BREAK_MINS);
+        if pause > 0 && slot < total_slots {
+            breaks.insert(slot, pause);
         }
+        at = end + pause;
     }
-
-    let mut day_breaks = filter_day_breaks_for_slots(&current.day_breaks, total_slots);
-    if let Some(raw_day_breaks) = raw_cfg.and_then(|c| c.day_breaks.as_ref()) {
-        let mut parsed_days = BTreeMap::new();
-        for entry in raw_day_breaks {
-            if !is_weekday(entry.day) {
-                continue;
-            }
-            let day_map = sanitize_break_list(&entry.breaks, total_slots);
-            if day_map != breaks {
-                parsed_days.insert(entry.day, day_map);
-            }
-        }
-        if !parsed_days.is_empty() {
-            day_breaks = parsed_days;
-            detected.breaks = true;
-        } else if detected.breaks {
-            day_breaks.clear();
-        }
-    } else if detected.breaks {
-        day_breaks.clear();
-    }
+    detected.breaks = !breaks.is_empty();
 
     let config = ScheduleConfigDto {
-        start_time,
+        start_time: format!("{:02}:{:02}", day_start / 60, day_start % 60),
         total_slots,
         lesson_duration_mins,
         breaks,
-        day_breaks,
-        // A timetable says nothing about short days.
-        short_day: current.short_day.as_ref().map(|short| ShortDayTimesDto {
-            breaks: filter_breaks_for_slots(&short.breaks, total_slots),
-            ..short.clone()
-        }),
+        day_breaks: BTreeMap::new(),
+        short_day,
     };
-
     (config, detected)
 }
 
+/// How long most periods are, the longer length if two are as common.
+fn most_common_length(periods: &[ReadPeriod]) -> Option<i32> {
+    let mut counts: BTreeMap<i32, usize> = BTreeMap::new();
+    for period in periods {
+        if let (Some(start), Some(end)) = (period.start, period.end)
+            && (MIN_LESSON_MINS..=MAX_LESSON_MINS).contains(&(end - start))
+        {
+            *counts.entry(end - start).or_default() += 1;
+        }
+    }
+    counts
+        .into_iter()
+        .max_by_key(|&(_, count)| count)
+        .map(|(mins, _)| mins)
+}
+
 fn parse_ab_week(raw: &str) -> Option<AbWeek> {
-    match raw.trim() {
+    match raw {
         "A" | "a" => Some(AbWeek::A),
         "B" | "b" => Some(AbWeek::B),
         _ => None,
     }
 }
 
-fn parse_hh_mm(raw: &str) -> Option<String> {
-    let trimmed = raw.trim();
-    let time = NaiveTime::parse_from_str(trimmed, "%H:%M")
-        .or_else(|_| NaiveTime::parse_from_str(trimmed, "%-H:%M"))
-        .ok()?;
-    Some(format!("{:02}:{:02}", time.hour(), time.minute()))
+fn parse_time(raw: &str) -> Option<i32> {
+    let time = NaiveTime::parse_from_str(raw, "%H:%M").ok()?;
+    i32::try_from(time.hour() * 60 + time.minute()).ok()
 }
 
-fn sanitize_break_list(list: &[RawBreak], total_slots: i32) -> BTreeMap<i32, i32> {
-    let mut map = BTreeMap::new();
-    for brk in list {
-        // A break sits between two periods, so it follows a slot strictly below
-        // `total_slots`.
-        if brk.after_slot >= 1
-            && brk.after_slot < total_slots
-            && (1..=MAX_BREAK_MINS).contains(&brk.duration_mins)
-        {
-            map.insert(brk.after_slot, brk.duration_mins);
-        }
+fn clean_room(raw: &str) -> Option<String> {
+    let room: String = raw
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(ROOM_MAX_CHARS)
+        .collect();
+    (!room.is_empty()).then_some(room)
+}
+
+const fn type_label(course_type: CourseType) -> &'static str {
+    match course_type {
+        CourseType::Gk => "GK",
+        CourseType::Lk => "LK",
+        CourseType::Zk => "ZK",
     }
-    map
+}
+
+fn same_name(a: &str, b: &str) -> bool {
+    a.trim().to_lowercase() == b.trim().to_lowercase()
+}
+
+/// The same for every name of a subject, such as "Mathe" and "math".
+fn subject_key(name: &str) -> String {
+    let trimmed = name.trim();
+    match built_in_subject_key(trimmed) {
+        Some(key) => key.to_owned(),
+        None => trimmed.to_lowercase(),
+    }
 }
 
 fn filter_breaks_for_slots(breaks: &BTreeMap<i32, i32>, total_slots: i32) -> BTreeMap<i32, i32> {
@@ -768,360 +1043,6 @@ fn filter_day_breaks_for_slots(
         .collect()
 }
 
-struct KeyIndex<'a> {
-    subjects_by_key: HashMap<String, &'a SubjectDto>,
-    subjects_by_id: HashMap<Uuid, &'a SubjectDto>,
-    courses_by_key: HashMap<String, (Uuid, &'a CourseDto)>,
-}
-
-impl<'a> KeyIndex<'a> {
-    fn build(
-        existing_before: &[SubjectDto],
-        all_after: &'a [SubjectDto],
-        plan: &ProvisioningPlan,
-    ) -> Self {
-        let mut subjects_by_id: HashMap<Uuid, &'a SubjectDto> =
-            HashMap::with_capacity(all_after.len());
-        let mut subjects_by_dedup: HashMap<String, &'a SubjectDto> =
-            HashMap::with_capacity(all_after.len());
-        for subject in all_after {
-            subjects_by_id.insert(subject.id, subject);
-            subjects_by_dedup.insert(subject_dedup_key(&subject.name), subject);
-        }
-
-        let mut subjects_by_key = HashMap::new();
-        let mut courses_by_key = HashMap::new();
-
-        // Map existing `s{i}` and `c{j}` keys to their live objects in `all_after`.
-        let mut course_counter = 0usize;
-        for (i, prev_subject) in existing_before.iter().enumerate() {
-            if let Some(&live_subject) = subjects_by_id.get(&prev_subject.id) {
-                subjects_by_key.insert(format!("s{i}"), live_subject);
-                for prev_course in &prev_subject.courses {
-                    if let Some(live_course) =
-                        live_subject.courses.iter().find(|c| c.id == prev_course.id)
-                    {
-                        courses_by_key
-                            .insert(format!("c{course_counter}"), (live_subject.id, live_course));
-                    }
-                    course_counter += 1;
-                }
-            } else {
-                course_counter += prev_subject.courses.len();
-            }
-        }
-
-        // Map planned `new_s*` keys to their created (or existing) subjects.
-        for (model_key, dedup_name) in &plan.subject_key_names {
-            if let Some(&live_subject) = subjects_by_dedup.get(dedup_name) {
-                subjects_by_key.insert(model_key.clone(), live_subject);
-            }
-        }
-
-        // Map planned `new_c*` keys to their created (or existing) courses.
-        for (model_key, (subj_dedup, course_lower)) in &plan.course_key_names {
-            if let Some(&live_subject) = subjects_by_dedup.get(subj_dedup)
-                && let Some(live_course) = live_subject
-                    .courses
-                    .iter()
-                    .find(|c| c.name.trim().to_lowercase() == *course_lower)
-            {
-                courses_by_key.insert(model_key.clone(), (live_subject.id, live_course));
-            }
-        }
-
-        Self {
-            subjects_by_key,
-            subjects_by_id,
-            courses_by_key,
-        }
-    }
-}
-
-fn build_prompt(
-    group_type: GroupType,
-    dalton_enabled: bool,
-    current_config: &ScheduleConfigDto,
-    subjects: &[SubjectDto],
-) -> String {
-    use std::fmt::Write;
-
-    let mut out = String::new();
-    let _ = writeln!(
-        out,
-        "Analyze this school timetable image thoroughly and extract: \
-         (1) any missing subjects and courses shown in the timetable, \
-         (2) the daily time grid (start time, lesson length, breaks, and max periods per day) \
-         if decipherable from printed times or period rows, and \
-         (3) every weekly lesson, on every weekday the timetable shows."
-    );
-
-    let _ = writeln!(out, "\n## 1. Subjects and Courses");
-    let _ = writeln!(
-        out,
-        "- Reuse existing group subjects (`s0`, `s1`, ...) and courses (`c0`, `c1`, ...) whenever a lesson matches them."
-    );
-    let _ = writeln!(
-        out,
-        "- For any subject shown in the timetable that is NOT in the existing group subjects list below, define it in `subjects` with a unique key like `new_s0`, `new_s1`, ... and reference that key from `lessons`."
-    );
-    let _ = writeln!(
-        out,
-        "- BUILT-IN SUBJECT KEYS: If a subject matches one of these built-in subjects, ALWAYS set its `name` to the exact lowercase English key below (never the German/translated word or abbreviation):\n  \
-         `art` (Kunst), `biology` (Biologie/Bio), `chemistry` (Chemie/Ch), `homeroom` (Klassenstunde/KL), \
-         `cs` (Informatik/IF/Inf), `english` (Englisch/E), `enrichment` (Enrichment), `ethics` (Ethik), \
-         `french` (Französisch/F), `geography` (Erdkunde/EK/Geo), `german` (Deutsch/D), `history` (Geschichte/Ge), \
-         `latin` (Latein/L), `math` (Mathe/Mathematik/M), `music` (Musik/Mu), `pe` (Sport/Sp), \
-         `philosophy` (Philosophie/Pl), `physics` (Physik/Ph), `politics` (Politik/Pw/PoWi), \
-         `religion` (Religion/Rel/KR/ER), `theater` (Theater/DS), `elective` (WPU/WP), \
-         `spanish` (Spanisch/S/Spa), `italian` (Italienisch/Ita), `russian` (Russisch/R/Ru), `turkish` (Türkisch/Tü), \
-         `science` (Naturwissenschaften/NaWi, grades 5–6), `social_studies` (Gesellschaftswissenschaften/GeWi, grades 5–6)."
-    );
-    let _ = writeln!(
-        out,
-        "- CUSTOM SUBJECTS: If a subject is NOT one of the 28 built-in keys above (e.g. Sozialwissenschaften, Pädagogik, Psychologie, Wirtschaft, Technik, Niederländisch, Literatur, Projektkurs), set `name` to the clean, full, properly capitalized subject name in the timetable's language — expand cryptic abbreviations where clear (e.g. 'SW'/'Sowi' -> 'Sozialwissenschaften', 'Pä'/'EW' -> 'Pädagogik', 'Psy' -> 'Psychologie')."
-    );
-
-    match group_type {
-        GroupType::Regular => {
-            let _ = writeln!(
-                out,
-                "- Group type is REGULAR (a single class that attends its lessons together, no course system). Allowed subject `category` values: `core` (whole class attends together), `elective` (students choose one parallel track/course, e.g. Religion Ev/Kath, 2nd foreign language, WPU), `extra` (optional club/AG)."
-            );
-            let _ = writeln!(
-                out,
-                "- For regular groups, leave `courses: []` on normal whole-class subjects. Only define `courses` (with `course_type: null` and keys `new_c0`, `new_c1`, ...) when the timetable clearly shows parallel tracks or choices under the same subject (e.g. 'Ev' / 'Kath' under `religion`, or different WPU choices under `elective`)."
-            );
-        }
-        GroupType::Abitur => {
-            let _ = writeln!(
-                out,
-                "- Group type is ABITUR (upper secondary year group). Allowed subject `category` values: `mandatory` (core subjects), `optional` (elective subjects), `zk` (Zusatzkurs)."
-            );
-            let _ = writeln!(
-                out,
-                "- For Abitur groups, whenever the timetable identifies distinct courses for a subject (such as GK1, LK2, teacher initials/names, or course codes), define each distinct course under that subject's `courses` (or in `new_courses` for existing subjects) with keys `new_c0`, `new_c1`, ... and `course_type`: `lk` (Leistungskurs), `gk` (Grundkurs), or `zk` (Zusatzkurs)."
-            );
-            let _ = writeln!(
-                out,
-                "- COURSE NAMES WITHOUT DUPLICATING TYPE OR SUBJECT: The app automatically displays `course_type` alongside each course name. NEVER include the course type (`GK`, `LK`, `ZK`, `Grundkurs`, `Leistungskurs`, `Zusatzkurs`) or the subject name inside `name` when `course_type` is already set. Examples: 'Herr Müller GK' -> `name: \"Herr Müller\"`, `course_type: \"gk\"` (NOT \"Herr Müller GK\"); 'Schmidt (LK)' -> `name: \"Schmidt\"`, `course_type: \"lk\"`; 'M-GK2' or 'GK2' -> `name: \"2\"`, `course_type: \"gk\"` (NOT \"GK2\"). If the timetable only shows the type with no teacher or number (e.g. just 'LK'), use `name: \"1\"` with `course_type: \"lk\"`."
-            );
-        }
-    }
-
-    if dalton_enabled {
-        let _ = writeln!(
-            out,
-            "- Dalton is ENABLED: for Dalton / Flex / self-study Dalton periods, do NOT create a subject named 'dalton' — instead set `is_dalton: true` on the lesson and leave `subject_key` and `course_key` null."
-        );
-    } else {
-        let _ = writeln!(
-            out,
-            "- Dalton is DISABLED: always set `is_dalton: false` on lessons and subjects."
-        );
-    }
-
-    let _ = writeln!(
-        out,
-        "\n## 2. Daily Schedule Configuration (`schedule_config`)"
-    );
-    let _ = writeln!(
-        out,
-        "- Inspect the time column / period headers carefully! Set a field ONLY if it is visibly shown or directly calculable from the image; otherwise set it to `null` (so defaults apply: start_time={}, lesson_duration_mins={}, total_slots={}).",
-        current_config.start_time, current_config.lesson_duration_mins, current_config.total_slots
-    );
-    let _ = writeln!(
-        out,
-        "- `start_time`: 24-hour `HH:MM` start time of period 1 (e.g. '07:50', '08:00'), or null if no clock times are shown."
-    );
-    let _ = writeln!(
-        out,
-        "- `lesson_duration_mins`: length of a single period in minutes (10–120, commonly 45, 60, or 90), calculated from period start/end times, or null if no clock times are shown. If the grid numbers 45-minute periods (1, 2, 3, ...) and double lessons span two periods, `lesson_duration_mins` is 45 and double lessons have `duration: 2`. If the grid numbers 60- or 90-minute blocks (1, 2, 3, ...), `lesson_duration_mins` is 60 or 90 and each block has `duration: 1`."
-    );
-    let _ = writeln!(
-        out,
-        "- `total_slots`: maximum number of periods per day shown on the timetable grid (1–{MAX_SLOT}), or null if unclear."
-    );
-    let _ = writeln!(
-        out,
-        "- `breaks`: array of `{{ after_slot, duration_mins }}` for every gap between the end of period `k` and the start of period `k+1` (e.g. a 20-minute recess after period 2, a 5-minute passing gap, or a 45-minute lunch break after period 6). Include EVERY gap > 0 minutes so computed period start times match the printed times. Set to `null` if clock times / break durations are not shown."
-    );
-    let _ = writeln!(
-        out,
-        "- `day_breaks`: set to `null` unless specific weekdays (1=Mon..7=Sun) visibly have different breaks than the standard schedule."
-    );
-
-    let _ = writeln!(out, "\n## 3. Lessons");
-    let _ = writeln!(
-        out,
-        "- `day`: 1 = Monday, 2 = Tuesday, 3 = Wednesday, 4 = Thursday, 5 = Friday, 6 = Saturday, 7 = Sunday."
-    );
-    let _ = writeln!(out, "- `slot`: 1-based starting period (1 to {MAX_SLOT}).");
-    let _ = writeln!(
-        out,
-        "- `duration`: consecutive periods spanned by the lesson (e.g. a double lesson in periods 1 and 2 is `slot: 1, duration: 2`). Merge adjacent identical cells of the same subject, course, and room within the same block into one multi-period lesson."
-    );
-    let _ = writeln!(
-        out,
-        "- `room`: room identifier if shown (e.g. 'A101', 'R204', 'TH1'), else null."
-    );
-    let _ = writeln!(
-        out,
-        "- `subject_key`: existing `s0`.. or newly created `new_s0`.. (null only for Dalton lessons)."
-    );
-    let _ = writeln!(
-        out,
-        "- `course_key`: existing `c0`.. or newly created `new_c0`.. when applicable, else null."
-    );
-    let _ = writeln!(
-        out,
-        "- `subject_label`: the raw subject text visible in the timetable cell."
-    );
-    let _ = writeln!(
-        out,
-        "- `ab_week`: null for a lesson of every week, as in most timetables. Some schools alternate between two weeks (A/B, 1/2, odd/even such as 'gerade/ungerade', 'semaine A/B') and mark lessons that take place in only one of them: set 'A' for the first of the two (A, 1, odd) and 'B' for the other. Lessons sharing a cell because they take turns are separate entries with the same `day` and `slot`. Only marks for weeks count; the same letters can also belong to a room, course, or class name. If the image shows a separate grid for each week, a lesson that is the same in both is one entry with null."
-    );
-
-    let _ = writeln!(out, "\n## Existing Group Subjects and Courses");
-    if subjects.is_empty() {
-        let _ = writeln!(
-            out,
-            "(none configured yet — define all visible subjects under `subjects`)"
-        );
-    } else {
-        let mut course_counter = 0usize;
-        for (i, subject) in subjects.iter().enumerate() {
-            let _ = write!(
-                out,
-                "- subject_key=s{i} name={:?} category={:?}",
-                subject.name, subject.category
-            );
-            if !subject.courses.is_empty() {
-                let _ = write!(out, " courses=[");
-                for (j, course) in subject.courses.iter().enumerate() {
-                    if j > 0 {
-                        let _ = write!(out, ", ");
-                    }
-                    let _ = write!(
-                        out,
-                        "{{course_key=c{course_counter}, name={:?}",
-                        course.name
-                    );
-                    if let Some(ct) = course.course_type {
-                        let _ = write!(out, ", type={ct:?}");
-                    }
-                    let _ = write!(out, "}}");
-                    course_counter += 1;
-                }
-                let _ = write!(out, "]");
-            }
-            let _ = writeln!(out);
-        }
-    }
-
-    out
-}
-
-fn response_schema() -> serde_json::Value {
-    let break_schema = serde_json::json!({
-        "type": "object",
-        "properties": {
-            "after_slot": { "type": "integer", "minimum": 1, "maximum": 14 },
-            "duration_mins": { "type": "integer", "minimum": 1, "maximum": 180 }
-        },
-        "required": ["after_slot", "duration_mins"]
-    });
-
-    serde_json::json!({
-        "type": "object",
-        "properties": {
-            "subjects": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "key": { "type": "string" },
-                        "name": { "type": "string" },
-                        "category": { "type": ["string", "null"] },
-                        "is_dalton": { "type": "boolean" },
-                        "courses": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "key": { "type": "string" },
-                                    "name": { "type": "string" },
-                                    "course_type": { "type": ["string", "null"] }
-                                },
-                                "required": ["key", "name"]
-                            }
-                        }
-                    },
-                    "required": ["key", "name", "courses"]
-                }
-            },
-            "new_courses": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "key": { "type": "string" },
-                        "subject_key": { "type": "string" },
-                        "name": { "type": "string" },
-                        "course_type": { "type": ["string", "null"] }
-                    },
-                    "required": ["key", "subject_key", "name"]
-                }
-            },
-            "schedule_config": {
-                "type": ["object", "null"],
-                "properties": {
-                    "start_time": { "type": ["string", "null"] },
-                    "lesson_duration_mins": { "type": ["integer", "null"], "minimum": 10, "maximum": 120 },
-                    "total_slots": { "type": ["integer", "null"], "minimum": 1, "maximum": 15 },
-                    "breaks": {
-                        "type": ["array", "null"],
-                        "items": break_schema
-                    },
-                    "day_breaks": {
-                        "type": ["array", "null"],
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "day": { "type": "integer", "minimum": 1, "maximum": 7 },
-                                "breaks": {
-                                    "type": "array",
-                                    "items": break_schema
-                                }
-                            },
-                            "required": ["day", "breaks"]
-                        }
-                    }
-                }
-            },
-            "lessons": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "day": { "type": "integer", "minimum": 1, "maximum": 7 },
-                        "slot": { "type": "integer", "minimum": 1, "maximum": 15 },
-                        "duration": { "type": "integer", "minimum": 1, "maximum": 15 },
-                        "room": { "type": ["string", "null"] },
-                        "subject_key": { "type": ["string", "null"] },
-                        "course_key": { "type": ["string", "null"] },
-                        "subject_label": { "type": ["string", "null"] },
-                        "is_dalton": { "type": "boolean" },
-                        "ab_week": { "type": ["string", "null"] }
-                    },
-                    "required": ["day", "slot", "duration", "is_dalton"]
-                }
-            }
-        },
-        "required": ["subjects", "lessons"]
-    })
-}
-
 fn clean_display_name(raw: &str, max_chars: usize) -> Option<DisplayName> {
     let cleaned: String = raw
         .trim()
@@ -1130,22 +1051,6 @@ fn clean_display_name(raw: &str, max_chars: usize) -> Option<DisplayName> {
         .take(max_chars)
         .collect();
     DisplayName::parse(&cleaned, max_chars, "name").ok()
-}
-
-/// Cleans a planned course name and strips a redundant course-type label when
-/// `course_type` already records it, unless the unstripped name matches an
-/// existing course on the subject.
-fn normalize_planned_course_name(
-    raw_name: &str,
-    course_type: Option<CourseType>,
-    existing_courses: &HashSet<String>,
-) -> Option<DisplayName> {
-    let raw_display = clean_display_name(raw_name, COURSE_NAME_MAX_CHARS)?;
-    if existing_courses.contains(&raw_display.as_str().to_lowercase()) {
-        return Some(raw_display);
-    }
-    let stripped = strip_redundant_course_type(raw_display.as_str(), course_type);
-    clean_display_name(&stripped, COURSE_NAME_MAX_CHARS).or(Some(raw_display))
 }
 
 /// Strips the course type label (e.g. `GK`, `Grundkurs`, `(GK)`) from a course
@@ -1241,334 +1146,540 @@ fn strip_redundant_course_type(name: &str, course_type: Option<CourseType>) -> S
     }
 }
 
-fn subject_dedup_key(name: &str) -> String {
-    let trimmed = name.trim();
-    if let Some(key) = built_in_subject_key(trimmed) {
-        return key.to_owned();
-    }
-    trimmed.to_lowercase()
-}
-
-/// Maps any built-in subject name or common timetable abbreviation to its
-/// canonical built-in key; keeps unknown names cleaned up for custom subjects.
-fn canonicalize_subject_name(raw: &str) -> Option<String> {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
-        return None;
-    }
-    if normalize_token(trimmed) == "dalton" {
-        return Some("dalton".to_owned());
-    }
-    if let Some(key) = built_in_subject_key(trimmed) {
-        return Some(key.to_owned());
-    }
-    let normalized = normalize_token(trimmed);
-    if let Some(&key) = canonical_subject_keys(&normalized).first() {
-        return Some(key.to_owned());
-    }
-    Some(trimmed.to_owned())
-}
-
+/// The category of a new subject. In a class only an elective or extra subject
+/// asks members for their course, and only one with courses can.
 fn resolve_planned_category(
     group_type: GroupType,
     raw: Option<&str>,
-    has_multiple_courses: bool,
+    has_courses: bool,
 ) -> SubjectCategory {
-    let parsed = raw
-        .map(|s| s.trim().to_ascii_lowercase())
-        .and_then(|s| match s.as_str() {
-            "core" => Some(SubjectCategory::Core),
-            "elective" => Some(SubjectCategory::Elective),
-            "extra" => Some(SubjectCategory::Extra),
-            "mandatory" => Some(SubjectCategory::Mandatory),
-            "optional" => Some(SubjectCategory::Optional),
-            "zk" => Some(SubjectCategory::Zk),
-            _ => None,
-        });
-
-    if let Some(cat) = parsed
-        && group_type.allows_category(cat)
-    {
-        return cat;
+    let read = raw
+        .and_then(parse_lowercase::<SubjectCategory>)
+        .filter(|&category| group_type.allows_category(category))
+        .unwrap_or_else(|| group_type.default_category());
+    match read {
+        SubjectCategory::Core if has_courses => SubjectCategory::Elective,
+        SubjectCategory::Elective if !has_courses => SubjectCategory::Core,
+        category => category,
     }
-
-    if group_type == GroupType::Regular && has_multiple_courses {
-        return SubjectCategory::Elective;
-    }
-    group_type.default_category()
 }
 
 fn resolve_planned_course_type(
     group_type: GroupType,
     category: SubjectCategory,
-    raw: &Option<String>,
+    raw: &str,
 ) -> Option<CourseType> {
-    let requested = raw
-        .as_deref()
-        .map(|s| s.trim().to_ascii_lowercase())
-        .and_then(|s| match s.as_str() {
-            "gk" => Some(CourseType::Gk),
-            "lk" => Some(CourseType::Lk),
-            "zk" => Some(CourseType::Zk),
-            _ => None,
-        });
-
-    resolve_course_type(group_type, category, requested)
+    resolve_course_type(group_type, category, parse_lowercase(raw))
         .or_else(|_| resolve_course_type(group_type, category, None))
         .ok()
         .flatten()
 }
 
-fn resolve_subject<'a>(
-    raw_key: Option<&str>,
-    raw_label: Option<&str>,
-    subjects: &'a [SubjectDto],
-    index: &KeyIndex<'a>,
-) -> Option<&'a SubjectDto> {
-    if let Some(key) = raw_key.map(str::trim).filter(|s| !s.is_empty()) {
-        if let Some(s) = index.subjects_by_key.get(&key.to_ascii_lowercase()) {
-            return Some(*s);
-        }
-        if let Ok(id) = Uuid::parse_str(key)
-            && let Some(s) = index.subjects_by_id.get(&id)
-        {
-            return Some(*s);
-        }
-        if let Some(s) = match_subject_by_text(key, subjects) {
-            return Some(s);
-        }
-    }
-
-    raw_label
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .and_then(|label| match_subject_by_text(label, subjects))
-}
-
-fn resolve_course<'a>(
-    raw_key: Option<&str>,
-    subject: &'a SubjectDto,
-    index: &KeyIndex<'a>,
-) -> Option<&'a CourseDto> {
-    let key = raw_key.map(str::trim).filter(|s| !s.is_empty())?;
-    if let Some((subject_id, course)) = index.courses_by_key.get(&key.to_ascii_lowercase())
-        && *subject_id == subject.id
-    {
-        return Some(*course);
-    }
-    if let Ok(cid) = Uuid::parse_str(key)
-        && let Some(course) = subject.courses.iter().find(|c| c.id == cid)
-    {
-        return Some(course);
-    }
-    let lower = key.to_lowercase();
-    subject
-        .courses
-        .iter()
-        .find(|c| c.name.trim().to_lowercase() == lower)
-}
-
-fn match_subject_by_text<'a>(text: &str, subjects: &'a [SubjectDto]) -> Option<&'a SubjectDto> {
-    if let Some(built_in) = built_in_subject_key(text)
-        && let Some(s) = subjects.iter().find(|s| s.name == built_in)
-    {
-        return Some(s);
-    }
-
-    let normalized = normalize_token(text);
-    if normalized.is_empty() {
-        return None;
-    }
-
-    // 1. Direct match against subject name (built-in key or custom name).
-    if let Some(s) = subjects
-        .iter()
-        .find(|s| normalize_token(&s.name) == normalized)
-    {
-        return Some(s);
-    }
-
-    // 2. Match via common German/English timetable abbreviations and aliases.
-    let canonical_candidates = canonical_subject_keys(&normalized);
-    if !canonical_candidates.is_empty()
-        && let Some(s) = subjects.iter().find(|s| {
-            let key = normalize_token(&s.name);
-            canonical_candidates.contains(&key.as_str())
-        })
-    {
-        return Some(s);
-    }
-
-    // 3. First token of labels like "Mathe LK" or "Bio (GK)" when unambiguous.
-    if let Some(first_word) = text.split_whitespace().next() {
-        let first_norm = normalize_token(first_word);
-        if !first_norm.is_empty() && first_norm != normalized {
-            if let Some(s) = subjects
-                .iter()
-                .find(|s| normalize_token(&s.name) == first_norm)
-            {
-                return Some(s);
-            }
-            let first_candidates = canonical_subject_keys(&first_norm);
-            if !first_candidates.is_empty() {
-                return subjects.iter().find(|s| {
-                    let key = normalize_token(&s.name);
-                    first_candidates.contains(&key.as_str())
-                });
-            }
-        }
-    }
-
-    None
-}
-
-fn normalize_token(input: &str) -> String {
-    input
-        .trim()
-        .to_lowercase()
-        .chars()
-        .filter(|c| c.is_alphanumeric() || *c == '_')
-        .collect()
-}
-
-fn canonical_subject_keys(token: &str) -> &'static [&'static str] {
-    match token {
-        "m" | "ma" | "mathe" | "mathematik" | "mathematics" | "maths" => &["math"],
-        "d" | "de" | "deu" | "deutsch" => &["german"],
-        "e" | "en" | "eng" | "engl" | "englisch" => &["english"],
-        "bi" | "bio" | "biologie" => &["biology"],
-        "ph" | "phy" | "physik" => &["physics"],
-        "ch" | "che" | "chemie" => &["chemistry"],
-        "ge" | "ges" | "gesch" | "geschichte" => &["history"],
-        "ek" | "geo" | "erdkunde" | "geographie" | "geografie" => &["geography"],
-        "ku" | "kunst" => &["art"],
-        "mu" | "musik" => &["music"],
-        "sp" | "spo" | "sport" | "physicaleducation" => &["pe"],
-        "if" | "inf" | "info" | "informatik" | "cs" | "computerscience" | "computer_science" => {
-            &["cs"]
-        }
-        "f" | "fr" | "franz" | "französisch" | "franzoesisch" => &["french"],
-        "l" | "la" | "lat" | "latein" => &["latin"],
-        "rel" | "reli" | "religion" | "kr" | "er" | "ev" | "kath" | "evr" | "kathr" => {
-            &["religion"]
-        }
-        "eth" | "ethik" => &["ethics"],
-        "pl" | "phi" | "phil" | "philosophie" => &["philosophy"],
-        "pw" | "pol" | "politik" | "powi" | "pgw" => &["politics"],
-        "ds" | "dg" | "theater" | "darstellendesspiel" => &["theater"],
-        "kl" | "klst" | "klassenstunde" | "klassenlehrerstunde" | "homeroom" => &["homeroom"],
-        "wpu" | "wp" | "wahlpflicht" | "wahlpflichtunterricht" => &["elective"],
-        "s" | "spa" | "span" | "spanisch" => &["spanish"],
-        "ita" | "ital" | "italienisch" => &["italian"],
-        "ru" | "rus" | "russ" | "russisch" => &["russian"],
-        "tü" | "tue" | "tür" | "türk" | "türkisch" | "tuerkisch" => &["turkish"],
-        "nw" | "nawi" | "naturwissenschaften" => &["science"],
-        "gw" | "gewi" | "gesellschaftswissenschaften" => &["social_studies"],
-        _ => &[],
-    }
+fn parse_lowercase<T: for<'de> Deserialize<'de>>(raw: &str) -> Option<T> {
+    serde_json::from_value(raw.trim().to_lowercase().into()).ok()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn plans_new_subjects_and_courses_while_deduplicating_existing() {
-        let math_id = Uuid::from_u128(10);
-        let existing = vec![SubjectDto {
-            id: math_id,
-            name: "math".to_owned(),
+    fn answer(periods: &[&str], lessons: &[&str], subjects: Vec<RawSubject>) -> RawScheduleImport {
+        let lines = |lines: &[&str]| lines.iter().map(|line| (*line).to_owned()).collect();
+        RawScheduleImport {
+            periods: lines(periods),
+            lessons: lines(lessons),
+            subjects,
+        }
+    }
+
+    fn subject(name: &str, category: &str, code: Option<&str>, courses: &[&str]) -> RawSubject {
+        RawSubject {
+            name: name.to_owned(),
+            category: Some(category.to_owned()),
+            code: code.map(str::to_owned),
+            courses: courses.iter().map(|line| (*line).to_owned()).collect(),
+        }
+    }
+
+    fn stored(id: u128, name: &str, courses: &[(&str, Option<CourseType>)]) -> SubjectDto {
+        SubjectDto {
+            id: Uuid::from_u128(id),
+            name: name.to_owned(),
             category: SubjectCategory::Mandatory,
             is_dalton: false,
-            courses: vec![CourseDto {
-                id: Uuid::from_u128(11),
-                name: "LK1".to_owned(),
-                course_type: Some(CourseType::Lk),
-            }],
-        }];
+            courses: courses
+                .iter()
+                .zip(id + 1..)
+                .map(|(&(name, course_type), id)| CourseDto {
+                    id: Uuid::from_u128(id),
+                    name: name.to_owned(),
+                    course_type,
+                })
+                .collect(),
+        }
+    }
 
-        let raw = RawScheduleImport {
-            subjects: vec![
-                // Duplicate of existing `math` by German name, with a new course
-                RawSubject {
-                    key: "new_s0".to_owned(),
-                    name: "Mathematik".to_owned(),
-                    category: Some("mandatory".to_owned()),
-                    is_dalton: false,
-                    courses: vec![
-                        RawCourse {
-                            key: "new_c0".to_owned(),
-                            name: "LK1".to_owned(), // already exists
-                            course_type: Some("lk".to_owned()),
-                        },
-                        RawCourse {
-                            key: "new_c1".to_owned(),
-                            name: "GK2".to_owned(), // new course on existing subject
-                            course_type: Some("gk".to_owned()),
-                        },
-                    ],
-                },
-                // New built-in subject via abbreviation
-                RawSubject {
-                    key: "new_s1".to_owned(),
-                    name: "Informatik".to_owned(),
-                    category: Some("optional".to_owned()),
-                    is_dalton: false,
-                    courses: vec![RawCourse {
-                        key: "new_c2".to_owned(),
-                        name: "GK1".to_owned(),
-                        course_type: Some("gk".to_owned()),
-                    }],
-                },
-                // Custom subject not in built-in list
-                RawSubject {
-                    key: "new_s2".to_owned(),
-                    name: "Sozialwissenschaften".to_owned(),
-                    category: Some("zk".to_owned()),
-                    is_dalton: false,
-                    courses: vec![RawCourse {
-                        key: "new_c3".to_owned(),
-                        name: "ZK1".to_owned(),
-                        course_type: Some("zk".to_owned()),
-                    }],
-                },
-                // Dalton pseudo-subject must not create a subject row
-                RawSubject {
-                    key: "new_s3".to_owned(),
-                    name: "Dalton".to_owned(),
-                    category: None,
-                    is_dalton: false,
-                    courses: vec![],
-                },
+    fn names(plan: &ProvisioningPlan) -> Vec<(&str, Vec<&str>)> {
+        plan.new_subjects
+            .iter()
+            .map(|subject| {
+                let courses = subject.courses.iter().map(|c| c.name.as_str()).collect();
+                (subject.name.as_str(), courses)
+            })
+            .collect()
+    }
+
+    /// The import with every planned subject and course created.
+    fn import(raw: &RawScheduleImport, group_type: GroupType) -> ImportedScheduleDto {
+        let plan = plan_provisioning(raw, group_type, &[]);
+        let created: Vec<SubjectDto> = plan
+            .new_subjects
+            .iter()
+            .zip(1..)
+            .map(|(subject, id)| {
+                let courses: Vec<_> = subject
+                    .courses
+                    .iter()
+                    .map(|c| (c.name.as_str(), c.course_type))
+                    .collect();
+                stored(id * 100, subject.name.as_str(), &courses)
+            })
+            .collect();
+        finalize(
+            raw,
+            true,
+            &ScheduleConfigDto::default(),
+            &created,
+            &plan,
+            ProvisionedOutcome::default(),
+        )
+    }
+
+    #[test]
+    fn a_lesson_line_gives_its_periods_room_and_week() {
+        let lesson = ReadLesson::from_line("3 | 1-2 | Sp | S 21 | B").unwrap();
+        assert_eq!((lesson.day, lesson.first, lesson.last), (3, 1, 2));
+        assert_eq!((lesson.code, lesson.room.as_deref()), ("Sp", Some("S 21")));
+        assert_eq!(lesson.ab_week, Some(AbWeek::B));
+
+        let short = ReadLesson::from_line("5 | 10 | M").unwrap();
+        assert_eq!((short.first, short.last), (10, 10));
+        assert_eq!((short.room, short.ab_week), (None, None));
+
+        for broken in [
+            "",
+            "Mo | 1 | M",
+            "8 | 1 | M",
+            "1 | 2-1 | M",
+            "1 | x | M",
+            "1 | 1 |",
+        ] {
+            assert!(ReadLesson::from_line(broken).is_none(), "{broken}");
+        }
+    }
+
+    #[test]
+    fn only_what_the_group_does_not_have_is_planned() {
+        let existing = [stored(10, "Mathe", &[("NH", Some(CourseType::Lk))])];
+        let raw = answer(
+            &[],
+            &[],
+            vec![
+                subject(
+                    "math",
+                    "mandatory",
+                    None,
+                    &["M NH | NH | lk", "m WH | WH | gk"],
+                ),
+                subject("Informatik", "optional", None, &["if TA | TA | gk"]),
+                subject("Pädagogik", "optional", None, &["pa LA | LA | gk"]),
+                subject("dalton", "optional", Some("DA"), &[]),
             ],
-            new_courses: vec![],
-            schedule_config: None,
-            lessons: vec![],
-            total_slots: None,
+        );
+
+        let plan = plan_provisioning(&raw, GroupType::Abitur, &existing);
+
+        assert_eq!(
+            names(&plan),
+            [("cs", vec!["TA"]), ("Pädagogik", vec!["LA"])]
+        );
+        assert_eq!(plan.courses_for_existing.len(), 1);
+        assert_eq!(plan.courses_for_existing[0].subject_id, existing[0].id);
+        assert_eq!(plan.courses_for_existing[0].name.as_str(), "WH");
+    }
+
+    #[test]
+    fn courses_that_differ_only_in_their_type_or_number_keep_it_in_their_name() {
+        let courses = |lines: &[&str]| {
+            let raw = answer(&[], &[], vec![subject("biology", "optional", None, lines)]);
+            let plan = plan_provisioning(&raw, GroupType::Abitur, &[]);
+            let named = names(&plan).remove(0).1;
+            named.into_iter().map(str::to_owned).collect::<Vec<_>>()
         };
 
-        let plan = plan_provisioning(&raw, GroupType::Abitur, true, &existing);
-
-        assert_eq!(plan.new_subjects.len(), 2);
-        assert_eq!(plan.new_subjects[0].name.as_str(), "cs");
-        assert_eq!(plan.new_subjects[0].category, SubjectCategory::Optional);
-        assert_eq!(plan.new_subjects[0].courses.len(), 1);
         assert_eq!(
-            plan.new_subjects[0].courses[0].course_type,
-            Some(CourseType::Gk)
+            courses(&["BI-LK1 | LK1 | lk", "BI-GK1 | 1 | gk", "BI-GK2 | 2 | gk"]),
+            ["LK 1", "GK 1", "GK 2"]
+        );
+        assert_eq!(
+            courses(&["CH-LK1 | RicR | lk", "CH-GK2 | RicR | gk"]),
+            ["LK RicR", "GK RicR"]
+        );
+        assert_eq!(courses(&["M-LK1 | LK1 | lk", "M-GK2 | 2 | gk"]), ["1", "2"]);
+        assert_eq!(
+            courses(&["CH-GK1 | WieD | gk", "CH-GK2 | WieD | gk"]),
+            ["WieD 1", "WieD 2"]
+        );
+        assert_eq!(
+            courses(&["fra Ke | Ke | gk", "FrDELF Ke | Ke | gk"]),
+            ["Ke fra", "Ke FrDELF"]
+        );
+        // Two spellings of one course.
+        assert_eq!(courses(&["ma SH | SHR | gk", "ma SHR | SHR | gk"]), ["SHR"]);
+    }
+
+    /// Two bands of a year group. WH teaches a course in each, and the plan calls
+    /// both the same.
+    const BANDS: [&str; 9] = [
+        "1 | 1-2 | ma WH | A106",
+        "1 | 1-2 | DE ME | A307",
+        "3 | 7-8 | ma WH | A106",
+        "3 | 7 | DE ME | A307",
+        "3 | 8 | de PR | A206",
+        "5 | 1-2 | ma WH | A310",
+        "5 | 1-2 | de PR | A312",
+        "4 | 1-2 | ma NX | A101",
+        "5 | 4 | ma NX | A101",
+    ];
+
+    fn band_subjects(teacher: &str) -> Vec<RawSubject> {
+        let wh = format!("ma WH | {teacher} | gk");
+        vec![
+            subject("math", "mandatory", None, &[&wh, "ma NX | NX | gk"]),
+            subject(
+                "german",
+                "mandatory",
+                None,
+                &["DE ME | ME | lk", "de PR | PR | gk"],
+            ),
+        ]
+    }
+
+    #[test]
+    fn two_courses_of_one_teacher_are_told_apart_by_their_neighbours() {
+        let raw = answer(&[], &BANDS, band_subjects("WH"));
+        assert_eq!(
+            names(&plan_provisioning(&raw, GroupType::Abitur, &[])),
+            [
+                ("math", vec!["WH 1", "WH 2", "NX"]),
+                ("german", vec!["ME", "PR"])
+            ]
         );
 
-        assert_eq!(plan.new_subjects[1].name.as_str(), "Sozialwissenschaften");
-        assert_eq!(plan.new_subjects[1].category, SubjectCategory::Zk);
+        let imported = import(&raw, GroupType::Abitur);
+        let lessons_of = |name: &str| -> Vec<(i32, i32, i32)> {
+            imported
+                .lessons
+                .iter()
+                .filter(|lesson| lesson.course_name.as_deref() == Some(name))
+                .map(|lesson| (lesson.day, lesson.slot, lesson.duration))
+                .collect()
+        };
+        // On Wednesday the second follows right after the first.
+        assert_eq!(lessons_of("WH 1"), [(1, 1, 2), (3, 7, 1)]);
+        assert_eq!(lessons_of("WH 2"), [(3, 8, 1), (5, 1, 2)]);
+        assert_eq!(imported.lessons.len(), BANDS.len() + 1);
+    }
+
+    #[test]
+    fn a_course_with_no_more_periods_than_the_others_stays_one() {
+        // The same lessons, but a course of maths takes six periods here.
+        let mut lessons = BANDS.to_vec();
+        lessons.push("2 | 1-3 | ma NX | A101");
+        let raw = answer(&[], &lessons, band_subjects("WH"));
+        let plan = plan_provisioning(&raw, GroupType::Abitur, &[]);
+        assert_eq!(names(&plan)[0].1, ["WH", "NX"]);
+    }
+
+    #[test]
+    fn two_courses_of_one_teacher_get_the_names_the_group_has() {
+        let gk = Some(CourseType::Gk);
+        let missing = |teacher: &str, courses: &[&str]| {
+            let courses: Vec<_> = courses.iter().map(|name| (*name, gk)).collect();
+            let raw = answer(&[], &BANDS, band_subjects(teacher));
+            let plan = plan_provisioning(
+                &raw,
+                GroupType::Abitur,
+                &[
+                    stored(10, "math", &courses),
+                    stored(20, "german", &[("ME", None), ("PR", None)]),
+                ],
+            );
+            let added = plan.courses_for_existing.iter();
+            added
+                .map(|c| c.name.as_str().to_owned())
+                .collect::<Vec<_>>()
+        };
+        assert!(missing("WH", &["WH 1", "WH 2", "NX"]).is_empty());
+        assert!(missing("WH 1", &["WH 1", "WH 2", "NX"]).is_empty());
+        // Someone decided that it is one course.
+        assert!(missing("WH", &["WH", "NX"]).is_empty());
+    }
+
+    #[test]
+    fn codes_that_differ_in_their_case_are_different_courses() {
+        let raw = answer(
+            &[],
+            &["1 | 1 | E | A1", "2 | 1 | e | A2", "3 | 1 | PH | A3"],
+            vec![
+                subject("english", "optional", None, &["E | LK | lk", "e | GK | gk"]),
+                subject("physics", "optional", None, &["ph | GK | gk"]),
+            ],
+        );
+        let imported = import(&raw, GroupType::Abitur);
+        let courses: Vec<_> = imported
+            .lessons
+            .iter()
+            .map(|lesson| (lesson.day, lesson.course_name.as_deref().unwrap()))
+            .collect();
+        assert_eq!(courses, [(1, "LK"), (2, "GK"), (3, "GK")]);
+    }
+
+    #[test]
+    fn an_import_done_again_adds_nothing() {
+        let existing = [stored(
+            10,
+            "biology",
+            &[
+                ("LK 1", Some(CourseType::Lk)),
+                ("GK 1", Some(CourseType::Gk)),
+            ],
+        )];
+        for lines in [
+            ["BI-LK1 | LK 1 | lk", "BI-GK1 | GK 1 | gk"],
+            ["BI-LK1 | 1 | lk", "BI-GK1 | 1 | gk"],
+        ] {
+            let raw = answer(&[], &[], vec![subject("biology", "optional", None, &lines)]);
+            let plan = plan_provisioning(&raw, GroupType::Abitur, &existing);
+            assert!(plan.courses_for_existing.is_empty(), "{lines:?}");
+        }
+    }
+
+    #[test]
+    fn a_class_is_asked_only_about_subjects_with_courses() {
+        let raw = answer(
+            &[],
+            &[],
+            vec![
+                subject(
+                    "religion",
+                    "core",
+                    None,
+                    &["ev | Evangelisch", "eth | Ethik"],
+                ),
+                subject("french", "elective", Some("F"), &[]),
+                subject("Chor", "extra", None, &["Chor | Chor"]),
+            ],
+        );
+        let plan = plan_provisioning(&raw, GroupType::Regular, &[]);
+
+        let categories: Vec<_> = plan.new_subjects.iter().map(|s| s.category).collect();
         assert_eq!(
-            plan.new_subjects[1].courses[0].course_type,
-            Some(CourseType::Zk)
+            categories,
+            [
+                SubjectCategory::Elective,
+                SubjectCategory::Core,
+                SubjectCategory::Extra
+            ]
+        );
+        assert_eq!(plan.new_subjects[0].courses[0].course_type, None);
+    }
+
+    #[test]
+    fn lessons_find_the_subjects_and_courses_of_their_codes() {
+        let raw = answer(
+            &[],
+            &[
+                "1 | 1-2 | IF ta | C12",
+                "2 | 3 | da | | B",
+                "2 | 4 | Astronomie",
+            ],
+            vec![
+                subject("cs", "optional", None, &["IF TA | TA | lk"]),
+                subject("dalton", "optional", Some("DA"), &[]),
+            ],
         );
 
-        assert_eq!(plan.courses_for_existing.len(), 1);
-        assert_eq!(plan.courses_for_existing[0].subject_id, math_id);
-        assert_eq!(plan.courses_for_existing[0].name.as_str(), "2");
-        assert!(plan.dalton_subject_keys.contains("new_s3"));
+        let result = import(&raw, GroupType::Abitur);
+
+        let [cs, dalton, forgotten] = &result.lessons[..] else {
+            panic!("{:?}", result.lessons);
+        };
+        assert_eq!(
+            (cs.slot, cs.duration, cs.room.as_deref()),
+            (1, 2, Some("C12"))
+        );
+        assert_eq!(cs.subject_name.as_deref(), Some("cs"));
+        assert_eq!(cs.course_name.as_deref(), Some("TA"));
+        assert!(dalton.is_dalton && dalton.subject_id.is_none());
+        assert_eq!(dalton.ab_week, Some(AbWeek::B));
+        assert_eq!(forgotten.subject_name.as_deref(), Some("Astronomie"));
+        assert_eq!(result.skipped_lessons, 0);
+    }
+
+    #[test]
+    fn a_code_for_two_courses_is_a_lesson_of_each() {
+        let courses = &["Frz. / Rus. | french", "Frz. / Rus. | russian"];
+        let raw = answer(
+            &[],
+            &["2 | 3-4 | Frz. / Rus. | A104"],
+            vec![subject("2. Fremdsprache", "elective", None, courses)],
+        );
+        let result = import(&raw, GroupType::Regular);
+
+        let read: Vec<_> = result
+            .lessons
+            .iter()
+            .map(|lesson| (lesson.slot, lesson.course_name.as_deref()))
+            .collect();
+        assert_eq!(read, [(3, Some("french")), (3, Some("russian"))]);
+    }
+
+    #[test]
+    fn subjects_that_could_not_be_created_are_named_once() {
+        let raw = answer(
+            &[],
+            &["1 | 1 | Pä", "2 | 1 | Pä", "3 | 1 | M"],
+            vec![
+                subject("Pädagogik", "core", Some("Pä"), &[]),
+                subject("math", "core", Some("M"), &[]),
+            ],
+        );
+        let existing = [stored(10, "Mathe", &[])];
+        let plan = plan_provisioning(&raw, GroupType::Regular, &existing);
+        let result = finalize(
+            &raw,
+            false,
+            &ScheduleConfigDto::default(),
+            &existing,
+            &plan,
+            ProvisionedOutcome::default(),
+        );
+
+        assert_eq!(result.lessons.len(), 1);
+        assert_eq!(result.skipped_lessons, 2);
+        assert_eq!(result.unmatched_subjects, ["Pädagogik"]);
+    }
+
+    #[test]
+    fn a_period_0_takes_a_slot_only_if_lessons_are_in_it() {
+        let periods = [
+            "0 | 07:10 | 07:55",
+            "1 | 08:00 | 08:45",
+            "2 | 08:45 | 09:30",
+        ];
+        let math = || vec![subject("math", "core", Some("M"), &[])];
+
+        let without = import(
+            &answer(&periods, &["1 | 1-2 | M"], math()),
+            GroupType::Regular,
+        );
+        assert_eq!(without.lessons[0].slot, 1);
+        assert_eq!(without.schedule_config.start_time, "08:00");
+        assert_eq!(without.schedule_config.total_slots, 2);
+
+        let with = import(
+            &answer(&periods, &["1 | 0 | M", "1 | 1-2 | M"], math()),
+            GroupType::Regular,
+        );
+        assert_eq!((with.lessons[0].slot, with.lessons[1].slot), (1, 2));
+        assert_eq!(with.schedule_config.start_time, "07:10");
+        assert_eq!(with.schedule_config.total_slots, 3);
+        assert_eq!(with.schedule_config.breaks, BTreeMap::from([(1, 5)]));
+    }
+
+    fn times(periods: &[&str], last_slot: i32) -> ScheduleConfigDto {
+        let periods: Vec<_> = periods
+            .iter()
+            .filter_map(|line| ReadPeriod::from_line(line))
+            .collect();
+        resolve_schedule_config(&periods, Some(last_slot), &ScheduleConfigDto::default()).0
+    }
+
+    #[test]
+    fn breaks_are_what_lies_between_the_printed_times() {
+        let config = times(
+            &[
+                "1 | 7:50 | 8:35",
+                "2 | 8:35 | 9:20",
+                "3 | 9:40 | 10:25",
+                "4 | 10:30 | 11:15",
+                "5 | 11:15 | 12:00",
+            ],
+            4,
+        );
+        assert_eq!(config.start_time, "07:50");
+        assert_eq!((config.lesson_duration_mins, config.total_slots), (45, 4));
+        assert_eq!(config.breaks, BTreeMap::from([(2, 20), (3, 5)]));
+    }
+
+    #[test]
+    fn a_period_without_a_row_is_no_break() {
+        let config = times(
+            &[
+                "1 | 11:50 | 12:50",
+                "3 | 13:50 | 14:50",
+                "4 | 15:00 | 16:00",
+            ],
+            4,
+        );
+        assert_eq!(config.breaks, BTreeMap::from([(3, 10)]));
+    }
+
+    #[test]
+    fn a_short_period_delays_the_next_only_until_a_break() {
+        let config = times(
+            &[
+                "1 | 11:05 | 12:00",
+                "2 | 12:00 | 12:35",
+                "3 | 12:35 | 13:30",
+                "4 | 14:00 | 14:55",
+            ],
+            4,
+        );
+        // 11:05, 12:00, 12:55 instead of 12:35, and on time again at 14:00.
+        assert_eq!(config.breaks, BTreeMap::from([(3, 10)]));
+    }
+
+    #[test]
+    fn without_times_the_day_stays_as_it_is() {
+        let current = ScheduleConfigDto {
+            breaks: BTreeMap::from([(2, 20), (8, 5)]),
+            ..ScheduleConfigDto::default()
+        };
+        let periods = [1, 2, 3].map(|number| ReadPeriod {
+            number,
+            start: None,
+            end: None,
+        });
+        let (config, detected) = resolve_schedule_config(&periods, Some(6), &current);
+
+        assert_eq!(config.start_time, current.start_time);
+        assert_eq!(config.total_slots, 6);
+        assert_eq!(config.breaks, BTreeMap::from([(2, 20)]));
+        assert!(detected.total_slots);
+        assert!(!detected.start_time && !detected.lesson_duration_mins && !detected.breaks);
+    }
+
+    #[test]
+    fn the_model_is_told_the_names_the_group_already_uses() {
+        let subjects = [
+            stored(10, "math", &[("NH", Some(CourseType::Lk)), ("WH", None)]),
+            stored(20, "Pädagogik", &[]),
+        ];
+        let text = request_text(&subjects);
+        assert!(text.contains("\n- \"math\", category \"mandatory\", courses \"NH\" (LK), \"WH\""));
+        assert!(text.ends_with("\n- \"Pädagogik\", category \"mandatory\""));
     }
 
     #[test]
@@ -1620,148 +1731,6 @@ mod tests {
             "GK"
         );
         assert_eq!(strip_redundant_course_type("Müller GK", None), "Müller GK");
-    }
-
-    #[test]
-    fn resolves_schedule_config_from_image_or_falls_back_to_defaults() {
-        let default_cfg = ScheduleConfigDto::default();
-
-        // Deciphered full config
-        let raw_cfg = RawScheduleConfig {
-            start_time: Some("7:50".to_owned()),
-            lesson_duration_mins: Some(45),
-            total_slots: Some(6),
-            breaks: Some(vec![
-                RawBreak {
-                    after_slot: 2,
-                    duration_mins: 20,
-                },
-                RawBreak {
-                    after_slot: 4,
-                    duration_mins: 15,
-                },
-                // Out of range after_slot >= total_slots is dropped
-                RawBreak {
-                    after_slot: 6,
-                    duration_mins: 30,
-                },
-            ]),
-            day_breaks: None,
-        };
-        let (cfg, detected) = resolve_schedule_config(Some(&raw_cfg), None, 6, &default_cfg);
-        assert_eq!(cfg.start_time, "07:50");
-        assert_eq!(cfg.lesson_duration_mins, 45);
-        assert_eq!(cfg.total_slots, 6);
-        assert_eq!(cfg.breaks.get(&2), Some(&20));
-        assert_eq!(cfg.breaks.get(&4), Some(&15));
-        assert_eq!(cfg.breaks.get(&6), None);
-        assert!(detected.start_time);
-        assert!(detected.lesson_duration_mins);
-        assert!(detected.total_slots);
-        assert!(detected.breaks);
-
-        // Nothing decipherable -> keeps defaults, expands slots only if lessons need it
-        let (fallback, fallback_detected) = resolve_schedule_config(None, None, 9, &default_cfg);
-        assert_eq!(fallback.start_time, "08:00");
-        assert_eq!(fallback.lesson_duration_mins, 45);
-        assert_eq!(fallback.total_slots, 9);
-        assert!(fallback.breaks.is_empty());
-        assert!(!fallback_detected.start_time);
-        assert!(!fallback_detected.lesson_duration_mins);
-        assert!(fallback_detected.total_slots);
-        assert!(!fallback_detected.breaks);
-    }
-
-    #[test]
-    fn finalizes_lessons_against_newly_created_subjects_and_courses() {
-        let cs_id = Uuid::from_u128(100);
-        let course_id = Uuid::from_u128(101);
-        let raw = RawScheduleImport {
-            subjects: vec![RawSubject {
-                key: "new_s0".to_owned(),
-                name: "cs".to_owned(),
-                category: Some("mandatory".to_owned()),
-                is_dalton: false,
-                courses: vec![RawCourse {
-                    key: "new_c0".to_owned(),
-                    name: "LK1".to_owned(),
-                    course_type: Some("lk".to_owned()),
-                }],
-            }],
-            new_courses: vec![],
-            schedule_config: Some(RawScheduleConfig {
-                start_time: Some("08:00".to_owned()),
-                lesson_duration_mins: Some(45),
-                total_slots: Some(8),
-                breaks: Some(vec![RawBreak {
-                    after_slot: 2,
-                    duration_mins: 20,
-                }]),
-                day_breaks: None,
-            }),
-            lessons: vec![
-                RawLesson {
-                    day: 1,
-                    slot: 1,
-                    duration: 2,
-                    room: Some(" C12 ".to_owned()),
-                    subject_key: Some("new_s0".to_owned()),
-                    course_key: Some("new_c0".to_owned()),
-                    subject_label: Some("IF LK1".to_owned()),
-                    is_dalton: false,
-                    ab_week: None,
-                },
-                RawLesson {
-                    day: 2,
-                    slot: 3,
-                    duration: 1,
-                    room: None,
-                    subject_key: None,
-                    course_key: None,
-                    subject_label: Some("Dalton".to_owned()),
-                    is_dalton: false,
-                    ab_week: Some("B".to_owned()),
-                },
-            ],
-            total_slots: None,
-        };
-
-        let plan = plan_provisioning(&raw, GroupType::Abitur, true, &[]);
-        let created = vec![SubjectDto {
-            id: cs_id,
-            name: "cs".to_owned(),
-            category: SubjectCategory::Mandatory,
-            is_dalton: false,
-            courses: vec![CourseDto {
-                id: course_id,
-                name: "1".to_owned(),
-                course_type: Some(CourseType::Lk),
-            }],
-        }];
-
-        let result = finalize(
-            raw,
-            true,
-            &ScheduleConfigDto::default(),
-            &[],
-            &created,
-            &plan,
-            ProvisionedOutcome {
-                created_subjects: vec!["cs".to_owned()],
-                created_courses: 1,
-            },
-        );
-
-        assert_eq!(result.lessons.len(), 2);
-        assert_eq!(result.lessons[0].subject_id, Some(cs_id));
-        assert_eq!(result.lessons[0].course_id, Some(course_id));
-        assert_eq!(result.lessons[0].room.as_deref(), Some("C12"));
-        assert_eq!(result.lessons[0].ab_week, None);
-        assert!(result.lessons[1].is_dalton);
-        assert_eq!(result.lessons[1].ab_week, Some(AbWeek::B));
-        assert_eq!(result.created_subjects, vec!["cs"]);
-        assert_eq!(result.created_courses, 1);
-        assert_eq!(result.schedule_config.breaks.get(&2), Some(&20));
     }
 
     #[test]

@@ -2,6 +2,7 @@ import type { MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
+import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import { importedDraft } from '@/modules/groups/utils/importedSchedule';
 import type { EditableScheduleDraft } from './useScheduleDraft';
 import { useScheduleImageImport } from './useScheduleImageImport';
@@ -11,7 +12,9 @@ export function useScheduleDraftImport(
   groupId: MaybeRefOrGetter<string>,
   timetableId?: MaybeRefOrGetter<string | undefined>,
 ) {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const t = i18n.t.bind(i18n);
+  const te = i18n.te.bind(i18n);
   const toast = useToast();
   const confirmModal = useConfirmModal();
   const { importing, importFromImage } = useScheduleImageImport(
@@ -40,7 +43,9 @@ export function useScheduleDraftImport(
     if (!result) return null;
 
     const count = result.lessons.length;
-    const unmatched = result.unmatchedSubjects.join(', ');
+    const unmatched = result.unmatchedSubjects
+      .map((name) => subjectLabel(name, t, te))
+      .join(', ');
     if (count === 0) {
       toast(
         unmatched

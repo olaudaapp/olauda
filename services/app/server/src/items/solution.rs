@@ -78,7 +78,7 @@ Perspective:
 - Do not write as a tutor, teacher, or AI assistant helping someone. Write the raw completed work itself, so it reads identically to a real student's own answer.
 - Be 100% factually and mathematically accurate at every length.
 - Output ONLY the raw answer. Never add greetings, preambles, meta commentary, disclaimers, or closing offers (no 'Here is the solution', no 'Let me know if you need more help').
-- If the assignment references multiple exercises and only some are visible in the attached files, solve the visible ones accurately without rambling about what is missing.";
+- If the assignment asks for several exercises and the files show only some of them, solve those and name each missing one in a single short line in its place, so that nobody takes the answer for complete.";
 
 // Ten minutes before the deadline: every requirement met, nothing beyond it.
 const BRIEF_EFFORT: &str = "\
@@ -106,6 +106,9 @@ Length and effort (thorough):
 const FORMATTING_RULES: &str = "\
 Formatting:
 - Default to plain text. For simple tasks, write a few plain sentences or a few plain bullet points.
+- Write formulas the way one types them, with the real characters: x², x₁, √(2x), ½, ·, ≤, →, π, H₂O. One step per line. Never use LaTeX or dollar signs, which would be shown as they are.
+- Keep the numbers the assignment gives its exercises, such as Nr. 4 or b).
+- Put program code, and nothing else, into a fenced code block (```).
 - Never use bold (**text**, __text__) or italic (*text*, _text_) formatting anywhere.
 - Only use bullet points (- ) or numbered lists (1. ) when the task actually calls for a list or numbered sub-tasks (e.g., naming 5 important years in history, or sub-questions a/b/c). Do not insert bullet points into the middle of a regular essay or prose answer.
 - Use headings sparingly only when separating sections genuinely helps, and ONLY use level-3 headings (### Heading). Never use #, ##, ####, or horizontal rules.

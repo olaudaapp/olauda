@@ -169,55 +169,55 @@ async function streamSolution(response, instruction) {
   response.end('data: [DONE]\n\n');
 }
 
+const clock = (minutes) =>
+  [Math.floor(minutes / 60), minutes % 60]
+    .map((part) => String(part).padStart(2, '0'))
+    .join(':');
+
+const line = (...parts) => parts.map((part) => part ?? '').join(' | ');
+
 /** A timetable as the model would read it off a photo. */
-export function readTimetable(timetable) {
-  const courseKeys = new Map();
-  const subjects = timetable.subjects.map((subject, s) => ({
-    key: `new_s${s}`,
-    name: subject.name,
-    category: subject.category,
-    is_dalton: false,
-    courses: (subject.courses ?? []).map((course) => {
-      const key = `new_c${courseKeys.size}`;
-      courseKeys.set(`${subject.name}/${course.name}`, key);
-      return { key, name: course.name, course_type: course.type ?? null };
-    }),
-  }));
-  const keyOf = (name) =>
-    subjects.find((subject) => subject.name === name)?.key ?? null;
-  const { config } = timetable;
+export function readTimetable({ config, subjects, lessons }) {
+  const codeOf = ({ subject, course, dalton }) =>
+    dalton ? 'Dalton' : [subject, course].filter(Boolean).join(' ');
+
+  const [hours, minutes] = config.startTime.split(':').map(Number);
+  let start = hours * 60 + minutes;
+  const periods = Array.from({ length: config.totalSlots }, (_, index) => {
+    const end = start + config.lessonDurationMins;
+    const period = line(index + 1, clock(start), clock(end));
+    start = end + (config.breaks[index + 1] ?? 0);
+    return period;
+  });
+
   return {
-    subjects,
-    new_courses: [],
-    schedule_config: {
-      start_time: config.startTime,
-      lesson_duration_mins: config.lessonDurationMins,
-      total_slots: config.totalSlots,
-      breaks: Object.entries(config.breaks).map(([slot, minutes]) => ({
-        after_slot: Number(slot),
-        duration_mins: minutes,
+    periods,
+    lessons: lessons.map((lesson) => {
+      const { day, slot, duration, room, abWeek } = lesson;
+      const slots = duration > 1 ? `${slot}-${slot + duration - 1}` : slot;
+      return line(day, slots, codeOf(lesson), room, abWeek);
+    }),
+    subjects: [
+      ...subjects.map(({ name, category, courses = [] }) => ({
+        name,
+        category,
+        code: courses.length > 0 ? null : name,
+        courses: courses.map((course) =>
+          line(
+            codeOf({ subject: name, course: course.name }),
+            course.name,
+            course.type,
+          ),
+        ),
       })),
-      day_breaks: null,
-    },
-    lessons: timetable.lessons.map((lesson) => ({
-      day: lesson.day,
-      slot: lesson.slot,
-      duration: lesson.duration,
-      room: lesson.room,
-      subject_key: lesson.dalton ? null : keyOf(lesson.subject),
-      course_key: lesson.course
-        ? courseKeys.get(`${lesson.subject}/${lesson.course}`)
-        : null,
-      subject_label: lesson.subject ?? 'Dalton',
-      is_dalton: Boolean(lesson.dalton),
-      ab_week: lesson.abWeek ?? null,
-    })),
+      { name: 'dalton', category: 'optional', code: 'Dalton', courses: [] },
+    ],
   };
 }
 
-function pickTimetable(prompt, mode) {
+function pickTimetable(instruction, mode) {
   if (mode === 'abWeeks') return FRENCH_CLASS;
-  return /ABITUR/.test(prompt) ? YEAR_GROUP : SCHOOL_CLASS;
+  return /upper secondary/.test(instruction) ? YEAR_GROUP : SCHOOL_CLASS;
 }
 
 const DRAFT_TITLES = [
@@ -303,7 +303,7 @@ export async function handle({ request, response, url, path, mode, realKeys }) {
   const properties = body.response_format.schema.properties;
   const answer =
     'lessons' in properties
-      ? readTimetable(pickTimetable(text, mode))
+      ? readTimetable(pickTimetable(body.system_instruction, mode))
       : draftFiles(text, body.input, properties);
   return sendJson(response, 200, {
     steps: [

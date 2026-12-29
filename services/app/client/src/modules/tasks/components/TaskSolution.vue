@@ -338,6 +338,7 @@ function onLayerReset(el: Element) {
 
                   <ol
                     v-else-if="block.type === 'list' && block.ordered"
+                    :start="block.start"
                     class="flex list-decimal flex-col gap-1 pl-5"
                   >
                     <li
@@ -405,6 +406,13 @@ function onLayerReset(el: Element) {
                       </tbody>
                     </table>
                   </BaseTableWrapper>
+
+                  <pre
+                    v-else-if="block.type === 'code'"
+                    class="overflow-x-auto font-mono text-sm"
+                    :class="revealClass()"
+                    :style="{ animationDelay: revealDelay(order) }"
+                    >{{ block.text }}</pre>
 
                   <div
                     v-else-if="block.type === 'paragraph'"

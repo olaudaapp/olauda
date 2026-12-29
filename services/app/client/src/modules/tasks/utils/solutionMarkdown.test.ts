@@ -31,7 +31,12 @@ describe('parseSolutionMarkdown', () => {
 
     expect(blocks).toEqual([
       { type: 'heading', text: 'Aufgabe 8' },
-      { type: 'list', ordered: true, items: ['First step', 'Second step'] },
+      {
+        type: 'list',
+        ordered: true,
+        start: 1,
+        items: ['First step', 'Second step'],
+      },
       { type: 'heading', text: 'Wichtige Jahre' },
       {
         type: 'list',
@@ -65,6 +70,74 @@ describe('parseSolutionMarkdown', () => {
     ]);
   });
 
+  it('keeps the numbers of a list that calculations interrupt', () => {
+    const blocks = parseSolutionMarkdown(
+      ['1. Schritt: x eliminieren', '-3y = -9', '2. Schritt: einsetzen'].join(
+        '\n',
+      ),
+    );
+    expect(blocks).toEqual([
+      {
+        type: 'list',
+        ordered: true,
+        start: 1,
+        items: ['Schritt: x eliminieren'],
+      },
+      { type: 'paragraph', text: '-3y = -9' },
+      { type: 'list', ordered: true, start: 2, items: ['Schritt: einsetzen'] },
+    ]);
+  });
+
+  it('keeps the numbers of exercises that do not follow each other', () => {
+    const blocks = parseSolutionMarkdown('3. x = 4\n4. x = 1\n7. x = 2');
+    expect(blocks).toEqual([
+      { type: 'list', ordered: true, start: 3, items: ['x = 4', 'x = 1'] },
+      { type: 'list', ordered: true, start: 7, items: ['x = 2'] },
+    ]);
+  });
+
+  it('reads items with blank lines between them as one list', () => {
+    expect(
+      parseSolutionMarkdown('1. Reparationen\n\n2. Inflation\n\nFazit'),
+    ).toEqual([
+      {
+        type: 'list',
+        ordered: true,
+        start: 1,
+        items: ['Reparationen', 'Inflation'],
+      },
+      { type: 'paragraph', text: 'Fazit' },
+    ]);
+    expect(parseSolutionMarkdown('- a\n\n- b')).toEqual([
+      { type: 'list', ordered: false, items: ['a', 'b'] },
+    ]);
+  });
+
+  it('keeps code as it is written', () => {
+    const code = [
+      'if __name__ == "__main__":',
+      '    # 1. Zahl',
+      '',
+      '    print(2 ** 3)',
+    ];
+    expect(
+      parseSolutionMarkdown(
+        ['Programm:', '```python', ...code, '```', 'Fertig.'].join('\n'),
+      ),
+    ).toEqual([
+      { type: 'paragraph', text: 'Programm:' },
+      { type: 'code', text: code.join('\n') },
+      { type: 'paragraph', text: 'Fertig.' },
+    ]);
+  });
+
+  it('shows code whose end is still on its way', () => {
+    expect(parseSolutionMarkdown('```python\nfor i in range(3):')).toEqual([
+      { type: 'code', text: 'for i in range(3):' },
+    ]);
+    expect(parseSolutionMarkdown('```python\n')).toEqual([]);
+  });
+
   it('strips accidental bold markers while keeping single-asterisk math intact', () => {
     const blocks = parseSolutionMarkdown('**Result:** 2 * 3 * x = 6x');
     expect(blocks).toEqual([
@@ -79,6 +152,7 @@ describe('trimIncompleteMarkdownTail', () => {
     expect(trimIncompleteMarkdownTail('First line\n- ')).toBe('First line');
     expect(trimIncompleteMarkdownTail('First line\n1. ')).toBe('First line');
     expect(trimIncompleteMarkdownTail('| A | B |\n| --- |')).toBe('| A | B |');
+    expect(trimIncompleteMarkdownTail('Programm:\n```pyth')).toBe('Programm:');
   });
 
   it('preserves real text and standalone numeric answers', () => {

@@ -11,6 +11,7 @@ import { useSubpage } from '@/common/composables/useSubpage';
 import { haptic } from '@/common/utils/haptics';
 import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
+import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
@@ -33,7 +34,9 @@ import GroupSettingsScheduleDraftPages from '@/modules/groups/components/GroupSe
 import GroupSettingsScheduleTimes from '@/modules/groups/components/GroupSettingsScheduleTimes.vue';
 import GroupSetupInvite from '@/modules/groups/components/GroupSetupInvite.vue';
 
-const { t } = useI18n();
+const i18n = useI18n();
+const t = i18n.t.bind(i18n);
+const te = i18n.te.bind(i18n);
 const route = useRoute();
 const router = useRouter();
 const confirmModal = useConfirmModal();
@@ -126,8 +129,10 @@ const isChosen = (frame: ScheduleFrame) =>
   JSON.stringify(chosenFrame.value.abWeeks) === JSON.stringify(frame.abWeeks);
 /** The import being checked, which can have left out subjects it did not know. */
 const imported = shallowRef<ImportedScheduleDto | null>(null);
-const unmatchedSubjects = computed(
-  () => imported.value?.unmatchedSubjects.join(', ') ?? '',
+const unmatchedSubjects = computed(() =>
+  (imported.value?.unmatchedSubjects ?? [])
+    .map((name) => subjectLabel(name, t, te))
+    .join(', '),
 );
 
 const hasUnsavedDraft = computed(

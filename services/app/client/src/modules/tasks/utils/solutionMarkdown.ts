@@ -4,12 +4,15 @@
  * - level-3 headings (`### Heading`)
  * - unordered (`- `, `* `) and ordered (`1. `, `1) `) lists
  * - pipe tables (rendered inside `BaseTableWrapper`)
+ * - fenced code blocks
  * - plain paragraphs
  */
 export type SolutionBlock =
   | { type: 'heading'; text: string }
   | { type: 'paragraph'; text: string }
-  | { type: 'list'; ordered: boolean; items: string[] }
+  | { type: 'list'; ordered: false; items: string[] }
+  | { type: 'list'; ordered: true; start: number; items: string[] }
+  | { type: 'code'; text: string }
   | { type: 'table'; headers: string[]; rows: string[][] };
 
 export interface RevealToken {
@@ -21,10 +24,11 @@ export interface RevealToken {
 
 const HEADING_RE = /^#{1,6}\s+(.+?)\s*#*$/;
 const UNORDERED_ITEM_RE = /^\s*[-*•]\s+(.+)$/;
-const ORDERED_ITEM_RE = /^\s*\d+[.)]\s+(.+)$/;
+const ORDERED_ITEM_RE = /^\s*(\d+)[.)]\s+(.+)$/;
+const CODE_FENCE_RE = /^\s*```/;
 const TABLE_SEPARATOR_CELL_RE = /^:?-{2,}:?$/;
 const INCOMPLETE_MARKER_LINE_RE =
-  /^\s*(?:#{1,6}|[-*•]|\d+[.)]|\|(?:\s*:?-{1,}:?\s*\|?)*)\s*$/;
+  /^\s*(?:#{1,6}|[-*•]|\d+[.)]|`{1,3}[\w+#-]*|\|(?:\s*:?-{1,}:?\s*\|?)*)\s*$/;
 const MAX_INLINE_BLOCK_WORD_LENGTH = 28;
 
 /**
@@ -89,6 +93,13 @@ function normalizeRow(cells: string[], colCount: number): string[] {
   return [...cells, ...Array<string>(colCount - cells.length).fill('')];
 }
 
+/** Where the next line with text is, from `index` on. */
+function skipBlankLines(lines: string[], index: number): number {
+  let next = index;
+  while (next < lines.length && !lines[next]?.trim()) next++;
+  return next;
+}
+
 export function parseSolutionMarkdown(input: string): SolutionBlock[] {
   const lines = input.replace(/\r\n?/g, '\n').split('\n');
   const blocks: SolutionBlock[] = [];
@@ -99,6 +110,16 @@ export function parseSolutionMarkdown(input: string): SolutionBlock[] {
     const trimmed = line.trim();
 
     if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // Code keeps its indentation and anything that looks like Markdown in it
+    if (CODE_FENCE_RE.test(line)) {
+      const start = ++i;
+      while (i < lines.length && !CODE_FENCE_RE.test(lines[i] ?? '')) i++;
+      const text = lines.slice(start, i).join('\n').trimEnd();
+      if (text) blocks.push({ type: 'code', text });
       i++;
       continue;
     }
@@ -140,27 +161,35 @@ export function parseSolutionMarkdown(input: string): SolutionBlock[] {
     const unorderedMatch = UNORDERED_ITEM_RE.exec(line);
     if (unorderedMatch?.[1]) {
       const items: string[] = [];
-      while (i < lines.length) {
-        const itemMatch = UNORDERED_ITEM_RE.exec(lines[i] ?? '');
+      let next = i;
+      while (next < lines.length) {
+        const itemMatch = UNORDERED_ITEM_RE.exec(lines[next] ?? '');
         if (!itemMatch?.[1]) break;
         items.push(cleanInline(itemMatch[1]));
-        i++;
+        i = next + 1;
+        next = skipBlankLines(lines, i);
       }
       blocks.push({ type: 'list', ordered: false, items });
       continue;
     }
 
-    // Ordered list
+    // Ordered list. Its numbers can be those of the exercises (3, 5, 8) or go
+    // on after a calculation, so another number than the next starts a new one.
     const orderedMatch = ORDERED_ITEM_RE.exec(line);
-    if (orderedMatch?.[1]) {
+    if (orderedMatch) {
+      const start = Number(orderedMatch[1]);
       const items: string[] = [];
-      while (i < lines.length) {
-        const itemMatch = ORDERED_ITEM_RE.exec(lines[i] ?? '');
-        if (!itemMatch?.[1]) break;
-        items.push(cleanInline(itemMatch[1]));
-        i++;
+      let next = i;
+      while (next < lines.length) {
+        const itemMatch = ORDERED_ITEM_RE.exec(lines[next] ?? '');
+        if (!itemMatch?.[2]) break;
+        const number = Number(itemMatch[1]);
+        if (number !== start + items.length && number !== start) break;
+        items.push(cleanInline(itemMatch[2]));
+        i = next + 1;
+        next = skipBlankLines(lines, i);
       }
-      blocks.push({ type: 'list', ordered: true, items });
+      blocks.push({ type: 'list', ordered: true, start, items });
       continue;
     }
 
@@ -171,6 +200,7 @@ export function parseSolutionMarkdown(input: string): SolutionBlock[] {
       const curTrimmed = cur.trim();
       if (!curTrimmed) break;
       if (
+        CODE_FENCE_RE.test(cur) ||
         HEADING_RE.test(curTrimmed) ||
         UNORDERED_ITEM_RE.test(cur) ||
         ORDERED_ITEM_RE.test(cur)

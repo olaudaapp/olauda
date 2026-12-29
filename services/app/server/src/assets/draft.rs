@@ -688,13 +688,24 @@ fn build_prompt(
 
     let details = match kind {
         FileDraftKind::Note => format!("- topic: broader unit (at most {TOPIC_MAX_CHARS} characters). Reuse an existing topic verbatim when it matches."),
-        FileDraftKind::Assignment => "- task_type: infer the assignment type when supported. Include explicit page and exercise numbers in the title.".to_owned(),
-        FileDraftKind::Exam => "- task_type: infer the exam type when supported. length_mins: stated exam duration in minutes. latest_date: only for oral exams, presentations and practical exams taken in turns over a range, with due_date the first day. in_lessons: true only if these take place during lessons.".to_owned(),
+        FileDraftKind::Assignment => "- task_type: infer the assignment type when supported.".to_owned(),
+        FileDraftKind::Exam => "- task_type: infer the exam type when supported. length_mins: stated exam duration in minutes. latest_date: only for oral exams, presentations and practical exams taken in turns over a range, with due_date the first day. in_lessons: true only if these take place during lessons. If the files list several exams, fill in only what all of them share.".to_owned(),
     };
     let deadline = if kind == FileDraftKind::Note {
         ""
     } else {
         "- due_date: explicit deadline or exam day as YYYY-MM-DD. Resolve relative dates using today. Never substitute a page header, lesson date, publication date or today's date for a missing deadline. Keep explicit past years. Leave ambiguous dates null. time_minutes: explicit deadline or start time in minutes after midnight. period: school period (1-15) if specified instead."
+    };
+    let title = match kind {
+        FileDraftKind::Note => {
+            "the topic itself as a short heading, not what the files are (a worksheet, a photo of the board)"
+        }
+        FileDraftKind::Assignment => {
+            "what the work is about as a short heading, with every page and exercise number the files name for it"
+        }
+        FileDraftKind::Exam => {
+            "what classmates call the exam, followed by its main topic if the files show one"
+        }
     };
     let title_limit = if kind == FileDraftKind::Note {
         TITLE_MAX_CHARS
@@ -719,7 +730,7 @@ fn build_prompt(
 Today is {today} ({}). Read all files together as one selection. The member is creating this kind of entry: {kind:?}. This choice is final, even for blank worksheets, completed work or past papers. Extract only fields relevant to this choice.
 
 Fields:
-- title: concise heading, at most {title_limit} characters, no date or subject. No prose or description.
+- title: {title}. At most {title_limit} characters, no date or subject. No prose or description.
 - subject_key: best matching group subject or null. course_key: within that subject only if explicitly identified, otherwise null.
 {details}
 {deadline}
