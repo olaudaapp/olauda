@@ -9,9 +9,12 @@ name: Native Apps
 # link. Android: a debug APK to install directly, signed with the team's
 # debug key, and a signed App Bundle, uploaded to the Play Store's internal
 # testing once its service account is set up. iOS: both builds
-# uploaded to TestFlight once the App Store Connect API key is set up, and
-# until then a simulator build without signing, which shows the project
-# compiles. What to set up: deploy/README.md, "Native apps".
+# uploaded to TestFlight. What to set up: deploy/README.md, "Native apps".
+#
+# GitHub is short of Macs, so the iOS apps take one only when their native part
+# changed: ios-template.yaml then builds a template, which this puts the web app
+# into, signs and uploads on Linux. The builds start beside the checks; only the
+# version and the uploads wait for both.
 #
 # Runs for every push to main that changes the apps, so testers always have
 # the current one, and by hand (Actions → Native Apps → Run workflow). A
@@ -29,6 +32,7 @@ on:
       - "!services/app/client/scripts/store-screenshots/**"
       - "!services/app/client/**/*.test.ts"
       - ".github/workflows/native-apps.yaml"
+      - ".github/workflows/ios-template.yaml"
   workflow_dispatch:
 
 concurrency:
@@ -55,11 +59,43 @@ jobs:
     with:
       parts: '["app-client"]'
 
+  # What the builds need to know before the checks are through.
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      signs-on-linux: ${{ steps.plan.outputs.signs-on-linux }}
+      template: ${{ steps.plan.outputs.template }}
+      has-template: ${{ steps.template.outputs.cache-hit }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: plan
+        working-directory: services/app/client
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          SIGNS_ON_LINUX: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE != '' }}
+        run: |
+          echo "signs-on-linux=$SIGNS_ON_LINUX" >> "$GITHUB_OUTPUT"
+          echo "template=ios-template-$(node scripts/testflight/templateKey.mjs)" >> "$GITHUB_OUTPUT"
+          # The previous build may have been numbered after this push.
+          git fetch --depth 1 origin main
+          git checkout FETCH_HEAD -- package.json
+          echo "version=$(node scripts/bump-version.mjs)" >> "$GITHUB_OUTPUT"
+
+      - id: template
+        uses: actions/cache/restore@v6
+        with:
+          path: ios-template
+          key: ${{ steps.plan.outputs.template }}
+          lookup-only: true
+
   # Pushed with the workflow's own token, which starts no other workflow; the
   # API learns the new version with its next deployment.
   version:
-    needs: ci
-    runs-on: ubuntu-latest
+    needs: [ci, plan]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
@@ -70,18 +106,11 @@ jobs:
         with:
           ref: main
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - id: bump
-        working-directory: services/app/client
-        run: echo "version=$(node scripts/bump-version.mjs)" >> "$GITHUB_OUTPUT"
-
       - id: commit
         env:
-          VERSION: ${{ steps.bump.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
+          node services/app/client/scripts/bump-version.mjs "$VERSION"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --all --message "Number the native apps $VERSION"
@@ -194,9 +223,152 @@ jobs:
         if: env.HAS_PLAY_ACCESS != 'true'
         run: echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is not set; the App Bundle is only an artifact of this run (deploy/README.md, Android)."
 
-  # The store app and the debug build are archived side by side.
+  # Has a Mac build the template this push needs, unless there is one already.
+  ios-template:
+    needs: plan
+    if: needs.plan.outputs.signs-on-linux == 'true' && needs.plan.outputs.has-template != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      KEY: ${{ needs.plan.outputs.template }}
+    steps:
+      # A job that finds no Mac waits five minutes for its next try and is given
+      # up after three, while a new one tries at once. So after a minute this
+      # starts a new one, which replaces the one that waits.
+      - name: Ask for a Mac until one builds it
+        run: |
+          set -euo pipefail
+          workflow="repos/$GH_REPO/actions/workflows/ios-template.yaml"
+          ask() {
+            gh api --method POST "$workflow/dispatches" -f ref="$GITHUB_REF_NAME" \
+              -f "inputs[key]=$KEY" -f "inputs[sha]=$GITHUB_SHA" -F return_run_details=true --jq .workflow_run_id
+          }
+
+          # An earlier push may have started it already.
+          run=$(gh api "$workflow/runs?per_page=50" --jq "
+            [.workflow_runs[] | select(.status != \"completed\" and (.display_title | endswith(\"$KEY\")))][0].id // empty")
+          [ -n "$run" ] || run=$(ask)
+          asked=$SECONDS
+          while true; do
+            sleep 5
+            # GitHub leaves a request unanswered now and then.
+            read -r status conclusion < <(gh api "repos/$GH_REPO/actions/runs/$run" --jq '"\(.status) \(.conclusion)"') || continue
+            if [ "$status" = completed ]; then
+              [ "$conclusion" = success ] && exit 0
+              echo "::error::$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$run ended as $conclusion."
+              exit 1
+            fi
+            if [ "$status" = queued ] && [ $((SECONDS - asked)) -ge 60 ]; then
+              echo "No Mac after a minute; asking again."
+              run=$(ask)
+              asked=$SECONDS
+            fi
+          done
+
+  # Packages the store app and the debug build, and uploads both once the
+  # version is committed.
   ios:
-    needs: version
+    needs: [plan, ios-template]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.signs-on-linux == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    defaults:
+      run:
+        working-directory: services/app/client
+    env:
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-client
+        with:
+          directory: services/app/client
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: ios-template
+          key: ${{ needs.plan.outputs.template }}
+          fail-on-cache-miss: true
+
+      - name: Build the web app and copy it into the project
+        run: |
+          node scripts/bump-version.mjs "$VERSION"
+          pnpm build:ios
+
+      # Signs like Apple's codesign, which only runs on a Mac. Pinned by its
+      # checksum, as it is handed the certificate.
+      - name: Install rcodesign
+        env:
+          RELEASE: apple-codesign-0.29.0-x86_64-unknown-linux-musl
+          CHECKSUM: dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --output rcodesign.tar.gz \
+            "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/$RELEASE.tar.gz"
+          echo "$CHECKSUM rcodesign.tar.gz" | sha256sum --check
+          tar --extract --gzip --file rcodesign.tar.gz
+          echo "$PWD/$RELEASE" >> "$GITHUB_PATH"
+
+      - name: Package and sign the apps
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE }}
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: |
+          signing="$RUNNER_TEMP/signing"
+          trap 'rm -rf "$signing"' EXIT
+          install -d -m 700 "$signing"
+          printf '%s\n' "$CERTIFICATE" > "$signing/certificate.pem"
+          template="$GITHUB_WORKSPACE/ios-template"
+          bundles=()
+          for entitlements in "$template"/*/entitlements/*.plist; do
+            bundles+=("$(basename "$entitlements" .plist)")
+          done
+          node scripts/testflight/appStoreConnect.mjs profiles \
+            "$signing/certificate.pem" "$signing/profiles" "${bundles[@]}"
+          node scripts/testflight/packageApps.mjs "$template" "$signing/profiles" \
+            "$signing/certificate.pem" "$RUNNER_TEMP/apps"
+
+      # Not a job of its own: it would have to take the signed apps over as an
+      # artifact, which everyone can download from a public repository.
+      - name: Wait until the checks passed and the version is committed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while true; do
+            conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+              --jq '.jobs[] | select(.name == "version") | .conclusion // empty') || conclusion=
+            case "$conclusion" in
+              success) break ;;
+              "") sleep 2 ;;
+              *) echo "::error::Not uploaded: the version was not committed ($conclusion)."; exit 1 ;;
+            esac
+          done
+
+      - name: Upload the apps to TestFlight
+        env:
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: |
+          build=$(sed -n 's/.*CURRENT_PROJECT_VERSION = \(.*\);/\1/p' ios/App/App.xcodeproj/project.pbxproj | head -n 1)
+          node scripts/testflight/appStoreConnect.mjs upload "$VERSION" "$build" "$RUNNER_TEMP"/apps/*.ipa
+
+  # The way to TestFlight without a distribution certificate of our own: Xcode
+  # signs with the one Apple keeps, which takes a Mac for every build and ten
+  # minutes. The store app and the debug build are archived side by side.
+  ios-on-mac:
+    needs: [plan, version]
+    if: needs.plan.outputs.signs-on-linux != 'true'
     name: ios (${{ matrix.configuration }})
     strategy:
       fail-fast: false

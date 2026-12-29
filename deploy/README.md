@@ -140,7 +140,7 @@ The workflow **Native Apps** builds both apps on every push that changes them:
 Both can be installed side by side and use the real servers.
 
 - Each build commits a new version number to `main`, so pull before your next push. Never change the version by hand.
-- **Retry Native Apps** starts an iOS build again when GitHub had no Mac free.
+- The iOS apps are put together and signed on Linux. Only when `ios/` or a dependency changed does a Mac first build their native part (**iOS Template**). GitHub has few Macs, so this can take a while.
 - Sign-in returns to the app only if app.olauda.com names the app's team (iOS) or certificate (Android). After changing `APPLE_TEAM_ID` or an `ANDROID_…CERT_SHA256`, run Deploy App Stack and check `https://app.olauda.com/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
 
 ### Android
@@ -182,25 +182,25 @@ To install a debug build, download `olauda-android-debug` from the run and use `
 
 No Mac needed.
 
-1. In the Apple Developer account, register `com.olauda.app` and `com.olauda.app.debug` with Associated Domains.
+1. In the Apple Developer account, register `com.olauda.app` and `com.olauda.app.debug` with Associated Domains and App Groups, and for each of them the extensions `<app ID>.PushService`, `<app ID>.Share` and `<app ID>.Widgets`. Register every new extension or capability before you push it. The profiles are created automatically.
 2. In App Store Connect, create the apps "Olauda" and "Olauda Debug" with these IDs.
 3. Under Users and Access → Integrations, create a team key with the role Admin. Save it as `APP_STORE_CONNECT_API_KEY` (content of the `.p8` file, which can be downloaded only once), `APP_STORE_CONNECT_API_KEY_ID` and `APP_STORE_CONNECT_API_ISSUER_ID`.
-4. Create a development certificate. **It expires after a year.**
+4. Create a distribution certificate. **It expires after a year.** Without it, a Mac builds and signs both apps on every push, which takes ten minutes or more; **Retry Native Apps** then starts a build again when GitHub had no Mac free.
 
    ```bash
-   openssl genrsa -out ci-development.key 2048
-   openssl req -new -key ci-development.key -out ci-development.csr -subj "/CN=Olauda CI/C=DE"
+   # Without the variable, Git Bash turns the subject into a path.
+   MSYS_NO_PATHCONV=1 openssl req -new -newkey rsa:2048 -nodes -keyout distribution.key \
+     -out distribution.certSigningRequest -subj "/CN=Olauda CI"
    ```
 
-   Upload the `.csr` under Certificates → + → Apple Development and download `development.cer`:
+   Upload the `.certSigningRequest` under Certificates → + → Apple Distribution and download `distribution.cer`:
 
    ```bash
-   openssl x509 -inform DER -in development.cer -out ci-development.pem
-   openssl pkcs12 -export -legacy -inkey ci-development.key -in ci-development.pem -out ci-development.p12
-   base64 -w0 ci-development.p12   # APPLE_DEVELOPMENT_CERTIFICATE_P12_BASE64
+   openssl x509 -inform DER -in distribution.cer -out distribution.pem
+   cat distribution.key distribution.pem   # APPLE_DISTRIBUTION_CERTIFICATE
    ```
 
-   Save the export password as `APPLE_DEVELOPMENT_CERTIFICATE_PASSWORD` and delete the local files. When renewing, revoke the old certificate once a build has used the new one.
+   Delete the local files. When renewing, revoke the old certificate once a build has used the new one.
 5. In TestFlight, add internal testers to both apps, in a group with automatic distribution.
 
 To inspect the debug build, turn on Web Inspector on the device (Settings → Apps → Safari → Advanced) and open Safari's Develop menu on a Mac.

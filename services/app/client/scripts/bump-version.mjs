@@ -1,7 +1,7 @@
 // Numbers the next native release by the day it is built: `YYYY.MMDD.N`,
-// where N counts the builds of that day. The API compares versions by number
-// against the minimum superadmins set per platform
-// (services/app/server/src/common/app_version.rs).
+// where N counts the builds of that day, or sets the version it is given. The
+// API compares versions by number against the minimum superadmins set per
+// platform (services/app/server/src/common/app_version.rs).
 // Writes the version into package.json and the iOS project; Android derives
 // its version from package.json when it builds (android/app/build.gradle).
 import { readFile, writeFile } from 'node:fs/promises';
@@ -39,7 +39,7 @@ function buildNumber(version) {
 }
 
 const packageJson = JSON.parse(await readFile(PACKAGE_JSON, 'utf8'));
-const version = nextVersion(packageJson.version, new Date());
+const version = process.argv[2] ?? nextVersion(packageJson.version, new Date());
 packageJson.version = version;
 await writeFile(PACKAGE_JSON, `${JSON.stringify(packageJson, null, 2)}\n`);
 

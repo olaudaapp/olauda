@@ -6,8 +6,7 @@ WORKDIR /app
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-FROM base AS builder
-WORKDIR /app
+FROM deps AS builder
 
 ARG VITE_API_URL
 ARG VITE_HOMEPAGE_URL
@@ -20,7 +19,6 @@ ENV VITE_HOMEPAGE_URL=$VITE_HOMEPAGE_URL
 ENV VITE_APP_URL=$VITE_APP_URL
 ENV VITE_AUTH_URL=$VITE_AUTH_URL
 
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm exec vite build
 

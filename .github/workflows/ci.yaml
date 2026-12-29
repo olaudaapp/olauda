@@ -23,9 +23,9 @@ on:
 
 # A called run sees its caller's context, so only pull requests share a group:
 # a newer push to one supersedes its previous run, while every run that gates a
-# deploy gets a group of its own and is never cancelled.
+# deploy, and each of its calls, gets a group of its own and is never cancelled.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}-${{ inputs.parts }}
   cancel-in-progress: true
 
 permissions:
@@ -70,7 +70,13 @@ jobs:
 
   app-server:
     if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'app-server') }}
-    runs-on: ubuntu-latest
+    name: app-server (${{ matrix.checks }})
+    strategy:
+      fail-fast: false
+      matrix:
+        checks: [style, tests]
+    # Comes with the current stable Rust.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -78,29 +84,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
-
       # Saved from main only: a pull request's cache serves no other run, and
       # would push main's out of the repository's 10 GB.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: services/app/server
+          key: ${{ matrix.checks }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Format
+        if: matrix.checks == 'style'
         run: cargo fmt --check
 
       # Queries are checked against the committed .sqlx cache (SQLX_OFFLINE in
       # .cargo/config.toml), so a query without `cargo sqlx prepare` fails here.
       - name: Clippy
+        if: matrix.checks == 'style'
         run: cargo clippy --all-targets --locked -- -D warnings
 
       # Includes the checks that services/app/server/openapi.json matches the handlers
       # and that the API's copies of the authorization server's types and events
       # match services/auth/server/openapi.json and asyncapi.json.
       - name: Test
+        if: matrix.checks == 'tests'
         run: cargo test --locked
 
   auth-server:
@@ -163,15 +169,16 @@ jobs:
       - name: Test
         run: cargo test --locked
 
-  # Two halves side by side, as this is the largest client.
+  # Side by side, as this is the largest client; the style, which takes the
+  # longest, in three parts.
   app-client:
     if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'app-client') }}
     name: app-client (${{ matrix.checks }})
     strategy:
       fail-fast: false
       matrix:
-        checks: [style, types and tests]
-    runs-on: ubuntu-latest
+        checks: [style 1, style 2, style 3, types, tests]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
@@ -183,25 +190,37 @@ jobs:
         with:
           directory: services/app/client
 
-      # One worker per core of the runner.
+      - name: Take every third file
+        if: startsWith(matrix.checks, 'style')
+        env:
+          CHECKS: ${{ matrix.checks }}
+        run: |
+          git ls-files 'src/*.ts' 'src/*.vue' 'src/*.css' \
+            | awk "NR % 3 == ${CHECKS#style } - 1" > "$RUNNER_TEMP/files"
+
+      # Leaves out what would not fail here: the rules that only warn, and
+      # Prettier's, as the next step checks the format. More than two workers
+      # are slower, as each reads all types first.
       - name: Lint
-        if: matrix.checks == 'style'
-        run: pnpm exec eslint --concurrency 4 "src/**/*.{ts,vue}"
+        if: startsWith(matrix.checks, 'style')
+        run: |
+          xargs pnpm exec eslint --quiet --rule 'prettier/prettier: off' --no-warn-ignored --concurrency 2 \
+            < "$RUNNER_TEMP/files"
 
       - name: Format
-        if: matrix.checks == 'style'
-        run: pnpm exec prettier --check "src/**/*.{ts,vue,css}"
+        if: startsWith(matrix.checks, 'style')
+        run: xargs pnpm exec prettier --check < "$RUNNER_TEMP/files"
 
       - name: API types match services/app/server/openapi.json and services/auth/server/openapi.json
-        if: matrix.checks == 'types and tests'
+        if: matrix.checks == 'types'
         run: pnpm api:check
 
       - name: Typecheck
-        if: matrix.checks == 'types and tests'
+        if: matrix.checks == 'types'
         run: pnpm typecheck
 
       - name: Test
-        if: matrix.checks == 'types and tests'
+        if: matrix.checks == 'tests'
         run: pnpm test
 
   auth-client:

@@ -1,0 +1,59 @@
+name: iOS Template
+run-name: iOS Template ${{ inputs.key }}
+
+# Builds the part of the iOS apps that takes a Mac
+# (services/app/client/scripts/testflight/buildTemplate.mjs) and caches it. Native
+# Apps starts this when a push changed that part, and makes the builds for
+# TestFlight from it on Linux. A run of its own, so a newer push to the web app
+# does not throw away a Mac that was hard to get.
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: The key to cache the template under (templateKey.mjs).
+        required: true
+        type: string
+      sha:
+        description: The commit to build it from.
+        required: true
+        type: string
+
+# Only the newest template is of use.
+concurrency:
+  group: ios-template-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    timeout-minutes: 20
+    # The image of the current Xcode: App Store Connect takes builds only
+    # from Apple's newest SDK after a grace period (ITMS-90725), and
+    # macos-latest keeps the previous Xcode for months.
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha }}
+
+      - uses: ./.github/actions/setup-client
+        with:
+          directory: services/app/client
+
+      - uses: actions/cache@v6
+        with:
+          path: services/app/client/ios/App/build/packages
+          key: ios-packages-${{ hashFiles('services/app/client/ios/App/CapApp-SPM/Package.swift') }}
+
+      - name: Build both apps, unsigned and without the web app
+        working-directory: services/app/client
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: node scripts/testflight/buildTemplate.mjs "$GITHUB_WORKSPACE/ios-template"
+
+      - uses: actions/cache/save@v6
+        with:
+          path: ios-template
+          key: ${{ inputs.key }}

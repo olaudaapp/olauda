@@ -14,10 +14,9 @@ on:
       - "!services/app/client/ios/**"
       - "!services/app/client/store/**"
       - "services/app/db/migrations/**"
-      - "services/app/.dockerignore"
       - "deploy/app/**"
+      - ".github/actions/push-image/**"
       - ".github/workflows/deploy-app.yaml"
-      - ".github/workflows/build-image.yaml"
       - ".github/workflows/deploy-stack.yaml"
   workflow_dispatch:
     inputs:
@@ -26,15 +25,26 @@ on:
         type: boolean
         default: true
 
+# Everything starts at once and only the deployment waits for the rest, so the
+# image jobs look for changes themselves.
 jobs:
+  # `deploy` checks the scripts in the app client's image.
+  check-client:
+    if: github.event_name == 'push' || inputs.build
+    uses: ./.github/workflows/ci.yaml
+    permissions:
+      contents: read
+    with:
+      parts: '["app-client", "deploy"]'
+
   changes:
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || inputs.build
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: read
     outputs:
-      server: ${{ inputs.build || steps.filter.outputs.server == 'true' }}
-      client: ${{ inputs.build || steps.filter.outputs.client == 'true' }}
+      server-checks: ${{ inputs.build || steps.filter.outputs.server-checks == 'true' }}
     steps:
       - uses: actions/checkout@v7
       - id: filter
@@ -42,57 +52,102 @@ jobs:
         uses: dorny/paths-filter@v4
         with:
           filters: |
-            # The API embeds its migrations and the newest app version from
-            # the app's package.json.
-            server: ["services/app/server/**", "services/app/db/migrations/**", "services/app/client/package.json", "services/app/.dockerignore"]
-            client: ["services/app/client/*", "services/app/client/!(android|ios|store)/**"]
+            # The API's tests compare it with the app's texts and with the
+            # contracts of the authorization server.
+            server-checks: ["services/app/server/**", "services/app/db/migrations/**", "services/app/client/package.json", "services/app/client/src/i18n/locales/**", "services/auth/server/*.json"]
 
-  ci:
+  check-server:
     needs: changes
-    if: needs.changes.outputs.server == 'true' || needs.changes.outputs.client == 'true'
+    if: needs.changes.outputs.server-checks == 'true'
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
-    # Always both sides: the API's tests read the app's translations, and the
-    # app's types come from the API's openapi.json. `deploy` checks the
-    # scripts in the app client's image.
     with:
-      parts: '["app-server", "app-client", "deploy"]'
+      parts: '["app-server"]'
 
-  # The images are built beside the checks; only the deployment waits for both.
+  # The runner compiles the API rather than Docker, as it then gets the
+  # compiled dependencies back in seconds.
   build-server:
-    needs: changes
-    if: needs.changes.outputs.server == 'true'
-    uses: ./.github/workflows/build-image.yaml
+    if: github.event_name == 'push' || inputs.build
+    # The Debian of the image must have at least this system's glibc.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
-    with:
-      image: app-server
-      context: ./services/app
-      dockerfile: ./services/app/server/Dockerfile
+      pull-requests: read
+    outputs:
+      tag: ${{ steps.push.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Without a push, nothing is compared and everything is built.
+      - id: changed
+        if: github.event_name == 'push'
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            # The API embeds its migrations and the newest app version from
+            # the app's package.json.
+            server: ["services/app/server/**", "services/app/db/migrations/**", "services/app/client/package.json"]
+
+      # Saved from main only, and only when the dependencies or Rust changed.
+      - uses: Swatinem/rust-cache@v2
+        if: steps.changed.outputs.server != 'false'
+        with:
+          workspaces: services/app/server
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Compile
+        if: steps.changed.outputs.server != 'false'
+        working-directory: services/app/server
+        run: cargo build --release --locked
+
+      - id: push
+        if: steps.changed.outputs.server != 'false'
+        uses: ./.github/actions/push-image
+        with:
+          image: app-server
+          context: services/app/server/target/release
+          dockerfile: services/app/server/Dockerfile
 
   build-client:
-    needs: changes
-    if: needs.changes.outputs.client == 'true'
-    uses: ./.github/workflows/build-image.yaml
+    if: github.event_name == 'push' || inputs.build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
-    with:
-      image: app-client
-      context: ./services/app/client
-      build-args: |
-        VITE_API_URL=${{ vars.VITE_API_URL }}
-        VITE_HOMEPAGE_URL=${{ vars.VITE_HOMEPAGE_URL }}
-        VITE_APP_URL=${{ vars.VITE_APP_URL }}
-        VITE_AUTH_URL=${{ vars.VITE_AUTH_URL }}
-        APPLE_TEAM_ID=${{ vars.APPLE_TEAM_ID }}
-        ANDROID_CERT_SHA256=${{ vars.ANDROID_CERT_SHA256 }}
-        ANDROID_DEBUG_CERT_SHA256=${{ vars.ANDROID_DEBUG_CERT_SHA256 }}
+      pull-requests: read
+    outputs:
+      tag: ${{ steps.push.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: changed
+        if: github.event_name == 'push'
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            client: ["services/app/client/*", "services/app/client/!(android|ios|store)/**"]
+
+      - id: push
+        if: steps.changed.outputs.client != 'false'
+        uses: ./.github/actions/push-image
+        with:
+          image: app-client
+          context: services/app/client
+          build-args: |
+            VITE_API_URL=${{ vars.VITE_API_URL }}
+            VITE_HOMEPAGE_URL=${{ vars.VITE_HOMEPAGE_URL }}
+            VITE_APP_URL=${{ vars.VITE_APP_URL }}
+            VITE_AUTH_URL=${{ vars.VITE_AUTH_URL }}
+            APPLE_TEAM_ID=${{ vars.APPLE_TEAM_ID }}
+            ANDROID_CERT_SHA256=${{ vars.ANDROID_CERT_SHA256 }}
+            ANDROID_DEBUG_CERT_SHA256=${{ vars.ANDROID_DEBUG_CERT_SHA256 }}
 
   deploy:
-    needs: [ci, build-server, build-client]
+    needs: [check-client, check-server, build-server, build-client]
     # Skipped checks and builds are fine; a failed one stops the deployment.
     if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/deploy-stack.yaml
@@ -102,6 +157,6 @@ jobs:
     with:
       stack: app
       image-tags: |
-        ${{ needs.build-server.result == 'success' && format('APP_SERVER_IMAGE_TAG={0}', needs.build-server.outputs.tag) || '' }}
-        ${{ needs.build-client.result == 'success' && format('APP_CLIENT_IMAGE_TAG={0}', needs.build-client.outputs.tag) || '' }}
+        ${{ needs.build-server.outputs.tag && format('APP_SERVER_IMAGE_TAG={0}', needs.build-server.outputs.tag) || '' }}
+        ${{ needs.build-client.outputs.tag && format('APP_CLIENT_IMAGE_TAG={0}', needs.build-client.outputs.tag) || '' }}
     secrets: inherit

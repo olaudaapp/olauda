@@ -1,0 +1,51 @@
+name: Push Image
+description: Builds one image and pushes it to GHCR as ghcr.io/<repository>-<image>, tagged with the commit it was built from.
+inputs:
+  image:
+    description: The image's name after the repository's, such as `app-server`.
+    required: true
+  context:
+    description: The build context.
+    required: true
+  dockerfile:
+    description: The image's Dockerfile, when it is not the context's own.
+    default: ""
+  build-args:
+    description: Build arguments, one `NAME=value` per line.
+    default: ""
+outputs:
+  tag:
+    description: The tag the image was pushed with.
+    value: sha-${{ github.sha }}
+runs:
+  using: composite
+  steps:
+    - uses: docker/login-action@v4
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+
+    - id: meta
+      uses: docker/metadata-action@v6
+      with:
+        images: ghcr.io/${{ github.repository }}-${{ inputs.image }}
+        # Tags never move, except the one that says where the last build is.
+        tags: |
+          type=raw,value=sha-${{ github.sha }}
+          type=raw,value=buildcache
+
+    # Takes over the layers of the last image that did not change, so the
+    # server need not download them again. The stages before are built anew: to
+    # store and fetch them takes longer.
+    - uses: docker/build-push-action@v7
+      with:
+        context: ${{ inputs.context }}
+        file: ${{ inputs.dockerfile || format('{0}/Dockerfile', inputs.context) }}
+        platforms: linux/amd64
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=registry,ref=ghcr.io/${{ github.repository }}-${{ inputs.image }}:buildcache
+        cache-to: type=inline
+        build-args: ${{ inputs.build-args }}

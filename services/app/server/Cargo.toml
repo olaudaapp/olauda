@@ -7,11 +7,15 @@ edition = "2024"
 name = "app-server"
 path = "src/main.rs"
 
+# Every deployment compiles the API itself anew, so that is spread over all
+# cores and not optimized across crates. The dependencies, which do the heavy
+# work such as scaling images, come from the cache and stay fully optimized.
 [profile.release]
-lto = "thin"
-codegen-units = 1
+lto = "off"
 strip = true
-opt-level = 3
+
+[profile.release.package."*"]
+codegen-units = 1
 
 [dependencies]
 axum = { version = "0.8", features = ["macros", "http2", "multipart"] }
