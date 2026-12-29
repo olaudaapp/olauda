@@ -43,9 +43,25 @@ runs:
         context: ${{ inputs.context }}
         file: ${{ inputs.dockerfile || format('{0}/Dockerfile', inputs.context) }}
         platforms: linux/amd64
-        push: true
+        load: true
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
         cache-from: type=registry,ref=ghcr.io/${{ github.repository }}-${{ inputs.image }}:buildcache
         cache-to: type=inline
         build-args: ${{ inputs.build-args }}
+
+    # GHCR sometimes loses a layer it has just taken ("unknown blob"); the next
+    # try sends only what is missing.
+    - name: Push
+      shell: bash
+      env:
+        TAGS: ${{ steps.meta.outputs.tags }}
+      run: |
+        for tag in $TAGS; do
+          tries=1
+          until docker push --quiet "$tag"; do
+            [ "$tries" -lt 4 ] || exit 1
+            tries=$((tries + 1))
+            sleep 5
+          done
+        done

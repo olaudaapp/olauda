@@ -262,7 +262,8 @@ jobs:
               echo "::error::$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$run ended as $conclusion."
               exit 1
             fi
-            if [ "$status" = queued ] && [ $((SECONDS - asked)) -ge 60 ]; then
+            # One that replaced another stays `pending`, even when only a Mac is missing.
+            if [ "$status" != in_progress ] && [ $((SECONDS - asked)) -ge 60 ]; then
               echo "No Mac after a minute; asking again."
               run=$(ask)
               asked=$SECONDS

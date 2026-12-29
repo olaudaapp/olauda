@@ -89,7 +89,7 @@ jobs:
           filters: |
             # The API embeds its migrations and the newest app version from
             # the app's package.json.
-            server: ["services/app/server/**", "services/app/db/migrations/**", "services/app/client/package.json"]
+            server: ["services/app/server/**", "services/app/db/migrations/**", "services/app/client/package.json", ".github/actions/push-image/**"]
 
       # Saved from main only, and only when the dependencies or Rust changed.
       - uses: Swatinem/rust-cache@v2
@@ -129,7 +129,7 @@ jobs:
         uses: dorny/paths-filter@v4
         with:
           filters: |
-            client: ["services/app/client/*", "services/app/client/!(android|ios|store)/**"]
+            client: ["services/app/client/*", "services/app/client/!(android|ios|store)/**", ".github/actions/push-image/**"]
 
       - id: push
         if: steps.changed.outputs.client != 'false'
