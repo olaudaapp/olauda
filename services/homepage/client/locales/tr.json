@@ -2,7 +2,8 @@
   "common": {
     "create_account": "Başla",
     "sign_in": "Oturum aç",
-    "country_germany": "Almanya"
+    "country_germany": "Almanya",
+    "link_preview_image": "Sırt çantalı iki öğrenci merdivenlerden çıkıyor, yanlarında “Sınıfın için ortak planlayıcı.” yazıyor"
   },
   "nav": {
     "primary": "Ana menü",

@@ -2,7 +2,8 @@
   "common": {
     "create_account": "Get started",
     "sign_in": "Sign in",
-    "country_germany": "Germany"
+    "country_germany": "Germany",
+    "link_preview_image": "Two students with backpacks walking up a flight of steps, beside the words “A shared planner for your class.”"
   },
   "nav": {
     "primary": "Main Navigation",

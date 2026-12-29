@@ -2,7 +2,8 @@
   "common": {
     "create_account": "Commencer",
     "sign_in": "Se connecter",
-    "country_germany": "Allemagne"
+    "country_germany": "Allemagne",
+    "link_preview_image": "Deux élèves avec un sac à dos montent un escalier, à côté des mots « Un agenda pour toute ta classe. »"
   },
   "nav": {
     "primary": "Navigation principale",

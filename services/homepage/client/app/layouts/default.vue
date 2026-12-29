@@ -3,9 +3,15 @@ const { t, locale } = useI18n();
 const { url } = useSiteConfig();
 const previewImage = computed(() => {
   const suffix = locale.value === 'en' ? '' : `-${locale.value}`;
-  return `${url}/og-image${suffix}.png`;
+  return `${url}/og-image${suffix}.jpg`;
 });
-useSeoMeta({ ogImage: previewImage, twitterImage: previewImage });
+const previewImageAlt = () => t('common.link_preview_image');
+useSeoMeta({
+  ogImage: previewImage,
+  ogImageAlt: previewImageAlt,
+  twitterImage: previewImage,
+  twitterImageAlt: previewImageAlt,
+});
 const i18nHead = useLocaleHead({ seo: true });
 
 useHead({

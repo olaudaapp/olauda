@@ -2,7 +2,8 @@
   "common": {
     "create_account": "Loslegen",
     "sign_in": "Anmelden",
-    "country_germany": "Deutschland"
+    "country_germany": "Deutschland",
+    "link_preview_image": "Zwei Schüler mit Rucksäcken gehen eine Treppe hinauf, daneben steht „Ein Planer für eure Klasse.“"
   },
   "nav": {
     "primary": "Hauptnavigation",

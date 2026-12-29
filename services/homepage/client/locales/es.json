@@ -2,7 +2,8 @@
   "common": {
     "create_account": "Empezar",
     "sign_in": "Iniciar sesión",
-    "country_germany": "Alemania"
+    "country_germany": "Alemania",
+    "link_preview_image": "Dos estudiantes con mochila suben unas escaleras, junto a la frase “Una agenda para toda tu clase.”"
   },
   "nav": {
     "primary": "Navegación principal",

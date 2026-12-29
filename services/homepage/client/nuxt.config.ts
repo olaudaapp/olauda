@@ -193,9 +193,14 @@ export default defineNuxtConfig({
           content:
             'Share your class schedule, homework, and notes in Olauda, a free school planner without ads.',
         },
-        { property: 'og:image', content: 'https://olauda.com/og-image.png' },
+        { property: 'og:image', content: 'https://olauda.com/og-image.jpg' },
         { property: 'og:image:width', content: '1200' },
         { property: 'og:image:height', content: '630' },
+        {
+          property: 'og:image:alt',
+          content:
+            'Two students with backpacks walking up a flight of steps, beside the words “A shared planner for your class.”',
+        },
         { property: 'og:site_name', content: 'Olauda' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:title', content: 'Olauda' },
@@ -204,7 +209,12 @@ export default defineNuxtConfig({
           content:
             'Share your class schedule, homework, and notes in Olauda, a free school planner without ads.',
         },
-        { name: 'twitter:image', content: 'https://olauda.com/og-image.png' },
+        { name: 'twitter:image', content: 'https://olauda.com/og-image.jpg' },
+        {
+          name: 'twitter:image:alt',
+          content:
+            'Two students with backpacks walking up a flight of steps, beside the words “A shared planner for your class.”',
+        },
         { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#101010', media: '(prefers-color-scheme: dark)' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
