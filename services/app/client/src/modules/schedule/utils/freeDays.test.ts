@@ -6,7 +6,7 @@ import {
   freeDaysAround,
   schoolWeekFrom,
 } from './freeDays';
-import { isoDate } from './weekday';
+import { isoDate } from '@/common/utils/isoDate';
 
 const WEEKDAYS = [1, 2, 3, 4, 5];
 

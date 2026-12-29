@@ -1,4 +1,5 @@
 import { computed, ref, shallowRef, watch } from 'vue';
+import { storeToRefs } from 'pinia';
 import { useQuery } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
@@ -34,10 +35,7 @@ export function useCourseSetup(groupId: string) {
   const subjectStore = useSubjectStore();
   const { findGroup } = useGroups();
 
-  const subjects = computed(() => [
-    ...subjectStore.requiredCourseSubjects,
-    ...subjectStore.optionalCourseSubjects,
-  ]);
+  const { courseSubjects: subjects } = storeToRefs(subjectStore);
 
   const levelOptions = computed(
     () =>

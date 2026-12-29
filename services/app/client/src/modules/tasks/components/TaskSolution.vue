@@ -5,10 +5,10 @@ import { useSolutionMorph } from '@/modules/tasks/composables/useSolutionMorph';
 import { useTaskSolution } from '@/modules/tasks/composables/useTaskSolution';
 import {
   parseSolutionMarkdown,
-  tokenizeRevealText,
   trimIncompleteMarkdownTail,
   type SolutionBlock,
 } from '@/modules/tasks/utils/solutionMarkdown';
+import TaskSolutionText from './TaskSolutionText.vue';
 
 /*
  * Cached solutions cascade with exponential deceleration so the first blocks
@@ -274,33 +274,18 @@ function onLayerReset(el: Element) {
                     :class="revealClass()"
                     :style="{ animationDelay: revealDelay(order) }"
                   >
-                    <template v-if="streamingTokensActive">
-                      <template
-                        v-for="(token, tokenIndex) in tokenizeRevealText(
-                          block.text,
-                        )"
-                        :key="tokenIndex"
-                      >
-                        <template v-if="token.whitespace">{{
-                          token.text
-                        }}</template>
-                        <span
-                          v-else
-                          :class="
-                            token.inline
-                              ? 'solution-token-inline'
-                              : 'solution-token'
-                          "
-                          >{{ token.text }}</span
-                        >
-                      </template>
-                    </template>
-                    <template v-else>{{ block.text }}</template>
+                    <TaskSolutionText
+                      :text="block.text"
+                      :streaming="streamingTokensActive"
+                    />
                   </h3>
 
-                  <ul
-                    v-else-if="block.type === 'list' && !block.ordered"
-                    class="flex list-disc flex-col gap-1 pl-5"
+                  <component
+                    :is="block.ordered ? 'ol' : 'ul'"
+                    v-else-if="block.type === 'list'"
+                    :start="block.ordered ? block.start : undefined"
+                    class="flex flex-col gap-1 pl-5"
+                    :class="block.ordered ? 'list-decimal' : 'list-disc'"
                   >
                     <li
                       v-for="(item, itemIndex) in block.items"
@@ -311,69 +296,12 @@ function onLayerReset(el: Element) {
                         animationDelay: revealDelay(order + itemIndex),
                       }"
                     >
-                      <template v-if="streamingTokensActive">
-                        <template
-                          v-for="(token, tokenIndex) in tokenizeRevealText(
-                            item,
-                          )"
-                          :key="tokenIndex"
-                        >
-                          <template v-if="token.whitespace">{{
-                            token.text
-                          }}</template>
-                          <span
-                            v-else
-                            :class="
-                              token.inline
-                                ? 'solution-token-inline'
-                                : 'solution-token'
-                            "
-                            >{{ token.text }}</span
-                          >
-                        </template>
-                      </template>
-                      <template v-else>{{ item }}</template>
+                      <TaskSolutionText
+                        :text="item"
+                        :streaming="streamingTokensActive"
+                      />
                     </li>
-                  </ul>
-
-                  <ol
-                    v-else-if="block.type === 'list' && block.ordered"
-                    :start="block.start"
-                    class="flex list-decimal flex-col gap-1 pl-5"
-                  >
-                    <li
-                      v-for="(item, itemIndex) in block.items"
-                      :key="itemIndex"
-                      class="whitespace-pre-wrap wrap-anywhere"
-                      :class="revealClass()"
-                      :style="{
-                        animationDelay: revealDelay(order + itemIndex),
-                      }"
-                    >
-                      <template v-if="streamingTokensActive">
-                        <template
-                          v-for="(token, tokenIndex) in tokenizeRevealText(
-                            item,
-                          )"
-                          :key="tokenIndex"
-                        >
-                          <template v-if="token.whitespace">{{
-                            token.text
-                          }}</template>
-                          <span
-                            v-else
-                            :class="
-                              token.inline
-                                ? 'solution-token-inline'
-                                : 'solution-token'
-                            "
-                            >{{ token.text }}</span
-                          >
-                        </template>
-                      </template>
-                      <template v-else>{{ item }}</template>
-                    </li>
-                  </ol>
+                  </component>
 
                   <BaseTableWrapper
                     v-else-if="block.type === 'table'"
@@ -420,28 +348,10 @@ function onLayerReset(el: Element) {
                     :class="revealClass()"
                     :style="{ animationDelay: revealDelay(order) }"
                   >
-                    <template v-if="streamingTokensActive">
-                      <template
-                        v-for="(token, tokenIndex) in tokenizeRevealText(
-                          block.text,
-                        )"
-                        :key="tokenIndex"
-                      >
-                        <template v-if="token.whitespace">{{
-                          token.text
-                        }}</template>
-                        <span
-                          v-else
-                          :class="
-                            token.inline
-                              ? 'solution-token-inline'
-                              : 'solution-token'
-                          "
-                          >{{ token.text }}</span
-                        >
-                      </template>
-                    </template>
-                    <template v-else>{{ block.text }}</template>
+                    <TaskSolutionText
+                      :text="block.text"
+                      :streaming="streamingTokensActive"
+                    />
                   </div>
                 </template>
               </div>
@@ -592,18 +502,6 @@ function onLayerReset(el: Element) {
     solution-stream-rise 340ms var(--ease-settle) backwards;
 }
 
-/* Word-by-word optical crystallization while tokens stream in. */
-.solution-token {
-  display: inline-block;
-  animation:
-    solution-token-focus 340ms var(--ease-settle) backwards,
-    solution-token-rise 360ms var(--ease-settle) backwards;
-}
-
-.solution-token-inline {
-  animation: solution-token-focus 340ms var(--ease-settle) backwards;
-}
-
 @keyframes solution-focus-in {
   from {
     opacity: 0;
@@ -638,26 +536,6 @@ function onLayerReset(el: Element) {
 @keyframes solution-stream-rise {
   from {
     transform: translateY(4px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes solution-token-focus {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-  }
-}
-
-@keyframes solution-token-rise {
-  from {
-    transform: translateY(3px);
   }
   to {
     transform: translateY(0);
@@ -733,9 +611,7 @@ function onLayerReset(el: Element) {
   .solution-stage-enter,
   .solution-curtain,
   .solution-reveal-item,
-  .solution-stream-block,
-  .solution-token,
-  .solution-token-inline {
+  .solution-stream-block {
     animation: none;
     -webkit-mask-image: none;
     mask-image: none;

@@ -25,8 +25,6 @@ const GROUP_SORTS = [
   'itemCount',
 ] as const satisfies readonly GroupSort[];
 
-const SORT_ORDERS = ['asc', 'desc'] as const satisfies readonly SortOrder[];
-
 export function useAdminGroups() {
   const { t } = useI18n();
 
@@ -46,7 +44,6 @@ export function useAdminGroups() {
     rules: {
       type: GROUP_TYPE_FILTERS,
       sort: GROUP_SORTS,
-      order: SORT_ORDERS,
     },
     ascendingSorts: ['name'],
     loadErrorMessage: (error) =>

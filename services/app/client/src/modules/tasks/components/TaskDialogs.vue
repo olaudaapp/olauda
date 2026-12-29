@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, watch } from 'vue';
+import { defineAsyncComponent } from 'vue';
+import { useMountedOnceOpened } from '@/common/composables/useMountedOnceOpened';
 import { useTasks } from '@/modules/tasks/composables/useTasks';
 
 const TaskReportModal = defineAsyncComponent(
@@ -7,45 +8,22 @@ const TaskReportModal = defineAsyncComponent(
 );
 const TaskInfoModal = defineAsyncComponent(() => import('./TaskInfoModal.vue'));
 
-const {
-  user,
-  infoItem,
-  showReportConfirm,
-  reportCategory,
-  reportReason,
-  doReport,
-  cancelReport,
-} = useTasks();
+const { user, infoItem, reportDialog } = useTasks();
+const { isOpen: isReporting, category, reason, submit, cancel } = reportDialog;
 
-const reportMounted = ref(showReportConfirm.value);
-const infoMounted = ref(!!infoItem.value);
-
-if (!reportMounted.value) {
-  const stop = watch(showReportConfirm, (open) => {
-    if (!open) return;
-    reportMounted.value = true;
-    stop();
-  });
-}
-
-if (!infoMounted.value) {
-  const stop = watch(infoItem, (item) => {
-    if (!item) return;
-    infoMounted.value = true;
-    stop();
-  });
-}
+const reportMounted = useMountedOnceOpened(() => isReporting.value);
+const infoMounted = useMountedOnceOpened(() => !!infoItem.value);
 </script>
 
 <!-- The dialogs a task card's menu opens, for the page that owns the tasks. -->
 <template>
   <TaskReportModal
     v-if="reportMounted"
-    v-model:category="reportCategory"
-    v-model:reason="reportReason"
-    :open="showReportConfirm"
-    @confirm="doReport"
-    @cancel="cancelReport"
+    v-model:category="category"
+    v-model:reason="reason"
+    :open="isReporting"
+    @confirm="submit"
+    @cancel="cancel"
   />
 
   <TaskInfoModal

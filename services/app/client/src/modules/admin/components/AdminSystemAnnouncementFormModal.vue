@@ -2,7 +2,7 @@
 import { onMounted, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ANNOUNCEMENT_MAX_CHARS } from '@/modules/announcements/types';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 import { useSystemAnnouncementForm } from '@/modules/admin/composables/useSystemAnnouncementForm';
 import type { AdminSystemAnnouncement } from '@/modules/admin/types';
 

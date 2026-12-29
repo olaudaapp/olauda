@@ -12,7 +12,8 @@ import {
   weekOfPage,
   weekStartOf,
 } from './schedulePages';
-import { DEFAULT_SCHOOL_DAYS, isoDate } from './weekday';
+import { isoDate } from '@/common/utils/isoDate';
+import { DEFAULT_SCHOOL_DAYS } from './weekday';
 
 const firstMonday = new Date(2026, 9, 12);
 /** Saturdays had school until this week. */

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onActivated } from 'vue';
-import { onBeforeRouteLeave } from 'vue-router';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { NotebookText } from '@lucide/vue';
+import { useKeptScroll } from '@/common/composables/useKeptScroll';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -54,16 +54,7 @@ function openCreateForm() {
   noteFormModal.openNew(groupId, { local: true });
 }
 
-// Kept alive while a shelf or note is open, so the page is where it was left
-// on return. Taken before leaving: once the next page replaced the library,
-// the page is too short to still be scrolled that far.
-let scrollTop = 0;
-onBeforeRouteLeave(() => {
-  scrollTop = window.scrollY;
-});
-onActivated(() => {
-  window.scrollTo({ top: scrollTop, behavior: 'instant' });
-});
+useKeptScroll();
 </script>
 
 <template>

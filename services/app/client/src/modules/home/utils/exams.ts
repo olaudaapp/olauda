@@ -1,3 +1,4 @@
+import { minutesOfDay } from '@/common/utils/timeOfDay';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import {
   lessonMinutes,
@@ -72,7 +73,7 @@ export function memberExams(
   /** When the member's school day ends, for an exam at no known time. */
   schoolEndMinutes: number | null,
 ): MemberExams {
-  const minutes = now.getHours() * 60 + now.getMinutes();
+  const minutes = minutesOfDay(now);
   let next: MemberExams['next'] = null;
   let done: Task | null = null;
   for (const task of exams) {

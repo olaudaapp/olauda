@@ -74,3 +74,5 @@ export function useFileDraft<T extends DraftFields>(
 
   return { begin, finish };
 }
+
+export type FileDraft = ReturnType<typeof useFileDraft>;

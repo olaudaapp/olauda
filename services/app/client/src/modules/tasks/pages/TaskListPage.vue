@@ -2,7 +2,6 @@
 import {
   computed,
   defineAsyncComponent,
-  onActivated,
   onDeactivated,
   ref,
   useTemplateRef,
@@ -12,7 +11,7 @@ import {
   useIsWideViewport,
   useSplitView,
 } from '@/common/composables/useViewport';
-import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useIntersectionObserver } from '@vueuse/core';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
@@ -20,6 +19,7 @@ import { ListFilter, ListTodo } from '@lucide/vue';
 
 import { useTasks } from '@/modules/tasks/composables/useTasks';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
+import { useKeptScroll } from '@/common/composables/useKeptScroll';
 import { useDueSections } from '@/modules/tasks/composables/useDueSections';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -60,7 +60,6 @@ const categoryOptions = computed(() => [
 ]);
 
 const {
-  user,
   loading,
   initialLoad,
   subjectFilter,
@@ -77,22 +76,12 @@ const {
   hasMoreItems,
   tab,
   typeFilter,
-  openMenuId,
   showMore,
-  onMenuAction,
-  archiveItem,
   useListTransitions,
   canCreate,
-  canStopSharing,
-  canDelete,
-  canAttachFiles,
   goTab,
   goType,
-  isChecked,
-  toggleCheck,
-  completedByOthers,
   isPinned,
-  triggerFileDrop,
   subjectOptions,
   resetFilters,
   openCreateForm,
@@ -205,16 +194,7 @@ watch(
   { immediate: true },
 );
 
-// Kept alive while a task is open, so the page is where it was left on return.
-// Taken before leaving: once the task replaced the list, the page is too short
-// to still be scrolled that far.
-let scrollTop = 0;
-onBeforeRouteLeave(() => {
-  scrollTop = window.scrollY;
-});
-onActivated(() => {
-  window.scrollTo({ top: scrollTop, behavior: 'instant' });
-});
+useKeptScroll();
 
 const showSkeleton = computed(() => loading.value && initialLoad.value);
 // Shown while loading too, so the list does not move down once it arrives.
@@ -409,21 +389,7 @@ onDeactivated(settleCardEntrance);
               :show-category="tab === 'all'"
               :show-type="!typeFilter"
               :hide-due-date="row.hidesDueDate"
-              :is-archive-view="showOldEntries"
-              :is-checked="isChecked(row.task.id)"
-              :completed-by-others="completedByOthers(row.task.id)"
-              :is-pinned="isPinned(row.task.id)"
-              :is-menu-open="openMenuId === row.task.id"
-              :can-check="!!user"
-              :can-attach-files="canAttachFiles"
-              :can-stop-sharing="canStopSharing(row.task)"
-              :can-delete="canDelete(row.task)"
-              @toggle-check="toggleCheck(row.task)"
-              @swipe="archiveItem(row.task)"
-              @menu-action="(action) => onMenuAction(action, row.task)"
-              @open-menu="openMenuId = row.task.id"
-              @close-menu="openMenuId = null"
-              @file-drop="(files) => triggerFileDrop(row.task, files)"
+              :archived="showOldEntries"
               @animationend="handleCardAnimationEnd($event, row.task.id)"
             />
           </template>
@@ -513,5 +479,3 @@ onDeactivated(settleCardEntrance);
     <template #detail><TaskDetailPage embedded /></template>
   </BaseSplitView>
 </template>
-
-<style scoped></style>

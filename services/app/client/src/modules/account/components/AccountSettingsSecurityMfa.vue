@@ -7,9 +7,7 @@ import { useAccountAction } from '@/modules/account/composables/useAccountAction
 import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import AccountSecurityStatus from '@/modules/account/components/AccountSecurityStatus.vue';
-
-/** Below this many unused codes, the user is nudged to create new ones. */
-const LOW_RECOVERY_CODES = 3;
+import { areRecoveryCodesLow } from '@/modules/account/utils/security';
 
 const { t } = useI18n();
 const toast = useToast();
@@ -28,10 +26,8 @@ const { running, run } = useAccountAction();
 const turningOff = ref(false);
 const busy = computed(() => turningOff.value || !!running.value);
 
-const recoveryCodesLow = computed(
-  () =>
-    recoveryCodesLeft.value !== null &&
-    recoveryCodesLeft.value <= LOW_RECOVERY_CODES,
+const recoveryCodesLow = computed(() =>
+  areRecoveryCodesLow(recoveryCodesLeft.value),
 );
 
 async function regenerateRecoveryCodes() {

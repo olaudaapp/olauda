@@ -6,12 +6,9 @@ import type { DayLessonRow } from '@/modules/schedule/utils/dayLessons';
 import {
   lessonCourseId,
   lessonSubjectId,
+  scheduledLessonId,
 } from '@/modules/schedule/utils/lesson';
-import {
-  addDays,
-  isoDate,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import { schoolDayOf } from '@/modules/tasks/utils/dueDate';
 import { isDueInLesson } from '@/modules/tasks/utils/dueLesson';
 import {
@@ -57,8 +54,6 @@ export interface RecapSource extends LessonsAround {
 /** A lesson of the weekly schedule on one of its days. */
 export const lessonKey = (lessonId: string, date: string) =>
   `${lessonId}@${date}`;
-
-const scheduledId = (lesson: Lesson) => lesson._originalId ?? lesson.id;
 
 /**
  * The missed day something added on a date belongs to: that day, or for a
@@ -156,7 +151,9 @@ export function recapOf(
     const dayLessons = source.lessonsOn(day.date);
     for (const note of notesOnDay(day.date, source.notes)) {
       const lesson =
-        dayLessons.find((lesson) => scheduledId(lesson) === note.lessonId) ??
+        dayLessons.find(
+          (lesson) => scheduledLessonId(lesson) === note.lessonId,
+        ) ??
         // Written without naming the lesson, or in one deleted since.
         dayLessons.find(
           (lesson) =>
@@ -179,8 +176,9 @@ export function recapOf(
         )
         .flatMap(
           (lesson) =>
-            source.gaveHomework.get(lessonKey(scheduledId(lesson), day.date)) ??
-            [],
+            source.gaveHomework.get(
+              lessonKey(scheduledLessonId(lesson), day.date),
+            ) ?? [],
         )
         .at(-1);
       if (known !== undefined) row.homework = known ? 'missing' : 'none';

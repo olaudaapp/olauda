@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { RotateCw } from '@lucide/vue';
 import { useEventLog } from '@/modules/admin/composables/useEventLog';
 import { useLogFormat } from '@/modules/admin/composables/useLogFormat';
 import { useWindowVirtualList } from '@/modules/admin/composables/useWindowVirtualList';
@@ -10,6 +9,7 @@ import AdminEventLogEntry, {
   type EventLogPivot,
 } from './AdminEventLogEntry.vue';
 import AdminEventLogFilters from './AdminEventLogFilters.vue';
+import AdminListSummary from './AdminListSummary.vue';
 
 /** How close to the last loaded row the next page is requested. */
 const LOAD_AHEAD_ROWS = 15;
@@ -108,16 +108,14 @@ watch(params, () => {
       @clear="clearFilters"
     />
 
-    <div class="flex items-center justify-between gap-3">
-      <span class="type-secondary tabular-nums" aria-live="polite">
-        <template v-if="total !== null">
-          {{ t('admin.log.entries', { count: n(total) }, total) }}
-        </template>
-      </span>
-      <BaseButton variant="ghost" size="sm" :icon="RotateCw" @click="reload">
-        {{ t('common.actions.refresh') }}
-      </BaseButton>
-    </div>
+    <AdminListSummary
+      :count="
+        total === null
+          ? undefined
+          : t('admin.log.entries', { count: n(total) }, total)
+      "
+      @refresh="reload"
+    />
 
     <BaseLoading v-if="state === 'loading' && !entries.length" />
     <BaseLoadError v-else-if="state === 'failed'" @retry="reload">

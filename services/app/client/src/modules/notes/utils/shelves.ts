@@ -8,6 +8,13 @@ import {
 import type { GroupType } from '@/modules/groups/types';
 import type { NotePrefill, NoteSummary } from '@/modules/notes/types';
 
+/** Without the other courses of the member's levels, which the library also holds. */
+export const notesOfMember = (
+  notes: NoteSummary[],
+  isPersonalized: boolean,
+): NoteSummary[] =>
+  isPersonalized ? notes.filter(({ takesCourse }) => takesCourse) : notes;
+
 /** Where in the library a note belongs. */
 export type ShelfAddress = Pick<
   NoteSummary,

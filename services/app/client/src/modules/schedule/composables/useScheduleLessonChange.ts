@@ -1,6 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import type { Lesson } from '@/modules/schedule/types';
 import type { useSchedule } from './useSchedule';
+import { scheduledLessonId } from '@/modules/schedule/utils/lesson';
 
 type ScheduleOfChanges = Pick<
   ReturnType<typeof useSchedule>,
@@ -34,9 +35,7 @@ export function useScheduleLessonChange(
    */
   const scheduledLesson = computed(() => {
     const shown = toValue(lesson);
-    return (
-      shown && scheduledLessonOf(shown._originalId ?? shown.id, toValue(week))
-    );
+    return shown && scheduledLessonOf(scheduledLessonId(shown), toValue(week));
   });
 
   const scheduledDayHeading = computed(() =>

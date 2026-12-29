@@ -7,7 +7,10 @@ import {
   type QueryFunctionContext,
   type QueryKey,
 } from '@tanstack/vue-query';
-import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import {
+  combineLoads,
+  useLoadErrorToast,
+} from '@/common/composables/useLoadErrorToast';
 import type { ListWindow, SortOrder } from '@/modules/admin/types';
 import {
   useRouteQueryState,
@@ -17,6 +20,8 @@ import {
 
 /** Rows per request; the server takes up to 100. */
 export const BLOCK_SIZE = 50;
+
+const SORT_ORDERS: readonly SortOrder[] = ['asc', 'desc'];
 
 type ListParams = { search: string; sort: string; order: SortOrder } & Record<
   string,
@@ -64,7 +69,13 @@ export function useServerPagedList<TParams extends ListParams, TItem>(
   options: ServerPagedListOptions<TParams, TItem>,
 ) {
   const queryClient = useQueryClient();
-  const { params, setParams } = useRouteQueryState(options);
+  const { params, setParams } = useRouteQueryState<TParams>({
+    ...options,
+    rules: {
+      ...options.rules,
+      order: SORT_ORDERS,
+    } as RouteQueryStateOptions<TParams>['rules'],
+  });
   const searchInput = useSearchInput(
     () => params.value.search,
     (search) => setParams({ search } as Partial<TParams>, true),
@@ -111,13 +122,7 @@ export function useServerPagedList<TParams extends ListParams, TItem>(
   });
 
   useLoadErrorToast(
-    {
-      error: computed(() => later.value.find((block) => block.isError)?.error),
-      isLoadingError: computed(() =>
-        later.value.some((block) => block.isLoadingError),
-      ),
-      isSuccess: computed(() => later.value.every((block) => block.isSuccess)),
-    },
+    combineLoads(() => later.value),
     options.loadErrorMessage,
   );
 

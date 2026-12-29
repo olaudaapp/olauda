@@ -8,7 +8,7 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import ScheduleDayOffModal from '@/modules/schedule/components/ScheduleDayOffModal.vue';
 import { useScheduleDaysOff } from '@/modules/schedule/composables/useScheduleDaysOff';
 import type { AddedDays } from '@/modules/schedule/types';
-import { parseIsoDate } from '@/modules/schedule/utils/weekday';
+import { parseIsoDate } from '@/common/utils/isoDate';
 import GroupHolidaySource from './GroupHolidaySource.vue';
 
 const { t, locale } = useI18n();

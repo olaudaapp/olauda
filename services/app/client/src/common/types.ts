@@ -1,13 +1,14 @@
 import type { Component } from 'vue';
 
-/** A row of a settings-style navigation list. */
-export interface NavListItem {
-  id: string;
+/** A page of some settings, opened by the route's `tab` and `subTab`. */
+export interface SettingsPage {
+  tab: string;
+  subTab?: string;
+  /** The translation key of its title. */
   label: string;
-  icon: Component;
-  count?: number;
-  danger?: boolean;
+  /** That of what is in it, where its title alone leaves that open. */
   description?: string;
+  icon: Component;
 }
 
 /** A section of a help popover; its text may be worded per input mode. */

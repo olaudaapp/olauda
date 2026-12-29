@@ -51,6 +51,16 @@ export function courseTypeHint(
   return courseType && te(key) ? t(key) : undefined;
 }
 
+/** The name of a subject category, also of the other group type's. */
+export function categoryLabel(
+  category: string,
+  t: Translate,
+  te: TranslationExists,
+): string {
+  const key = `courses.categories.${category}`;
+  return te(key) ? t(key) : category.toUpperCase();
+}
+
 /** A course as a picker lists it, with its type when it has one. */
 export function courseOptionLabel(
   course: { name: string; courseType?: CourseType | null },
@@ -72,6 +82,21 @@ export function formatSubjectDisplay(
 
   return `${subjectLabel(subjectName, t, te)} ${courseLabel(courseName, t, te)}`;
 }
+
+/**
+ * The subject of something in a list of the member's own things. One of
+ * another course says whose it is.
+ */
+export const ownSubjectDisplay = (
+  {
+    subjectName,
+    courseName,
+    takesCourse,
+  }: { subjectName: string; courseName?: string | null; takesCourse: boolean },
+  t: Translate,
+  te: TranslationExists,
+): string =>
+  formatSubjectDisplay(subjectName, takesCourse ? null : courseName, t, te);
 
 // Strips the combining dot JS leaves after lowercasing Turkish `İ`, so
 // "İngilizce" and "ingilizce" fold to the same key.

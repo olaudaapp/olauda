@@ -11,8 +11,10 @@ import {
 } from '@/modules/recap/utils/recapContent';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
-import { parseIsoDate } from '@/modules/schedule/utils/weekday';
-import RecapTask from './RecapTask.vue';
+import { parseIsoDate } from '@/common/utils/isoDate';
+import TaskCard from '@/modules/tasks/components/TaskCard.vue';
+import { formatSlotRange } from '@/modules/schedule/utils/lesson';
+import { longDayFormat } from '@/common/utils/formatDate';
 
 const props = defineProps<{
   day: RecapDay;
@@ -27,15 +29,8 @@ const groupId = useGroupPageId();
 const { getDisplayName } = useScheduleDisplay();
 
 const heading = computed(() =>
-  new Intl.DateTimeFormat(locale.value, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(parseIsoDate(props.day.date)),
+  longDayFormat(locale.value).format(parseIsoDate(props.day.date)),
 );
-
-const periodsOf = ({ firstSlot, lastSlot }: RecapLesson) =>
-  firstSlot === lastSlot ? `${firstSlot}` : `${firstSlot}–${lastSlot}`;
 
 const namesOf = ({ lessons }: RecapLesson) => [
   ...new Set(lessons.map(getDisplayName)),
@@ -108,7 +103,7 @@ const SKELETON_ROWS = 5;
           :class="hasItems(items) ? 'pb-1' : 'pb-2'"
         >
           <span class="w-8 shrink-0 text-sm whitespace-nowrap tabular-nums">
-            {{ periodsOf(lesson) }}
+            {{ formatSlotRange(lesson) }}
           </span>
           <span
             class="min-w-0 flex-1 truncate font-medium"
@@ -149,12 +144,15 @@ const SKELETON_ROWS = 5;
         </div>
 
         <BaseCollapseList>
-          <RecapTask
-            v-for="entry in items.tasks"
-            :key="entry.task.id"
-            :entry="entry"
+          <TaskCard
+            v-for="{ task, archived } in items.tasks"
+            :key="task.id"
+            :item="task"
+            show-category
             :hide-subject="namesSubject"
-            @archive="emit('archiveTask', entry.task.id)"
+            :list-query="archived ? { archived: 'true' } : undefined"
+            :archived="archived"
+            @archive="emit('archiveTask', task.id)"
           />
         </BaseCollapseList>
 

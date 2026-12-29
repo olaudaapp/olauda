@@ -5,6 +5,13 @@ export function prefersReducedMotion() {
 }
 
 /**
+ * Resolves once every animation has ended. Settled, not fulfilled: a cancelled
+ * animation rejects right away, while the rest still runs.
+ */
+export const allFinished = (animations: readonly Animation[]) =>
+  Promise.allSettled(animations.map(({ finished }) => finished));
+
+/**
  * Decelerates hard from a fast start, the way an iOS sheet glides into place.
  * Shared by slides and page turns so they all move as one material.
  */

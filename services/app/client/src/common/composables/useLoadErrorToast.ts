@@ -1,4 +1,4 @@
-import { watch, type Ref } from 'vue';
+import { computed, proxyRefs, watch, type MaybeRef, type Ref } from 'vue';
 import { useToast } from '@/common/composables/useToast';
 
 interface LoadState {
@@ -6,6 +6,25 @@ interface LoadState {
   /** The load failed with nothing to show for it. */
   isLoadingError: Ref<boolean>;
   isSuccess: Ref<boolean>;
+}
+
+/**
+ * Several loads as one, for those that usually fail together: it has failed
+ * once any of them has, and has succeeded once all of them have.
+ */
+export function combineLoads(
+  loads: () => readonly {
+    [K in keyof LoadState]: MaybeRef<LoadState[K]['value']>;
+  }[],
+): LoadState {
+  const states = computed(() => loads().map((load) => proxyRefs(load)));
+  return {
+    error: computed(() => states.value.find(({ error }) => error)?.error),
+    isLoadingError: computed(() =>
+      states.value.some(({ isLoadingError }) => isLoadingError),
+    ),
+    isSuccess: computed(() => states.value.every(({ isSuccess }) => isSuccess)),
+  };
 }
 
 /**

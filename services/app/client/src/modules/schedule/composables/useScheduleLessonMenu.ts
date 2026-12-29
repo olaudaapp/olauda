@@ -11,12 +11,15 @@ import type {
   Lesson,
   ScheduleLessonMenuAction,
 } from '@/modules/schedule/types';
-import { lessonSubjectId } from '@/modules/schedule/utils/lesson';
+import {
+  lessonSubjectId,
+  scheduledLessonId,
+} from '@/modules/schedule/utils/lesson';
 import {
   lessonNotePrefill,
   lessonTaskPrefill,
 } from '@/modules/schedule/utils/lessonPrefill';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 import type { useSchedule } from './useSchedule';
 import { useScheduleLessonChange } from './useScheduleLessonChange';
 
@@ -145,7 +148,7 @@ export function useScheduleLessonMenu(schedule: ScheduleOfLessonMenu) {
   }
 
   const hasExistingChange = (lesson: Lesson, week: number) => {
-    const scheduledId = lesson._originalId ?? lesson.id;
+    const scheduledId = scheduledLessonId(lesson);
     return schedule
       .substitutionsOf(week)
       .some((sub) => sub.lessonId === scheduledId);

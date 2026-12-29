@@ -2,7 +2,10 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
 import { apiErrorMessage } from '@/api/errors';
-import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import {
+  combineLoads,
+  useLoadErrorToast,
+} from '@/common/composables/useLoadErrorToast';
 import {
   clientStatsQuery,
   dailyActivityQuery,
@@ -19,15 +22,8 @@ export function useAdminStats() {
 
   const queries = [dailyQuery, rhythmQuery, clientsQuery];
 
-  // The parts usually fail together, which is told once.
   useLoadErrorToast(
-    {
-      error: computed(() => queries.find((q) => q.error.value)?.error.value),
-      isLoadingError: computed(() =>
-        queries.some((q) => q.isLoadingError.value),
-      ),
-      isSuccess: computed(() => queries.every((q) => q.isSuccess.value)),
-    },
+    combineLoads(() => queries),
     (error) => apiErrorMessage(error, t('admin.errors.load_stats')),
   );
 

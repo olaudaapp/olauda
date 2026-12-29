@@ -1,3 +1,4 @@
+import { minutesOfDay } from '@/common/utils/timeOfDay';
 import type { Task } from '@/modules/tasks/types';
 import { schoolDayOf } from '@/modules/tasks/utils/dueDate';
 
@@ -36,7 +37,7 @@ export function selectHomeTasks(
 ): HomeTaskSelection {
   const candidates = openTasks.filter(({ id }) => id !== excludedId);
   const dayOf = (task: Task) => schoolDayOf(new Date(task.dueDate), timeZone);
-  const minutes = now.getHours() * 60 + now.getMinutes();
+  const minutes = minutesOfDay(now);
   const isStillDueToday = ({ dueTime }: Task) =>
     dueTime?.kind === 'time' ? dueTime.minutes > minutes : !isSchoolOver;
 

@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import {
-  Archive,
-  ArchiveRestore,
-  Ellipsis,
-  Trash2,
-  Pencil,
-  Pin,
-  PinOff,
-} from '@lucide/vue';
+import { Archive, ArchiveRestore, Ellipsis, Pin, PinOff } from '@lucide/vue';
 import {
   SWIPE_BUTTON_GAP,
   SWIPE_BUTTON_SIZE,
@@ -50,16 +42,6 @@ const buttons: Record<
     icon: ArchiveRestore,
     labelKey: 'tasks.actions.unarchive',
     variant: 'success',
-  },
-  delete: {
-    icon: Trash2,
-    labelKey: 'common.actions.delete',
-    variant: 'danger',
-  },
-  edit: {
-    icon: Pencil,
-    labelKey: 'common.actions.edit',
-    variant: 'ghost',
   },
   pin: {
     icon: Pin,

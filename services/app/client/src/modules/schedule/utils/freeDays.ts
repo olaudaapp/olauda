@@ -1,6 +1,12 @@
 import type { Holiday } from '@/modules/schedule/types';
 import { holidayOn } from './holidays';
-import { addDays, isoDate, mondayOf, parseIsoDate, weekdayOf } from './weekday';
+import {
+  addDays,
+  daysBetween,
+  isoDate,
+  parseIsoDate,
+} from '@/common/utils/isoDate';
+import { mondayOf, weekdayOf } from './weekday';
 
 /** Days in a row without school: weekends, holidays and days off alike. */
 export interface FreeDays {
@@ -67,13 +73,7 @@ export function schoolWeekFrom(
   return mondayOf(freeDays ? schoolStartAfter(freeDays) : date);
 }
 
-const MS_PER_DAY = 86_400_000;
-
 /** Days from a YYYY-MM-DD date until there is school again after the free days. */
 export function daysUntilSchool(freeDays: FreeDays, today: string): number {
-  const schoolStart = schoolStartAfter(freeDays);
-  // Rounded, as a daylight saving shift makes one day an hour short or long.
-  return Math.round(
-    (schoolStart.getTime() - parseIsoDate(today).getTime()) / MS_PER_DAY,
-  );
+  return daysBetween(parseIsoDate(today), schoolStartAfter(freeDays));
 }

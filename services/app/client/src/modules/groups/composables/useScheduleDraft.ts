@@ -7,7 +7,6 @@ import {
 } from '@/modules/groups/utils/draftLessons';
 import type { AbWeeks, Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { sameTimes } from '@/modules/schedule/utils/breaks';
-import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
 import { scheduleConfigOrDefault } from '@/modules/schedule/utils/slotTimes';
 import { DEFAULT_SCHOOL_DAYS } from '@/modules/schedule/utils/weekday';
 
@@ -51,11 +50,6 @@ export function useScheduleDraft() {
   const schoolDays = computed(() =>
     withLessonDays(draft.value.schoolDays, draft.value.lessons),
   );
-  /** The last period a lesson fills, which the day cannot end before. */
-  const lastUsedSlot = computed(() =>
-    Math.max(1, ...lessons.value.map(lessonLastSlot)),
-  );
-
   function edit(changes: Partial<ScheduleDraft>) {
     draft.value = { ...draft.value, ...changes };
     hasOpenEdit.value = true;
@@ -121,7 +115,6 @@ export function useScheduleDraft() {
     abWeeks,
     /** Whether someone has yet to say which of A and B weeks a week is. */
     asksForAbWeek: computed(() => abWeeks.value?.length === 0),
-    lastUsedSlot,
     canUndo: computed(() => hasOpenEdit.value || history.canUndo.value),
     canRedo: computed(() => !hasOpenEdit.value && history.canRedo.value),
     undo() {

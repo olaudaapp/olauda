@@ -1,14 +1,10 @@
+import { isoDate } from '@/common/utils/isoDate';
+
 export interface LogDay<T> {
   /** The local calendar day, as `YYYY-MM-DD`. */
   key: string;
   date: Date;
   entries: T[];
-}
-
-function localDayKey(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 /** Splits entries, in time order either way, into the local days they happened on. */
@@ -19,20 +15,12 @@ export function groupByDay<T>(
   const days: LogDay<T>[] = [];
   for (const entry of entries) {
     const date = new Date(dateOf(entry));
-    const key = localDayKey(date);
+    const key = isoDate(date);
     const last = days.at(-1);
     if (last?.key === key) last.entries.push(entry);
     else days.push({ key, date, entries: [entry] });
   }
   return days;
-}
-
-/** Local calendar days from `date` until `now`: 0 is today, 1 yesterday. */
-export function calendarDaysAgo(date: Date, now: Date): number {
-  const startOf = (d: Date) =>
-    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  // Rounded, since a day across a daylight saving change is not 24 hours long.
-  return Math.round((startOf(now) - startOf(date)) / 86_400_000);
 }
 
 /**

@@ -1,12 +1,5 @@
-import {
-  DAYS_PER_WEEK,
-  addDays,
-  isoDate,
-  mondayOf,
-  parseIsoDate,
-  weekdayOf,
-  weeksBetween,
-} from './weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
+import { DAYS_PER_WEEK, mondayOf, weekdayOf, weeksBetween } from './weekday';
 
 /*
  * A schedule counts weeks from the Monday of the week it was opened in, so a

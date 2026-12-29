@@ -35,5 +35,3 @@ export function useNotePermissions(groupId: MaybeRefOrGetter<string>) {
     canDeleteFile,
   };
 }
-
-export type NotePermissions = ReturnType<typeof useNotePermissions>;

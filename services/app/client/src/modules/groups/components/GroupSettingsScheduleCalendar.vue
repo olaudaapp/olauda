@@ -5,7 +5,7 @@ import { ChevronRight, Link, Plus } from '@lucide/vue';
 import { toastError } from '@/api/toastError';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useQrCode } from '@/common/composables/useQrCode';
-import { useToast } from '@/common/composables/useToast';
+import { useCopyLink } from '@/common/composables/useCopyLink';
 import { devicePlatform } from '@/common/utils/devicePlatform';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import AuthAppleIcon from '@/modules/auth/components/AuthAppleIcon.vue';
@@ -19,7 +19,7 @@ import {
 } from '@/modules/schedule/utils/calendarFeed';
 
 const { t } = useI18n();
-const toast = useToast();
+const copy = useCopyLink();
 const confirmModal = useConfirmModal();
 const { absoluteUrl } = useAbsoluteUrl();
 
@@ -89,14 +89,7 @@ async function addToOtherApp() {
 }
 
 async function copyLink() {
-  if (!feedUrl.value) return;
-  try {
-    await navigator.clipboard.writeText(feedUrl.value);
-    shownSteps.value = null;
-    toast(t('common.success.copy_link'));
-  } catch {
-    toast.error(t('common.errors.copy_link'));
-  }
+  if (feedUrl.value && (await copy(feedUrl.value))) shownSteps.value = null;
 }
 
 async function disconnect() {

@@ -8,7 +8,8 @@ import {
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
 import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
-import { addDays, isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate } from '@/common/utils/isoDate';
+import { mondayOf } from '@/modules/schedule/utils/weekday';
 import {
   currentOccurrence,
   latestStartedOccurrence,
@@ -20,6 +21,7 @@ import {
 } from '@/modules/notes/utils/noteLessons';
 import type { NoteLesson } from '@/modules/notes/types';
 import { useNoteDay } from './useNoteDay';
+import { periodsLabel } from '@/modules/schedule/utils/lesson';
 
 /** How far back the form offers lessons; older ones are rarely written up. */
 const WEEKS_OFFERED = 4;
@@ -82,24 +84,13 @@ export function useNoteLessonOptions(
       : null;
   });
 
-  /** Lessons and their changes are known, so the options are complete. */
-  const ready = computed(
-    () => lessons.data.value !== undefined && !substitutions.isPending.value,
-  );
-
   const formatLessonDay = (lesson: Pick<NoteLesson, 'date'>) =>
     formatDay(lessonDay(lesson), 'short');
-
-  function periodLabel({ firstSlot, lastSlot }: LessonOccurrence): string {
-    return firstSlot === lastSlot
-      ? i18n.t('schedule.period', { slot: firstSlot })
-      : i18n.t('schedule.periods', { first: firstSlot, last: lastSlot });
-  }
 
   const options = computed<UnitOption[]>(() =>
     occurrences.value.map((occurrence) => ({
       label: formatLessonDay(occurrence),
-      hint: periodLabel(occurrence),
+      hint: periodsLabel(occurrence, i18n.t),
       value: lessonOptionValue(occurrence),
     })),
   );
@@ -109,7 +100,6 @@ export function useNoteLessonOptions(
     options,
     current,
     latest,
-    ready,
     formatLessonDay,
   };
 }

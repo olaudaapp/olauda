@@ -47,9 +47,5 @@ export function useEnrolledCourses(
     return enrolledCourseBySubjectId.value.get(subjectId);
   }
 
-  return {
-    enrolledCourseBySubjectId,
-    enrolledCourseForSubjectId,
-    userSubjectsFirst,
-  };
+  return { enrolledCourseForSubjectId, userSubjectsFirst };
 }

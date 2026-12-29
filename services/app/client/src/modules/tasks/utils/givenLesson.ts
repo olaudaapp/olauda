@@ -1,10 +1,6 @@
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { slotStartMinutes } from '@/modules/schedule/utils/slotTimes';
-import {
-  addDays,
-  isoDate,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import type { Task } from '@/modules/tasks/types';
 import { schoolDayOf } from './dueDate';
 import {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
+import { defineAsyncComponent, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useMountedOnceOpened } from '@/common/composables/useMountedOnceOpened';
 import { useToast } from '@/common/composables/useToast';
 import { haptic } from '@/common/utils/haptics';
 import { whenIdle } from '@/common/utils/whenIdle';
@@ -60,19 +61,6 @@ const TaskFileViewer = defineAsyncComponent(
 const BaseConfirmModal = defineAsyncComponent(
   () => import('@/common/components/BaseConfirmModal.vue'),
 );
-
-/** Latches true the first time a modal opens, keeping it off the initial load. */
-function useMountedOnceOpened(isOpen: () => boolean) {
-  const mounted = ref(isOpen());
-  if (!mounted.value) {
-    const stop = watch(isOpen, (open) => {
-      if (!open) return;
-      mounted.value = true;
-      stop();
-    });
-  }
-  return mounted;
-}
 
 // Prefetch the search palette once the browser is idle so it never competes
 // with the initial page load while still feeling instant when invoked.

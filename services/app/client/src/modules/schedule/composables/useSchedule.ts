@@ -1,3 +1,4 @@
+import { minutesOfDay } from '@/common/utils/timeOfDay';
 import {
   ref,
   computed,
@@ -12,35 +13,22 @@ import { useQueries, useQuery } from '@tanstack/vue-query';
 import { useI18n } from 'vue-i18n';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { apiErrorMessage } from '@/api/errors';
-import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import {
+  combineLoads,
+  useLoadErrorToast,
+} from '@/common/composables/useLoadErrorToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import type {
   Holiday,
-  Lesson,
   MemberSchedule,
   Schedule,
   ScheduleConfig,
   Substitution,
 } from '@/modules/schedule/types';
+import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
+import { isoDate } from '@/common/utils/isoDate';
 import {
-  groupOverlappingLessons,
-  lessonGroupsByDay,
-  lessonLastSlot,
-  lessonsSlotRange,
-} from '@/modules/schedule/utils/lesson';
-import {
-  lessonMinutes,
-  slotRangeMinutes,
-} from '@/modules/schedule/utils/slotTimes';
-import {
-  buildScheduleLayout,
-  freeSlotRuns,
-  slotsBeforeTakenInBreaks,
-  slotsJoinedToNext,
-} from '@/modules/schedule/utils/layout';
-import {
-  isoDate,
   mondayOf,
   WEEKDAYS,
   weekdayOf,
@@ -57,7 +45,6 @@ import {
   weekStartOf as weekStartFrom,
 } from '@/modules/schedule/utils/schedulePages';
 import {
-  holidaysQuery,
   scheduleQuery,
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
@@ -66,7 +53,6 @@ import {
   isFirstSchoolDaySince,
 } from '@/modules/schedule/utils/holidays';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
-import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import {
   abWeekOfWeek,
   everySchoolDay,
@@ -78,16 +64,12 @@ import {
   timetableOn,
 } from '@/modules/schedule/utils/timetables';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
-import {
-  daySlots,
-  freeTimeAfter,
-  isAttended,
-  type DayCells,
-} from '@/modules/schedule/utils/cancelledLessons';
-import type { ScheduleDeadline } from '@/modules/schedule/utils/deadlines';
+import { weekScheduleOf } from '@/modules/schedule/utils/weekSchedule';
+import { useHolidays } from './useHolidays';
 import { useScheduleDeadlines } from './useScheduleDeadlines';
 import { useScheduleDisplay } from './useScheduleDisplay';
 import { useWeekCache } from './useWeekCache';
+import { longDayFormat, weekMonthParts } from '@/common/utils/formatDate';
 
 const MS_PER_MINUTE = 60 * 1000;
 const NO_SUBSTITUTIONS: readonly Substitution[] = [];
@@ -182,9 +164,7 @@ export function useSchedule(
   }
 
   const now = ref(new Date());
-  const minutesToday = computed(
-    () => now.value.getHours() * 60 + now.value.getMinutes(),
-  );
+  const minutesToday = computed(() => minutesOfDay(now.value));
 
   const firstMonday = mondayOf(now.value);
   const weekStartOf = (week: number) => weekStartFrom(firstMonday, week);
@@ -251,21 +231,10 @@ export function useSchedule(
     );
 
   const formatDayHeading = (day: number, week: number): string =>
-    new Intl.DateTimeFormat(locale.value, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }).format(dateOf(day, week));
+    longDayFormat(locale.value).format(dateOf(day, week));
 
-  // A week running into the next month names both, shortened to stay on one line.
-  const formatWeekMonth = (week: number): Intl.DateTimeRangeFormatPart[] => {
-    const start = firstDayOf(week);
-    const end = lastDayOf(week);
-    return new Intl.DateTimeFormat(locale.value, {
-      month: start.getMonth() === end.getMonth() ? 'long' : 'short',
-      year: 'numeric',
-    }).formatRangeToParts(start, end);
-  };
+  const formatWeekMonth = (week: number) =>
+    weekMonthParts(firstDayOf(week), lastDayOf(week), locale.value);
 
   /*
    * Each week's changes are a query of their own, so a week swiped to loads
@@ -324,13 +293,7 @@ export function useSchedule(
 
   // One toast per outage, not one per week swiped to while it lasts.
   toastLoadError(
-    {
-      error: computed(() => failedSubstitutions.value[0]?.error),
-      isLoadingError: computed(() => failedSubstitutions.value.length > 0),
-      isSuccess: computed(() =>
-        substitutionResults.value.every((result) => result.isSuccess),
-      ),
-    },
+    combineLoads(() => substitutionResults.value),
     'schedule.errors.load_changes',
   );
 
@@ -348,28 +311,12 @@ export function useSchedule(
     firstDayOf(week).getFullYear(),
     lastDayOf(week).getFullYear(),
   ];
-  const neededHolidayYears = computed(() => [
-    ...new Set(neededWeeks.value.flatMap(yearsOfWeek)),
-  ]);
-
-  const holidayResults = useQueries({
-    queries: () =>
-      neededHolidayYears.value.map((year) => holidaysQuery(groupId, year)),
-  });
-
-  const holidayResultOf = computed(
-    () =>
-      new Map(
-        neededHolidayYears.value.map((year, index) => [
-          year,
-          holidayResults.value[index],
-        ]),
-      ),
-  );
-
-  const knownHolidays = computed(() =>
-    holidayResults.value.flatMap((result) => result.data ?? []),
-  );
+  const {
+    holidays: knownHolidays,
+    isPendingIn: areHolidaysPendingIn,
+    hasFailedIn: haveHolidaysFailedIn,
+    retry: retryHolidays,
+  } = useHolidays(groupId, () => neededWeeks.value.flatMap(yearsOfWeek));
 
   const holidaysOfWeek = useWeekCache(
     (week): ReadonlyMap<number, Holiday> =>
@@ -400,20 +347,12 @@ export function useSchedule(
 
   /** Whether the week may hide holidays because loading them failed. */
   const holidaysFailedFor = (week: number) =>
-    yearsOfWeek(week).some(
-      (year) => !!holidayResultOf.value.get(year)?.isLoadingError,
-    );
-
-  function retryHolidays() {
-    holidayResults.value
-      .filter((result) => result.isLoadingError)
-      .forEach((result) => void result.refetch());
-  }
+    yearsOfWeek(week).some(haveHolidaysFailedIn);
 
   const loadingHolidays = computed(() =>
     [todayWeek.value, todayWeek.value + 1]
       .flatMap(yearsOfWeek)
-      .some((year) => !!holidayResultOf.value.get(year)?.isPending),
+      .some(areHolidaysPendingIn),
   );
 
   const loadingLessons = computed(
@@ -426,9 +365,7 @@ export function useSchedule(
   const today = computed(() => isoDate(now.value));
   const personalLessonList = computed(() =>
     personalLessons(lessons.value, subjectsResult.data.value ?? [], {
-      courseIds: new Set(
-        (userStore.user?.courses ?? []).map(({ courseId }) => courseId),
-      ),
+      courseIds: userStore.takenCourseIds,
       pastCourses: groupSchedule.value.pastCourses,
       hasCourseSelection: hasCourseSelection.value,
       isPersonalized: isPersonalized.value,
@@ -450,176 +387,28 @@ export function useSchedule(
       personalLessonList.value.hiddenCount,
   );
 
-  const lastSlotByDayOf = (dayLessons: Lesson[]) => {
-    const byDay = new Map<number, number>();
-    dayLessons.forEach((lesson) => {
-      byDay.set(
-        lesson.day,
-        Math.max(byDay.get(lesson.day) ?? 0, lessonLastSlot(lesson)),
-      );
-    });
-    return byDay;
-  };
+  const scheduleOfWeek = useWeekCache((week) =>
+    weekScheduleOf({
+      schedule: memberSchedule.value,
+      monday: weekKeyOf(week),
+      changes: substitutionsOf(week),
+      schoolDays: schoolDaysOf(week),
+      holidays: holidaysOfWeek(week),
+      timesOf: (day) => timesOf(day, week),
+      deadlinesAfter: (day, schoolEndMinutes) =>
+        deadlinesAfter(isoDateOf(day, week), schoolEndMinutes),
+      isPersonalized: isPersonalized.value,
+      hasCourseSelection: hasCourseSelection.value,
+      isLoading: loadingLessons.value,
+    }),
+  );
 
-  const scheduleOfWeek = useWeekCache((week) => {
-    const schoolDays = schoolDaysOf(week);
-    const holidays = holidaysOfWeek(week);
-    // A holiday leaves its day as if the timetable had no lessons on it, and
-    // a change can have moved a lesson to a day that has no school anymore.
-    const effectiveLessons = lessonsOfWeek(
-      memberSchedule.value,
-      weekKeyOf(week),
-      substitutionsOf(week),
-    ).filter(
-      (lesson) => schoolDays.includes(lesson.day) && !holidays.has(lesson.day),
+  const weekOf = (date: Date) => weeksBetween(firstMonday, mondayOf(date));
+  const lessonsOn = (date: Date) =>
+    scheduleOfWeek(weekOf(date)).effectiveLessons.filter(
+      ({ day }) => day === weekdayOf(date),
     );
-    const groupedLessons = groupOverlappingLessons(effectiveLessons);
-    const groupsOfDay = lessonGroupsByDay(groupedLessons);
-    /** The last slot of each day that shows a lesson at all. */
-    const lastShownSlotByDay = lastSlotByDayOf(effectiveLessons);
-    const attendedLessons = effectiveLessons.filter(isAttended);
-    /** The last slot of each day the member actually has to attend. */
-    const lastAttendedSlotByDay = lastSlotByDayOf(attendedLessons);
-    const daySlotsByDay = new Map(
-      [...groupsOfDay].map(([day, groups]) => [day, daySlots(groups)]),
-    );
-
-    const freeTimeByLesson = new Map(
-      effectiveLessons.map((lesson) => [
-        lesson.id,
-        freeTimeAfter(
-          lesson,
-          effectiveLessons.filter(({ day }) => day === lesson.day),
-          timesOf(lesson.day, week),
-          hasCourseSelection.value,
-        ),
-      ]),
-    );
-
-    const freeRunsByDay = new Map(
-      schoolDays.map((day) => {
-        const lastAttendedSlot = lastAttendedSlotByDay.get(day);
-        const runs =
-          isPersonalized.value && lastAttendedSlot !== undefined
-            ? freeSlotRuns(
-                groupedLessons.filter((group) => group.day === day),
-                lastAttendedSlot,
-                {},
-              )
-            : [];
-        // Before the first lesson, the cancelled ones already tell how long
-        // the member is free.
-        const firstSlot = daySlotsByDay.get(day)?.firstSlot ?? 1;
-        return [day, runs.filter((run) => run.firstSlot >= firstSlot)];
-      }),
-    );
-    const freeRunsOfDay = (day: number) => freeRunsByDay.get(day) ?? [];
-
-    const lessonCellsOfDay = (day: number) =>
-      (groupsOfDay.get(day) ?? []).map(({ lessons }) =>
-        lessonsSlotRange(lessons),
-      );
-    /** The cells of a day: its lessons, and filtered, the free time between them. */
-    const cellsOfDay = (day: number) => [
-      ...lessonCellsOfDay(day),
-      ...freeRunsOfDay(day),
-    ];
-
-    /*
-     * Free time takes in the breaks around it, so it runs to the start of the
-     * next lesson. The break right before keeps its row, whose time is where
-     * the free time starts. A lesson takes in the breaks between its slots:
-     * its teacher decides when to have them, so the day does not claim to know.
-     */
-    const takenInBreaksByDay = new Map(
-      schoolDays.map((day) => [
-        day,
-        slotsBeforeTakenInBreaks(lessonCellsOfDay(day), freeRunsOfDay(day)),
-      ]),
-    );
-
-    const dayEndMinutesByDay = new Map<number, number | null>(
-      schoolDays.map((day) => {
-        const lastSlot = lastAttendedSlotByDay.get(day);
-        return [
-          day,
-          lastSlot !== undefined
-            ? slotRangeMinutes(timesOf(day, week), day, lastSlot).end
-            : null,
-        ];
-      }),
-    );
-
-    const deadlinesByDay = new Map<number, readonly ScheduleDeadline[]>(
-      schoolDays.map((day) => [
-        day,
-        holidays.has(day)
-          ? []
-          : deadlinesAfter(
-              isoDate(dateOf(day, week)),
-              dayEndMinutesByDay.get(day) ?? null,
-            ),
-      ]),
-    );
-    const deadlineMinutesByDay = new Map<number, readonly number[]>(
-      schoolDays.map((day) => [
-        day,
-        (deadlinesByDay.get(day) ?? []).map(({ minutes }) => minutes),
-      ]),
-    );
-
-    /*
-     * A day shows no breaks past the last lesson the member attends, so rows
-     * no day of the layout shows a break in are left out instead of staying
-     * empty. While loading, every break holds its place for the skeletons.
-     */
-    const timesOfDay = (day: number) => timesOf(day, week);
-    const buildLayout = (
-      dayList: readonly number[],
-      { firstSlot, lastSlot, cancelledCells }: Partial<DayCells> = {},
-    ) =>
-      loadingLessons.value
-        ? buildScheduleLayout(timesOfDay, dayList, {
-            breaksBeforeSlot: () => Infinity,
-            dayEndSlots: new Set(),
-            joinedSlots: new Set(),
-          })
-        : buildScheduleLayout(timesOfDay, dayList, {
-            breaksBeforeSlot: (day) => lastAttendedSlotByDay.get(day) ?? 0,
-            takenInBreaks: (day) => takenInBreaksByDay.get(day) ?? new Set(),
-            dayEndSlots: new Set(
-              dayList.flatMap((day) => lastAttendedSlotByDay.get(day) ?? []),
-            ),
-            joinedSlots: slotsJoinedToNext(dayList.flatMap(cellsOfDay)),
-            minSlot: firstSlot,
-            maxSlot: lastSlot,
-            cancelledCells,
-            deadlinesByDay: deadlineMinutesByDay,
-          });
-
-    return {
-      effectiveLessons,
-      groupedLessons,
-      lastShownSlotByDay,
-      lastAttendedSlotByDay,
-      dayEndMinutesByDay,
-      deadlinesByDay,
-      /** Filtered, the slots without a lesson before the day's last one. */
-      freeRunsOfDay,
-      /** The whole week side by side, sharing its rows. */
-      weekLayout: buildLayout(schoolDays),
-      /** Each day on its own, as a phone shows it. */
-      dayLayouts: new Map(
-        schoolDays.map((day) => [
-          day,
-          buildLayout([day], daySlotsByDay.get(day)),
-        ]),
-      ),
-      /** The time a cancelled lesson leaves free, if it leaves any. */
-      freeTimeAfterLesson: (lesson: Lesson) =>
-        freeTimeByLesson.get(lesson.id) ?? null,
-    };
-  });
+  const timesOnDate = (date: Date) => timesOf(weekdayOf(date), weekOf(date));
 
   // Ticks on the minute, so times shown from now turn over with the clock.
   let timer: number | undefined;
@@ -699,10 +488,10 @@ export function useSchedule(
     isShortDayOf,
     isFirstDayOfTimetable,
     scheduleOfWeek,
+    weekOf,
+    lessonsOn,
+    timesOnDate,
     effectiveLessons: computed(() => schoolWeekSchedule.value.effectiveLessons),
-    schoolWeekSubstitutionsFailed: computed(() =>
-      substitutionsFailedFor(schoolWeek.value),
-    ),
     now,
     minutesToday,
     todayWeek,

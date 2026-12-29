@@ -16,7 +16,7 @@ import {
   wholeScheduleQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
 import { timetablesBetween } from '@/modules/schedule/utils/timetables';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useScheduleDisplay } from './useScheduleDisplay';
 

@@ -1,12 +1,6 @@
 <script setup lang="ts">
-import {
-  computed,
-  defineAsyncComponent,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-} from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
+import { useEventListener } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
 import { START_LOCATION, useRouter } from 'vue-router';
 import { setLucideProps } from '@lucide/vue';
@@ -183,39 +177,22 @@ watch(
   { immediate: true },
 );
 
-const onAuthExpired = () => void returnToLogin();
-const onClientOutdated = () => {
+useEventListener(window, 'auth-expired', () => void returnToLogin());
+useEventListener(window, 'shutdown', handleShutdown);
+useEventListener(window, 'client-outdated', () => {
   isOutdated.value = true;
-};
-const onGroupBanned = (event: Event) => {
-  if (event instanceof CustomEvent && typeof event.detail === 'string') {
-    markGroupBanned(event.detail);
-  }
-};
-const onGroupMuted = (event: Event) => {
-  if (event instanceof CustomEvent && typeof event.detail === 'string') {
-    markGroupMuted(event.detail);
-  }
-};
+});
+useEventListener(window, 'group-banned', ({ detail }: CustomEvent<string>) =>
+  markGroupBanned(detail),
+);
+useEventListener(window, 'group-muted', ({ detail }: CustomEvent<string>) =>
+  markGroupMuted(detail),
+);
+
 onMounted(() => {
   logPageload();
-
   handleOAuthReturn();
   if (isNativeApp) void listenForNativeLinks();
-
-  window.addEventListener('auth-expired', onAuthExpired);
-  window.addEventListener('shutdown', handleShutdown);
-  window.addEventListener('client-outdated', onClientOutdated);
-  window.addEventListener('group-banned', onGroupBanned);
-  window.addEventListener('group-muted', onGroupMuted);
-});
-
-onUnmounted(() => {
-  window.removeEventListener('auth-expired', onAuthExpired);
-  window.removeEventListener('shutdown', handleShutdown);
-  window.removeEventListener('client-outdated', onClientOutdated);
-  window.removeEventListener('group-banned', onGroupBanned);
-  window.removeEventListener('group-muted', onGroupMuted);
 });
 </script>
 

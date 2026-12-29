@@ -43,6 +43,28 @@ export const lessonCourseId = (
   lesson: Pick<Lesson, 'courseId'>,
 ): string | null => lesson.courseId ?? null;
 
+/** The id the schedule holds a lesson under, also for its copy per course. */
+export const scheduledLessonId = (
+  lesson: Pick<Lesson, 'id' | '_originalId'>,
+): string => lesson._originalId ?? lesson.id;
+
+/**
+ * What a change of its week replaced in a lesson, to show it struck through. A
+ * cancelled lesson shows only that it is cancelled, not what else changed.
+ */
+export function replacedInLesson(
+  lesson: Lesson,
+  nameOf: (lesson: Lesson) => string,
+) {
+  const original = lesson.cancelled ? undefined : lesson._original;
+  const name = original && nameOf(original);
+  return {
+    name: name === nameOf(lesson) ? undefined : name,
+    room: original?.room,
+    isRoomChanged: !!original && lesson.room !== original.room,
+  };
+}
+
 /** How many slots a lesson fills; a missing or zero duration still fills its own. */
 export function lessonSpan(lesson: { duration?: number | null }): number {
   return Math.max(1, Number(lesson.duration || 1));
@@ -54,6 +76,10 @@ export function lessonLastSlot(
 ): number {
   return Number(lesson.slot) + lessonSpan(lesson) - 1;
 }
+
+/** The last slot any of the lessons fills, which a day cannot end before. */
+export const lastUsedSlot = (lessons: readonly Lesson[]): number =>
+  Math.max(1, ...lessons.map(lessonLastSlot));
 
 export interface SlotRange {
   firstSlot: number;
@@ -68,6 +94,20 @@ export function lessonsSlotRange(
     firstSlot: Math.min(...lessons.map((lesson) => Number(lesson.slot))),
     lastSlot: Math.max(...lessons.map(lessonLastSlot)),
   };
+}
+
+/** "3" or "3–4". */
+export const formatSlotRange = ({ firstSlot, lastSlot }: SlotRange): string =>
+  firstSlot === lastSlot ? `${firstSlot}` : `${firstSlot}–${lastSlot}`;
+
+/** "Period 3" or "Periods 3–4", in the reader's language. */
+export function periodsLabel(
+  { firstSlot, lastSlot }: SlotRange,
+  t: (key: string, named: Record<string, unknown>) => string,
+): string {
+  return firstSlot === lastSlot
+    ? t('schedule.period', { slot: firstSlot })
+    : t('schedule.periods', { first: firstSlot, last: lastSlot });
 }
 
 /**

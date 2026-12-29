@@ -6,12 +6,14 @@ import { queryClient } from '@/api/queryClient';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSession } from '@/modules/auth/composables/useSession';
 import {
-  formatSubjectDisplay,
+  ownSubjectDisplay,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { noteKeys } from '@/modules/notes/utils/noteQueries';
+import { noteRoute } from '@/modules/notes/utils/routes';
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
+import { taskRoute } from '@/modules/tasks/utils/routes';
 import {
   taskKeys,
   type TaskListParams,
@@ -78,10 +80,7 @@ export function useSpotlightIndex(): void {
 
   function taskItem(groupId: string, task: ItemDto): SpotlightItem {
     return {
-      path: router.resolve({
-        name: 'group-task',
-        params: { groupId, taskId: task.id },
-      }).fullPath,
+      path: router.resolve(taskRoute(groupId, task.id)).fullPath,
       title: task.title,
       description: spotlightDescription([
         subjectLabel(task.subjectName, t, te),
@@ -100,15 +99,10 @@ export function useSpotlightIndex(): void {
     note: NoteListDto['notes'][number],
   ): SpotlightItem {
     return {
-      path: router.resolve({
-        name: 'group-note',
-        params: { groupId, noteId: note.id },
-      }).fullPath,
+      path: router.resolve(noteRoute(groupId, note.id)).fullPath,
       title: note.title,
       description: spotlightDescription([
-        note.takesCourse
-          ? subjectLabel(note.subjectName, t, te)
-          : formatSubjectDisplay(note.subjectName, note.courseName, t, te),
+        ownSubjectDisplay(note, t, te),
         note.topic,
       ]),
     };

@@ -6,12 +6,8 @@ import type {
 } from '@/modules/schedule/types';
 import { takesPlaceIn } from '@/modules/schedule/utils/abWeeks';
 import { abWeekOn, isInEffect } from '@/modules/schedule/utils/timetables';
-import {
-  addDays,
-  isoDate,
-  parseIsoDate,
-  mondayOf,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
+import { mondayOf } from '@/modules/schedule/utils/weekday';
 import { changedGroupLesson } from '@/modules/schedule/utils/substitutions';
 
 export const changeRanges = ['upcoming', 'week', 'past', 'all'] as const;

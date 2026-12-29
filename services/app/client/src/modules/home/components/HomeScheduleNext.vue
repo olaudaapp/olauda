@@ -7,11 +7,14 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { useScheduleLessonMenu } from '@/modules/schedule/composables/useScheduleLessonMenu';
 import { useHolidayLabel } from '@/modules/schedule/composables/useHolidayLabel';
-import { lessonsSlotRange } from '@/modules/schedule/utils/lesson';
+import {
+  lessonsSlotRange,
+  formatSlotRange,
+} from '@/modules/schedule/utils/lesson';
 import { lessonRowsOf } from '@/modules/schedule/utils/layout';
 import { findUpcomingLesson } from '@/modules/schedule/utils/upcomingLesson';
 import { dayOfPage } from '@/modules/schedule/utils/schedulePages';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import type { Lesson } from '@/modules/schedule/types';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
@@ -25,7 +28,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const { user } = storeToRefs(useUserStore());
+const { takenCourseIds } = storeToRefs(useUserStore());
 const groupId = useGroupPageId();
 
 const {
@@ -57,10 +60,6 @@ const shownHoliday = computed(() => {
   return holiday ? holidayLabel(holiday) : null;
 });
 
-const takenCourseIds = computed(
-  () => new Set(user.value?.courses.map(({ courseId }) => courseId)),
-);
-
 const upcoming = computed(() =>
   findUpcomingLesson(
     [todayWeek.value, todayWeek.value + 1].map((week) => ({
@@ -89,8 +88,10 @@ const upcomingLessonPreview = computed(() => {
   const layout = dayLayouts.get(lesson.day);
   if (!group || !layout) return null;
 
-  const { firstSlot, lastSlot } = lessonsSlotRange(group.lessons);
-  const firstRow = lessonRowsOf(layout).find(({ slot }) => slot === firstSlot);
+  const range = lessonsSlotRange(group.lessons);
+  const firstRow = lessonRowsOf(layout).find(
+    ({ slot }) => slot === range.firstSlot,
+  );
   const isToday = isoDate(date) === isoDate(now.value);
 
   return {
@@ -99,8 +100,7 @@ const upcomingLessonPreview = computed(() => {
     dayName: isToday ? null : formatDayName(lesson.day),
     lessonRoute: (groupLesson: Lesson) =>
       scheduleLessonRoute(groupId, isoDate(date), groupLesson.id),
-    periods:
-      firstSlot === lastSlot ? `${firstSlot}` : `${firstSlot}–${lastSlot}`,
+    periods: formatSlotRange(range),
     startTime: firstRow?.startTime,
     style: { ...layout.groupStyle(group.lessons, 2), gridRow: '1' },
   };

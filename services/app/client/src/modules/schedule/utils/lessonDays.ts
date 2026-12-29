@@ -1,6 +1,7 @@
 import type { Schedule, Substitution } from '@/modules/schedule/types';
 import { lessonsOfWeek } from './substitutions';
-import { isoDate, mondayOf, weekdayOf } from './weekday';
+import { isoDate } from '@/common/utils/isoDate';
+import { mondayOf, weekdayOf } from './weekday';
 
 /**
  * Tells whether a date shows any lesson, cancelled ones included, as a change

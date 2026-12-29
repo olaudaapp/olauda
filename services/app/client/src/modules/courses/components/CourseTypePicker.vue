@@ -12,24 +12,13 @@ defineProps<{
 
 const courseType = defineModel<CourseType>({ required: true });
 
-const i18n = useI18n();
-const { t } = i18n;
-
-function shortLabel(type: CourseType): string {
-  const key = `courses.type_abbreviations.${type}`;
-  return i18n.te(key) ? t(key) : type.toUpperCase();
-}
-
-function fullLabel(type: CourseType): string {
-  const key = `courses.types.${type}`;
-  return i18n.te(key) ? t(key) : type.toUpperCase();
-}
+const { t } = useI18n();
 
 const options = computed(() =>
   SELECTABLE_COURSE_TYPES.map((type) => ({
     value: type,
-    label: shortLabel(type),
-    fullLabel: fullLabel(type),
+    label: t(`courses.type_abbreviations.${type}`),
+    fullLabel: t(`courses.types.${type}`),
   })),
 );
 </script>

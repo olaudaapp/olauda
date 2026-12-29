@@ -1,12 +1,10 @@
 import { computed, type Ref } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
-import { apiErrorStatus } from '@/api/errors';
 import type { Task } from '@/modules/tasks/types';
 import { taskQuery } from '@/modules/tasks/utils/taskQueries';
+import { isNotFound } from '@/api/errors';
 
 export type OpenedItemError = 'not-found' | 'failed';
-
-const NOT_FOUND = 404;
 
 interface OpenedTaskOptions {
   groupId: string;
@@ -46,7 +44,7 @@ export function useOpenedTask({
   // Someone else may have deleted the task while it was open: once its
   // reload finds it gone, the copy seen before must not stay on screen.
   const isGone = computed(
-    () => !listCopy.value && apiErrorStatus(query.error.value) === NOT_FOUND,
+    () => !listCopy.value && isNotFound(query.error.value),
   );
 
   // The list's copy is the freshest whenever the list holds the task, also

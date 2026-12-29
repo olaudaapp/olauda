@@ -20,22 +20,7 @@ const props = withDefaults(
   { showCategory: true, showType: true, isArchive: false },
 );
 
-const {
-  user,
-  loading: tasksLoading,
-  openMenuId,
-  onMenuAction,
-  archiveItem,
-  useListTransitions,
-  canStopSharing,
-  canDelete,
-  canAttachFiles,
-  isChecked,
-  toggleCheck,
-  completedByOthers,
-  isPinned,
-  triggerFileDrop,
-} = useTasks();
+const { loading: tasksLoading, useListTransitions } = useTasks();
 
 const {
   isEntering: isCardEntering,
@@ -66,21 +51,7 @@ const {
         :show-category="showCategory"
         :show-type="showType"
         :hide-due-date="hideDueDate"
-        :is-archive-view="isArchive"
-        :is-checked="isChecked(task.id)"
-        :completed-by-others="completedByOthers(task.id)"
-        :is-pinned="isPinned(task.id)"
-        :is-menu-open="openMenuId === task.id"
-        :can-check="!!user"
-        :can-attach-files="canAttachFiles"
-        :can-stop-sharing="canStopSharing(task)"
-        :can-delete="canDelete(task)"
-        @toggle-check="toggleCheck(task)"
-        @swipe="archiveItem(task)"
-        @menu-action="(action) => onMenuAction(action, task)"
-        @open-menu="openMenuId = task.id"
-        @close-menu="openMenuId = null"
-        @file-drop="(files) => triggerFileDrop(task, files)"
+        :archived="isArchive"
         @animationend="handleCardAnimationEnd($event, task.id)"
       />
     </template>

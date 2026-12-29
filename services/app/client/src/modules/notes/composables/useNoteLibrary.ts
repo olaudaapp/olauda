@@ -41,9 +41,7 @@ export function useNoteLibrary(groupId: MaybeRefOrGetter<string>) {
   const context = computed<ShelfContext>(() => ({
     groupType: findGroup(toValue(groupId))?.groupType ?? 'regular',
     subjects: subjectSource.subjects.value,
-    enrolledCourseIds: new Set(
-      (userStore.user?.courses ?? []).map(({ courseId }) => courseId),
-    ),
+    enrolledCourseIds: userStore.takenCourseIds,
   }));
 
   const notes = computed<NoteSummary[]>(() => query.data.value?.notes ?? []);

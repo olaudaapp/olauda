@@ -1,8 +1,15 @@
 <script setup lang="ts">
+import { minutesOfDay } from '@/common/utils/timeOfDay';
 import { computed, onMounted, ref, watch } from 'vue';
-import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
+import {
+  onBeforeRouteUpdate,
+  useRoute,
+  useRouter,
+  type RouteLocationRaw,
+} from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useNow } from '@vueuse/core';
+import { useStepBack } from '@/common/composables/useStepBack';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -19,7 +26,8 @@ import ScheduleLessonSummary from '@/modules/schedule/components/ScheduleLessonS
 import ScheduleLessonTasks from '@/modules/schedule/components/ScheduleLessonTasks.vue';
 import ScheduleLessonNotes from '@/modules/schedule/components/ScheduleLessonNotes.vue';
 import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
+import { scheduledLessonId } from '@/modules/schedule/utils/lesson';
 
 const props = defineProps<{ embedded?: boolean }>();
 const { t } = useI18n();
@@ -58,22 +66,20 @@ const {
   changesLoaded,
 } = useScheduleLesson(date, lessonId, fromChanges);
 
+const scheduleRoute = (): RouteLocationRaw => ({
+  name: 'group-schedule',
+  params: { groupId },
+  query: { date: lessonDate.value ?? date.value },
+});
+
 function goToSchedule() {
-  void router.push({
-    name: 'group-schedule',
-    params: { groupId },
-    query: { date: lessonDate.value ?? date.value },
-  });
+  void router.push(scheduleRoute());
 }
 
-/**
- * Stepping back keeps the history as it was, and the schedule where it was
- * left. A lesson opened from a link has nothing of this app behind it.
- */
+const stepBack = useStepBack(scheduleRoute);
 function leave() {
   if (props.embedded && !fromChanges.value) goToSchedule();
-  else if (router.options.history.state.back) router.back();
-  else goToSchedule();
+  else stepBack();
 }
 
 // A change can move the lesson to another day, which its URL then follows.
@@ -108,11 +114,11 @@ const hasBegun = computed(() => {
   const today = isoDate(current);
   if (lessonDate.value !== today) return lessonDate.value < today;
   const start = lessonMinutes(times.value, lesson.value).start;
-  return start <= current.getHours() * 60 + current.getMinutes();
+  return start <= minutesOfDay(current);
 });
 const promoteNotes = computed(() => {
   if (!hasBegun.value || !lesson.value || !lessonDate.value) return false;
-  const scheduledId = lesson.value._originalId ?? lesson.value.id;
+  const scheduledId = scheduledLessonId(lesson.value);
   return noteLibrary.notes.value.some(
     (note) =>
       note.lessonId === scheduledId && note.lessonDate === lessonDate.value,

@@ -4,10 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { useScheduleConfigForm } from '@/modules/groups/composables/useScheduleConfigForm';
 import type { EditableScheduleDraft } from '@/modules/groups/composables/useScheduleDraft';
-import { withLessonDays } from '@/modules/groups/utils/draftLessons';
-import GroupAbWeeksField from './GroupAbWeeksField.vue';
-import GroupSchoolDaysPicker from './GroupSchoolDaysPicker.vue';
-import GroupSettingsScheduleTimes from './GroupSettingsScheduleTimes.vue';
+import GroupSettingsScheduleFrameFields from './GroupSettingsScheduleFrameFields.vue';
 
 /**
  * The times of a schedule being edited, as a page of their own. The draft
@@ -23,7 +20,6 @@ const {
   lessons,
   schoolDays,
   abWeeks,
-  lastUsedSlot,
   editConfig,
   editSchoolDays,
   editAbWeeks,
@@ -42,28 +38,13 @@ useHeaderOverlay(() => ({
 
 <template>
   <div class="form-column">
-    <span class="mb-3 text-sm font-medium text-on-ghost">{{
-      t('schedule.school_days.title')
-    }}</span>
-    <GroupSchoolDaysPicker
-      :model-value="schoolDays"
-      :kept="withLessonDays([], lessons)"
-      :label="t('schedule.school_days.title')"
-      class="mb-4"
-      @update:model-value="editSchoolDays"
-    />
-    <GroupAbWeeksField
-      :model-value="abWeeks"
+    <GroupSettingsScheduleFrameFields
       :school-days="schoolDays"
-      class="mb-4"
-      @update:model-value="editAbWeeks"
-    />
-
-    <GroupSettingsScheduleTimes
+      :ab-weeks="abWeeks"
+      :lessons="lessons"
       :times="times"
-      :school-days="schoolDays"
-      :min-slots="lastUsedSlot"
-      editable
+      @update:school-days="editSchoolDays"
+      @update:ab-weeks="editAbWeeks"
     />
 
     <BaseStickyActions>

@@ -62,6 +62,7 @@ async function submit() {
   >
     <template #content>
       <i18n-t
+        scope="global"
         :keypath="
           lesson?.room
             ? 'schedule.changes.form.summary'

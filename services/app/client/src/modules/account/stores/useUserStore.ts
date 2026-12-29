@@ -57,6 +57,10 @@ export const useUserStore = defineStore('user', () => {
   // Google-only accounts have no password until they set one.
   const hasPassword = computed(() => user.value?.hasPassword !== false);
 
+  const takenCourseIds = computed<ReadonlySet<string>>(
+    () => new Set(user.value?.courses.map(({ courseId }) => courseId)),
+  );
+
   const { syncFromBackend } = usePreferences();
   watch(
     () => user.value?.preferences,
@@ -151,6 +155,7 @@ export const useUserStore = defineStore('user', () => {
     isSuperadmin,
     mfaEnabled,
     hasPassword,
+    takenCourseIds,
     ensureUser,
     fetchUser,
     updateUser,

@@ -7,7 +7,10 @@ import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import type { Lesson } from '@/modules/schedule/types';
-import { lessonsSlotRange } from '@/modules/schedule/utils/lesson';
+import {
+  lessonsSlotRange,
+  periodsLabel,
+} from '@/modules/schedule/utils/lesson';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import { replacedDetails } from '@/modules/schedule/utils/scheduleChanges';
 
@@ -45,12 +48,8 @@ const course = computed(() => {
     : t('schedule.changes.specific_course');
 });
 
-function periodLabel(lesson: Lesson) {
-  const { firstSlot, lastSlot } = lessonsSlotRange([lesson]);
-  return firstSlot === lastSlot
-    ? t('schedule.period', { slot: firstSlot })
-    : t('schedule.periods', { first: firstSlot, last: lastSlot });
-}
+const periodLabel = (lesson: Lesson) =>
+  periodsLabel(lessonsSlotRange([lesson]), t);
 
 /** The subject, day and periods the change took the place of. */
 const replaced = computed(() =>

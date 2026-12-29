@@ -16,15 +16,11 @@ import {
   accountKeys,
   linkedProvidersQuery,
 } from '@/modules/account/utils/accountQueries';
+import { PROVIDER_NAMES } from '@/modules/account/utils/security';
 
-// Brand names, the same in every language.
-const PROVIDERS: {
-  provider: LinkableProvider;
-  name: string;
-  icon: Component;
-}[] = [
-  { provider: 'google', name: 'Google', icon: AuthGoogleIcon },
-  { provider: 'apple', name: 'Apple', icon: AuthAppleIcon },
+const PROVIDERS: { provider: LinkableProvider; icon: Component }[] = [
+  { provider: 'google', icon: AuthGoogleIcon },
+  { provider: 'apple', icon: AuthAppleIcon },
 ];
 
 const { t } = useI18n();
@@ -74,7 +70,7 @@ async function handleUnlink(provider: LinkableProvider) {
     <!-- On a phone an email has no room beside the button, which goes below. -->
     <div v-else class="list-bleed max-sm:[&_.separator]:hidden">
       <BaseList
-        v-for="({ provider, name, icon }, index) in PROVIDERS"
+        v-for="({ provider, icon }, index) in PROVIDERS"
         :key="provider"
         readonly
         class="max-sm:flex-wrap"
@@ -87,7 +83,7 @@ async function handleUnlink(provider: LinkableProvider) {
           <span
             class="block max-sm:font-semibold"
             :class="linkedEmail(provider) === undefined && 'max-sm:py-2.5'"
-            >{{ name }}</span
+            >{{ PROVIDER_NAMES[provider] }}</span
           >
         </template>
 

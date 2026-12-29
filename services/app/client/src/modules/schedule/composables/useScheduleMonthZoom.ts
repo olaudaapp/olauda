@@ -4,6 +4,7 @@ import { clamp } from '@/common/utils/clamp';
 import { Spring, springSteps, type SpringConfig } from '@/common/utils/spring';
 import { scrollKeepingTabBar } from '@/shell/composables/useTabBarScroll';
 import type { MonthRow } from '@/modules/schedule/utils/monthWeeks';
+import { allFinished } from '@/common/utils/motion';
 
 /**
  * Quick off the mark, so the tap is answered at once, then a long, soft
@@ -346,7 +347,7 @@ export function useScheduleMonthZoom(
       if (zoom.animations !== animations) return false;
       animations.forEach((animation) => animation.play());
     }
-    await Promise.allSettled(animations.map(({ finished }) => finished));
+    await allFinished(animations);
     return zoom.animations === animations;
   }
 

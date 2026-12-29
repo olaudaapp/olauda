@@ -83,6 +83,7 @@ const isTruncated = computed(
         <Transition name="status-text">
           <i18n-t
             v-if="!isSettled"
+            scope="global"
             keypath="courses.setup.open_subjects"
             tag="span"
             class="col-start-1 row-start-1 flex min-w-0 whitespace-pre"

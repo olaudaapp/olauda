@@ -7,6 +7,7 @@ import {
   useSubjectStore,
   type Subject,
 } from '@/modules/courses/stores/useSubjectStore';
+import { courseSelectionFor } from '@/modules/courses/types';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { invalidatePersonalizedViews } from '@/modules/courses/utils/personalization';
@@ -22,8 +23,8 @@ export type Enrollment = CourseSelectionDto;
 const NO_COURSE = 'NONE';
 
 /**
- * The member's course per subject of `groupId`, shared by the
- * onboarding modal and the "My courses" settings page.
+ * The member's course per subject of `groupId`, shared by the course setup
+ * and the "My courses" settings page.
  */
 export function useCourseSelection(groupId: string) {
   const i18n = useI18n();
@@ -35,11 +36,6 @@ export function useCourseSelection(groupId: string) {
   const { setCourseSetup } = useGroups();
 
   const selections = reactive<Record<string, string>>({});
-
-  const courseSubjects = computed(() => [
-    ...subjectStore.requiredCourseSubjects,
-    ...subjectStore.optionalCourseSubjects,
-  ]);
 
   function resetSelections(enrolled: Enrollment[]) {
     for (const key of Object.keys(selections)) {
@@ -54,7 +50,9 @@ export function useCourseSelection(groupId: string) {
     }
 
     for (const { subjectId, courseId } of enrolled) {
-      const subject = courseSubjects.value.find((s) => s.id === subjectId);
+      const subject = subjectStore.courseSubjects.find(
+        (s) => s.id === subjectId,
+      );
       if (subject?.courses.some((course) => course.id === courseId)) {
         selections[subjectId] = courseId;
       }
@@ -65,13 +63,13 @@ export function useCourseSelection(groupId: string) {
     return subjectLabel(name, t, te);
   }
 
-  function optionsForSubject(subject: Subject, isOptional: boolean) {
+  function optionsForSubject(subject: Subject) {
     const options = subject.courses.map((course): UnitOption => ({
       label: courseLabel(course.name, t, te),
       value: course.id,
       hint: courseTypeHint(course.courseType, t, te),
     }));
-    if (isOptional) {
+    if (courseSelectionFor(subject.category) === 'optional') {
       options.unshift({ label: t('courses.course.none'), value: NO_COURSE });
     }
     return options;
@@ -84,7 +82,7 @@ export function useCourseSelection(groupId: string) {
   );
 
   const selectedCourses = computed<Enrollment[]>(() =>
-    courseSubjects.value.flatMap((subject) => {
+    subjectStore.courseSubjects.flatMap((subject) => {
       const courseId = selections[subject.id];
       return courseId &&
         courseId !== NO_COURSE &&

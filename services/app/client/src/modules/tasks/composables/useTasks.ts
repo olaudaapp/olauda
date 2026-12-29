@@ -37,7 +37,7 @@ import { useTaskListView } from './useTaskListView';
 import { useOpenedTask } from './useOpenedTask';
 import { useTaskActions } from './useTaskActions';
 import { useTaskNotes } from './useTaskNotes';
-import { useTaskFiles } from './useTaskFiles';
+import { useAttachments } from './useAttachments';
 
 export type { TaskFilters };
 
@@ -157,7 +157,16 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     return deleted;
   }
   const notes = useTaskNotes(groupId);
-  const files = useTaskFiles({ isLoggedIn, fileUpload, permissions });
+  const files = useAttachments<Task>({
+    canAttachFiles: permissions.canAttachFiles,
+    uploadFiles: (added, { id, category, attachments }) =>
+      fileUpload.uploadFiles(added, {
+        category,
+        held: attachments,
+        ownerId: id,
+      }),
+    removeAttachment: fileUpload.removeAttachment,
+  });
 
   const openMenuId = ref<string | null>(null);
   const infoItem = ref<Task | null>(null);
@@ -250,7 +259,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
         await new Promise((resolve) => setTimeout(resolve, MENU_CLOSE_MS));
         return archiveItem(task, archived);
       case 'files':
-        return files.triggerFileUpload(task);
+        return files.pickFiles(task);
       case 'edit':
         return editItem(task);
       case 'addNote':
@@ -258,7 +267,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
       case 'delete':
         return deleteItem(task.id);
       case 'report':
-        return actions.reportItem(task);
+        return actions.reportDialog.open(task.id);
       case 'pin':
         return marks.togglePin(task);
       case 'share':
@@ -319,7 +328,6 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     listQuery: filters.listQuery,
     visibleCount: listView.visibleCount,
     filteredItems: listView.filteredItems,
-    limitedItems: listView.limitedItems,
     visibleItems,
     retainedTaskId,
     openedItemId,
@@ -340,18 +348,13 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     toggleCheck,
     completedByOthers: completions.completedByOthers,
     isPinned: marks.isPinned,
-    togglePin: marks.togglePin,
     isInArchive: marks.isInArchive,
     archiveItem,
     toggleArchive,
     deleteItem,
     canStopSharing: actions.canStopSharing,
     shareItem: actions.shareItem,
-    showReportConfirm: actions.showReportConfirm,
-    reportCategory: actions.reportCategory,
-    reportReason: actions.reportReason,
-    doReport: actions.doReport,
-    cancelReport: actions.cancelReport,
+    reportDialog: actions.reportDialog,
     editingNoteForId: notes.editingNoteForId,
     noteEditContent: notes.noteEditContent,
     savingNote: notes.savingNote,
@@ -359,14 +362,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     cancelEditNote: notes.cancelEditNote,
     saveNote: notes.saveNote,
     deleteNote: notes.deleteNote,
-    fileMenu: files.fileMenu,
-    infoFile: files.infoFile,
-    closeFileMenu: files.closeFileMenu,
-    openFileInfo: files.openFileInfo,
-    triggerFileUpload: files.triggerFileUpload,
-    triggerFileDrop: files.triggerFileDrop,
-    triggerFileDelete: files.triggerFileDelete,
-    handleFileContextMenu: files.handleFileContextMenu,
+    files,
   };
 }
 

@@ -1,22 +1,17 @@
 <script setup lang="ts">
-import { markRaw, computed, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import {
-  CalendarDays,
-  Megaphone,
-  UsersRound,
-  Key,
-  Library,
-  Cog,
-  GraduationCap,
-} from '@lucide/vue';
+import { useReturnRoute } from '@/common/composables/useReturnRoute';
+import { useSettingsPanes } from '@/common/composables/useSettingsPanes';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { useGroupSettingsAccess } from '@/modules/groups/composables/useGroupSettingsAccess';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { useReturnRoute } from '@/common/composables/useReturnRoute';
-import type { NavListItem } from '@/common/types';
+import {
+  GROUP_SETTINGS_PAGES,
+  settingsPageLabel,
+} from '@/modules/groups/utils/settingsPages';
+import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 
 import GroupSettingsMembers from '@/modules/groups/components/GroupSettingsMembers.vue';
 import GroupSettingsMembersDetail from '@/modules/groups/components/GroupSettingsMembersDetail.vue';
@@ -25,6 +20,7 @@ import GroupSettingsPermissions from '@/modules/groups/components/GroupSettingsP
 import GroupSettingsSchedule from '@/modules/groups/components/GroupSettingsSchedule.vue';
 import GroupSettingsAnnouncements from '@/modules/groups/components/GroupSettingsAnnouncements.vue';
 import GroupSettingsSubjects from '@/modules/groups/components/GroupSettingsSubjects.vue';
+import GroupSettingsSubjectsDetail from '@/modules/groups/components/GroupSettingsSubjectsDetail.vue';
 import GroupSettingsGeneral from '@/modules/groups/components/GroupSettingsGeneral.vue';
 import GroupSettingsGeneralType from '@/modules/groups/components/GroupSettingsGeneralType.vue';
 import GroupSettingsGeneralRegion from '@/modules/groups/components/GroupSettingsGeneralRegion.vue';
@@ -32,11 +28,16 @@ import GroupSettingsAppearance from '@/modules/groups/components/GroupSettingsAp
 import GroupSettingsMyCourses from '@/modules/groups/components/GroupSettingsMyCourses.vue';
 
 const route = useRoute();
-const router = useRouter();
 const { t } = useI18n();
-
 const groupId = useGroupPageId();
 const { activeGroup } = useGroups();
+const { hasOwnerRights } = useGroupSettingsAccess();
+
+const { tab, subTab, tabs, shownPage, shownTab, paneKey, direction, goUp } =
+  useSettingsPanes(GROUP_SETTINGS_PAGES, {
+    name: 'group-admin',
+    params: { groupId },
+  });
 
 const { leave: leaveSettings, canReturn } = useReturnRoute({
   name: 'group-home',
@@ -45,195 +46,58 @@ const { leave: leaveSettings, canReturn } = useReturnRoute({
 
 // A detail opened from another page, such as a member opened from a task,
 // steps back to that page rather than into the settings around it.
-const enteredAtDetail = !!route.params.subTab;
+const enteredAtDetail = !!subTab.value;
 const entryPath = route.fullPath;
-
-const MEMBER_SUBPAGES = new Set(['banned']);
-const memberUserId = computed(() => {
-  const subTab = route.params.subTab;
-  return route.params.tab === 'members' &&
-    typeof subTab === 'string' &&
-    !MEMBER_SUBPAGES.has(subTab)
-    ? subTab
-    : null;
-});
-
-const activeTab = computed<string>({
-  get() {
-    return (route.params.tab as string) || '';
-  },
-  set(val) {
-    if (val) {
-      void router.push({
-        name: 'group-admin',
-        params: { groupId, tab: val },
-      });
-    } else {
-      void router.push({
-        name: 'group-admin',
-        params: { groupId },
-      });
-    }
-  },
-});
-
-/** The schedule's lessons share the page with the panel they are edited in. */
-const isEditingLessons = computed(
-  () => route.params.tab === 'schedule' && route.params.subTab === 'lessons',
-);
-
-const { hasOwnerRights } = useGroupSettingsAccess();
-
-const navItems = computed<NavListItem[]>(() => [
-  {
-    id: 'courses',
-    label: t('courses.my_courses.title'),
-    icon: markRaw(GraduationCap),
-  },
-  {
-    id: 'general',
-    label: t('groups.settings.general.title'),
-    icon: markRaw(Cog),
-  },
-  {
-    id: 'members',
-    label: t('groups.members.title'),
-    icon: markRaw(UsersRound),
-  },
-  {
-    id: 'permissions',
-    label: t('groups.permissions.title'),
-    icon: markRaw(Key),
-  },
-  {
-    id: 'schedule',
-    label: t('schedule.title'),
-    icon: markRaw(CalendarDays),
-  },
-  {
-    id: 'subjects',
-    label: t('courses.subject_list.title'),
-    icon: markRaw(Library),
-  },
-  {
-    id: 'announcements',
-    label: t('announcements.title'),
-    icon: markRaw(Megaphone),
-  },
-]);
-
-const transitionDirection = ref<'forward' | 'backward'>('forward');
-
-const paneKey = computed(() =>
-  activeTab.value
-    ? [activeTab.value, route.params.subTab].filter(Boolean).join('-')
-    : 'master',
-);
-
-const activeTabLabel = computed(() => {
-  if (route.params.tab === 'subjects' && route.params.subTab) {
-    return t('courses.subject.title');
-  }
-  if (route.params.tab === 'members' && route.params.subTab === 'banned') {
-    return t('groups.members.banned.title');
-  }
-  if (route.params.tab === 'schedule' && route.params.subTab === 'lessons') {
-    return t('schedule.editor.lessons');
-  }
-  if (route.params.tab === 'schedule' && route.params.subTab === 'setup') {
-    return t('schedule.config.title');
-  }
-  if (route.params.tab === 'schedule' && route.params.subTab === 'ab-weeks') {
-    return t('schedule.ab_weeks.title');
-  }
-  if (route.params.tab === 'schedule' && route.params.subTab === 'changes') {
-    return t('schedule.changes.title');
-  }
-  if (route.params.tab === 'schedule' && route.params.subTab === 'days-off') {
-    return activeGroup.value?.scheduleConfig.shortDay
-      ? t('schedule.days_off.title_with_short_days')
-      : t('schedule.days_off.title');
-  }
-  if (route.params.tab === 'schedule' && route.params.subTab === 'calendar') {
-    return t('schedule.calendar_feed.title');
-  }
-  if (route.params.tab === 'general' && route.params.subTab === 'type') {
-    return t('groups.settings.type.title');
-  }
-  if (route.params.tab === 'general' && route.params.subTab === 'region') {
-    return t('groups.settings.region.title');
-  }
-  if (memberUserId.value) {
-    return t('groups.members.detail.title');
-  }
-  const item = navItems.value.find((n) => n.id === activeTab.value);
-  return item ? item.label : '';
-});
-
-watch(
-  () => ({
-    tab: route.params.tab as string | undefined,
-    subTab: route.params.subTab as string | undefined,
-  }),
-  (newVal, oldVal) => {
-    if (newVal.tab !== oldVal?.tab) {
-      if (newVal.tab && !oldVal?.tab) {
-        transitionDirection.value = 'forward';
-      } else if (!newVal.tab && oldVal?.tab) {
-        transitionDirection.value = 'backward';
-      }
-    } else if (newVal.subTab !== oldVal?.subTab) {
-      if (newVal.subTab && !oldVal?.subTab) {
-        transitionDirection.value = 'forward';
-      } else if (!newVal.subTab && oldVal?.subTab) {
-        transitionDirection.value = 'backward';
-      }
-    }
-  },
-);
 
 function goBack() {
   if (enteredAtDetail && canReturn && route.fullPath === entryPath) {
     leaveSettings();
-    return;
-  }
-  transitionDirection.value = 'backward';
-  if (route.params.subTab) {
-    void router.push({
-      name: 'group-admin',
-      params: { groupId, tab: activeTab.value },
-    });
   } else {
-    activeTab.value = '';
+    goUp();
   }
 }
 
+/** What is below the members and no page of its own is one of them. */
+const memberUserId = computed(() =>
+  tab.value === 'members' && !shownPage.value ? subTab.value : null,
+);
+
+/** The schedule's lessons share the page with the panel they are edited in. */
+const isEditingLessons = computed(
+  () => tab.value === 'schedule' && subTab.value === 'lessons',
+);
+
+const title = computed(() => {
+  if (memberUserId.value) return t('groups.members.detail.title');
+  if (tab.value === 'subjects' && subTab.value) {
+    return t('courses.subject.title');
+  }
+  const page = shownPage.value ?? shownTab.value;
+  return page ? t(settingsPageLabel(page, activeGroup.value)) : '';
+});
+
 useHeaderOverlay(() =>
-  activeTab.value
-    ? {
-        title: activeTabLabel.value,
-        back: goBack,
-        isWide: isEditingLessons.value,
-      }
+  tab.value
+    ? { title: title.value, back: goBack, isWide: isEditingLessons.value }
     : { title: t('groups.settings.title'), back: leaveSettings },
 );
 </script>
 
 <template>
-  <BasePaneTransition :pane-key="paneKey" :direction="transitionDirection">
-    <template v-if="!activeTab">
+  <BasePaneTransition :pane-key="paneKey" :direction="direction">
+    <template v-if="!tab">
       <div class="flex-1 px-6 py-4">
         <div class="mx-auto flex max-w-settings flex-col">
           <GroupSettingsAppearance class="pb-6" />
 
           <div class="list-bleed">
             <BaseList
-              v-for="(item, index) in navItems"
-              :key="item.id"
-              :icon="item.icon"
-              :label="item.label"
-              :separator="index !== navItems.length - 1"
-              :to="{ name: 'group-admin', params: { groupId, tab: item.id } }"
+              v-for="(page, index) in tabs"
+              :key="page.tab"
+              :icon="page.icon"
+              :label="t(page.label)"
+              :separator="index !== tabs.length - 1"
+              :to="{ name: 'group-admin', params: { groupId, tab: page.tab } }"
             />
           </div>
         </div>
@@ -246,49 +110,39 @@ useHeaderOverlay(() =>
           class="flex w-full flex-1 flex-col mx-auto"
           :class="isEditingLessons ? 'max-w-350' : 'max-w-settings'"
         >
-          <GroupSettingsMyCourses v-if="activeTab === 'courses'" />
-
-          <GroupSettingsMembers
-            v-if="activeTab === 'members' && !route.params.subTab"
-          />
+          <GroupSettingsMyCourses v-if="tab === 'courses'" />
 
           <GroupSettingsMembersDetail
             v-else-if="memberUserId"
             :user-id="memberUserId"
           />
-
           <GroupSettingsMembersBanned
-            v-else-if="
-              activeTab === 'members' && route.params.subTab === 'banned'
-            "
+            v-else-if="tab === 'members' && subTab === 'banned'"
           />
+          <GroupSettingsMembers v-else-if="tab === 'members'" />
 
-          <GroupSettingsSchedule v-if="activeTab === 'schedule'" />
+          <GroupSettingsSchedule v-else-if="tab === 'schedule'" />
 
-          <GroupSettingsAnnouncements v-if="activeTab === 'announcements'" />
+          <GroupSettingsAnnouncements v-else-if="tab === 'announcements'" />
 
-          <GroupSettingsSubjects v-if="activeTab === 'subjects'" />
+          <GroupSettingsSubjectsDetail
+            v-else-if="tab === 'subjects' && subTab"
+            :subject-id="subTab"
+          />
+          <GroupSettingsSubjects v-else-if="tab === 'subjects'" />
 
           <GroupSettingsPermissions
-            v-if="activeTab === 'permissions'"
+            v-else-if="tab === 'permissions'"
             :can-manage="hasOwnerRights"
           />
 
-          <GroupSettingsGeneral
-            v-if="activeTab === 'general' && !route.params.subTab"
-          />
-
           <GroupSettingsGeneralType
-            v-else-if="
-              activeTab === 'general' && route.params.subTab === 'type'
-            "
+            v-else-if="tab === 'general' && subTab === 'type'"
           />
-
           <GroupSettingsGeneralRegion
-            v-else-if="
-              activeTab === 'general' && route.params.subTab === 'region'
-            "
+            v-else-if="tab === 'general' && subTab === 'region'"
           />
+          <GroupSettingsGeneral v-else-if="tab === 'general'" />
         </div>
       </div>
     </template>

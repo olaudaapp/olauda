@@ -3,9 +3,10 @@ import { useQueries } from '@tanstack/vue-query';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { Schedule } from '@/modules/schedule/types';
 import { lessonDays } from '@/modules/schedule/utils/lessonDays';
-import { firstDayOfMonth } from '@/modules/schedule/utils/monthWeeks';
+import { yearsOfMonths } from '@/modules/schedule/utils/monthWeeks';
 import { substitutionsQuery } from '@/modules/schedule/utils/scheduleQueries';
-import { isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
+import { mondayOf } from '@/modules/schedule/utils/weekday';
 
 /**
  * Whether a date in the months has lessons, undefined until the schedule has
@@ -18,15 +19,9 @@ export function useScheduleMonthLessons(
 ) {
   const groupId = useGroupPageId();
 
-  const years = computed(() => [
-    ...new Set(
-      toValue(months).map((month) => firstDayOfMonth(month).getFullYear()),
-    ),
-  ]);
-
   const results = useQueries({
     queries: () =>
-      years.value.map((year) =>
+      yearsOfMonths(toValue(months)).map((year) =>
         substitutionsQuery(groupId, {
           from: isoDate(mondayOf(new Date(year, 0, 1))),
           to: isoDate(mondayOf(new Date(year, 11, 31))),

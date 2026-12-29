@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  calendarDaysAgo,
   groupByDay,
   humanizeKey,
   isIsoDateTime,
@@ -25,21 +24,6 @@ describe('groupByDay', () => {
 
   it('returns no groups for no entries', () => {
     expect(groupByDay([], (entry: string) => entry)).toEqual([]);
-  });
-});
-
-describe('calendarDaysAgo', () => {
-  it('counts calendar days rather than elapsed time', () => {
-    const now = new Date(2026, 9, 10, 0, 30);
-    expect(calendarDaysAgo(new Date(2026, 9, 10, 0, 5), now)).toBe(0);
-    expect(calendarDaysAgo(new Date(2026, 9, 9, 23, 55), now)).toBe(1);
-    expect(calendarDaysAgo(new Date(2026, 9, 1, 12), now)).toBe(9);
-  });
-
-  it('counts a day across a daylight saving change as one', () => {
-    expect(
-      calendarDaysAgo(new Date(2026, 9, 25, 1), new Date(2026, 9, 26, 1)),
-    ).toBe(1);
   });
 });
 

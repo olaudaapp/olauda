@@ -6,7 +6,7 @@ import type {
 } from '@/modules/schedule/types';
 import { resolveLessonSubject, subjectsById } from './lesson';
 import { isInEffect } from './timetables';
-import { addDays, isoDate, parseIsoDate } from './weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 
 export interface PersonalLessonOptions {
   /** The courses the member takes. */

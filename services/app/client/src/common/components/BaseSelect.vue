@@ -4,6 +4,7 @@ import { ref, nextTick, computed, useAttrs, type StyleValue } from 'vue';
 import { onClickOutside, useElementSize } from '@vueuse/core';
 import { ChevronDown } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import { revealChecked } from '@/common/utils/revealChecked';
 import { labelTextFor } from '@/common/utils/labelText';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
@@ -75,12 +76,7 @@ async function toggleMenu() {
 
   sheetTitle.value = props.title ?? labelTextFor(attrs.id);
   await nextTick();
-  const selected = menuEl.value?.querySelector('[aria-checked="true"]');
-  if (selected) {
-    requestAnimationFrame(() =>
-      selected.scrollIntoView({ block: 'nearest', behavior: 'auto' }),
-    );
-  }
+  revealChecked(menuEl.value);
 }
 
 const { handlers: menuTrigger } = useMenuTrigger(

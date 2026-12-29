@@ -1,3 +1,4 @@
+import { addDays, parseIsoDate } from '@/common/utils/isoDate';
 import type { EventLogEntry, EventSource } from '@/modules/admin/types';
 import { groupByDay } from './logFormat';
 
@@ -40,8 +41,7 @@ export function isDateKey(value: string): boolean {
  * after its last.
  */
 export function localDayStart(dateKey: string, offsetDays = 0): string {
-  const [year = 0, month = 1, day = 1] = dateKey.split('-').map(Number);
-  return new Date(year, month - 1, day + offsetDays).toISOString();
+  return addDays(parseIsoDate(dateKey), offsetDays).toISOString();
 }
 
 /** A row of the log as it is laid out: a day's heading or one of its entries. */

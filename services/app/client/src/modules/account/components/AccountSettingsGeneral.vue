@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { usePreferences } from '@/modules/account/composables/usePreferences';
-import { isSupportedLocale } from '@/i18n';
-import type { UnitOption } from '@/common/components/BaseSelect.vue';
+import { isSupportedLocale, LOCALE_OPTIONS } from '@/i18n';
 
 const { t } = useI18n();
 const { currentLanguage, setLanguage } = usePreferences();
@@ -10,14 +9,6 @@ const { currentLanguage, setLanguage } = usePreferences();
 function changeLanguage(language: string) {
   if (isSupportedLocale(language)) setLanguage(language);
 }
-
-const localeOptions: UnitOption[] = [
-  { value: 'de', label: 'Deutsch' },
-  { value: 'en', label: 'English' },
-  { value: 'es', label: 'Español' },
-  { value: 'fr', label: 'Français' },
-  { value: 'tr', label: 'Türkçe' },
-];
 </script>
 
 <template>
@@ -29,7 +20,7 @@ const localeOptions: UnitOption[] = [
           select
           :separator="false"
           :model-value="currentLanguage"
-          :options="localeOptions"
+          :options="LOCALE_OPTIONS"
           @update:model-value="changeLanguage"
         />
       </div>

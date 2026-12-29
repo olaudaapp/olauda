@@ -82,13 +82,6 @@ export function useDetectedHolidayRegion(
 
   return {
     autoDetected,
-    detecting: computed(
-      () =>
-        enabled.value &&
-        !userEdited.value &&
-        region.value === null &&
-        detectedQuery.isPending.value,
-    ),
     markEdited,
     reset,
   };

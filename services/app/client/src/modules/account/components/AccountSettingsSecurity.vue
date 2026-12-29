@@ -3,13 +3,6 @@ import { computed } from 'vue';
 import { useRoute, type RouteLocationNamedRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
-import {
-  Blocks,
-  KeyRound,
-  Link2,
-  MonitorSmartphone,
-  ShieldCheck,
-} from '@lucide/vue';
 import AccountSettingsSecurityMfa from './AccountSettingsSecurityMfa.vue';
 import AccountSettingsSecurityAssistants from './AccountSettingsSecurityAssistants.vue';
 import AccountSettingsSecurityConnections from './AccountSettingsSecurityConnections.vue';
@@ -24,15 +17,14 @@ import {
   passkeysQuery,
   sessionsQuery,
 } from '@/modules/account/utils/accountQueries';
-import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
-
-/** Matches the threshold in AccountSettingsSecurityMfa. */
-const LOW_RECOVERY_CODES = 3;
-
-const PROVIDER_NAMES: Record<string, string> = {
-  google: 'Google',
-  apple: 'Apple',
-};
+import {
+  areRecoveryCodesLow,
+  PROVIDER_NAMES,
+} from '@/modules/account/utils/security';
+import {
+  SECURITY_SETTINGS_PAGES,
+  type SecuritySettingsPage,
+} from '@/modules/account/utils/settingsPages';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -60,51 +52,41 @@ const sessions = useQuery(
   computed(() => ({ ...sessionsQuery(), enabled: onOverview.value })),
 );
 
-const passwordStatus = computed(() =>
-  userStore.hasPassword
-    ? t('account.password.set')
-    : t('account.password.not_set'),
+const recoveryCodesLow = computed(
+  () =>
+    userStore.mfaEnabled &&
+    areRecoveryCodesLow(mfaStatus.data.value?.recoveryCodesLeft),
 );
-
-const passkeysStatus = computed(() => {
-  const list = passkeys.data.value?.passkeys;
-  return list ? t('account.passkeys.count', list.length) : '';
-});
-
-const twoFactorStatus = computed(() =>
-  userStore.mfaEnabled
-    ? t('account.two_factor.on')
-    : t('account.two_factor.off'),
-);
-
-const recoveryCodesLow = computed(() => {
-  if (!userStore.mfaEnabled) return false;
-  const remaining = mfaStatus.data.value?.recoveryCodesLeft;
-  return (
-    remaining !== null &&
-    remaining !== undefined &&
-    remaining <= LOW_RECOVERY_CODES
-  );
-});
 
 const linkedAccountsStatus = computed(() => {
   const list = linkedProviders.data.value;
   if (!list) return '';
-  if (list.length === 0) return t('account.connected_accounts.none');
-  return list
-    .map((entry) => PROVIDER_NAMES[entry.provider] ?? entry.provider)
-    .join(', ');
+  return list.length > 0
+    ? list
+        .map(({ provider }) => PROVIDER_NAMES[provider] ?? provider)
+        .join(', ')
+    : t('account.connected_accounts.none');
 });
 
-const assistantsStatus = computed(() => {
-  const list = connectedAgents.data.value?.agents;
-  return list ? t('account.ai_assistants.count', list.length) : '';
-});
+/** Says nothing until the list is known. */
+const countOf = (key: string, list: readonly unknown[] | undefined) =>
+  list ? t(key, list.length) : '';
 
-const sessionsStatus = computed(() => {
-  const list = sessions.data.value?.sessions;
-  return list ? t('account.sessions.count', list.length) : '';
-});
+const statuses = computed<Record<SecuritySettingsPage, string>>(() => ({
+  password: userStore.hasPassword
+    ? t('account.password.set')
+    : t('account.password.not_set'),
+  passkeys: countOf('account.passkeys.count', passkeys.data.value?.passkeys),
+  'two-factor': userStore.mfaEnabled
+    ? t('account.two_factor.on')
+    : t('account.two_factor.off'),
+  'connected-accounts': linkedAccountsStatus.value,
+  'ai-assistants': countOf(
+    'account.ai_assistants.count',
+    connectedAgents.data.value?.agents,
+  ),
+  sessions: countOf('account.sessions.count', sessions.data.value?.sessions),
+}));
 
 function subTabRoute(id: string): RouteLocationNamedRaw {
   return { name: 'account-settings', params: { tab: 'security', subTab: id } };
@@ -114,67 +96,23 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
 <template>
   <div v-if="!subTab" class="list-bleed">
     <BaseList
-      :icon="KeyRound"
-      :label="t('account.password.title')"
-      :value="passwordStatus"
-      :to="subTabRoute('password')"
-    />
-
-    <BaseList
-      :icon="passkeyIcon"
-      :label="t('account.passkeys.title')"
-      :to="subTabRoute('passkeys')"
+      v-for="(page, index) in SECURITY_SETTINGS_PAGES"
+      :key="page.subTab"
+      :icon="page.icon"
+      :label="t(page.label)"
+      :value="statuses[page.subTab]"
+      :separator="index !== SECURITY_SETTINGS_PAGES.length - 1"
+      :to="subTabRoute(page.subTab)"
     >
-      <template v-if="passkeysStatus" #value>
-        {{ passkeysStatus }}
-      </template>
-    </BaseList>
-
-    <BaseList
-      :icon="ShieldCheck"
-      :label="t('account.two_factor.title')"
-      :to="subTabRoute('two-factor')"
-    >
-      <template #value>
+      <template v-if="page.subTab === 'two-factor'" #value>
         <span class="inline-flex items-center gap-2">
           <span
             v-if="recoveryCodesLow"
             class="size-2 rounded-full bg-danger shrink-0"
             aria-hidden="true"
           />
-          {{ twoFactorStatus }}
+          {{ statuses[page.subTab] }}
         </span>
-      </template>
-    </BaseList>
-
-    <BaseList
-      :icon="Link2"
-      :label="t('account.connected_accounts.title')"
-      :to="subTabRoute('connected-accounts')"
-    >
-      <template v-if="linkedAccountsStatus" #value>
-        {{ linkedAccountsStatus }}
-      </template>
-    </BaseList>
-
-    <BaseList
-      :icon="Blocks"
-      :label="t('account.ai_assistants.title')"
-      :to="subTabRoute('ai-assistants')"
-    >
-      <template v-if="assistantsStatus" #value>
-        {{ assistantsStatus }}
-      </template>
-    </BaseList>
-
-    <BaseList
-      :icon="MonitorSmartphone"
-      :label="t('account.sessions.title')"
-      :separator="false"
-      :to="subTabRoute('sessions')"
-    >
-      <template v-if="sessionsStatus" #value>
-        {{ sessionsStatus }}
       </template>
     </BaseList>
   </div>

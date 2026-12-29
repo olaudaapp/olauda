@@ -29,7 +29,7 @@ function remove() {
     @cancel="emit('cancel')"
   >
     <template #content>
-      <i18n-t keypath="groups.members.remove_hint" tag="p">
+      <i18n-t scope="global" keypath="groups.members.remove_hint" tag="p">
         <template #name>
           <strong>{{ name }}</strong>
         </template>

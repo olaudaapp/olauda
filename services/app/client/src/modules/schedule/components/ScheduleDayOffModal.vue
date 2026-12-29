@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { formatStartDay } from '@/modules/groups/utils/timetableStart';
 import type { AddedDays, Schedule } from '@/modules/schedule/types';
 import { timetablesBetween } from '@/modules/schedule/utils/timetables';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 
 /** Mirrors the server's limit in `common::names`. */
 const NAME_MAX_LENGTH = 60;

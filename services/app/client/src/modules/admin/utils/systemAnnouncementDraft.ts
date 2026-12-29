@@ -1,5 +1,5 @@
-import { addDays, isoDate } from '@/modules/schedule/utils/weekday';
-import { formatTimeOfDay } from '@/common/utils/timeOfDay';
+import { addDays, isoDate } from '@/common/utils/isoDate';
+import { formatTimeOfDay, minutesOfDay } from '@/common/utils/timeOfDay';
 import type {
   AdminSystemAnnouncement,
   SaveSystemAnnouncementRequest,
@@ -28,8 +28,7 @@ export type DraftResult =
   | { ok: true; request: SaveSystemAnnouncementRequest }
   | { ok: false; field: DraftField; error: DraftError };
 
-const localTime = (date: Date) =>
-  formatTimeOfDay(date.getHours() * 60 + date.getMinutes());
+const localTime = (date: Date) => formatTimeOfDay(minutesOfDay(date));
 
 /** The moment the date and time inputs name, or `null` while either is unset. */
 function localMoment(date: string, time: string): Date | null {

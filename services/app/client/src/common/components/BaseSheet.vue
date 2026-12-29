@@ -46,7 +46,6 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'cancel'): void;
-  (e: 'after-leave'): void;
 }>();
 
 const sheetEl = ref<HTMLElement | null>(null);
@@ -242,7 +241,7 @@ function onBackdropClick() {
   emit('cancel');
 }
 
-defineExpose({ sheetEl, scrollEl });
+defineExpose({ sheetEl });
 </script>
 
 <template>
@@ -277,7 +276,6 @@ defineExpose({ sheetEl, scrollEl });
       :enter-active-class="origin ? '' : 'animate-sheet-up'"
       :leave-active-class="isDraggingDismiss ? '' : 'animate-sheet-down'"
       @enter="onSheetEnter"
-      @after-leave="emit('after-leave')"
     >
       <!-- No overflow clipping here: Chromium drops the masks of backdrop
            filters (BaseScrollFade) under a rounded overflow clip, leaving a

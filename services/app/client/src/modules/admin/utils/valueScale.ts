@@ -10,7 +10,7 @@ export interface ValueScale {
 
 export interface ValueScaleOptions {
   /** The most intervals the ticks may split the scale into. */
-  maxSteps: number;
+  maxSteps?: number;
   /** A fixed top, e.g. 200 % for two vCPUs; rounded up from the highest value otherwise. */
   top?: number;
   /** Values count things, so no tick falls between two whole numbers. */
@@ -34,7 +34,7 @@ function roundSteps(least: number, whole: boolean) {
  */
 export function valueScale(
   highest: number,
-  { maxSteps, top, whole = false }: ValueScaleOptions,
+  { maxSteps = 4, top, whole = false }: ValueScaleOptions,
 ): ValueScale {
   const span = top ?? highest;
   if (!(span > 0)) return { top: 0, ticks: [] };

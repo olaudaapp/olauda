@@ -4,7 +4,8 @@ import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import type { DayTask } from '@/modules/schedule/utils/dayItems';
 import { dayLessonRows } from '@/modules/schedule/utils/dayLessons';
 import { groupOverlappingLessons } from '@/modules/schedule/utils/lesson';
-import { parseIsoDate, weekdayOf } from '@/modules/schedule/utils/weekday';
+import { parseIsoDate } from '@/common/utils/isoDate';
+import { weekdayOf } from '@/modules/schedule/utils/weekday';
 import type { Task } from '@/modules/tasks/types';
 import {
   isRecapEmpty,

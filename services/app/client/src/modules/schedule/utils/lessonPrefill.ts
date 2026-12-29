@@ -1,7 +1,7 @@
 import type { NotePrefill } from '@/modules/notes/types';
 import type { Lesson } from '@/modules/schedule/types';
 import type { TaskCategory, TaskPrefill } from '@/modules/tasks/types';
-import { lessonCourseId, lessonSubjectId } from './lesson';
+import { lessonCourseId, lessonSubjectId, scheduledLessonId } from './lesson';
 
 export interface LessonTaskPrefill {
   category?: TaskCategory;
@@ -10,14 +10,23 @@ export interface LessonTaskPrefill {
 
 /**
  * What a new task's form starts out with for a lesson on a YYYY-MM-DD date.
- * Cancelled lessons take no new tasks; a Dalton lesson opens a Dalton
- * assignment without a due date or subject.
+ * Cancelled lessons suggest no new task.
  */
 export function lessonTaskPrefill(
   lesson: Lesson,
   date: string,
 ): LessonTaskPrefill | null {
-  if (lesson.cancelled) return null;
+  return lesson.cancelled ? null : lessonTaskDefaults(lesson, date);
+}
+
+/**
+ * The defaults of a task added from a lesson, a cancelled one included. A
+ * Dalton lesson opens a Dalton assignment without a due date or subject.
+ */
+export function lessonTaskDefaults(
+  lesson: Lesson,
+  date: string,
+): LessonTaskPrefill {
   if (lesson.isDalton) {
     return {
       category: 'assignment',
@@ -47,7 +56,7 @@ export function lessonNotePrefill(
     subjectId,
     courseId: lessonCourseId(lesson) ?? undefined,
     lesson: {
-      lessonId: lesson._originalId ?? lesson.id,
+      lessonId: scheduledLessonId(lesson),
       date,
     },
   };

@@ -44,7 +44,7 @@ watch(
     @cancel="$emit('cancel')"
   >
     <template #content>
-      <i18n-t keypath="account.delete.description" tag="p">
+      <i18n-t scope="global" keypath="account.delete.description" tag="p">
         <template #email>
           <strong>{{ email }}</strong>
         </template>

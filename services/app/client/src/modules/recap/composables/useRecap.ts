@@ -11,13 +11,10 @@ import { lessonKey, recapOf } from '@/modules/recap/utils/recapContent';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import type { DayTask } from '@/modules/schedule/utils/dayItems';
 import { dayLessonRows } from '@/modules/schedule/utils/dayLessons';
-import {
-  mondayOf,
-  parseIsoDate,
-  weekdayOf,
-  weeksBetween,
-} from '@/modules/schedule/utils/weekday';
+import { parseIsoDate } from '@/common/utils/isoDate';
+import { weekdayOf } from '@/modules/schedule/utils/weekday';
 import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
+import { notesOfMember } from '@/modules/notes/utils/shelves';
 
 /**
  * What the group has from the days a member missed, given in order as
@@ -30,9 +27,9 @@ export function useRecap(
 ) {
   const { t } = useI18n();
   const groupId = useGroupPageId();
-  const { user } = storeToRefs(useUserStore());
+  const { user, takenCourseIds } = storeToRefs(useUserStore());
   const { timeZoneOf } = useGroups();
-  const { now, todayWeek, isPersonalized } = schedule;
+  const { isPersonalized, weekOf } = schedule;
 
   const taskList = (archived: boolean) =>
     useQuery(
@@ -66,11 +63,8 @@ export function useRecap(
   });
 
   const library = useNoteLibrary(groupId);
-  /** The library also holds the other courses of the member's levels. */
   const notes = computed(() =>
-    isPersonalized.value
-      ? library.notes.value.filter(({ takesCourse }) => takesCourse)
-      : library.notes.value,
+    notesOfMember(library.notes.value, isPersonalized.value),
   );
 
   // Says more about a lesson if it can, so it never holds the page up.
@@ -94,21 +88,9 @@ export function useRecap(
       ),
   );
 
-  const weekOf = (date: Date) =>
-    todayWeek.value + weeksBetween(mondayOf(now.value), mondayOf(date));
-
-  const takenCourseIds = computed(
-    () => new Set(user.value?.courses.map(({ courseId }) => courseId)),
-  );
-
   const recap = computed(() =>
     recapOf(missedDays.value, {
-      lessonsOn: (date) => {
-        const day = parseIsoDate(date);
-        return schedule
-          .scheduleOfWeek(weekOf(day))
-          .effectiveLessons.filter((lesson) => lesson.day === weekdayOf(day));
-      },
+      lessonsOn: (date) => schedule.lessonsOn(parseIsoDate(date)),
       rowsOn: (date) => {
         const day = parseIsoDate(date);
         return dayLessonRows(
@@ -127,10 +109,7 @@ export function useRecap(
       tasks: tasks.value.filter(({ task }) => !isPutAway(task.id)),
       notes: notes.value,
       gaveHomework: gaveHomework.value,
-      timesOn: (date) => {
-        const day = parseIsoDate(date);
-        return schedule.timesOf(weekdayOf(day), weekOf(day));
-      },
+      timesOn: (date) => schedule.timesOnDate(parseIsoDate(date)),
       courses: user.value?.courses ?? [],
       timeZone: timeZoneOf(groupId),
     }),

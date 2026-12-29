@@ -3,7 +3,12 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Languages, Moon, Sun, SunMoon } from '@lucide/vue';
 import { isThemeMode, useTheme } from '@/common/composables/useTheme';
-import { isSupportedLocale, languageFollowsDevice, switchLocale } from '@/i18n';
+import {
+  isSupportedLocale,
+  languageFollowsDevice,
+  LOCALE_OPTIONS,
+  switchLocale,
+} from '@/i18n';
 
 // Before signing in there is no account to keep the choice with, so it
 // stays in this browser, as it does in the app until the user signs in.
@@ -17,15 +22,6 @@ const themeOptions = computed(() => [
   { value: 'light', label: t('account.settings.theme.options.light') },
   { value: 'dark', label: t('account.settings.theme.options.dark') },
 ]);
-
-// Each language is named in itself, so it can be found from any other.
-const localeOptions = [
-  { value: 'de', label: 'Deutsch' },
-  { value: 'en', label: 'English' },
-  { value: 'es', label: 'Español' },
-  { value: 'fr', label: 'Français' },
-  { value: 'tr', label: 'Türkçe' },
-];
 
 function setTheme(mode: string): void {
   if (isThemeMode(mode)) applyTheme(mode);
@@ -57,7 +53,7 @@ function setLocale(value: string): void {
     <BaseSelect
       v-if="!languageFollowsDevice"
       :model-value="locale"
-      :options="localeOptions"
+      :options="LOCALE_OPTIONS"
       :form="false"
       :title="t('account.settings.language')"
       :name="t('account.settings.language')"

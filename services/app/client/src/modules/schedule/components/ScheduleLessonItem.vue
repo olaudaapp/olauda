@@ -6,6 +6,7 @@ import { useLongPress } from '@/common/composables/useLongPress';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
 import type { Lesson, LessonFreeTime } from '@/modules/schedule/types';
 import { Check, NotebookText } from '@lucide/vue';
+import { replacedInLesson } from '@/modules/schedule/utils/lesson';
 
 const emit = defineEmits<{
   (e: 'select', lesson: Lesson, event?: MouseEvent): void;
@@ -84,16 +85,9 @@ const surface = computed(() => {
   return props.isMuted ? '' : 'bg-ghost-hover';
 });
 
-/* A cancelled lesson shows only that it is cancelled, not what else changed. */
-const shownOriginal = computed(() =>
-  props.lesson.cancelled ? undefined : props.lesson._original,
+const replaced = computed(() =>
+  replacedInLesson(props.lesson, props.getDisplayName),
 );
-
-const originalName = computed(() => {
-  if (!shownOriginal.value) return undefined;
-  const name = props.getDisplayName(shownOriginal.value);
-  return name === props.getDisplayName(props.lesson) ? undefined : name;
-});
 
 const courseIsImplied = useImpliedCourse(() => ({
   subjectId: props.lesson.subjectId,
@@ -118,14 +112,10 @@ const marksCancelledInTitle = computed(
   () => props.lesson.cancelled && !shownCourse.value && !showsCourseCount.value,
 );
 
-const roomChanged = computed(
-  () => !!shownOriginal.value && props.lesson.room !== shownOriginal.value.room,
-);
-
 const showsRoom = computed(
   () =>
     !props.lesson.cancelled &&
-    (Boolean(props.lesson.room) || roomChanged.value),
+    (Boolean(props.lesson.room) || replaced.value.isRoomChanged),
 );
 
 const hasDetails = computed(
@@ -172,11 +162,11 @@ const hasDetails = computed(
     >
       <span class="min-w-0 truncate" data-now-clear>
         <span
-          v-if="originalName"
+          v-if="replaced.name"
           class="mr-1 font-normal line-through"
           :class="mutedText"
         >
-          {{ originalName }}
+          {{ replaced.name }}
         </span>
         {{ getDisplayName(lesson) }}
       </span>
@@ -254,8 +244,8 @@ const hasDetails = computed(
         </span>
       </template>
       <span v-else-if="showsRoom" class="min-w-0 truncate" data-now-clear>
-        <template v-if="roomChanged">
-          <span class="mr-2 line-through">{{ shownOriginal?.room }}</span>
+        <template v-if="replaced.isRoomChanged">
+          <span class="mr-2 line-through">{{ replaced.room }}</span>
           <span class="font-medium" :class="strongText">{{ lesson.room }}</span>
         </template>
         <template v-else>{{ lesson.room }}</template>

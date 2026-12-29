@@ -69,6 +69,16 @@ const handleCancel = () => {
   }
 };
 
+const formProps = computed(() => ({
+  submitText: props.submitText,
+  cancel: handleCancel,
+  cancelText: props.cancelText,
+  error: props.error,
+  danger: props.danger,
+  loading: props.loading,
+  requirement: props.requirement,
+}));
+
 const isMobile = useIsMobileViewport();
 const titleId = useId();
 
@@ -167,14 +177,8 @@ useOverlayLayer(() => props.open, {
 
         <BaseForm
           v-if="submit"
+          v-bind="formProps"
           :submit="submit"
-          :submit-text="submitText"
-          :cancel="handleCancel"
-          :cancel-text="cancelText"
-          :error="error"
-          :danger="danger"
-          :loading="loading"
-          :requirement="requirement"
           :margin="!showCornerCloseButton && !showHeaderActions"
         >
           <template v-for="(_, name) in $slots" #[name]="slotProps">
@@ -225,17 +229,7 @@ useOverlayLayer(() => props.open, {
         </h3>
       </BaseRow>
 
-      <BaseForm
-        v-if="submit"
-        :submit="submit"
-        :submit-text="submitText"
-        :cancel="handleCancel"
-        :cancel-text="cancelText"
-        :error="error"
-        :danger="danger"
-        :loading="loading"
-        :requirement="requirement"
-      >
+      <BaseForm v-if="submit" v-bind="formProps" :submit="submit">
         <template v-for="(_, name) in $slots" #[name]="slotProps">
           <slot :name="name" v-bind="slotProps || {}"></slot>
         </template>

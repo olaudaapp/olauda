@@ -1,23 +1,14 @@
 <script setup lang="ts">
-import { markRaw, computed, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import {
-  Bell,
-  Home,
-  Contrast,
-  Cog,
-  ListTodo,
-  Shield,
-  UserRound,
-} from '@lucide/vue';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
-import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useReturnRoute } from '@/common/composables/useReturnRoute';
+import { useSettingsPanes } from '@/common/composables/useSettingsPanes';
+import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
+import { useUserStore } from '@/modules/account/stores/useUserStore';
+import { ACCOUNT_SETTINGS_PAGES } from '@/modules/account/utils/settingsPages';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
-import type { NavListItem } from '@/common/types';
 import AccountSettingsSecurity from '@/modules/account/components/AccountSettingsSecurity.vue';
 import AccountSettingsAccount from '@/modules/account/components/AccountSettingsAccount.vue';
 import AccountSettingsHome from '@/modules/account/components/AccountSettingsHome.vue';
@@ -27,154 +18,44 @@ import AccountSettingsTasks from '@/modules/account/components/AccountSettingsTa
 import AccountSettingsNotifications from '@/modules/account/components/AccountSettingsNotifications.vue';
 import AccountSettingsProfile from '@/modules/account/components/AccountSettingsProfile.vue';
 import AppLegalLinks from '@/shell/components/AppLegalLinks.vue';
-import { languageFollowsDevice } from '@/i18n';
 import { isNativeApp } from '@/api/platform';
 
-const route = useRoute();
-const router = useRouter();
 const { t } = useI18n();
 const { user } = storeToRefs(useUserStore());
 const deleteAccountModal = useDeleteAccountModal();
 const { homeRoute } = useGroups();
 const { leave: leaveSettings } = useReturnRoute(homeRoute);
 
-// General holds only the language, which the native apps take from the device.
-const navItems = computed<NavListItem[]>(() => [
-  ...(languageFollowsDevice
-    ? []
-    : [
-        {
-          id: 'general',
-          label: t('account.settings.general.title'),
-          icon: markRaw(Cog),
-        },
-      ]),
-  {
-    id: 'appearance',
-    label: t('account.settings.appearance.title'),
-    icon: markRaw(Contrast),
-  },
-  // Only the native apps notify.
-  ...(isNativeApp
-    ? [
-        {
-          id: 'notifications',
-          label: t('account.settings.notifications.title'),
-          icon: markRaw(Bell),
-        },
-      ]
-    : []),
-  {
-    id: 'home',
-    label: t('account.settings.home.title'),
-    icon: markRaw(Home),
-  },
-  {
-    id: 'tasks',
-    label: t('account.settings.tasks.title'),
-    icon: markRaw(ListTodo),
-  },
-  {
-    id: 'security',
-    label: t('account.settings.security.title'),
-    icon: markRaw(Shield),
-  },
-  {
-    id: 'account',
-    label: t('account.settings.account.title'),
-    icon: markRaw(UserRound),
-  },
-]);
+const { tab, tabs, shownPage, shownTab, paneKey, direction, goUp } =
+  useSettingsPanes(ACCOUNT_SETTINGS_PAGES, { name: 'account-settings' });
 
-const activeTab = computed<string>({
-  get() {
-    return (route.params.tab as string) || '';
-  },
-  set(val) {
-    void router.push({
-      name: 'account-settings',
-      params: val ? { tab: val } : {},
-    });
-  },
+const title = computed(() => {
+  const page = shownPage.value ?? shownTab.value;
+  return page ? t(page.label) : '';
 });
-
-const securitySubTabLabels = computed<Record<string, string>>(() => ({
-  password: t('account.password.title'),
-  passkeys: t('account.passkeys.title'),
-  'two-factor': t('account.two_factor.title'),
-  'connected-accounts': t('account.connected_accounts.title'),
-  'ai-assistants': t('account.ai_assistants.title'),
-  sessions: t('account.sessions.title'),
-}));
-
-const activeTabLabel = computed(() => {
-  const subTab = route.params.subTab as string | undefined;
-  if (activeTab.value === 'security' && subTab) {
-    return securitySubTabLabels.value[subTab] ?? '';
-  }
-  return navItems.value.find((n) => n.id === activeTab.value)?.label ?? '';
-});
-
-const transitionDirection = ref<'forward' | 'backward'>('forward');
-
-const paneKey = computed(() =>
-  activeTab.value
-    ? [activeTab.value, route.params.subTab].filter(Boolean).join('-')
-    : 'master',
-);
-
-watch(
-  () => ({
-    tab: route.params.tab as string | undefined,
-    subTab: route.params.subTab as string | undefined,
-  }),
-  (newVal, oldVal) => {
-    const [next, prev] =
-      newVal.tab !== oldVal.tab
-        ? [newVal.tab, oldVal.tab]
-        : [newVal.subTab, oldVal.subTab];
-    if (next && !prev) {
-      transitionDirection.value = 'forward';
-    } else if (!next && prev) {
-      transitionDirection.value = 'backward';
-    }
-  },
-);
-
-function goBack() {
-  transitionDirection.value = 'backward';
-  if (route.params.subTab) {
-    void router.push({
-      name: 'account-settings',
-      params: { tab: activeTab.value },
-    });
-  } else {
-    activeTab.value = '';
-  }
-}
 
 useHeaderOverlay(() =>
-  activeTab.value
-    ? { title: activeTabLabel.value, back: goBack }
+  tab.value
+    ? { title: title.value, back: goUp }
     : { title: t('account.settings.title'), back: leaveSettings },
 );
 </script>
 
 <template>
-  <BasePaneTransition :pane-key="paneKey" :direction="transitionDirection">
-    <template v-if="!activeTab">
+  <BasePaneTransition :pane-key="paneKey" :direction="direction">
+    <template v-if="!tab">
       <div class="flex-1 px-6 py-4">
         <div class="mx-auto flex max-w-settings flex-col">
           <AccountSettingsProfile class="pb-6" />
 
           <div class="list-bleed">
             <BaseList
-              v-for="(item, index) in navItems"
-              :key="item.id"
-              :icon="item.icon"
-              :label="item.label"
-              :separator="index !== navItems.length - 1"
-              :to="{ name: 'account-settings', params: { tab: item.id } }"
+              v-for="(page, index) in tabs"
+              :key="page.tab"
+              :icon="page.icon"
+              :label="t(page.label)"
+              :separator="index !== tabs.length - 1"
+              :to="{ name: 'account-settings', params: { tab: page.tab } }"
             />
           </div>
 
@@ -186,25 +67,25 @@ useHeaderOverlay(() =>
     <template v-else>
       <div class="flex-1 p-6 pt-4 md:py-8">
         <div class="w-full max-w-settings mx-auto">
-          <AccountSettingsSecurity v-if="activeTab === 'security'" />
+          <AccountSettingsSecurity v-if="tab === 'security'" />
 
           <AccountSettingsAccount
-            v-else-if="activeTab === 'account'"
+            v-else-if="tab === 'account'"
             :email="user?.email ?? ''"
             @delete-account="deleteAccountModal.open()"
           />
 
-          <AccountSettingsGeneral v-else-if="activeTab === 'general'" />
+          <AccountSettingsGeneral v-else-if="tab === 'general'" />
 
-          <AccountSettingsAppearance v-else-if="activeTab === 'appearance'" />
+          <AccountSettingsAppearance v-else-if="tab === 'appearance'" />
 
           <AccountSettingsNotifications
-            v-else-if="isNativeApp && activeTab === 'notifications'"
+            v-else-if="isNativeApp && tab === 'notifications'"
           />
 
-          <AccountSettingsHome v-else-if="activeTab === 'home'" />
+          <AccountSettingsHome v-else-if="tab === 'home'" />
 
-          <AccountSettingsTasks v-else-if="activeTab === 'tasks'" />
+          <AccountSettingsTasks v-else-if="tab === 'tasks'" />
         </div>
       </div>
     </template>

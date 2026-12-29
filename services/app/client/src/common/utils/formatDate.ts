@@ -55,3 +55,25 @@ export function formatDate(date: Date | string | number): string {
         : 'numeric',
   });
 }
+
+/** Names a day without its year: "Monday, November 23". */
+export const longDayFormat = (locale: string): Intl.DateTimeFormat =>
+  new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+
+/**
+ * The month a week is in, or both of a week running into the next one,
+ * shortened to stay on one line. In parts, so the year can look different.
+ */
+export const weekMonthParts = (
+  firstDay: Date,
+  lastDay: Date,
+  locale: string,
+): Intl.DateTimeRangeFormatPart[] =>
+  new Intl.DateTimeFormat(locale, {
+    month: firstDay.getMonth() === lastDay.getMonth() ? 'long' : 'short',
+    year: 'numeric',
+  }).formatRangeToParts(firstDay, lastDay);

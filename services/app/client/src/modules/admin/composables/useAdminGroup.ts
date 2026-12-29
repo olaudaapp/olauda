@@ -1,9 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
-import { apiErrorStatus } from '@/api/errors';
 import { adminGroupQuery } from '@/modules/admin/utils/adminQueries';
-
-const NOT_FOUND = 404;
+import { isNotFound } from '@/api/errors';
 
 export type GroupDetailsState = 'loading' | 'ready' | 'not-found' | 'failed';
 
@@ -18,9 +16,7 @@ export function useAdminGroup(groupId: MaybeRefOrGetter<string>) {
   const state = computed<GroupDetailsState>(() => {
     if (group.value) return 'ready';
     if (query.isFetching.value || !query.error.value) return 'loading';
-    return apiErrorStatus(query.error.value) === NOT_FOUND
-      ? 'not-found'
-      : 'failed';
+    return isNotFound(query.error.value) ? 'not-found' : 'failed';
   });
 
   function reload() {

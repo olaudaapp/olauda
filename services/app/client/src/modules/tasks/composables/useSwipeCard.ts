@@ -6,8 +6,7 @@ import {
 } from './useSwipeToDismiss';
 
 /** What a swipe button does. A full swipe runs the main one, shown across the whole strip past the commit point. */
-export type SwipeAction =
-  'archive' | 'keep' | 'delete' | 'edit' | 'pin' | 'unpin' | 'menu';
+export type SwipeAction = 'archive' | 'keep' | 'pin' | 'unpin' | 'menu';
 
 /** An icon-only `BaseButton` at its default size (`size-10`). */
 export const SWIPE_BUTTON_SIZE = 40;
@@ -23,22 +22,19 @@ const SWIPE_SETTLE_TIMING = `${SWIPE_SETTLE_MS}ms ${SWIPE_SETTLE_EASING}`;
 
 const FOCUS_TIMING = 'var(--transition-duration-focus) var(--ease-focus)';
 
-export interface SwipeCardOptions {
-  enabled: MaybeRefOrGetter<boolean>;
-  /** Whether the right-hand buttons come in a pair. */
-  hasSecondaryAction: MaybeRefOrGetter<boolean>;
+interface SwipeCardOptions {
   /** Whether swiping right reveals a single action. */
   hasStartAction: MaybeRefOrGetter<boolean>;
   /** Runs when a swipe to the right goes all the way, with the card sliding back. */
   onStartCommit: () => void;
-  confirmDismiss?: () => Promise<boolean>;
   /** Runs once the card has slid out; closing the gap it leaves is up to the list. */
   onDismissed: () => void;
 }
 
 /**
- * A card that slides aside onto action buttons behind it, on either side. The card moves by
- * `cardStyle`; a full swipe slides it out and then calls `onDismissed`.
+ * A card that slides aside onto action buttons behind it: a pair on its right,
+ * and one on its left. The card moves by `cardStyle`; a full swipe slides it
+ * out and then calls `onDismissed`.
  */
 export function useSwipeCard(
   card: Ref<HTMLElement | null>,
@@ -46,12 +42,11 @@ export function useSwipeCard(
   options: SwipeCardOptions,
 ) {
   const swipe = useSwipeToDismiss(card, {
-    enabled: options.enabled,
-    revealWidth: () => restWidth(toValue(options.hasSecondaryAction) ? 2 : 1),
-    startRevealWidth: () =>
+    revealWidth: restWidth(2),
+    startRevealWidth: computed(() =>
       toValue(options.hasStartAction) ? restWidth(1) : 0,
+    ),
     actions: tray,
-    confirmDismiss: options.confirmDismiss,
     onSlideOut: options.onDismissed,
     onStartCommit: options.onStartCommit,
   });

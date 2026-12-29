@@ -5,10 +5,12 @@ import {
   formatMinuteRange,
   lessonMinutes,
 } from '@/modules/schedule/utils/slotTimes';
-import { isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
+import { mondayOf } from '@/modules/schedule/utils/weekday';
 import { dayOfDate } from '@/modules/schedule/utils/schedulePages';
 import { useSchedule } from './useSchedule';
 import { useScheduleLessonChange } from './useScheduleLessonChange';
+import { scheduledLessonId } from '@/modules/schedule/utils/lesson';
 
 /**
  * One lesson as the schedule shows it in the week of a date, with that week's
@@ -76,7 +78,7 @@ export function useScheduleLesson(
       );
     }
     const sameLesson = weekLessons.value.filter(
-      (candidate) => (candidate._originalId ?? candidate.id) === id,
+      (candidate) => scheduledLessonId(candidate) === id,
     );
     return (
       weekLessons.value.find((candidate) => candidate.id === id) ??

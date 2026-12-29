@@ -1,7 +1,6 @@
 import {
   nextTick,
   onBeforeUnmount,
-  ref,
   watch,
   type MaybeRefOrGetter,
   type Ref,
@@ -63,8 +62,6 @@ export function useSolutionMorph(options: {
   phase: Ref<SolutionPhase>;
   taskId: MaybeRefOrGetter<string>;
 }) {
-  const isMorphing = ref(false);
-
   const widthSpring = new Spring(OPEN_WIDTH_SPRING, DIMENSION_REST);
   const heightSpring = new Spring(OPEN_HEIGHT_SPRING, DIMENSION_REST);
   const radiusSpring = new Spring(OPEN_RADIUS_SPRING, RADIUS_REST);
@@ -117,7 +114,6 @@ export function useSolutionMorph(options: {
     heightControlled = false;
     radiusControlled = false;
     animating = false;
-    isMorphing.value = false;
   }
 
   function snap() {
@@ -178,7 +174,6 @@ export function useSolutionMorph(options: {
         shell.style.height = `${heightSpring.target}px`;
         shell.style.overflow = 'hidden';
       }
-      isMorphing.value = false;
       return;
     }
 
@@ -188,7 +183,6 @@ export function useSolutionMorph(options: {
   function schedule() {
     if (animating && frameId) return;
     animating = true;
-    isMorphing.value = true;
     if (!frameId) {
       frameId = requestAnimationFrame(step);
     }
@@ -443,9 +437,4 @@ export function useSolutionMorph(options: {
     hostObserver?.disconnect();
     cancelFrame();
   });
-
-  return {
-    isMorphing,
-    snap,
-  };
 }

@@ -11,7 +11,10 @@ import {
   changeFormOf,
   emptyChangeForm,
 } from '@/modules/schedule/utils/changeForm';
-import { findLessonSubject } from '@/modules/schedule/utils/lesson';
+import {
+  findLessonSubject,
+  scheduledLessonId,
+} from '@/modules/schedule/utils/lesson';
 import {
   scheduleKeys,
   scheduleQuery,
@@ -200,7 +203,7 @@ export function useScheduleChangeForm(
         await removeChange.mutateAsync(change);
       } else {
         await replaceChange.mutateAsync({
-          lessonId: target._originalId || target.id,
+          lessonId: scheduledLessonId(target),
           weekStart: weekStart.value,
           ...changesPayload(),
         });

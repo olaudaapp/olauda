@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import { ref, inject, computed, useSlots } from 'vue';
+import { ref, computed, useSlots } from 'vue';
 import { Check, ChevronRight } from '@lucide/vue';
 import type { Component } from 'vue';
-import { useWindowSize } from '@vueuse/core';
-import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
+import { useIsInMenuSheet } from '@/common/composables/useMenuSheetViews';
 import { sfSymbolOf } from '@/common/utils/nativeMenu';
 
-const sheetCtx = inject(MENU_SHEET_KEY, undefined);
-const { width: vw } = useWindowSize();
-const isMobile = computed(() => vw.value < 768 && !!sheetCtx);
+const isMobile = useIsInMenuSheet();
 
 const props = defineProps<{
   active?: boolean;
@@ -60,40 +57,25 @@ defineExpose({
   >
     <span
       class="flex min-w-0 items-center"
-      :class="[
-        isMobile || $slots.description ? 'gap-3' : 'gap-2',
-        { 'shrink-0': $slots.value },
-      ]"
+      :class="[isMobile ? 'gap-3' : 'gap-2', { 'shrink-0': $slots.value }]"
     >
-      <slot name="icon" :size="isMobile || $slots.description ? 20 : 18">
+      <slot name="icon" :size="isMobile ? 20 : 18">
         <component
           :is="icon"
           v-if="icon"
-          :size="isMobile || $slots.description ? 20 : 18"
+          :size="isMobile ? 20 : 18"
           class="shrink-0"
         />
       </slot>
-      <span class="flex min-w-0 flex-col">
-        <span
-          data-menu-label
-          class="truncate"
-          :class="[
-            active && !$slots.description ? 'font-bold' : 'font-medium',
-            isMobile
-              ? 'text-sm/6'
-              : $slots.description
-                ? 'text-sm'
-                : 'text-sm/4',
-          ]"
-          ><slot></slot
-        ></span>
-        <span
-          v-if="$slots.description"
-          data-menu-description
-          class="type-caption font-normal"
-          ><slot name="description"></slot
-        ></span>
-      </span>
+      <span
+        data-menu-label
+        class="min-w-0 truncate"
+        :class="[
+          active ? 'font-bold' : 'font-medium',
+          isMobile ? 'text-sm/6' : 'text-sm/4',
+        ]"
+        ><slot></slot
+      ></span>
     </span>
 
     <span

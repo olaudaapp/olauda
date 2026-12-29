@@ -83,6 +83,7 @@ const decidedLine = computed(() => {
         </template>
         <i18n-t
           v-else-if="report.reporterEmail"
+          scope="global"
           keypath="admin.reports.from"
           tag="span"
         >

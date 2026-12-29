@@ -1,75 +1,55 @@
 <script setup lang="ts">
-import { useFileDraft } from '@/modules/groups/composables/useFileDraft';
-import { onMounted, ref, watch, computed } from 'vue';
+import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
+import { ApiError, apiErrorCode, apiErrorMessage } from '@/api/errors';
+import type { CreateItemDto, UpdateItemDto } from '@/api/schema';
+import { haptic } from '@/common/utils/haptics';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
+import { focusWithKeyboard } from '@/common/utils/nativeKeyboard';
+import { useUserStore } from '@/modules/account/stores/useUserStore';
+import CourseSubjectFields from '@/modules/courses/components/CourseSubjectFields.vue';
+import { useSubjectChoice } from '@/modules/courses/composables/useSubjectChoice';
+import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
+import { useFileDraft } from '@/modules/groups/composables/useFileDraft';
+import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useFormFiles } from '@/modules/tasks/composables/useFormFiles';
+import { useTaskFileUpload } from '@/modules/tasks/composables/useTaskFileUpload';
+import { useTaskFormTiming } from '@/modules/tasks/composables/useTaskFormTiming';
+import { useTaskPermissions } from '@/modules/tasks/composables/useTaskPermissions';
 import type {
-  CreateItemDto,
-  ItemSubjectDto,
-  UpdateItemDto,
-} from '@/api/schema';
-import type {
+  ExistingTask,
   Task,
-  TaskFile,
-  TaskPrefill,
   TaskCategory,
+  TaskPrefill,
   TaskType,
 } from '@/modules/tasks/types';
-import {
-  typeBelongsToCategory,
-  typesForCategory,
-} from '@/modules/tasks/utils/taskTypes';
-import { formatDueDate } from '@/modules/tasks/utils/dueDate';
-import { taskKeys, uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import {
   hasUnsavedChoice,
   type TaskFormChoices,
 } from '@/modules/tasks/utils/taskFormChoices';
-import { useTaskFileUpload } from '@/modules/tasks/composables/useTaskFileUpload';
-import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
-import {
-  chooseFiles,
-  scanDocuments,
-} from '@/modules/tasks/utils/acceptedFiles';
-import { useTaskPermissions } from '@/modules/tasks/composables/useTaskPermissions';
-import { useTaskFormTiming } from '@/modules/tasks/composables/useTaskFormTiming';
+import { taskKeys, uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 import {
   EXAM_LENGTHS_MINS,
   timingPayload,
 } from '@/modules/tasks/utils/taskTiming';
-import { parseIsoDate } from '@/modules/schedule/utils/weekday';
-import { useI18n } from 'vue-i18n';
 import {
-  CUSTOM_SUBJECT_MAX_LENGTH,
-  subjectNeedsCourseChoice,
-} from '@/modules/courses/types';
-import type { Subject } from '@/modules/courses/stores/useSubjectStore';
-import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCourses';
-import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
-import {
-  builtInSubjectKey,
-  courseLabel,
-  courseTypeHint,
-  formatSubjectDisplay,
-  subjectLabel,
-} from '@/modules/courses/utils/subjectLabels';
-import { ApiError, apiErrorCode, apiErrorMessage } from '@/api/errors';
-import { haptic } from '@/common/utils/haptics';
-import { focusWithKeyboard } from '@/common/utils/nativeKeyboard';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useGroups } from '@/modules/groups/composables/useGroups';
-import { useConfirmModal } from '@/shell/stores/useConfirmModal';
-import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
+  typeBelongsToCategory,
+  typesForCategory,
+} from '@/modules/tasks/utils/taskTypes';
+import { useFormCancel } from '@/shell/composables/useFormCancel';
 import TaskDueTimeSelect from './TaskDueTimeSelect.vue';
+import TaskFormDuplicateModal from './TaskFormDuplicateModal.vue';
 import TaskFormFiles from './TaskFormFiles.vue';
-import TaskMeta from './TaskMeta.vue';
-import TaskPreview from './TaskPreview.vue';
 
-const OTHER_SUBJECT = '__OTHER__';
 const TITLE_MAX_LENGTH = 60;
 const DESCRIPTION_MAX_LENGTH = 1000;
+/** How far from today a task can be due. */
+const DAYS_BACK = 2;
+const DAYS_AHEAD = 365;
 
 const props = defineProps<{
   groupId: string;
@@ -85,26 +65,14 @@ const emit = defineEmits<{ (e: 'cancel'): void; (e: 'success'): void }>();
 // Read once: every opening mounts a new form.
 const { initial, prefill = {} } = props;
 
-const i18n = useI18n();
-const { t, locale } = i18n;
-const te = i18n.te.bind(i18n);
+const { t } = useI18n();
 const router = useRouter();
 
 const { findGroup, timeZoneOf, userGroups } = useGroups();
 const userStore = useUserStore();
 const groupId = ref(props.groupId);
-const subjectSource = useGroupSubjects(groupId);
-const { enrolledCourseForSubjectId, userSubjectsFirst } = useEnrolledCourses(
-  subjectSource.subjects,
-);
-const targetGroup = computed(() => findGroup(groupId.value));
-const daltonEnabled = computed(() => targetGroup.value?.daltonEnabled === true);
-/** Only worth showing when the user could mean more than one group. */
-const canChooseGroup = computed(
-  () =>
-    userGroups.value.length > 1 &&
-    !filesUploading.value &&
-    !formFiles.value.length,
+const daltonEnabled = computed(
+  () => findGroup(groupId.value)?.daltonEnabled === true,
 );
 
 const categoryTabItems = computed(() => [
@@ -155,52 +123,125 @@ watch(daltonEnabled, (enabled) => {
   }
 });
 
+const title = ref(initial?.title ?? prefill.title ?? '');
+const description = ref(initial?.description || '');
+
+const subject = useSubjectChoice({
+  groupId,
+  initial,
+  prefill,
+  onlyDalton: () => selectedType.value === 'dalton',
+});
+const { subjectSel, subjectOther, courseSel } = subject;
+
+const choices = (): TaskFormChoices => ({
+  type: selectedType.value,
+  subject: subjectSel.value,
+  course: courseSel.value,
+});
+const openedChoices: TaskFormChoices = {
+  type: initialType,
+  subject: subject.opened.subject,
+  course: subject.opened.course,
+};
+
+/** The subject's lessons tell when the task is likely due; a typed name has none. */
+const timingSubject = computed(() =>
+  subject.selectedSubject.value
+    ? {
+        subjectId: subject.selectedSubject.value.id,
+        courseId: subject.needsCourse.value ? courseSel.value || null : null,
+      }
+    : null,
+);
+
+const now = new Date();
+const initialDueKey = initial ? isoDate(new Date(initial.dueDate)) : null;
+
+const timing = useTaskFormTiming({
+  groupId,
+  category: activeCategory,
+  type: selectedType,
+  subject: timingSubject,
+  initialDate: initialDueKey ?? prefill.dueDate ?? isoDate(now),
+  dateGiven: !!initial || !!prefill.dueDate,
+  initial: initial ?? prefill,
+  now,
+});
 const {
+  date,
+  dueDate,
+  latestDate,
+  lessonSlot,
+  timeChoice,
+  periods,
+  isExam,
+  canHaveIndividualDates,
+  individualDatesOn,
+  hasIndividualDates,
+  individualDatesInLessons,
+  lengthMins,
+} = timing;
+const dueDateUnchanged = computed(() => dueDate.value === initialDueKey);
+
+/** Superadmins can backdate or schedule tasks freely. */
+const dateLimits = computed<{ min?: string; max?: string }>(() =>
+  userStore.isSuperadmin
+    ? {}
+    : {
+        min: isoDate(addDays(now, -DAYS_BACK)),
+        max: isoDate(addDays(now, DAYS_AHEAD)),
+      },
+);
+
+const draft = useFileDraft(
+  !!initial,
+  groupId,
+  () => activeCategory.value,
+  {
+    title,
+    subject: subjectSel,
+    course: courseSel,
+    selectedType,
+    ...timing.draftFields,
+  },
+  (suggestion, untouched) => {
+    const { type } = suggestion;
+    if (
+      type &&
+      availableTypes.value.includes(type) &&
+      (type !== 'dalton' || subject.fitsDalton.value) &&
+      untouched('selectedType') &&
+      !selectedType.value
+    ) {
+      selectedType.value = type;
+    }
+    timing.applyDraft(suggestion, untouched);
+  },
+);
+
+const fileUpload = useTaskFileUpload(groupId);
+const files = useFormFiles({
+  initial,
+  permissions: useTaskPermissions(groupId),
+  draft,
+  upload: {
+    ...fileUpload,
+    uploadFiles: (selected, target) =>
+      fileUpload.uploadFiles(selected, {
+        ...target,
+        category: activeCategory.value,
+      }),
+  },
+});
+const {
+  formFiles,
   uploading: filesUploading,
-  uploadError: fileUploadError,
-  uploadFiles,
-  removingId,
-  removeAttachment,
-} = useTaskFileUpload(groupId);
+  isDragOver: isDragging,
+  dropHandlers,
+} = files;
+
 const { data: uploadLimits } = useQuery(uploadLimitsQuery());
-
-/** The task's files, or the uploads a new task gets once it is created. */
-const formFiles = ref<TaskFile[]>([...(initial?.attachments ?? [])]);
-
-const { canAttachFiles, canDeleteFile } = useTaskPermissions(groupId);
-
-/** Files of a new task are only local until it is created. */
-const canRemoveFile = (file: TaskFile) =>
-  !initial || ('createdBy' in file && canDeleteFile(initial, file));
-
-// uploadFiles filters unsupported types and enforces the size and quota limits.
-async function addFiles(files: File[]) {
-  if (filesUploading.value || !files.length || !canAttachFiles.value) return;
-  const added = await uploadFiles(files, {
-    draft: draft.begin(),
-    category: activeCategory.value,
-    held: formFiles.value,
-    taskId: initial?.id,
-    onFileUpdated: (reverted) => {
-      formFiles.value = formFiles.value.map((file) =>
-        file.id === reverted.id ? reverted : file,
-      );
-    },
-  });
-  draft.finish(added.length);
-  formFiles.value = [...formFiles.value, ...added];
-}
-
-const pickFiles = async () => addFiles(await chooseFiles());
-const scanFiles = async () => addFiles(await scanDocuments());
-
-/** An existing task loses the file at once; a new task's form just drops it. */
-async function removeFile(file: TaskFile) {
-  const removed = initial ? await removeAttachment(initial.id, file.id) : true;
-  if (removed) {
-    formFiles.value = formFiles.value.filter(({ id }) => id !== file.id);
-  }
-}
 
 /** Switching a new task to a category with a smaller quota can leave too many files. */
 const fileQuotaError = computed(() => {
@@ -214,119 +255,99 @@ const fileQuotaError = computed(() => {
     : '';
 });
 
-const { isDragOver: isDragging, handlers: dropHandlers } = useFileDrop(
-  (files) => void addFiles(files),
-  { enabled: canAttachFiles },
+/** Only worth showing when the user could mean more than one group. */
+const canChooseGroup = computed(
+  () =>
+    userGroups.value.length > 1 &&
+    !filesUploading.value &&
+    !formFiles.value.length,
 );
-
-const title = ref(initial?.title ?? prefill.title ?? '');
-/** A subject id, or {@link OTHER_SUBJECT} for a name typed in by hand. */
-const subjectSel = ref(
-  initial ? (initial.subjectId ?? OTHER_SUBJECT) : (prefill.subjectId ?? ''),
-);
-const initialSubjectOther =
-  initial && !initial.subjectId ? initial.subjectName : '';
-const subjectOther = ref(initialSubjectOther);
-const description = ref(initial?.description || '');
-const courseSel = ref(initial?.courseId ?? prefill.courseId ?? '');
-const choices = (): TaskFormChoices => ({
-  type: selectedType.value,
-  subject: subjectSel.value,
-  course: courseSel.value,
-});
-/** Before the form fills in the member's own course. */
-const openedChoices = choices();
 
 const titleError = ref('');
-const subjectError = ref('');
-const courseError = ref('');
-const subjectOtherError = ref('');
 const descriptionError = ref('');
 const dueDateError = ref('');
 const latestDateError = ref('');
 
-const showDoubleTaskConfirm = ref(false);
-const doubleTaskOriginalItem = ref<Task | null>(null);
-const doubleCheckPassed = ref(false);
-/** The existing task is another written exam on the day, not a duplicate. */
-const examConflictShown = ref(false);
-const examConflictPassed = ref(false);
-
-const getSubjectName = (item: Pick<Task, 'subjectName' | 'courseName'>) =>
-  formatSubjectDisplay(item.subjectName, item.courseName, t, te);
-
-const doubleTaskDueDate = computed(() => {
-  if (!doubleTaskOriginalItem.value) return '';
-  return formatDueDate(
-    new Date(doubleTaskOriginalItem.value.dueDate),
-    locale.value,
-    'long',
-    timeZoneOf(groupId.value),
-  );
-});
-
-const doubleTaskSubjectName = computed(() => {
-  if (!doubleTaskOriginalItem.value) return '';
-  return getSubjectName(doubleTaskOriginalItem.value);
-});
-
-const doubleTaskConfirmMessage = computed(() => {
-  const existing = doubleTaskOriginalItem.value;
-  if (!existing) return '';
-  if (examConflictShown.value) {
-    return t('tasks.confirm_exam_conflict.description', {
-      date: doubleTaskDueDate.value,
-      subject: doubleTaskSubjectName.value,
-    });
-  }
-  if (existing.category === 'exam') {
-    return t('tasks.confirm_duplicate.description_exam', {
-      date: doubleTaskDueDate.value,
-      subject: doubleTaskSubjectName.value,
-    });
-  }
-  if (existing.type) {
-    return t('tasks.confirm_duplicate.description_with_type', {
-      date: doubleTaskDueDate.value,
-      type: t(`tasks.types.${existing.type}`),
-      subject: doubleTaskSubjectName.value,
-    });
-  }
-  return t('tasks.confirm_duplicate.description', {
-    date: doubleTaskDueDate.value,
-    subject: doubleTaskSubjectName.value,
+// A field's error goes as soon as the field is edited; submitting checks again.
+const fieldsOfErrors = [
+  [title, titleError],
+  [description, descriptionError],
+  [dueDate, dueDateError],
+  [[dueDate, latestDate], latestDateError],
+] as const;
+for (const [field, error] of fieldsOfErrors) {
+  watch(field, () => {
+    error.value = '';
   });
-});
-
-const enrolledCourseId = (subjectId: string) =>
-  enrolledCourseForSubjectId(subjectId)?.id ?? '';
-
-watch(
-  subjectSel,
-  (subjectId) => {
-    courseSel.value = enrolledCourseId(subjectId);
-  },
-  { flush: 'sync' },
-);
-
-// A prefilled subject starts out with the member's course, like a picked one.
-if (prefill.subjectId && !courseSel.value) {
-  courseSel.value = enrolledCourseId(prefill.subjectId);
 }
 
-// Subjects can still be loading while the form is open, so the preselection
-// is retried once they arrive - without overwriting an existing choice.
-watch(
-  () => subjectSource.subjects.value,
-  () => {
-    if (!courseSel.value) {
-      courseSel.value = enrolledCourseId(subjectSel.value);
-    }
-  },
-);
+function titleProblem(cleanTitle: string): string {
+  if (!cleanTitle) return t('tasks.errors.title_missing');
+  return cleanTitle.length > TITLE_MAX_LENGTH
+    ? t('tasks.errors.title_too_long', { max: TITLE_MAX_LENGTH })
+    : '';
+}
 
-const submitting = ref(false);
-const submitError = ref('');
+function dueDateProblem(): string {
+  // Old tasks stay editable: the allowed range only applies to a new date.
+  if (dueDateUnchanged.value) return '';
+  const { min, max } = dateLimits.value;
+  if (min && dueDate.value < min) {
+    return isExam.value
+      ? t('tasks.errors.date_too_early')
+      : t('tasks.errors.due_date_too_early');
+  }
+  if (max && dueDate.value > max) {
+    return isExam.value
+      ? t('tasks.errors.date_too_late')
+      : t('tasks.errors.due_date_too_late');
+  }
+  return '';
+}
+
+function latestDateProblem(): string {
+  const { due } = timing.timing.value;
+  if (due.kind !== 'individual') return '';
+  if (due.latest < due.earliest) {
+    return t('tasks.errors.latest_date_too_early');
+  }
+  const { max } = dateLimits.value;
+  return max && due.latest > max ? t('tasks.errors.date_too_late') : '';
+}
+
+/** What is saved, or null with the errors of what is wrong with it set. */
+function validate() {
+  const chosenSubject = subject.validSubject(
+    t('tasks.errors.custom_subject_missing'),
+  );
+  const cleanTitle = title.value.trim();
+  const cleanDescription = description.value.trim();
+
+  titleError.value = titleProblem(cleanTitle);
+  descriptionError.value =
+    cleanDescription.length > DESCRIPTION_MAX_LENGTH
+      ? t('tasks.errors.description_too_long', { max: DESCRIPTION_MAX_LENGTH })
+      : '';
+  dueDateError.value = dueDateProblem();
+  latestDateError.value = latestDateProblem();
+
+  const hasErrors = [
+    titleError,
+    descriptionError,
+    dueDateError,
+    latestDateError,
+    fileQuotaError,
+  ].some((error) => error.value);
+  if (hasErrors || !chosenSubject) return null;
+
+  return {
+    title: cleanTitle,
+    subject: chosenSubject,
+    description: cleanDescription,
+    type: selectedType.value,
+    ...timingPayload(timing.timing.value),
+  };
+}
 
 const queryClient = useQueryClient();
 // The task can show in any list of the group, and the opened one as well.
@@ -357,152 +378,16 @@ const saveTask = useMutation({
   onSuccess: reloadTasks,
 });
 
-const selectableSubjects = computed(() =>
-  selectedType.value === 'dalton'
-    ? subjectSource.daltonSubjects.value
-    : subjectSource.subjects.value,
-);
+const submitting = ref(false);
+const submitError = ref('');
 
-// A subject picked for another type may not be offered for Dalton tasks.
-watch(selectedType, () => {
-  const current = subjectSel.value;
-  if (
-    selectedType.value === 'dalton' &&
-    subjectSource.subjects.value.length > 0 &&
-    current &&
-    current !== OTHER_SUBJECT &&
-    !selectableSubjects.value.some((s) => s.id === current)
-  ) {
-    subjectSel.value = '';
-  }
-});
+/** The task the new one is held back for. */
+const existingTask = shallowRef<ExistingTask | null>(null);
+const showsExisting = ref(false);
 
-const subjectOptions = computed(() => [
-  ...userSubjectsFirst(selectableSubjects.value).map((s) => ({
-    label: subjectLabel(s.name, t, te),
-    value: s.id,
-  })),
-  { label: t('common.select.other'), value: OTHER_SUBJECT },
-]);
-
-const selectedSubject = computed(() =>
-  subjectSource.subjects.value.find((s) => s.id === subjectSel.value),
-);
-
-const selectedSubjectHasCourses = computed(() => {
-  const subject = selectedSubject.value;
-  if (!subject?.courses) return false;
-  return subjectNeedsCourseChoice(subject.category, subject.courses.length);
-});
-
-const courseOptions = computed(() =>
-  (selectedSubject.value?.courses ?? []).map((c) => ({
-    label: courseLabel(c.name, t, te),
-    value: c.id,
-    hint: courseTypeHint(c.courseType, t, te),
-  })),
-);
-
-const now = new Date();
-const minDate = new Date();
-minDate.setDate(now.getDate() - 2);
-minDate.setHours(0, 0, 0, 0);
-
-const maxDate = new Date();
-maxDate.setDate(now.getDate() + 365);
-maxDate.setHours(23, 59, 59, 999);
-
-function isoDateOnlyFromIso(iso: string) {
-  try {
-    const d = new Date(iso);
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}`;
-  } catch {
-    return new Date().toISOString().slice(0, 10);
-  }
-}
-
-const initialDueKey = initial ? isoDateOnlyFromIso(initial.dueDate) : null;
-const minDateLimitKey = isoDateOnlyFromIso(minDate.toISOString());
-const maxDateLimitKey = isoDateOnlyFromIso(maxDate.toISOString());
-const minDateKey = computed(() =>
-  userStore.isSuperadmin ? undefined : minDateLimitKey,
-);
-const maxDateKey = computed(() =>
-  userStore.isSuperadmin ? undefined : maxDateLimitKey,
-);
-
-/** The subject's lessons tell when the task is likely due; a typed name has none. */
-const timingSubject = computed(() =>
-  selectedSubject.value
-    ? {
-        subjectId: selectedSubject.value.id,
-        courseId: selectedSubjectHasCourses.value
-          ? courseSel.value || null
-          : null,
-      }
-    : null,
-);
-
-const timing = useTaskFormTiming({
-  groupId,
-  category: activeCategory,
-  type: selectedType,
-  subject: timingSubject,
-  initialDate:
-    initialDueKey ?? prefill.dueDate ?? isoDateOnlyFromIso(now.toISOString()),
-  dateGiven: !!initial || !!prefill.dueDate,
-  initial: initial ?? prefill,
-  now,
-});
-const draft = useFileDraft(
-  !!initial,
-  groupId,
-  () => activeCategory.value,
-  {
-    title,
-    subject: subjectSel,
-    course: courseSel,
-    selectedType,
-    ...timing.draftFields,
-  },
-  (suggestion, untouched) => {
-    const type = suggestion.type;
-    const compatible =
-      type !== 'dalton' ||
-      !subjectSel.value ||
-      subjectSel.value === OTHER_SUBJECT ||
-      subjectSource.daltonSubjects.value.some((s) => s.id === subjectSel.value);
-    if (
-      type &&
-      compatible &&
-      untouched('selectedType') &&
-      !selectedType.value &&
-      availableTypes.value.includes(type)
-    ) {
-      selectedType.value = type;
-    }
-    timing.applyDraft(suggestion, untouched);
-  },
-);
-const {
-  date,
-  dueDate,
-  latestDate,
-  lessonSlot,
-  timeChoice,
-  periods,
-  isExam,
-  canHaveIndividualDates,
-  individualDatesOn,
-  hasIndividualDates,
-  individualDatesInLessons,
-  lengthMins,
-} = timing;
-const dueDateUnchanged = computed(() => dueDate.value === initialDueKey);
-
+const UNCONFIRMED = { duplicate: false, examConflict: false };
+/** What to create the task in spite of, as long as it stays the same. */
+const confirmed = ref(UNCONFIRMED);
 watch(
   [
     groupId,
@@ -514,186 +399,51 @@ watch(
     dueDate,
   ],
   () => {
-    doubleCheckPassed.value = false;
+    confirmed.value = UNCONFIRMED;
   },
 );
 
-// A field's error goes as soon as the field is edited; submitting checks
-// again. The course error names the subject, so a new subject ends it too.
-const fieldsOfErrors = [
-  [title, titleError],
-  [subjectSel, subjectError],
-  [[subjectSel, courseSel], courseError],
-  [subjectOther, subjectOtherError],
-  [description, descriptionError],
-  [dueDate, dueDateError],
-  [[dueDate, latestDate], latestDateError],
-] as const;
-for (const [field, error] of fieldsOfErrors) {
-  watch(field, () => {
-    error.value = '';
-  });
-}
-
-/**
- * A typed name the group offers after all, in any language or spelling,
- * becomes that subject instead of a detached label.
- */
-function groupSubjectForTypedName(typed: string): Subject | undefined {
-  const lower = typed.toLowerCase();
-  const builtInKey = builtInSubjectKey(typed);
-  return subjectSource.subjects.value.find(
-    (s) =>
-      s.name.toLowerCase() === lower ||
-      s.name === builtInKey ||
-      subjectLabel(s.name, t, te).toLowerCase() === lower,
-  );
-}
-
 async function submit() {
   if (filesUploading.value) return;
-  submitting.value = true;
   submitError.value = '';
-
-  titleError.value = '';
-  subjectError.value = '';
-  courseError.value = '';
-  subjectOtherError.value = '';
-  descriptionError.value = '';
-  dueDateError.value = '';
-  latestDateError.value = '';
-
-  let hasValidationErrors = false;
-  let subject: ItemSubjectDto | null = null;
-
-  if (!subjectSel.value) {
-    subjectError.value = t('tasks.errors.custom_subject_missing');
-    hasValidationErrors = true;
-  } else if (subjectSel.value === OTHER_SUBJECT) {
-    const typed = subjectOther.value.trim();
-    const offered = typed ? groupSubjectForTypedName(typed) : undefined;
-    if (!typed) {
-      subjectOtherError.value = t('tasks.errors.custom_subject_missing');
-      hasValidationErrors = true;
-    } else if (typed.length > CUSTOM_SUBJECT_MAX_LENGTH) {
-      subjectOtherError.value = t('tasks.errors.custom_subject_too_long', {
-        max: CUSTOM_SUBJECT_MAX_LENGTH,
-      });
-      hasValidationErrors = true;
-    } else if (offered) {
-      subject = { subjectId: offered.id, courseId: null };
-    } else {
-      subject = { customName: typed };
-    }
-  } else if (selectedSubjectHasCourses.value && !courseSel.value) {
-    courseError.value = t('tasks.errors.course_missing', {
-      course: subjectLabel(selectedSubject.value?.name ?? '', t, te),
-    });
-    hasValidationErrors = true;
-  } else {
-    subject = {
-      subjectId: subjectSel.value,
-      courseId: selectedSubjectHasCourses.value ? courseSel.value : null,
-    };
-  }
-
-  const cleanTitle = title.value.trim();
-  if (!cleanTitle) {
-    titleError.value = t('tasks.errors.title_missing');
-    hasValidationErrors = true;
-  } else if (cleanTitle.length > TITLE_MAX_LENGTH) {
-    titleError.value = t('tasks.errors.title_too_long', {
-      max: TITLE_MAX_LENGTH,
-    });
-    hasValidationErrors = true;
-  }
-
-  const cleanDesc = description.value.trim();
-  if (cleanDesc.length > DESCRIPTION_MAX_LENGTH) {
-    descriptionError.value = t('tasks.errors.description_too_long', {
-      max: DESCRIPTION_MAX_LENGTH,
-    });
-    hasValidationErrors = true;
-  }
-
-  if (fileQuotaError.value) hasValidationErrors = true;
-
-  // Read as a local day, which `new Date` would take for midnight in UTC.
-  const selectedDate = parseIsoDate(dueDate.value);
-  selectedDate.setHours(23, 59, 0, 0);
-
-  // Old tasks stay editable: the allowed range only applies to a new date.
-  // Superadmins can backdate or schedule tasks freely.
-  if (!dueDateUnchanged.value && !userStore.isSuperadmin) {
-    if (selectedDate < minDate) {
-      dueDateError.value =
-        activeCategory.value === 'exam'
-          ? t('tasks.errors.date_too_early')
-          : t('tasks.errors.due_date_too_early');
-      hasValidationErrors = true;
-    } else if (selectedDate > maxDate) {
-      dueDateError.value =
-        activeCategory.value === 'exam'
-          ? t('tasks.errors.date_too_late')
-          : t('tasks.errors.due_date_too_late');
-      hasValidationErrors = true;
-    }
-  }
-
-  const { due } = timing.timing.value;
-  if (due.kind === 'individual') {
-    if (due.latest < due.earliest) {
-      latestDateError.value = t('tasks.errors.latest_date_too_early');
-      hasValidationErrors = true;
-    } else if (!userStore.isSuperadmin && due.latest > maxDateLimitKey) {
-      latestDateError.value = t('tasks.errors.date_too_late');
-      hasValidationErrors = true;
-    }
-  }
-
-  if (hasValidationErrors || !subject) {
+  const task = validate();
+  if (!task) {
     haptic('error');
-    submitting.value = false;
     return;
   }
 
-  const payload = {
-    title: cleanTitle,
-    subject,
-    description: cleanDesc,
-    ...timingPayload(timing.timing.value),
-  };
-  const dueAt = selectedDate.toISOString();
+  // Read as a local day, which `new Date` would take for midnight in UTC.
+  const dueAt = parseIsoDate(dueDate.value);
+  dueAt.setHours(23, 59, 0, 0);
 
+  submitting.value = true;
   try {
     if (initial) {
       await saveTask.mutateAsync({
         id: initial.id,
         body: {
-          ...payload,
-          type: selectedType.value,
-          ...(dueDateUnchanged.value ? {} : { dueDate: dueAt }),
+          ...task,
+          ...(dueDateUnchanged.value ? {} : { dueDate: dueAt.toISOString() }),
         },
       });
     } else {
       await createTask.mutateAsync({
-        ...payload,
-        dueDate: dueAt,
+        ...task,
+        dueDate: dueAt.toISOString(),
         category: activeCategory.value,
-        type: selectedType.value,
         // An existing task's files are changed through their own endpoints.
         attachmentIds: formFiles.value.map((file) => file.id),
-        confirmDuplicate: doubleCheckPassed.value,
-        confirmExamConflict: examConflictPassed.value,
+        confirmDuplicate: confirmed.value.duplicate,
+        confirmExamConflict: confirmed.value.examConflict,
       });
     }
 
     emit('success');
   } catch (e: unknown) {
-    const existing = existingTaskToConfirm(e);
+    const existing = existingTaskOf(e);
     if (existing) {
-      doubleTaskOriginalItem.value = existing;
-      showDoubleTaskConfirm.value = true;
+      existingTask.value = existing;
+      showsExisting.value = true;
       return;
     }
     // An upload left in the form past its claim window has to be added
@@ -708,31 +458,30 @@ async function submit() {
 }
 
 /** The task a refused create asks the user to look at before going on. */
-function existingTaskToConfirm(e: unknown): Task | undefined {
-  if (!(e instanceof ApiError)) return undefined;
+function existingTaskOf(e: unknown): ExistingTask | null {
+  if (!(e instanceof ApiError)) return null;
   if (e.code === 'DUPLICATE_ITEM' && e.body?.duplicate) {
-    examConflictShown.value = false;
-    return e.body.duplicate;
+    return { task: e.body.duplicate, isExamConflict: false };
   }
   if (e.code === 'EXAM_CONFLICT' && e.body?.conflict) {
-    examConflictShown.value = true;
-    return e.body.conflict;
+    return { task: e.body.conflict, isExamConflict: true };
   }
-  return undefined;
+  return null;
 }
 
-async function confirmDoubleTaskSubmit() {
-  if (examConflictShown.value) examConflictPassed.value = true;
-  else doubleCheckPassed.value = true;
-  showDoubleTaskConfirm.value = false;
+async function createAnyway() {
+  confirmed.value = existingTask.value?.isExamConflict
+    ? { ...confirmed.value, examConflict: true }
+    : { ...confirmed.value, duplicate: true };
+  showsExisting.value = false;
   await submit();
 }
 
 function viewExisting() {
-  if (!doubleTaskOriginalItem.value) return;
-  showDoubleTaskConfirm.value = false;
+  if (!existingTask.value) return;
+  showsExisting.value = false;
   emit('cancel');
-  void router.push(taskRoute(groupId.value, doubleTaskOriginalItem.value.id));
+  void router.push(taskRoute(groupId.value, existingTask.value.task.id));
 }
 
 /** What would be lost on closing: text, choices, and a new task's files. */
@@ -740,45 +489,19 @@ const hasUnsavedInput = computed(
   () =>
     title.value !== (initial?.title || '') ||
     description.value !== (initial?.description || '') ||
-    subjectOther.value !== initialSubjectOther ||
+    subjectOther.value !== subject.opened.name ||
     hasUnsavedChoice(choices(), openedChoices, {
       isNew: !initial,
-      ownCourse: enrolledCourseId(subjectSel.value),
+      ownCourse: subject.ownCourseId.value,
     }) ||
     timing.isChanged.value ||
     (!initial && (formFiles.value.length > 0 || filesUploading.value)),
 );
-
-const confirmModal = useConfirmModal();
-// A second cancel while the question is up must not ask again.
-let askingToDiscard = false;
-
-async function requestCancel() {
-  if (askingToDiscard) return;
-  if (hasUnsavedInput.value) {
-    askingToDiscard = true;
-    const discard = await confirmModal.ask({
-      title: t('common.confirm_discard.title'),
-      content: t('common.confirm_discard.description'),
-      submitText: t('common.actions.discard'),
-      danger: true,
-    });
-    askingToDiscard = false;
-    if (!discard) return;
-  }
-  emit('cancel');
-}
+const requestCancel = useFormCancel(hasUnsavedInput, () => emit('cancel'));
 
 const titleInputRef = ref<{ focus: () => void } | null>(null);
-
-// Subjects belong to one group, so choosing another one swaps the whole list.
-watch(groupId, () => {
-  if (subjectSel.value !== OTHER_SUBJECT) subjectSel.value = '';
-  courseSel.value = '';
-});
-
 onMounted(() => {
-  if (prefill.sharedFiles) void addFiles(prefill.sharedFiles);
+  if (prefill.sharedFiles) void files.addFiles(prefill.sharedFiles);
   else if (prefill.focusTitle) focusWithKeyboard(titleInputRef.value);
   else if (initial) titleInputRef.value?.focus();
 });
@@ -849,18 +572,7 @@ const lengthValue = computed({
         />
       </BaseFormGroup>
 
-      <TaskFormFiles
-        :editing="!!initial"
-        :form-files="formFiles"
-        :files-uploading="filesUploading"
-        :file-upload-error="fileQuotaError || fileUploadError"
-        :can-attach-files="canAttachFiles"
-        :can-remove-file="canRemoveFile"
-        :removing-id="removingId"
-        @pick="pickFiles"
-        @scan="scanFiles"
-        @remove="removeFile"
-      />
+      <TaskFormFiles :files="files" :error="fileQuotaError" />
 
       <BaseFormGroup id="type" :label="t('tasks.fields.type')">
         <div
@@ -890,46 +602,7 @@ const lengthValue = computed({
         <BaseInput id="title" ref="titleInputRef" v-model="title" />
       </BaseFormGroup>
 
-      <BaseFormGroup
-        id="subject"
-        :label="t('tasks.fields.subject')"
-        required
-        :error="subjectError"
-      >
-        <BaseSelect
-          id="subject"
-          v-model="subjectSel"
-          :options="subjectOptions"
-        />
-      </BaseFormGroup>
-
-      <BaseFormGroup
-        v-if="selectedSubjectHasCourses"
-        id="courseSel"
-        :label="t('tasks.fields.course')"
-        required
-        :error="courseError"
-      >
-        <BaseSelect
-          id="courseSel"
-          v-model="courseSel"
-          :options="courseOptions"
-        />
-      </BaseFormGroup>
-
-      <BaseFormGroup
-        v-if="subjectSel === OTHER_SUBJECT"
-        id="subjectOther"
-        :label="t('tasks.fields.custom_subject')"
-        required
-        :error="subjectOtherError"
-      >
-        <BaseInput
-          id="subjectOther"
-          v-model="subjectOther"
-          :maxlength="CUSTOM_SUBJECT_MAX_LENGTH"
-        />
-      </BaseFormGroup>
+      <CourseSubjectFields id="subject" :choice="subject" />
 
       <template v-if="canHaveIndividualDates">
         <BaseSwitchRow
@@ -953,8 +626,8 @@ const lengthValue = computed({
           <BaseDatePicker
             id="dueDate"
             v-model="date"
-            :min="minDateKey"
-            :max="maxDateKey"
+            :min="dateLimits.min"
+            :max="dateLimits.max"
             shortcuts
           />
         </BaseFormGroup>
@@ -969,8 +642,8 @@ const lengthValue = computed({
           <BaseDatePicker
             id="latestDate"
             v-model="latestDate"
-            :min="date ?? minDateKey"
-            :max="maxDateKey"
+            :min="date ?? dateLimits.min"
+            :max="dateLimits.max"
             shortcuts
           />
         </BaseFormGroup>
@@ -1013,42 +686,13 @@ const lengthValue = computed({
     </template>
   </BaseModal>
 
-  <BaseModal
-    :title="
-      examConflictShown
-        ? t('tasks.confirm_exam_conflict.title')
-        : t('tasks.confirm_duplicate.title')
-    "
-    :submit-text="t('tasks.actions.view_existing')"
-    :cancel-text="t('tasks.actions.create_anyway')"
-    :open="showDoubleTaskConfirm"
-    sheet
-    :submit="viewExisting"
-    :cancel="confirmDoubleTaskSubmit"
+  <TaskFormDuplicateModal
+    :open="showsExisting"
+    :existing="existingTask"
+    :time-zone="timeZoneOf(groupId)"
     :loading="submitting"
-    @cancel="showDoubleTaskConfirm = false"
-  >
-    <template #content>
-      <p class="mb-4">
-        {{ doubleTaskConfirmMessage }}
-      </p>
-
-      <TaskPreview
-        v-if="doubleTaskOriginalItem"
-        :title="doubleTaskOriginalItem.title"
-        :description="doubleTaskOriginalItem.description"
-        :note="doubleTaskOriginalItem.editorNote"
-        :attachments="doubleTaskOriginalItem.attachments"
-      >
-        <template #meta>
-          <TaskMeta
-            :item="doubleTaskOriginalItem"
-            :time-zone="timeZoneOf(groupId)"
-            show-category
-            exact-date
-          />
-        </template>
-      </TaskPreview>
-    </template>
-  </BaseModal>
+    @view="viewExisting"
+    @create-anyway="createAnyway"
+    @cancel="showsExisting = false"
+  />
 </template>

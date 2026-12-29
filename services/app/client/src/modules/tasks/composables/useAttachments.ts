@@ -1,0 +1,107 @@
+import { ref, shallowReactive, type Ref } from 'vue';
+import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
+import type { Attachment } from '@/modules/tasks/types';
+import { chooseFiles } from '@/modules/tasks/utils/acceptedFiles';
+
+/** What files are attached to, such as a task or a note. */
+interface AttachmentHolder {
+  id: string;
+  attachments: Attachment[];
+}
+
+interface AttachmentsOptions<T> {
+  canAttachFiles: Readonly<Ref<boolean>>;
+  uploadFiles: (files: File[], holder: T) => Promise<unknown>;
+  removeAttachment: (
+    holderId: string,
+    attachmentId: string,
+  ) => Promise<unknown>;
+}
+
+/** Adding files to a task or note, showing and deleting them, and the menu a file opens. */
+export function useAttachments<T extends AttachmentHolder>({
+  canAttachFiles,
+  uploadFiles,
+  removeAttachment,
+}: AttachmentsOptions<T>) {
+  const fileViewerModal = useFileViewerModal();
+
+  /** Closed, it keeps its file, so its entries stay as they are on the way out. */
+  const fileMenu = shallowReactive({
+    visible: false,
+    x: 0,
+    y: 0,
+    holder: null as T | null,
+    file: null as Attachment | null,
+  });
+  const infoFile = ref<Attachment | null>(null);
+
+  function openFileMenu(event: MouseEvent, holder: T, file: Attachment) {
+    fileMenu.holder = holder;
+    fileMenu.file = file;
+    fileMenu.x = event.clientX;
+    fileMenu.y = event.clientY;
+    fileMenu.visible = true;
+  }
+
+  function closeFileMenu() {
+    fileMenu.visible = false;
+  }
+
+  function openFileInfo() {
+    closeFileMenu();
+    infoFile.value = fileMenu.file;
+  }
+
+  function addFiles(holder: T, files: File[]) {
+    if (!files.length || !canAttachFiles.value) return;
+    void uploadFiles(files, holder);
+  }
+
+  /** Adds to what the menu's file belongs to, unless told otherwise. */
+  async function pickFiles(holder = fileMenu.holder) {
+    if (!holder || !canAttachFiles.value) return;
+    closeFileMenu();
+    addFiles(holder, await chooseFiles());
+  }
+
+  async function deleteFile() {
+    const { holder, file } = fileMenu;
+    if (!holder || !file) return;
+    closeFileMenu();
+    await removeAttachment(holder.id, file.id);
+  }
+
+  // The viewer grows out of the tile it was opened from and shrinks back into
+  // it, so it has to find that tile again, also after paging to another file.
+  const fileTile = (holderId: string, index: number) =>
+    document.querySelector<HTMLElement>(
+      `[data-task-files="${CSS.escape(holderId)}"] [data-file-index="${index}"]`,
+    );
+
+  function openFile(holder: T, index: number) {
+    fileViewerModal.show(
+      holder.attachments,
+      index,
+      (tileIndex) => fileTile(holder.id, tileIndex),
+      // The viewer carries no context of its own, so it is handed the same menu
+      // the tiles open on a right click, bound to the file it is showing.
+      (event, fileIndex) => {
+        const file = holder.attachments[fileIndex];
+        if (file) openFileMenu(event, holder, file);
+      },
+    );
+  }
+
+  return {
+    fileMenu,
+    openFileMenu,
+    closeFileMenu,
+    infoFile,
+    openFileInfo,
+    openFile,
+    addFiles,
+    pickFiles,
+    deleteFile,
+  };
+}

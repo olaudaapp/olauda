@@ -5,6 +5,7 @@ import {
 } from 'vue-router';
 import { useGroups } from './useGroups';
 import type { PermissionKey } from '@/modules/groups/types';
+import { grantsAny } from '@/modules/groups/utils/permissions';
 
 /**
  * Runs a group-bound action from anywhere in the app. Outside a group page it
@@ -21,15 +22,15 @@ export function useGroupAction() {
     preferredGroupId = contextGroupId.value,
   ): string | null {
     if (!permission) return preferredGroupId;
-    const grants = (groupId: string | null) =>
-      !!findGroup(groupId)?.effectivePermissions.some((key) =>
-        Array.isArray(permission)
-          ? permission.includes(key)
-          : key === permission,
-      );
-    if (grants(preferredGroupId)) return preferredGroupId;
-    if (grants(contextGroupId.value)) return contextGroupId.value;
-    return userGroups.value.find((group) => grants(group.id))?.id ?? null;
+    const candidates = [
+      findGroup(preferredGroupId),
+      findGroup(contextGroupId.value),
+      ...userGroups.value,
+    ];
+    return (
+      candidates.find((group) => group && grantsAny(group, permission))?.id ??
+      null
+    );
   }
 
   /**

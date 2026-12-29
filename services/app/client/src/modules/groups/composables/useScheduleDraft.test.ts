@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AbWeeks, Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { useScheduleDraft } from './useScheduleDraft';
+import { lastUsedSlot } from '@/modules/schedule/utils/lesson';
 
 const lesson = (id: string, slot: number, duration = 1): Lesson => ({
   id,
@@ -127,13 +128,13 @@ describe('useScheduleDraft', () => {
 
   it('knows the last period a lesson fills', () => {
     const draft = useScheduleDraft();
-    expect(draft.lastUsedSlot.value).toBe(1);
+    expect(lastUsedSlot(draft.lessons.value)).toBe(1);
 
     draft.load({
       lessons: [lesson('a', 1), lesson('b', 5, 2)],
       ...frame,
     });
-    expect(draft.lastUsedSlot.value).toBe(6);
+    expect(lastUsedSlot(draft.lessons.value)).toBe(6);
   });
 
   it('has school on the days picked and on every day with a lesson', () => {

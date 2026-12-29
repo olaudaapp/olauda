@@ -2,19 +2,15 @@ import { computed, type Ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useQueries, useQuery } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import type { Holiday, Substitution } from '@/modules/schedule/types';
+import { useHolidays } from '@/modules/schedule/composables/useHolidays';
+import type { Substitution } from '@/modules/schedule/types';
 import {
-  holidaysQuery,
   scheduleQuery,
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
 import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
-import {
-  addDays,
-  isoDate,
-  mondayOf,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
+import { mondayOf } from '@/modules/schedule/utils/weekday';
 import type { LessonCalendar } from '@/modules/tasks/utils/dueLesson';
 
 const NO_SUBSTITUTIONS: readonly Substitution[] = [];
@@ -54,12 +50,10 @@ export function useTaskFormCalendar(
       isoDate(mondayOf(parseIsoDate(pickedDate.value))),
     ]),
   ]);
-  const years = computed(() => [
-    ...new Set([
-      now.getFullYear(),
-      lastDayAhead.getFullYear(),
-      parseIsoDate(pickedDate.value).getFullYear(),
-    ]),
+  const { holidays } = useHolidays(groupId, () => [
+    now.getFullYear(),
+    lastDayAhead.getFullYear(),
+    parseIsoDate(pickedDate.value).getFullYear(),
   ]);
 
   const schedule = useQuery(computed(() => scheduleQuery(groupId.value)));
@@ -68,10 +62,6 @@ export function useTaskFormCalendar(
       weekStarts.value.map((weekStart) =>
         substitutionsQuery(groupId.value, { from: weekStart, to: weekStart }),
       ),
-  });
-  const holidayResults = useQueries({
-    queries: () =>
-      years.value.map((year) => holidaysQuery(groupId.value, year)),
   });
 
   const substitutionsByWeek = computed(
@@ -82,9 +72,6 @@ export function useTaskFormCalendar(
           substitutionResults.value[index]?.data ?? NO_SUBSTITUTIONS,
         ]),
       ),
-  );
-  const holidays = computed<Holiday[]>(() =>
-    holidayResults.value.flatMap((result) => result.data ?? []),
   );
 
   return computed<LessonCalendar>(() => ({

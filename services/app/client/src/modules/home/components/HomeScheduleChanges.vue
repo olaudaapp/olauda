@@ -3,12 +3,16 @@ import { computed } from 'vue';
 import { I18nT, useI18n } from 'vue-i18n';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
-import { lessonLastSlot, lessonSpan } from '@/modules/schedule/utils/lesson';
+import {
+  lessonSpan,
+  lessonsSlotRange,
+  periodsLabel,
+} from '@/modules/schedule/utils/lesson';
 import {
   replacedDetails,
   upcomingChanges,
 } from '@/modules/schedule/utils/scheduleChanges';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import type { Lesson } from '@/modules/schedule/types';
 import HomeSection from './HomeSection.vue';
@@ -45,13 +49,13 @@ const dateOf = (lesson: Lesson) =>
   isoDate(dateOfDay(lesson.day, schoolWeek.value));
 
 const periodLabel = (lesson: Lesson) => {
-  const span = lessonSpan(lesson);
-  if (span === 1) return t('schedule.period', { slot: lesson.slot });
-  const last = lessonLastSlot(lesson);
-  if (span === 2) {
-    return t('schedule.double_period', { first: lesson.slot, last });
-  }
-  return t('schedule.periods', { first: lesson.slot, last });
+  const range = lessonsSlotRange([lesson]);
+  return lessonSpan(lesson) === 2
+    ? t('schedule.double_period', {
+        first: range.firstSlot,
+        last: range.lastSlot,
+      })
+    : periodsLabel(range, t);
 };
 
 const replacedBy = (lesson: Lesson) =>
@@ -100,6 +104,7 @@ const scheduleRoute = computed(() => {
           >
             <I18nT
               v-if="change.room !== change._original?.room"
+              scope="global"
               keypath="schedule.room_change"
               tag="span"
             >

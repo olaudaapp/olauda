@@ -3,6 +3,7 @@ import { useEventListener } from '@vueuse/core';
 import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { growWhilePressed, type PressGrowth } from '@/common/utils/pressGrowth';
 import {
+  findTouch,
   HOLD_TOLERANCE,
   rubberBand,
   SCROLL_EDGE_STIFFNESS,
@@ -577,13 +578,10 @@ export function useDragReorder(
     window.addEventListener('scroll', onScrollWhilePending, true);
   }
 
-  function touchOf(event: TouchEvent, id: number) {
-    return Array.from(event.changedTouches).find((t) => t.identifier === id);
-  }
-
   function onTouchMove(event: TouchEvent) {
     const id = gesture ? gesture.id : pending?.id;
-    const touch = id === undefined ? undefined : touchOf(event, id);
+    const touch =
+      id === undefined ? undefined : findTouch(event.changedTouches, id);
     if (!touch) return;
 
     pointerX = touch.clientX;
@@ -605,7 +603,7 @@ export function useDragReorder(
 
   function onTouchEnd(event: TouchEvent) {
     const id = gesture ? gesture.id : pending?.id;
-    if (id === undefined || !touchOf(event, id)) return;
+    if (id === undefined || !findTouch(event.changedTouches, id)) return;
 
     if (gesture && event.cancelable) event.preventDefault();
 

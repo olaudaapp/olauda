@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import type { ScheduleNowLabel, ScheduleRow } from '@/modules/schedule/types';
+import { formatSlotRange } from '@/modules/schedule/utils/lesson';
 
 withDefaults(
   defineProps<{
@@ -55,11 +56,7 @@ const { t } = useI18n();
       {{ row.slot }}
     </span>
     <span v-if="row.kind === 'cancelled'" class="text-lg font-bold">
-      {{
-        row.firstSlot === row.lastSlot
-          ? row.firstSlot
-          : `${row.firstSlot}–${row.lastSlot}`
-      }}
+      {{ formatSlotRange(row) }}
     </span>
     <button
       v-else-if="row.gridRow === nowLabel?.gridRow && nowLabel.toggleable"

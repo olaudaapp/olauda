@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ImageUp } from '@lucide/vue';
 import { useLeaveGuard } from '@/common/composables/useLeaveGuard';
-import { useConfirmModal } from '@/shell/stores/useConfirmModal';
+import { useConfirmDiscard } from '@/shell/composables/useConfirmDiscard';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
@@ -81,15 +81,7 @@ const { saving, save: saveDraft } = useScheduleDraftSave(
 /** Every change to the draft is a step in its history, and undone ones are no loss. */
 const hasUnsavedDraft = computed(() => isEditing.value && draft.canUndo.value);
 
-const confirmModal = useConfirmModal();
-const confirmDiscardDraft = () =>
-  confirmModal.ask({
-    title: t('common.confirm_discard.title'),
-    content: t('common.confirm_discard.description'),
-    submitText: t('common.actions.discard'),
-    danger: true,
-  });
-
+const confirmDiscardDraft = useConfirmDiscard();
 useLeaveGuard(hasUnsavedDraft, confirmDiscardDraft);
 
 function startEditing() {

@@ -1,26 +1,17 @@
-import { useRouter, type RouteRecordName } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { groupSwitchRoute } from '@/modules/groups/utils/routes';
 
 /**
  * Switching groups is plain navigation: the group lives in the URL. On a
- * group page the same page of the other group opens, elsewhere `fallback`.
+ * group page the same page of the other group opens, elsewhere its home page.
  */
 export function useOpenGroup() {
   const router = useRouter();
 
-  function openGroupRoute(
-    groupId: string,
-    fallback: RouteRecordName = 'group-home',
-  ) {
-    return groupSwitchRoute(router.currentRoute.value, groupId, fallback);
-  }
+  const openGroup = (groupId: string) =>
+    router.push(
+      groupSwitchRoute(router.currentRoute.value, groupId, 'group-home'),
+    );
 
-  function openGroup(
-    groupId: string,
-    fallback: RouteRecordName = 'group-home',
-  ) {
-    return router.push(openGroupRoute(groupId, fallback));
-  }
-
-  return { openGroup, openGroupRoute };
+  return { openGroup };
 }

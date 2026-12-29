@@ -241,12 +241,12 @@ function adderOf(type: ToastType) {
 
 const error = adderOf('error');
 
+const toasts = readonly(state.toasts) as unknown as readonly Toast[];
+
 /**
  * Shows a regular toast when called, `toast(message)`; its other kinds and
  * the stack's controls hang off it, as in `toast.error(message)`.
  */
-const toasts = readonly(state.toasts) as unknown as readonly Toast[];
-
 const toast = Object.assign(adderOf('regular'), {
   error,
   progress,

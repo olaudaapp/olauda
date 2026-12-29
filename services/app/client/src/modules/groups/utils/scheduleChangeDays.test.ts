@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AbWeek, Lesson, Substitution } from '@/modules/schedule/types';
 import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 import {
   changeDayHeading,
   scheduleChangeDays,

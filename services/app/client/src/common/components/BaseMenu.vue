@@ -1,27 +1,13 @@
 <script setup lang="ts">
-import {
-  computed,
-  ref,
-  provide,
-  inject,
-  watch,
-  nextTick,
-  onBeforeUnmount,
-} from 'vue';
-import { useEventListener, useTimeoutFn } from '@vueuse/core';
+import { computed, ref, watch } from 'vue';
+import { useEventListener } from '@vueuse/core';
 import { useScrollFade } from '@/common/composables/useScrollFade';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useMenuDragRelease } from '@/common/composables/useMenuDragRelease';
+import { useMenuSheetViews } from '@/common/composables/useMenuSheetViews';
+import { useNativeMenu } from '@/common/composables/useNativeMenu';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { ChevronLeft } from '@lucide/vue';
-import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
-import {
-  canShowNativeMenus,
-  describeNativeMenu,
-  NATIVE_MENU_KEY,
-  showNativeMenu,
-  type NativeMenuSession,
-} from '@/common/utils/nativeMenu';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -53,76 +39,20 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'cancel'): void;
   (e: 'close'): void;
-  (e: 'after-leave'): void;
 }>();
 
 const isMobile = useIsMobileViewport();
 
-// ─── The system's menu ───────────────────────────────────────────────────────
-
-/*
- * In the iOS app the menu shows as the system's own wherever its content
- * fits one (nativeMenu.ts), decided anew each time it opens: the content
- * renders out of sight first, and is read from there. A submenu's menu, inside
- * another one, follows the web menu it belongs to.
- */
-const isSubmenuMenu = inject(NATIVE_MENU_KEY, undefined) !== undefined;
-type Presentation = 'reading' | 'native' | 'web';
-const presentation = ref<Presentation>('web');
-const isNative = computed(() => presentation.value !== 'web');
-provide(NATIVE_MENU_KEY, isNative);
+const { isNative, contentEl: nativeContentEl } = useNativeMenu(
+  () => props.open,
+  {
+    title: () => props.title,
+    cancel: () => emit('cancel'),
+    close: () => emit('close'),
+  },
+);
 /** Open as the web's menu, on screen. */
 const isWebOpen = computed(() => props.open && !isNative.value);
-
-const nativeContentEl = ref<HTMLElement | null>(null);
-let nativeSession: NativeMenuSession | null = null;
-
-async function openNatively() {
-  presentation.value = 'reading';
-  await nextTick();
-  if (!props.open || presentation.value !== 'reading') return;
-  const content =
-    nativeContentEl.value && describeNativeMenu(nativeContentEl.value);
-  if (!content) {
-    presentation.value = 'web';
-    return;
-  }
-  presentation.value = 'native';
-  const session = showNativeMenu(content, props.title);
-  nativeSession = session;
-  const picked = await session.picked;
-  // Closed, or opened again, in the meantime.
-  if (nativeSession !== session) return;
-  nativeSession = null;
-  const target = picked ? content.targets.get(picked) : undefined;
-  if (target?.isConnected) target.click();
-  // An item's handler closes the menu, unless the web one stays open after
-  // it; the system's menu has closed either way.
-  await nextTick();
-  if (props.open && !nativeSession && presentation.value === 'native') {
-    if (!target) emit('cancel');
-    emit('close');
-  }
-}
-
-watch(
-  () => props.open,
-  (open) => {
-    if (open) {
-      if (!isSubmenuMenu && canShowNativeMenus()) void openNatively();
-      return;
-    }
-    nativeSession?.dismiss();
-    nativeSession = null;
-    if (isNative.value) {
-      presentation.value = 'web';
-      emit('after-leave');
-    }
-  },
-  { immediate: true },
-);
-
-onBeforeUnmount(() => nativeSession?.dismiss());
 
 const desktopMenuCardRef = ref<{ menuEl: HTMLElement | null } | null>(null);
 const sheetComponentRef = ref<{ sheetEl: HTMLElement | null } | null>(null);
@@ -211,91 +141,20 @@ useEventListener(
   { capture: true, passive: true },
 );
 
-interface StackEntry {
-  id: string;
-  label: string;
-}
-
-const viewStack = ref<StackEntry[]>([{ id: 'root', label: '' }]);
-const activeViewId = computed(() => viewStack.value.at(-1)!.id);
-const isAtRoot = computed(() => viewStack.value.length <= 1);
-const sheetTitle = computed(() =>
-  isAtRoot.value ? props.title : viewStack.value.at(-1)!.label || props.title,
-);
-const submenuTarget = ref<HTMLElement | null>(null);
-
-function pushView(id: string, label: string) {
-  viewStack.value = [...viewStack.value, { id, label }];
-}
-function popView() {
-  if (viewStack.value.length > 1) {
-    viewStack.value = viewStack.value.slice(0, -1);
-  }
-}
-
-provide(MENU_SHEET_KEY, { activeViewId, pushView, popView, submenuTarget });
-
-const menuHeight = ref<number | 'auto'>('auto');
-const rootViewEl = ref<HTMLElement | null>(null);
-const subViewEl = ref<HTMLElement | null>(null);
-
-watch(activeViewId, async (newId, oldId) => {
-  if (!isMobile.value) return;
-  if (newId === oldId || !props.open) return;
-
-  const container = rootViewEl.value?.parentElement;
-  if (!container || !rootViewEl.value || !subViewEl.value) return;
-
-  const startHeight = container.getBoundingClientRect().height;
-  menuHeight.value = startHeight;
-
-  void container.offsetHeight;
-
-  await nextTick();
-
-  requestAnimationFrame(() => {
-    const targetEl = newId === 'root' ? rootViewEl.value : subViewEl.value;
-    if (targetEl) {
-      const targetHeight = targetEl.getBoundingClientRect().height;
-      menuHeight.value = targetHeight;
-
-      setTimeout(() => {
-        if (menuHeight.value === targetHeight) {
-          menuHeight.value = 'auto';
-        }
-      }, 350);
-    }
-  });
-});
-
-// Back to the root view once the sheet has closed; a reopen in the meantime
-// keeps the view it shows.
-const { start: resetViewAfterClose, stop: keepView } = useTimeoutFn(
-  () => {
-    viewStack.value = [{ id: 'root', label: '' }];
-    menuHeight.value = 'auto';
-  },
-  300,
-  { immediate: false },
-);
-
-watch(
-  () => props.open,
-  (newOpen) => {
-    if (newOpen) keepView();
-    else if (isMobile.value) resetViewAfterClose();
-  },
-);
+const {
+  activeViewId,
+  activeLabel,
+  isAtRoot,
+  popView,
+  submenuTarget,
+  rootViewEl,
+  subViewEl,
+  height: viewHeight,
+  isInActiveView,
+} = useMenuSheetViews(() => props.open, isMobile);
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([tabindex="-1"]), select, textarea, [tabindex]:not([tabindex="-1"])';
-
-function isInActiveView(el: HTMLElement) {
-  if (!isMobile.value) return true;
-  const hiddenView =
-    activeViewId.value === 'root' ? subViewEl.value : rootViewEl.value;
-  return !hiddenView?.contains(el);
-}
 
 // Arrow keys move through the items in a loop.
 function handleKeydown(e: KeyboardEvent) {
@@ -361,7 +220,6 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
     :aria-label="title"
     :aria-orientation="role === 'menu' ? 'vertical' : undefined"
     tabindex="-1"
-    @after-leave="emit('after-leave')"
   >
     <div
       ref="desktopScrollEl"
@@ -384,7 +242,6 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
     :aria-orientation="role === 'menu' ? 'vertical' : undefined"
     tabindex="-1"
     @cancel="startClose"
-    @after-leave="emit('after-leave')"
   >
     <!-- Pulled up over the sheet scroller's top padding, so content scrolls
          up under the drag handle like in BaseModal's sheet. The sticky header
@@ -406,12 +263,11 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
           class="inset-x-0 -top-6 -bottom-1"
         />
 
-        <!-- Styled like the email heading of AccountMenu's sheet. -->
         <div
           v-if="title"
           class="px-4 pb-2 text-center font-semibold text-base text-on-ghost truncate"
         >
-          {{ sheetTitle }}
+          {{ activeLabel || title }}
         </div>
 
         <div
@@ -434,13 +290,13 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
 
       <div
         class="relative overflow-hidden transition-[height] duration-300 ease-glide will-change-[height]"
-        :style="{ height: menuHeight === 'auto' ? 'auto' : `${menuHeight}px` }"
+        :style="{ height: viewHeight === 'auto' ? 'auto' : `${viewHeight}px` }"
       >
         <div
           ref="rootViewEl"
           class="w-full transition-all duration-300 ease-glide"
           :class="
-            activeViewId === 'root'
+            isAtRoot
               ? 'relative translate-x-0 opacity-100 pointer-events-auto'
               : 'absolute top-0 left-0 -translate-x-8 opacity-0 pointer-events-none'
           "
@@ -454,7 +310,7 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
           ref="subViewEl"
           class="w-full transition-all duration-300 ease-glide"
           :class="
-            activeViewId !== 'root'
+            !isAtRoot
               ? 'relative translate-x-0 opacity-100 pointer-events-auto'
               : 'absolute top-0 left-0 translate-x-8 opacity-0 pointer-events-none'
           "

@@ -3,50 +3,18 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
 import { ChevronRight } from '@lucide/vue';
+import { useDailyCharts } from '@/modules/admin/composables/useDailyCharts';
 import { dailyActivityQuery } from '@/modules/admin/utils/adminQueries';
-import { localMidnight } from '@/modules/admin/utils/emailActivity';
-import type { DailyMetric } from '@/modules/admin/types';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartGrid from './AdminChartGrid.vue';
-import AdminTimeSeriesChart, {
-  type SeriesSummary,
-} from './AdminTimeSeriesChart.vue';
+import AdminTimeSeriesChart from './AdminTimeSeriesChart.vue';
 
-const CHARTS: readonly {
-  metric: DailyMetric;
-  i18nKey: string;
-  summary: SeriesSummary;
-}[] = [
-  { metric: 'activeUsers', i18nKey: 'active_users', summary: 'average' },
-  { metric: 'appOpens', i18nKey: 'app_opens', summary: 'total' },
-];
-
-const { t, n } = useI18n();
+const { t } = useI18n();
 const query = useQuery(dailyActivityQuery());
-
 const days = computed(() => query.data.value ?? []);
-const timestamps = computed(() => days.value.map((d) => localMidnight(d.day)));
-
-const formatCount = (value: number) => n(value, { maximumFractionDigits: 1 });
-
-const charts = computed(() =>
-  CHARTS.map((chart) => {
-    const title = t(`admin.charts.${chart.i18nKey}`);
-    return {
-      key: chart.i18nKey,
-      title,
-      summary: chart.summary,
-      series: [
-        {
-          label: title,
-          points: days.value.map((d, i) => ({
-            timestamp: timestamps.value[i]!,
-            value: d[chart.metric],
-          })),
-        },
-      ],
-    };
-  }),
+const { charts, start, end, formatCount } = useDailyCharts(
+  ['activeUsers', 'appOpens'],
+  () => days.value,
 );
 </script>
 
@@ -83,8 +51,8 @@ const charts = computed(() =>
           v-else
           :title="chart.title"
           :series="chart.series"
-          :start="timestamps[0] ?? 0"
-          :end="timestamps.at(-1) ?? 0"
+          :start="start"
+          :end="end"
           :format="formatCount"
           daily
           whole

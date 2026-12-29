@@ -6,9 +6,9 @@ import AdminTimeSeriesChart, {
 } from '@/modules/admin/components/AdminTimeSeriesChart.vue';
 import {
   METRICS_RANGES,
-  isMetricsRange,
   useServerMetrics,
 } from '@/modules/admin/composables/useServerMetrics';
+import type { MetricsRange } from '@/modules/admin/types';
 import {
   formatByteRate,
   formatByteSize,
@@ -29,10 +29,6 @@ const { range, metrics, loading, failed, setRange, load } = useServerMetrics();
 const rangeItems = computed(() =>
   METRICS_RANGES.map((id) => ({ id, label: t(`admin.server.ranges.${id}`) })),
 );
-
-function onRangeChange(id: string) {
-  if (isMetricsRange(id)) void setRange(id);
-}
 
 const formatRate = (value: number) => formatByteRate(value, locale.value);
 
@@ -75,7 +71,7 @@ const charts = computed<MetricChart[]>(() => {
       :items="rangeItems"
       :active-id="range"
       :label="t('admin.server.range')"
-      @change="onRangeChange"
+      @change="(range) => setRange(range as MetricsRange)"
     />
 
     <BaseLoadError v-if="failed" @retry="load">

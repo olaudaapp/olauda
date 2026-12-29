@@ -15,6 +15,7 @@ import { optionElementId } from '@/modules/search/utils/sections';
 import SearchDialog from './SearchDialog.vue';
 import SearchHeaderOverlay from './SearchHeaderOverlay.vue';
 import SearchResults from './SearchResults.vue';
+import { allFinished } from '@/common/utils/motion';
 
 const emit = defineEmits<{ cancel: [] }>();
 
@@ -91,7 +92,7 @@ watchPostEffect((onCleanup) => {
     .filter((animation) => animation instanceof CSSTransition);
   let cancelled = false;
   onCleanup(() => (cancelled = true));
-  void Promise.allSettled(exits.map((exit) => exit.finished)).then(() => {
+  void allFinished(exits).then(() => {
     if (!cancelled) search.onHidden();
   });
 });

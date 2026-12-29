@@ -1,17 +1,12 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useQueries } from '@tanstack/vue-query';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { Holiday } from '@/modules/schedule/types';
 import { schoolWeekFrom } from '@/modules/schedule/utils/freeDays';
 import { holidayOn, isSchoolHolidays } from '@/modules/schedule/utils/holidays';
-import { holidaysQuery } from '@/modules/schedule/utils/scheduleQueries';
-import {
-  addDays,
-  DAYS_PER_WEEK,
-  isoDate,
-  mondayOf,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate } from '@/common/utils/isoDate';
+import { DAYS_PER_WEEK, mondayOf } from '@/modules/schedule/utils/weekday';
+import { useHolidays } from './useHolidays';
 
 /** No summer holidays last longer, so the first week lies within them. */
 const LONGEST_HOLIDAYS_WEEKS = 14;
@@ -44,9 +39,7 @@ export function useSchoolWeeks(
     const first = today.getFullYear();
     return Array.from({ length: last - first + 1 }, (_, i) => first + i);
   });
-  const results = useQueries({
-    queries: () => years.value.map((year) => holidaysQuery(groupId, year)),
-  });
+  const { holidays, isPending } = useHolidays(groupId, years);
 
   const format = computed(
     () =>
@@ -59,18 +52,17 @@ export function useSchoolWeeks(
       : `${format.value.format(first)} – ${format.value.format(last)}`;
 
   return computed<SchoolWeek[]>(() => {
-    if (results.value.some(({ isPending }) => isPending)) return [];
-    const holidays = results.value.flatMap(({ data }) => data ?? []);
+    if (isPending.value) return [];
     const days = toValue(schoolDays);
     const thisMonday = isoDate(mondayOf(today));
-    const firstMonday = schoolWeekFrom(today, holidays, days);
+    const firstMonday = schoolWeekFrom(today, holidays.value, days);
 
     return Array.from({ length: toValue(count) }, (_, week) => {
       const start = addDays(firstMonday, week * DAYS_PER_WEEK);
       const monday = isoDate(start);
       const dates = days.map((day) => addDays(start, day - 1));
       const off = dates.flatMap(
-        (date) => holidayOn(holidays, isoDate(date)) ?? [],
+        (date) => holidayOn(holidays.value, isoDate(date)) ?? [],
       );
       return {
         monday,

@@ -38,6 +38,7 @@ export function useEventStream(
   );
 
   let source: EventStreamConnection | null = null;
+  let isDisposed = false;
   let retryDelay = RETRY_FIRST_DELAY_MS;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -73,7 +74,7 @@ export function useEventStream(
         // Offline or the API restarting: tried again after the next delay.
       }
     }
-    if (target.value) connect(target.value);
+    if (target.value && !isDisposed) connect(target.value);
   }
 
   function scheduleReconnect(refused: boolean): void {
@@ -100,5 +101,8 @@ export function useEventStream(
     },
     { immediate: true },
   );
-  onScopeDispose(disconnect);
+  onScopeDispose(() => {
+    isDisposed = true;
+    disconnect();
+  });
 }

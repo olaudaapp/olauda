@@ -22,8 +22,6 @@ const USER_SORTS = [
   'email',
 ] as const satisfies readonly UserSort[];
 
-const SORT_ORDERS = ['asc', 'desc'] as const satisfies readonly SortOrder[];
-
 export function useAdminUsers() {
   const { t } = useI18n();
 
@@ -43,7 +41,6 @@ export function useAdminUsers() {
     rules: {
       status: USER_STATUS_FILTERS,
       sort: USER_SORTS,
-      order: SORT_ORDERS,
     },
     ascendingSorts: ['email'],
     loadErrorMessage: (error) =>

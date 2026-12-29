@@ -1,6 +1,6 @@
-import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { GroupMember, MemberRole } from '@/modules/groups/types';
+import { ROLE_LABELS } from '@/modules/groups/utils/roles';
 
 const MEMBER_ROLES: readonly MemberRole[] = [
   'user',
@@ -17,20 +17,15 @@ export function isMemberRole(value: string): value is MemberRole {
 export function useGroupMemberRoles() {
   const { t } = useI18n();
 
-  const roleLabels = computed<Record<MemberRole, string>>(() => ({
-    owner: t('groups.roles.owner'),
-    admin: t('groups.roles.admin'),
-    moderator: t('groups.roles.moderator'),
-    user: t('groups.roles.member'),
-  }));
+  const roleLabel = (role: MemberRole) => t(ROLE_LABELS[role]);
 
   function roleOptionsFor(member: GroupMember) {
     return MEMBER_ROLES.map((role) => ({
-      label: roleLabels.value[role],
+      label: roleLabel(role),
       value: role,
       disabled: role !== member.role && !member.assignableRoles.includes(role),
     }));
   }
 
-  return { roleLabels, roleOptionsFor };
+  return { roleLabel, roleOptionsFor };
 }

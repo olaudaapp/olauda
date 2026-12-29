@@ -1,10 +1,6 @@
 import type { DueTimeDto, IndividualDatesDto } from '@/api/schema';
 import type { Task, TaskType } from '@/modules/tasks/types';
-import {
-  addDays,
-  isoDate,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 
 /** When on its day a task is due, as chosen in the form. */
 export type DueTimeChoice =

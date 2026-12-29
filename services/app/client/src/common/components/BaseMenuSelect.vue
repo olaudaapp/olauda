@@ -8,7 +8,6 @@ const props = defineProps<{
   options: MenuOption[];
   prefix?: string;
   icon?: Component;
-  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -45,7 +44,6 @@ function selectOption(value: string) {
   <BaseSubmenu
     :label="prefix ?? selectedOption?.label"
     :icon="icon ?? selectedOption?.icon"
-    :disabled="disabled"
   >
     <template v-if="!icon && selectedOption?.icon" #icon="{ size }">
       <span class="swap-stack shrink-0">
@@ -79,10 +77,8 @@ function selectOption(value: string) {
     <BaseMenuButton
       v-for="option in options"
       :key="option.value"
-      class="disabled:opacity-50 disabled:hover:bg-transparent disabled:cursor-not-allowed"
       :icon="option.icon"
       type="button"
-      :disabled="disabled"
       is-select
       :active="modelValue === option.value"
       @click="selectOption(option.value)"

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { PermissionKey } from '@/modules/groups/types';
+import { grantsAny } from '@/modules/groups/utils/permissions';
 
 const props = defineProps<{
   /** Groups lacking this permission are listed but cannot be picked. */
@@ -20,11 +21,7 @@ const options = computed(() =>
   userGroups.value.map((group) => ({
     label: group.name,
     value: group.id,
-    disabled:
-      !!props.permission &&
-      !(
-        Array.isArray(props.permission) ? props.permission : [props.permission]
-      ).some((key) => group.effectivePermissions.includes(key)),
+    disabled: !!props.permission && !grantsAny(group, props.permission),
   })),
 );
 

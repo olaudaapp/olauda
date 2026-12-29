@@ -1,4 +1,5 @@
-import { addDays, isoDate, mondayOf } from './weekday';
+import { addDays, isoDate } from '@/common/utils/isoDate';
+import { mondayOf } from './weekday';
 
 /*
  * The month view counts months from year 0, so months add, compare and key a
@@ -13,6 +14,11 @@ export const monthIndexOf = (date: Date): number =>
 /** Midnight of the month's first day. */
 export const firstDayOfMonth = (month: number): Date =>
   new Date(Math.floor(month / MONTHS_PER_YEAR), month % MONTHS_PER_YEAR, 1);
+
+/** The years the months are in, each once. */
+export const yearsOfMonths = (months: readonly number[]): number[] => [
+  ...new Set(months.map((month) => firstDayOfMonth(month).getFullYear())),
+];
 
 export interface MonthDay {
   date: Date;

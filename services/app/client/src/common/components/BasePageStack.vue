@@ -9,6 +9,7 @@ import {
 import { useRoute } from 'vue-router';
 import { isNativeApp } from '@/api/platform';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { useSlidingState } from '@/common/composables/useSlidingState';
 import { useSystemNavigationTransition } from '@/common/composables/useSystemNavigationTransition';
 import {
   pageSlideClasses,
@@ -73,19 +74,7 @@ const animates = computed(
 
 const classes = computed(() => pageSlideClasses(direction.value ?? 'forward'));
 
-const slidingEls = new Set<Element>();
-const isSliding = ref(false);
-
-function startSlide(el: Element) {
-  if (!animates.value) return;
-  slidingEls.add(el);
-  isSliding.value = true;
-}
-
-function endSlide(el: Element) {
-  slidingEls.delete(el);
-  if (slidingEls.size === 0) isSliding.value = false;
-}
+const { isSliding, startSlide, endSlide } = useSlidingState(animates);
 
 let pinnedLeavingEl: HTMLElement | null = null;
 

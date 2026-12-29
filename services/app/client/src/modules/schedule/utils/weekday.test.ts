@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  addDays,
-  isoDate,
-  mondayOf,
-  parseIsoDate,
-  weeksBetween,
-} from './weekday';
+import { addDays, isoDate } from '@/common/utils/isoDate';
+import { mondayOf, weeksBetween } from './weekday';
 
 describe('school weeks', () => {
   it('starts a week on the Monday before a date', () => {
@@ -18,10 +13,5 @@ describe('school weeks', () => {
     const after = mondayOf(addDays(before, 14));
     expect(weeksBetween(before, after)).toBe(2);
     expect(weeksBetween(after, before)).toBe(-2);
-  });
-
-  it('names a week by its local date and reads the name back', () => {
-    expect(isoDate(new Date(2027, 0, 4))).toBe('2027-01-04');
-    expect(parseIsoDate('2027-01-04')).toEqual(new Date(2027, 0, 4));
   });
 });

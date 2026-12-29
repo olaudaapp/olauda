@@ -1,26 +1,19 @@
-import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import type { ReportCategory, ReportNoteDto } from '@/api/schema';
+import type { ReportNoteDto } from '@/api/schema';
 import { toastError } from '@/api/toastError';
-import { useToast } from '@/common/composables/useToast';
-import { haptic } from '@/common/utils/haptics';
 import { useSharing } from '@/modules/shares/composables/useSharing';
+import { useReportDialog } from '@/modules/tasks/composables/useReportDialog';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { noteKeys, removeCachedNote } from '@/modules/notes/utils/noteQueries';
 
 /** Deleting, reporting and sharing a note. */
 export function useNoteActions(groupId: string) {
   const { t } = useI18n();
-  const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
   const { canStopSharing, share, stopSharing } = useSharing(groupId);
-
-  const reportTarget = ref<string | null>(null);
-  const reportCategory = ref<ReportCategory | null>(null);
-  const reportReason = ref('');
 
   const deletion = useMutation({
     mutationFn: (noteId: string) =>
@@ -46,6 +39,10 @@ export function useNoteActions(groupId: string) {
         }),
       ),
   });
+  const reportDialog = useReportDialog({
+    send: (noteId, details) => report.mutateAsync({ noteId, ...details }),
+    messages: { success: 'notes.success.report', error: 'notes.errors.report' },
+  });
 
   /** Resolves to whether the note is gone, so a view of it knows to close. */
   async function deleteNote(noteId: string): Promise<boolean> {
@@ -66,34 +63,6 @@ export function useNoteActions(groupId: string) {
     }
   }
 
-  function startReport(noteId: string) {
-    reportTarget.value = noteId;
-    reportCategory.value = null;
-    reportReason.value = '';
-  }
-
-  function cancelReport() {
-    reportTarget.value = null;
-    reportCategory.value = null;
-    reportReason.value = '';
-  }
-
-  async function sendReport() {
-    const noteId = reportTarget.value;
-    if (!noteId) return;
-    const category = reportCategory.value;
-    const reason = reportReason.value;
-    cancelReport();
-
-    try {
-      await report.mutateAsync({ noteId, category, reason });
-      haptic('success');
-      toast(t('notes.success.report'));
-    } catch (e) {
-      toastError(e, t('notes.errors.report'));
-    }
-  }
-
   const shareNote = (id: string) => share({ kind: 'note', id });
   const stopSharingNote = (id: string) => stopSharing({ kind: 'note', id });
 
@@ -102,11 +71,6 @@ export function useNoteActions(groupId: string) {
     canStopSharing,
     shareNote,
     stopSharingNote,
-    reportTarget,
-    reportCategory,
-    reportReason,
-    startReport,
-    cancelReport,
-    sendReport,
+    reportDialog,
   };
 }

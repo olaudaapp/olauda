@@ -14,10 +14,8 @@ import {
 import { formatTimeOfDay } from '@/common/utils/timeOfDay';
 import { slotStartMinutes } from '@/modules/schedule/utils/slotTimes';
 import { timesOn } from '@/modules/schedule/utils/timetables';
-import {
-  daysSinceMonday,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { parseIsoDate } from '@/common/utils/isoDate';
+import { daysSinceMonday } from '@/modules/schedule/utils/weekday';
 import { useTaskFormCalendar } from './useTaskFormCalendar';
 
 /** How far ahead a subject's next lesson can lie for a new task to move there. */

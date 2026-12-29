@@ -1,6 +1,7 @@
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { lessonMinutes } from './slotTimes';
-import { addDays, DAYS_PER_WEEK } from './weekday';
+import { addDays } from '@/common/utils/isoDate';
+import { DAYS_PER_WEEK } from './weekday';
 
 /** A week's lessons with its changes applied, holidays left out. */
 export interface LessonWeek {

@@ -1,12 +1,10 @@
 import type { MaybeRefOrGetter } from 'vue';
 import api, { unwrap } from '@/api/client';
-import type { Upload } from '@/api/files';
 import { queryClient } from '@/api/queryClient';
-import type { TaskFile } from '@/modules/tasks/types';
 import {
   useAttachmentUpload,
   type AttachmentOwner,
-  type AttachmentUploadTarget,
+  type AttachmentTarget,
 } from '@/modules/tasks/composables/useAttachmentUpload';
 import { noteKeys } from '@/modules/notes/utils/noteQueries';
 
@@ -45,37 +43,12 @@ const NOTE_ATTACHMENTS: AttachmentOwner = {
 export function useNoteFileUpload(groupId: MaybeRefOrGetter<string>) {
   const upload = useAttachmentUpload(groupId, NOTE_ATTACHMENTS);
 
-  /** Missing `noteId` keeps the uploads for a note not created yet. */
-  function uploadFiles(
-    files: File[],
-    {
-      held,
-      noteId,
-      draft,
-      onFileUpdated,
-    }: {
-      held: readonly TaskFile[];
-      noteId?: string;
-      draft?: AttachmentUploadTarget['draft'];
-      onFileUpdated?: (updated: Upload) => void;
-    },
-  ): Promise<TaskFile[]> {
-    return upload.uploadFiles(files, {
-      quota: (limits) => limits.attachmentsPerNote,
-      held,
-      ownerId: noteId,
-      draft,
-      onFileUpdated,
-    });
-  }
-
   return {
-    uploading: upload.uploading,
-    uploadError: upload.uploadError,
-    uploadFiles,
-    removingId: upload.removingId,
-    removeAttachment: upload.removeAttachment,
+    ...upload,
+    uploadFiles: (files: File[], target: AttachmentTarget) =>
+      upload.uploadFiles(files, {
+        ...target,
+        quota: (limits) => limits.attachmentsPerNote,
+      }),
   };
 }
-
-export type NoteFileUpload = ReturnType<typeof useNoteFileUpload>;

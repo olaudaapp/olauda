@@ -1,5 +1,6 @@
 import type { AbWeek, AbWeeks, Lesson } from '@/modules/schedule/types';
-import { parseIsoDate, weeksBetween } from './weekday';
+import { parseIsoDate } from '@/common/utils/isoDate';
+import { weeksBetween } from './weekday';
 
 export const AB_WEEKS: readonly AbWeek[] = ['A', 'B'];
 

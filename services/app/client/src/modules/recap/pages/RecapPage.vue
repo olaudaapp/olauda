@@ -1,18 +1,12 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onActivated,
-  reactive,
-  ref,
-  useId,
-  watch,
-} from 'vue';
-import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
+import { computed, nextTick, reactive, ref, useId, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useMutation } from '@tanstack/vue-query';
 import { useTimeoutFn } from '@vueuse/core';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
+import { useKeptScroll } from '@/common/composables/useKeptScroll';
+import { useStepBack } from '@/common/composables/useStepBack';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { saveRecapDays } from '@/modules/home/utils/suggestionQueries';
 import RecapDay from '@/modules/recap/components/RecapDay.vue';
@@ -22,9 +16,9 @@ import { useRecapCalendar } from '@/modules/recap/composables/useRecapCalendar';
 import { useRecapSelection } from '@/modules/recap/composables/useRecapSelection';
 import { lastRecapDay, recapDaysOf } from '@/modules/recap/utils/recapDays';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
+import { parseIsoDate } from '@/common/utils/isoDate';
 import {
   mondayOf,
-  parseIsoDate,
   weekdayOf,
   weeksBetween,
 } from '@/modules/schedule/utils/weekday';
@@ -32,7 +26,6 @@ import TaskDialogs from '@/modules/tasks/components/TaskDialogs.vue';
 import { provideTasks } from '@/modules/tasks/composables/useTasks';
 
 const { t } = useI18n();
-const router = useRouter();
 const groupId = useGroupPageId();
 const questionId = useId();
 
@@ -123,10 +116,10 @@ watch(
   { immediate: true },
 );
 
-function leave() {
-  if (router.options.history.state.back) router.back();
-  else void router.push({ name: 'group-schedule', params: { groupId } });
-}
+const leave = useStepBack(() => ({
+  name: 'group-schedule',
+  params: { groupId },
+}));
 
 /*
  * Whoever catches up opens one note or task after the other, so stepping back
@@ -134,13 +127,7 @@ function leave() {
  * anywhere else it starts anew, at the place the router left with its address.
  */
 const address = window.history.state as { scroll?: { top: number } } | null;
-let scrollTop = address?.scroll?.top ?? 0;
-onBeforeRouteLeave(() => {
-  scrollTop = window.scrollY;
-});
-const restoreScroll = () =>
-  window.scrollTo({ top: scrollTop, behavior: 'instant' });
-onActivated(restoreScroll);
+const { restore: restoreScroll } = useKeptScroll(address?.scroll?.top);
 
 const isComplete = computed(
   () => !loading.value && !days.value.some(isDayLoading),

@@ -1,28 +1,20 @@
-import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import type { ReportCategory, ReportItemDto } from '@/api/schema';
+import type { ReportItemDto } from '@/api/schema';
 import { toastError } from '@/api/toastError';
-import { useToast } from '@/common/composables/useToast';
-import { haptic } from '@/common/utils/haptics';
 import { useSharing } from '@/modules/shares/composables/useSharing';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { Task } from '@/modules/tasks/types';
 import { removeCachedTask, taskKeys } from '@/modules/tasks/utils/taskQueries';
+import { useReportDialog } from './useReportDialog';
 
 /** Deleting, reporting and sharing a task. */
 export function useTaskActions(groupId: string) {
   const { t } = useI18n();
-  const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
   const { canStopSharing, share, stopSharing } = useSharing(groupId);
-
-  const showReportConfirm = ref(false);
-  const reportCategory = ref<ReportCategory | null>(null);
-  const reportReason = ref('');
-  const reportTarget = ref<Task | null>(null);
 
   const deletion = useMutation({
     mutationFn: (taskId: string) =>
@@ -48,6 +40,10 @@ export function useTaskActions(groupId: string) {
         }),
       ),
   });
+  const reportDialog = useReportDialog({
+    send: (itemId, details) => report.mutateAsync({ itemId, ...details }),
+    messages: { success: 'tasks.success.report', error: 'tasks.errors.report' },
+  });
 
   /** Resolves to whether the task is gone, so a view of it knows to close. */
   async function deleteItem(taskId: string): Promise<boolean> {
@@ -68,46 +64,11 @@ export function useTaskActions(groupId: string) {
     }
   }
 
-  function reportItem(task: Task) {
-    reportTarget.value = task;
-    reportCategory.value = null;
-    reportReason.value = '';
-    showReportConfirm.value = true;
-  }
-
-  function cancelReport() {
-    showReportConfirm.value = false;
-    reportTarget.value = null;
-    reportCategory.value = null;
-    reportReason.value = '';
-  }
-
-  async function doReport() {
-    const task = reportTarget.value;
-    if (!task) return;
-    const category = reportCategory.value;
-    const reason = reportReason.value;
-    cancelReport();
-
-    try {
-      await report.mutateAsync({ itemId: task.id, category, reason });
-      haptic('success');
-      toast(t('tasks.success.report'));
-    } catch (e) {
-      toastError(e, t('tasks.errors.report'));
-    }
-  }
-
   const shareItem = ({ id }: Task) => share({ kind: 'task', id });
   const stopSharingItem = ({ id }: Task) => stopSharing({ kind: 'task', id });
 
   return {
-    showReportConfirm,
-    reportCategory,
-    reportReason,
-    reportItem,
-    doReport,
-    cancelReport,
+    reportDialog,
     deleteItem,
     canStopSharing,
     shareItem,

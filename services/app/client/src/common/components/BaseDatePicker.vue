@@ -4,9 +4,12 @@ import { ref, computed, nextTick } from 'vue';
 import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
+import { useMinuteClock } from '@/common/composables/useMinuteClock';
 import { useSwipePager } from '@/common/composables/useSwipePager';
 import { useFieldDescription } from '@/common/composables/useFormField';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import { labelTextFor } from '@/common/utils/labelText';
+import { longDayFormat } from '@/common/utils/formatDate';
 
 /** Value format matches `<input type="date">`: `YYYY-MM-DD`. */
 const model = defineModel<string | null>();
@@ -24,7 +27,6 @@ const props = defineProps<{
   name?: string;
   min?: string;
   max?: string;
-  disabled?: boolean;
   /** Shown while no day is picked. */
   placeholder?: string;
   /** Offers "Tomorrow" and "Next week" and names those days and today relative to now. */
@@ -34,16 +36,9 @@ const props = defineProps<{
 const { t, locale } = useI18n();
 const describedBy = useFieldDescription(() => props.id);
 
-const toKey = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const fromKey = (key: string) => {
-  const [y = 0, m = 1, d = 1] = key.split('-').map(Number);
-  return new Date(y, m - 1, d);
-};
-const addDays = (d: Date, n: number) =>
-  new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-
-const todayKey = toKey(new Date());
+// Moves on after midnight, as a picker can stay on screen for long.
+const now = useMinuteClock();
+const todayKey = computed(() => isoDate(now.value));
 const isDisabled = (key: string) =>
   (!!props.min && key < props.min) || (!!props.max && key > props.max);
 
@@ -86,14 +81,7 @@ const monthLabel = computed(() =>
 );
 
 /** What screen readers read for a day, which only shows its number. */
-const dayName = computed(
-  () =>
-    new Intl.DateTimeFormat(locale.value, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }),
-);
+const dayName = computed(() => longDayFormat(locale.value));
 
 const monthGrid = (first: Date) => {
   const leading = (first.getDay() - weekStart.value + 7) % 7;
@@ -106,7 +94,7 @@ const monthGrid = (first: Date) => {
   const days = Array.from({ length: leading + daysInMonth }, (_, i) => {
     const date = addDays(start, i);
     return {
-      key: toKey(date),
+      key: isoDate(date),
       day: date.getDate(),
       name: dayName.value.format(date),
       outside: i < leading,
@@ -118,7 +106,7 @@ const monthGrid = (first: Date) => {
   return { weeks };
 };
 
-const cursorKey = computed(() => toKey(cursor.value));
+const cursorKey = computed(() => isoDate(cursor.value));
 const monthKey = computed(() => cursorKey.value.slice(0, 7));
 
 const monthIndex = (d: Date) => d.getFullYear() * 12 + d.getMonth();
@@ -135,7 +123,7 @@ const monthPanels = computed(() => {
   return Array.from({ length: 2 * reach.value + 1 }, (_, i) => {
     const offset = i - reach.value;
     const first = new Date(year, month - 1 + offset, 1);
-    return { offset, key: toKey(first).slice(0, 7), ...monthGrid(first) };
+    return { offset, key: isoDate(first).slice(0, 7), ...monthGrid(first) };
   });
 });
 
@@ -149,16 +137,16 @@ const relativeLabel = computed(() => {
 
 const shortcutOptions = computed(() => {
   if (!props.shortcuts) return [];
-  const now = new Date();
+  const today = parseIsoDate(todayKey.value);
   return [
-    { label: relativeLabel.value(1, 'day'), key: toKey(addDays(now, 1)) },
-    { label: relativeLabel.value(1, 'week'), key: toKey(addDays(now, 7)) },
+    { label: relativeLabel.value(1, 'day'), key: isoDate(addDays(today, 1)) },
+    { label: relativeLabel.value(1, 'week'), key: isoDate(addDays(today, 7)) },
   ].filter((s) => !isDisabled(s.key));
 });
 
 const selectedRelativeLabel = computed(() => {
   if (!props.shortcuts) return undefined;
-  return model.value === todayKey
+  return model.value === todayKey.value
     ? relativeLabel.value(0, 'day')
     : shortcutOptions.value.find((s) => s.key === model.value)?.label;
 });
@@ -170,10 +158,10 @@ const displayLabel = computed(() =>
         day: 'numeric',
         month: 'short',
         year:
-          fromKey(model.value).getFullYear() === new Date().getFullYear()
+          parseIsoDate(model.value).getFullYear() === new Date().getFullYear()
             ? undefined
             : 'numeric',
-      }).format(fromKey(model.value))
+      }).format(parseIsoDate(model.value))
     : (props.placeholder ?? t('common.select.placeholder')),
 );
 
@@ -185,11 +173,10 @@ const focusCursor = async (options?: FocusOptions) => {
 };
 
 const toggle = () => {
-  if (props.disabled) return;
   isOpen.value = !isOpen.value;
   if (isOpen.value) {
     sheetTitle.value = props.title ?? labelTextFor(props.id);
-    cursor.value = model.value ? fromKey(model.value) : new Date();
+    cursor.value = model.value ? parseIsoDate(model.value) : new Date();
     void focusCursor();
   }
 };
@@ -240,7 +227,6 @@ const onGridKeydown = (e: KeyboardEvent) => {
     <BaseButton
       :id="id"
       ref="triggerRef"
-      :disabled="disabled"
       variant="input"
       class="transition-focus"
       :class="{ 'field-focused!': isOpen }"

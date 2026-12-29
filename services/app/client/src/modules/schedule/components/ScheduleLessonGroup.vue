@@ -5,7 +5,10 @@ import type { RouteLocationRaw } from 'vue-router';
 import { Clock, Plus } from '@lucide/vue';
 import ScheduleLessonItem from './ScheduleLessonItem.vue';
 import type { Lesson, LessonFreeTime } from '@/modules/schedule/types';
-import { lessonsSlotRange } from '@/modules/schedule/utils/lesson';
+import {
+  lessonsSlotRange,
+  periodsLabel,
+} from '@/modules/schedule/utils/lesson';
 
 const props = withDefaults(
   defineProps<{
@@ -88,16 +91,11 @@ const isLessonSelected = (lesson: Lesson) =>
  * cell's height no longer tells when it takes place.
  */
 const periodLabel = (lesson: Lesson) => {
-  const { firstSlot, lastSlot } = lessonsSlotRange([lesson]);
-  if (
-    firstSlot === groupRange.value.firstSlot &&
-    lastSlot === groupRange.value.lastSlot
-  ) {
-    return undefined;
-  }
-  return firstSlot === lastSlot
-    ? t('schedule.period', { slot: firstSlot })
-    : t('schedule.periods', { first: firstSlot, last: lastSlot });
+  const range = lessonsSlotRange([lesson]);
+  const { firstSlot, lastSlot } = groupRange.value;
+  return range.firstSlot === firstSlot && range.lastSlot === lastSlot
+    ? undefined
+    : periodsLabel(range, t);
 };
 </script>
 

@@ -1,12 +1,4 @@
-import {
-  ref,
-  computed,
-  watch,
-  toValue,
-  onScopeDispose,
-  type MaybeRefOrGetter,
-  type Ref,
-} from 'vue';
+import { ref, computed, watch, onScopeDispose, type Ref } from 'vue';
 import {
   usePointerSwipe,
   useElementBounding,
@@ -18,21 +10,16 @@ import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { FLICK_VELOCITY, VelocityTracker } from '@/common/utils/gesture';
 import { SETTLE_CURVE, SETTLE_EASING } from '@/common/utils/motion';
 
-export interface SwipeToDismissOptions {
-  enabled?: MaybeRefOrGetter<boolean>;
+interface SwipeToDismissOptions {
   /** How far the card rests aside, to the left, while its action buttons are shown. */
-  revealWidth?: MaybeRefOrGetter<number>;
+  revealWidth: number;
   /** The same for a swipe to the right; 0 leaves the card unable to go that way. */
-  startRevealWidth?: MaybeRefOrGetter<number>;
-  /** Share of the card's width past which letting go runs the action. */
-  commitRatio?: number;
+  startRevealWidth: Readonly<Ref<number>>;
   /** Pressing inside must not count as a press outside that closes the card. */
-  actions?: Readonly<Ref<HTMLElement | null>>;
-  /** Asked before the card slides out; declining puts the card back. */
-  confirmDismiss?: () => Promise<boolean>;
+  actions: Readonly<Ref<HTMLElement | null>>;
   onSlideOut: () => void;
   /** Runs when a swipe to the right goes all the way; the card then settles back. */
-  onStartCommit?: () => void;
+  onStartCommit: () => void;
 }
 
 /** The edge of the card its action buttons appear at. */
@@ -42,8 +29,8 @@ export type SwipeSide = 'left' | 'right';
 export const SWIPE_SETTLE_MS = 380;
 export const SWIPE_SETTLE_EASING = SETTLE_EASING;
 
-const DEFAULT_REVEAL_WIDTH = 80;
-const DEFAULT_COMMIT_RATIO = 0.6;
+/** Share of the card's width past which letting go runs the action. */
+const COMMIT_RATIO = 0.6;
 /** Keeps the full swipe clear of the resting point on narrow cards. */
 const MIN_COMMIT_TRAVEL = 64;
 /**
@@ -59,26 +46,22 @@ const SLIDE_OUT_OVERSHOOT = 20;
  * with it would fight text selection. Swiping the card right to left reveals
  * its action buttons behind it, left to right the ones on the other side.
  * Letting go past half of them, or flicking towards them, snaps the card open
- * onto them; swiping on past `commitRatio` of the card's width runs the main
+ * onto them; swiping on past `COMMIT_RATIO` of the card's width runs the main
  * action without the tap. `swipeOffset` is positive while the card is pulled
  * left and negative while it is pulled right; `animatedOffset` is where the
  * card and its buttons are drawn on the way there.
  */
 export function useSwipeToDismiss(
   target: Ref<HTMLElement | null>,
-  options: SwipeToDismissOptions,
+  {
+    revealWidth,
+    startRevealWidth,
+    actions,
+    onSlideOut,
+    onStartCommit,
+  }: SwipeToDismissOptions,
 ) {
-  const revealWidth = computed(() =>
-    toValue(options.revealWidth ?? DEFAULT_REVEAL_WIDTH),
-  );
-  const startRevealWidth = computed(() =>
-    toValue(options.startRevealWidth ?? 0),
-  );
   const hasStartSide = computed(() => startRevealWidth.value > 0);
-  const commitRatio = options.commitRatio ?? DEFAULT_COMMIT_RATIO;
-  const gestureTarget = computed(() =>
-    toValue(options.enabled ?? true) ? target.value : null,
-  );
 
   const swipeOffset = ref(0);
   const isSwiping = ref(false);
@@ -118,11 +101,11 @@ export function useSwipeToDismiss(
     () => animatedOffset.value !== 0 || isSwiping.value,
   );
 
-  const { width: elementWidth } = useElementBounding(gestureTarget);
+  const { width: elementWidth } = useElementBounding(target);
   const commitOffsetBeyond = (reveal: number) =>
-    Math.max(elementWidth.value * commitRatio, reveal + MIN_COMMIT_TRAVEL);
+    Math.max(elementWidth.value * COMMIT_RATIO, reveal + MIN_COMMIT_TRAVEL);
   const isArmed = computed(
-    () => swipeOffset.value >= commitOffsetBeyond(revealWidth.value),
+    () => swipeOffset.value >= commitOffsetBeyond(revealWidth),
   );
   const isStartArmed = computed(
     () =>
@@ -148,7 +131,7 @@ export function useSwipeToDismiss(
   function open(side: SwipeSide) {
     openSide.value = side;
     swipeOffset.value =
-      side === 'right' ? revealWidth.value : -startRevealWidth.value;
+      side === 'right' ? revealWidth : -startRevealWidth.value;
   }
 
   function close() {
@@ -162,24 +145,12 @@ export function useSwipeToDismiss(
     openSide.value = null;
     isSwiping.value = false;
 
-    if (options.confirmDismiss) {
-      // Rests on the action buttons while the question is open. Not `open()`:
-      // a press inside the dialog would count as a press outside the card.
-      swipeOffset.value = revealWidth.value;
-      const confirmed = await options.confirmDismiss();
-      if (!confirmed) {
-        isDismissing.value = false;
-        close();
-        return;
-      }
-    }
-
     swipeOffset.value = elementWidth.value + SLIDE_OUT_OVERSHOOT;
     // Done once the card is out of sight, not once its easing has crept to a stop.
     await until(animatedOffset).toMatch(
       (offset) => offset >= elementWidth.value,
     );
-    options.onSlideOut();
+    onSlideOut();
   }
 
   function settle() {
@@ -193,14 +164,13 @@ export function useSwipeToDismiss(
     else if (isArmed.value) void dismiss();
     else if (isStartArmed.value) {
       close();
-      options.onStartCommit?.();
+      onStartCommit();
     } else settleTowardsSide(velocity);
   }
 
   function settleTowardsSide(velocity: number) {
     const side: SwipeSide = swipeOffset.value >= 0 ? 'right' : 'left';
-    const reveal =
-      side === 'right' ? revealWidth.value : startRevealWidth.value;
+    const reveal = side === 'right' ? revealWidth : startRevealWidth.value;
     const towardsButtons = side === 'right' ? velocity : -velocity;
 
     if (towardsButtons >= FLICK_VELOCITY) open(side);
@@ -209,7 +179,7 @@ export function useSwipeToDismiss(
     else close();
   }
 
-  const { distanceX, distanceY } = usePointerSwipe(gestureTarget, {
+  const { distanceX, distanceY } = usePointerSwipe(target, {
     threshold: POINTER_SWIPE_THRESHOLD,
     pointerTypes: ['touch'],
     onSwipeStart() {
@@ -252,12 +222,12 @@ export function useSwipeToDismiss(
 
   // The browser cancels the pointer once it takes a vertical drag over for
   // scrolling, so no swipe end ever arrives.
-  useEventListener(gestureTarget, 'pointercancel', settle, { passive: true });
+  useEventListener(target, 'pointercancel', settle, { passive: true });
 
   // `touch-action: pan-y` alone still lets some mobile browsers scroll the
   // page along with the finger's vertical drift during a horizontal swipe.
   useEventListener(
-    gestureTarget,
+    target,
     'touchmove',
     (e: TouchEvent) => {
       if (isSwiping.value && e.cancelable) e.preventDefault();
@@ -268,7 +238,7 @@ export function useSwipeToDismiss(
   // A tap on an open card only closes it, and the click that ends a swipe
   // must not reach the card's controls.
   useEventListener(
-    gestureTarget,
+    target,
     'click',
     (e: MouseEvent) => {
       if (!swallowNextClick) return;
@@ -286,7 +256,7 @@ export function useSwipeToDismiss(
     (e: PointerEvent) => {
       const pressed = e.target as Node;
       if (target.value?.contains(pressed)) return;
-      if (options.actions?.value?.contains(pressed)) return;
+      if (actions.value?.contains(pressed)) return;
       close();
     },
     { capture: true, passive: true },

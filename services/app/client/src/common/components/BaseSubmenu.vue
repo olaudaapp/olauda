@@ -7,9 +7,10 @@ const activeTrigger = ref<HTMLElement | null>(null);
 <script setup lang="ts">
 import type { MenuRef } from '@/common/types';
 import { computed, onBeforeUnmount, inject, useId } from 'vue';
-import { useEventListener, useWindowSize } from '@vueuse/core';
+import { useEventListener } from '@vueuse/core';
 import type { Component } from 'vue';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
+import { useIsInMenuSheet } from '@/common/composables/useMenuSheetViews';
 import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
 import { NATIVE_MENU_KEY } from '@/common/utils/nativeMenu';
 
@@ -25,8 +26,7 @@ const menuRef = computed(() => menuComponentRef.value?.menuEl || null);
 
 const sheetCtx = inject(MENU_SHEET_KEY, undefined);
 const isInNativeMenu = inject(NATIVE_MENU_KEY, undefined);
-const { width: vw } = useWindowSize();
-const isMobile = computed(() => vw.value < 768 && !!sheetCtx);
+const isMobile = useIsInMenuSheet();
 
 const submenuId = `sub-${useId()}`;
 const isMobileActive = computed(
@@ -53,46 +53,25 @@ function onMouseEnter() {
 // Only an open submenu listens on the whole document.
 const documentWhileOpen = () => (isOpen.value ? document : null);
 
-useEventListener(documentWhileOpen, 'mouseover', (e: MouseEvent) => {
+useEventListener(documentWhileOpen, ['mouseover', 'focusin'], (e: Event) => {
   const target = e.target as HTMLElement;
-  if (triggerRef.value?.contains(target) || menuRef.value?.contains(target)) {
-    return;
-  }
-
-  const menuItem = target.closest('[role="menuitem"], [role="menuitemradio"]');
-  if (menuItem) {
-    if (activeTrigger.value === triggerRef.value) {
-      activeTrigger.value = null;
-    }
-  }
+  const isInside =
+    triggerRef.value?.contains(target) || menuRef.value?.contains(target);
+  const isOnItem = target.closest('[role="menuitem"], [role="menuitemradio"]');
+  if (!isInside && isOnItem) closeSubmenu();
 });
 
-useEventListener(documentWhileOpen, 'focusin', (e: FocusEvent) => {
-  const target = e.target as HTMLElement;
-  if (triggerRef.value?.contains(target) || menuRef.value?.contains(target)) {
-    return;
-  }
-
-  const menuItem = target.closest('[role="menuitem"], [role="menuitemradio"]');
-  if (menuItem) {
-    if (activeTrigger.value === triggerRef.value) {
-      activeTrigger.value = null;
-    }
-  }
-});
+function closeSubmenu() {
+  if (isOpen.value) activeTrigger.value = null;
+}
 
 // Escape or a press outside it. A press on its own item, which the pointer
 // rests on, keeps it open like the hover that opened it.
-function closeSubmenu() {
-  if (triggerRef.value?.matches(':hover')) return;
-  if (activeTrigger.value === triggerRef.value) activeTrigger.value = null;
+function dismissSubmenu() {
+  if (!triggerRef.value?.matches(':hover')) closeSubmenu();
 }
 
-onBeforeUnmount(() => {
-  if (activeTrigger.value === triggerRef.value) {
-    activeTrigger.value = null;
-  }
-});
+onBeforeUnmount(closeSubmenu);
 
 const submenuStyles = useMenuPosition(triggerRef, menuRef, {
   placement: 'right-start',
@@ -148,7 +127,7 @@ const submenuStyles = useMenuPosition(triggerRef, menuRef, {
         :open="isOpen"
         :takes-focus="false"
         :style="submenuStyles"
-        @close="closeSubmenu"
+        @close="dismissSubmenu"
       >
         <slot></slot>
       </BaseMenu>

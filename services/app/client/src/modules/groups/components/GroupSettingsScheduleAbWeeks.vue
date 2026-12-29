@@ -5,13 +5,10 @@ import { localizedName } from '@/common/utils/localizedName';
 import { useAbWeeksSetting } from '@/modules/groups/composables/useAbWeeksSetting';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
+import { useAbWeekOptions } from '@/modules/groups/composables/useAbWeekOptions';
 import { useSchoolWeeks } from '@/modules/schedule/composables/useSchoolWeeks';
 import type { AbWeek } from '@/modules/schedule/types';
-import {
-  AB_WEEKS,
-  abWeekOf,
-  withAbWeek,
-} from '@/modules/schedule/utils/abWeeks';
+import { abWeekOf, withAbWeek } from '@/modules/schedule/utils/abWeeks';
 import GroupAbWeeksField from './GroupAbWeeksField.vue';
 
 const { t, locale } = useI18n();
@@ -30,12 +27,7 @@ const weeks = computed(() =>
   canEdit.value ? schoolWeeks.value.slice(1) : schoolWeeks.value,
 );
 
-const options = computed(() =>
-  AB_WEEKS.map((value) => ({
-    value,
-    label: t(`schedule.ab_weeks.options.${value}`),
-  })),
-);
+const options = useAbWeekOptions();
 
 function setWeek(monday: string, week: string) {
   abWeeks.value = withAbWeek(abWeeks.value ?? [], monday, week as AbWeek);

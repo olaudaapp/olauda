@@ -1,7 +1,7 @@
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { lessonSpan } from './lesson';
 import { lessonMinutes } from './slotTimes';
-import { addDays } from './weekday';
+import { addDays } from '@/common/utils/isoDate';
 
 /**
  * Whether its change turns the lesson out differently: cancelled, moved, or

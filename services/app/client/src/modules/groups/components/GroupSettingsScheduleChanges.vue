@@ -8,7 +8,7 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroupScheduleChanges } from '@/modules/groups/composables/useGroupScheduleChanges';
 import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { useQuery } from '@tanstack/vue-query';

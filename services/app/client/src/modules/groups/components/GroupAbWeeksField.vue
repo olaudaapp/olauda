@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useAbWeekOptions } from '@/modules/groups/composables/useAbWeekOptions';
 import { useSchoolWeeks } from '@/modules/schedule/composables/useSchoolWeeks';
 import type { AbWeek, AbWeeks } from '@/modules/schedule/types';
-import {
-  AB_WEEKS,
-  abWeekOf,
-  withAbWeek,
-} from '@/modules/schedule/utils/abWeeks';
+import { abWeekOf, withAbWeek } from '@/modules/schedule/utils/abWeeks';
 
 /**
  * Turns A and B weeks on and off, and asks which one it is right now. Nothing
@@ -37,12 +34,7 @@ const isOn = computed({
   set: (on) => (abWeeks.value = on ? lastKnown.value : null),
 });
 
-const options = computed(() =>
-  AB_WEEKS.map((value) => ({
-    value,
-    label: t(`schedule.ab_weeks.options.${value}`),
-  })),
-);
+const options = useAbWeekOptions();
 
 function choose(monday: string, chosen: AbWeek) {
   abWeeks.value = withAbWeek(abWeeks.value ?? [], monday, chosen);

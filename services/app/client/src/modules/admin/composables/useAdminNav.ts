@@ -1,7 +1,8 @@
-import { computed, markRaw, ref, type Component } from 'vue';
+import { computed, markRaw, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { BookUser, ChartLine, Home, Server, ShieldAlert } from '@lucide/vue';
+import { usePendingTab } from '@/common/composables/usePendingTab';
 import type { AdminNavItem, AdminTab } from '@/modules/admin/types';
 
 export type AdminNavEntry = AdminNavItem & { icon: Component };
@@ -46,9 +47,7 @@ export function useAdminNav() {
     },
   ]);
 
-  /** The tab being navigated to, shown as selected until the navigation settles. */
-  const pendingTab = ref<AdminTab | null>(null);
-
+  const { pendingTab, selectDuring } = usePendingTab<AdminTab>();
   const routeTab = computed(() => route.meta.adminTab ?? null);
   const activeTab = computed(() => pendingTab.value ?? routeTab.value);
 
@@ -56,17 +55,12 @@ export function useAdminNav() {
     const item = navItems.value.find((i) => i.id === id);
     if (!item) return;
     const isSwitchingTab = routeTab.value !== item.id;
-    pendingTab.value = item.id;
-    try {
+    await selectDuring(item.id, async () => {
       const failure = await router.push({ name: item.name });
       if (!failure && isSwitchingTab) {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
-    } finally {
-      // A blocked or failed navigation hands the selection back to the route,
-      // unless a later tap has already claimed it.
-      if (pendingTab.value === item.id) pendingTab.value = null;
-    }
+    });
   }
 
   return { navItems, activeTab, selectTab };

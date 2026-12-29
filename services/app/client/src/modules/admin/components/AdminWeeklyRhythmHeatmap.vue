@@ -9,6 +9,7 @@ import {
   busiestSlot,
   intensityLevel,
 } from '@/modules/admin/utils/weeklyRhythm';
+import { topCentreOf } from '@/modules/admin/utils/chartAnchor';
 
 const props = defineProps<{
   title: string;
@@ -95,10 +96,7 @@ const summary = computed(() => {
 const describe = (index: number) =>
   t('admin.analytics.weekly_rhythm.slot', slotAt(index));
 
-function anchorOf(index: number) {
-  const rect = cells[index]!.getBoundingClientRect();
-  return { x: rect.left + rect.width / 2, y: rect.top };
-}
+const anchorOf = (index: number) => topCentreOf(cells[index]!);
 
 const shadeOf = (value: number) =>
   SHADES[intensityLevel(value, max.value, levels)];

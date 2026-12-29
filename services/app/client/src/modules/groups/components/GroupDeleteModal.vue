@@ -58,7 +58,7 @@ function submit() {
     @cancel="cancel"
   >
     <template #content>
-      <i18n-t keypath="groups.delete.description" tag="p">
+      <i18n-t scope="global" keypath="groups.delete.description" tag="p">
         <template #name>
           <strong class="select-all">{{ groupName }}</strong>
         </template>

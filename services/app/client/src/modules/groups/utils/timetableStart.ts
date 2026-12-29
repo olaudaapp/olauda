@@ -1,11 +1,6 @@
 import type { Schedule, Timetable } from '@/modules/schedule/types';
-import {
-  addDays,
-  DAYS_PER_WEEK,
-  isoDate,
-  mondayOf,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
+import { DAYS_PER_WEEK, mondayOf } from '@/modules/schedule/utils/weekday';
 
 /** Mirror the server's limits in `group::admin::schedule`. */
 const MAX_DAYS_BACK = 2 * 366;

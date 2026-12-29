@@ -5,6 +5,7 @@ import AdminChartCard from './AdminChartCard.vue';
 import AdminChartGrid from './AdminChartGrid.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
 import { valueScale } from '@/modules/admin/utils/valueScale';
+import { topCentreOf } from '@/modules/admin/utils/chartAnchor';
 
 /** One part of a whole, drawn as its own bar. */
 export interface CategoryBar {
@@ -19,8 +20,6 @@ const props = defineProps<{
   bars: CategoryBar[];
 }>();
 
-const MAX_GRID_STEPS = 4;
-
 const { t, n } = useI18n();
 
 const activeIndex = ref<number | null>(null);
@@ -31,7 +30,6 @@ const total = computed(() =>
 );
 const scale = computed(() =>
   valueScale(Math.max(0, ...props.bars.map(({ value }) => value)), {
-    maxSteps: MAX_GRID_STEPS,
     whole: true,
   }),
 );
@@ -47,10 +45,7 @@ const describe = (index: number) => {
   return `${label}: ${n(value)} (${shareOf(value)})`;
 };
 
-function anchorOf(index: number) {
-  const rect = barRefs[index]!.getBoundingClientRect();
-  return { x: rect.left + rect.width / 2, y: rect.top };
-}
+const anchorOf = (index: number) => topCentreOf(barRefs[index]!);
 </script>
 
 <template>

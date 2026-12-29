@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ScheduleConfig, Timetable } from '@/modules/schedule/types';
 import { sameTimes } from '@/modules/schedule/utils/breaks';
-import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
+import { lastUsedSlot } from '@/modules/schedule/utils/lesson';
 import { isShortDay } from '@/modules/schedule/utils/timetables';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
@@ -40,9 +40,6 @@ const canEdit = computed(
 );
 
 const times = useScheduleConfigForm(config);
-const lastUsedSlot = computed(() =>
-  Math.max(1, ...lessons.value.map(lessonLastSlot)),
-);
 
 function startEditing() {
   if (!canEdit.value) return;
@@ -124,7 +121,7 @@ async function submit() {
       :times="times"
       :editable="isEditing"
       :school-days="schoolDays"
-      :min-slots="lastUsedSlot"
+      :min-slots="lastUsedSlot(lessons)"
     />
     <GroupSettingsScheduleShortDay
       class="mt-8"

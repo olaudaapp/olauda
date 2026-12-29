@@ -7,6 +7,7 @@ import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import type { UnitOption } from './BaseSelect.vue';
 import { haptic } from '@/common/utils/haptics';
+import { revealChecked } from '@/common/utils/revealChecked';
 
 const { t } = useI18n();
 
@@ -31,8 +32,6 @@ const props = withDefaults(
     /** Only used with `select`. */
     options?: UnitOption[];
     modelValue?: string | null;
-    /** Mobile sheet title of the select menu; defaults to the label. */
-    title?: string;
     /** Only used with `toggle`. */
     checked?: boolean;
     /**
@@ -54,7 +53,6 @@ const props = withDefaults(
     toggle: false,
     options: () => [],
     modelValue: null,
-    title: undefined,
     checked: false,
     iconWidth: undefined,
   },
@@ -90,12 +88,7 @@ const selectedOption = computed(() =>
 watch(isOpen, async (open) => {
   if (!open) return;
   await nextTick();
-  const selected = menuComponentRef.value?.menuEl?.querySelector(
-    '[aria-checked="true"]',
-  );
-  if (selected) {
-    requestAnimationFrame(() => selected.scrollIntoView({ block: 'nearest' }));
-  }
+  revealChecked(menuComponentRef.value?.menuEl);
 });
 
 const { handlers: menuTrigger } = useMenuTrigger(isOpen, toggleMenu);
@@ -212,7 +205,7 @@ function selectOption(value: string) {
     <BaseMenu
       ref="menuComponentRef"
       :open="isOpen"
-      :title="title ?? label"
+      :title="label"
       :style="menuStyles"
       @close="close"
     >

@@ -3,7 +3,10 @@ import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
 import type { ErrorCode } from '@/api/schema';
 import { apiErrorCode, apiErrorMessage } from '@/api/errors';
-import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import {
+  combineLoads,
+  useLoadErrorToast,
+} from '@/common/composables/useLoadErrorToast';
 import {
   emailActivityQuery,
   emailQuotaQuery,
@@ -35,20 +38,8 @@ export function useEmailStats() {
   const activityQuery = useQuery(emailActivityQuery());
   const quotaQuery = useQuery(emailQuotaQuery());
 
-  // Both requests usually fail for the same reason, which is told once.
   useLoadErrorToast(
-    {
-      error: computed(
-        () => activityQuery.error.value ?? quotaQuery.error.value,
-      ),
-      isLoadingError: computed(
-        () =>
-          activityQuery.isLoadingError.value || quotaQuery.isLoadingError.value,
-      ),
-      isSuccess: computed(
-        () => activityQuery.isSuccess.value && quotaQuery.isSuccess.value,
-      ),
-    },
+    combineLoads(() => [activityQuery, quotaQuery]),
     (error) =>
       apiErrorMessage(error, t(`admin.email.errors.${failureOf(error)}`)),
   );

@@ -1,10 +1,10 @@
+import { daysBetween } from '@/common/utils/isoDate';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { isUuid } from '@/common/utils/uuid';
 import { parseUserAgent } from '@/common/utils/userAgent';
 import type { EventSource } from '@/modules/admin/types';
 import {
-  calendarDaysAgo,
   humanizeKey,
   isIsoDateTime,
   typeKeyPath,
@@ -135,7 +135,7 @@ export function useLogFormat() {
 
   /** "Today", "Yesterday", or the full date for anything older. */
   function dayLabel(date: Date, now = new Date()): string {
-    const ago = calendarDaysAgo(date, now);
+    const ago = daysBetween(date, now);
     if (ago === 0) return t('admin.log.today');
     if (ago === 1) return t('admin.log.yesterday');
     return formats.value.day.format(date);

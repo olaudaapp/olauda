@@ -1,3 +1,4 @@
+import { minutesOfDay } from '@/common/utils/timeOfDay';
 import type {
   Holiday,
   Lesson,
@@ -18,13 +19,8 @@ import {
 } from '@/modules/schedule/utils/slotTimes';
 import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import { timesOn } from '@/modules/schedule/utils/timetables';
-import {
-  addDays,
-  daysSinceMonday,
-  isoDate,
-  mondayOf,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
+import { daysSinceMonday, mondayOf } from '@/modules/schedule/utils/weekday';
 import { schoolDayOf } from './dueDate';
 import { assignmentDeadlineMinutes } from './taskTiming';
 
@@ -309,7 +305,7 @@ export function nextLessonDay(
   now: Date,
   maxDaysAhead: number,
 ): string | null {
-  const minutesNow = now.getHours() * 60 + now.getMinutes();
+  const minutesNow = minutesOfDay(now);
   for (let ahead = 0; ahead <= maxDaysAhead; ahead++) {
     const day = addDays(now, ahead);
     const date = isoDate(day);

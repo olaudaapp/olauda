@@ -7,11 +7,7 @@ import NoteRow from '@/modules/notes/components/NoteRow.vue';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 import { noteShelfRoute } from '@/modules/notes/utils/routes';
-import {
-  addDays,
-  isoDate,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import { schoolDayOf } from '@/modules/tasks/utils/dueDate';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { useOpenTasks } from '@/modules/home/composables/useOpenTasks';

@@ -13,7 +13,8 @@ import { personalLessons } from '@/modules/schedule/utils/personalLessons';
 import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import { daltonTimeAt } from '@/modules/schedule/utils/daltonTime';
 import { timesOn } from '@/modules/schedule/utils/timetables';
-import { isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
+import { mondayOf } from '@/modules/schedule/utils/weekday';
 import { useScheduleDisplay } from './useScheduleDisplay';
 
 const NOW_INTERVAL_MS = 30 * 1000;
@@ -50,11 +51,6 @@ export function useDaltonTime() {
     })),
   );
 
-  const takenCourseIds = computed(
-    () =>
-      new Set((userStore.user?.courses ?? []).map(({ courseId }) => courseId)),
-  );
-
   // Split into the member's own courses whatever their view setting, so a
   // lesson of a subject counts as one of their courses either way.
   const todaysLessons = computed(() => {
@@ -65,7 +61,7 @@ export function useDaltonTime() {
       schedule.lessons,
       subjectsResult.data.value ?? [],
       {
-        courseIds: takenCourseIds.value,
+        courseIds: userStore.takenCourseIds,
         hasCourseSelection: findGroup(groupId)?.courseSetup === 'done',
         isPersonalized: true,
         schedulesCoursesIndividually: schedulesCoursesIndividually.value,
@@ -85,7 +81,7 @@ export function useDaltonTime() {
     const time = daltonTimeAt(
       todaysLessons.value,
       timesOn(schedule, date),
-      takenCourseIds.value,
+      userStore.takenCourseIds,
       now.value,
     );
     return time && { ...time, date };

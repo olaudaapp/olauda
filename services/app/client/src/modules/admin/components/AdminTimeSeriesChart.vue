@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useElementSize } from '@vueuse/core';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartGrid from './AdminChartGrid.vue';
+import AdminChartLegend from './AdminChartLegend.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
 import AdminChartSwatch from './AdminChartSwatch.vue';
 import { averageOf, totalOf } from '@/modules/admin/utils/metricFormat';
@@ -59,7 +60,6 @@ const WEEK_SECONDS = 7 * DAY_SECONDS;
 const CLOCK_TIME = { hour: '2-digit', minute: '2-digit' } as const;
 /** The least room an axis label gets, in px; also kept clear at either end of the axis. */
 const MIN_TICK_SPACING = 80;
-const MAX_GRID_STEPS = 4;
 
 const plotRef = ref<HTMLElement | null>(null);
 const { width: plotWidth } = useElementSize(plotRef);
@@ -73,7 +73,6 @@ const scale = computed(() => {
     }
   }
   return valueScale(highest, {
-    maxSteps: MAX_GRID_STEPS,
     top: props.max,
     whole: props.whole,
   });
@@ -234,7 +233,7 @@ const summarize = computed(() =>
 const legend = computed(() =>
   props.series.map(({ label, points }, i) => ({
     label,
-    ...styleOf(i),
+    swatch: `bg-current ${styleOf(i).color}`,
     summary: formatOrDash(
       summarize.value(points.map(({ value }) => value ?? null)),
     ),
@@ -380,19 +379,6 @@ function anchorOf(index: number) {
       </template>
     </AdminChartPlot>
 
-    <ul
-      v-if="legend.length > 1"
-      class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm"
-    >
-      <li
-        v-for="item in legend"
-        :key="item.label"
-        class="flex items-center gap-1.5"
-      >
-        <AdminChartSwatch class="bg-current" :class="item.color" />
-        <span class="text-on-ghost-muted">{{ item.label }}</span>
-        <span class="font-medium tabular-nums">{{ item.summary }}</span>
-      </li>
-    </ul>
+    <AdminChartLegend v-if="legend.length > 1" :items="legend" />
   </AdminChartCard>
 </template>

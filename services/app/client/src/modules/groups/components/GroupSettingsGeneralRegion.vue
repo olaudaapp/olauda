@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGeneralSettings';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { usePendingChoice } from '@/modules/groups/composables/usePendingChoice';
 import { isSameHolidayRegion } from '@/modules/groups/utils/holidayRegions';
 import GroupHolidayRegionPicker from './GroupHolidayRegionPicker.vue';
 import GroupHolidaySource from './GroupHolidaySource.vue';
@@ -16,17 +17,14 @@ const canEditConfiguration = computed(() =>
 
 const { savingHolidayRegion, saveHolidayRegion } = useGroupGeneralSettings();
 
-const holidayRegionInput = ref<HolidayRegion | null>(activeHolidayRegion.value);
+const { shown: shownRegion, choose } = usePendingChoice(
+  activeHolidayRegion,
+  saveHolidayRegion,
+);
 
-watch(activeHolidayRegion, (region) => {
-  holidayRegionInput.value = region;
-});
-
-async function pickHolidayRegion(region: HolidayRegion | null) {
-  if (isSameHolidayRegion(region, activeHolidayRegion.value)) return;
-  holidayRegionInput.value = region;
-  if (!(await saveHolidayRegion(region))) {
-    holidayRegionInput.value = activeHolidayRegion.value;
+function pickHolidayRegion(region: HolidayRegion | null) {
+  if (!isSameHolidayRegion(region, activeHolidayRegion.value)) {
+    void choose(region);
   }
 }
 </script>
@@ -41,7 +39,7 @@ async function pickHolidayRegion(region: HolidayRegion | null) {
     </p>
 
     <GroupHolidayRegionPicker
-      :model-value="holidayRegionInput"
+      :model-value="shownRegion"
       list
       :disabled="!canEditConfiguration || savingHolidayRegion"
       @update:model-value="pickHolidayRegion"

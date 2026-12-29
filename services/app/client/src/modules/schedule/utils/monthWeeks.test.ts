@@ -5,7 +5,8 @@ import {
   monthRowOf,
   schoolWeeksOf,
 } from './monthWeeks';
-import { DEFAULT_SCHOOL_DAYS, isoDate } from './weekday';
+import { isoDate } from '@/common/utils/isoDate';
+import { DEFAULT_SCHOOL_DAYS } from './weekday';
 
 const october2026 = monthIndexOf(new Date(2026, 9, 21));
 

@@ -3,11 +3,8 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import {
-  formatWeekday,
-  parseIsoDate,
-  weekdayOf,
-} from '@/modules/schedule/utils/weekday';
+import { parseIsoDate } from '@/common/utils/isoDate';
+import { formatWeekday, weekdayOf } from '@/modules/schedule/utils/weekday';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { useOpenTasks } from '@/modules/home/composables/useOpenTasks';
 import { tasksByDay } from '@/modules/home/utils/homeTasks';

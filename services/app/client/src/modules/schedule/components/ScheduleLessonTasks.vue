@@ -10,14 +10,11 @@ import { provideTasks } from '@/modules/tasks/composables/useTasks';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { isDueInLesson } from '@/modules/tasks/utils/dueLesson';
 import { useLessonHomework } from '@/modules/schedule/composables/useLessonHomework';
-import {
-  lessonCourseId,
-  lessonSubjectId,
-} from '@/modules/schedule/utils/lesson';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import TaskCardList from '@/modules/tasks/components/TaskCardList.vue';
 import TaskDialogs from '@/modules/tasks/components/TaskDialogs.vue';
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
+import { lessonTaskDefaults } from '@/modules/schedule/utils/lessonPrefill';
 
 const props = defineProps<{
   lesson: Lesson;
@@ -79,21 +76,9 @@ const lessonTasks = computed(() => {
 });
 
 function addTask() {
-  if (props.lesson.isDalton) {
-    taskFormModal.openNew(groupId, {
-      category: 'assignment',
-      prefill: { type: 'dalton' },
-      local: true,
-    });
-    return;
-  }
   taskFormModal.openNew(groupId, {
+    ...lessonTaskDefaults(props.lesson, props.date),
     local: true,
-    prefill: {
-      subjectId: lessonSubjectId(props.lesson) ?? undefined,
-      courseId: lessonCourseId(props.lesson) ?? undefined,
-      dueDate: props.date,
-    },
   });
 }
 
@@ -124,15 +109,11 @@ const emptyText = computed(() => {
 });
 
 function addHomework() {
+  const { prefill } = lessonTaskDefaults(props.lesson, props.date);
   taskFormModal.openNew(groupId, {
     category: 'assignment',
+    prefill: { ...prefill, type: 'homework' },
     local: true,
-    prefill: {
-      type: 'homework',
-      subjectId: lessonSubjectId(props.lesson) ?? undefined,
-      courseId: lessonCourseId(props.lesson) ?? undefined,
-      dueDate: props.date,
-    },
   });
 }
 

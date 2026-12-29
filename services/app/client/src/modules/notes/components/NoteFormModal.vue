@@ -1,37 +1,27 @@
 <script setup lang="ts">
-import { useFileDraft } from '@/modules/groups/composables/useFileDraft';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorCode, apiErrorMessage } from '@/api/errors';
-import type {
-  CreateNoteDto,
-  ItemSubjectDto,
-  UpdateNoteDto,
-} from '@/api/schema';
+import type { CreateNoteDto, UpdateNoteDto } from '@/api/schema';
 import { haptic } from '@/common/utils/haptics';
 import { focusWithKeyboard } from '@/common/utils/nativeKeyboard';
-import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCourses';
-import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
+import CourseSubjectFields from '@/modules/courses/components/CourseSubjectFields.vue';
 import {
-  CUSTOM_SUBJECT_MAX_LENGTH,
-  subjectNeedsCourseChoice,
-} from '@/modules/courses/types';
-import {
-  builtInSubjectKey,
-  courseLabel,
-  courseTypeHint,
-  subjectLabel,
-} from '@/modules/courses/utils/subjectLabels';
+  OTHER_SUBJECT,
+  useSubjectChoice,
+} from '@/modules/courses/composables/useSubjectChoice';
+import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
+import { useFileDraft } from '@/modules/groups/composables/useFileDraft';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { useConfirmModal } from '@/shell/stores/useConfirmModal';
-import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
+import { useNoteFileUpload } from '@/modules/notes/composables/useNoteFileUpload';
 import {
-  chooseFiles,
-  scanDocuments,
-} from '@/modules/tasks/utils/acceptedFiles';
-import type { TaskFile } from '@/modules/tasks/types';
+  lessonOptionValue,
+  useNoteLessonOptions,
+} from '@/modules/notes/composables/useNoteLessonOptions';
+import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
+import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
 import {
   NOTE_CONTENT_MAX_LENGTH,
   NOTE_TITLE_MAX_LENGTH,
@@ -40,23 +30,16 @@ import {
   type NoteLesson,
   type NotePrefill,
 } from '@/modules/notes/types';
-import { noteKeys } from '@/modules/notes/utils/noteQueries';
-import { hasTopic, topicsOf } from '@/modules/notes/utils/shelves';
-import { useNoteFileUpload } from '@/modules/notes/composables/useNoteFileUpload';
-import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import {
   isSameLesson,
   type LessonOccurrence,
 } from '@/modules/notes/utils/noteLessons';
-import {
-  lessonOptionValue,
-  useNoteLessonOptions,
-} from '@/modules/notes/composables/useNoteLessonOptions';
-import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
-import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
+import { noteKeys } from '@/modules/notes/utils/noteQueries';
+import { hasTopic, topicsOf } from '@/modules/notes/utils/shelves';
 import TaskFormFiles from '@/modules/tasks/components/TaskFormFiles.vue';
+import { useFormFiles } from '@/modules/tasks/composables/useFormFiles';
+import { useFormCancel } from '@/shell/composables/useFormCancel';
 
-const OTHER_SUBJECT = '__OTHER__';
 /** The lesson select's value for a note from no lesson in particular. */
 const NO_LESSON = '';
 
@@ -77,38 +60,20 @@ const emit = defineEmits<{ (e: 'cancel'): void; (e: 'success'): void }>();
 // Read once: every opening mounts a new form.
 const { initial, prefill = {} } = props;
 
-const i18n = useI18n();
-const { t } = i18n;
-const te = i18n.te.bind(i18n);
+const { t } = useI18n();
 
 const { userGroups } = useGroups();
 const groupId = ref(props.groupId);
-/** Only worth showing when the user could mean more than one group. */
-const canChooseGroup = computed(
-  () =>
-    userGroups.value.length > 1 &&
-    !filesUploading.value &&
-    !formFiles.value.length,
-);
-
-const subjectSource = useGroupSubjects(groupId);
-const { enrolledCourseForSubjectId, userSubjectsFirst } = useEnrolledCourses(
-  subjectSource.subjects,
-);
-const { canAttachFiles, canDeleteFile } = useNotePermissions(groupId);
 const library = useNoteLibrary(groupId);
 
 const title = ref(initial?.title ?? prefill.title ?? '');
-/** A subject id, or {@link OTHER_SUBJECT} for a name typed in by hand. */
-const subjectSel = ref(
-  initial ? (initial.subjectId ?? OTHER_SUBJECT) : (prefill.subjectId ?? ''),
-);
-const initialSubjectOther =
-  initial && !initial.subjectId ? initial.subjectName : '';
-const subjectOther = ref(initialSubjectOther);
-const courseSel = ref(initial?.courseId ?? prefill.courseId ?? '');
 const topic = ref(initial?.topic ?? prefill.topic ?? '');
 const content = ref(initial?.content ?? prefill.content ?? '');
+
+const subject = useSubjectChoice({ groupId, initial, prefill });
+const { subjectSel, subjectOther, courseSel, selectedSubject } = subject;
+// Only its author edits a note, so one without a course gets the author's own.
+subject.fillInOwnCourse();
 
 const initialLesson: NoteLesson | null =
   initial?.lessonId && initial.lessonDate
@@ -122,17 +87,6 @@ const lessonSel = ref(
  * new subject no longer brings its current lesson along.
  */
 const lessonChosen = ref(!!initialLesson || !!initial);
-
-const selectedSubject = computed(() =>
-  subjectSource.subjects.value.find(({ id }) => id === subjectSel.value),
-);
-const selectedSubjectHasCourses = computed(() => {
-  const subject = selectedSubject.value;
-  return (
-    !!subject &&
-    subjectNeedsCourseChoice(subject.category, subject.courses.length)
-  );
-});
 
 const lessonSubject = computed(() =>
   selectedSubject.value
@@ -152,8 +106,9 @@ const lessonOptions = useNoteLessonOptions(groupId, lessonSubject);
 function takeSubjectOfCurrentLesson(current: LessonOccurrence | null) {
   if (subjectSel.value) return true;
   if (!current) return false;
-  subjectSel.value = current.lesson.subjectId ?? '';
-  courseSel.value = current.lesson.courseId ?? '';
+  const { subjectId, courseId } = current.lesson;
+  subjectSel.value = subjectId ?? '';
+  if (courseId) courseSel.value = courseId;
   return true;
 }
 
@@ -170,33 +125,6 @@ if (
     },
   );
 }
-
-const enrolledCourseId = (subjectId: string) =>
-  enrolledCourseForSubjectId(subjectId)?.id ?? '';
-
-watch(
-  subjectSel,
-  (subjectId) => {
-    courseSel.value = enrolledCourseId(subjectId);
-  },
-  { flush: 'sync' },
-);
-
-// A prefilled subject starts out with the member's course, like a picked one.
-if (subjectSel.value && !courseSel.value) {
-  courseSel.value = enrolledCourseId(subjectSel.value);
-}
-
-// Subjects can still be loading while the form is open, so the preselection
-// is retried once they arrive, without overwriting an existing choice.
-watch(
-  () => subjectSource.subjects.value,
-  () => {
-    if (!courseSel.value && subjectSel.value !== OTHER_SUBJECT) {
-      courseSel.value = enrolledCourseId(subjectSel.value);
-    }
-  },
-);
 
 // Until the member picks a lesson, the subject's current lesson follows it,
 // or for notes from files its latest one.
@@ -248,39 +176,23 @@ const lessonSelectOptions = computed(() => {
   return options;
 });
 
-const subjectOptions = computed(() => [
-  ...userSubjectsFirst(subjectSource.subjects.value).map((subject) => ({
-    label: subjectLabel(subject.name, t, te),
-    value: subject.id,
-  })),
-  { label: t('common.select.other'), value: OTHER_SUBJECT },
-]);
-
-const courseOptions = computed(() =>
-  (selectedSubject.value?.courses ?? []).map((course) => ({
-    label: courseLabel(course.name, t, te),
-    value: course.id,
-    hint: courseTypeHint(course.courseType, t, te),
-  })),
-);
-
 /** The topics already used in the course the note goes to. */
 const topicSuggestions = computed(() => {
-  const subject = selectedSubject.value;
-  const courseNotes =
+  const chosen = selectedSubject.value;
+  const shelf =
     subjectSel.value === OTHER_SUBJECT
       ? library.shelfFor({
           subjectId: null,
           subjectName: subjectOther.value,
           courseId: null,
         })
-      : subject &&
+      : chosen &&
         library.shelfFor({
-          subjectId: subject.id,
-          subjectName: subject.name,
+          subjectId: chosen.id,
+          subjectName: chosen.name,
           courseId: courseSel.value || null,
         });
-  return topicsOf(courseNotes?.notes ?? []).slice(0, SUGGESTED_TOPICS);
+  return topicsOf(shelf?.notes ?? []).slice(0, SUGGESTED_TOPICS);
 });
 
 const isTopicChosen = (suggestion: string) =>
@@ -289,19 +201,6 @@ const isTopicChosen = (suggestion: string) =>
 function chooseTopic(suggestion: string) {
   topic.value = isTopicChosen(suggestion) ? '' : suggestion;
 }
-
-// Files of a new note stay in the form until it is created.
-const formFiles = ref<TaskFile[]>([...(initial?.attachments ?? [])]);
-const {
-  uploading: filesUploading,
-  uploadError: fileUploadError,
-  uploadFiles,
-  removingId,
-  removeAttachment,
-} = useNoteFileUpload(groupId);
-
-const canRemoveFile = (file: TaskFile) =>
-  !initial || ('createdBy' in file && canDeleteFile(initial, file));
 
 const draft = useFileDraft(
   !!initial,
@@ -315,56 +214,40 @@ const draft = useFileDraft(
   },
   (suggestion, untouched) => {
     if (!lessonSel.value && !lessonChosen.value) fromFiles.value = true;
-    if (suggestion.topic && !topic.value && untouched('topic'))
+    if (suggestion.topic && !topic.value && untouched('topic')) {
       topic.value = suggestion.topic;
+    }
   },
 );
 
-async function addFiles(files: File[]) {
-  if (filesUploading.value || !files.length || !canAttachFiles.value) return;
-  const added = await uploadFiles(files, {
-    draft: draft.begin(),
-    held: formFiles.value,
-    noteId: initial?.id,
-    onFileUpdated: (reverted) => {
-      formFiles.value = formFiles.value.map((file) =>
-        file.id === reverted.id ? reverted : file,
-      );
-    },
-  });
-  draft.finish(added.length);
-  formFiles.value = [...formFiles.value, ...added];
-}
+const files = useFormFiles({
+  initial,
+  permissions: useNotePermissions(groupId),
+  draft,
+  upload: useNoteFileUpload(groupId),
+});
+const {
+  formFiles,
+  uploading: filesUploading,
+  isDragOver: isDragging,
+  dropHandlers,
+} = files;
 
-const pickFiles = async () => addFiles(await chooseFiles());
-const scanFiles = async () => addFiles(await scanDocuments());
-
-async function removeFile(file: TaskFile) {
-  const removed = initial ? await removeAttachment(initial.id, file.id) : true;
-  if (removed) {
-    formFiles.value = formFiles.value.filter(({ id }) => id !== file.id);
-  }
-}
-
-const { isDragOver: isDragging, handlers: dropHandlers } = useFileDrop(
-  (files) => void addFiles(files),
-  { enabled: canAttachFiles },
+/** Only worth showing when the user could mean more than one group. */
+const canChooseGroup = computed(
+  () =>
+    userGroups.value.length > 1 &&
+    !filesUploading.value &&
+    !formFiles.value.length,
 );
 
 const titleError = ref('');
-const subjectError = ref('');
-const courseError = ref('');
-const subjectOtherError = ref('');
 const topicError = ref('');
 const contentError = ref('');
 
-// A field's error goes as soon as the field is edited; submitting checks
-// again. The course error names the subject, so a new subject ends it too.
+// A field's error goes as soon as the field is edited; submitting checks again.
 const fieldsOfErrors = [
   [title, titleError],
-  [subjectSel, subjectError],
-  [[subjectSel, courseSel], courseError],
-  [subjectOther, subjectOtherError],
   [topic, topicError],
   [content, contentError],
 ] as const;
@@ -374,87 +257,39 @@ for (const [field, error] of fieldsOfErrors) {
   });
 }
 
-/**
- * A typed name the group offers after all, in any language or spelling,
- * becomes that subject instead of a detached label.
- */
-function groupSubjectForTypedName(typed: string) {
-  const lower = typed.toLowerCase();
-  const builtInKey = builtInSubjectKey(typed);
-  return subjectSource.subjects.value.find(
-    (s) =>
-      s.name.toLowerCase() === lower ||
-      s.name === builtInKey ||
-      subjectLabel(s.name, t, te).toLowerCase() === lower,
-  );
+function titleProblem(cleanTitle: string): string {
+  if (!cleanTitle) return t('notes.errors.title_missing');
+  return cleanTitle.length > NOTE_TITLE_MAX_LENGTH
+    ? t('notes.errors.title_too_long', { max: NOTE_TITLE_MAX_LENGTH })
+    : '';
 }
 
-/** The subject as the server takes it, or null with its field's error set. */
-function validSubject(): ItemSubjectDto | null {
-  if (!subjectSel.value) {
-    subjectError.value = t('notes.errors.subject_missing');
-    return null;
-  }
-  if (subjectSel.value === OTHER_SUBJECT) {
-    const typed = subjectOther.value.trim();
-    if (!typed) {
-      subjectOtherError.value = t('tasks.errors.custom_subject_missing');
-      return null;
-    }
-    if (typed.length > CUSTOM_SUBJECT_MAX_LENGTH) {
-      subjectOtherError.value = t('tasks.errors.custom_subject_too_long', {
-        max: CUSTOM_SUBJECT_MAX_LENGTH,
-      });
-      return null;
-    }
-    const offered = groupSubjectForTypedName(typed);
-    return offered
-      ? { subjectId: offered.id, courseId: null }
-      : { customName: typed };
-  }
-  if (selectedSubjectHasCourses.value && !courseSel.value) {
-    courseError.value = t('tasks.errors.course_missing');
-    return null;
-  }
-  return {
-    subjectId: subjectSel.value,
-    courseId: selectedSubjectHasCourses.value ? courseSel.value : null,
-  };
-}
-
+/** What is saved, or null with the errors of what is wrong with it set. */
 function validate() {
-  const subject = validSubject();
+  const chosenSubject = subject.validSubject(t('notes.errors.subject_missing'));
   const cleanTitle = title.value.trim();
-  if (!cleanTitle) {
-    titleError.value = t('notes.errors.title_missing');
-  } else if (cleanTitle.length > NOTE_TITLE_MAX_LENGTH) {
-    titleError.value = t('notes.errors.title_too_long', {
-      max: NOTE_TITLE_MAX_LENGTH,
-    });
-  }
   const cleanTopic = topic.value.trim();
-  if (cleanTopic.length > NOTE_TOPIC_MAX_LENGTH) {
-    topicError.value = t('notes.errors.topic_too_long', {
-      max: NOTE_TOPIC_MAX_LENGTH,
-    });
-  }
   const cleanContent = content.value.trim();
-  if (cleanContent.length > NOTE_CONTENT_MAX_LENGTH) {
-    contentError.value = t('notes.errors.content_too_long', {
-      max: NOTE_CONTENT_MAX_LENGTH,
-    });
-  }
 
-  const valid =
-    subject && !titleError.value && !topicError.value && !contentError.value;
-  return valid
-    ? {
-        title: cleanTitle,
-        subject,
-        topic: cleanTopic,
-        content: cleanContent,
-      }
-    : null;
+  titleError.value = titleProblem(cleanTitle);
+  topicError.value =
+    cleanTopic.length > NOTE_TOPIC_MAX_LENGTH
+      ? t('notes.errors.topic_too_long', { max: NOTE_TOPIC_MAX_LENGTH })
+      : '';
+  contentError.value =
+    cleanContent.length > NOTE_CONTENT_MAX_LENGTH
+      ? t('notes.errors.content_too_long', { max: NOTE_CONTENT_MAX_LENGTH })
+      : '';
+
+  const hasErrors = titleError.value || topicError.value || contentError.value;
+  if (hasErrors || !chosenSubject) return null;
+
+  return {
+    title: cleanTitle,
+    subject: chosenSubject,
+    topic: cleanTopic,
+    content: cleanContent,
+  };
 }
 
 const queryClient = useQueryClient();
@@ -539,42 +374,21 @@ const hasUnsavedInput = computed(
   () =>
     title.value !== (initial?.title ?? '') ||
     content.value !== (initial?.content ?? '') ||
-    subjectOther.value !== initialSubjectOther ||
+    subjectOther.value !== subject.opened.name ||
     (!initial && (formFiles.value.length > 0 || filesUploading.value)),
 );
 
-const confirmModal = useConfirmModal();
-// A second cancel while the question is up must not ask again.
-let askingToDiscard = false;
+const requestCancel = useFormCancel(hasUnsavedInput, () => emit('cancel'));
 
-async function requestCancel() {
-  if (askingToDiscard) return;
-  if (hasUnsavedInput.value) {
-    askingToDiscard = true;
-    const discard = await confirmModal.ask({
-      title: t('common.confirm_discard.title'),
-      content: t('common.confirm_discard.description'),
-      submitText: t('common.actions.discard'),
-      danger: true,
-    });
-    askingToDiscard = false;
-    if (!discard) return;
-  }
-  emit('cancel');
-}
-
-// Subjects and lessons belong to one group, so choosing another one swaps
-// them all.
+// Lessons belong to one group, like the subjects.
 watch(groupId, () => {
-  if (subjectSel.value !== OTHER_SUBJECT) subjectSel.value = '';
-  courseSel.value = '';
   lessonSel.value = NO_LESSON;
   lessonChosen.value = false;
 });
 
 const titleInputRef = ref<{ focus: () => void } | null>(null);
 onMounted(() => {
-  if (prefill.sharedFiles) void addFiles(prefill.sharedFiles);
+  if (prefill.sharedFiles) void files.addFiles(prefill.sharedFiles);
   else if (prefill.focusTitle) focusWithKeyboard(titleInputRef.value);
   else if (initial) titleInputRef.value?.focus();
 });
@@ -613,18 +427,7 @@ onMounted(() => {
       <!-- Positioned against the dialog, so it lines the whole card. -->
       <BaseDropOverlay :active="isDragging" class="z-40 rounded-2xl" />
 
-      <TaskFormFiles
-        :editing="!!initial"
-        :form-files="formFiles"
-        :files-uploading="filesUploading"
-        :file-upload-error="fileUploadError"
-        :can-attach-files="canAttachFiles"
-        :can-remove-file="canRemoveFile"
-        :removing-id="removingId"
-        @pick="pickFiles"
-        @scan="scanFiles"
-        @remove="removeFile"
-      />
+      <TaskFormFiles :files="files" />
 
       <BaseFormGroup
         id="noteTitle"
@@ -641,46 +444,7 @@ onMounted(() => {
         />
       </BaseFormGroup>
 
-      <BaseFormGroup
-        id="noteSubject"
-        :label="t('tasks.fields.subject')"
-        required
-        :error="subjectError"
-      >
-        <BaseSelect
-          id="noteSubject"
-          v-model="subjectSel"
-          :options="subjectOptions"
-        />
-      </BaseFormGroup>
-
-      <BaseFormGroup
-        v-if="selectedSubjectHasCourses"
-        id="noteCourse"
-        :label="t('tasks.fields.course')"
-        required
-        :error="courseError"
-      >
-        <BaseSelect
-          id="noteCourse"
-          v-model="courseSel"
-          :options="courseOptions"
-        />
-      </BaseFormGroup>
-
-      <BaseFormGroup
-        v-if="subjectSel === OTHER_SUBJECT"
-        id="noteSubjectOther"
-        :label="t('tasks.fields.custom_subject')"
-        required
-        :error="subjectOtherError"
-      >
-        <BaseInput
-          id="noteSubjectOther"
-          v-model="subjectOther"
-          :maxlength="CUSTOM_SUBJECT_MAX_LENGTH"
-        />
-      </BaseFormGroup>
+      <CourseSubjectFields id="noteSubject" :choice="subject" />
 
       <BaseFormGroup
         v-if="subjectSel && subjectSel !== OTHER_SUBJECT"

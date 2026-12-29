@@ -24,6 +24,11 @@ export function minutesSinceMidnight(time: string | null | undefined): number {
   return hour * 60 + minute;
 }
 
+/** Minutes since midnight for the local time of a date. */
+export function minutesOfDay(date: Date): number {
+  return date.getHours() * 60 + date.getMinutes();
+}
+
 /** `HH:MM` for a count of minutes since midnight. */
 export function formatTimeOfDay(minutes: number): string {
   const hour = Math.floor(minutes / 60);

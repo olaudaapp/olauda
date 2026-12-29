@@ -1,12 +1,12 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute, useRouter } from 'vue-router';
 import { keepPreviousData, useQuery } from '@tanstack/vue-query';
 import type { ErrorCode } from '@/api/schema';
 import { apiErrorCode, apiErrorMessage } from '@/api/errors';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import type { MetricsRange } from '@/modules/admin/types';
 import { serverMetricsQuery } from '@/modules/admin/utils/adminQueries';
+import { useRouteQueryState } from './useRouteQueryState';
 
 /** Why the metrics could not be loaded, told apart where an admin can act on it. */
 type ServerMetricsFailure =
@@ -29,34 +29,21 @@ export const METRICS_RANGES: readonly MetricsRange[] = [
   '7d',
   '28d',
 ];
-const DEFAULT_RANGE: MetricsRange = '24h';
-
-export function isMetricsRange(value: unknown): value is MetricsRange {
-  return METRICS_RANGES.includes(value as MetricsRange);
-}
-
 /**
  * The server's load as Hetzner measures it, over a window kept in the URL
  * query so a view survives reloads and can be linked.
  */
 export function useServerMetrics() {
   const { t } = useI18n();
-  const route = useRoute();
-  const router = useRouter();
-  const routeName = route.name;
-
-  // Leaving the page drops the query, which must not load the default range.
-  const range = computed<MetricsRange>((previous) => {
-    if (previous && route.name !== routeName) return previous;
-    return isMetricsRange(route.query.range)
-      ? route.query.range
-      : DEFAULT_RANGE;
+  const { params, setParams } = useRouteQueryState<{ range: MetricsRange }>({
+    defaults: { range: '24h' },
+    rules: { range: METRICS_RANGES },
   });
 
   // Another range keeps the charts on screen, dimmed, until it arrived.
   const query = useQuery(
     computed(() => ({
-      ...serverMetricsQuery(range.value),
+      ...serverMetricsQuery(params.value.range),
       placeholderData: keepPreviousData,
     })),
   );
@@ -65,26 +52,16 @@ export function useServerMetrics() {
     apiErrorMessage(error, t(`admin.server.errors.${failureOf(error)}`)),
   );
 
-  function setRange(next: MetricsRange) {
-    return router.replace({
-      name: routeName ?? undefined,
-      query: {
-        ...route.query,
-        range: next === DEFAULT_RANGE ? undefined : next,
-      },
-    });
-  }
-
   function load() {
     void query.refetch();
   }
 
   return {
-    range,
+    range: computed(() => params.value.range),
     metrics: computed(() => query.data.value ?? null),
     loading: query.isPlaceholderData,
     failed: computed(() => query.isError.value && !query.isFetching.value),
-    setRange,
+    setRange: (range: MetricsRange) => setParams({ range }, true),
     load,
   };
 }

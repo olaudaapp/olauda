@@ -16,10 +16,10 @@ import { groupAnnouncementsQuery } from '@/modules/announcements/utils/announcem
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import {
   courseOptionLabel,
-  formatSubjectDisplay,
+  ownSubjectDisplay,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
-import { useGroupMemberRoles } from '@/modules/groups/composables/useGroupMemberRoles';
+import { ROLE_LABELS } from '@/modules/groups/utils/roles';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useOpenGroup } from '@/modules/groups/composables/useOpenGroup';
 import { groupMembersQuery } from '@/modules/groups/utils/groupQueries';
@@ -73,7 +73,6 @@ export function useContentSearchItems(
   const { activeGroupId, contextGroupId, userGroups, findGroup, timeZoneOf } =
     useGroups();
   const { openGroup } = useOpenGroup();
-  const { roleLabels } = useGroupMemberRoles();
   const announcementListModal = useAnnouncementListModal();
 
   const groupId = computed(() => contextGroupId.value ?? '');
@@ -198,15 +197,13 @@ export function useContentSearchItems(
   );
 
   // A note is found by its topic and the start of its text, too, which the
-  // description carries. One of another course says whose it is.
+  // description carries.
   const noteItem = (note: NoteSummary): SearchItem => ({
     id: `note-${note.id}`,
     label: note.title,
     parent: t('notes.library.title'),
     description: [
-      note.takesCourse
-        ? subjectLabel(note.subjectName, t, te)
-        : formatSubjectDisplay(note.subjectName, note.courseName, t, te),
+      ownSubjectDisplay(note, t, te),
       note.topic,
       note.excerpt.replace(/\s+/g, ' ').slice(0, 80),
     ]
@@ -228,7 +225,7 @@ export function useContentSearchItems(
       id: `member-${member.userId}`,
       label: member.name,
       parent: t('groups.members.title'),
-      description: roleLabels.value[member.role],
+      description: t(ROLE_LABELS[member.role]),
       kind: 'link',
       avatar: { name: member.name, picture: member.avatarUrl },
       run: () => router.push(groupMemberRoute(groupId.value, member.userId)),

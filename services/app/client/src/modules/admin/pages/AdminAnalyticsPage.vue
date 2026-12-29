@@ -5,19 +5,10 @@ import AdminCategoryBarChart from '@/modules/admin/components/AdminCategoryBarCh
 import AdminDailyBarChart from '@/modules/admin/components/AdminDailyBarChart.vue';
 import AdminWeeklyRhythmHeatmap from '@/modules/admin/components/AdminWeeklyRhythmHeatmap.vue';
 import AdminAccounts from '@/modules/admin/components/AdminAccounts.vue';
-import AdminTimeSeriesChart, {
-  type SeriesSummary,
-} from '@/modules/admin/components/AdminTimeSeriesChart.vue';
+import AdminTimeSeriesChart from '@/modules/admin/components/AdminTimeSeriesChart.vue';
 import { useAdminStats } from '@/modules/admin/composables/useAdminStats';
+import { useDailyCharts } from '@/modules/admin/composables/useDailyCharts';
 import { rankedBrowsers } from '@/modules/admin/utils/clientStats';
-import { localMidnight } from '@/modules/admin/utils/emailActivity';
-import type { DailyMetric } from '@/modules/admin/types';
-
-interface DailyLineChart {
-  metric: DailyMetric;
-  i18nKey: string;
-  summary: SeriesSummary;
-}
 
 const {
   dailyActivity,
@@ -27,42 +18,15 @@ const {
   statsFailed,
   reloadStats,
 } = useAdminStats();
-const { t, n } = useI18n();
+const { t } = useI18n();
 
 // Paired for the two-column grid: usage, growth, then content and security.
 // Sign-ins stay bars, because their stacked outcomes only add up as bars.
-const dailyLineCharts: readonly DailyLineChart[] = [
-  { metric: 'appOpens', i18nKey: 'app_opens', summary: 'total' },
-  { metric: 'activeUsers', i18nKey: 'active_users', summary: 'average' },
-  { metric: 'newUsers', i18nKey: 'new_users', summary: 'total' },
-  { metric: 'newGroups', i18nKey: 'new_groups', summary: 'total' },
-  { metric: 'newItems', i18nKey: 'new_tasks', summary: 'total' },
-];
-
-const days = computed(() => dailyActivity.value.map((d) => d.day));
-const timestamps = computed(() => days.value.map(localMidnight));
-
-const formatCount = (value: number) => n(value, { maximumFractionDigits: 1 });
-
-const lineCharts = computed(() =>
-  dailyLineCharts.map((chart) => {
-    const title = t(`admin.charts.${chart.i18nKey}`);
-    return {
-      key: chart.i18nKey,
-      title,
-      summary: chart.summary,
-      series: [
-        {
-          label: title,
-          points: dailyActivity.value.map((d, i) => ({
-            timestamp: timestamps.value[i]!,
-            value: d[chart.metric],
-          })),
-        },
-      ],
-    };
-  }),
+const { charts, start, end, formatCount } = useDailyCharts(
+  ['appOpens', 'activeUsers', 'newUsers', 'newGroups', 'newItems'],
+  () => dailyActivity.value,
 );
+const days = computed(() => dailyActivity.value.map(({ day }) => day));
 
 const signInSeries = computed(() => [
   {
@@ -114,12 +78,12 @@ const platformBars = computed(() =>
     <BaseSection :title="t('admin.charts.last_28_days')">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <AdminTimeSeriesChart
-          v-for="chart in lineCharts"
+          v-for="chart in charts"
           :key="chart.key"
           :title="chart.title"
           :series="chart.series"
-          :start="timestamps[0] ?? 0"
-          :end="timestamps.at(-1) ?? 0"
+          :start="start"
+          :end="end"
           :format="formatCount"
           daily
           whole

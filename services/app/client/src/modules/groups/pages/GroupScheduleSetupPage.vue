@@ -9,6 +9,7 @@ import { useLeaveGuard } from '@/common/composables/useLeaveGuard';
 import { useReturnRoute } from '@/common/composables/useReturnRoute';
 import { useSubpage } from '@/common/composables/useSubpage';
 import { haptic } from '@/common/utils/haptics';
+import { useConfirmDiscard } from '@/shell/composables/useConfirmDiscard';
 import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
@@ -25,13 +26,10 @@ import { importedDraft } from '@/modules/groups/utils/importedSchedule';
 import type { ScheduleDraft } from '@/modules/groups/types';
 import type { AbWeeks } from '@/modules/schedule/types';
 import { sameTimes } from '@/modules/schedule/utils/breaks';
-import { withLessonDays } from '@/modules/groups/utils/draftLessons';
-import GroupAbWeeksField from '@/modules/groups/components/GroupAbWeeksField.vue';
 import GroupScheduleSetupOptions from '@/modules/groups/components/GroupScheduleSetupOptions.vue';
-import GroupSchoolDaysPicker from '@/modules/groups/components/GroupSchoolDaysPicker.vue';
 import GroupSettingsScheduleDraft from '@/modules/groups/components/GroupSettingsScheduleDraft.vue';
 import GroupSettingsScheduleDraftPages from '@/modules/groups/components/GroupSettingsScheduleDraftPages.vue';
-import GroupSettingsScheduleTimes from '@/modules/groups/components/GroupSettingsScheduleTimes.vue';
+import GroupSettingsScheduleFrameFields from '@/modules/groups/components/GroupSettingsScheduleFrameFields.vue';
 import GroupSetupInvite from '@/modules/groups/components/GroupSetupInvite.vue';
 
 const i18n = useI18n();
@@ -143,14 +141,7 @@ const hasUnsavedDraft = computed(
       !isChosen(savedFrame.value)),
 );
 
-useLeaveGuard(hasUnsavedDraft, () =>
-  confirmModal.ask({
-    title: t('common.confirm_discard.title'),
-    content: t('common.confirm_discard.description'),
-    submitText: t('common.actions.discard'),
-    danger: true,
-  }),
-);
+useLeaveGuard(hasUnsavedDraft, useConfirmDiscard());
 
 const scheduleRoute: RouteLocationNamedRaw = {
   name: 'group-schedule',
@@ -326,25 +317,11 @@ async function save() {
           <p class="mt-1 mb-6">
             {{ t('schedule.setup.times') }}
           </p>
-          <span class="mb-3 text-sm font-medium text-on-ghost">{{
-            t('schedule.school_days.title')
-          }}</span>
-          <GroupSchoolDaysPicker
-            v-model="schoolDays"
-            :kept="withLessonDays([], draft.lessons.value)"
-            :label="t('schedule.school_days.title')"
-            class="mb-4"
-          />
-          <GroupAbWeeksField
-            v-model="abWeeks"
-            :school-days="schoolDays"
-            class="mb-4"
-          />
-          <GroupSettingsScheduleTimes
+          <GroupSettingsScheduleFrameFields
+            v-model:school-days="schoolDays"
+            v-model:ab-weeks="abWeeks"
+            :lessons="draft.lessons.value"
             :times="times"
-            :school-days="schoolDays"
-            :min-slots="draft.lastUsedSlot.value"
-            editable
           />
           <BaseStickyActions>
             <BaseButton form surface @click="goBack">

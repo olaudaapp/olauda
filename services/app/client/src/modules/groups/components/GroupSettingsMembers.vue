@@ -31,7 +31,7 @@ const {
   membersLoadFailed,
   loadMembers,
 } = useGroupMembers();
-const { roleLabels } = useGroupMemberRoles();
+const { roleLabel } = useGroupMemberRoles();
 
 const { checkPermission } = useGroups();
 const userStore = useUserStore();
@@ -47,7 +47,7 @@ const searchQuery = ref('');
 const filteredMembers = computed(() =>
   rankByQuery(members.value, searchQuery.value, (member) => [
     { text: member.name, weight: 1 },
-    { text: roleLabels.value[member.role], weight: 0.8 },
+    { text: roleLabel(member.role), weight: 0.8 },
   ]),
 );
 
@@ -119,7 +119,7 @@ const groupId = useGroupPageId();
           v-for="(member, index) in filteredMembers"
           :key="member.userId"
           :desc="joinedAgo(member.joinedAt)"
-          :value="roleLabels[member.role]"
+          :value="roleLabel(member.role)"
           :separator="index < filteredMembers.length - 1"
           :to="groupMemberRoute(groupId, member.userId)"
         >

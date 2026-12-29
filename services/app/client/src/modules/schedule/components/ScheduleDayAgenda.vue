@@ -19,20 +19,7 @@ defineProps<{
 defineEmits<{ retryTasks: []; retryNotes: [] }>();
 const groupId = useGroupPageId();
 const { t } = useI18n();
-const {
-  user,
-  openMenuId,
-  onMenuAction,
-  archiveItem,
-  canStopSharing,
-  canDelete,
-  canAttachFiles,
-  isChecked,
-  toggleCheck,
-  completedByOthers,
-  isPinned,
-  triggerFileDrop,
-} = provideTasks({
+provideTasks({
   tab: 'all',
   type: '',
   showOldEntries: false,
@@ -71,21 +58,7 @@ const {
               show-category
               hide-due-date
               :list-query="archived ? { archived: 'true' } : undefined"
-              :is-archive-view="archived"
-              :is-checked="isChecked(task.id)"
-              :completed-by-others="completedByOthers(task.id)"
-              :is-pinned="isPinned(task.id)"
-              :is-menu-open="openMenuId === task.id"
-              :can-check="!!user"
-              :can-attach-files="canAttachFiles"
-              :can-stop-sharing="canStopSharing(task)"
-              :can-delete="canDelete(task)"
-              @toggle-check="toggleCheck(task)"
-              @swipe="archiveItem(task, archived)"
-              @menu-action="(action) => onMenuAction(action, task, archived)"
-              @open-menu="openMenuId = task.id"
-              @close-menu="openMenuId = null"
-              @file-drop="(files) => triggerFileDrop(task, files)"
+              :archived="archived"
             />
           </template>
         </div>

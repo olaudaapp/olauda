@@ -7,6 +7,8 @@ import {
   lessonCourseId,
   lessonsSlotRange,
   lessonSubjectId,
+  periodsLabel,
+  replacedInLesson,
 } from '@/modules/schedule/utils/lesson';
 
 const props = defineProps<{
@@ -18,32 +20,18 @@ const props = defineProps<{
 
 const { t } = useI18n();
 
-/* A cancelled lesson shows only that it is cancelled, not what else changed. */
-const shownOriginal = computed(() =>
-  props.lesson.cancelled ? undefined : props.lesson._original,
+const replaced = computed(() =>
+  replacedInLesson(props.lesson, props.getDisplayName),
 );
-
-const originalName = computed(() => {
-  if (!shownOriginal.value) return undefined;
-  const name = props.getDisplayName(shownOriginal.value);
-  return name === props.getDisplayName(props.lesson) ? undefined : name;
-});
 
 const courseIsImplied = useImpliedCourse(() => ({
   subjectId: lessonSubjectId(props.lesson),
   courseId: lessonCourseId(props.lesson),
 }));
 
-const roomChanged = computed(
-  () => !!shownOriginal.value && props.lesson.room !== shownOriginal.value.room,
+const periodLabel = computed(() =>
+  periodsLabel(lessonsSlotRange([props.lesson]), t),
 );
-
-const periodLabel = computed(() => {
-  const { firstSlot, lastSlot } = lessonsSlotRange([props.lesson]);
-  return firstSlot === lastSlot
-    ? t('schedule.period', { slot: firstSlot })
-    : t('schedule.periods', { first: firstSlot, last: lastSlot });
-});
 </script>
 
 <template>
@@ -55,10 +43,10 @@ const periodLabel = computed(() => {
           :class="{ 'text-on-ghost-muted': lesson.cancelled }"
         >
           <span
-            v-if="originalName"
+            v-if="replaced.name"
             class="line-through font-normal text-on-ghost-muted mr-2"
           >
-            {{ originalName }}
+            {{ replaced.name }}
           </span>
           {{ getDisplayName(lesson) }}
         </h1>
@@ -86,15 +74,17 @@ const periodLabel = computed(() => {
         {{ time }}
         <span class="ml-2 text-on-ghost-muted">{{ periodLabel }}</span>
       </li>
-      <li v-if="lesson.room || roomChanged">
+      <li v-if="lesson.room || replaced.isRoomChanged">
         <span>
           <span
-            v-if="roomChanged && shownOriginal?.room"
+            v-if="replaced.isRoomChanged && replaced.room"
             class="line-through text-on-ghost-muted mr-2"
           >
-            {{ shownOriginal.room }}
+            {{ replaced.room }}
           </span>
-          <span :class="{ 'font-bold': roomChanged }">{{ lesson.room }}</span>
+          <span :class="{ 'font-bold': replaced.isRoomChanged }">{{
+            lesson.room
+          }}</span>
         </span>
       </li>
     </ul>

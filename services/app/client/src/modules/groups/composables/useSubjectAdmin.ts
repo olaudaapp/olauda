@@ -268,7 +268,6 @@ export function useSubjectAdmin() {
     canEditSubjects: editable,
     loading: computed(() => query.value.isPending.value),
     saving,
-    loadSubjects: () => void query.value.refetch(),
     createSubject,
     updateSubject,
     deleteSubject,

@@ -1,23 +1,17 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useQueries } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroupSetup } from '@/modules/groups/composables/useGroupSetup';
 import { useDaltonTime } from '@/modules/schedule/composables/useDaltonTime';
+import { useHolidays } from '@/modules/schedule/composables/useHolidays';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { freeDaysAround } from '@/modules/schedule/utils/freeDays';
 import { holidayOn } from '@/modules/schedule/utils/holidays';
-import { holidaysQuery } from '@/modules/schedule/utils/scheduleQueries';
 import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
-import {
-  addDays,
-  isoDate,
-  mondayOf,
-  weekdayOf,
-  weeksBetween,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate } from '@/common/utils/isoDate';
+import { weekdayOf } from '@/modules/schedule/utils/weekday';
 import type { Tasks } from '@/modules/tasks/composables/useTasks';
 import { memberExams } from '@/modules/home/utils/exams';
 import { addedByOthersSince } from '@/modules/home/utils/news';
@@ -41,39 +35,24 @@ export function useHomeMoment(
   const { findGroup, timeZoneOf } = useGroups();
   const { user } = storeToRefs(useUserStore());
   const { daltonTime } = useDaltonTime();
-  const { now, days } = schedule;
+  const { now, days, lessonsOn, timesOnDate } = schedule;
   const { visitId, lastVisit } = useHomeVisit(now);
 
   const thisYear = now.value.getFullYear();
-  const holidayResults = useQueries({
-    queries: [thisYear, thisYear + 1].map((year) =>
-      holidaysQuery(groupId, year),
-    ),
-  });
-  const holidays = computed(() =>
-    holidayResults.value.flatMap((result) => result.data ?? []),
-  );
+  const { holidays, isPending: loadingHolidays } = useHolidays(groupId, [
+    thisYear,
+    thisYear + 1,
+  ]);
 
   const hasTimetable = computed(
     () =>
       schedule.lessons.value.length > 0 || schedule.hiddenLessonCount.value > 0,
   );
 
-  const weekOf = (date: Date) =>
-    schedule.todayWeek.value +
-    weeksBetween(mondayOf(now.value), mondayOf(date));
-  const timesOn = (date: Date) =>
-    schedule.timesOf(weekdayOf(date), weekOf(date));
-
-  const lessonsOn = (date: Date) =>
-    schedule
-      .scheduleOfWeek(weekOf(date))
-      .effectiveLessons.filter((lesson) => lesson.day === weekdayOf(date));
-
   function homeDayOf(date: Date): HomeDay {
     const lessons = lessonsOn(date)
       .filter((lesson) => !lesson.cancelled && !lesson.outsideCourseSelection)
-      .map((lesson) => lessonMinutes(timesOn(date), lesson))
+      .map((lesson) => lessonMinutes(timesOnDate(date), lesson))
       .sort((a, b) => a.start - b.start);
     const iso = isoDate(date);
     return {
@@ -115,7 +94,7 @@ export function useHomeMoment(
       {
         date: today.value.date,
         lessons: lessonsOn(now.value),
-        config: timesOn(now.value),
+        config: timesOnDate(now.value),
         courses: user.value?.courses ?? [],
         timeZone: timeZoneOf(groupId),
       },
@@ -170,7 +149,7 @@ export function useHomeMoment(
       !schedule.loadingSubs.value &&
       !tasks.initialLoad.value &&
       !setup.checkingAlone.value &&
-      holidayResults.value.every((result) => !result.isPending),
+      !loadingHolidays.value,
   );
 
   const moment = computed(() =>

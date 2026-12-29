@@ -4,9 +4,9 @@ import { clientPlatform } from '@/api/platform';
 
 /*
  * The iOS app shows a web menu (BaseMenu) as the system's own menu wherever
- * all it holds has a place in one: items with a label, an SF Symbol, a
- * description or value, a checkmark; dividers; submenus. The menu's content
- * is rendered out of sight and read from there, and the item the user picks
+ * all it holds has a place in one: items with a label, an SF Symbol, a value,
+ * a checkmark; dividers; submenus. The menu's content is rendered out of sight
+ * and read from there, and the item the user picks
  * there is clicked, so it runs the same handler a tap on the web would.
  * Anything else, such as a time field or a heading, keeps the web menu.
  *
@@ -70,9 +70,7 @@ function itemDetails(item: HTMLElement): EntryDetails {
   const title = textOf(item, '[data-menu-label]') ?? '';
   return {
     title,
-    subtitle:
-      textOf(item, '[data-menu-description]') ??
-      textOf(item, '[data-menu-value]'),
+    subtitle: textOf(item, '[data-menu-value]'),
     symbol: item.dataset.sfSymbol,
     disabled: item.matches(':disabled'),
     representable:

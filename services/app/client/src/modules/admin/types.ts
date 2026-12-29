@@ -34,6 +34,15 @@ export type AdminTab =
 
 export type SortOrder = 'asc' | 'desc';
 
+/** A column of the table of all users or groups. */
+export interface DirectoryColumn<Sort extends string> {
+  label: string;
+  /** In rem, and the same for as long as the table shows. */
+  width: number;
+  /** What clicking its header sorts by. */
+  sort?: Sort;
+}
+
 /** The rows of a list from an offset on, with how many match in all. */
 export interface ListWindow<T> {
   items: T[];

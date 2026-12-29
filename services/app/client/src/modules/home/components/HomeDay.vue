@@ -9,17 +9,14 @@ import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import type { Lesson } from '@/modules/schedule/types';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import { slotRangeMinutes } from '@/modules/schedule/utils/slotTimes';
-import {
-  mondayOf,
-  parseIsoDate,
-  weekdayOf,
-  weeksBetween,
-} from '@/modules/schedule/utils/weekday';
+import { parseIsoDate } from '@/common/utils/isoDate';
+import { weekdayOf } from '@/modules/schedule/utils/weekday';
 import {
   dayLessonRows,
   type DayLessonRow,
 } from '@/modules/schedule/utils/dayLessons';
 import HomeSection from './HomeSection.vue';
+import { formatSlotRange } from '@/modules/schedule/utils/lesson';
 
 const props = defineProps<{
   /** Today or tomorrow, as YYYY-MM-DD. */
@@ -29,16 +26,12 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const { user } = storeToRefs(useUserStore());
+const { takenCourseIds } = storeToRefs(useUserStore());
 const groupId = useGroupPageId();
-const { now, minutesToday, getDisplayName } = props.schedule;
+const { minutesToday, getDisplayName } = props.schedule;
 
 const day = computed(() => weekdayOf(parseIsoDate(props.date)));
-const week = computed(
-  () =>
-    props.schedule.todayWeek.value +
-    weeksBetween(mondayOf(now.value), mondayOf(parseIsoDate(props.date))),
-);
+const week = computed(() => props.schedule.weekOf(parseIsoDate(props.date)));
 
 const minutesOf = ({ firstSlot, lastSlot }: DayLessonRow) =>
   slotRangeMinutes(
@@ -49,16 +42,13 @@ const minutesOf = ({ firstSlot, lastSlot }: DayLessonRow) =>
   );
 
 /** Of today, only what is still to come. */
-const rows = computed(() => {
-  const takenCourseIds = new Set(
-    user.value?.courses.map(({ courseId }) => courseId),
-  );
-  return dayLessonRows(
+const rows = computed(() =>
+  dayLessonRows(
     props.schedule.scheduleOfWeek(week.value).groupedLessons,
     day.value,
-    takenCourseIds,
-  ).filter((row) => !props.isToday || minutesOf(row).end > minutesToday.value);
-});
+    takenCourseIds.value,
+  ).filter((row) => !props.isToday || minutesOf(row).end > minutesToday.value),
+);
 
 /** From the first lesson that takes place to the end of the last. */
 const schoolHours = computed(() => {
@@ -70,9 +60,6 @@ const schoolHours = computed(() => {
     ? `${formatTimeOfDay(minutesOf(first).start)}–${formatTimeOfDay(minutesOf(last).end)}`
     : null;
 });
-
-const periodsOf = ({ firstSlot, lastSlot }: DayLessonRow) =>
-  firstSlot === lastSlot ? `${firstSlot}` : `${firstSlot}–${lastSlot}`;
 
 const isCancelled = ({ lessons }: DayLessonRow) =>
   lessons.every(({ cancelled }) => cancelled);
@@ -100,7 +87,7 @@ const isRoomChanged = ({ _original, room }: Lesson) =>
           <span
             class="w-8 shrink-0 whitespace-nowrap tabular-nums text-on-ghost-muted"
           >
-            {{ periodsOf(row) }}
+            {{ formatSlotRange(row) }}
           </span>
           <span
             class="min-w-0 flex-1 truncate"

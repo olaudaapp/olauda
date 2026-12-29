@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
-import { parseIsoDate, weekdayOf } from '@/modules/schedule/utils/weekday';
+import { parseIsoDate } from '@/common/utils/isoDate';
+import { weekdayOf } from '@/modules/schedule/utils/weekday';
 import { lessonThatGave } from './givenLesson';
 
 const config: ScheduleConfig = {

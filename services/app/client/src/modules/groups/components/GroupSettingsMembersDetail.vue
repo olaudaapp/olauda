@@ -31,7 +31,7 @@ const {
   removeMember,
   setMuted,
 } = useGroupMembers();
-const { roleLabels, roleOptionsFor } = useGroupMemberRoles();
+const { roleLabel, roleOptionsFor } = useGroupMemberRoles();
 
 const member = computed(
   () => members.value.find((m) => m.userId === props.userId) ?? null,
@@ -99,7 +99,7 @@ function confirmRemove(ban: boolean) {
 
       <dl class="grid grid-cols-2 gap-x-6 gap-y-3">
         <BaseFact :label="t('groups.members.role')">{{
-          roleLabels[member.role]
+          roleLabel(member.role)
         }}</BaseFact>
         <BaseFact :label="t('groups.members.member_since')">{{
           joinedOn

@@ -39,6 +39,12 @@ export const useSubjectStore = defineStore('subjectStore', () => {
   /** Subjects where a member picks one course or none — all Abitur subjects. */
   const optionalCourseSubjects = computed(() => withCourses('optional'));
 
+  /** Both, the required ones first. */
+  const courseSubjects = computed(() => [
+    ...requiredCourseSubjects.value,
+    ...optionalCourseSubjects.value,
+  ]);
+
   const groupType = computed(
     () => findGroup(groupId.value)?.groupType ?? 'regular',
   );
@@ -53,5 +59,6 @@ export const useSubjectStore = defineStore('subjectStore', () => {
     groupType,
     requiredCourseSubjects,
     optionalCourseSubjects,
+    courseSubjects,
   };
 });

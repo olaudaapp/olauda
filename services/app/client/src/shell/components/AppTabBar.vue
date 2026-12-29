@@ -304,6 +304,7 @@ import {
   clipAroundCapsule,
   GLASS_SHADOW_REACH,
 } from '@/common/utils/shadowClip';
+import { usePendingTab } from '@/common/composables/usePendingTab';
 import { clamp } from '@/common/utils/clamp';
 
 const { t } = useI18n();
@@ -314,8 +315,7 @@ const pageActions = usePageActionsHost();
 
 const { tabs, routeTab, openTab } = useGroupTabs();
 
-/** The tab being navigated to, shown as selected until the navigation settles. */
-const pendingTab = ref<string | null>(null);
+const { pendingTab, selectDuring } = usePendingTab();
 
 /** The tab the bar keeps showing while it collapses into the next page's action. */
 const heldTab = ref<string | null>(null);
@@ -325,16 +325,7 @@ const activeIcon = computed(
   () => tabs.value.find((tab) => tab.id === activeTab.value)?.icon,
 );
 
-async function selectTab(name: string) {
-  pendingTab.value = name;
-  try {
-    await openTab(name);
-  } finally {
-    // A blocked or failed navigation hands the selection back to the route,
-    // unless a later tap has already claimed it.
-    if (pendingTab.value === name) pendingTab.value = null;
-  }
-}
+const selectTab = (name: string) => selectDuring(name, () => openTab(name));
 
 const hasActions = computed(() => pageActions.count.value > 0);
 const isBarLeaving = ref(false);

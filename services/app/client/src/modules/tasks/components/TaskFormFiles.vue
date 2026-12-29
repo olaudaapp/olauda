@@ -2,28 +2,31 @@
 import { computed, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { FileUp, Paperclip, Plus, ScanText, X } from '@lucide/vue';
-import type { TaskFile } from '@/modules/tasks/types';
+import type { FormFiles } from '@/modules/tasks/composables/useFormFiles';
 import { canScanDocuments } from '@/modules/tasks/utils/acceptedFiles';
 import { useAddedEntrance } from '@/modules/tasks/composables/useAddedEntrance';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import TaskFileThumbnail from './TaskFileThumbnail.vue';
 
 const props = defineProps<{
-  editing: boolean;
-  formFiles: TaskFile[];
-  filesUploading: boolean;
-  fileUploadError: string;
-  canAttachFiles: boolean;
-  canRemoveFile: (file: TaskFile) => boolean;
-  /** The file being deleted. */
-  removingId: string | null;
+  files: FormFiles;
+  /** Shown before what went wrong with the last upload. */
+  error?: string;
 }>();
-const emit = defineEmits<{
-  pick: [];
-  scan: [];
-  remove: [file: TaskFile];
-}>();
+
 const { t } = useI18n();
+const {
+  isEditing,
+  formFiles,
+  uploading,
+  uploadError,
+  canAttachFiles,
+  pickFiles,
+  scanFiles,
+  canRemoveFile,
+  removingId,
+  removeFile,
+} = props.files;
 const tiles = useTemplateRef('tiles');
 
 /** Where the files being uploaded came from, so that button shows the spinner. */
@@ -31,12 +34,11 @@ const source = ref<'pick' | 'scan'>('pick');
 
 function add(from: 'pick' | 'scan') {
   source.value = from;
-  if (from === 'scan') emit('scan');
-  else emit('pick');
+  void (from === 'scan' ? scanFiles() : pickFiles());
 }
 
 const fileEntrance = useAddedEntrance(
-  computed(() => props.formFiles.map((file) => file.id)),
+  computed(() => formFiles.value.map((file) => file.id)),
 );
 
 const fileViewerModal = useFileViewerModal();
@@ -51,14 +53,14 @@ function fileTile(index: number) {
 }
 
 function openFile(index: number) {
-  fileViewerModal.show(props.formFiles, index, fileTile);
+  fileViewerModal.show(formFiles.value, index, fileTile);
 }
 </script>
 <template>
   <BaseFormGroup
     v-if="canAttachFiles || formFiles.length"
     id="attachments"
-    :error="fileUploadError"
+    :error="error || uploadError"
   >
     <BaseLabel v-if="formFiles.length" for="attachments">{{
       t('tasks.fields.files')
@@ -66,25 +68,25 @@ function openFile(index: number) {
     <!-- The whole area picks files for the pointer; its button serves the
          keyboard and screen readers, so the area itself takes no focus. -->
     <div
-      v-if="!editing && !formFiles.length && canAttachFiles"
+      v-if="!isEditing && !formFiles.length && canAttachFiles"
       class="flex w-full min-h-32 flex-col items-center justify-center gap-3 rounded-xl bg-ghost-hover p-4 transition-hover hover:bg-ghost-press active:bg-ghost-press"
-      :class="filesUploading ? 'pointer-events-none' : 'cursor-pointer'"
+      :class="uploading ? 'pointer-events-none' : 'cursor-pointer'"
       @click="add('pick')"
     >
       <button
         type="button"
-        :disabled="filesUploading"
+        :disabled="uploading"
         class="flex flex-col items-center gap-1"
         @click.stop="add('pick')"
       >
         <BaseSpinner
-          v-if="filesUploading && source === 'pick'"
+          v-if="uploading && source === 'pick'"
           size="24"
           class="mb-1"
         />
         <FileUp v-else class="mb-1" :size="26" />
         <span class="font-semibold">{{
-          filesUploading && source === 'pick'
+          uploading && source === 'pick'
             ? t('tasks.files.uploading')
             : t('tasks.actions.add_files')
         }}</span>
@@ -94,8 +96,8 @@ function openFile(index: number) {
         size="sm"
         surface
         :icon="ScanText"
-        :loading="filesUploading && source === 'scan'"
-        :disabled="filesUploading"
+        :loading="uploading && source === 'scan'"
+        :disabled="uploading"
         @click.stop="add('scan')"
       >
         {{ t('tasks.actions.scan_documents') }}
@@ -127,7 +129,7 @@ function openFile(index: number) {
               size="xs"
               :loading="file.id === removingId"
               :aria-label="t('common.actions.delete')"
-              @click="emit('remove', file)"
+              @click="removeFile(file)"
             />
           </div>
         </div>
@@ -140,19 +142,19 @@ function openFile(index: number) {
           <button
             v-if="formFiles.length"
             type="button"
-            :disabled="filesUploading"
+            :disabled="uploading"
             :aria-label="t('tasks.actions.add_files')"
             class="relative flex justify-center items-center size-32 rounded-xl hover-fill touch-target"
             @click="add('pick')"
           >
-            <BaseSpinner v-if="filesUploading && source === 'pick'" size="32" />
+            <BaseSpinner v-if="uploading && source === 'pick'" size="32" />
             <Plus v-else :size="32" />
           </button>
           <BaseButton
             v-else
-            :disabled="filesUploading"
+            :disabled="uploading"
             variant="ghost"
-            :loading="filesUploading && source === 'pick'"
+            :loading="uploading && source === 'pick'"
             :icon="Paperclip"
             :aria-label="t('tasks.actions.add_files')"
             @click="add('pick')"
@@ -162,19 +164,19 @@ function openFile(index: number) {
           <button
             v-if="formFiles.length"
             type="button"
-            :disabled="filesUploading"
+            :disabled="uploading"
             :aria-label="t('tasks.actions.scan_documents')"
             class="relative flex justify-center items-center size-32 rounded-xl hover-fill touch-target"
             @click="add('scan')"
           >
-            <BaseSpinner v-if="filesUploading && source === 'scan'" size="32" />
+            <BaseSpinner v-if="uploading && source === 'scan'" size="32" />
             <ScanText v-else :size="32" />
           </button>
           <BaseButton
             v-else
-            :disabled="filesUploading"
+            :disabled="uploading"
             variant="ghost"
-            :loading="filesUploading && source === 'scan'"
+            :loading="uploading && source === 'scan'"
             :icon="ScanText"
             :aria-label="t('tasks.actions.scan_documents')"
             @click="add('scan')"

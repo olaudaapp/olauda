@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n';
 import type { MemberRole, AdminMembership } from '@/modules/admin/types';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
+import { ROLE_LABELS } from '@/modules/groups/utils/roles';
 
 defineProps<{
   memberships: AdminMembership[];
@@ -15,17 +16,10 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const { fmtDate } = useAdminFormat();
 
-const ROLE_LABEL_KEYS: Record<MemberRole, string> = {
-  owner: 'groups.roles.owner',
-  admin: 'groups.roles.admin',
-  moderator: 'groups.roles.moderator',
-  user: 'groups.roles.member',
-};
-
 function roleOptions(current: MemberRole, assignable: MemberRole[]) {
   return [current, ...assignable].map((role) => ({
     value: role,
-    label: t(ROLE_LABEL_KEYS[role]),
+    label: t(ROLE_LABELS[role]),
   }));
 }
 </script>

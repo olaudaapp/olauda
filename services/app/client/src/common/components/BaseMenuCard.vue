@@ -5,17 +5,13 @@ defineOptions({ inheritAttrs: false });
 
 withDefaults(defineProps<{ open?: boolean }>(), { open: true });
 
-const emit = defineEmits<{
-  (e: 'after-leave'): void;
-}>();
-
 const menuEl = ref<HTMLElement | null>(null);
 
 defineExpose({ menuEl });
 </script>
 
 <template>
-  <Transition appear name="fade-dropdown" @after-leave="emit('after-leave')">
+  <Transition appear name="fade-dropdown">
     <div
       v-if="open"
       ref="menuEl"

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Lesson, Substitution } from '@/modules/schedule/types';
 import { lessonDays } from './lessonDays';
 import { scheduleOfGroup } from './timetables';
-import { parseIsoDate } from './weekday';
+import { parseIsoDate } from '@/common/utils/isoDate';
 
 const mondayLesson: Lesson = {
   id: 'a',

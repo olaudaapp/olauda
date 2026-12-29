@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onActivated, ref, watch } from 'vue';
-import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import NoteRow from '@/modules/notes/components/NoteRow.vue';
@@ -9,6 +9,8 @@ import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
+import { useKeptScroll } from '@/common/composables/useKeptScroll';
+import { useStepBack } from '@/common/composables/useStepBack';
 import { useSplitView } from '@/common/composables/useViewport';
 import {
   noteLibraryRoute,
@@ -134,12 +136,8 @@ function goToLibrary() {
   void router.push(noteLibraryRoute(groupId));
 }
 
-/** Stepping back keeps the history as it was, and the library where it was left. */
-function leave() {
-  if (split.value) goToLibrary();
-  else if (router.options.history.state.back) router.back();
-  else goToLibrary();
-}
+const stepBack = useStepBack(() => noteLibraryRoute(groupId));
+const leave = () => (split.value ? goToLibrary() : stepBack());
 
 function openCreateForm() {
   if (!view.value) return;
@@ -153,11 +151,10 @@ function openCreateForm() {
 }
 
 // Returning from a note restores where the list was; another shelf or course
-// opens at its top, with every topic.
-let scrollTop = 0;
-onBeforeRouteLeave(() => {
-  scrollTop = window.scrollY;
-});
+// opens at its top, with every topic. So the route is followed first.
+onActivated(followRoute);
+const { forget: forgetScroll } = useKeptScroll();
+
 watch(
   [
     linkedShelf,
@@ -201,13 +198,9 @@ function showShelf(key: string, course: string | null | undefined) {
   courseId.value = course;
   if (isOtherShelf || view.value?.course?.id !== previous?.course?.id) {
     topicFilter.value = null;
-    scrollTop = 0;
+    forgetScroll();
   }
 }
-onActivated(() => {
-  followRoute();
-  window.scrollTo({ top: scrollTop, behavior: 'instant' });
-});
 </script>
 
 <template>

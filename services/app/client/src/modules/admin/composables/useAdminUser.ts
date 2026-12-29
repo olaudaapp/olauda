@@ -2,7 +2,6 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorStatus } from '@/api/errors';
 import { toastError } from '@/api/toastError';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { MemberRole, AdminMembership } from '@/modules/admin/types';
@@ -11,8 +10,7 @@ import {
   adminUserMembershipsQuery,
   adminUserQuery,
 } from '@/modules/admin/utils/adminQueries';
-
-const NOT_FOUND = 404;
+import { isNotFound } from '@/api/errors';
 
 export type UserDetailsState = 'loading' | 'ready' | 'not-found' | 'failed';
 
@@ -41,7 +39,7 @@ export function useAdminUser(userId: MaybeRefOrGetter<string>) {
     }
     const error = userQuery.error.value ?? membershipsQuery.error.value;
     if (!error) return 'loading';
-    return apiErrorStatus(error) === NOT_FOUND ? 'not-found' : 'failed';
+    return isNotFound(error) ? 'not-found' : 'failed';
   });
 
   function reload() {

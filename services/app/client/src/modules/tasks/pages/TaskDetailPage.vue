@@ -5,14 +5,14 @@ import { useI18n } from 'vue-i18n';
 import { Ellipsis, Paperclip, Share } from '@lucide/vue';
 
 import { useTasks } from '@/modules/tasks/composables/useTasks';
-import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
 import { taskListRoute } from '@/modules/tasks/utils/routes';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
-import type { Attachment, Task, TaskMenuAction } from '@/modules/tasks/types';
+import { useStepBack } from '@/common/composables/useStepBack';
+import type { TaskMenuAction } from '@/modules/tasks/types';
 
 import TaskFileInfoModal from '@/modules/tasks/components/TaskFileInfoModal.vue';
 import TaskFileMenu from '@/modules/tasks/components/TaskFileMenu.vue';
@@ -67,15 +67,9 @@ const {
   completedByOthers,
   isPinned,
   isInArchive,
-  fileMenu,
-  infoFile,
-  closeFileMenu,
-  openFileInfo,
-  triggerFileUpload,
-  triggerFileDrop,
-  triggerFileDelete,
-  handleFileContextMenu,
+  files,
 } = useTasks();
+const { fileMenu, infoFile } = files;
 
 // Checks and pins decide the controls, so the task waits for them rather
 // than flipping its checkbox a moment after it appeared. How many completed it
@@ -94,14 +88,7 @@ function goToList() {
   void router.push(taskListRoute(groupId));
 }
 
-/**
- * Stepping back keeps the history as it was, and the list where it was left.
- * A task opened from a link has nothing of this app behind it to step back to.
- */
-function leave() {
-  if (router.options.history.state.back) router.back();
-  else goToList();
-}
+const leave = useStepBack(() => taskListRoute(groupId));
 
 const menuPosition = ref<MenuAnchor | null>(null);
 
@@ -131,36 +118,6 @@ async function onDetailMenuAction(action: TaskMenuAction) {
   await onMenuAction(action, task);
 }
 
-const fileViewerModal = useFileViewerModal();
-
-// The viewer grows out of the tile it was opened from and shrinks back into
-// it, so it has to find that tile again, also after paging to another file.
-function fileTile(task: Task, index: number) {
-  return document.querySelector<HTMLElement>(
-    `[data-task-files="${CSS.escape(task.id)}"] [data-file-index="${index}"]`,
-  );
-}
-
-function openFile(index: number) {
-  const task = item.value;
-  if (!task) return;
-  fileViewerModal.show(
-    task.attachments,
-    index,
-    (tileIndex) => fileTile(task, tileIndex),
-    // The viewer carries no context of its own, so it is handed the same menu
-    // the tiles open on a right click, bound to the file it is showing.
-    (event, fileIndex) => {
-      const file = task.attachments[fileIndex];
-      if (file) handleFileContextMenu(event, task, file);
-    },
-  );
-}
-
-function openFileMenu(event: MouseEvent, file: Attachment) {
-  if (item.value) handleFileContextMenu(event, item.value, file);
-}
-
 watchEffect(() => {
   if (item.value && route.name === 'group-task')
     document.title = `${item.value.title} | Olauda`;
@@ -168,8 +125,8 @@ watchEffect(() => {
 
 // Files dropped anywhere on the task's view are attached to it.
 const { isDragOver: isDroppingFiles } = useFileDrop(
-  (files) => {
-    if (isReady.value && item.value) triggerFileDrop(item.value, files);
+  (dropped) => {
+    if (isReady.value && item.value) files.addFiles(item.value, dropped);
   },
   { target: useTemplateRef<HTMLElement>('view'), enabled: canAttachFiles },
 );
@@ -294,8 +251,10 @@ onMounted(() => {
           :key="item.id"
           :files="item.attachments"
           :item-id="item.id"
-          @open-viewer="openFile"
-          @context-menu="openFileMenu"
+          @open-viewer="(index) => files.openFile(item!, index)"
+          @context-menu="
+            (event, file) => files.openFileMenu(event, item!, file)
+          "
         />
 
         <TaskSolution
@@ -365,14 +324,14 @@ onMounted(() => {
       :y="fileMenu.y"
       :can-upload="canAttachFiles"
       :can-delete="
-        fileMenu.file && fileMenu.item
-          ? canDeleteFile(fileMenu.item, fileMenu.file)
-          : false
+        !!fileMenu.holder &&
+        !!fileMenu.file &&
+        canDeleteFile(fileMenu.holder, fileMenu.file)
       "
-      @upload="triggerFileUpload"
-      @info="openFileInfo"
-      @delete="triggerFileDelete"
-      @cancel="closeFileMenu"
+      @upload="files.pickFiles()"
+      @info="files.openFileInfo"
+      @delete="files.deleteFile"
+      @cancel="files.closeFileMenu"
     />
 
     <TaskFileInfoModal

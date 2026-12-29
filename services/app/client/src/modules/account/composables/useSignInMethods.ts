@@ -46,7 +46,6 @@ export function useSignInMethods() {
   }
 
   return {
-    methods,
     removing: remove.isPending,
     canRemovePassword,
     removePassword,

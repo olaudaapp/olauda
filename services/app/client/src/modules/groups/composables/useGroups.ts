@@ -2,7 +2,7 @@ import { ref, computed } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import type { RouteLocationNamedRaw } from 'vue-router';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage, apiErrorStatus } from '@/api/errors';
+import { apiErrorMessage, isNotFound } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
 import i18n from '@/i18n';
 import {
@@ -15,6 +15,7 @@ import {
   sortByVisit,
   withVisitedGroup,
 } from '@/modules/groups/utils/recentGroups';
+import { grantsAny } from '@/modules/groups/utils/permissions';
 import type {
   CourseSetup,
   GroupType,
@@ -25,8 +26,6 @@ import type {
 import type { GroupStatusDto } from '@/api/schema';
 
 export type { UserGroup };
-
-const NOT_FOUND = 404;
 
 const userGroups = computed(() => sessionStatus.value?.groups ?? []);
 const landingGroupId = computed(
@@ -151,9 +150,6 @@ const activeGroupDaltonEnabled = computed(
 const activeHolidayRegion = computed(
   () => activeGroup.value?.holidayRegion ?? null,
 );
-const activeScheduleConfig = computed(
-  () => activeGroup.value?.scheduleConfig ?? null,
-);
 const activePermissions = computed(
   () => new Set<PermissionKey>(activeGroup.value?.effectivePermissions ?? []),
 );
@@ -175,7 +171,7 @@ export function useGroups() {
       );
       return 'granted';
     } catch (error) {
-      return apiErrorStatus(error) === NOT_FOUND ? 'denied' : 'unknown';
+      return isNotFound(error) ? 'denied' : 'unknown';
     }
   }
 
@@ -247,9 +243,7 @@ export function useGroups() {
   }
 
   function canInAnyGroup(permissionKey: PermissionKey): boolean {
-    return userGroups.value.some((group) =>
-      group.effectivePermissions.includes(permissionKey),
-    );
+    return userGroups.value.some((group) => grantsAny(group, permissionKey));
   }
 
   return {
@@ -264,7 +258,6 @@ export function useGroups() {
     activeGroupType,
     activeGroupDaltonEnabled,
     activeHolidayRegion,
-    activeScheduleConfig,
     userGroups,
     groupsByVisit,
     findGroup,

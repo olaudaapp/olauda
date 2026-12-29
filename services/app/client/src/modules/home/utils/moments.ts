@@ -1,10 +1,7 @@
+import { minutesOfDay } from '@/common/utils/timeOfDay';
 import type { MinuteRange } from '@/modules/schedule/utils/slotTimes';
 import { areHolidays, type FreeDays } from '@/modules/schedule/utils/freeDays';
-import {
-  addDays,
-  isoDate,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import type {
   HomeGreetingGroup,
   HomeModule,
@@ -70,8 +67,6 @@ export interface HomeFacts {
 type SchoolPhase =
   'free' | 'before' | 'lesson' | 'break' | 'free_period' | 'after' | 'unknown';
 
-const minutesOf = (now: Date) => now.getHours() * 60 + now.getMinutes();
-
 const isNightAt = (now: Date) =>
   now.getHours() >= NIGHT_START_HOUR || now.getHours() < NIGHT_END_HOUR;
 
@@ -84,7 +79,7 @@ export function currentLessonOrGap(
   { lessons }: HomeDay,
   now: Date,
 ): (MinuteRange & { isLesson: boolean }) | null {
-  const minutes = minutesOf(now);
+  const minutes = minutesOfDay(now);
   const current = lessons.find(
     ({ start, end }) => start <= minutes && minutes < end,
   );
@@ -112,7 +107,7 @@ function schoolPhaseOf(facts: HomeFacts): SchoolPhase {
       : 'break';
   }
   const first = today.lessons[0];
-  return first && minutesOf(now) < first.start ? 'before' : 'after';
+  return first && minutesOfDay(now) < first.start ? 'before' : 'after';
 }
 
 const isInHolidays = (free: FreeDays | null) => !!free && areHolidays(free);
@@ -202,7 +197,7 @@ function modulesOf(kind: HomeMomentKind, facts: HomeFacts): HomeModule[] {
   const dayAhead = dayAheadOf(facts);
   /** In the last lesson, the next one is not today and can wait. */
   const nextLessonToday = today.lessons.some(
-    ({ start }) => start > minutesOf(now),
+    ({ start }) => start > minutesOfDay(now),
   )
     ? [nextLesson]
     : [];

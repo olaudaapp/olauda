@@ -10,6 +10,7 @@ import {
   suggestionKeys,
 } from '@/modules/home/utils/suggestionQueries';
 import type { Lesson } from '@/modules/schedule/types';
+import { scheduledLessonId } from '@/modules/schedule/utils/lesson';
 
 /**
  * What the group knows about the homework due in a lesson, beyond the tasks it
@@ -27,9 +28,9 @@ export function useLessonHomework(
 
   const query = useQuery(
     computed(() => {
-      const { id, _originalId } = toValue(lesson);
+      const lessonId = scheduledLessonId(toValue(lesson));
       return {
-        ...lessonHomeworkQuery(groupId, _originalId ?? id, toValue(date)),
+        ...lessonHomeworkQuery(groupId, lessonId, toValue(date)),
         enabled: toValue(isOpen),
       };
     }),
@@ -47,10 +48,9 @@ export function useLessonHomework(
       gaveHomework: boolean;
     }) => saveHomeworkAnswer(groupId, asked, gaveHomework ? 'yes' : 'no'),
     onMutate: ({ gaveHomework }) => {
-      const { id, _originalId } = toValue(lesson);
       const queryKey = suggestionKeys.lessonHomework(
         groupId,
-        _originalId ?? id,
+        scheduledLessonId(toValue(lesson)),
         toValue(date),
       );
       void queryClient.cancelQueries({ queryKey });

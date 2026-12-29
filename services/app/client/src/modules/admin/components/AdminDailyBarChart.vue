@@ -3,9 +3,11 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartGrid from './AdminChartGrid.vue';
+import AdminChartLegend from './AdminChartLegend.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
 import AdminChartSwatch from './AdminChartSwatch.vue';
 import { valueScale } from '@/modules/admin/utils/valueScale';
+import { topCentreOf } from '@/modules/admin/utils/chartAnchor';
 
 /** One value per day, aligned with the chart's `days`. */
 export interface DailySeries {
@@ -29,8 +31,6 @@ const props = withDefaults(
   { summary: 'total' },
 );
 
-const MAX_GRID_STEPS = 4;
-
 const { t, n, locale } = useI18n();
 
 const activeIndex = ref<number | null>(null);
@@ -44,6 +44,14 @@ const stacked = computed(() =>
   })),
 );
 
+const legend = computed(() =>
+  stacked.value.map((s) => ({
+    label: s.label,
+    summary: n(s.total),
+    swatch: s.color,
+  })),
+);
+
 const dayTotals = computed(() =>
   props.days.map((_, i) =>
     props.series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0),
@@ -51,7 +59,6 @@ const dayTotals = computed(() =>
 );
 const scale = computed(() =>
   valueScale(Math.max(0, ...dayTotals.value), {
-    maxSteps: MAX_GRID_STEPS,
     whole: true,
   }),
 );
@@ -102,10 +109,7 @@ const describe = (index: number) => {
     .join(', ')}`;
 };
 
-function anchorOf(index: number) {
-  const rect = bars[index]!.getBoundingClientRect();
-  return { x: rect.left + rect.width / 2, y: rect.top };
-}
+const anchorOf = (index: number) => topCentreOf(bars[index]!);
 </script>
 
 <template>
@@ -190,16 +194,7 @@ function anchorOf(index: number) {
       </template>
     </AdminChartPlot>
 
-    <ul
-      v-if="stacked.length > 1"
-      class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm"
-    >
-      <li v-for="s in stacked" :key="s.label" class="flex items-center gap-1.5">
-        <AdminChartSwatch :class="s.color" />
-        <span class="text-on-ghost-muted">{{ s.label }}</span>
-        <span class="font-medium tabular-nums">{{ n(s.total) }}</span>
-      </li>
-    </ul>
+    <AdminChartLegend v-if="stacked.length > 1" :items="legend" />
 
     <!-- Wrapped because the global table styles would undo `sr-only` on the table itself. -->
     <div class="sr-only">

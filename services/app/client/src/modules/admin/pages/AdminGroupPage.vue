@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
-import { ArrowUpRight, ChevronLeft, ScrollText } from '@lucide/vue';
+import { ArrowUpRight, ScrollText } from '@lucide/vue';
 import { useAdminGroup } from '@/modules/admin/composables/useAdminGroup';
 import { useAdminGroupActions } from '@/modules/admin/composables/useAdminGroupActions';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import GroupDeleteModal from '@/modules/groups/components/GroupDeleteModal.vue';
+import AdminDetailFrame from '@/modules/admin/components/AdminDetailFrame.vue';
 import { useBackButton } from '@/common/composables/useBackButton';
+import { useStepBack } from '@/common/composables/useStepBack';
 
 const props = defineProps<{
   groupId: string;
 }>();
 
 const { t, n } = useI18n();
-const router = useRouter();
 useBackButton(true);
 const { fmtDate, fmtDateTime } = useAdminFormat();
 const { group, state, reload } = useAdminGroup(() => props.groupId);
@@ -42,14 +42,7 @@ const facts = computed(() => {
   ];
 });
 
-/**
- * Stepping back returns to the page this one was opened from, as it was left.
- * A page opened from a link has nothing of this app behind it to step back to.
- */
-function leave() {
-  if (router.options.history.state.back) router.back();
-  else void router.push({ name: 'admin-groups' });
-}
+const leave = useStepBack(() => ({ name: 'admin-groups' }));
 
 async function onConfirmDelete() {
   if (await confirmDelete()) leave();
@@ -61,131 +54,123 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="flex min-h-full max-w-page flex-col">
-    <BaseButton
-      variant="ghost"
-      :icon="ChevronLeft"
-      class="self-start -ml-3 mb-2"
-      @click="leave"
-    >
-      {{ t('admin.groups.title') }}
-    </BaseButton>
-
-    <BaseLoading v-if="state === 'loading' && !group" />
-    <BaseEmptyState v-else-if="state === 'not-found'" class="flex-1">
-      {{ t('admin.groups.details.not_found') }}
-    </BaseEmptyState>
-    <BaseLoadError v-else-if="state === 'failed'" @retry="reload">
-      {{ t('admin.groups.errors.load_group') }}
-    </BaseLoadError>
-    <div
-      v-else-if="group"
-      class="flex flex-col gap-8"
-      :class="{ 'opacity-60 pointer-events-none': state === 'loading' }"
-      :aria-busy="state === 'loading'"
-    >
-      <header class="flex items-center gap-4">
-        <BaseAvatar :name="group.name" :picture="group.avatarUrl" :size="14" />
-        <div class="flex min-w-0 flex-col gap-1">
-          <div class="flex flex-wrap items-baseline gap-x-3">
-            <h2 class="min-w-0 break-words">{{ group.name }}</h2>
-            <span
-              class="text-sm font-semibold"
-              :class="group.bannedAt ? 'text-danger' : 'text-success'"
-            >
-              {{
-                t(`admin.groups.status.${group.bannedAt ? 'banned' : 'active'}`)
-              }}
-            </span>
-          </div>
-          <div class="text-on-ghost-muted break-all">
-            {{ t('admin.groups.details.owner') }}
-            <RouterLink
-              :to="{ name: 'admin-user', params: { userId: group.ownerId } }"
-              class="hover:underline"
-              >{{ group.ownerEmail }}</RouterLink
-            >
-          </div>
-          <div
-            class="font-mono text-xs text-on-ghost-subtle select-all break-all"
+  <AdminDetailFrame
+    v-slot="{ item: shownGroup }"
+    :item="group"
+    :state="state"
+    :list-title="t('admin.groups.title')"
+    :not-found-text="t('admin.groups.details.not_found')"
+    :error-text="t('admin.groups.errors.load_group')"
+    @leave="leave"
+    @retry="reload"
+  >
+    <header class="flex items-center gap-4">
+      <BaseAvatar
+        :name="shownGroup.name"
+        :picture="shownGroup.avatarUrl"
+        :size="14"
+      />
+      <div class="flex min-w-0 flex-col gap-1">
+        <div class="flex flex-wrap items-baseline gap-x-3">
+          <h2 class="min-w-0 break-words">{{ shownGroup.name }}</h2>
+          <span
+            class="text-sm font-semibold"
+            :class="shownGroup.bannedAt ? 'text-danger' : 'text-success'"
           >
-            {{ group.id }}
-          </div>
+            {{
+              t(
+                `admin.groups.status.${shownGroup.bannedAt ? 'banned' : 'active'}`,
+              )
+            }}
+          </span>
         </div>
-      </header>
-
-      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3">
-        <BaseFact
-          v-for="fact in facts"
-          :key="fact.key"
-          :label="t(`admin.groups.details.facts.${fact.key}`)"
-          >{{ fact.value }}</BaseFact
+        <div class="text-on-ghost-muted break-all">
+          {{ t('admin.groups.details.owner') }}
+          <RouterLink
+            :to="{ name: 'admin-user', params: { userId: shownGroup.ownerId } }"
+            class="hover:underline"
+            >{{ shownGroup.ownerEmail }}</RouterLink
+          >
+        </div>
+        <div
+          class="font-mono text-xs text-on-ghost-subtle select-all break-all"
         >
-      </dl>
+          {{ shownGroup.id }}
+        </div>
+      </div>
+    </header>
 
-      <section class="list-bleed">
-        <BaseList
-          :icon="ArrowUpRight"
-          :label="t('admin.groups.actions.open')"
-          :to="{
-            name: 'group-home',
-            params: { groupId: props.groupId },
-          }"
-        />
+    <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3">
+      <BaseFact
+        v-for="fact in facts"
+        :key="fact.key"
+        :label="t(`admin.groups.details.facts.${fact.key}`)"
+        >{{ fact.value }}</BaseFact
+      >
+    </dl>
 
-        <BaseList
-          :icon="ScrollText"
-          :label="t('admin.log.title')"
-          :to="{ name: 'admin-log', query: { groupId: group.id } }"
-          :separator="false"
-        />
-      </section>
+    <section class="list-bleed">
+      <BaseList
+        :icon="ArrowUpRight"
+        :label="t('admin.groups.actions.open')"
+        :to="{
+          name: 'group-home',
+          params: { groupId: props.groupId },
+        }"
+      />
 
-      <section class="flex flex-col gap-2">
-        <BaseButton
-          form
-          surface
-          :disabled="pendingAction !== null"
-          @click="invite"
-        >
-          {{ t('groups.actions.invite') }}
-        </BaseButton>
+      <BaseList
+        :icon="ScrollText"
+        :label="t('admin.log.title')"
+        :to="{ name: 'admin-log', query: { groupId: shownGroup.id } }"
+        :separator="false"
+      />
+    </section>
 
-        <BaseButton
-          v-if="group.bannedAt"
-          form
-          variant="ghost"
-          surface
-          :loading="pendingAction === 'unban'"
-          :disabled="pendingAction !== null"
-          @click="toggleBan"
-        >
-          {{ t('admin.groups.actions.unban') }}
-        </BaseButton>
+    <section class="flex flex-col gap-2">
+      <BaseButton
+        form
+        surface
+        :disabled="pendingAction !== null"
+        @click="invite"
+      >
+        {{ t('groups.actions.invite') }}
+      </BaseButton>
 
-        <BaseButton
-          v-else
-          form
-          variant="danger"
-          :loading="pendingAction === 'ban'"
-          :disabled="pendingAction !== null"
-          @click="toggleBan"
-        >
-          {{ t('admin.groups.actions.ban') }}
-        </BaseButton>
+      <BaseButton
+        v-if="shownGroup.bannedAt"
+        form
+        variant="ghost"
+        surface
+        :loading="pendingAction === 'unban'"
+        :disabled="pendingAction !== null"
+        @click="toggleBan"
+      >
+        {{ t('admin.groups.actions.unban') }}
+      </BaseButton>
 
-        <BaseButton
-          form
-          variant="danger"
-          :loading="pendingAction === 'delete'"
-          :disabled="pendingAction !== null"
-          @click="requestDelete"
-        >
-          {{ t('groups.actions.delete') }}
-        </BaseButton>
-      </section>
-    </div>
-  </div>
+      <BaseButton
+        v-else
+        form
+        variant="danger"
+        :loading="pendingAction === 'ban'"
+        :disabled="pendingAction !== null"
+        @click="toggleBan"
+      >
+        {{ t('admin.groups.actions.ban') }}
+      </BaseButton>
+
+      <BaseButton
+        form
+        variant="danger"
+        :loading="pendingAction === 'delete'"
+        :disabled="pendingAction !== null"
+        @click="requestDelete"
+      >
+        {{ t('groups.actions.delete') }}
+      </BaseButton>
+    </section>
+  </AdminDetailFrame>
 
   <GroupDeleteModal
     :open="deleteModalOpen"

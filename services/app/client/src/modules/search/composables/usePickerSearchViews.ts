@@ -1,13 +1,13 @@
 import { computed, type Component, type ComputedRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Filter, Languages, LayoutGrid, Moon, Sun, SunMoon } from '@lucide/vue';
+import { Languages, Moon, Sun, SunMoon } from '@lucide/vue';
 import type { GroupCreateAction } from '@/modules/groups/composables/useGroupCreateActions';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
+import { usePersonalizedChoice } from '@/modules/courses/composables/usePersonalizedChoice';
 import { useOpenGroup } from '@/modules/groups/composables/useOpenGroup';
 import { usePreferences } from '@/modules/account/composables/usePreferences';
 import { isThemeMode } from '@/common/composables/useTheme';
-import { isSupportedLocale } from '@/i18n';
+import { isSupportedLocale, LOCALE_OPTIONS } from '@/i18n';
 import type { SearchMode, SearchView } from '@/modules/search/types';
 
 interface Choice {
@@ -52,11 +52,11 @@ export function usePickerSearchViews(
   createActions: ComputedRef<GroupCreateAction[]>,
 ): Record<Exclude<SearchMode, 'default'>, ComputedRef<SearchView>> {
   const { t } = useI18n();
-  const { activeGroupId, contextGroupId, userGroups, findGroup } = useGroups();
+  const { activeGroupId, contextGroupId, userGroups } = useGroups();
   const { openGroup } = useOpenGroup();
   const { currentTheme, currentLanguage, setTheme, setLanguage } =
     usePreferences();
-  const { setPersonalization } = usePersonalization();
+  const personalized = usePersonalizedChoice(contextGroupId);
 
   const add = computed<SearchView>(() => ({
     title: t('common.actions.add'),
@@ -120,41 +120,31 @@ export function usePickerSearchViews(
     choiceView({
       title: t('account.settings.language'),
       placeholder: t('search.placeholders.language'),
-      choices: [
-        { id: 'de', label: 'Deutsch', icon: Languages },
-        { id: 'en', label: 'English', icon: Languages },
-        { id: 'es', label: 'Español', icon: Languages },
-        { id: 'fr', label: 'Français', icon: Languages },
-        { id: 'tr', label: 'Türkçe', icon: Languages },
-      ],
+      choices: LOCALE_OPTIONS.map(({ value, label }) => ({
+        id: value,
+        label,
+        icon: Languages,
+      })),
       current: currentLanguage.value,
       choose: (id) => isSupportedLocale(id) && setLanguage(id),
     }),
   );
 
-  const personalization = computed(() => {
-    const targetGroupId = contextGroupId.value;
-    const isPersonalized = findGroup(targetGroupId)?.personalized ?? true;
-    return choiceView({
+  const personalization = computed(() =>
+    choiceView({
       title: t('account.settings.personalization.label'),
       placeholder: t('search.placeholders.personalization'),
-      choices: [
-        {
-          id: 'mine',
-          label: t('account.settings.personalization.options.mine'),
-          icon: Filter,
-        },
-        {
-          id: 'all',
-          label: t('account.settings.personalization.options.all'),
-          icon: LayoutGrid,
-        },
-      ],
-      current: isPersonalized ? 'mine' : 'all',
-      choose: (id) =>
-        targetGroupId && setPersonalization(targetGroupId, id === 'mine'),
-    });
-  });
+      choices: personalized.options.value.map(({ value, label, icon }) => ({
+        id: value,
+        label,
+        icon,
+      })),
+      current: personalized.chosen.value,
+      choose: (id) => {
+        personalized.chosen.value = id;
+      },
+    }),
+  );
 
   return { add, group, theme, language, personalization };
 }

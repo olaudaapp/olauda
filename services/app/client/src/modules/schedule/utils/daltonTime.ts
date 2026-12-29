@@ -1,3 +1,4 @@
+import { minutesOfDay } from '@/common/utils/timeOfDay';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { DALTON_SUBJECT_KEY } from '@/modules/courses/types';
 import { lessonLastSlot, type SlotRange } from './lesson';
@@ -72,7 +73,7 @@ export function daltonTimeAt(
       !ownCourseLessons.some((own) => slotsOverlap(own, lesson)),
   );
 
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nowMinutes = minutesOfDay(now);
   for (const range of mergeConsecutive(daltonLessons)) {
     const { start, end } = slotRangeMinutes(
       config,

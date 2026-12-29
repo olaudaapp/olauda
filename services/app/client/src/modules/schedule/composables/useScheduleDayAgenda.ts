@@ -5,6 +5,7 @@ import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
 import { tasksOnDay, notesOnDay } from '@/modules/schedule/utils/dayItems';
 import { useOpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCounts';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
+import { notesOfMember } from '@/modules/notes/utils/shelves';
 
 /** The picker counts open tasks. The day beside it also includes completed and archived work. */
 export function useScheduleDayAgenda(
@@ -19,11 +20,8 @@ export function useScheduleDayAgenda(
   );
 
   const library = useNoteLibrary(groupId);
-  /** The library also holds the other courses of the member's levels. */
   const notes = computed(() =>
-    isPersonalized.value
-      ? library.notes.value.filter(({ takesCourse }) => takesCourse)
-      : library.notes.value,
+    notesOfMember(library.notes.value, isPersonalized.value),
   );
   const { timeZoneOf } = useGroups();
   const archive = useQuery(

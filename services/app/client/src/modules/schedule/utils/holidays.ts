@@ -1,11 +1,11 @@
 import type { Holiday } from '@/modules/schedule/types';
 import {
   addDays,
-  DAYS_PER_WEEK,
+  daysBetween,
   isoDate,
   parseIsoDate,
-  weekdayOf,
-} from '@/modules/schedule/utils/weekday';
+} from '@/common/utils/isoDate';
+import { DAYS_PER_WEEK, weekdayOf } from '@/modules/schedule/utils/weekday';
 import type { MonthDay, MonthWeek } from './monthWeeks';
 
 // ISO dates sort like the days they name.
@@ -44,14 +44,9 @@ export function takesSchool(
   return false;
 }
 
-const MS_PER_DAY = 86_400_000;
-
 /** Days from one YYYY-MM-DD date to another. */
-const daysBetween = (from: string, to: string) =>
-  // Rounded, as a daylight saving shift makes one day an hour short or long.
-  Math.round(
-    (parseIsoDate(to).getTime() - parseIsoDate(from).getTime()) / MS_PER_DAY,
-  );
+const daysFrom = (from: string, to: string) =>
+  daysBetween(parseIsoDate(from), parseIsoDate(to));
 
 /** No holidays last longer, so no search for school has to look further. */
 const LONGEST_HOLIDAYS_DAYS = 100;
@@ -63,7 +58,7 @@ export function isFirstSchoolDaySince(
   schoolDays: readonly number[],
   holidays: readonly Holiday[],
 ): boolean {
-  if (date < since || daysBetween(since, date) > LONGEST_HOLIDAYS_DAYS) {
+  if (date < since || daysFrom(since, date) > LONGEST_HOLIDAYS_DAYS) {
     return false;
   }
   const hasSchool = (day: Date) =>
@@ -77,7 +72,7 @@ export function isFirstSchoolDaySince(
 const COUNTDOWN_MIN_DAYS = 5;
 
 const dayCountOf = (holiday: Holiday) =>
-  daysBetween(holiday.startDate, holiday.endDate) + 1;
+  daysFrom(holiday.startDate, holiday.endDate) + 1;
 
 /** Whether they are what a school calls its holidays, unlike a study day the group added. */
 export const isSchoolHolidays = (holiday: Holiday) =>
@@ -96,7 +91,7 @@ export function daysUntilSchoolHolidays(
     )
     .map((holiday) => holiday.startDate)
     .sort()[0];
-  return nextStart === undefined ? null : daysBetween(todayIso, nextStart);
+  return nextStart === undefined ? null : daysFrom(todayIso, nextStart);
 }
 
 /** Days until school holidays begin, or once they have, until school starts. */
@@ -132,12 +127,12 @@ export function holidayCountdown(
   if (todayIso < holiday.startDate) {
     return {
       until: 'holidays',
-      days: daysBetween(todayIso, holiday.startDate),
+      days: daysFrom(todayIso, holiday.startDate),
     };
   }
   if (todayIso > holiday.endDate) return null;
   const schoolStart = isoDate(schoolDayAfter(holiday.endDate, schoolDays));
-  return { until: 'school', days: daysBetween(todayIso, schoolStart) };
+  return { until: 'school', days: daysFrom(todayIso, schoolStart) };
 }
 
 /** How a day off's band meets one side of its cell in the month view. */

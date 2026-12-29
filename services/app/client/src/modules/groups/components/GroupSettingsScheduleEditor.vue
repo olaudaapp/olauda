@@ -10,6 +10,7 @@ import type {
 } from '@/modules/schedule/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
+import { useTimetableLayout } from '@/modules/schedule/composables/useTimetableLayout';
 import {
   dayOfPage,
   onlyWeek,
@@ -17,14 +18,9 @@ import {
   pageOf,
 } from '@/modules/schedule/utils/schedulePages';
 import { freeAbWeek } from '@/modules/schedule/utils/abWeeks';
-import {
-  buildScheduleLayout,
-  lessonRowsOf,
-} from '@/modules/schedule/utils/layout';
+import { lessonRowsOf } from '@/modules/schedule/utils/layout';
 import { weekdayOf } from '@/modules/schedule/utils/weekday';
 import {
-  groupOverlappingLessons,
-  lessonGroupsByDay,
   lessonSpan,
   resolveLessonSubject,
   subjectsById,
@@ -61,22 +57,6 @@ const emit = defineEmits<{
   (e: 'add-lesson', payload: { day: number; slot: number }): void;
   (e: 'contextmenu-lesson', lesson: Lesson, event: MouseEvent): void;
 }>();
-
-const layout = computed(() =>
-  buildScheduleLayout(() => props.config, props.days),
-);
-
-const dayLayouts = computed(
-  () =>
-    new Map(
-      props.days.map((day) => [
-        day,
-        buildScheduleLayout(() => props.config, [day]),
-      ]),
-    ),
-);
-
-const dayLayoutOf = (day: number) => dayLayouts.value.get(day) ?? layout.value;
 
 const displayLessons = computed(() => {
   if (!props.lessons || props.lessons.length === 0) return [];
@@ -125,11 +105,11 @@ const displayLessons = computed(() => {
   });
 });
 
-const lessonGroupsOfDay = computed(() =>
-  lessonGroupsByDay(groupOverlappingLessons(displayLessons.value)),
-);
-
-const lessonGroupsOf = (day: number) => lessonGroupsOfDay.value.get(day) ?? [];
+const { layout, dayLayoutOf, lessonGroupsOf } = useTimetableLayout({
+  lessons: () => displayLessons.value,
+  days: () => props.days,
+  config: () => props.config,
+});
 
 const coveredSlots = computed(() => {
   const set = new Set<string>();

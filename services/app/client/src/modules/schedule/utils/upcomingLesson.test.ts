@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { findUpcomingLesson } from './upcomingLesson';
-import { addDays } from './weekday';
+import { addDays } from '@/common/utils/isoDate';
 
 // Slot 1 runs 08:00-08:45, slot 2 08:45-09:30, and so on.
 const config: ScheduleConfig = {

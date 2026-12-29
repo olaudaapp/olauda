@@ -14,6 +14,7 @@ import {
   lessonCourseId,
   lessonSubjectId,
   lessonSubjectName,
+  scheduledLessonId,
 } from '@/modules/schedule/utils/lesson';
 import { lessonNotePrefill } from '@/modules/schedule/utils/lessonPrefill';
 
@@ -31,7 +32,7 @@ const { shelfName } = useShelfLabels();
 const noteFormModal = useNoteFormModal();
 
 /** Notes name the lesson as the weekly schedule holds it. */
-const scheduledId = computed(() => props.lesson._originalId ?? props.lesson.id);
+const scheduledId = computed(() => scheduledLessonId(props.lesson));
 
 const lessonNotes = computed(() =>
   library.notes.value.filter(

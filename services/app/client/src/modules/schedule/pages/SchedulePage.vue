@@ -3,18 +3,12 @@ import {
   computed,
   defineAsyncComponent,
   watch,
-  onActivated,
   onMounted,
   useTemplateRef,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { CalendarOff, CalendarRange, History } from '@lucide/vue';
-import {
-  onBeforeRouteLeave,
-  useRoute,
-  useRouter,
-  type RouteLocationRaw,
-} from 'vue-router';
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import ScheduleDayAgenda from '@/modules/schedule/components/ScheduleDayAgenda.vue';
 import { useSplitView } from '@/common/composables/useViewport';
 import { useInputMode } from '@/common/composables/useInputMode';
@@ -57,6 +51,7 @@ import { breakMinutesBetween } from '@/modules/schedule/utils/breaks';
 import {
   lessonGroupsByDay,
   lessonsSlotRange,
+  scheduledLessonId,
 } from '@/modules/schedule/utils/lesson';
 import {
   nowMarkerOf,
@@ -70,7 +65,7 @@ import {
 import { useHolidayLabel } from '@/modules/schedule/composables/useHolidayLabel';
 
 import { formatTimeOfDay } from '@/common/utils/timeOfDay';
-import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import {
   dayOfDate,
   dayOfPage,
@@ -103,6 +98,7 @@ import {
   scrollPageToTop,
   useTabReselect,
 } from '@/shell/composables/useTabReselect';
+import { useKeptScroll } from '@/common/composables/useKeptScroll';
 
 // Pages run on past the last school day into the following weeks, and back
 // before the first.
@@ -421,6 +417,9 @@ interface DayRows {
   timeline: ScheduleRow[];
 }
 
+/** Beside the time labels, a day shown on its own fills the second column. */
+const DAY_COLUMN = 2;
+
 /*
  * A day's breaks stop at the last lesson the member attends, where the
  * closing divider takes the place of the row that follows it. The schedule labels
@@ -438,12 +437,11 @@ const rowsOfDay = (
   layout: ScheduleLayout,
   day: number,
   week: number,
-  column: number,
 ): DayRows => {
   const breakDivider = (row: BreakRow): Divider => ({
-    key: `break-${column}-${row.gridRow}`,
+    key: `break-${row.gridRow}`,
     kind: 'break',
-    gridColumn: column,
+    gridColumn: DAY_COLUMN,
     gridRow: row.gridRow,
     label: t('schedule.break', {
       minutes: row.durationMinsByDay.get(day),
@@ -498,9 +496,9 @@ const rowsOfDay = (
   if (dayEndRow !== undefined) {
     labelledRows.add(dayEndRow);
     dividers.push({
-      key: `day-end-${column}`,
+      key: 'day-end',
       kind: 'dayEnd',
-      gridColumn: column,
+      gridColumn: DAY_COLUMN,
       gridRow: dayEndRow,
       label: t('schedule.day_end'),
     });
@@ -522,9 +520,9 @@ const rowsOfDay = (
     labelledRows.add(row.gridRow);
     const subject = subjectLabel(deadline.task.subjectName, t, te);
     dividers.push({
-      key: `deadline-${column}-${deadline.task.id}`,
+      key: `deadline-${deadline.task.id}`,
       kind: 'deadline',
-      gridColumn: column,
+      gridColumn: DAY_COLUMN,
       gridRow: row.gridRow,
       label: t(`schedule.deadline.${deadlineLabelKey(deadline.task.type)}`, {
         subject,
@@ -554,8 +552,8 @@ const rowsOfDay = (
     const lessonsMinutes =
       (lastSlot - firstSlot + 1) * times.lessonDurationMins;
     return {
-      key: `free-${column}-${firstSlot}`,
-      gridColumn: column,
+      key: `free-${firstSlot}`,
+      gridColumn: DAY_COLUMN,
       firstRow:
         swallowedBreakRow(firstSlot - 1) ?? layout.gridRowOfSlot(firstSlot),
       lastRow: swallowedBreakRow(lastSlot) ?? layout.gridRowOfSlot(lastSlot),
@@ -579,7 +577,7 @@ const dayRowsOf = useWeekCache(
     new Map(
       schoolDaysOf(week).map((day) => [
         day,
-        rowsOfDay(dayLayoutOf(day, week), day, week, 2),
+        rowsOfDay(dayLayoutOf(day, week), day, week),
       ]),
     ),
 );
@@ -739,6 +737,16 @@ const compactCountdownText = (minutesLeft: number) => {
     : t('schedule.minutes', { minutes: countdown.value });
 };
 
+/** How long until the next deadline of the day that is still open. */
+const minutesToOpenDeadline = (day: number, week: number) => {
+  const { deadlinesByDay, dayEndMinutesByDay } = scheduleOfWeek(week);
+  return minutesUntilNextOpenDeadline(
+    deadlinesByDay.get(day) ?? [],
+    dayEndMinutesByDay.get(day) ?? null,
+    minutesToday.value,
+  );
+};
+
 /** Free time holding now counts down on its own, as a break's divider does. */
 const nowLabelOf = (day: number, week: number): ScheduleNowLabel | null => {
   const marker = markerOf(day, week);
@@ -750,12 +758,7 @@ const nowLabelOf = (day: number, week: number): ScheduleNowLabel | null => {
       (row) => row.gridRow === marker.firstRow,
     );
     if (activeRow?.kind === 'deadline') {
-      const weekSchedule = scheduleOfWeek(week);
-      const openMinutes = minutesUntilNextOpenDeadline(
-        weekSchedule.deadlinesByDay.get(day) ?? [],
-        weekSchedule.dayEndMinutesByDay.get(day) ?? null,
-        minutesToday.value,
-      );
+      const openMinutes = minutesToOpenDeadline(day, week);
       if (openMinutes !== null) {
         return {
           gridRow: marker.firstRow,
@@ -809,15 +812,8 @@ const shownDivider = (
   }
 
   if (kind === 'dayEnd') {
-    const weekSchedule = scheduleOfWeek(week);
     const openMinutes =
-      date === todayDate.value
-        ? minutesUntilNextOpenDeadline(
-            weekSchedule.deadlinesByDay.get(day) ?? [],
-            weekSchedule.dayEndMinutesByDay.get(day) ?? null,
-            minutesToday.value,
-          )
-        : null;
+      date === todayDate.value ? minutesToOpenDeadline(day, week) : null;
     const showCountdown = openMinutes !== null && (!marker || isNow);
     return {
       ...divider,
@@ -912,23 +908,11 @@ const lessonsWithNotes = computed(
 const lessonHasNotesIn = (week: number) => (lesson: Lesson) => {
   const date = dateOf(lesson.day, week);
   return lessonsWithNotes.value.has(
-    `${lesson._originalId ?? lesson.id}@${isoDate(date)}`,
+    `${scheduledLessonId(lesson)}@${isoDate(date)}`,
   );
 };
 
-/*
- * Kept alive while a lesson is open, so the page is where it was left on
- * return. Taken before leaving: once the lesson replaced the schedule, the
- * page is too short to still be scrolled that far.
- */
-let scrollTop = 0;
-onBeforeRouteLeave(() => {
-  scrollTop = window.scrollY;
-});
-
-onActivated(() => {
-  window.scrollTo({ top: scrollTop, behavior: 'instant' });
-});
+useKeptScroll();
 
 const personalizedNotice = useDismissibleNotice('personalizedSchedule');
 
@@ -959,11 +943,6 @@ const isEmptyScheduleDay = (day: number, week: number) =>
 <template>
   <BaseSplitView :detail-key="detailKey" narrow-pane="detail">
     <div class="page-body">
-      <!-- The root fills the screen down to its bottom, which a swipe pages from,
-         and starts right below the header on phones. Kept as the sole root
-         node (no comments beside it) so BasePageStack's transition animates it
-         when opening a lesson. -->
-
       <AppPageActions v-slot="{ size, docked }">
         <BaseIconButton
           v-if="!showsMonths"

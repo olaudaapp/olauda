@@ -73,8 +73,6 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
           :picture="userData?.avatarUrl"
           :title="t('account.menu.label')"
           :size="iconOnly ? 8 : 7"
-          @keydown.enter="toggle"
-          @keydown.space.prevent="toggle"
         />
 
         <span

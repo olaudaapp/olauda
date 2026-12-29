@@ -7,11 +7,10 @@ import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useCourseSelection } from '@/modules/courses/composables/useCourseSelection';
-import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
+import { usePersonalizedChoice } from '@/modules/courses/composables/usePersonalizedChoice';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { toastError } from '@/api/toastError';
-import type { UnitOption } from '@/common/components/BaseSelect.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -20,7 +19,6 @@ const subjectStore = useSubjectStore();
 const userStore = useUserStore();
 const confirmModal = useConfirmModal();
 const { findGroup } = useGroups();
-const { setPersonalization } = usePersonalization();
 const {
   selections,
   resetSelections,
@@ -34,31 +32,8 @@ const {
 const saving = ref(false);
 const group = computed(() => findGroup(groupId));
 
-const personalizationOptions = computed<UnitOption[]>(() => [
-  { value: 'yes', label: t('account.settings.personalization.options.mine') },
-  { value: 'no', label: t('account.settings.personalization.options.all') },
-]);
-
-const personalizationValue = computed(() =>
-  (group.value?.personalized ?? true) ? 'yes' : 'no',
-);
-
-function updatePersonalization(value: string) {
-  const personalized = value === 'yes';
-  if (personalized === group.value?.personalized) return;
-  void setPersonalization(groupId, personalized);
-}
-
-const courseSubjects = computed(() => [
-  ...subjectStore.requiredCourseSubjects.map((subject) => ({
-    subject,
-    optional: false,
-  })),
-  ...subjectStore.optionalCourseSubjects.map((subject) => ({
-    subject,
-    optional: true,
-  })),
-]);
+const { options: personalizedOptions, chosen: personalized } =
+  usePersonalizedChoice(groupId);
 
 const hasSelectedCourses = computed(
   () => group.value?.courseSetup === 'done' && selectedCourses.value.length > 0,
@@ -70,11 +45,7 @@ function showSavedCourses() {
 
 // Saved courses can change outside this form, so they replace what is shown.
 watch(
-  () => [
-    subjectStore.requiredCourseSubjects,
-    subjectStore.optionalCourseSubjects,
-    userStore.user?.courses,
-  ],
+  () => [subjectStore.courseSubjects, userStore.user?.courses],
   showSavedCourses,
   { immediate: true },
 );
@@ -129,7 +100,7 @@ async function confirmResetCourses() {
     <BaseLoading v-if="subjectStore.loading" />
 
     <BaseEmptyState
-      v-else-if="courseSubjects.length === 0"
+      v-else-if="subjectStore.courseSubjects.length === 0"
       class="flex-1"
       :icon="GraduationCap"
     >
@@ -171,22 +142,22 @@ async function confirmResetCourses() {
           :desc="t('account.settings.personalization.description')"
           select
           :separator="false"
-          :model-value="personalizationValue"
-          :options="personalizationOptions"
-          @update:model-value="updatePersonalization"
+          :model-value="personalized"
+          :options="personalizedOptions"
+          @update:model-value="(chosen) => (personalized = chosen)"
         />
       </div>
 
       <BaseSection :title="t('courses.subject.courses')">
         <div class="list-bleed">
           <BaseList
-            v-for="({ subject, optional }, index) in courseSubjects"
+            v-for="(subject, index) in subjectStore.courseSubjects"
             :key="subject.id"
             :label="translatedName(subject.name)"
             select
-            :separator="index !== courseSubjects.length - 1"
+            :separator="index !== subjectStore.courseSubjects.length - 1"
             :model-value="selections[subject.id] ?? ''"
-            :options="optionsForSubject(subject, optional)"
+            :options="optionsForSubject(subject)"
             :disabled="saving || resetting"
             @update:model-value="selectCourse(subject.id, $event)"
           />

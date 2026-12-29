@@ -1,14 +1,14 @@
+import { minutesOfDay } from '@/common/utils/timeOfDay';
 import type { Lesson, Schedule, Substitution } from '@/modules/schedule/types';
-import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
+import {
+  lessonLastSlot,
+  scheduledLessonId,
+} from '@/modules/schedule/utils/lesson';
 import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
 import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import { timesOn } from '@/modules/schedule/utils/timetables';
-import {
-  addDays,
-  isoDate,
-  mondayOf,
-  parseIsoDate,
-} from '@/modules/schedule/utils/weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
+import { mondayOf } from '@/modules/schedule/utils/weekday';
 import type { NoteLesson } from '@/modules/notes/types';
 
 /** One time a weekly lesson took place. */
@@ -53,7 +53,7 @@ function occurrencesOfWeek(
   return lessonsOfWeek(schedule, weekStart, substitutions)
     .filter(tookPlace)
     .map((lesson) => ({
-      lessonId: lesson._originalId ?? lesson.id,
+      lessonId: scheduledLessonId(lesson),
       date: isoDate(addDays(monday, lesson.day - 1)),
       lesson,
       firstSlot: Number(lesson.slot),
@@ -102,7 +102,7 @@ export function currentOccurrence(
   subject?: LessonSubject,
 ): LessonOccurrence | null {
   const todayKey = isoDate(now);
-  const minutesNow = now.getHours() * 60 + now.getMinutes();
+  const minutesNow = minutesOfDay(now);
   const started = occurrencesOfWeek(mondayOf(now), schedule)
     .filter(
       (occurrence) =>
@@ -129,7 +129,7 @@ export function latestStartedOccurrence(
   weeks: number,
 ): LessonOccurrence | null {
   const todayKey = isoDate(now);
-  const minutesNow = now.getHours() * 60 + now.getMinutes();
+  const minutesNow = minutesOfDay(now);
   return (
     recentOccurrences(schedule, subject, now, weeks).find(
       (occurrence) =>

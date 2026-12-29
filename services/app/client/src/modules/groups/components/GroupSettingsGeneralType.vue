@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGeneralSettings';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { usePendingChoice } from '@/modules/groups/composables/usePendingChoice';
 import { keptDaysOptions } from '@/modules/groups/utils/keptDays';
 import GroupTypeRadioGroup from './GroupTypeRadioGroup.vue';
 import type { GroupType } from '@/modules/groups/types';
@@ -17,11 +18,10 @@ const canEditConfiguration = computed(() =>
 
 const { savingGroupType, saveGroupType } = useGroupGeneralSettings();
 
-const groupTypeInput = ref<GroupType>(activeGroupType.value);
-
-watch(activeGroupType, (type) => {
-  groupTypeInput.value = type;
-});
+const { shown: shownType, choose } = usePendingChoice(
+  activeGroupType,
+  changeGroupType,
+);
 
 /** What a type that keeps tasks for less time than now deletes. */
 function deletedBy(target: GroupType): string[] {
@@ -35,10 +35,11 @@ function deletedBy(target: GroupType): string[] {
     : [];
 }
 
-async function pickGroupType(target: GroupType) {
-  if (target === activeGroupType.value) return;
-  groupTypeInput.value = target;
+function pickGroupType(target: GroupType) {
+  if (target !== activeGroupType.value) void choose(target);
+}
 
+async function changeGroupType(target: GroupType): Promise<boolean> {
   const deleted = deletedBy(target);
   const isConfirmed = await confirmModal.ask({
     title: t('groups.settings.type.confirm_change.title'),
@@ -49,10 +50,7 @@ async function pickGroupType(target: GroupType) {
     submitText: t('common.actions.save'),
     danger: deleted.length > 0,
   });
-
-  if (!isConfirmed || !(await saveGroupType(target))) {
-    groupTypeInput.value = activeGroupType.value;
-  }
+  return isConfirmed && saveGroupType(target);
 }
 </script>
 
@@ -66,7 +64,7 @@ async function pickGroupType(target: GroupType) {
     </p>
 
     <GroupTypeRadioGroup
-      :model-value="groupTypeInput"
+      :model-value="shownType"
       :disabled="!canEditConfiguration || savingGroupType"
       @update:model-value="pickGroupType"
     />

@@ -6,10 +6,6 @@ import { focusFirstInvalidField } from '@/common/utils/invalidField';
 
 const { t } = useI18n();
 
-defineEmits<{
-  cancel: [];
-}>();
-
 const props = withDefaults(
   defineProps<{
     submit: () => void | Promise<void>;

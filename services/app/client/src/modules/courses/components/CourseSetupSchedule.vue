@@ -6,17 +6,13 @@ import { nextOpenDayIndex } from '@/modules/courses/utils/setupDays';
 import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
+import { useTimetableLayout } from '@/modules/schedule/composables/useTimetableLayout';
 import {
   dayOfPage,
   onlyWeek,
   pageBeside,
   pageOf,
 } from '@/modules/schedule/utils/schedulePages';
-import { buildScheduleLayout } from '@/modules/schedule/utils/layout';
-import {
-  groupOverlappingLessons,
-  lessonGroupsByDay,
-} from '@/modules/schedule/utils/lesson';
 
 import ScheduleGrid from '@/modules/schedule/components/ScheduleGrid.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
@@ -43,28 +39,11 @@ const SETTLED: ReadonlySet<CourseState> = new Set([
 const isPhone = useIsPhoneViewport();
 const { days, getDisplayName } = useScheduleDisplay();
 
-const layout = computed(() =>
-  buildScheduleLayout(() => props.config, days.value),
-);
-
-const dayLayouts = computed(
-  () =>
-    new Map(
-      days.value.map((day) => [
-        day,
-        buildScheduleLayout(() => props.config, [day]),
-      ]),
-    ),
-);
-
-const dayLayoutOf = (day: number) => dayLayouts.value.get(day) ?? layout.value;
-
-// Parallel courses of one slot share a cell, the way the schedule shows them.
-const lessonGroupsOfDay = computed(() =>
-  lessonGroupsByDay(groupOverlappingLessons(props.lessons)),
-);
-
-const lessonGroupsOf = (day: number) => lessonGroupsOfDay.value.get(day) ?? [];
+const { layout, dayLayoutOf, lessonGroupsOf } = useTimetableLayout({
+  lessons: () => props.lessons,
+  days: () => days.value,
+  config: () => props.config,
+});
 
 const isSettled = (lesson: Lesson) => {
   const state = lesson.courseId ? props.states.get(lesson.courseId) : undefined;

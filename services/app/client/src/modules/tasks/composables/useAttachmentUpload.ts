@@ -61,13 +61,12 @@ export interface AttachmentOwner {
 }
 
 /** Where a selection of files goes. */
-export interface AttachmentUploadTarget {
+export interface AttachmentTarget {
   draft?: {
     kind: FileDraftKind;
     today: string;
     apply: (draft: FileDraftDto) => void;
   };
-  quota: (limits: UploadLimits) => AttachmentQuota | undefined;
   /** The files the owner or form already holds, for the quota. */
   held: readonly TaskFile[];
   /** Missing for an owner not created yet, whose form keeps the uploads. */
@@ -76,8 +75,12 @@ export interface AttachmentUploadTarget {
   onFileUpdated?: (updated: Upload) => void;
 }
 
+interface AttachmentUploadTarget extends AttachmentTarget {
+  quota: (limits: UploadLimits) => AttachmentQuota | undefined;
+}
+
 /** Where the result of reverting an automatic rotation goes. */
-type RevertTarget = Pick<AttachmentUploadTarget, 'ownerId' | 'onFileUpdated'>;
+type RevertTarget = Pick<AttachmentTarget, 'ownerId' | 'onFileUpdated'>;
 
 /**
  * Uploads files for what `owner` describes in `groupId` and removes its
@@ -187,7 +190,7 @@ export function useAttachmentUpload(
     onSuccess: invalidate,
   });
 
-  function heldFiles({ held, ownerId }: AttachmentUploadTarget): HeldFiles {
+  function heldFiles({ held, ownerId }: AttachmentTarget): HeldFiles {
     const total = held.length;
     // Every upload in a new owner's form is the member's own.
     if (!ownerId) return { own: total, total };
@@ -431,3 +434,5 @@ export function useAttachmentUpload(
     removeAttachment,
   };
 }
+
+export type AttachmentUpload = ReturnType<typeof useAttachmentUpload>;

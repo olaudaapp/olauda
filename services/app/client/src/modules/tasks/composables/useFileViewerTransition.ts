@@ -1,6 +1,10 @@
 import { onScopeDispose } from 'vue';
 import { drawnMatrix } from '@/common/utils/gesture';
-import { GLIDE_EASING, prefersReducedMotion } from '@/common/utils/motion';
+import {
+  allFinished,
+  GLIDE_EASING,
+  prefersReducedMotion,
+} from '@/common/utils/motion';
 import {
   closeKeyframes,
   colorAlpha,
@@ -51,14 +55,6 @@ function zoomParts(backdrop: HTMLElement) {
     '[data-viewer-controls]',
   );
   return frame && inner ? { frame, inner, thumb, controls } : null;
-}
-
-// allSettled, not all: a cancelled animation rejects its promise straight
-// away, which would otherwise end the whole group while the rest still runs.
-function settle(animations: Animation[], done: () => void) {
-  void Promise.allSettled(
-    animations.map((animation) => animation.finished),
-  ).then(done);
 }
 
 function cancelAnimations(el: Element | null | undefined) {
@@ -190,7 +186,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
         animations.push(...animateControls(controlsEl, 1, { from: 0 }));
       }
       controls.show();
-      settle(animations, () => {
+      void allFinished(animations).then(() => {
         openDimAnimation = null;
         done();
       });
@@ -237,7 +233,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     fadeTile(tile, 0, 0);
     zooming = true;
 
-    settle(animations, () => {
+    void allFinished(animations).then(() => {
       zooming = false;
       openDimAnimation = null;
 
@@ -323,7 +319,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
         );
       }
 
-      settle(animations, done);
+      void allFinished(animations).then(done);
       return;
     }
 
@@ -378,7 +374,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
       );
     }
 
-    settle(animations, finish);
+    void allFinished(animations).then(finish);
   }
 
   onScopeDispose(() => {

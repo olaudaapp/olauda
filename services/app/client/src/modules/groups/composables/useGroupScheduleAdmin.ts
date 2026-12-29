@@ -22,7 +22,7 @@ import { groupKeys } from '@/modules/groups/utils/groupQueries';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { wholeScheduleQuery } from '@/modules/schedule/utils/scheduleQueries';
 import { lessonsUnder, timetableOn } from '@/modules/schedule/utils/timetables';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 
 function scheduleLessonPayload(lesson: Lesson): ScheduleLessonDto {
   const isDalton = lesson.isDalton === true;

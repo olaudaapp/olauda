@@ -9,7 +9,7 @@ import type { ConnectedAgentDto } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
 import { toastError } from '@/api/toastError';
 import { formatDate } from '@/common/utils/formatDate';
-import { useToast } from '@/common/composables/useToast';
+import { useCopyLink } from '@/common/composables/useCopyLink';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import {
@@ -18,7 +18,7 @@ import {
 } from '@/modules/account/utils/accountQueries';
 
 const { t } = useI18n();
-const toast = useToast();
+const copyLink = useCopyLink();
 const confirmModal = useConfirmModal();
 const queryClient = useQueryClient();
 
@@ -82,15 +82,6 @@ function detailsOf(agent: ConnectedAgentDto): string[] {
   });
   return [agent.redirectHost, access, used];
 }
-
-async function copyConnectorUrl() {
-  try {
-    await navigator.clipboard.writeText(connectorUrl);
-    toast(t('common.success.copy_link'));
-  } catch {
-    toast.error(t('common.errors.copy_link'));
-  }
-}
 </script>
 
 <template>
@@ -126,7 +117,7 @@ async function copyConnectorUrl() {
       <BaseIconButton
         :label="t('common.actions.copy_link')"
         :icon="Copy"
-        @click="copyConnectorUrl"
+        @click="copyLink(connectorUrl)"
       />
     </div>
 

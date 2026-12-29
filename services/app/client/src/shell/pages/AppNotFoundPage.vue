@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
   Home,
@@ -11,8 +10,8 @@ import {
 } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useBackButton } from '@/common/composables/useBackButton';
+import { useStepBack } from '@/common/composables/useStepBack';
 
-const router = useRouter();
 useBackButton(true);
 const { t } = useI18n();
 
@@ -52,17 +51,11 @@ const groupLinks = computed(() => {
   ];
 });
 
-const goBack = () => {
-  if (window.history.length > 1) {
-    router.back();
-  } else {
-    void router.push(
-      contextGroupId.value
-        ? { name: 'group-home', params: { groupId: contextGroupId.value } }
-        : { name: 'groups' },
-    );
-  }
-};
+const goBack = useStepBack(() =>
+  contextGroupId.value
+    ? { name: 'group-home', params: { groupId: contextGroupId.value } }
+    : { name: 'groups' },
+);
 </script>
 
 <template>

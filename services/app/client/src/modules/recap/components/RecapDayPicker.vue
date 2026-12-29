@@ -7,15 +7,14 @@ import { RECAP_WEEKS_BACK } from '@/modules/recap/utils/recapDays';
 import ScheduleDayCircle from '@/modules/schedule/components/ScheduleDayCircle.vue';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import {
-  addDays,
   DAYS_PER_WEEK,
-  isoDate,
   mondayOf,
-  parseIsoDate,
   WEEKDAYS,
   weeksBetween,
 } from '@/modules/schedule/utils/weekday';
+import { longDayFormat, weekMonthParts } from '@/common/utils/formatDate';
 
 const props = defineProps<{
   /** The days picked, in order, as YYYY-MM-DD. */
@@ -77,14 +76,7 @@ const today = computed(() => isoDate(props.now));
 const dayNumberFormat = computed(
   () => new Intl.DateTimeFormat(locale.value, { day: 'numeric' }),
 );
-const dayNameFormat = computed(
-  () =>
-    new Intl.DateTimeFormat(locale.value, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }),
-);
+const dayNameFormat = computed(() => longDayFormat(locale.value));
 
 const weeks = computed(() =>
   [...new Set([activePage.value, incomingPage.value ?? activePage.value])].map(
@@ -106,15 +98,14 @@ const weeks = computed(() =>
   ),
 );
 
-/** A week running into the next month names both, shortened to stay on one line. */
 const monthLabel = computed(() => {
   const page = selectedPage.value;
-  const start = dateOf(page, schoolDaysOf(page)[0] ?? 1);
-  const end = dateOf(page, schoolDaysOf(page).at(-1) ?? DAYS_PER_WEEK);
-  return new Intl.DateTimeFormat(locale.value, {
-    month: start.getMonth() === end.getMonth() ? 'long' : 'short',
-    year: 'numeric',
-  }).formatRangeToParts(start, end);
+  const days = schoolDaysOf(page);
+  return weekMonthParts(
+    dateOf(page, days[0] ?? 1),
+    dateOf(page, days.at(-1) ?? DAYS_PER_WEEK),
+    locale.value,
+  );
 });
 
 function toggle(date: string) {

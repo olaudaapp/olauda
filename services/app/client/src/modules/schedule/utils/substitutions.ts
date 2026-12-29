@@ -5,7 +5,7 @@ import type {
   Substitution,
 } from '@/modules/schedule/types';
 import { takesPlaceIn } from './abWeeks';
-import { findLessonSubject } from './lesson';
+import { findLessonSubject, scheduledLessonId } from './lesson';
 import { abWeekOn, datesOfWeek, isInEffect } from './timetables';
 
 const isSet = <T>(value: T | null | undefined | ''): value is T =>
@@ -87,7 +87,7 @@ export function lessonsOfWeek(
       );
     })
     .map((original) => {
-      const sub = substitutionByLesson.get(original._originalId || original.id);
+      const sub = substitutionByLesson.get(scheduledLessonId(original));
       const applies =
         sub && (!sub.courseId || sub.courseId === original.courseId);
       return applies

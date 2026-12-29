@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import { computed, markRaw, ref, watch, type Component } from 'vue';
+import { computed, ref, watch, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
-import {
-  ArrowLeftRight,
-  CalendarOff,
-  CalendarSync,
-  Clock,
-  Columns2,
-  Table,
-} from '@lucide/vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import {
@@ -18,10 +10,14 @@ import {
   groupScheduleSetupRoute,
   type ScheduleSettingsPage,
 } from '@/modules/groups/utils/routes';
+import {
+  SCHEDULE_SETTINGS_PAGES,
+  settingsPageLabel,
+} from '@/modules/groups/utils/settingsPages';
 import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState.vue';
 import { wholeScheduleQuery } from '@/modules/schedule/utils/scheduleQueries';
 import { timetableOn } from '@/modules/schedule/utils/timetables';
-import { isoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate } from '@/common/utils/isoDate';
 import GroupSettingsScheduleAbWeeks from './GroupSettingsScheduleAbWeeks.vue';
 import GroupSettingsScheduleCalendar from './GroupSettingsScheduleCalendar.vue';
 import GroupSettingsScheduleChanges from './GroupSettingsScheduleChanges.vue';
@@ -45,62 +41,25 @@ const showsAbWeeks = computed(
       timetableOn(schedule.data.value, isoDate(new Date())).hasAbWeeks),
 );
 
-const pages = computed<
-  {
-    id: ScheduleSettingsPage;
-    label: string;
-    icon: Component;
-    content: Component;
-  }[]
->(() => [
-  {
-    id: 'lessons',
-    label: t('schedule.editor.lessons'),
-    icon: markRaw(Table),
-    content: markRaw(GroupSettingsScheduleLessons),
-  },
-  {
-    id: 'setup',
-    label: t('schedule.config.title'),
-    icon: markRaw(Clock),
-    content: markRaw(GroupSettingsScheduleConfig),
-  },
-  ...(showsAbWeeks.value
-    ? [
-        {
-          id: 'ab-weeks' as const,
-          label: t('schedule.ab_weeks.title'),
-          icon: markRaw(Columns2),
-          content: markRaw(GroupSettingsScheduleAbWeeks),
-        },
-      ]
-    : []),
-  {
-    id: 'changes',
-    label: t('schedule.changes.title'),
-    icon: markRaw(ArrowLeftRight),
-    content: markRaw(GroupSettingsScheduleChanges),
-  },
-  {
-    id: 'days-off',
-    label: activeGroup.value?.scheduleConfig.shortDay
-      ? t('schedule.days_off.title_with_short_days')
-      : t('schedule.days_off.title'),
-    icon: markRaw(CalendarOff),
-    content: markRaw(GroupSettingsScheduleDaysOff),
-  },
-  {
-    id: 'calendar',
-    label: t('schedule.calendar_feed.title'),
-    icon: markRaw(CalendarSync),
-    content: markRaw(GroupSettingsScheduleCalendar),
-  },
-]);
+const pages = computed(() =>
+  SCHEDULE_SETTINGS_PAGES.filter(
+    ({ subTab }) => subTab !== 'ab-weeks' || showsAbWeeks.value,
+  ),
+);
+
+const PAGE_CONTENT: Record<ScheduleSettingsPage, Component> = {
+  lessons: GroupSettingsScheduleLessons,
+  setup: GroupSettingsScheduleConfig,
+  'ab-weeks': GroupSettingsScheduleAbWeeks,
+  changes: GroupSettingsScheduleChanges,
+  'days-off': GroupSettingsScheduleDaysOff,
+  calendar: GroupSettingsScheduleCalendar,
+};
 
 // Its own instance per page, so a pane sliding away keeps showing its page.
 const shownPageId = route.params.subTab;
 const shownPage = computed(() =>
-  pages.value.find(({ id }) => id === shownPageId),
+  pages.value.find(({ subTab }) => subTab === shownPageId),
 );
 
 /** The months show days off with or without lessons between them. */
@@ -134,17 +93,17 @@ watch(
 
   <ScheduleEmptyState v-else-if="!hasSchedule" class="flex-1" />
 
-  <component :is="shownPage.content" v-else-if="shownPage" />
+  <component :is="PAGE_CONTENT[shownPage.subTab]" v-else-if="shownPage" />
 
   <div v-else class="flex w-full flex-col">
     <div class="list-bleed">
       <BaseList
         v-for="(page, index) in pages"
-        :key="page.id"
+        :key="page.subTab"
         :icon="page.icon"
-        :label="page.label"
+        :label="t(settingsPageLabel(page, activeGroup))"
         :separator="index !== pages.length - 1"
-        :to="groupScheduleSettingsRoute(groupId, page.id)"
+        :to="groupScheduleSettingsRoute(groupId, page.subTab)"
       />
     </div>
 

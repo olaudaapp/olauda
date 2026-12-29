@@ -5,6 +5,7 @@ import { I18nT, useI18n } from 'vue-i18n';
 import { Ellipsis, Paperclip, Share } from '@lucide/vue';
 import { storeToRefs } from 'pinia';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { useStepBack } from '@/common/composables/useStepBack';
 import { formatDate } from '@/common/utils/formatDate';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -16,14 +17,12 @@ import TaskFileInfoModal from '@/modules/tasks/components/TaskFileInfoModal.vue'
 import TaskFileMenu from '@/modules/tasks/components/TaskFileMenu.vue';
 import TaskInfoModal from '@/modules/tasks/components/TaskInfoModal.vue';
 import TaskReportModal from '@/modules/tasks/components/TaskReportModal.vue';
+import { useAttachments } from '@/modules/tasks/composables/useAttachments';
 import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
-import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
-import type { Attachment } from '@/modules/tasks/types';
 import NoteLessonLink from '@/modules/notes/components/NoteLessonLink.vue';
 import NoteMenu from '@/modules/notes/components/NoteMenu.vue';
 import { useNoteActions } from '@/modules/notes/composables/useNoteActions';
 import { useNoteFileUpload } from '@/modules/notes/composables/useNoteFileUpload';
-import { useNoteFiles } from '@/modules/notes/composables/useNoteFiles';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
 import { useOpenedNote } from '@/modules/notes/composables/useOpenedNote';
@@ -47,21 +46,23 @@ onBeforeRouteUpdate((to) => {
 });
 
 const { note, error, retry } = useOpenedNote(groupId, noteId);
-const permissions = useNotePermissions(groupId);
-const { canAttachFiles, canEdit, canDelete, canDeleteFile } = permissions;
+const { canAttachFiles, canEdit, canDelete, canDeleteFile } =
+  useNotePermissions(groupId);
+const { deleteNote, canStopSharing, shareNote, stopSharingNote, reportDialog } =
+  useNoteActions(groupId);
 const {
-  deleteNote,
-  canStopSharing,
-  shareNote,
-  stopSharingNote,
-  reportTarget,
-  reportCategory,
-  reportReason,
-  startReport,
-  cancelReport,
-  sendReport,
-} = useNoteActions(groupId);
-const files = useNoteFiles(useNoteFileUpload(groupId), permissions);
+  isOpen: isReporting,
+  category: reportCategory,
+  reason: reportReason,
+} = reportDialog;
+const { uploadFiles, removeAttachment } = useNoteFileUpload(groupId);
+const files = useAttachments<Note>({
+  canAttachFiles,
+  uploadFiles: (added, { id, attachments }) =>
+    uploadFiles(added, { held: attachments, ownerId: id }),
+  removeAttachment,
+});
+const { fileMenu, infoFile } = files;
 const library = useNoteLibrary(groupId);
 const { shelfName } = useShelfLabels();
 const noteFormModal = useNoteFormModal();
@@ -72,14 +73,7 @@ function goToLibrary() {
   void router.push(noteLibraryRoute(groupId));
 }
 
-/**
- * Stepping back keeps the history as it was, and the list where it was left.
- * A note opened from a link has nothing of this app behind it to step back to.
- */
-function leave() {
-  if (router.options.history.state.back) router.back();
-  else goToLibrary();
-}
+const leave = useStepBack(() => noteLibraryRoute(groupId));
 
 const menuPosition = ref<MenuAnchor | null>(null);
 const { handlers: menuTrigger } = useMenuTrigger(
@@ -104,7 +98,7 @@ async function onMenuAction(action: NoteMenuAction) {
       infoNote.value = shown;
       return;
     case 'report':
-      return startReport(shown.id);
+      return reportDialog.open(shown.id);
     case 'delete':
       if ((await deleteNote(shown.id)) && !props.embeddedId) leave();
   }
@@ -112,34 +106,6 @@ async function onMenuAction(action: NoteMenuAction) {
 
 function editNote() {
   if (note.value) noteFormModal.openEdit(groupId, note.value);
-}
-
-const fileViewerModal = useFileViewerModal();
-
-// The viewer grows out of the tile it was opened from and shrinks back into
-// it, so it has to find that tile again, also after paging to another file.
-function fileTile(shown: Note, index: number) {
-  return document.querySelector<HTMLElement>(
-    `[data-task-files="${CSS.escape(shown.id)}"] [data-file-index="${index}"]`,
-  );
-}
-
-function openFile(index: number) {
-  const shown = note.value;
-  if (!shown) return;
-  fileViewerModal.show(
-    shown.attachments,
-    index,
-    (tileIndex) => fileTile(shown, tileIndex),
-    (event, fileIndex) => {
-      const file = shown.attachments[fileIndex];
-      if (file) files.openFileMenu(event, shown, file);
-    },
-  );
-}
-
-function openFileMenu(event: MouseEvent, file: Attachment) {
-  if (note.value) files.openFileMenu(event, note.value, file);
 }
 
 watchEffect(() => {
@@ -266,8 +232,10 @@ onMounted(() => {
           :key="note.id"
           :files="note.attachments"
           :item-id="note.id"
-          @open-viewer="openFile"
-          @context-menu="openFileMenu"
+          @open-viewer="(index) => files.openFile(note!, index)"
+          @context-menu="
+            (event, file) => files.openFileMenu(event, note!, file)
+          "
         />
       </article>
 
@@ -307,36 +275,36 @@ onMounted(() => {
     />
 
     <TaskFileMenu
-      :visible="files.fileMenu.visible"
-      :x="files.fileMenu.x"
-      :y="files.fileMenu.y"
+      :visible="fileMenu.visible"
+      :x="fileMenu.x"
+      :y="fileMenu.y"
       :can-upload="canAttachFiles"
       :can-delete="
-        files.fileMenu.file && files.fileMenu.note
-          ? canDeleteFile(files.fileMenu.note, files.fileMenu.file)
-          : false
+        !!fileMenu.holder &&
+        !!fileMenu.file &&
+        canDeleteFile(fileMenu.holder, fileMenu.file)
       "
       @upload="files.pickFiles()"
-      @info="files.openFileInfo()"
+      @info="files.openFileInfo"
       @delete="files.deleteFile"
       @cancel="files.closeFileMenu"
     />
 
     <TaskFileInfoModal
-      :open="!!files.infoFile.value"
-      :file="files.infoFile.value"
+      :open="!!infoFile"
+      :file="infoFile"
       :is-super-admin="user?.role === 'superadmin'"
-      @cancel="files.infoFile.value = null"
+      @cancel="infoFile = null"
     />
 
     <TaskReportModal
       v-model:category="reportCategory"
       v-model:reason="reportReason"
-      :open="reportTarget !== null"
+      :open="isReporting"
       :title="t('notes.report.title')"
       :action-text="t('notes.actions.report_note')"
-      @confirm="sendReport"
-      @cancel="cancelReport"
+      @confirm="reportDialog.submit"
+      @cancel="reportDialog.cancel"
     />
 
     <TaskInfoModal

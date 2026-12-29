@@ -1,8 +1,5 @@
+import type { CourseType, SubjectCategory } from '@/api/schema';
 import type { GroupType } from '@/modules/groups/types';
-
-export type RegularSubjectCategory = 'core' | 'elective' | 'extra';
-export type AbiturSubjectCategory = 'mandatory' | 'optional' | 'zk';
-export type SubjectCategory = RegularSubjectCategory | AbiturSubjectCategory;
 
 export const SUBJECT_CATEGORIES: Record<GroupType, readonly SubjectCategory[]> =
   {
@@ -14,7 +11,7 @@ export const SUBJECT_CATEGORIES: Record<GroupType, readonly SubjectCategory[]> =
  * GK, LK and ZK describe a single course, not the subject above it: one subject
  * can offer an LK and two GK courses at the same time.
  */
-export type CourseType = 'gk' | 'lk' | 'zk';
+export type { CourseType, SubjectCategory };
 
 /** ZK is missing on purpose — it follows from the subject category. */
 export const SELECTABLE_COURSE_TYPES: readonly CourseType[] = [

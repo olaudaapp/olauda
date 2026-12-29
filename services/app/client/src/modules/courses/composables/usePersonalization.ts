@@ -1,4 +1,3 @@
-import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   useIsMutating,
@@ -25,7 +24,6 @@ export function usePersonalization() {
 
   /** Views loaded meanwhile would still be filtered by the old setting. */
   const pendingSaves = useIsMutating({ mutationKey });
-  const saving = computed(() => pendingSaves.value > 0);
 
   const save = useMutation({
     mutationKey,
@@ -56,7 +54,7 @@ export function usePersonalization() {
     groupId: string,
     value: boolean,
   ): Promise<boolean | null> {
-    if (saving.value || !findGroup(groupId)) return null;
+    if (pendingSaves.value > 0 || !findGroup(groupId)) return null;
     try {
       await save.mutateAsync({ groupId, personalized: value });
       return value;
@@ -65,5 +63,5 @@ export function usePersonalization() {
     }
   }
 
-  return { saving, setPersonalization };
+  return { setPersonalization };
 }

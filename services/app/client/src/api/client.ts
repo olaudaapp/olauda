@@ -219,7 +219,11 @@ async function refreshNatively(): Promise<void> {
   if (nativeSession) await (await nativeSession).refreshNativeSession();
 }
 
-function performRefresh(): Promise<void> {
+/**
+ * Rotates the session's tokens. A failure has no side effects, so callers
+ * that resolve the session themselves (e.g. at startup) decide what it means.
+ */
+export function refreshSession(): Promise<void> {
   refreshInFlight ??= (
     isNativeApp ? refreshNatively() : refreshAcrossTabs()
   ).finally(() => {
@@ -229,19 +233,13 @@ function performRefresh(): Promise<void> {
 }
 
 /**
- * Rotates the session's tokens. A failure has no side effects, so callers
- * that resolve the session themselves (e.g. at startup) decide what it means.
- */
-export const refreshSession = (): Promise<void> => performRefresh();
-
-/**
  * Rotates the session's tokens and signs the user out app-wide when the
  * server refuses. Callers awaiting the same refresh share one sign-out. Any
  * other failure (offline, a deploy restarting the API) leaves the refresh
  * cookie valid, so it only fails the call.
  */
 export function refreshSessionOrSignOut(): Promise<void> {
-  refreshOrSignOutInFlight ??= performRefresh()
+  refreshOrSignOutInFlight ??= refreshSession()
     .catch((error: unknown) => {
       if (isSessionRejected(error)) notify('auth-expired');
       throw error;

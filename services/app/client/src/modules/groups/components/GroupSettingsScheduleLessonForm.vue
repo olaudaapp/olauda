@@ -20,6 +20,7 @@ import { AB_WEEKS, freeAbWeek } from '@/modules/schedule/utils/abWeeks';
 import {
   findLessonSubject,
   lessonLastSlot,
+  periodsLabel,
 } from '@/modules/schedule/utils/lesson';
 import {
   formatMinuteRange,
@@ -260,11 +261,8 @@ const lastSlot = computed(() =>
   lessonLastSlot({ slot, duration: duration.value }),
 );
 const place = computed(() => {
-  const periods =
-    slot === lastSlot.value
-      ? t('schedule.period', { slot })
-      : t('schedule.periods', { first: slot, last: lastSlot.value });
-  return `${formatDayName(day)}, ${periods}`;
+  const range = { firstSlot: slot, lastSlot: lastSlot.value };
+  return `${formatDayName(day)}, ${periodsLabel(range, t)}`;
 });
 const time = computed(() =>
   formatMinuteRange(slotRangeMinutes(config.value, day, slot, lastSlot.value)),

@@ -8,6 +8,19 @@ const SUPPORTED_LOCALES = ['de', 'en', 'es', 'fr', 'tr'] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 type MessageSchema = typeof en;
 
+/** Each language is named in itself, so it can be found from any other. */
+const LOCALE_NAMES: Record<SupportedLocale, string> = {
+  de: 'Deutsch',
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  tr: 'Türkçe',
+};
+export const LOCALE_OPTIONS = SUPPORTED_LOCALES.map((locale) => ({
+  value: locale,
+  label: LOCALE_NAMES[locale],
+}));
+
 export const isSupportedLocale = (value: string): value is SupportedLocale =>
   (SUPPORTED_LOCALES as readonly string[]).includes(value);
 
@@ -26,26 +39,16 @@ function getInitialLocale(): SupportedLocale {
   if (languageFollowsDevice) return deviceLocale();
 
   try {
-    const saved = localStorage.getItem(LOCALE_KEY) as SupportedLocale | null;
-    if (saved && SUPPORTED_LOCALES.includes(saved)) {
-      return saved;
-    }
-
-    const browserLang = navigator.language?.split('-')[0] as SupportedLocale;
-    if (SUPPORTED_LOCALES.includes(browserLang)) {
-      localStorage.setItem(LOCALE_KEY, browserLang);
-      return browserLang;
-    }
+    const saved = localStorage.getItem(LOCALE_KEY);
+    if (saved && isSupportedLocale(saved)) return saved;
+    const locale = deviceLocale();
+    localStorage.setItem(LOCALE_KEY, locale);
+    return locale;
   } catch (error) {
+    // Private mode or blocked storage.
     console.warn('Could not access localStorage:', error);
+    return 'en';
   }
-
-  try {
-    localStorage.setItem(LOCALE_KEY, 'en');
-  } catch {
-    // Private mode or blocked storage: fall through to the default locale.
-  }
-  return 'en';
 }
 
 // One chunk per language, so a visit downloads only the language it shows.
@@ -132,5 +135,5 @@ if (languageFollowsDevice && typeof window !== 'undefined') {
 export const initialLocaleReady = loadLocale(initialLocale);
 
 export default i18n;
-export { SUPPORTED_LOCALES, LOCALE_KEY };
+export { SUPPORTED_LOCALES };
 export type { SupportedLocale };

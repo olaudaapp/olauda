@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useLongPress } from '@/common/composables/useLongPress';
 import GroupMenu from '@/modules/groups/components/GroupMenu.vue';
+import { ROLE_LABELS } from '@/modules/groups/utils/roles';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
@@ -18,16 +19,6 @@ const createGroupModal = useCreateGroupModal();
 const { userGroups } = useGroups();
 
 const navigatingGroupId = ref<string | null>(null);
-
-function roleLabel(role: string): string {
-  const map: Record<string, string> = {
-    admin: t('groups.roles.admin'),
-    moderator: t('groups.roles.moderator'),
-    user: t('groups.roles.member'),
-    superadmin: t('admin.title'),
-  };
-  return map[role] || role;
-}
 
 async function navigateToGroup(groupId: string) {
   if (navigatingGroupId.value) return;
@@ -93,7 +84,7 @@ const { handlers: longPressHandlers } = useLongPress(
         >
           <BaseList
             :label="group.name"
-            :desc="roleLabel(group.role)"
+            :desc="t(ROLE_LABELS[group.role])"
             :separator="index !== userGroups.length - 1"
             :disabled="navigatingGroupId === group.id"
             @click="navigateToGroup(group.id)"

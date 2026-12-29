@@ -9,15 +9,8 @@ import type {
 } from '@/modules/schedule/types';
 import { abWeekOf } from './abWeeks';
 import { scheduleConfigOrDefault } from './slotTimes';
-import {
-  addDays,
-  DEFAULT_SCHOOL_DAYS,
-  isoDate,
-  mondayOf,
-  parseIsoDate,
-  WEEKDAYS,
-  weekdayOf,
-} from './weekday';
+import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
+import { DEFAULT_SCHOOL_DAYS, mondayOf, WEEKDAYS, weekdayOf } from './weekday';
 
 /*
  * A group's timetables follow each other, each in effect until the next one

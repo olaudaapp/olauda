@@ -2,13 +2,15 @@
 import { computed } from 'vue';
 import { useWindowScroll } from '@vueuse/core';
 import ScheduleMonth from './ScheduleMonth.vue';
-import { useScheduleMonthHolidays } from '@/modules/schedule/composables/useScheduleMonthHolidays';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useHolidays } from '@/modules/schedule/composables/useHolidays';
 import { useScheduleMonthLessons } from '@/modules/schedule/composables/useScheduleMonthLessons';
 import type { MonthZoomStage } from '@/modules/schedule/composables/useScheduleMonthZoom';
 import type { Schedule } from '@/modules/schedule/types';
 import type { MonthRow } from '@/modules/schedule/utils/monthWeeks';
 import { abWeekOfWeek, hasSchoolOn } from '@/modules/schedule/utils/timetables';
 import type { OpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCounts';
+import { yearsOfMonths } from '@/modules/schedule/utils/monthWeeks';
 
 const props = defineProps<{
   /** The months rendered, in order; the page scrolls through them. */
@@ -31,7 +33,11 @@ const emit = defineEmits<{
   (e: 'select', date: string, row: MonthRow): void;
 }>();
 
-const holidays = useScheduleMonthHolidays(() => props.months);
+// They only mark the days, so the months show without them while they load, or
+// if they fail to.
+const { holidays } = useHolidays(useGroupPageId(), () =>
+  yearsOfMonths(props.months),
+);
 const hasLessonsOn = useScheduleMonthLessons(
   () => props.months,
   () => props.schedule,

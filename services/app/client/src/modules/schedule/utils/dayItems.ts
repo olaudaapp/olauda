@@ -2,7 +2,7 @@ import { noteDay } from '@/modules/notes/utils/shelves';
 import type { NoteSummary } from '@/modules/notes/types';
 import { schoolDayOf } from '@/modules/tasks/utils/dueDate';
 import type { Task } from '@/modules/tasks/types';
-import { isoDate } from './weekday';
+import { isoDate } from '@/common/utils/isoDate';
 
 export interface DayTask<T = Task> {
   task: T;

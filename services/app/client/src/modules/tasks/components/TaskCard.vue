@@ -19,6 +19,7 @@ import {
   type SwipeAction,
 } from '@/modules/tasks/composables/useSwipeCard';
 import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
+import { useTasks } from '@/modules/tasks/composables/useTasks';
 import type { Task, TaskMenuAction } from '@/modules/tasks/types';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
@@ -36,26 +37,15 @@ const props = withDefaults(
     showType?: boolean;
     hideSubject?: boolean;
     hideDueDate?: boolean;
-    isArchiveView: boolean;
-    isChecked: boolean;
-    completedByOthers?: number;
-    isPinned: boolean;
-    isMenuOpen: boolean;
-    canCheck: boolean;
-    canAttachFiles: boolean;
-    canStopSharing: boolean;
-    canDelete: boolean;
+    /** The list shows it as archived, so swiping takes it out of the archive. */
+    archived: boolean;
   }>(),
-  { showType: true, listQuery: undefined, completedByOthers: undefined },
+  { showType: true, listQuery: undefined },
 );
 
 const emit = defineEmits<{
-  (e: 'toggle-check'): void;
-  (e: 'swipe'): void;
-  (e: 'menu-action', action: TaskMenuAction): void;
-  (e: 'open-menu'): void;
-  (e: 'close-menu'): void;
-  (e: 'file-drop', files: File[]): void;
+  /** It is about to move into the archive or out of it, by hand. */
+  archive: [];
 }>();
 
 const { t } = useI18n();
@@ -64,32 +54,54 @@ const { timeZoneOf } = useGroups();
 // Touch users open the card menu with a long press.
 const { inputMode } = useInputMode();
 
+const {
+  user,
+  openMenuId,
+  onMenuAction,
+  archiveItem,
+  canStopSharing,
+  canDelete,
+  canAttachFiles,
+  isChecked,
+  toggleCheck,
+  completedByOthers,
+  isPinned,
+  files,
+} = useTasks();
+
 const to = computed(() => ({
   ...taskRoute(groupId, props.item.id),
   query: props.listQuery,
 }));
 
+const isMenuOpen = computed(() => openMenuId.value === props.item.id);
 const menuPosition = ref<MenuAnchor | null>(null);
 
 function openMenuAt(event: MouseEvent) {
   menuPosition.value = menuAnchor(event);
-  emit('open-menu');
+  openMenuId.value = props.item.id;
+}
+
+function closeMenu() {
+  openMenuId.value = null;
 }
 
 const { handlers: menuTrigger } = useMenuTrigger(
-  () => props.isMenuOpen,
+  () => isMenuOpen.value,
   (event) => {
-    if (props.isMenuOpen) emit('close-menu');
+    if (isMenuOpen.value) closeMenu();
     else openMenuAt(event);
   },
 );
 
-watch(
-  () => props.isMenuOpen,
-  (isOpen) => {
-    if (!isOpen) menuPosition.value = null;
-  },
-);
+watch(isMenuOpen, (isOpen) => {
+  if (!isOpen) menuPosition.value = null;
+});
+
+function runMenuAction(action: TaskMenuAction) {
+  if (action === 'archive') emit('archive');
+  void onMenuAction(action, props.item, props.archived);
+}
 
 /** Controls that answer a press themselves, so the card's hold may not. */
 const IGNORED_REGIONS = ['button', 'input', '.js-checkbox', '[role=menu]'].join(
@@ -102,19 +114,19 @@ const { handlers: longPressHandlers } = useLongPress(openMenuAt, {
 });
 
 const { isDragOver, handlers: dropHandlers } = useFileDrop(
-  (files) => emit('file-drop', files),
-  { enabled: () => props.canAttachFiles },
+  (dropped) => files.addFiles(props.item, dropped),
+  { enabled: canAttachFiles },
 );
 
 const startSwipeAction = computed(() => {
-  if (!props.canCheck) return undefined;
-  return props.isPinned ? 'unpin' : 'pin';
+  if (!user.value) return undefined;
+  return isPinned(props.item.id) ? 'unpin' : 'pin';
 });
 
 const trayAction = computed<SwipeAction>(() => {
   if (activeSide.value === 'left' && startSwipeAction.value)
     return startSwipeAction.value;
-  return props.isArchiveView ? 'keep' : 'archive';
+  return props.archived ? 'keep' : 'archive';
 });
 
 const card = useTemplateRef<HTMLElement>('card');
@@ -133,12 +145,13 @@ const {
   card,
   computed(() => tray.value?.$el ?? null),
   {
-    enabled: true,
-    hasSecondaryAction: true,
     hasStartAction: () => !!startSwipeAction.value,
     // The list folds the row away together with the separator above it.
-    onDismissed: () => emit('swipe'),
-    onStartCommit: () => emit('menu-action', 'pin'),
+    onDismissed: () => {
+      emit('archive');
+      void archiveItem(props.item, props.archived);
+    },
+    onStartCommit: () => runMenuAction('pin'),
   },
 );
 
@@ -148,7 +161,7 @@ function runSwipeAction() {
     return;
   }
   closeSwipe();
-  emit('menu-action', 'pin');
+  runMenuAction('pin');
 }
 
 function runSecondarySwipeAction(event: MouseEvent) {
@@ -192,12 +205,12 @@ function runSecondarySwipeAction(event: MouseEvent) {
       <div class="flex select-none">
         <div class="flex flex-1 gap-3 min-w-0 mt-2 mx-3 md:mx-2 mb-1.5">
           <TaskCheckbox
-            v-if="canCheck"
+            v-if="user"
             class="z-10"
             :task-title="item.title"
-            :is-checked="isChecked"
-            :completed-by-others="completedByOthers"
-            @change="$emit('toggle-check')"
+            :is-checked="isChecked(item.id)"
+            :completed-by-others="completedByOthers(item.id)"
+            @change="toggleCheck(item)"
           />
           <div class="flex flex-col gap-1 flex-1 min-w-0">
             <div class="flex items-center gap-2">
@@ -211,7 +224,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
               </h3>
 
               <Pin
-                v-if="isPinned"
+                v-if="isPinned(item.id)"
                 :size="18"
                 class="shrink-0 text-on-ghost-muted fill-current"
                 role="img"
@@ -259,12 +272,12 @@ function runSecondarySwipeAction(event: MouseEvent) {
         <TaskMenu
           :open="isMenuOpen"
           :anchor="menuPosition"
-          :is-pinned="isPinned"
-          :is-in-archive="isArchiveView"
-          :can-stop-sharing="canStopSharing"
-          :can-delete="canDelete"
-          @action="(action) => $emit('menu-action', action)"
-          @close="$emit('close-menu')"
+          :is-pinned="isPinned(item.id)"
+          :is-in-archive="archived"
+          :can-stop-sharing="canStopSharing(item)"
+          :can-delete="canDelete(item)"
+          @action="runMenuAction"
+          @close="closeMenu"
         />
       </div>
 

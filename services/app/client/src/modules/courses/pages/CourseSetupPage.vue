@@ -94,11 +94,6 @@ const hasLevelChoices = computed(() => levelChoiceSubjects.value.length > 0);
 const isLessonStep = computed(
   () => isAbitur.value && (step.value === 'lessons' || !hasLevelChoices.value),
 );
-const hasCourseSubjects = computed(
-  () =>
-    subjectStore.requiredCourseSubjects.length > 0 ||
-    subjectStore.optionalCourseSubjects.length > 0,
-);
 const loading = computed(
   () => subjectStore.loading || (isLessonStep.value && loadingLessons.value),
 );
@@ -106,10 +101,7 @@ const loading = computed(
 void subjectStore.loadSubjects(groupId);
 
 watch(
-  () => [
-    subjectStore.requiredCourseSubjects,
-    subjectStore.optionalCourseSubjects,
-  ],
+  () => subjectStore.courseSubjects,
   () => resetSelections(userStore.user?.courses ?? []),
   { immediate: true },
 );
@@ -242,13 +234,16 @@ function goBack() {
           :options="levelOptions"
         />
 
-        <BaseEmptyState v-else-if="!hasCourseSubjects" class="flex-1">
+        <BaseEmptyState
+          v-else-if="!subjectStore.courseSubjects.length"
+          class="flex-1"
+        >
           {{ t('courses.setup.none_offered') }}
         </BaseEmptyState>
 
         <div v-else class="flex flex-col gap-5">
           <BaseFormGroup
-            v-for="subject in subjectStore.requiredCourseSubjects"
+            v-for="subject in subjectStore.courseSubjects"
             :id="subject.id"
             :key="subject.id"
             :label="translatedName(subject.name)"
@@ -256,21 +251,7 @@ function goBack() {
             <BaseSelect
               :id="subject.id"
               :model-value="selections[subject.id] ?? ''"
-              :options="optionsForSubject(subject, false)"
-              @update:model-value="(v) => (selections[subject.id] = v)"
-            />
-          </BaseFormGroup>
-
-          <BaseFormGroup
-            v-for="subject in subjectStore.optionalCourseSubjects"
-            :id="subject.id"
-            :key="subject.id"
-            :label="translatedName(subject.name)"
-          >
-            <BaseSelect
-              :id="subject.id"
-              :model-value="selections[subject.id] ?? ''"
-              :options="optionsForSubject(subject, true)"
+              :options="optionsForSubject(subject)"
               @update:model-value="(v) => (selections[subject.id] = v)"
             />
           </BaseFormGroup>

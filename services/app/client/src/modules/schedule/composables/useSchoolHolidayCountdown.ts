@@ -1,8 +1,8 @@
 import { computed } from 'vue';
-import { useQueries } from '@tanstack/vue-query';
+import { useMinuteClock } from '@/common/composables/useMinuteClock';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { daysUntilSchoolHolidays } from '@/modules/schedule/utils/holidays';
-import { holidaysQuery } from '@/modules/schedule/utils/scheduleQueries';
+import { useHolidays } from './useHolidays';
 
 /**
  * The days until the group's next school holidays, looked for in this year and
@@ -11,25 +11,19 @@ import { holidaysQuery } from '@/modules/schedule/utils/scheduleQueries';
  */
 export function useSchoolHolidayCountdown() {
   const groupId = useGroupPageId();
-  const thisYear = new Date().getFullYear();
+  const now = useMinuteClock();
+  const thisYear = now.value.getFullYear();
 
-  const results = useQueries({
-    queries: [thisYear, thisYear + 1].map((year) =>
-      holidaysQuery(groupId, year),
+  const { holidays, isPending } = useHolidays(groupId, [
+    thisYear,
+    thisYear + 1,
+  ]);
+
+  return {
+    daysToHolidays: computed(() =>
+      daysUntilSchoolHolidays(holidays.value, now.value),
     ),
-  });
-
-  /** Whether the countdown is as known as it gets, a failed load included. */
-  const isSettled = computed(() =>
-    results.value.every((result) => !result.isPending),
-  );
-
-  const daysToHolidays = computed(() =>
-    daysUntilSchoolHolidays(
-      results.value.flatMap((result) => result.data ?? []),
-      new Date(),
-    ),
-  );
-
-  return { daysToHolidays, isSettled };
+    /** Whether the countdown is as known as it gets, a failed load included. */
+    isSettled: computed(() => !isPending.value),
+  };
 }
