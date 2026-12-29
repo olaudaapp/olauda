@@ -16,7 +16,6 @@ const config: CapacitorConfig = {
     // The app draws under the system bars (viewport-fit=cover) and keeps its
     // content clear of them with env(safe-area-inset-*).
     SystemBars: {
-      insetsHandling: 'css',
       initialViewportFitValueHint: 'cover',
     },
   },

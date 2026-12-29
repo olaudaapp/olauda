@@ -4,3 +4,6 @@ components.d.ts text eol=lf
 
 # Bash and Node in WSL run these from the Windows checkout.
 dev/**/*.sh text eol=lf
+
+# A cloud build (services/app/client/.revyl) runs it in Linux from the Windows checkout.
+services/app/client/android/gradlew text eol=lf

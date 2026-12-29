@@ -1,6 +1,7 @@
 package com.olauda.app;
 
 import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -20,5 +21,6 @@ public class MainActivity extends BridgeActivity {
             AppActionsPlugin.forgetLaunchAction(getIntent());
         }
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
     }
 }

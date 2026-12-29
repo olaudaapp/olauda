@@ -6,7 +6,7 @@ The whole of Olauda on your computer with one command:
 node dev
 ```
 
-It starts Postgres 18 with pg_cron, Redis, both servers and both web apps, fills the databases with made-up groups and opens nothing to the network. It needs Node 22+, pnpm and Rust; on Windows, Rust and the servers live in WSL (Ubuntu or Debian). The first start downloads Postgres, Redis, Node and OpenSSL headers into `~/.olauda-dev` without root and compiles for about two minutes.
+It starts Postgres 18 with pg_cron, Redis, both servers and both web apps, fills the databases with made-up groups and opens nothing to the network. It needs Node 24+, pnpm and Rust; on Windows, Rust and the servers live in WSL (Ubuntu or Debian). The first start downloads Postgres, Redis, Node and OpenSSL headers into `~/.olauda-dev` without root and compiles for about two minutes.
 
 Every account has the password `olauda-dev-123`, such as `jonas@olauda.test`. Commands are in `node dev --help`.
 

@@ -41,6 +41,7 @@ jobs:
       - uses: ./.github/actions/setup-client
         with:
           directory: services/app/client
+          node-version: 24
 
       - uses: actions/cache@v6
         with:

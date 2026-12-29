@@ -5,7 +5,6 @@ import AppIntents
 // it in the group the user had open last, like the app's own buttons. Their
 // names are in Localizable.strings, Siri's phrases in AppShortcuts.strings.
 
-@available(iOS 16.0, *)
 struct NewTaskIntent: AppIntent {
     static var title: LocalizedStringResource = "New Task"
     static var openAppWhenRun = true
@@ -17,7 +16,6 @@ struct NewTaskIntent: AppIntent {
     }
 }
 
-@available(iOS 16.0, *)
 struct NewNoteIntent: AppIntent {
     static var title: LocalizedStringResource = "New Note"
     static var openAppWhenRun = true
@@ -29,7 +27,6 @@ struct NewNoteIntent: AppIntent {
     }
 }
 
-@available(iOS 16.0, *)
 struct UploadFilesIntent: AppIntent {
     static var title: LocalizedStringResource = "Upload Files"
     static var openAppWhenRun = true
@@ -41,7 +38,6 @@ struct UploadFilesIntent: AppIntent {
     }
 }
 
-@available(iOS 16.0, *)
 struct OpenScheduleIntent: AppIntent {
     static var title: LocalizedStringResource = "Open Schedule"
     static var openAppWhenRun = true
@@ -53,7 +49,6 @@ struct OpenScheduleIntent: AppIntent {
     }
 }
 
-@available(iOS 16.0, *)
 struct OpenTasksIntent: AppIntent {
     static var title: LocalizedStringResource = "Open Tasks"
     static var openAppWhenRun = true
@@ -65,7 +60,6 @@ struct OpenTasksIntent: AppIntent {
     }
 }
 
-@available(iOS 16.0, *)
 struct OpenNotesIntent: AppIntent {
     static var title: LocalizedStringResource = "Open Notes"
     static var openAppWhenRun = true
@@ -78,7 +72,6 @@ struct OpenNotesIntent: AppIntent {
 }
 
 /// Offered without any setup: in Spotlight, the Shortcuts app and to Siri.
-@available(iOS 16.0, *)
 struct OlaudaShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(

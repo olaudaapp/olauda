@@ -2,6 +2,9 @@ import UIKit
 import Capacitor
 import UserNotifications
 
+/// Capacitor's template starts from a SwiftUI `App` instead. This app's root is
+/// a UIKit controller of its own, and what launched it (a notification, a quick
+/// action, a Spotlight result) only reaches the scene.
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 

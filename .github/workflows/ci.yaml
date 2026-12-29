@@ -189,6 +189,7 @@ jobs:
       - uses: ./.github/actions/setup-client
         with:
           directory: services/app/client
+          node-version: 24
 
       - name: Take every third file
         if: startsWith(matrix.checks, 'style')

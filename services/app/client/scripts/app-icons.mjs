@@ -8,9 +8,7 @@
  *   android/.../drawable/ic_launcher_foreground.xml
  *                                       the adaptive icon's foreground, also its
  *                                       monochrome (themed) layer
- *   android/.../mipmap-<density>/ic_launcher{,_round}.png
- *                                       Android 7, which knows no adaptive icons
- *   android/.../drawable(-anydpi-v26)/ic_shortcut_<action>.xml
+ *   android/.../drawable-anydpi-v26/ic_shortcut_<action>.xml
  *                                       the quick actions' icons (res/xml/shortcuts.xml),
  *                                       drawn as the app draws them
  *   ios/.../Splash.imageset, android/.../drawable-<qualifiers>/splash.png
@@ -83,18 +81,6 @@ const ANDROID_SPLASH_SIZES = {
   xxxhdpi: [1280, 1920],
 };
 
-/** Legacy launcher icons per density, in px (48 dp each). */
-const LEGACY_SIZES = {
-  ldpi: 36,
-  mdpi: 48,
-  hdpi: 72,
-  xhdpi: 96,
-  xxhdpi: 144,
-  xxxhdpi: 192,
-};
-/** The corners of Android 7's square launcher icons. */
-const LEGACY_CORNER_SHARE = 0.08;
-
 /**
  * The quick actions' glyphs, by the name of their icon in res/xml/shortcuts.xml:
  * the app's own (src/assets/appIcons.json) or Lucide's.
@@ -108,10 +94,6 @@ const LUCIDE_SIZE = 24;
 const APP_ICON_SIZE = 20;
 /** The glyph on an adaptive shortcut icon's 108 dp canvas. */
 const SHORTCUT_GLYPH_DP = 40;
-/** Android 7's shortcut icons: a circle with the glyph, like its own. */
-const LEGACY_SHORTCUT_DP = 48;
-const LEGACY_SHORTCUT_CIRCLE_DP = 44;
-const LEGACY_SHORTCUT_GLYPH_DP = 24;
 
 const root = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const androidRes = root('android/app/src/main/res');
@@ -296,18 +278,6 @@ async function writeShortcutIcons() {
         glyphGroup(glyph, ADAPTIVE_CANVAS_DP, SHORTCUT_GLYPH_DP),
       ),
     );
-    const r = LEGACY_SHORTCUT_CIRCLE_DP / 2;
-    const c = LEGACY_SHORTCUT_DP / 2;
-    await writeFile(
-      `${androidRes}/drawable/ic_shortcut_${name}.xml`,
-      vector(
-        LEGACY_SHORTCUT_DP,
-        `    <path
-        android:fillColor="${BACKGROUND}"
-        android:pathData="M${c - r},${c}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 -${2 * r},0z" />
-${glyphGroup(glyph, LEGACY_SHORTCUT_DP, LEGACY_SHORTCUT_GLYPH_DP)}`,
-      ),
-    );
     await mkdir(`${androidRes}/drawable-anydpi-v26`, { recursive: true });
     await writeFile(
       `${androidRes}/drawable-anydpi-v26/ic_shortcut_${name}.xml`,
@@ -325,11 +295,11 @@ ${glyphGroup(glyph, LEGACY_SHORTCUT_DP, LEGACY_SHORTCUT_GLYPH_DP)}`,
 /** The logo centered on a background, `share` of the longer side wide. */
 function logoImage(
   paths,
-  { width, height, share, corner = 0, background = BACKGROUND, mark = MARK },
+  { width, height, share, background = BACKGROUND, mark = MARK },
 ) {
   const logo = Math.max(width, height) * share;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="${width}" height="${height}" rx="${corner}" fill="${background}"/>
+  <rect width="${width}" height="${height}" fill="${background}"/>
   <g transform="translate(${(width - logo) / 2} ${(height - logo) / 2}) scale(${logo / LOGO_VIEWBOX})" fill="${mark}">
 ${paths.map((d) => `    <path d="${d}"/>`).join('\n')}
   </g>
@@ -343,23 +313,6 @@ async function renderPng(page, paths, options) {
     `<html><body style="margin:0;background:transparent">${logoImage(paths, options)}</body></html>`,
   );
   return page.locator('svg').screenshot({ omitBackground: true });
-}
-
-async function writeLegacyIcons(page, paths) {
-  for (const [density, size] of Object.entries(LEGACY_SIZES)) {
-    const dir = `${androidRes}/mipmap-${density}`;
-    await mkdir(dir, { recursive: true });
-    for (const round of [false, true]) {
-      const png = await renderPng(page, paths, {
-        width: size,
-        height: size,
-        share: LOGO_SHARE,
-        corner: round ? size / 2 : size * LEGACY_CORNER_SHARE,
-      });
-      const name = round ? 'ic_launcher_round' : 'ic_launcher';
-      await writeFile(`${dir}/${name}.png`, png);
-    }
-  }
 }
 
 async function writeWebIcons(page, paths) {
@@ -431,7 +384,6 @@ async function main() {
   });
   try {
     const page = await browser.newPage({ deviceScaleFactor: 1 });
-    await writeLegacyIcons(page, paths);
     await writeWebIcons(page, paths);
     await writeSplashScreens(page, paths);
   } finally {

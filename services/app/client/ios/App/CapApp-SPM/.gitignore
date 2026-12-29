@@ -1,6 +1,8 @@
 .DS_Store
 /.build
 /Packages
+/Package.resolved
+/symlinks
 /*.xcodeproj
 xcuserdata/
 DerivedData/

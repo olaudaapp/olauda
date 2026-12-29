@@ -39,7 +39,8 @@ build:
                         "https://api.adoptium.net/v3/binary/latest/21/ga/linux/$(uname -m | sed 's/x86_64/x64/')/jdk/hotspot/normal/eclipse"
                         | tar -xz -C "$HOME/jdk-21" --strip-components=1
                     - pnpm install --frozen-lockfile
-                    - pnpm build:android
+                    # Capacitor needs Node 24; the build image brings an older one.
+                    - npm_config_use_node_version=24.8.0 pnpm build:android
                 build_commands:
                     # Through bash: a source upload from Windows loses the file mode.
                     - cd android && JAVA_HOME="$HOME/jdk-21" bash ./gradlew assembleDebug

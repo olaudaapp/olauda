@@ -99,10 +99,8 @@ public class PushService extends FirebaseMessagingService {
 
     private void display(NotificationManager manager, String id, String title, String body, Bundle target,
                          String group, Bitmap picture) {
-        if (Build.VERSION.SDK_INT >= 26) {
-            manager.createNotificationChannel(new NotificationChannel(
-                CHANNEL, getString(R.string.app_name), NotificationManager.IMPORTANCE_DEFAULT));
-        }
+        manager.createNotificationChannel(new NotificationChannel(
+            CHANNEL, getString(R.string.app_name), NotificationManager.IMPORTANCE_DEFAULT));
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL)
             .setDefaults(NotificationCompat.DEFAULT_ALL);
         Intent intent = new Intent(this, MainActivity.class)

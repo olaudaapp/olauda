@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@10.33.0",
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=24.0.0",
     "pnpm": ">=10.0.0"
   },
   "scripts": {
@@ -29,12 +29,12 @@
     "fonts:subset": "python scripts/subset-fonts.py && prettier --write src/assets/css/fonts.css"
   },
   "dependencies": {
-    "@aparajita/capacitor-secure-storage": "8.0.1",
-    "@capacitor/android": "8.5.3",
-    "@capacitor/app": "8.1.2",
-    "@capacitor/core": "8.5.3",
-    "@capacitor/ios": "8.5.3",
-    "@capacitor/share": "8.0.3",
+    "@aparajita/capacitor-secure-storage": "9.0.0",
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/share": "9.0.3",
     "@floating-ui/vue": "^1.1.11",
     "@lucide/vue": "^1.93.0",
     "@tailwindcss/vite": "^4.3.5",
@@ -50,7 +50,7 @@
     "vue-router": "^4.6.5"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.5.3",
+    "@capacitor/cli": "9.2.1",
     "@eslint/js": "^9.39.5",
     "@tanstack/eslint-plugin-query": "^5.108.7",
     "@types/node": "^22.20.8",

@@ -9,7 +9,7 @@ export interface ShareLinkOptions {
   copied?: string;
 }
 
-/** Capacitor 8 rejects cancellation with this message and no error code. */
+/** Capacitor rejects cancellation with this message and no error code. */
 function isCanceled(error: unknown): boolean {
   return (
     error instanceof Error &&
