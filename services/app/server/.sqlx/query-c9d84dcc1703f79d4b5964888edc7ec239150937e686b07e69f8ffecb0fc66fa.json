@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH pruned AS (\n               DELETE FROM ended_sessions WHERE ended_at < now() - interval '15 minutes'\n           ), unregistered AS (\n               DELETE FROM push_devices WHERE session_id = ANY($1::uuid[])\n           ), widgets AS (\n               DELETE FROM widget_tokens WHERE session_id = ANY($1::uuid[])\n           )\n           INSERT INTO ended_sessions (session_id)\n           SELECT unnest($1::uuid[])\n           ON CONFLICT (session_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c9d84dcc1703f79d4b5964888edc7ec239150937e686b07e69f8ffecb0fc66fa"
+}

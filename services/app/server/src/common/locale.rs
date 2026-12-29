@@ -141,6 +141,75 @@ impl Locale {
         names[date.month0() as usize]
     }
 
+    fn short_month(self, date: NaiveDate) -> &'static str {
+        let names = match self {
+            Self::De => [
+                "Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.",
+                "Nov.", "Dez.",
+            ],
+            Self::En => [
+                "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+            ],
+            Self::Es => [
+                "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic",
+            ],
+            Self::Fr => [
+                "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.",
+                "nov.", "déc.",
+            ],
+            Self::Tr => [
+                "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara",
+            ],
+        };
+        names[date.month0() as usize]
+    }
+
+    fn short_weekday(self, date: NaiveDate) -> &'static str {
+        let names = match self {
+            Self::De => ["Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa.", "So."],
+            Self::En => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+            Self::Es => ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"],
+            Self::Fr => ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."],
+            Self::Tr => ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"],
+        };
+        names[date.weekday().num_days_from_monday() as usize]
+    }
+
+    /// The day where there is little room, such as on a widget.
+    pub fn short_date(self, date: NaiveDate) -> String {
+        let month = self.short_month(date);
+        let day = date.day();
+        match self {
+            Self::De => format!("{day}. {month}"),
+            Self::En => format!("{month} {day}"),
+            Self::Es | Self::Fr | Self::Tr => format!("{day} {month}"),
+        }
+    }
+
+    pub fn short_date_with_weekday(self, date: NaiveDate) -> String {
+        let weekday = self.short_weekday(date);
+        let date = self.short_date(date);
+        match self {
+            Self::De | Self::Fr => format!("{weekday} {date}"),
+            Self::En | Self::Es => format!("{weekday}, {date}"),
+            Self::Tr => format!("{date} {weekday}"),
+        }
+    }
+
+    /// The month once where both days are in it.
+    pub fn short_date_range(self, first: NaiveDate, last: NaiveDate) -> String {
+        if (first.year(), first.month()) != (last.year(), last.month()) {
+            return format!("{} – {}", self.short_date(first), self.short_date(last));
+        }
+        let month = self.short_month(first);
+        let (first, last) = (first.day(), last.day());
+        match self {
+            Self::De => format!("{first}.–{last}. {month}"),
+            Self::En => format!("{month} {first}–{last}"),
+            Self::Es | Self::Fr | Self::Tr => format!("{first}–{last} {month}"),
+        }
+    }
+
     /// The day as the app writes it out where a task is read closely.
     pub fn long_date(self, date: NaiveDate) -> String {
         let weekday = self.weekday(date.weekday());
@@ -191,6 +260,27 @@ mod tests {
         }
         let wednesday = NaiveDate::from_ymd_opt(2026, 8, 5).unwrap();
         assert_eq!(Locale::Tr.long_date(wednesday), "5 Ağustos Çarşamba");
+    }
+
+    #[test]
+    fn short_dates_name_a_shared_month_once() {
+        let day = |month, day| NaiveDate::from_ymd_opt(2026, month, day).unwrap();
+        for (locale, date, range, across) in [
+            (
+                Locale::De,
+                "Mo. 6. Apr.",
+                "28.–29. März",
+                "28. März – 2. Apr.",
+            ),
+            (Locale::En, "Mon, Apr 6", "Mar 28–29", "Mar 28 – Apr 2"),
+            (Locale::Es, "lun, 6 abr", "28–29 mar", "28 mar – 2 abr"),
+            (Locale::Fr, "lun. 6 avr.", "28–29 mars", "28 mars – 2 avr."),
+            (Locale::Tr, "6 Nis Pzt", "28–29 Mar", "28 Mar – 2 Nis"),
+        ] {
+            assert_eq!(locale.short_date_with_weekday(day(4, 6)), date);
+            assert_eq!(locale.short_date_range(day(3, 28), day(3, 29)), range);
+            assert_eq!(locale.short_date_range(day(3, 28), day(4, 2)), across);
+        }
     }
 
     #[test]

@@ -64,7 +64,6 @@
     "submission": "Deadline: {subject} (Abgabe)",
     "preparation": "Deadline: {subject} (Vorbereitung)"
   },
-  "back_to_school": "Schulbeginn",
   "holiday_kinds": {
     "public": "Feiertag",
     "school": "Schulferien"
@@ -72,7 +71,6 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Beginnt morgen | Beginnt in {count} Tagen",
   "school_starts_in": "Morgen beginnt die Schule | Noch {count} Tage bis Schulbeginn",
-  "holidays_start_in": "Morgen beginnen die Ferien | Noch {count} Tage bis zu den Ferien",
   "day": {
     "empty": "Keine Aufgaben oder Notizen",
     "no_lessons": "Kein Unterricht"

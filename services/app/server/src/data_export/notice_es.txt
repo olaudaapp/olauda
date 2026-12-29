@@ -46,14 +46,14 @@ security           Tus llaves de acceso, cuándo se crearon y usaron tus código
                    de recuperación, tus sesiones (dispositivos con sesión
                    iniciada) con direcciones IP e identificadores de navegador,
                    tus asistentes de IA conectados, los dispositivos
-                   registrados para notificaciones, eventos de seguridad con
-                   dirección IP e identificador de navegador (por ejemplo,
-                   inicios de sesión e intentos fallidos, cambios de
-                   contraseña, llaves de acceso y autenticación de dos
-                   factores, creación de grupos, aceptación de invitaciones),
-                   códigos pedidos para restablecer la contraseña, códigos de
-                   confirmación y las nuevas direcciones de correo para las
-                   que pediste un código.
+                   registrados para notificaciones y los que tienen widgets,
+                   eventos de seguridad con dirección IP e identificador de
+                   navegador (por ejemplo, inicios de sesión e intentos
+                   fallidos, cambios de contraseña, llaves de acceso y
+                   autenticación de dos factores, creación de grupos,
+                   aceptación de invitaciones), códigos pedidos para
+                   restablecer la contraseña, códigos de confirmación y las
+                   nuevas direcciones de correo para las que pediste un código.
 activityLog        El registro de actividad de tu cuenta.
 
 Los archivos subidos aparecen en content.files con un enlace al archivo
@@ -74,9 +74,9 @@ adjuntos.
   RGPD).
 - Registro de actividad: investigación de errores y abusos y medición de
   cuántas personas usan el servicio (art. 6(1)(f) del RGPD).
-- Notificaciones, suscripciones al calendario y asistentes de IA conectados:
-  prestación de estas funciones, que tú mismo configuras (art. 6(1)(b) del
-  RGPD).
+- Notificaciones, widgets, suscripciones al calendario y asistentes de IA
+  conectados: prestación de estas funciones, que tú mismo configuras (art.
+  6(1)(b) del RGPD).
 - Funciones de IA con Google Gemini: tu consentimiento, que puedes retirar
   cuando quieras en la configuración de tu cuenta (art. 6(1)(a) del RGPD).
   Revisión de infracciones en los archivos subidos y contenido de otros
@@ -154,8 +154,8 @@ Comisión Europea (art. 46(2)(c) del RGPD).
   días, o 7 días después de que se te permitió unirte.
 - Suscripciones al calendario: hasta que las elimines, salgas del grupo o
   elimines tu cuenta.
-- Dispositivos registrados para notificaciones: hasta que cierres sesión o la
-  app no se abra durante 30 días.
+- Dispositivos registrados para notificaciones y el acceso de tus widgets: hasta
+  que cierres sesión o la app no se abra durante 30 días.
 - Asistentes de IA conectados: hasta que los desconectes o pasen 7 días sin
   usar Olauda.
 - Bloqueos y silenciamientos: hasta que se levanten o se elimine la cuenta o el
@@ -196,8 +196,8 @@ RGPD).
   de dos factores, tus códigos de recuperación, tokens de sesión, tokens de
   invitación, enlaces compartidos, códigos para restablecer la contraseña, los
   enlaces de tus suscripciones al calendario y los identificadores y claves de
-  las notificaciones. Pondrían en riesgo tu cuenta si el archivo cayera en
-  manos equivocadas. En data.json se indica si existen (por ejemplo,
+  las notificaciones y los widgets. Pondrían en riesgo tu cuenta si el archivo
+  cayera en manos equivocadas. En data.json se indica si existen (por ejemplo,
   hasPassword, mfaEnabled).
 - Información sobre otras personas: quién reportó tu contenido y por qué, quién
   usó tus invitaciones, te bloqueó, te silenció o cambió tu rol, incluidos la

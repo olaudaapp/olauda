@@ -15,7 +15,7 @@ import {
  * counts as everybody's elsewhere, but nobody chose it; an exam taken in turns
  * names no day of the member's own; a presentation is nothing to review for.
  */
-export function isExamOfMember(task: Task): boolean {
+function isExamOfMember(task: Task): boolean {
   return (
     task.category === 'exam' &&
     task.type !== 'presentation' &&

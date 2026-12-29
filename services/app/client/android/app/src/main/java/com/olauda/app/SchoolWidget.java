@@ -54,6 +54,10 @@ public abstract class SchoolWidget extends AppWidgetProvider {
             worker.execute(() -> {
                 try {
                     kind.refresh(context, kind.ids(context));
+                    // When one is added, after a restart, and every `updatePeriodMillis`.
+                    if (AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(action)) {
+                        WidgetRefreshJob.schedule(context, false);
+                    }
                 } finally {
                     pending.finish();
                 }

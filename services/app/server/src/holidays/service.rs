@@ -12,6 +12,7 @@ use crate::{
     error::{AppError, AppResult, ErrorCode},
     state::AppState,
 };
+use chrono::{Datelike, NaiveDate};
 use sqlx::PgPool;
 use std::net::IpAddr;
 use uuid::Uuid;
@@ -145,6 +146,31 @@ impl HolidayService {
                     .filter(|holiday| !ignored.contains(&HolidayKey::from(holiday))),
             )
             .collect())
+    }
+
+    /// The group's days off touching the days from `first` to `last`, in order.
+    pub async fn group_holidays_between(
+        &self,
+        tenant_id: Uuid,
+        first: NaiveDate,
+        last: NaiveDate,
+    ) -> AppResult<Vec<HolidayDto>> {
+        let mut found: Vec<HolidayDto> = Vec::new();
+        for year in first.year()..=last.year() {
+            for holiday in self.group_holidays(tenant_id, year).await? {
+                // A run across the new year is listed in both years.
+                let listed = found.iter().any(|known| {
+                    known.start_date == holiday.start_date
+                        && known.end_date == holiday.end_date
+                        && known.kind == holiday.kind
+                });
+                if !listed && holiday.start_date <= last && first <= holiday.end_date {
+                    found.push(holiday);
+                }
+            }
+        }
+        found.sort_by_key(|holiday| (holiday.start_date, holiday.end_date));
+        Ok(found)
     }
 
     /// The holidays of the group's region touching the year, those it turned

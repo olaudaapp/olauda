@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM widget_tokens\n           WHERE renewed_at < now() - interval '30 days'\n              OR (token_hash = $1 AND session_id <> $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "555f34c0af56981717ff43fae11a29377bf9583da70bbc0db8a2979b45b6d924"
+}

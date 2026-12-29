@@ -1,24 +1,30 @@
 import Capacitor
 import WidgetKit
 
-/// The extension receives display data only. Atomic replacement lets WidgetKit
-/// read while the app is running and the cache stays out of device backups.
+/// Tells the widgets whose they are and what they fetch their timelines with
+/// (WidgetAccess). What they save stays out of device backups.
 @objc(WidgetsPlugin)
 public class WidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "WidgetsPlugin"
     public let jsName = "Widgets"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "configure", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "connect", returnType: CAPPluginReturnPromise)
     ]
 
     private static let queue = DispatchQueue(label: "com.olauda.widgets")
     private static let kinds = ["holidays", "schedule", "tasks"]
 
-    /// Beyond the groups widgets are set to, this many are kept ready, so choosing
-    /// another one in a widget's settings shows it at once.
-    private static let preparedGroups = 4
-    private static let protection: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+    public override func load() {
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refresh), name: UIApplication.didEnterBackgroundNotification, object: nil)
+    }
+
+    /// What the user changed in the app shows once they look at the Home Screen.
+    @objc private func refresh() {
+        guard WidgetAccess.saved() != nil else { return }
+        Self.kinds.forEach(WidgetCenter.shared.reloadTimelines)
+    }
 
     @objc func configure(_ call: CAPPluginCall) {
         guard let directory = WidgetStorage.directory, let file = WidgetStorage.groupsFile,
@@ -37,18 +43,19 @@ public class WidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             let owner = directory.appendingPathComponent("owner")
             do {
                 if (try? String(contentsOf: owner, encoding: .utf8)) != account {
+                    WidgetAccess.delete()
                     if manager.fileExists(atPath: directory.path) {
                         try manager.removeItem(at: directory)
                         WidgetCenter.shared.reloadAllTimelines()
                     }
                     if !account.isEmpty {
                         try manager.createDirectory(at: directory, withIntermediateDirectories: true)
-                        try Data(account.utf8).write(to: owner, options: Self.protection)
+                        try Data(account.utf8).write(to: owner, options: WidgetStorage.protection)
                     }
                 }
                 if !account.isEmpty, WidgetStorage.groups() != groups {
                     try Self.removeTimelines(in: directory, except: all.map(\.id))
-                    try JSONEncoder().encode(groups).write(to: file, options: Self.protection)
+                    try JSONEncoder().encode(groups).write(to: file, options: WidgetStorage.protection)
                     WidgetCenter.shared.reloadAllTimelines()
                 }
             } catch {
@@ -60,7 +67,10 @@ public class WidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
                     call.reject("Cannot read widget configurations")
                     return
                 }
-                call.resolve(["widgets": Self.timelines(for: widgets, groups: groups)])
+                call.resolve([
+                    "installed": widgets.contains { Self.kinds.contains($0.kind) },
+                    "token": WidgetAccess.saved()?.token ?? NSNull()
+                ])
             }
         }
     }
@@ -74,51 +84,28 @@ public class WidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    /// The timelines the installed widgets need, each once.
-    private static func timelines(for widgets: [WidgetInfo], groups: WidgetStorage.Groups) -> [JSObject] {
-        kinds.flatMap { kind -> [JSObject] in
-            let installed = widgets.filter { $0.kind == kind }
-            guard !installed.isEmpty else { return [] }
-            let chosen = installed.compactMap(chosenGroup)
-            let ready = ([groups.current].compactMap { $0 } + groups.all.map(\.id)).prefix(preparedGroups)
-            return groups.all.map(\.id)
-                .filter { ready.contains($0) || chosen.contains($0) }
-                .map { ["kind": kind, "groupId": $0] }
-        }
-    }
-
-    private static func chosenGroup(of widget: WidgetInfo) -> String? {
-        guard #available(iOS 17.0, *) else { return nil }
-        let group = widget.widgetConfigurationIntent(of: ScheduleWidgetIntent.self)?.group
-            ?? widget.widgetConfigurationIntent(of: GroupWidgetIntent.self)?.group
-        return group?.chosenId
-    }
-
-    @objc func update(_ call: CAPPluginCall) {
+    @objc func connect(_ call: CAPPluginCall) {
         guard let directory = WidgetStorage.directory,
               let account = call.getString("account"), !account.isEmpty,
-              let kind = call.getString("kind"), Self.kinds.contains(kind),
-              let group = call.getString("groupId"),
-              let file = WidgetStorage.timelineFile(kind: kind, group: group),
-              let timeline = call.getString("timeline") else {
-            call.reject("Missing widget timeline")
+              let token = call.getString("token"), let language = call.getString("language"),
+              let url = call.getString("url").flatMap({ URL(string: $0) }) else {
+            call.reject("Missing widget access")
             return
         }
         Self.queue.async {
             let owner = directory.appendingPathComponent("owner")
-            let data = Data(timeline.utf8)
-            do {
-                if try String(contentsOf: owner, encoding: .utf8) == account,
-                   WidgetStorage.groups()?.all.contains(where: { $0.id == group }) == true,
-                   (try? Data(contentsOf: file)) != data {
-                    // WidgetKit can request tomorrow’s timeline while the device is locked.
-                    try data.write(to: file, options: Self.protection)
-                    WidgetCenter.shared.reloadTimelines(ofKind: kind)
-                }
+            let access = WidgetAccess(url: url, token: token, language: language)
+            guard (try? String(contentsOf: owner, encoding: .utf8)) == account,
+                  access != WidgetAccess.saved() else {
                 call.resolve()
-            } catch {
-                call.reject("Cannot save widget timeline")
+                return
             }
+            guard access.save() else {
+                call.reject("Cannot save widget access")
+                return
+            }
+            Self.kinds.forEach(WidgetCenter.shared.reloadTimelines)
+            call.resolve()
         }
     }
 }

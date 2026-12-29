@@ -48,11 +48,11 @@ security           Deine Passkeys, wann deine Wiederherstellungscodes erstellt
                    und benutzt wurden, deine Sitzungen (angemeldete Geräte) mit
                    IP-Adressen und Browserkennung, deine verbundenen
                    KI-Assistenten, die für Benachrichtigungen registrierten
-                   Geräte, Sicherheitsereignisse mit IP-Adresse und
-                   Browserkennung (z. B. Anmeldungen und fehlgeschlagene
-                   Anmeldeversuche, Änderungen an Passwort, Passkeys und
-                   Zwei-Faktor-Authentifizierung, Erstellen einer Gruppe,
-                   Annehmen einer Einladung), angeforderte Codes zum
+                   Geräte und die mit Widgets, Sicherheitsereignisse mit
+                   IP-Adresse und Browserkennung (z. B. Anmeldungen und
+                   fehlgeschlagene Anmeldeversuche, Änderungen an Passwort,
+                   Passkeys und Zwei-Faktor-Authentifizierung, Erstellen einer
+                   Gruppe, Annehmen einer Einladung), angeforderte Codes zum
                    Zurücksetzen des Passworts, Bestätigungscodes sowie neue
                    E-Mail-Adressen, zu denen du Codes angefordert hast.
 activityLog        Das Aktivitätsprotokoll deines Kontos.
@@ -74,7 +74,7 @@ sie hängen.
   Missbrauch und unbefugtem Zugriff (Art. 6 Abs. 1 lit. b und f DSGVO).
 - Aktivitätsprotokoll: Aufklärung von Fehlern und Missbrauch und Ermittlung,
   wie viele Personen den Dienst nutzen (Art. 6 Abs. 1 lit. f DSGVO).
-- Benachrichtigungen, Kalender-Abos und verbundene KI-Assistenten:
+- Benachrichtigungen, Widgets, Kalender-Abos und verbundene KI-Assistenten:
   Bereitstellung dieser Funktionen, die du selbst einrichtest (Art. 6 Abs. 1
   lit. b DSGVO).
 - KI-Funktionen mit Google Gemini: deine Einwilligung, die du jederzeit in den
@@ -153,8 +153,8 @@ seine Übermittlungen auf die Standardvertragsklauseln der EU-Kommission (Art.
   7 Tage oder 7 Tage, nachdem der Beitritt erlaubt wurde.
 - Kalender-Abos: bis du sie löschst, die Gruppe verlässt oder dein Konto
   löschst.
-- Für Benachrichtigungen registrierte Geräte: bis du dich abmeldest oder die
-  App 30 Tage lang nicht geöffnet wurde.
+- Für Benachrichtigungen registrierte Geräte und der Zugang deiner Widgets: bis
+  du dich abmeldest oder die App 30 Tage lang nicht geöffnet wurde.
 - Verbundene KI-Assistenten: bis du sie trennst oder sie Olauda 7 Tage lang
   nicht nutzen.
 - Sperren und Stummschaltungen: bis sie aufgehoben werden oder das Konto oder
@@ -196,9 +196,9 @@ erheblich beeinträchtigen (Art. 22 DSGVO).
   Zwei-Faktor-Authentifizierung, deine Wiederherstellungscodes, Sitzungs-Token,
   Einladungs-Token, geteilte Links, Codes zum Zurücksetzen des Passworts, die
   Links deiner Kalender-Abos sowie Kennungen und Schlüssel für
-  Benachrichtigungen. Sie würden die Sicherheit deines Kontos gefährden, wenn
-  die Datei in falsche Hände gerät. Ob sie vorhanden sind, steht in data.json
-  (z. B. hasPassword, mfaEnabled).
+  Benachrichtigungen und Widgets. Sie würden die Sicherheit deines Kontos
+  gefährden, wenn die Datei in falsche Hände gerät. Ob sie vorhanden sind,
+  steht in data.json (z. B. hasPassword, mfaEnabled).
 - Angaben über andere Personen: wer einen Inhalt von dir gemeldet hat und mit
   welcher Begründung, wer deine Einladungen genutzt, dich gesperrt oder
   stummgeschaltet oder deine Rolle geändert hat, samt IP-Adresse und

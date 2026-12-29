@@ -41,12 +41,13 @@ reports            Reports you filed and reports about content you created.
 security           Your passkeys, when your recovery codes were created and
                    used, your sessions (signed-in devices) with IP addresses
                    and browser identifiers, your connected AI assistants, the
-                   devices registered for notifications, security events with
-                   IP address and browser identifier (e.g. sign-ins and failed
-                   sign-in attempts, changes to your password, passkeys and
-                   two-factor authentication, creating a group, accepting an
-                   invite), requested password reset codes and confirmation
-                   codes, and new email addresses you asked codes for.
+                   devices registered for notifications and those with widgets,
+                   security events with IP address and browser identifier (e.g.
+                   sign-ins and failed sign-in attempts, changes to your
+                   password, passkeys and two-factor authentication, creating a
+                   group, accepting an invite), requested password reset codes
+                   and confirmation codes, and new email addresses you asked
+                   codes for.
 activityLog        Your account's activity log.
 
 Uploaded files are listed under content.files with a link to the original
@@ -65,8 +66,8 @@ once the task or note they are attached to is deleted.
   access (Art. 6(1)(b) and (f) GDPR).
 - Activity log: investigating errors and abuse and measuring how many people
   use the service (Art. 6(1)(f) GDPR).
-- Notifications, calendar subscriptions and connected AI assistants: providing
-  these features, which you set up yourself (Art. 6(1)(b) GDPR).
+- Notifications, widgets, calendar subscriptions and connected AI assistants:
+  providing these features, which you set up yourself (Art. 6(1)(b) GDPR).
 - AI features with Google Gemini: your consent, which you can withdraw in your
   account settings at any time (Art. 6(1)(a) GDPR). Checking uploads for
   violations and processing other members' content along with yours: our
@@ -139,8 +140,8 @@ Commission's Standard Contractual Clauses (Art. 46(2)(c) GDPR).
   days after you were allowed to join.
 - Calendar subscriptions: until you delete them, leave the group or delete your
   account.
-- Devices registered for notifications: until you sign out or the app has not
-  been opened for 30 days.
+- Devices registered for notifications and the access of your widgets: until you
+  sign out or the app has not been opened for 30 days.
 - Connected AI assistants: until you disconnect them or they have not used
   Olauda for 7 days.
 - Bans and mutes: until they are lifted or the account or group is deleted.
@@ -177,9 +178,9 @@ in a similarly significant way (Art. 22 GDPR).
 - Access secrets: your password hash, your two-factor secret, your recovery
   codes, session tokens, invite tokens, shared links, password reset codes, the
   links of your calendar subscriptions and the identifiers and keys for
-  notifications. They would put your account at risk if the file fell into the
-  wrong hands. Whether they exist is stated in data.json (e.g. hasPassword,
-  mfaEnabled).
+  notifications and widgets. They would put your account at risk if the file
+  fell into the wrong hands. Whether they exist is stated in data.json (e.g.
+  hasPassword, mfaEnabled).
 - Information about other people: who reported your content and why, who used
   your invites, banned or muted you or changed your role, including that
   person's IP address and browser identifier, and who created other content.

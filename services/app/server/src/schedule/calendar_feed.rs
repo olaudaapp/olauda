@@ -19,10 +19,10 @@ use crate::{
     realtime::event::{GroupTopic, Notice, publish},
     state::AppState,
 };
-use chrono::{DateTime, Datelike, Days, NaiveDate, NaiveDateTime, Utc};
+use chrono::{DateTime, Days, NaiveDate, NaiveDateTime, Utc};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
-use std::{collections::BTreeSet, str::FromStr};
+use std::str::FromStr;
 use uuid::Uuid;
 
 const TOKEN_BYTES: usize = 32;
@@ -186,13 +186,14 @@ impl CalendarFeedService {
         let last = monday_of(subscriber.today) + Days::new(7 * COMING_WEEKS - 1);
 
         let schedules = ScheduleService::from_state(state);
+        let holidays = HolidayService::from_state(state);
         let (schedule, subs, holidays) = tokio::try_join!(
             schedules.member_schedule(subscriber.tenant_id, subscriber.user_id),
             schedules.get_subs(
                 subscriber.tenant_id,
                 weeks_between(monday_of(first), monday_of(last))
             ),
-            holidays_between(state, subscriber.tenant_id, first, last),
+            holidays.group_holidays_between(subscriber.tenant_id, first, last),
         )?;
 
         let names = SubjectNames::new(subscriber.locale);
@@ -324,32 +325,6 @@ fn lesson_event(
     }
 }
 
-async fn holidays_between(
-    state: &AppState,
-    tenant_id: Uuid,
-    first: NaiveDate,
-    last: NaiveDate,
-) -> AppResult<Vec<HolidayDto>> {
-    let service = HolidayService::from_state(state);
-    let years: BTreeSet<i32> = [first.year(), last.year()].into();
-    let mut found: Vec<HolidayDto> = Vec::new();
-    for year in years {
-        for holiday in service.group_holidays(tenant_id, year).await? {
-            // A run across the new year is listed in both years.
-            let listed = found.iter().any(|known| {
-                known.start_date == holiday.start_date
-                    && known.end_date == holiday.end_date
-                    && known.kind == holiday.kind
-            });
-            if !listed && holiday.start_date <= last && first <= holiday.end_date {
-                found.push(holiday);
-            }
-        }
-    }
-    found.sort_by_key(|holiday| (holiday.start_date, holiday.end_date));
-    Ok(found)
-}
-
 /// The school holidays as all-day events. Public holidays are left out:
 /// calendar apps show them already, while lessons still skip them.
 fn school_holiday_events(holidays: &[HolidayDto], locale: Locale, host: &str) -> Vec<Event> {
@@ -424,12 +399,7 @@ fn lessons_between<'a>(
 /// The lesson's subject as the app names it, a cancelled one marked as
 /// such; `None` for a lesson without one.
 fn lesson_summary(lesson: &DayLesson<'_>, names: SubjectNames, locale: Locale) -> Option<String> {
-    let stored = if lesson.subject_changed || !lesson.lesson.is_dalton {
-        lesson.subject?
-    } else {
-        "dalton"
-    };
-    let subject = names.subject(stored);
+    let subject = names.subject(lesson.stored_subject()?);
     Some(if lesson.cancelled {
         cancelled(locale, &subject)
     } else {

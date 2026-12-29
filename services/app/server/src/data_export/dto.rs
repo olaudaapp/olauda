@@ -381,6 +381,7 @@ pub struct SecurityExport {
     pub sessions: Vec<Session>,
     pub connected_assistants: Vec<ConnectedAgentDto>,
     pub push_devices: Vec<PushDevice>,
+    pub widgets: Vec<WidgetAccess>,
     pub events: Vec<SecurityEventEntry>,
     pub password_resets: Vec<PasswordReset>,
     pub email_verifications: Vec<EmailVerification>,
@@ -392,6 +393,16 @@ pub struct SecurityExport {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PushDevice {
+    /// The session the app is signed in with.
+    pub session_id: Uuid,
+    pub renewed_at: DateTime<Utc>,
+}
+
+/// An app installation whose Home Screen widgets may read what they show. The
+/// token they do it with stays out.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WidgetAccess {
     /// The session the app is signed in with.
     pub session_id: Uuid,
     pub renewed_at: DateTime<Utc>,

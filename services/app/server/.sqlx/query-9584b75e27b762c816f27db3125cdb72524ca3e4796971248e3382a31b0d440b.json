@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO widget_tokens (session_id, user_id, token_hash)\n           VALUES ($1, $2, $3)\n           ON CONFLICT (session_id) DO UPDATE SET\n               token_hash = EXCLUDED.token_hash, renewed_at = now()\n           WHERE widget_tokens.user_id = EXCLUDED.user_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9584b75e27b762c816f27db3125cdb72524ca3e4796971248e3382a31b0d440b"
+}

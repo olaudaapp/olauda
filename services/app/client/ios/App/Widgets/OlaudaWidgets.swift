@@ -158,7 +158,7 @@ private struct SchoolProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SchoolEntry>) -> Void) {
-        completion(source.timeline())
+        Task { completion(await source.refreshedTimeline()) }
     }
 }
 
@@ -189,7 +189,7 @@ private struct ChosenSchoolProvider<Intent: SchoolIntent>: AppIntentTimelineProv
     }
 
     func timeline(for configuration: Intent, in context: Context) async -> Timeline<SchoolEntry> {
-        source(configuration).timeline()
+        await source(configuration).refreshedTimeline()
     }
 
     private func source(_ configuration: Intent) -> SchoolSource {
@@ -197,8 +197,13 @@ private struct ChosenSchoolProvider<Intent: SchoolIntent>: AppIntentTimelineProv
     }
 }
 
-/// Reads what the app saved for the widget's group.
+/// Fetches what the widget shows for its group and keeps it for when there is no connection.
 private struct SchoolSource {
+    /// WidgetKit grants a widget about this many reloads through the day.
+    private static let refreshInterval: TimeInterval = 60 * 60
+    /// Nothing of a timeline stays in a cache of its own.
+    private static let session = URLSession(configuration: .ephemeral)
+
     let kind: SchoolWidgetKind
     let groupId: String?
     let showsActions: Bool
@@ -207,9 +212,53 @@ private struct SchoolSource {
         SchoolEntry(date: date, kind: kind, frame: frame, groupId: groupId, showsActions: showsActions)
     }
 
+    private var group: String? { groupId ?? WidgetStorage.groups()?.current }
+
+    /// The latest timeline, then another one within the hour. So a cancelled
+    /// lesson shows without anyone opening the app.
+    func refreshedTimeline() async -> Timeline<SchoolEntry> {
+        await refresh()
+        let saved = timeline()
+        guard WidgetAccess.saved() != nil else { return saved }
+        return Timeline(entries: saved.entries, policy: .after(Date().addingTimeInterval(Self.refreshInterval)))
+    }
+
+    private func refresh() async {
+        guard let access = WidgetAccess.saved(), let group,
+              let file = WidgetStorage.timelineFile(kind: kind.rawValue, group: group),
+              var address = URLComponents(url: access.url.appendingPathComponent(kind.rawValue),
+                                          resolvingAgainstBaseURL: false) else { return }
+        let clock = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)
+        address.queryItems = [
+            URLQueryItem(name: "groupId", value: group),
+            URLQueryItem(name: "language", value: access.language),
+            URLQueryItem(name: "hour12", value: String(clock?.contains("a") == true))
+        ]
+        guard let url = address.url else { return }
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        request.setValue("Bearer " + access.token, forHTTPHeaderField: "Authorization")
+        guard let (data, response) = try? await Self.session.data(for: request),
+              let status = (response as? HTTPURLResponse)?.statusCode,
+              // Signed out or connected anew meanwhile: the answer is no longer this account's.
+              WidgetAccess.saved() == access else { return }
+        switch status {
+        case 200:
+            guard (try? JSONDecoder().decode(Schedule.self, from: data)) != nil else { return }
+            // Fails once the app deleted the folder on signing out.
+            try? data.write(to: file, options: WidgetStorage.protection)
+        case 401:
+            // The sign-in ended. The next visit to the app brings a new token.
+            WidgetAccess.delete()
+        case 404:
+            try? FileManager.default.removeItem(at: file)
+        default:
+            break
+        }
+    }
+
     func timeline() -> Timeline<SchoolEntry> {
         let now = Date()
-        guard let group = groupId ?? WidgetStorage.groups()?.current,
+        guard let group,
               let file = WidgetStorage.timelineFile(kind: kind.rawValue, group: group),
               let data = try? Data(contentsOf: file),
               let schedule = try? JSONDecoder().decode(Schedule.self, from: data),

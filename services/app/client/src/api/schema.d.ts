@@ -1973,6 +1973,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/user/widgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Lets the widgets of this installation read with the token, in place of the
+         *     one before. Registering the same one again keeps it from running out.
+         */
+        put: operations["register_widgets"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/widgets/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a widget shows from now on, for as far ahead as is known.
+         * @description `401` means the token opens nothing anymore, `404` that its owner cannot
+         *     open this group.
+         */
+        get: operations["get_widget_timeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/user/suggestions": {
         parameters: {
             query?: never;
@@ -5838,6 +5879,63 @@ export interface components {
             /** @description Rows run Monday to Sunday, columns from 0:00 to 23:00. */
             activeUsers: number[][];
         };
+        WidgetEntry: {
+            /**
+             * @description The group's wall-clock time, `YYYY-MM-DDTHH:MM`. The device shows the
+             *     entry in the group's zone, even while travelling.
+             */
+            at: string;
+            /** @description The page of the app a tap opens. */
+            path: string;
+            heading?: string | null;
+            rows?: components["schemas"]["WidgetRow"][] | null;
+            /** Format: int64 */
+            days?: number | null;
+            detail?: string | null;
+            holidays?: components["schemas"]["WidgetHolidays"] | null;
+            note?: components["schemas"]["WidgetNote"] | null;
+            /** @description Nothing is known from here on. */
+            expired?: boolean;
+        };
+        WidgetHolidays: {
+            title: string;
+            detail: string;
+            /**
+             * Format: int64
+             * @description The countdown to the first day back, for sizes with room for a large one.
+             */
+            days: number;
+            back: string;
+            date: string;
+        };
+        WidgetNote: {
+            text: string;
+            path: string;
+        };
+        WidgetRegistration: {
+            /** @description 32 random bytes in base64url, made up by this installation. */
+            token: string;
+        };
+        WidgetRow: {
+            title: string;
+            detail: string;
+            label: string;
+            /**
+             * @description A lesson's start alone, where its whole time leaves no room for the
+             *     subject.
+             */
+            start?: string | null;
+            path: string;
+            active?: boolean | null;
+        };
+        /**
+         * @description The installed apps read this, older versions included, so a field may be
+         *     added but never changed. An absent one is left out, never `null`.
+         */
+        WidgetTimeline: {
+            timeZone: string;
+            entries: components["schemas"]["WidgetEntry"][];
+        };
         /**
          * @description The rows of a list from an offset on, with how many match in all, so the
          *     client can size its scrollbar before it has loaded everything.
@@ -6159,6 +6257,12 @@ export type VisibilityStatus = components['schemas']['VisibilityStatus'];
 export type VisibilityStatusDto = components['schemas']['VisibilityStatusDto'];
 export type WeekStart = components['schemas']['WeekStart'];
 export type WeeklyRhythmDto = components['schemas']['WeeklyRhythmDto'];
+export type WidgetEntry = components['schemas']['WidgetEntry'];
+export type WidgetHolidays = components['schemas']['WidgetHolidays'];
+export type WidgetNote = components['schemas']['WidgetNote'];
+export type WidgetRegistration = components['schemas']['WidgetRegistration'];
+export type WidgetRow = components['schemas']['WidgetRow'];
+export type WidgetTimeline = components['schemas']['WidgetTimeline'];
 export type WindowAdminGroupDto = components['schemas']['Window_AdminGroupDto'];
 export type WindowAdminUserDto = components['schemas']['Window_AdminUserDto'];
 export type $defs = Record<string, never>;
@@ -10373,6 +10477,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    register_widgets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WidgetRegistration"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_widget_timeline: {
+        parameters: {
+            query: {
+                groupId: string;
+                /** @description The app's language on this device. */
+                language: components["schemas"]["Locale"];
+                /** @description Whether the device shows the time with AM and PM. */
+                hour12?: boolean;
+            };
+            header?: never;
+            path: {
+                kind: "holidays" | "schedule" | "tasks";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WidgetTimeline"];
+                };
             };
             /** @description The request failed */
             default: {

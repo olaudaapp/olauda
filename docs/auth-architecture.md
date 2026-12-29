@@ -65,6 +65,14 @@ The API is an MCP server at `https://api.olauda.com/mcp`, the AS its authorizati
 - **Limits** are per assistant and user (`agents::limits`), since assistants share their makers' addresses.
 - `/mcp` has no server-sent stream (`GET` answers `405`) and no CORS, so clients running in a browser page can't connect.
 
+## Widgets
+
+The native apps' Home Screen widgets fetch what they show themselves, while the app is closed. The app's session can't serve them: refresh tokens rotate, so an app and a widget refreshing at once would look like theft.
+
+- They have a token of their own that opens only `/widgets/{kind}`, read-only. The app makes it up, registers it on every visit (`widget_tokens`, hashed) and hands it to the native side.
+- It belongs to the session: signing out or revoking the session deletes it. It outlives an access token and also a sign-in that merely ran out, for 30 days after the last visit like notifications, so widgets last through school holidays.
+- On a `401` the widget forgets the token and keeps showing what it knows until that runs out.
+
 ## CSRF and CORS
 
 A changing request with cookies must come from the exact `Origin`: the app's for the API, its own for the AS. The API allows credentials from the app and the Capacitor origins; the AS allows the Capacitor origins on `/token` and `/revoke` only, without credentials.

@@ -28,7 +28,7 @@ export function useNativeShell(): void {
   const account = useUserStore();
   const widgetScope = effectScope();
   void import('./useWidgets').then(({ useWidgets }) => {
-    if (widgetScope.active) widgetScope.run(() => useWidgets(router));
+    if (widgetScope.active) widgetScope.run(() => useWidgets());
   });
   const { openPushTarget } = usePushTargets();
   const { runAction, openPath, receiveFiles } = useNativeActions();

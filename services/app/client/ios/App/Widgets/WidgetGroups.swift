@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import Security
 
 // Compiled into the app as well: it saves what the widgets show (WidgetsPlugin)
 // and runs the actions of theirs that open it.
@@ -23,9 +24,16 @@ enum WidgetStorage {
         }
     }
 
-    static var directory: URL? {
+    /// WidgetKit can request a timeline while the device is locked.
+    static let protection: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+
+    static var appGroup: String? {
         let extensionGroup = Bundle.main.object(forInfoDictionaryKey: "ShareGroup") as? String
-        guard let group = extensionGroup ?? Bundle.main.bundleIdentifier.map({ "group.\($0).share" }) else { return nil }
+        return extensionGroup ?? Bundle.main.bundleIdentifier.map { "group.\($0).share" }
+    }
+
+    static var directory: URL? {
+        guard let group = appGroup else { return nil }
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
             .appendingPathComponent("Library/Caches/Widgets")
     }
@@ -39,6 +47,52 @@ enum WidgetStorage {
     static func groups() -> Groups? {
         guard let file = groupsFile, let data = try? Data(contentsOf: file) else { return nil }
         return try? JSONDecoder().decode(Groups.self, from: data)
+    }
+}
+
+/// What the widgets fetch their timelines with. The token opens nothing else, so
+/// the app's session stays out of the extension's reach. An App Group is a
+/// keychain access group as well.
+struct WidgetAccess: Codable, Equatable {
+    let url: URL
+    let token: String
+    /// The app's language, one the API has texts in.
+    let language: String
+
+    private static var query: [String: Any]? {
+        guard let group = WidgetStorage.appGroup else { return nil }
+        return [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccessGroup as String: group,
+            kSecAttrService as String: "olauda.widgets.v1",
+            kSecAttrAccount as String: "access"
+        ]
+    }
+
+    static func saved() -> WidgetAccess? {
+        guard var item = query else { return nil }
+        item[kSecReturnData as String] = true
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(item as CFDictionary, &result) == errSecSuccess,
+              let data = result as? Data else { return nil }
+        return try? JSONDecoder().decode(WidgetAccess.self, from: data)
+    }
+
+    func save() -> Bool {
+        guard var item = Self.query, let data = try? JSONEncoder().encode(self) else { return false }
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            // WidgetKit also asks for a timeline while the device is locked.
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        ]
+        let status = SecItemUpdate(item as CFDictionary, attributes as CFDictionary)
+        if status != errSecItemNotFound { return status == errSecSuccess }
+        item.merge(attributes) { _, value in value }
+        return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
+    }
+
+    static func delete() {
+        if let item = query { SecItemDelete(item as CFDictionary) }
     }
 }
 

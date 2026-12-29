@@ -47,7 +47,7 @@ export function takesSchool(
 const MS_PER_DAY = 86_400_000;
 
 /** Days from one YYYY-MM-DD date to another. */
-export const daysBetween = (from: string, to: string) =>
+const daysBetween = (from: string, to: string) =>
   // Rounded, as a daylight saving shift makes one day an hour short or long.
   Math.round(
     (parseIsoDate(to).getTime() - parseIsoDate(from).getTime()) / MS_PER_DAY,

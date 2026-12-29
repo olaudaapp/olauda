@@ -174,6 +174,7 @@ mod tests {
                 sessions: vec![],
                 connected_assistants: vec![],
                 push_devices: vec![],
+                widgets: vec![],
                 events: vec![],
                 password_resets: vec![],
                 email_verifications: vec![],

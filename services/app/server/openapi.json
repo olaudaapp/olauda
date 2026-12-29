@@ -5544,6 +5544,114 @@
         }
       }
     },
+    "/user/widgets": {
+      "put": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Lets the widgets of this installation read with the token, in place of the\none before. Registering the same one again keeps it from running out.",
+        "operationId": "register_widgets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WidgetRegistration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/widgets/{kind}": {
+      "get": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "What a widget shows from now on, for as far ahead as is known.",
+        "description": "`401` means the token opens nothing anymore, `404` that its owner cannot\nopen this group.",
+        "operationId": "get_widget_timeline",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "holidays",
+                "schedule",
+                "tasks"
+              ]
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "description": "The app's language on this device.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Locale"
+            }
+          },
+          {
+            "name": "hour12",
+            "in": "query",
+            "description": "Whether the device shows the time with AM and PM.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetTimeline"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/suggestions": {
       "delete": {
         "tags": [
@@ -16174,6 +16282,188 @@
               }
             },
             "description": "Rows run Monday to Sunday, columns from 0:00 to 23:00."
+          }
+        }
+      },
+      "WidgetEntry": {
+        "type": "object",
+        "required": [
+          "at",
+          "path"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "The group's wall-clock time, `YYYY-MM-DDTHH:MM`. The device shows the\nentry in the group's zone, even while travelling."
+          },
+          "path": {
+            "type": "string",
+            "description": "The page of the app a tap opens."
+          },
+          "heading": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rows": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WidgetRow"
+            }
+          },
+          "days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "holidays": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WidgetHolidays",
+                "description": "School holidays, which say more than the lessons after them."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WidgetNote",
+                "description": "What is worth knowing ahead, such as an exam tomorrow."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expired": {
+            "type": "boolean",
+            "description": "Nothing is known from here on."
+          }
+        }
+      },
+      "WidgetHolidays": {
+        "type": "object",
+        "required": [
+          "title",
+          "detail",
+          "days",
+          "back",
+          "date"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The countdown to the first day back, for sizes with room for a large one."
+          },
+          "back": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        }
+      },
+      "WidgetNote": {
+        "type": "object",
+        "required": [
+          "text",
+          "path"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
+      "WidgetRegistration": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "32 random bytes in base64url, made up by this installation."
+          }
+        }
+      },
+      "WidgetRow": {
+        "type": "object",
+        "required": [
+          "title",
+          "detail",
+          "label",
+          "path"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A lesson's start alone, where its whole time leaves no room for the\nsubject."
+          },
+          "path": {
+            "type": "string"
+          },
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "WidgetTimeline": {
+        "type": "object",
+        "description": "The installed apps read this, older versions included, so a field may be\nadded but never changed. An absent one is left out, never `null`.",
+        "required": [
+          "timeZone",
+          "entries"
+        ],
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetEntry"
+            }
           }
         }
       },

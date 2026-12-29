@@ -19,6 +19,8 @@ pub async fn record(conn: &mut PgConnection, session_ids: &[Uuid]) -> AppResult<
                DELETE FROM ended_sessions WHERE ended_at < now() - interval '15 minutes'
            ), unregistered AS (
                DELETE FROM push_devices WHERE session_id = ANY($1::uuid[])
+           ), widgets AS (
+               DELETE FROM widget_tokens WHERE session_id = ANY($1::uuid[])
            )
            INSERT INTO ended_sessions (session_id)
            SELECT unnest($1::uuid[])

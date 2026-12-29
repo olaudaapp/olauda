@@ -64,7 +64,6 @@
     "submission": "Fecha límite de entrega de {subject}",
     "preparation": "Fecha límite de preparación de {subject}"
   },
-  "back_to_school": "Vuelta a clases",
   "holiday_kinds": {
     "public": "Feriado",
     "school": "Vacaciones escolares"
@@ -72,7 +71,6 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Empiezan mañana | Empiezan en {count} días",
   "school_starts_in": "Mañana empiezan las clases | Faltan {count} días para que empiecen las clases",
-  "holidays_start_in": "Mañana empiezan las vacaciones | Faltan {count} días para las vacaciones",
   "day": {
     "empty": "No hay tareas ni apuntes",
     "no_lessons": "No hay clases"

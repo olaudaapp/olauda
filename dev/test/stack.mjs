@@ -3,6 +3,7 @@
  * signs in, each outside service is reached through the servers, saving works
  * on the real Postgres, and events travel all the way.
  */
+import { createHash, randomBytes } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { PASSWORD } from '../config.mjs';
@@ -74,6 +75,44 @@ export async function checkStack(config) {
       `${method} ${path}: ${response.status} ${text.slice(0, 300)}`,
     );
     return text ? JSON.parse(text) : null;
+  };
+
+  /** The access token of a native app, signed in as whom the browser is. */
+  const signInToApp = async (cookie) => {
+    const verifier = randomBytes(32).toString('base64url');
+    const app = {
+      client_id: 'olauda-native',
+      redirect_uri: `${config.appOrigin}/app/callback`,
+    };
+    const authorize = new URLSearchParams({
+      ...app,
+      response_type: 'code',
+      scope: 'openid email offline_access',
+      state: 'state',
+      code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+      code_challenge_method: 'S256',
+    });
+    const asked = await request(
+      config.authOrigin,
+      'GET',
+      `/authorize?${authorize}`,
+      { cookie },
+    );
+    const location = asked.headers.get('location');
+    const code = location && new URL(location).searchParams.get('code');
+    expect(code, `No code: ${asked.status} ${location}`);
+    const answer = await fetch(`${config.authOrigin}/token`, {
+      method: 'POST',
+      body: new URLSearchParams({
+        ...app,
+        grant_type: 'authorization_code',
+        code,
+        code_verifier: verifier,
+      }),
+    });
+    const tokens = await answer.json();
+    expect(answer.ok, JSON.stringify(tokens));
+    return tokens.access_token;
   };
 
   console.log(`Checking ${config.appOrigin}`);
@@ -619,6 +658,69 @@ export async function checkStack(config) {
       await standing({ superadmin: false, muted: false });
       await standing({ role: 'owner' });
     }
+  });
+  await check('widgets of a closed app show a cancelled lesson', async () => {
+    const authorization = `Bearer ${await signInToApp(jonas)}`;
+    const token = randomBytes(32).toString('base64url');
+    const registered = await fetch(`${config.apiOrigin}/user/widgets`, {
+      method: 'PUT',
+      headers: { authorization, 'content-type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    expect(registered.status === 204, await registered.text());
+
+    const widget = (kind, by = token) =>
+      fetch(
+        `${config.apiOrigin}/widgets/${kind}?groupId=${tenth.id}&language=de`,
+        { headers: { authorization: `Bearer ${by}` } },
+      );
+    const shown = async (kind) => {
+      const response = await widget(kind);
+      expect(response.ok, `${kind}: ${response.status}`);
+      return (await response.json()).entries;
+    };
+    for (const kind of ['holidays', 'tasks'])
+      expect((await shown(kind)).length > 1, `Nothing for ${kind}`);
+    const lessons = async () =>
+      new Set(
+        (await shown('schedule')).flatMap(({ rows = [] }) =>
+          rows.map(({ path }) => path),
+        ),
+      );
+    const before = await lessons();
+    const [path] = before;
+    expect(path, 'No lessons on the widget');
+    const [date, lessonId] = path.split('/').slice(-2);
+    const monday = new Date(`${date}T12:00`);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const group = `/groups/${tenth.id}`;
+    const { id } = await api(jonas, 'PUT', `${group}/admin/schedule/subs`, {
+      lessonId,
+      weekStart: isoDate(monday),
+      cancelled: true,
+    });
+    try {
+      const after = await lessons();
+      expect(
+        !after.has(path) && after.size === before.size - 1,
+        'The cancelled lesson still shows',
+      );
+    } finally {
+      await api(jonas, 'DELETE', `${group}/admin/schedule/subs/${id}`);
+    }
+
+    // The token opens nothing else, and no other one opens a widget.
+    const account = await fetch(`${config.apiOrigin}${group}/items`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    const stranger = await widget(
+      'tasks',
+      randomBytes(32).toString('base64url'),
+    );
+    expect(
+      account.status === 401 && stranger.status === 401,
+      `Got ${account.status} and ${stranger.status}`,
+    );
   });
   for (const { id, label } of state.happenings) {
     await check(`a classmate ${label}`, async () => {

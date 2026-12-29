@@ -25,6 +25,7 @@ mod super_admin;
 mod system;
 mod system_announcements;
 mod user;
+mod widgets;
 
 use anyhow::Context;
 use assets::pdf_worker;

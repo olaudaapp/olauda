@@ -53,6 +53,10 @@ public class PushService extends FirebaseMessagingService {
             byte[] plain = cipher.doFinal(bytes, NONCE_BYTES, bytes.length - NONCE_BYTES);
             JSONObject alert = new JSONObject(new String(plain, StandardCharsets.UTF_8));
             Bundle target = target(alert.optJSONObject("target"));
+            // The lesson that changed is on a widget as well.
+            if (target != null && "schedule".equals(target.getString("view"))) {
+                WidgetRefreshJob.schedule(this, true);
+            }
             String title = alert.getString("title");
             String group = target == null ? null : target.getString("group");
             // Platform announcements come from Olauda itself and keep its icon.

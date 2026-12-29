@@ -49,15 +49,16 @@ reports            Signalements que tu as envoyés et signalements concernant
 security           Tes clés d’accès, quand tes codes de récupération ont été
                    créés et utilisés, tes sessions (appareils connectés) avec
                    adresses IP et identifiants de navigateur, tes assistants IA
-                   connectés, les appareils enregistrés pour les notifications,
-                   les événements de sécurité avec adresse IP et identifiant de
-                   navigateur (par exemple connexions et tentatives de
-                   connexion infructueuses, modifications du mot de passe, des
-                   clés d’accès et de l’authentification à deux facteurs,
-                   création d’un groupe, acceptation d’une invitation), codes
-                   demandés pour réinitialiser le mot de passe, codes de
-                   confirmation et nouvelles adresses e-mail pour lesquelles tu
-                   as demandé un code.
+                   connectés, les appareils enregistrés pour les notifications
+                   et ceux avec des widgets, les événements de sécurité avec
+                   adresse IP et identifiant de navigateur (par exemple
+                   connexions et tentatives de connexion infructueuses,
+                   modifications du mot de passe, des clés d’accès et de
+                   l’authentification à deux facteurs, création d’un groupe,
+                   acceptation d’une invitation), codes demandés pour
+                   réinitialiser le mot de passe, codes de confirmation et
+                   nouvelles adresses e-mail pour lesquelles tu as demandé un
+                   code.
 activityLog        Le journal d’activité de ton compte.
 
 Les fichiers importés figurent sous content.files avec un lien vers le fichier
@@ -77,9 +78,9 @@ joints est supprimée.
   abus et les accès non autorisés (art. 6, par. 1, points b et f du RGPD).
 - Journal d’activité : analyse des erreurs et des abus et mesure du nombre de
   personnes utilisant le service (art. 6, par. 1, point f du RGPD).
-- Notifications, abonnements au calendrier et assistants IA connectés :
-  fourniture de ces fonctions, que tu configures toi-même (art. 6, par. 1,
-  point b du RGPD).
+- Notifications, widgets, abonnements au calendrier et assistants IA
+  connectés : fourniture de ces fonctions, que tu configures toi-même (art. 6,
+  par. 1, point b du RGPD).
 - Fonctions d’IA avec Google Gemini : ton consentement, que tu peux retirer à
   tout moment dans les paramètres de ton compte (art. 6, par. 1, point a du
   RGPD). Vérification des infractions dans les fichiers importés et contenus
@@ -163,8 +164,8 @@ Commission européenne (art. 46, par. 2, point c du RGPD).
   : 7 jours, ou 7 jours après l’autorisation.
 - Abonnements au calendrier : jusqu’à ce que tu les supprimes, quittes le
   groupe ou supprimes ton compte.
-- Appareils enregistrés pour les notifications : jusqu’à ta déconnexion ou
-  après 30 jours sans ouverture de l’application.
+- Appareils enregistrés pour les notifications et accès de tes widgets :
+  jusqu’à ta déconnexion ou après 30 jours sans ouverture de l’application.
 - Assistants IA connectés : jusqu’à leur déconnexion ou après 7 jours sans
   utiliser Olauda.
 - Blocages et mises en sourdine : jusqu’à leur levée ou jusqu’à la suppression
@@ -206,9 +207,9 @@ manière similaire n’est prise (art. 22 du RGPD).
   d’authentification à deux facteurs, tes codes de récupération, les jetons de
   session, les jetons d’invitation, les liens partagés, les codes de
   réinitialisation du mot de passe, les liens de tes abonnements au calendrier
-  et les identifiants et clés des notifications. Ils mettraient ton compte en
-  danger si le fichier tombait entre de mauvaises mains. Leur existence est
-  indiquée dans data.json (par exemple hasPassword, mfaEnabled).
+  et les identifiants et clés des notifications et des widgets. Ils mettraient
+  ton compte en danger si le fichier tombait entre de mauvaises mains. Leur
+  existence est indiquée dans data.json (par exemple hasPassword, mfaEnabled).
 - Informations sur d’autres personnes : qui a signalé ton contenu et pourquoi,
   qui a utilisé tes invitations, t’a bloqué ou mis en sourdine, ou qui a changé
   ton rôle, y compris l’adresse IP et l’identifiant de navigateur de cette

@@ -176,6 +176,18 @@ pub struct DayLesson<'a> {
     pub cancelled: bool,
 }
 
+impl<'a> DayLesson<'a> {
+    /// The name or built-in key of what is taught, as `SubjectNames` reads it;
+    /// `None` for a lesson without a subject.
+    pub fn stored_subject(&self) -> Option<&'a str> {
+        if self.lesson.is_dalton && !self.subject_changed {
+            Some("dalton")
+        } else {
+            self.subject
+        }
+    }
+}
+
 /// Whether the week starting on `monday` has the lesson: its timetable is in
 /// effect on the lesson's day, and a lesson of A or B weeks has its turn.
 pub fn takes_place_in_week(lesson: &LessonDto, timetables: &Timetables, monday: NaiveDate) -> bool {

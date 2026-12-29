@@ -441,6 +441,17 @@ impl DataExportService {
         .fetch_all(&mut *tx)
         .await?;
 
+        let widgets = sqlx::query_as!(
+            WidgetAccess,
+            r#"SELECT session_id, renewed_at
+               FROM widget_tokens
+               WHERE user_id = $1
+               ORDER BY renewed_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
         // Where someone else acted on the account, such as an admin, the
         // address and browser are theirs and stay out.
         let security_events = sqlx::query_as!(
@@ -517,6 +528,7 @@ impl DataExportService {
                 sessions: credentials.sessions,
                 connected_assistants: credentials.connected_agents,
                 push_devices,
+                widgets,
                 // Sign-in's events first, then those of the API, each in order.
                 events: credentials
                     .events

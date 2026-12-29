@@ -16,7 +16,7 @@ use axum::{
         FromRef, FromRequest, FromRequestParts, Path, Request, State,
         rejection::{JsonRejection, PathRejection},
     },
-    http::{header::AUTHORIZATION, request::Parts},
+    http::{HeaderMap, header::AUTHORIZATION, request::Parts},
     middleware::Next,
     response::Response,
 };
@@ -52,7 +52,7 @@ impl AuthUser {
     /// the token itself; the web app sends the cookie of the session that
     /// keeps it, so ending that session ends its access at once.
     pub async fn from_credentials(parts: &Parts, state: &AppState) -> AppResult<Self> {
-        if let Some(token) = bearer_token(parts) {
+        if let Some(token) = bearer_token(&parts.headers) {
             let claims = state
                 .auth_keys
                 .verify_access(token)
@@ -88,9 +88,8 @@ impl AuthUser {
     }
 }
 
-fn bearer_token(parts: &Parts) -> Option<&str> {
-    parts
-        .headers
+pub fn bearer_token(headers: &HeaderMap) -> Option<&str> {
+    headers
         .get(AUTHORIZATION)?
         .to_str()
         .ok()?

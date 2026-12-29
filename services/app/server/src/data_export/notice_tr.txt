@@ -45,12 +45,13 @@ security           Geçiş anahtarların, kurtarma kodlarının ne zaman
                    oluşturulduğu ve kullanıldığı, IP adresleri ve tarayıcı
                    tanımlayıcılarıyla oturumların (oturum açılmış cihazlar),
                    bağlı yapay zeka asistanların, bildirimler için kayıtlı
-                   cihazlar, IP adresi ve tarayıcı tanımlayıcısıyla güvenlik
-                   olayları (örneğin oturum açmalar ve başarısız oturum açma
-                   denemeleri, şifre, geçiş anahtarları ve iki faktörlü kimlik
-                   doğrulama değişiklikleri, grup oluşturma, davet kabul etme),
-                   istenen şifre sıfırlama kodları, onay kodları ve kod
-                   istediğin yeni e-posta adresleri.
+                   cihazlar ve widget’ı olanlar, IP adresi ve tarayıcı
+                   tanımlayıcısıyla güvenlik olayları (örneğin oturum açmalar
+                   ve başarısız oturum açma denemeleri, şifre, geçiş
+                   anahtarları ve iki faktörlü kimlik doğrulama değişiklikleri,
+                   grup oluşturma, davet kabul etme), istenen şifre sıfırlama
+                   kodları, onay kodları ve kod istediğin yeni e-posta
+                   adresleri.
 activityLog        Hesabının etkinlik günlüğü.
 
 Yüklenen dosyalar, orijinal dosyaya giden bir bağlantıyla birlikte
@@ -69,8 +70,8 @@ dosyalar, bağlı oldukları görev veya not silindiğinde otomatik olarak silin
   erişime karşı korunması (GDPR Madde 6(1)(b) ve (f)).
 - Etkinlik günlüğü: hataların ve kötüye kullanımın incelenmesi ile hizmeti kaç
   kişinin kullandığının ölçülmesi (GDPR Madde 6(1)(f)).
-- Bildirimler, takvim abonelikleri ve bağlı yapay zeka asistanları: kendi
-  kurduğun bu özelliklerin sunulması (GDPR Madde 6(1)(b)).
+- Bildirimler, widget’lar, takvim abonelikleri ve bağlı yapay zeka
+  asistanları: kendi kurduğun bu özelliklerin sunulması (GDPR Madde 6(1)(b)).
 - Google Gemini ile yapay zeka özellikleri: istediğin zaman hesap ayarlarından
   geri alabileceğin rızan (GDPR Madde 6(1)(a)). Yüklemelerin ihlal açısından
   kontrolü ve seninkilerle birlikte işlenen diğer üyelerin içerikleri: güvenli
@@ -145,8 +146,8 @@ maddelerine dayandırır (GDPR Madde 46(2)(c)).
 - Paylaşılan görev ve notların bağlantıları: 7 gün. İstediğin davetler: 7 gün
   veya katılmana izin verildikten 7 gün sonra.
 - Takvim abonelikleri: sen silene, gruptan ayrılana veya hesabını silene kadar.
-- Bildirimler için kayıtlı cihazlar: sen çıkış yapana veya uygulama 30 gün
-  boyunca açılmayana kadar.
+- Bildirimler için kayıtlı cihazlar ve widget’larının erişimi: sen çıkış
+  yapana veya uygulama 30 gün boyunca açılmayana kadar.
 - Bağlı yapay zeka asistanları: sen bağlantıyı kesene veya Olauda’yı 7 gün
   boyunca kullanmayana kadar.
 - Yasaklar ve sessize almalar: kaldırılana veya hesap ya da grup silinene
@@ -183,10 +184,10 @@ profil oluşturma dahil otomatik kararlar verilmez (GDPR Madde 22).
 
 - Erişim sırları: şifre özetin, iki faktörlü kimlik doğrulama sırrın, kurtarma
   kodların, oturum belirteçleri, davet belirteçleri, paylaşılan bağlantılar,
-  şifre sıfırlama kodları, takvim aboneliklerinin bağlantıları ve bildirimlerin
-  kimlikleri ile anahtarları. Dosya yanlış ellere geçerse bunlar hesabını riske
-  atar. Mevcut olup olmadıkları data.json dosyasında belirtilir (örneğin
-  hasPassword, mfaEnabled).
+  şifre sıfırlama kodları, takvim aboneliklerinin bağlantıları ile
+  bildirimlerin ve widget’ların kimlikleri ile anahtarları. Dosya yanlış ellere
+  geçerse bunlar hesabını riske atar. Mevcut olup olmadıkları data.json
+  dosyasında belirtilir (örneğin hasPassword, mfaEnabled).
 - Başka kişiler hakkındaki bilgiler: içeriğini kimin ve hangi nedenle
   bildirdiği, davetlerini kimin kullandığı, seni kimin yasakladığı, sessize
   aldığı veya rolünü değiştirdiği (bu kişinin IP adresi ve tarayıcı

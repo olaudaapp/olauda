@@ -2,6 +2,7 @@ import CryptoKit
 import Intents
 import UIKit
 import UserNotifications
+import WidgetKit
 
 final class NotificationService: UNNotificationServiceExtension {
     private struct Alert: Decodable {
@@ -71,6 +72,8 @@ final class NotificationService: UNNotificationServiceExtension {
         content.userInfo = [:]
         if let target = alert.target {
             content.userInfo["target"] = target
+            // The lesson that changed is on a widget as well (SchoolWidgetKind.schedule).
+            if target["view"] == "schedule" { WidgetCenter.shared.reloadTimelines(ofKind: "schedule") }
         }
         // Platform announcements come from Olauda itself and keep its icon.
         guard let group = alert.target?["group"] else { return content }
