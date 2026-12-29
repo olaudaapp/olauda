@@ -1,20 +1,20 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useQueries } from '@tanstack/vue-query';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import type { Timetable } from '@/modules/schedule/types';
+import type { Schedule } from '@/modules/schedule/types';
 import { lessonDays } from '@/modules/schedule/utils/lessonDays';
 import { firstDayOfMonth } from '@/modules/schedule/utils/monthWeeks';
 import { substitutionsQuery } from '@/modules/schedule/utils/scheduleQueries';
 import { isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
 
 /**
- * Whether a date in the months has lessons, undefined until the timetable has
+ * Whether a date in the months has lessons, undefined until the schedule has
  * loaded. The changes come per year and count once they are there, as they
  * rarely move a lesson to another day.
  */
 export function useScheduleMonthLessons(
   months: MaybeRefOrGetter<readonly number[]>,
-  timetable: MaybeRefOrGetter<Timetable | undefined>,
+  schedule: MaybeRefOrGetter<Schedule | undefined>,
 ) {
   const groupId = useGroupPageId();
 
@@ -35,7 +35,7 @@ export function useScheduleMonthLessons(
   });
 
   const hasLessons = computed(() => {
-    const known = toValue(timetable);
+    const known = toValue(schedule);
     return (
       known &&
       lessonDays(

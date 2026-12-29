@@ -14,8 +14,8 @@ pg_cron deletes old data inside the database, so a restart of the API never skip
 | `cleanup-share-links` | links to shared tasks and notes, and requests to join, once they expire |
 | `cleanup-user-activity` | activity log after 28 days |
 | `cleanup-security-events` | security events after 90 days |
-| `cleanup-old-items` | tasks 90 days after their due date |
-| `cleanup-old-schedule-subs` | schedule changes 90 days after their day |
+| `cleanup-old-items` | tasks after their due date, by default after a year, or two in an Abitur group (`groups.kept_days`) |
+| `cleanup-old-schedule-subs` | schedule changes just as long after their day |
 | `cleanup-old-homework-lessons` | homework records 365 days after the lesson |
 | `cleanup-recap-days` | days caught up on with the recap after 15 days |
 | `cleanup-system-announcements` | platform announcements once they end |

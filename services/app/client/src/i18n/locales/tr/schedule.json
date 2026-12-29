@@ -173,6 +173,7 @@
   },
   "days_off": {
     "title": "Tatil günleri",
+    "title_with_short_days": "Tatil günleri ve kısa dersler",
     "new": "Yeni tatil günü",
     "edit": "Tatil gününü düzenle",
     "no_school": "Okul yok",
@@ -186,6 +187,7 @@
       "empty": "Bölgenin resmi tatilleri ve okul tatilleri, grubun bölgesi belirlendikten sonra burada görünür."
     },
     "fields": {
+      "kind": "Tür",
       "name": {
         "label": "Ad",
         "placeholder": "Seminer günü"
@@ -273,6 +275,57 @@
     "day_follows_standard": "{day} standart teneffüsleri kullanır. Buradaki değişiklikler yalnızca {day} için geçerli.",
     "day_has_own_breaks": "{day} gününün kendi teneffüsleri var."
   },
+  "timetables": {
+    "new": "Yeni ders programı",
+    "options": {
+      "current": "Şu anki",
+      "from": "Başlangıç: {date}",
+      "until": "Bitiş: {date}"
+    },
+    "start": {
+      "title": "Değişiklikler ne zamandan itibaren geçerli?",
+      "options": {
+        "today": {
+          "label": "Bugünden itibaren",
+          "description": "Geçmiş günler olduğu gibi kalır."
+        },
+        "date": {
+          "label": "Başka bir günden itibaren",
+          "description": "Öncesinde her şey olduğu gibi kalır."
+        },
+        "correction": {
+          "label": "Baştan itibaren",
+          "description": "O günden bu yana olan tüm günleri de düzeltir."
+        }
+      },
+      "next": "Sonraki ders programı {date} tarihinde başlar ve olduğu gibi kalır."
+    },
+    "move": {
+      "description": "O güne kadar önceki ders programı geçerlidir."
+    },
+    "fields": {
+      "first_day": "İlk gün"
+    },
+    "confirm_delete": {
+      "title": "Ders programı silinsin mi?",
+      "description": "Onun günlerinde önceki ders programı geçerli olur."
+    }
+  },
+  "short_days": {
+    "title": "Kısa dersler",
+    "value": "Kısa dersler",
+    "description": "Bazı günler ders saatleri daha kısa olabilir, örneğin aşırı sıcakta.",
+    "new": "Yeni kısa dersler",
+    "edit": "Kısa dersleri düzenle",
+    "turned_off": {
+      "current": "Şu anki ders programında kısa dersler kapalı. “Saatler ve teneffüsler” altında açılabilir.",
+      "from": "{date} tarihinde başlayan ders programında kısa dersler kapalı. Orada “Saatler ve teneffüsler” altında açılabilir."
+    },
+    "confirm_delete": {
+      "title": "Kısa dersler silinsin mi?",
+      "description": "Bu günlerde yeniden her zamanki saatler geçerli olur."
+    }
+  },
   "actions": {
     "previous_week": "Önceki hafta",
     "next_week": "Sonraki hafta",
@@ -282,6 +335,7 @@
     "edit_change": "Program değişikliğini düzenle",
     "show_past_changes": "Geçmiş değişiklikleri göster",
     "edit_days_off": "Tatil günlerini düzenle",
+    "choose_short_days": "Günleri seç",
     "set_region": "Bölge belirle",
     "add_task": "Görev ekle",
     "add_note": "Not ekle",
@@ -292,6 +346,7 @@
     "delete_lesson": "Ders saatini sil",
     "delete_lessons": "Ders saatlerini sil",
     "save_changes": "Değişiklikleri kaydet",
+    "change_timetable_start": "Başlangıç tarihini değiştir",
     "undo": "Geri al",
     "redo": "Yinele",
     "edit_times": "Saatleri değiştir",
@@ -315,11 +370,16 @@
     "load_holidays": "Tatiller yüklenemedi.",
     "load_days_off": "Tatil günleri yüklenemedi.",
     "save": "Ders programı kaydedilemedi. Hiçbir değişiklik uygulanmadı.",
+    "change_timetable_start": "Başlangıç tarihi değiştirilemedi.",
+    "delete_timetable": "Ders programı silinemedi.",
+    "timetable_replaced": "Artık başka bir ders programı geçerli. Değişikliklerin kaydedilmedi.",
     "save_ab_weeks": "A/B haftaları kaydedilemedi.",
     "save_change": "Değişiklik kaydedilemedi.",
     "delete_change": "Değişiklik silinemedi.",
     "save_day_off": "Tatil günü kaydedilemedi.",
     "delete_day_off": "Tatil günü silinemedi.",
+    "save_short_days": "Kısa dersler kaydedilemedi.",
+    "delete_short_days": "Kısa dersler silinemedi.",
     "change_holiday": "Tatil değiştirilemedi.",
     "import_image": "Görseldeki ders programı okunamadı.",
     "import_unsupported": "Ders programının bir görselini seç.",

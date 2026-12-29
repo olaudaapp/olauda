@@ -10,12 +10,11 @@ import { provideTasks } from '@/modules/tasks/composables/useTasks';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { isDueInLesson } from '@/modules/tasks/utils/dueLesson';
 import { useLessonHomework } from '@/modules/schedule/composables/useLessonHomework';
-import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import {
   lessonCourseId,
   lessonSubjectId,
 } from '@/modules/schedule/utils/lesson';
-import type { Lesson } from '@/modules/schedule/types';
+import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import TaskCardList from '@/modules/tasks/components/TaskCardList.vue';
 import TaskDialogs from '@/modules/tasks/components/TaskDialogs.vue';
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
@@ -26,6 +25,8 @@ const props = defineProps<{
   date: string;
   /** Every lesson of that day, with the week's changes applied. */
   dayLessons: readonly Lesson[];
+  /** When the periods of that day start and end. */
+  times: ScheduleConfig;
   hasBegun: boolean;
 }>();
 
@@ -34,7 +35,6 @@ const emptyTextId = useId();
 const { user } = storeToRefs(useUserStore());
 const groupId = useGroupPageId();
 const { timeZoneOf } = useGroups();
-const { scheduleConfig } = useScheduleDisplay();
 const taskFormModal = useTaskFormModal();
 
 // The open tasks, in the task list's order: pinned ones first, then by due date.
@@ -65,7 +65,7 @@ const lessonTasks = computed(() => {
     lesson: props.lesson,
     date: props.date,
     dayLessons: props.dayLessons,
-    config: scheduleConfig.value,
+    config: props.times,
   };
   const courses = user.value?.courses ?? [];
   const timeZone = timeZoneOf(groupId);

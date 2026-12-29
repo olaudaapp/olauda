@@ -15,6 +15,7 @@
   },
   "titles": {
     "confirm": "Bestätige, dass du es bist",
+    "email": "E-Mail-Adresse ändern",
     "two-factor": "Zwei-Faktor-Authentifizierung einschalten",
     "recovery-codes": "Neue Wiederherstellungscodes erstellen",
     "passkey": "Passkey hinzufügen",
@@ -41,7 +42,11 @@
     }
   },
   "fields": {
-    "current_password": "Aktuelles Passwort"
+    "current_password": "Aktuelles Passwort",
+    "new_email": "Neue E-Mail-Adresse"
+  },
+  "email": {
+    "description": "Gib deine neue E-Mail-Adresse ein. Dorthin wird ein 6-stelliger Code geschickt."
   },
   "password": {
     "change": {
@@ -97,6 +102,9 @@
     "confirm_with_google": "Die Bestätigung mit Google hat nicht geklappt.",
     "confirm_with_apple": "Die Bestätigung mit Apple hat nicht geklappt.",
     "password_wrong": "Das Passwort ist falsch.",
+    "email_unchanged": "Das ist deine aktuelle Adresse. Gib eine andere ein.",
+    "email_taken": "Diese Adresse gehört zu einem anderen Konto. Gib eine andere ein.",
+    "change_email": "Die E-Mail-Adresse konnte nicht geändert werden.",
     "second_factor_missing": "Gib den Code aus deiner Authenticator-App ein.",
     "locked": "Zu viele Fehlversuche. Versuche es in einer Minute erneut. | Zu viele Fehlversuche. Versuche es in {count} Minuten erneut.",
     "current_password_missing": "Gib dein aktuelles Passwort ein.",

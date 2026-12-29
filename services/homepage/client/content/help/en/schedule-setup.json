@@ -40,14 +40,19 @@
         "terms": [
           {
             "term": "Lessons",
-            "text": "Add, edit, and delete lessons. The group sees the new schedule after you save."
+            "text": "Add, edit, and delete lessons. When you save, choose when that starts: today, on another day, or from the start if something was entered wrong."
           },
           {
             "term": "Times and Breaks",
-            "text": "Change the start time, the lesson length, and the breaks. Each day can have breaks of its own."
+            "text": "Change the start time, the lesson length, and the breaks. Each day can have breaks of its own. For single days with shorter lessons, for example when it’s hot, turn on **Short Days**."
+          },
+          {
+            "term": "Days Off",
+            "text": "Add days without school, and say which days are short days."
           }
         ]
       },
+      "Past weeks keep showing the schedule they had. You can enter a new one ahead of time, for example for the next semester.",
       "If only a single day is different, add a [schedule change](schedule-changes) instead."
     ]
   }

@@ -31,9 +31,13 @@ function pickScheduleImage(): Promise<File | null> {
 /**
  * Picks or accepts a timetable image, shrinks it to the server's image limit,
  * and runs AI conversion to create missing subjects/courses and extract the
- * weekly schedule and daily times.
+ * weekly schedule and daily times. What the image does not show comes from the
+ * timetable being edited, or today's.
  */
-export function useScheduleImageImport(groupId: MaybeRefOrGetter<string>) {
+export function useScheduleImageImport(
+  groupId: MaybeRefOrGetter<string>,
+  timetableId?: MaybeRefOrGetter<string | undefined>,
+) {
   const { t } = useI18n();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -67,7 +71,12 @@ export function useScheduleImageImport(groupId: MaybeRefOrGetter<string>) {
         return null;
       }
 
-      const result = await importScheduleFromImage(id, prepared, file.name);
+      const result = await importScheduleFromImage(
+        id,
+        prepared,
+        file.name,
+        toValue(timetableId),
+      );
       if (result.createdSubjects.length > 0 || result.createdCourses > 0) {
         await queryClient.invalidateQueries({
           queryKey: groupKeys.topic(id, 'subjects'),

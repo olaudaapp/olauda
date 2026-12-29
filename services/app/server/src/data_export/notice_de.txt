@@ -28,12 +28,12 @@ account            Dein Konto: E-Mail-Adresse, ob ein Passwort und die
                    dich andere Mitglieder sehen.
 linkedAccounts     Mit deinem Konto verknüpfte Anmeldedienste (Google, Apple)
                    mit der Konto-ID und E-Mail-Adresse bei diesem Dienst.
-groups             Deine Gruppenmitgliedschaften und Rollen, deine Kurswahl,
-                   Sperren und Stummschaltungen in Gruppen, Einladungslinks,
-                   die du erstellt, genutzt oder widerrufen hast, was du per
-                   Link außerhalb einer Gruppe geteilt hast, nach welchen
-                   Einladungen du gefragt hast und für welche Gruppen du ein
-                   Kalender-Abo hast.
+groups             Deine Gruppenmitgliedschaften und Rollen, deine jetzige
+                   und frühere Kurswahl, Sperren und Stummschaltungen in
+                   Gruppen, Einladungslinks, die du erstellt, genutzt oder
+                   widerrufen hast, was du per Link außerhalb einer Gruppe
+                   geteilt hast, nach welchen Einladungen du gefragt hast und
+                   für welche Gruppen du ein Kalender-Abo hast.
 content            Was du selbst angelegt hast: Aufgaben und Klausuren,
                    Notizen, hochgeladene Dateien, Gruppen- und Profilbilder
                    und Ankündigungen.
@@ -53,7 +53,8 @@ security           Deine Passkeys, wann deine Wiederherstellungscodes erstellt
                    Anmeldeversuche, Änderungen an Passwort, Passkeys und
                    Zwei-Faktor-Authentifizierung, Erstellen einer Gruppe,
                    Annehmen einer Einladung), angeforderte Codes zum
-                   Zurücksetzen des Passworts und Bestätigungscodes.
+                   Zurücksetzen des Passworts, Bestätigungscodes sowie neue
+                   E-Mail-Adressen, zu denen du Codes angefordert hast.
 activityLog        Das Aktivitätsprotokoll deines Kontos.
 
 Hochgeladene Dateien sind unter content.files mit einem Link zur Original-
@@ -138,9 +139,11 @@ seine Übermittlungen auf die Standardvertragsklauseln der EU-Kommission (Art.
 - Sitzungen: etwa 7 Tage nach ihrer letzten Nutzung.
 - Aktivitätsprotokoll: 28 Tage.
 - Sicherheitsereignisse: 90 Tage, auch wenn du dein Konto vorher löschst.
-- Aufgaben und Klausuren in Gruppen: 90 Tage nach dem Fälligkeitsdatum.
-- Codes zum Zurücksetzen des Passworts: 30 Minuten gültig, nach 24 Stunden
-  gelöscht; unbestätigte Registrierungen mit ihren Bestätigungscodes: 2 Tage.
+- Aufgaben und Klausuren in Gruppen: 90 Tage bis 2 Jahre nach dem
+  Fälligkeitsdatum, je nach Einstellung der Gruppe.
+- Codes zum Zurücksetzen des Passworts und zum Ändern der E-Mail-Adresse
+  (samt neuer Adresse): 30 Minuten gültig, nach 24 Stunden gelöscht;
+  unbestätigte Registrierungen mit ihren Bestätigungscodes: 2 Tage.
 - Meldungen: 90 Tage, nachdem wir über sie entschieden haben.
 - Antworten auf die Frage nach Hausaufgaben: ein Jahr nach der Stunde.
 - Tage, die du dir im Rückblick angesehen hast: etwa zwei Wochen nach dem Tag.

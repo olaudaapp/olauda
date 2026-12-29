@@ -313,6 +313,9 @@ pub enum AuthFailure {
     #[error("Email address is already registered.")]
     EmailAlreadyRegistered,
 
+    #[error("That is already the address of your account.")]
+    EmailUnchanged,
+
     /// The account exists but its email address was never confirmed.
     #[error("Please verify your email address first.")]
     EmailNotVerified,
@@ -343,7 +346,8 @@ impl AuthFailure {
             Self::IncorrectPassword
             | Self::SecondFactorRequired
             | Self::InvalidSecondFactor
-            | Self::EmailCodeExhausted => StatusCode::BAD_REQUEST,
+            | Self::EmailCodeExhausted
+            | Self::EmailUnchanged => StatusCode::BAD_REQUEST,
             Self::EmailAlreadyRegistered | Self::LastSignInMethod => StatusCode::CONFLICT,
         }
     }
@@ -353,6 +357,7 @@ impl AuthFailure {
             Self::InvalidCredentials => ErrorCode::InvalidCredentials,
             Self::IncorrectPassword => ErrorCode::IncorrectPassword,
             Self::EmailAlreadyRegistered => ErrorCode::EmailAlreadyRegistered,
+            Self::EmailUnchanged => ErrorCode::EmailUnchanged,
             Self::EmailNotVerified => ErrorCode::EmailNotVerified,
             Self::SecondFactorRequired => ErrorCode::SecondFactorRequired,
             Self::InvalidSecondFactor => ErrorCode::InvalidSecondFactor,

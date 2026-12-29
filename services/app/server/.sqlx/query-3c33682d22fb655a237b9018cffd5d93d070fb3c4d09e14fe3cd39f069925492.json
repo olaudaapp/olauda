@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE timetables\n               SET schedule_config = $2, school_days = $3,\n                   has_ab_weeks = COALESCE($4, has_ab_weeks)\n               WHERE id = $1\n                 AND NOT EXISTS (SELECT 1 FROM timetable_lessons WHERE timetable_id = $1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Int4Array",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c33682d22fb655a237b9018cffd5d93d070fb3c4d09e14fe3cd39f069925492"
+}

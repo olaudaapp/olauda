@@ -430,20 +430,25 @@ const GROUP_NAME = {
   tr: '10-B',
 };
 
+const WEEK = {
+  scheduleConfig: {
+    startTime: '08:00',
+    totalSlots: 8,
+    lessonDurationMins: 45,
+    breaks: { 2: 20, 4: 15 },
+    dayBreaks: {},
+  },
+  schoolDays: [1, 2, 3, 4, 5],
+};
+
 function group(locale) {
   return {
     id: GROUP,
     name: GROUP_NAME[locale],
     ownerId: OWNER,
     role: 'user',
-    scheduleConfig: {
-      startTime: '08:00',
-      totalSlots: 8,
-      lessonDurationMins: 45,
-      breaks: { 2: 20, 4: 15 },
-      dayBreaks: {},
-    },
-    schoolDays: [1, 2, 3, 4, 5],
+    ...WEEK,
+    keptDays: 365,
     avatarUrl: GROUP_PICTURE_URL,
     permissions: ALL_ROLES_USER,
     groupType: 'regular',
@@ -559,8 +564,19 @@ export function respond(
       homeworkQuestion: null,
       recheckAt: '2026-12-11T12:00:00Z',
     }),
-    [`GET ${g}/schedule`]: () => ({
+    [`GET ${g}/schedule/timetables`]: () => ({
+      timetables: [
+        {
+          id: id(2000),
+          startsOn: null,
+          ...WEEK,
+          hasAbWeeks: false,
+          createdOn: '2026-08-24',
+        },
+      ],
       lessons: lessons(locale, compactDemo),
+      shortDays: [],
+      pastCourses: [],
       hiddenByCourses: 0,
     }),
     [`GET ${g}/schedule/subs`]: () => substitutions(locale, compactDemo),

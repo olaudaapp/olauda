@@ -1,5 +1,6 @@
 pub mod access;
 pub mod dto;
+pub mod email_change;
 pub mod email_code;
 pub mod email_verification;
 pub mod handlers;

@@ -28,6 +28,7 @@
     "title": "Archivierte Aufgaben finden",
     "blocks": [
       "Aufgaben wandern nach ihrem Datum ins Archiv, erledigte schon am angegebenen Tag. Angeheftete bleiben. Wähle :filter: **Filter** und schalte **Archiv** ein, um sie zu sehen. Mit **Wiederherstellen** holst du eine zurück.",
+      "Im Archiv bleiben sie, bis deine Gruppe sie [nach einiger Zeit löscht](group-settings#kept).",
       "Sollen erledigte Aufgaben sofort oder nie ins Archiv, ändere **Erledigte Aufgaben archivieren** unter **Kontoeinstellungen → Aufgaben**."
     ]
   },

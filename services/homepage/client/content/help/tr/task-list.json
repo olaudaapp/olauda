@@ -28,6 +28,7 @@
     "title": "Arşivlenen görevleri bul",
     "blocks": [
       "Görevler tarihleri geçince, tamamlananlar ise belirtilen günde arşive taşınır. Sabitlenenler kalır. Görmek için :filter: **Filtrele** seçeneğini seç ve **Arşiv** filtresini aç. Bir görevi geri getirmek için **Arşivden çıkar** seçeneğini seç.",
+      "Grubun onları [bir süre sonra silene](group-settings#kept) kadar arşivde kalırlar.",
       "Tamamlananların hemen arşivlenmesi veya hiç arşivlenmemesi için **Hesap ayarları → Görevler** altında **Tamamlanan görevleri arşivle** ayarını değiştir."
     ]
   },

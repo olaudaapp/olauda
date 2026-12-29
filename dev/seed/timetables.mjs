@@ -14,6 +14,19 @@ const lesson = ([day, slot, duration, subject, room, course], abWeek) => ({
   ...(abWeek && { abWeek }),
 });
 
+/**
+ * `lessons` with some of them different: `[day, slot, change]`, or without the
+ * change to leave the lesson out.
+ */
+const changed = (lessons, changes) =>
+  lessons.flatMap((lesson) => {
+    const found = changes.find(
+      ([day, slot]) => day === lesson.day && slot === lesson.slot,
+    );
+    if (!found) return [lesson];
+    return found[2] ? [{ ...lesson, sameAs: lesson.slot, ...found[2] }] : [];
+  });
+
 const parallel = (day, slot, duration, subject, rooms) =>
   Object.entries(rooms).map(([course, room]) =>
     lesson([day, slot, duration, subject, room, course]),
@@ -27,6 +40,11 @@ export const SCHOOL_CLASS = {
     lessonDurationMins: 45,
     breaks: { 2: 20, 4: 20, 6: 5, 7: 5 },
     dayBreaks: { 5: { 2: 20, 4: 15 } },
+    shortDay: {
+      startTime: '07:55',
+      lessonDurationMins: 30,
+      breaks: { 2: 15, 4: 15 },
+    },
   },
   subjects: [
     { name: 'german', category: 'core' },
@@ -130,6 +148,42 @@ export const SCHOOL_CLASS = {
       spanisch: null,
     }),
     lesson([5, 6, 1, 'homeroom', 'B204']),
+  ],
+};
+
+/** The same class before: later in the morning, and some lessons swapped. */
+export const SCHOOL_CLASS_BEFORE = {
+  ...SCHOOL_CLASS,
+  config: {
+    startTime: '08:10',
+    totalSlots: 9,
+    lessonDurationMins: 45,
+    breaks: { 2: 25, 4: 15, 6: 45 },
+    dayBreaks: {},
+  },
+  lessons: changed(SCHOOL_CLASS.lessons, [
+    [2, 3, { slot: 4 }],
+    [2, 4, { slot: 3, room: 'A101' }],
+    [4, 3, { slot: 4, room: 'A101' }],
+    [4, 4, { slot: 3 }],
+    [5, 1, { slot: 2, room: 'A101' }],
+    [5, 2, { slot: 1, room: 'A101' }],
+  ]),
+};
+
+/** And from the second half of the year on. */
+export const SCHOOL_CLASS_NEXT = {
+  ...SCHOOL_CLASS,
+  lessons: [
+    ...changed(SCHOOL_CLASS.lessons, [
+      [1, 5, { slot: 6 }],
+      [1, 6],
+      [3, 3, { room: 'N103' }],
+      [5, 3],
+    ]),
+    lesson([1, 5, 1, 'geography', 'A112']),
+    lesson([5, 3, 1, 'Sowi', 'B204']),
+    lesson([5, 4, 1, 'physics', 'N012']),
   ],
 };
 

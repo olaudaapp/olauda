@@ -175,6 +175,7 @@ const SKELETON_ROWS = 6;
         :aria-labelledby="questionId"
         :days="days"
         :now="now"
+        :has-school-on="schedule.hasSchoolOn"
         :is-available="isRecapDay"
         @toggle="toggle"
       />

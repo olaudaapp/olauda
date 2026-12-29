@@ -303,6 +303,152 @@ impl Message {
         }
     }
 
+    pub fn email_change(locale: Locale, code: &str, valid_minutes: u64) -> Self {
+        match locale {
+            Locale::De => Self {
+                locale,
+                subject: format!("{code} ist dein Code zum Ändern deiner E-Mail-Adresse"),
+                preheader: "Dein Code, um diese Adresse für dein Olauda-Konto zu verwenden.",
+                heading: "Neue Adresse bestätigen",
+                text: "Gib diesen Code in Olauda ein, um diese E-Mail-Adresse für dein Konto zu verwenden:",
+                code: Some(code.to_owned()),
+                note: Some(format!("Der Code ist {valid_minutes} Minuten gültig.")),
+                advice: Advice {
+                    question: "Du hast das nicht angefordert?",
+                    answer: "Dann kannst du diese E-Mail einfach ignorieren.",
+                },
+            },
+            Locale::En => Self {
+                locale,
+                subject: format!("{code} is your code to change your email address"),
+                preheader: "Your code to use this address for your Olauda account.",
+                heading: "Confirm New Address",
+                text: "Enter this code in Olauda to use this email address for your account:",
+                code: Some(code.to_owned()),
+                note: Some(format!("The code is valid for {valid_minutes} minutes.")),
+                advice: Advice {
+                    question: "Didn’t request this?",
+                    answer: "You can safely ignore this email.",
+                },
+            },
+            Locale::Es => Self {
+                locale,
+                subject: format!(
+                    "{code} es tu código para cambiar tu dirección de correo electrónico"
+                ),
+                preheader: "Tu código para usar esta dirección en tu cuenta de Olauda.",
+                heading: "Confirmar nueva dirección",
+                text: "Ingresa este código en Olauda para usar esta dirección de correo electrónico en tu cuenta:",
+                code: Some(code.to_owned()),
+                note: Some(format!(
+                    "El código es válido durante {valid_minutes} minutos."
+                )),
+                advice: Advice {
+                    question: "¿No pediste esto?",
+                    answer: "Puedes ignorar este correo electrónico.",
+                },
+            },
+            Locale::Fr => Self {
+                locale,
+                subject: format!("{code} est ton code pour changer d’adresse e-mail"),
+                preheader: "Ton code pour utiliser cette adresse avec ton compte Olauda.",
+                heading: "Confirmer la nouvelle adresse",
+                text: "Entre ce code dans Olauda pour utiliser cette adresse e-mail avec ton compte\u{00A0}:",
+                code: Some(code.to_owned()),
+                note: Some(format!(
+                    "Ce code est valide pendant {valid_minutes} minutes."
+                )),
+                advice: Advice {
+                    question: "Tu n’as pas demandé cela\u{00A0}?",
+                    answer: "Tu peux simplement ignorer cet e-mail.",
+                },
+            },
+            Locale::Tr => Self {
+                locale,
+                subject: format!("{code}, e-posta adresini değiştirme kodun"),
+                preheader: "Bu adresi Olauda hesabında kullanmak için kodun.",
+                heading: "Yeni adresi onayla",
+                text: "Bu e-posta adresini hesabında kullanmak için bu kodu Olauda’da gir:",
+                code: Some(code.to_owned()),
+                note: Some(format!("Kod {valid_minutes} dakika boyunca geçerli.")),
+                advice: Advice {
+                    question: "Bunu sen istemedin mi?",
+                    answer: "Bu e-postayı güvenle yok sayabilirsin.",
+                },
+            },
+        }
+    }
+
+    pub fn email_in_use(locale: Locale) -> Self {
+        match locale {
+            Locale::De => Self {
+                locale,
+                subject: "Diese E-Mail-Adresse hat schon ein Olauda-Konto".to_owned(),
+                preheader: "Sie kann nicht für ein zweites Konto verwendet werden.",
+                heading: "Adresse schon vergeben",
+                text: "In einem anderen Olauda-Konto sollte diese E-Mail-Adresse verwendet werden. Sie gehört schon zu deinem Konto, deshalb wurde nichts geändert.",
+                code: None,
+                note: Some("Um sie dort zu verwenden, ändere zuerst die Adresse dieses Kontos oder lösche das Konto.".to_owned()),
+                advice: Advice {
+                    question: "Warst du das nicht?",
+                    answer: "Dann kannst du diese E-Mail einfach ignorieren.",
+                },
+            },
+            Locale::En => Self {
+                locale,
+                subject: "This email address already has an Olauda account".to_owned(),
+                preheader: "It can’t be used for a second account.",
+                heading: "Address Already in Use",
+                text: "Another Olauda account tried to switch to this email address. It already belongs to your account, so nothing changed.",
+                code: None,
+                note: Some("To use it there, first change the address of this account or delete the account.".to_owned()),
+                advice: Advice {
+                    question: "Wasn’t you?",
+                    answer: "You can safely ignore this email.",
+                },
+            },
+            Locale::Es => Self {
+                locale,
+                subject: "Esta dirección de correo electrónico ya tiene una cuenta de Olauda".to_owned(),
+                preheader: "No se puede usar para una segunda cuenta.",
+                heading: "Dirección en uso",
+                text: "Desde otra cuenta de Olauda se quiso usar esta dirección de correo electrónico. Ya pertenece a tu cuenta, así que no cambió nada.",
+                code: None,
+                note: Some("Para usarla allí, primero cambia la dirección de esta cuenta o elimina la cuenta.".to_owned()),
+                advice: Advice {
+                    question: "¿No fuiste tú?",
+                    answer: "Puedes ignorar este correo electrónico.",
+                },
+            },
+            Locale::Fr => Self {
+                locale,
+                subject: "Cette adresse e-mail a déjà un compte Olauda".to_owned(),
+                preheader: "Elle ne peut pas servir à un deuxième compte.",
+                heading: "Adresse déjà utilisée",
+                text: "Un autre compte Olauda a voulu utiliser cette adresse e-mail. Elle appartient déjà à ton compte, donc rien n’a changé.",
+                code: None,
+                note: Some("Pour l’utiliser là-bas, change d’abord l’adresse de ce compte ou supprime le compte.".to_owned()),
+                advice: Advice {
+                    question: "Ce n’était pas toi\u{00A0}?",
+                    answer: "Tu peux simplement ignorer cet e-mail.",
+                },
+            },
+            Locale::Tr => Self {
+                locale,
+                subject: "Bu e-posta adresiyle zaten bir Olauda hesabı var".to_owned(),
+                preheader: "İkinci bir hesap için kullanılamaz.",
+                heading: "Adres kullanımda",
+                text: "Başka bir Olauda hesabında bu e-posta adresi kullanılmak istendi. Adres zaten senin hesabına ait, bu yüzden hiçbir şey değişmedi.",
+                code: None,
+                note: Some("Orada kullanmak için önce bu hesabın adresini değiştir veya hesabı sil.".to_owned()),
+                advice: Advice {
+                    question: "Bunu sen yapmadın mı?",
+                    answer: "Bu e-postayı güvenle yok sayabilirsin.",
+                },
+            },
+        }
+    }
+
     pub fn security_notice(locale: Locale, event: SecurityNotice) -> Self {
         let notice = event.notice(locale);
 
@@ -323,6 +469,8 @@ impl Message {
 /// so a change they did not make cannot go unnoticed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SecurityNotice {
+    /// Sent to the address the account no longer has.
+    EmailChanged,
     PasswordChanged,
     PasswordSet,
     PasswordRemoved,
@@ -331,7 +479,9 @@ pub enum SecurityNotice {
     TwoFactorDisabled,
     TwoFactorResetBySupport,
     RecoveryCodesRegenerated,
-    RecoveryCodeUsed { remaining: usize },
+    RecoveryCodeUsed {
+        remaining: usize,
+    },
     PasskeyAdded,
     PasskeyRemoved,
     GoogleLinked,
@@ -367,6 +517,28 @@ const ADVICE_TR: Advice = Advice {
     answer: "Şifreni sıfırla, hesap ayarlarında Güvenlik altında diğer tüm cihazların oturumunu kapat ve contact@olauda.com adresine yaz.",
 };
 
+/// The old address can no longer reset anything, so only support can help.
+const FORMER_ADDRESS_ADVICE_DE: Advice = Advice {
+    question: "Warst du das nicht?",
+    answer: "Schreib sofort an contact@olauda.com. Diese Adresse kann dein Passwort nicht mehr zurücksetzen.",
+};
+const FORMER_ADDRESS_ADVICE_EN: Advice = Advice {
+    question: "Wasn’t you?",
+    answer: "Write to contact@olauda.com right away. This address can no longer reset your password.",
+};
+const FORMER_ADDRESS_ADVICE_ES: Advice = Advice {
+    question: "¿No fuiste tú?",
+    answer: "Escribe de inmediato a contact@olauda.com. Esta dirección ya no sirve para restablecer tu contraseña.",
+};
+const FORMER_ADDRESS_ADVICE_FR: Advice = Advice {
+    question: "Ce n’était pas toi\u{00A0}?",
+    answer: "Écris tout de suite à contact@olauda.com. Cette adresse ne permet plus de réinitialiser ton mot de passe.",
+};
+const FORMER_ADDRESS_ADVICE_TR: Advice = Advice {
+    question: "Bunu sen yapmadın mı?",
+    answer: "Hemen contact@olauda.com adresine yaz. Bu adresle artık şifreni sıfırlayamazsın.",
+};
+
 const SUPPORT_ADVICE_DE: Advice = Advice {
     question: "Du hast das nicht beim Olauda-Support angefragt?",
     answer: "Dann schreib sofort an contact@olauda.com.",
@@ -391,6 +563,31 @@ const SUPPORT_ADVICE_TR: Advice = Advice {
 impl SecurityNotice {
     fn notice(self, locale: Locale) -> NoticeText {
         let (subject, preheader, text) = match (self, locale) {
+            (Self::EmailChanged, Locale::De) => (
+                "Deine E-Mail-Adresse wurde geändert",
+                "Die E-Mail-Adresse deines Olauda-Kontos wurde geändert.",
+                "Soeben wurde die E-Mail-Adresse deines Kontos geändert. Mit dieser Adresse und deinem Passwort kannst du dich nicht mehr anmelden.",
+            ),
+            (Self::EmailChanged, Locale::En) => (
+                "Your email address was changed",
+                "The email address of your Olauda account was changed.",
+                "The email address of your account was just changed. You can no longer sign in with this address and your password.",
+            ),
+            (Self::EmailChanged, Locale::Es) => (
+                "Se cambió tu dirección de correo electrónico",
+                "Se cambió la dirección de correo electrónico de tu cuenta de Olauda.",
+                "Se acaba de cambiar la dirección de correo electrónico de tu cuenta. Ya no puedes iniciar sesión con esta dirección y tu contraseña.",
+            ),
+            (Self::EmailChanged, Locale::Fr) => (
+                "Ton adresse e-mail a été modifiée",
+                "L’adresse e-mail de ton compte Olauda a été modifiée.",
+                "L’adresse e-mail de ton compte vient d’être modifiée. Tu ne peux plus te connecter avec cette adresse et ton mot de passe.",
+            ),
+            (Self::EmailChanged, Locale::Tr) => (
+                "E-posta adresin değiştirildi",
+                "Olauda hesabının e-posta adresi değiştirildi.",
+                "Hesabının e-posta adresi az önce değiştirildi. Artık bu adres ve şifrenle oturum açamazsın.",
+            ),
             (Self::PasswordChanged, Locale::De) => (
                 "Dein Passwort wurde geändert",
                 "Das Passwort deines Olauda-Kontos wurde geändert.",
@@ -777,6 +974,11 @@ impl SecurityNotice {
 
     fn advice(self, locale: Locale) -> Advice {
         match (self, locale) {
+            (Self::EmailChanged, Locale::De) => FORMER_ADDRESS_ADVICE_DE,
+            (Self::EmailChanged, Locale::En) => FORMER_ADDRESS_ADVICE_EN,
+            (Self::EmailChanged, Locale::Es) => FORMER_ADDRESS_ADVICE_ES,
+            (Self::EmailChanged, Locale::Fr) => FORMER_ADDRESS_ADVICE_FR,
+            (Self::EmailChanged, Locale::Tr) => FORMER_ADDRESS_ADVICE_TR,
             (Self::TwoFactorResetBySupport, Locale::De) => SUPPORT_ADVICE_DE,
             (Self::TwoFactorResetBySupport, Locale::En) => SUPPORT_ADVICE_EN,
             (Self::TwoFactorResetBySupport, Locale::Es) => SUPPORT_ADVICE_ES,

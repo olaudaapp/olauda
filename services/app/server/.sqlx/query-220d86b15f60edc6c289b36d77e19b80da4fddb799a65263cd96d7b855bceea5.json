@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE lessons\n               SET former_course_id = course_id, former_course_name = $2, course_id = NULL\n               WHERE course_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "220d86b15f60edc6c289b36d77e19b80da4fddb799a65263cd96d7b855bceea5"
+}

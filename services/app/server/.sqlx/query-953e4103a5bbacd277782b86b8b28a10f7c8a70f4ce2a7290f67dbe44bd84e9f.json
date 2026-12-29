@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE schedule_subs sub SET lesson_id = $2\n           FROM lessons l\n           WHERE sub.lesson_id = $1 AND l.id = $1\n             AND sub.week_start + l.day - 1 >= COALESCE($3, '-infinity'::date)\n             AND sub.week_start + l.day - 1 <= COALESCE($4, 'infinity'::date)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "953e4103a5bbacd277782b86b8b28a10f7c8a70f4ce2a7290f67dbe44bd84e9f"
+}

@@ -21,6 +21,13 @@
     ]
   },
   {
+    "id": "kept",
+    "title": "Cuánto tiempo se guardan las tareas",
+    "blocks": [
+      "Las tareas y los cambios de horario se eliminan un año después de su fecha, y a los dos años en los grupos de tipo Abitur. En **Configuración del grupo → General** puedes elegir un plazo más corto."
+    ]
+  },
+  {
     "id": "dalton",
     "title": "Dalton",
     "blocks": [

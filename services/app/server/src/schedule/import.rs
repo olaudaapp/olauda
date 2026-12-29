@@ -15,7 +15,7 @@ use crate::{
         school_week::{AbWeek, is_weekday},
     },
     error::{AppError, AppResult, ErrorCode},
-    group::dto::ScheduleConfigDto,
+    group::dto::{ScheduleConfigDto, ShortDayTimesDto},
 };
 use chrono::{NaiveTime, Timelike};
 use serde::Deserialize;
@@ -706,6 +706,11 @@ fn resolve_schedule_config(
         lesson_duration_mins,
         breaks,
         day_breaks,
+        // A timetable says nothing about short days.
+        short_day: current.short_day.as_ref().map(|short| ShortDayTimesDto {
+            breaks: filter_breaks_for_slots(&short.breaks, total_slots),
+            ..short.clone()
+        }),
     };
 
     (config, detected)

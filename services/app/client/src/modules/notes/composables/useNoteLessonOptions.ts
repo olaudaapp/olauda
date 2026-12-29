@@ -2,13 +2,12 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { useI18n } from 'vue-i18n';
 import type { UnitOption } from '@/common/components/BaseSelect.vue';
-import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Substitution } from '@/modules/schedule/types';
-import { scheduleConfigOrDefault } from '@/modules/schedule/utils/slotTimes';
 import {
   scheduleQuery,
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
+import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
 import { addDays, isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
 import {
   currentOccurrence,
@@ -40,7 +39,6 @@ export function useNoteLessonOptions(
   subject: MaybeRefOrGetter<LessonSubject | null>,
 ) {
   const i18n = useI18n();
-  const { findGroup } = useGroups();
   const { formatDay } = useNoteDay();
 
   const now = new Date();
@@ -58,16 +56,11 @@ export function useNoteLessonOptions(
   const schedule = computed<OccurrenceSchedule>(() => {
     const subs = substitutions.data.value ?? NO_SUBSTITUTIONS;
     return {
-      lessons: lessons.data.value?.lessons ?? [],
-      abWeeks: lessons.data.value?.abWeeks ?? null,
+      ...(lessons.data.value ?? scheduleOfGroup(null)),
       substitutionsOfWeek: (weekStart) =>
         subs.filter((sub) => sub.weekStart === weekStart),
     };
   });
-
-  const scheduleConfig = computed(() =>
-    scheduleConfigOrDefault(findGroup(toValue(groupId))?.scheduleConfig),
-  );
 
   const occurrences = computed<LessonOccurrence[]>(() => {
     const chosen = toValue(subject);
@@ -78,25 +71,14 @@ export function useNoteLessonOptions(
 
   /** The lesson on now, of the chosen subject if there is one. */
   const current = computed(() =>
-    currentOccurrence(
-      schedule.value,
-      scheduleConfig.value,
-      now,
-      toValue(subject) ?? undefined,
-    ),
+    currentOccurrence(schedule.value, now, toValue(subject) ?? undefined),
   );
 
   /** The chosen subject's latest lesson that has started, on any day. */
   const latest = computed(() => {
     const chosen = toValue(subject);
     return chosen
-      ? latestStartedOccurrence(
-          schedule.value,
-          scheduleConfig.value,
-          chosen,
-          now,
-          WEEKS_OFFERED,
-        )
+      ? latestStartedOccurrence(schedule.value, chosen, now, WEEKS_OFFERED)
       : null;
   });
 

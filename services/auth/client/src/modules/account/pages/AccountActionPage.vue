@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { until } from '@vueuse/core';
 import { useToast } from '@/common/composables/useToast';
 import AccountConfirm from '@/modules/account/components/AccountConfirm.vue';
+import AccountEmailForm from '@/modules/account/components/AccountEmailForm.vue';
 import { isConfirmIntent, type ConfirmIntent } from '@/modules/account/types';
 import AccountPasskeyForm from '@/modules/account/components/AccountPasskeyForm.vue';
 import AccountPasswordForm from '@/modules/account/components/AccountPasswordForm.vue';
@@ -203,6 +204,14 @@ onMounted(async () => {
         :intent="state.action === 'confirm' ? confirmIntent : null"
         :handle-failure="expiredOn"
         @confirmed="confirmed"
+        @cancel="cancel"
+      />
+      <AccountEmailForm
+        v-else-if="state.action === 'email'"
+        :state="state"
+        :handle-failure="expiredOn"
+        @unconfirmed="reload"
+        @done="done"
         @cancel="cancel"
       />
       <AccountPasswordForm

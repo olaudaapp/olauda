@@ -140,6 +140,23 @@ pub struct SetPasswordDto {
     pub new_password: String,
 }
 
+/// Asks for a code at the address the account is to get.
+#[derive(Debug, Serialize, Deserialize, Validate, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RequestEmailChangeDto {
+    #[validate(email, length(max = 254))]
+    pub email: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Validate, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ChangeEmailDto {
+    #[validate(email, length(max = 254))]
+    pub email: String,
+
+    pub code: EmailCode,
+}
+
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionInfo {

@@ -20,7 +20,9 @@ use crate::{
     holidays::service::HolidayService,
     require_permission,
     schedule::{
-        dto::{CourseDto, ScheduleDto, ScheduleSubsQuery, SubjectDto, SubstitutionDto},
+        dto::{
+            CourseDto, ScheduleDto, ScheduleSubsQuery, SubjectDto, SubstitutionDto, TimetablesDto,
+        },
         service::ScheduleService,
     },
     state::AppState,
@@ -525,7 +527,8 @@ pub async fn remove_member(
 }
 
 /// The group's profile (name, picture), configuration (type, Dalton, AI
-/// processing, region) and school days need separate permissions.
+/// processing, region, how long tasks are kept) and school days need separate
+/// permissions.
 #[utoipa::path(
     patch,
     path = "/admin/settings",
@@ -548,6 +551,7 @@ pub async fn update_group_settings(
     let edits_configuration = dto.group_type.is_some()
         || dto.dalton_enabled.is_some()
         || dto.ai_processing.is_some()
+        || dto.kept_days.is_some()
         || dto.holiday_region.is_some();
     let edits_schedule = dto.school_days.is_some();
     if !edits_profile && !edits_configuration && !edits_schedule {
@@ -582,6 +586,7 @@ pub async fn update_group_settings(
                 group_type: dto.group_type,
                 dalton_enabled: dto.dalton_enabled,
                 ai_processing: dto.ai_processing,
+                kept_days: dto.kept_days,
                 school_days: dto.school_days,
                 holiday_region,
             },
@@ -831,8 +836,28 @@ pub async fn delete_course(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// The whole timetable without personalization. Readable by every member,
-/// like `/schedule`.
+/// The whole group's schedule over time. Readable by every member, like
+/// `/schedule/timetables`.
+#[utoipa::path(
+    get,
+    path = "/admin/schedule/timetables",
+    tag = "groups",
+    responses((status = 200, body = TimetablesDto)),
+)]
+pub async fn get_timetables_admin(
+    State(s): State<AppState>,
+    tc: TenantContext,
+) -> AppResult<Json<TimetablesDto>> {
+    Ok(Json(
+        ScheduleService::from_state(&s)
+            .get_timetables(tc.tenant_id, None)
+            .await?,
+    ))
+}
+
+/// The whole timetable of today without personalization, for native apps from
+/// before a schedule had a history. Readable by every member, like
+/// `/schedule`.
 #[utoipa::path(
     get,
     path = "/admin/schedule",
@@ -850,23 +875,71 @@ pub async fn get_schedule_admin(
     ))
 }
 
-/// Replaces the timetable and the layout of the school day at once.
+/// Saves all lessons and times of a timetable at once: as a new one from a day
+/// on, or as a correction of the edited one.
 #[utoipa::path(
     put,
     path = "/admin/schedule",
     tag = "groups",
     request_body = ReplaceScheduleDto,
-    responses((status = 204)),
+    responses((status = 200, body = SavedScheduleDto)),
 )]
 pub async fn replace_schedule_admin(
     State(s): State<AppState>,
     tc: TenantContext,
     Json(dto): Json<ReplaceScheduleDto>,
+) -> AppResult<Json<SavedScheduleDto>> {
+    require_permission!(tc, Permission::EditSchedule);
+
+    let timetable_id = GroupAdminService::from_state(&s)
+        .save_timetable(tc.tenant_id, tc.user.user_id, dto)
+        .await?;
+
+    Ok(Json(SavedScheduleDto { timetable_id }))
+}
+
+/// Lets a timetable start on another day. The group's first has no start.
+#[utoipa::path(
+    patch,
+    path = "/admin/schedule/timetables/{id}",
+    tag = "groups",
+    params(IdPath),
+    request_body = MoveTimetableDto,
+    responses((status = 204)),
+)]
+pub async fn move_timetable(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Path(IdPath { id }): Path<IdPath>,
+    Json(dto): Json<MoveTimetableDto>,
 ) -> AppResult<StatusCode> {
     require_permission!(tc, Permission::EditSchedule);
 
     GroupAdminService::from_state(&s)
-        .replace_schedule(tc.tenant_id, tc.user.user_id, dto)
+        .move_timetable(tc.tenant_id, tc.user.user_id, id, dto.starts_on)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Deletes a timetable, whose days the one before it takes over. The group's
+/// first stays.
+#[utoipa::path(
+    delete,
+    path = "/admin/schedule/timetables/{id}",
+    tag = "groups",
+    params(IdPath),
+    responses((status = 204)),
+)]
+pub async fn delete_timetable(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Path(IdPath { id }): Path<IdPath>,
+) -> AppResult<StatusCode> {
+    require_permission!(tc, Permission::EditSchedule);
+
+    GroupAdminService::from_state(&s)
+        .delete_timetable(tc.tenant_id, tc.user.user_id, id)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -896,7 +969,8 @@ pub async fn save_schedule_times(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Turns A and B weeks on or off, or changes which weeks are which.
+/// Turns A and B weeks on or off from today on, or changes which weeks are
+/// which.
 #[utoipa::path(
     put,
     path = "/admin/schedule/ab-weeks",

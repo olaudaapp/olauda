@@ -42,6 +42,41 @@ describe('free slot runs', () => {
   });
 });
 
+describe('days with times of their own', () => {
+  const usual: ScheduleConfig = {
+    startTime: '08:00',
+    totalSlots: 3,
+    lessonDurationMins: 45,
+    breaks: {},
+    dayBreaks: {},
+  };
+  // Short, or the first day of a timetable with another period more.
+  const thursday = { ...usual, lessonDurationMins: 30, totalSlots: 4 };
+  const layout = buildScheduleLayout(
+    (day) => (day === 4 ? thursday : usual),
+    [2, 3, 4],
+  );
+  const lesson = (day: number, slot: number) => [
+    { id: `${day}-${slot}`, day, slot, duration: 1, isDalton: false },
+  ];
+
+  it('name the time most of them share, and theirs where it differs', () => {
+    expect(lessonRowsOf(layout).map(({ startTime }) => startTime)).toEqual([
+      '08:00',
+      '08:45',
+      '09:30',
+      '09:30',
+    ]);
+    expect(layout.differingTimeOf(lesson(3, 2))).toBeNull();
+    expect(layout.differingTimeOf(lesson(4, 1))).toBe('08:00 - 08:30');
+    expect(layout.differingTimeOf(lesson(4, 2))).toBe('08:30 - 09:00');
+  });
+
+  it('take the times of the only one that has the period', () => {
+    expect(layout.differingTimeOf(lesson(4, 4))).toBeNull();
+  });
+});
+
 describe('breaks a cell takes in', () => {
   it('are those between the slots of a lesson, not the one after it', () => {
     expect(
@@ -70,7 +105,7 @@ describe('week layout', () => {
     breaks: { 2: 20 },
     dayBreaks: { 3: { 1: 20 } },
   };
-  const layout = buildScheduleLayout(config, [1, 2, 3], {
+  const layout = buildScheduleLayout(() => config, [1, 2, 3], {
     breaksBeforeSlot: () => Infinity,
   });
   const lesson = (day: number, slot: number) => [
@@ -94,7 +129,7 @@ describe('week layout', () => {
   });
 
   it('leaves out a break that free time takes in', () => {
-    const withFreeTime = buildScheduleLayout(config, [1, 2], {
+    const withFreeTime = buildScheduleLayout(() => config, [1, 2], {
       breaksBeforeSlot: () => Infinity,
       takenInBreaks: (day) => new Set(day === 1 ? [2] : []),
     });
@@ -103,7 +138,7 @@ describe('week layout', () => {
       [[2, 20]],
     ]);
 
-    const alone = buildScheduleLayout(config, [1], {
+    const alone = buildScheduleLayout(() => config, [1], {
       breaksBeforeSlot: () => Infinity,
       takenInBreaks: () => new Set([2]),
     });
@@ -126,7 +161,7 @@ describe('week layout', () => {
   });
 
   it('spaces deadline rows further apart from day end and from each other', () => {
-    const dayLayout = buildScheduleLayout(config, [1], {
+    const dayLayout = buildScheduleLayout(() => config, [1], {
       breaksBeforeSlot: () => 2,
       dayEndSlots: new Set([2]),
       maxSlot: 2,
@@ -150,7 +185,7 @@ describe('week layout', () => {
   });
 
   it('shares deadline rows by time across days and stacks same-time deadlines', () => {
-    const weekLayout = buildScheduleLayout(config, [1, 2], {
+    const weekLayout = buildScheduleLayout(() => config, [1, 2], {
       deadlinesByDay: new Map([
         [1, [18 * 60, 18 * 60]],
         [2, [18 * 60, 20 * 60]],
@@ -174,7 +209,7 @@ describe('cancelled cells past the last lesson', () => {
     breaks: {},
     dayBreaks: {},
   };
-  const layout = buildScheduleLayout(config, [1], {
+  const layout = buildScheduleLayout(() => config, [1], {
     dayEndSlots: new Set([2]),
     maxSlot: 2,
     cancelledCells: [{ firstSlot: 4, lastSlot: 5 }],
@@ -206,13 +241,13 @@ describe('cancelled cells past the last lesson', () => {
 
 describe('cancelled cells before the first lesson', () => {
   const layout = buildScheduleLayout(
-    {
+    () => ({
       startTime: '08:00',
       totalSlots: 8,
       lessonDurationMins: 45,
       breaks: { 2: 20 },
       dayBreaks: {},
-    },
+    }),
     [1],
     {
       breaksBeforeSlot: () => Infinity,

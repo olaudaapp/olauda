@@ -18,7 +18,6 @@ import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeMod
 import ScheduleLessonSummary from '@/modules/schedule/components/ScheduleLessonSummary.vue';
 import ScheduleLessonTasks from '@/modules/schedule/components/ScheduleLessonTasks.vue';
 import ScheduleLessonNotes from '@/modules/schedule/components/ScheduleLessonNotes.vue';
-import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 
@@ -51,6 +50,7 @@ const {
   lessonDate,
   dayLessons,
   dayHeading,
+  times,
   time,
   scheduledLesson,
   scheduledDayHeading,
@@ -100,15 +100,14 @@ const NOW_INTERVAL_MS = 60_000;
  * written down in one that has begun — once notes actually exist, so an empty
  * placeholder never pushes due tasks down.
  */
-const { scheduleConfig } = useScheduleDisplay();
 const noteLibrary = useNoteLibrary(groupId);
 const now = useNow({ interval: NOW_INTERVAL_MS });
 const hasBegun = computed(() => {
-  if (!lesson.value || !lessonDate.value) return false;
+  if (!lesson.value || !lessonDate.value || !times.value) return false;
   const current = now.value;
   const today = isoDate(current);
   if (lessonDate.value !== today) return lessonDate.value < today;
-  const start = lessonMinutes(scheduleConfig.value, lesson.value).start;
+  const start = lessonMinutes(times.value, lesson.value).start;
   return start <= current.getHours() * 60 + current.getMinutes();
 });
 const promoteNotes = computed(() => {
@@ -180,7 +179,7 @@ useGroupCreateContext({
         {{ t('schedule.errors.load_changes') }}
       </BaseLoadError>
 
-      <div v-if="lesson && lessonDate" class="flex flex-col gap-8">
+      <div v-if="lesson && lessonDate && times" class="flex flex-col gap-8">
         <ScheduleLessonSummary
           class="order-0"
           :lesson="lesson"
@@ -201,6 +200,7 @@ useGroupCreateContext({
           :lesson="lesson"
           :date="lessonDate"
           :day-lessons="dayLessons"
+          :times="times"
           :has-begun="hasBegun"
         />
       </div>

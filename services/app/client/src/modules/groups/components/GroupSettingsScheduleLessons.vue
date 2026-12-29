@@ -7,20 +7,36 @@ import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
+import { useShownTimetable } from '@/modules/groups/composables/useShownTimetable';
+import { useTimetableEdit } from '@/modules/groups/composables/useTimetableEdit';
 import { useScheduleDraft } from '@/modules/groups/composables/useScheduleDraft';
 import { useScheduleDraftImport } from '@/modules/groups/composables/useScheduleDraftImport';
 import { useScheduleDraftSave } from '@/modules/groups/composables/useScheduleDraftSave';
 import { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
-import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import GroupSettingsScheduleDraft from './GroupSettingsScheduleDraft.vue';
 import GroupSettingsScheduleDraftPages from './GroupSettingsScheduleDraftPages.vue';
+import GroupSettingsSchedulePeriod from './GroupSettingsSchedulePeriod.vue';
+import GroupSettingsScheduleStartModal from './GroupSettingsScheduleStartModal.vue';
 
 const { t } = useI18n();
 const groupId = useGroupPageId();
 const { checkPermission, usesAiProcessing } = useGroups();
-const { days, scheduleConfig } = useScheduleDisplay();
-const { lessons, abWeeks, loadingLessons, lessonsLoaded, saveScheduleBatch } =
-  useGroupScheduleAdmin();
+const { shownId, show } = useShownTimetable();
+const scheduleAdmin = useGroupScheduleAdmin(shownId);
+const {
+  schedule,
+  today,
+  timetable,
+  lessons,
+  config,
+  schoolDays,
+  abWeeks,
+  loadingLessons,
+  lessonsLoaded,
+  saveScheduleBatch,
+} = scheduleAdmin;
+const timetableEdit = useTimetableEdit(schedule, today);
+const { edited, isEditing, asked: changedTimetable } = timetableEdit;
 const subjectAdmin = useSubjectAdmin();
 
 // Saving replaces every lesson, so doing it before they loaded would empty the
@@ -32,9 +48,11 @@ const canEdit = computed(
 const canImportImage = computed(
   () => canEdit.value && usesAiProcessing(groupId),
 );
-const { importing, importDraft } = useScheduleDraftImport(groupId);
+const { importing, importDraft } = useScheduleDraftImport(
+  groupId,
+  () => timetable.value.id,
+);
 
-const isEditing = ref(false);
 const shownDay = ref<number>();
 
 /** What is on screen: the saved schedule, until editing changes it. */
@@ -42,12 +60,12 @@ const draft = useScheduleDraft();
 const showSaved = () =>
   draft.load({
     lessons: lessons.value,
-    config: scheduleConfig.value,
-    schoolDays: days.value,
+    config: config.value,
+    schoolDays: schoolDays.value,
     abWeeks: abWeeks.value,
   });
 watch(
-  [lessons, scheduleConfig, days, abWeeks],
+  [lessons, config, schoolDays, abWeeks],
   () => {
     if (!isEditing.value) showSaved();
   },
@@ -74,8 +92,12 @@ const confirmDiscardDraft = () =>
 
 useLeaveGuard(hasUnsavedDraft, confirmDiscardDraft);
 
+function startEditing() {
+  timetableEdit.begin(timetable.value);
+}
+
 function stopEditing() {
-  isEditing.value = false;
+  timetableEdit.end();
   showSaved();
 }
 
@@ -85,13 +107,21 @@ async function cancelEditing() {
 }
 
 async function save() {
-  if (await saveDraft()) stopEditing();
+  const start = await timetableEdit.askStart();
+  if (!start || !edited.value) return;
+  const savedId = await saveDraft({
+    timetableId: edited.value.id,
+    startsOn: start.startsOn,
+  });
+  if (!savedId) return;
+  if (savedId !== timetable.value.id) show(savedId);
+  stopEditing();
 }
 
 async function editImportedImage() {
   const imported = await importDraft(draft);
   if (!imported) return;
-  isEditing.value = true;
+  startEditing();
   draft.replace(imported);
 }
 </script>
@@ -108,6 +138,7 @@ async function editImportedImage() {
       :subject-admin="subjectAdmin"
       :editing="isEditing"
       :loading="loadingLessons"
+      :timetable-id="timetable.id"
       @edit-times="editTimes"
       @edit-lesson="editLesson"
     >
@@ -138,7 +169,7 @@ async function editImportedImage() {
                 <BaseButton
                   v-if="canEdit"
                   :disabled="importing"
-                  @click="isEditing = true"
+                  @click="startEditing"
                 >
                   {{ t('common.actions.edit') }}
                 </BaseButton>
@@ -146,6 +177,12 @@ async function editImportedImage() {
             </Transition>
           </template>
         </BasePageHeader>
+        <GroupSettingsSchedulePeriod
+          :schedule-admin="scheduleAdmin"
+          :can-edit="canEdit"
+          :disabled="isEditing"
+          @show="show"
+        />
       </template>
 
       <template #footer>
@@ -165,6 +202,13 @@ async function editImportedImage() {
             </BaseButton>
           </BaseStickyActions>
         </Transition>
+        <GroupSettingsScheduleStartModal
+          :timetable="changedTimetable"
+          :schedule="schedule"
+          :today="today"
+          @answer="timetableEdit.answer"
+          @cancel="timetableEdit.cancel"
+        />
       </template>
     </GroupSettingsScheduleDraft>
   </GroupSettingsScheduleDraftPages>

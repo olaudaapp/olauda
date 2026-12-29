@@ -30,6 +30,8 @@ import {
   FRENCH_CLASS,
   HALF_ENTERED_CLASS,
   SCHOOL_CLASS,
+  SCHOOL_CLASS_BEFORE,
+  SCHOOL_CLASS_NEXT,
   YEAR_GROUP,
 } from './timetables.mjs';
 
@@ -91,7 +93,13 @@ function addGroups({ rows, files, people, now }) {
       { user: zoe },
       ...pupils,
     ],
-    { name: '10b ☠️', timetable: SCHOOL_CLASS },
+    {
+      name: '10b ☠️',
+      timetable: SCHOOL_CLASS,
+      earlier: { timetable: SCHOOL_CLASS_BEFORE, weeks: 6 },
+      // Later than any task is due, so all of them fall on lessons.
+      next: { timetable: SCHOOL_CLASS_NEXT, weeks: 6 },
+    },
   );
   tenth.addPastHomework(HOMEWORK, 10);
   tenth.addUpcoming(
@@ -103,6 +111,7 @@ function addGroups({ rows, files, people, now }) {
   tenth.addNotes(NOTES);
   tenth.addAnnouncements(ANNOUNCEMENTS);
   tenth.addChanges(CHANGES);
+  tenth.addShortDays([-10, 9]);
   rows.add('days_off', {
     tenant_id: tenth.id,
     name: 'päd. Tag (lehrer haben fortbildung)',
@@ -325,10 +334,13 @@ const APP_TABLES = [
   'user_roles',
   'subjects',
   'courses',
-  'schedules',
+  'timetables',
+  'lessons',
+  'timetable_lessons',
   'user_courses',
   'schedule_subs',
   'days_off',
+  'short_days',
   'items',
   'item_attachments',
   'item_solutions',

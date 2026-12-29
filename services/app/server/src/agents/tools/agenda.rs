@@ -61,7 +61,7 @@ impl Tools<'_> {
                 ..TaskFilter::default()
             };
             let (mut days, tasks, mut announcements) = tokio::try_join!(
-                self.days_of(group.id, &group.schedule_config, first, day_count),
+                self.days_of(group.id, first, day_count),
                 self.tasks_of(group.id, still_open),
                 self.announcements_of(group.id),
             )?;

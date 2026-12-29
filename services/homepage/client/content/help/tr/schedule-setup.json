@@ -40,14 +40,19 @@
         "terms": [
           {
             "term": "Ders saatleri",
-            "text": "Ders saatlerini ekle, düzenle ve sil. Grup yeni programı sen kaydedince görür."
+            "text": "Ders saatlerini ekle, düzenle ve sil. Kaydederken değişikliğin ne zaman başlayacağını seçersin: bugün, başka bir gün veya bir şey yanlış girildiyse baştan itibaren."
           },
           {
             "term": "Saatler ve teneffüsler",
-            "text": "Başlangıç saatini, ders süresini ve teneffüsleri değiştir. Her günün kendi teneffüsleri olabilir."
+            "text": "Başlangıç saatini, ders süresini ve teneffüsleri değiştir. Her günün kendi teneffüsleri olabilir. Derslerin daha kısa olduğu günler için, örneğin aşırı sıcakta, **Kısa dersler** seçeneğini aç."
+          },
+          {
+            "term": "Tatil günleri",
+            "text": "Okul olmayan günleri ekle ve hangi günlerde kısa ders olduğunu belirt."
           }
         ]
       },
+      "Geçmiş haftalar o zamanki ders programını göstermeye devam eder. Yeni programı, örneğin bir sonraki dönem için, önceden girebilirsin.",
       "Yalnızca tek bir gün farklıysa bunun yerine [program değişikliği](schedule-changes) ekle."
     ]
   }

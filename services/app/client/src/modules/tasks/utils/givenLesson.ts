@@ -41,7 +41,8 @@ function schoolMinutesOf(instant: Date, timeZone: string): number {
 export interface LessonsAround {
   /** The lessons of a YYYY-MM-DD day, its changes applied; none on a day off. */
   lessonsOn: (date: string) => readonly Lesson[];
-  config: ScheduleConfig;
+  /** When the periods of a YYYY-MM-DD day start and end. */
+  timesOn: (date: string) => ScheduleConfig;
   /** The courses the member takes. */
   courses: DueLessonSchedule['courses'];
   /** The group's. */
@@ -55,7 +56,7 @@ export interface LessonsAround {
  */
 export function lessonThatGave(
   task: Pick<Task, 'subjectId' | 'courseId' | 'createdAt'>,
-  { lessonsOn, config, courses, timeZone }: LessonsAround,
+  { lessonsOn, timesOn, courses, timeZone }: LessonsAround,
 ): { date: string; lesson: Lesson } | null {
   if (!task.subjectId) return null;
   const added = new Date(task.createdAt);
@@ -68,7 +69,7 @@ export function lessonThatGave(
         takesPlace(lesson) &&
         isLessonOf(lesson, task, ownCourseIds) &&
         (back > 0 ||
-          slotStartMinutes(config, lesson.day, lesson.slot) <=
+          slotStartMinutes(timesOn(date), lesson.day, lesson.slot) <=
             schoolMinutesOf(added, timeZone)),
     );
     const last = begun.toSorted((a, b) => b.slot - a.slot)[0];

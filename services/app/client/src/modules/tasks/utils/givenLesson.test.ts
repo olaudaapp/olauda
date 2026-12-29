@@ -45,7 +45,7 @@ const gaveTask = (
         const day = weekdayOf(parseIsoDate(date));
         return lessons.filter((lesson) => lesson.day === day);
       },
-      config,
+      timesOn: () => config,
       courses: [],
       timeZone: 'Europe/Berlin',
     },

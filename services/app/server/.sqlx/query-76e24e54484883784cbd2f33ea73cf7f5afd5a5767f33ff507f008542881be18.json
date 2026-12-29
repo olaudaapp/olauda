@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT choice.last_day, choice.courses AS \"courses: Json<HashMap<Uuid, Uuid>>\"\n                   FROM past_course_choices choice\n                   JOIN user_roles member ON member.id = choice.membership_id\n                   WHERE member.user_id = $1 AND member.tenant_id = $2\n                   ORDER BY choice.last_day",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last_day",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "past_course_choices",
+            "name": "last_day"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "courses: Json<HashMap<Uuid, Uuid>>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "past_course_choices",
+            "name": "courses"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "76e24e54484883784cbd2f33ea73cf7f5afd5a5767f33ff507f008542881be18"
+}

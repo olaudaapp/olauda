@@ -52,14 +52,15 @@ function lessonEnd(
  */
 export function upcomingChanges(
   lessons: readonly Lesson[],
-  config: ScheduleConfig,
+  timesOf: (day: number) => ScheduleConfig,
   weekStart: Date,
   now: Date,
 ): Lesson[] {
   return lessons
     .filter(
       (lesson) =>
-        isChanged(lesson) && lessonEnd(lesson, config, weekStart) > now,
+        isChanged(lesson) &&
+        lessonEnd(lesson, timesOf(lesson.day), weekStart) > now,
     )
     .sort((a, b) => a.day - b.day || a.slot - b.slot);
 }

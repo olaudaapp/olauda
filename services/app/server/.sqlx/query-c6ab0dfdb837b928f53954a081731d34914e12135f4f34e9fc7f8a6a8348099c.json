@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH affected AS (\n                 INSERT INTO push_deliveries (session_id, tenant_id)\n                 SELECT d.session_id, m.tenant_id\n                 FROM user_roles m JOIN push_devices d ON d.user_id = m.user_id\n                 WHERE m.tenant_id = $2 AND m.user_id <> $3\n                   AND d.renewed_at > now() - interval '30 days'\n                   AND receives_push(m, ARRAY[$1::uuid])\n                   AND (EXISTS (\n                            SELECT FROM lessons l\n                            JOIN timetable_lessons tl ON tl.lesson_id = l.id\n                            WHERE l.course_id = $1\n                              AND tl.timetable_id IN (SELECT timetables_from_today($2)))\n                        OR EXISTS (\n                            SELECT FROM schedule_subs\n                            WHERE tenant_id = $2 AND course_id = $1\n                              AND week_start >= date_trunc('week', now())::date))\n               )\n               SELECT name, ARRAY(SELECT user_id FROM user_courses\n                                  WHERE course_id = $1) AS \"members!\"\n               FROM courses WHERE id = $1 AND tenant_id = $2\n               FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "courses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "members!",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "c6ab0dfdb837b928f53954a081731d34914e12135f4f34e9fc7f8a6a8348099c"
+}

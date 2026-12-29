@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Lesson } from '@/modules/schedule/types';
 import { lessonDisplayName } from '@/modules/schedule/utils/lesson';
-import { scheduleConfigOrDefault } from '@/modules/schedule/utils/slotTimes';
+import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
 import {
   DEFAULT_SCHOOL_DAYS,
   formatWeekday,
@@ -14,20 +14,21 @@ export function useScheduleDisplay() {
   const i18n = useI18n();
   const { t, locale } = i18n;
   const te = i18n.te.bind(i18n);
-  const { activeGroup, activeScheduleConfig, activeGroupType } = useGroups();
+  const { activeGroup, activeGroupType } = useGroups();
 
   // Abitur groups schedule each course on its own, so lessons carry a course.
   const schedulesCoursesIndividually = computed(
     () => activeGroupType.value === 'abitur',
   );
 
-  /** The weekdays the group has school on, in order. */
+  /** The weekdays the group has school on from now on, in order. */
   const days = computed(
     () => activeGroup.value?.schoolDays ?? DEFAULT_SCHOOL_DAYS,
   );
 
-  const scheduleConfig = computed(() =>
-    scheduleConfigOrDefault(activeScheduleConfig.value),
+  /** What to lay out until the schedule has loaded. */
+  const placeholderSchedule = computed(() =>
+    scheduleOfGroup(activeGroup.value),
   );
 
   const formatDayName = (day: number, weekday: 'long' | 'short' = 'long') =>
@@ -42,7 +43,7 @@ export function useScheduleDisplay() {
 
   return {
     days,
-    scheduleConfig,
+    placeholderSchedule,
     schedulesCoursesIndividually,
     formatDayName,
     formatDayInitials,

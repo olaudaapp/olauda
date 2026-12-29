@@ -512,12 +512,16 @@ impl ItemsService {
 
         let lessons = sqlx::query_as!(
             WeeklyLesson,
-            r#"SELECT s.day, s.slot, s.duration, s.subject_id, s.course_id,
-                      CASE WHEN g.ab_weeks IS NOT NULL THEN s.ab_week END AS "ab_week: AbWeek"
-               FROM schedules s
-               JOIN groups g ON g.id = s.tenant_id
-               WHERE s.tenant_id = $1 AND s.subject_id IS NOT NULL"#,
-            tenant_id
+            r#"SELECT l.day, tl.slot, tl.duration, l.subject_id, l.course_id,
+                      CASE WHEN t.has_ab_weeks THEN tl.ab_week END AS "ab_week: AbWeek"
+               FROM groups g
+               JOIN timetables t
+                   ON t.id = timetable_on(g.id, ($2 AT TIME ZONE g.time_zone)::date)
+               JOIN timetable_lessons tl ON tl.timetable_id = t.id
+               JOIN lessons l ON l.id = tl.lesson_id
+               WHERE g.id = $1 AND l.subject_id IS NOT NULL"#,
+            tenant_id,
+            due_date
         )
         .fetch_all(&self.db)
         .await?;

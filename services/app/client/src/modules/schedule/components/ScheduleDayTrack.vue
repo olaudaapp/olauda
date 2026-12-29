@@ -17,12 +17,21 @@ import {
   useSchedulePager,
   type SchedulePager,
 } from '@/modules/schedule/composables/useSchedulePager';
+import {
+  dayOfPage,
+  pageInWeek,
+  pageOf,
+  weekOfPage,
+  type SchoolDaysOf,
+} from '@/modules/schedule/utils/schedulePages';
 
 const props = withDefaults(
   defineProps<{
-    /** Pages through the days, one page per school day of each week. */
+    /** Pages through the school days, numbered as in `schedulePages`. */
     pager: SchedulePager;
-    days: readonly number[];
+    schoolDaysOf: SchoolDaysOf;
+    /** Lets the days be turned a week at a time as well. */
+    spansWeeks?: boolean;
     tabLabel: (day: number, week: number) => string;
     /** Weekday heading above each column of dates; stays put while weeks slide. */
     tabCaption?: (day: number) => string;
@@ -65,7 +74,6 @@ defineSlots<{
 // The parent creates the pager once and never swaps it.
 const {
   trackRef,
-  pageCount,
   activePage,
   selectedPage,
   incomingPage,
@@ -74,13 +82,6 @@ const {
   panelStyle,
   onPanelTransitionEnd,
 } = props.pager;
-
-const weekOf = (page: number) => Math.floor(page / props.days.length);
-const dayOf = (page: number) =>
-  props.days[page - weekOf(page) * props.days.length] ?? 0;
-
-// Only days that run on without end lead from one week into the next.
-const spansWeeks = pageCount === undefined;
 
 /** Swipes the day picker a week at a time, kept on the selected day's week. */
 const {
@@ -94,16 +95,17 @@ const {
   panelStyle: weekPanelStyle,
   onPanelTransitionEnd: onWeekTransitionEnd,
 } = useSchedulePager();
-showWeek(weekOf(selectedPage.value));
+showWeek(weekOfPage(selectedPage.value));
 
 const bindWeekTrack = (el: Element | ComponentPublicInstance | null) => {
-  weekTrackRef.value = spansWeeks && el instanceof HTMLElement ? el : null;
+  weekTrackRef.value =
+    props.spansWeeks && el instanceof HTMLElement ? el : null;
 };
 
 // A day reached by a swipe brings its week along the same way; one shown
 // outright replaces the week as well.
 watch(
-  () => weekOf(selectedPage.value),
+  () => weekOfPage(selectedPage.value),
   (week) => {
     if (week === selectedWeek.value) return;
     if (incomingPage.value === null) showWeek(week);
@@ -113,9 +115,9 @@ watch(
 
 // Another week keeps the weekday that was picked.
 watch(selectedWeek, (week) => {
-  const weeksAway = week - weekOf(selectedPage.value);
-  if (weeksAway === 0) return;
-  void goToPage(selectedPage.value + weeksAway * props.days.length);
+  if (week === weekOfPage(selectedPage.value)) return;
+  const day = dayOfPage(selectedPage.value);
+  void goToPage(pageInWeek(week, day, props.schoolDaysOf));
 });
 
 const pickerWeeks = computed(() => {
@@ -125,8 +127,8 @@ const pickerWeeks = computed(() => {
       : [activeWeek.value, incomingWeek.value];
   return weeks.map((week) => ({
     week,
-    tabs: props.days.map((day, dayIndex) => {
-      const page = week * props.days.length + dayIndex;
+    tabs: props.schoolDaysOf(week).map((day) => {
+      const page = pageOf(week, day);
       return {
         id: String(page),
         label: props.tabLabel(day, week),
@@ -189,8 +191,8 @@ const panels = computed(() => {
       ? [activePage.value]
       : [activePage.value, incomingPage.value];
   return pages.map((page) => {
-    const day = dayOf(page);
-    const week = weekOf(page);
+    const day = dayOfPage(page);
+    const week = weekOfPage(page);
     return {
       page,
       day,
@@ -224,7 +226,7 @@ const panels = computed(() => {
           class="grid auto-cols-fr grid-flow-col pb-1 select-none"
         >
           <span
-            v-for="day in days"
+            v-for="day in schoolDaysOf(selectedWeek)"
             :key="day"
             class="text-center type-caption font-medium"
           >

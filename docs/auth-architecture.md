@@ -7,7 +7,7 @@ This holds the decisions and their reasons. Endpoints and shapes are in the serv
 ## Ownership
 
 - **AS:** email, password, second factors, passkeys, Google and Apple links, sessions (refresh token families), sign-in history, auth security events, all emails.
-- **API:** everything else. `users.id` is the token's `sub`; the row is created by the first valid token with an unknown `sub` (`identity::users::admit`). `users.email` is a replica from the token. Deleting an account leaves a tombstone (`deleted_accounts`) that outlives any access token, so an older token can't bring the account back.
+- **API:** everything else. `users.id` is the token's `sub`; the row is created by the first valid token with an unknown `sub` (`identity::users::admit`). `users.email` is a replica of the AS's address, copied when it says it changed, or when a token names another one. A token never writes it, as it outlives a change by up to five minutes. It isn't unique there, so a lagging copy refuses nobody. Deleting an account leaves a tombstone (`deleted_accounts`) that outlives any access token, so an older token can't bring the account back.
 
 ## Clients
 
@@ -45,10 +45,11 @@ The first two are fixed in code; another first-party client is a code change. No
 
 The app shows the settings. Changes that take no credential go through the API to `/internal`, naming user and session. The AS enforces recent authentication itself (`403 REAUTH_REQUIRED`).
 
-Anything that takes a credential is an **account action** on the AS's pages: confirming who the user is, password, two-factor authentication, recovery codes, passkey, Google, Apple.
+Anything that takes a credential is an **account action** on the AS's pages: confirming who the user is, password, email address, two-factor authentication, recovery codes, passkey, Google, Apple.
 
 - The app gets a link through the API. Its ticket is random, stored hashed, valid for 5 minutes and redeemable once, for a cookie bound to that action, user and session (30 minutes).
 - A change that adds a way into the account asks who the user is first, which renews the session's `authenticated_at`. The password is the exception: it asks for the current one, or an emailed code for a first one.
+- A new address counts once its code, mailed there, is entered. An address that already has an account is answered alike and gets a note instead. The old address is told, and reset codes and tokens issued for it end; sessions and sign-in methods stay.
 - Only the outcome goes back, and only to the app's origin. The web opens the page in the same tab, never in a window (popup blockers), so an action interrupted by a confirmation has to be repeated by the user.
 
 ## AI assistants
@@ -78,6 +79,6 @@ The apps also name platform and version to the AS with every token request, and 
 
 ## Between the servers
 
-Triggers record every session that starts or ends and every change of how an account signs in (`sessionStarted`, `sessionEnded`, `signInMethodsChanged`), so no code path can forget one. The API ends the web sessions among them and publishes live updates (`identity::auth_events`). See [event-architecture.md](event-architecture.md).
+Triggers record every session that starts or ends and every change of how an account signs in or of its address (`sessionStarted`, `sessionEnded`, `signInMethodsChanged`, `emailChanged`), so no code path can forget one. The API ends the web sessions among them, copies changed addresses and publishes live updates (`identity::auth_events`). See [event-architecture.md](event-architecture.md).
 
 Superadmin views merge the AS's data through `/internal`, page by page with the same keyset `(created_at, id)`.

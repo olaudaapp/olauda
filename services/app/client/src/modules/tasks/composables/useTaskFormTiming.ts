@@ -13,6 +13,7 @@ import {
 } from '@/modules/tasks/utils/taskTiming';
 import { formatTimeOfDay } from '@/common/utils/timeOfDay';
 import { slotStartMinutes } from '@/modules/schedule/utils/slotTimes';
+import { timesOn } from '@/modules/schedule/utils/timetables';
 import {
   daysSinceMonday,
   parseIsoDate,
@@ -100,11 +101,11 @@ export function useTaskFormTiming({
   );
 
   const periods = computed<DuePeriod[]>(() => {
-    const { config } = calendar.value;
+    const times = timesOn(calendar.value, shownDate.value);
     const weekday = daysSinceMonday(parseIsoDate(shownDate.value)) + 1;
-    return Array.from({ length: config.totalSlots }, (_, index) => ({
+    return Array.from({ length: times.totalSlots }, (_, index) => ({
       slot: index + 1,
-      start: formatTimeOfDay(slotStartMinutes(config, weekday, index + 1)),
+      start: formatTimeOfDay(slotStartMinutes(times, weekday, index + 1)),
     }));
   });
 

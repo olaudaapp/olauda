@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name,\n                      EXISTS (\n                          SELECT 1 FROM lessons l\n                          JOIN timetable_lessons tl ON tl.lesson_id = l.id\n                          WHERE l.subject_id = s.id\n                            AND tl.timetable_id IN (SELECT timetables_from_today($2))\n                      ) OR EXISTS (SELECT 1 FROM courses WHERE subject_id = s.id) AS \"referenced!\"\n               FROM subjects s\n               WHERE id = $1 AND tenant_id = $2\n               FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "subjects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "referenced!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "095d18ac81fe4beaca08e491d99f9171ca80c80c8bf33774393a1f5403846b8f"
+}

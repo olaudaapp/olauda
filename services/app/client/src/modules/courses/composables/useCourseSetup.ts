@@ -4,9 +4,11 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Enrollment } from './useCourseSelection';
-import type { Lesson } from '@/modules/schedule/types';
-import { scheduleConfigOrDefault } from '@/modules/schedule/utils/slotTimes';
-import { timetableQuery } from '@/modules/schedule/utils/scheduleQueries';
+import { wholeScheduleQuery } from '@/modules/schedule/utils/scheduleQueries';
+import {
+  lessonsUnder,
+  scheduleOfGroup,
+} from '@/modules/schedule/utils/timetables';
 import {
   courseLevelsOf,
   coursesAtLevel,
@@ -87,16 +89,23 @@ export function useCourseSetup(groupId: string) {
   );
 
   /*
-   * The whole timetable, since the member's own one hides the courses not yet
-   * taken. Only an Abitur group picks courses in it.
+   * The whole group's lessons, since the member's own schedule hides the
+   * courses not yet taken. Only an Abitur group picks courses in it.
    */
   const timetable = useQuery(
     computed(() => ({
-      ...timetableQuery(groupId),
+      ...wholeScheduleQuery(groupId),
       enabled: findGroup(groupId)?.groupType === 'abitur',
     })),
   );
-  const lessons = computed<Lesson[]>(() => timetable.data.value?.lessons ?? []);
+  const schedule = computed(
+    () => timetable.data.value ?? scheduleOfGroup(findGroup(groupId)),
+  );
+  /** The last one, as courses are picked for what is coming. */
+  const lastTimetable = computed(() => schedule.value.timetables.at(-1)!);
+  const lessons = computed(() =>
+    lessonsUnder(schedule.value, lastTimetable.value),
+  );
   const loadingLessons = computed(
     () => timetable.isFetching.value && !timetable.data.value,
   );
@@ -109,9 +118,7 @@ export function useCourseSetup(groupId: string) {
     void timetable.refetch();
   }
 
-  const scheduleConfig = computed(() =>
-    scheduleConfigOrDefault(findGroup(groupId)?.scheduleConfig),
-  );
+  const scheduleConfig = computed(() => lastTimetable.value.config);
 
   const resolver = computed(() =>
     createCourseResolver(candidates.value, lessons.value),

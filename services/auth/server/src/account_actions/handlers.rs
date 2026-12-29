@@ -6,9 +6,10 @@ use crate::{
     auth::service::AuthService,
     common::{
         account::{
-            ChangePasswordDto, FinishRegistrationDto, MfaCodeDto, MfaSetupDto, PasskeyChallengeDto,
-            PasskeyReauthDto, PasskeyRegistrationDto, PasskeySummary, PasswordReauthDto,
-            RecoveryCodesDto, SecondFactorProof, SetPasswordDto,
+            ChangeEmailDto, ChangePasswordDto, FinishRegistrationDto, MfaCodeDto, MfaSetupDto,
+            PasskeyChallengeDto, PasskeyReauthDto, PasskeyRegistrationDto, PasskeySummary,
+            PasswordReauthDto, RecoveryCodesDto, RequestEmailChangeDto, SecondFactorProof,
+            SetPasswordDto,
         },
         client::ClientInfo,
         extractors::{AccountActionCaller, AuthUser, ValidatedJson},
@@ -369,6 +370,61 @@ pub async fn set_first_password(
             active.user.session_id,
             &dto.code,
             dto.new_password,
+            &client,
+        )
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Mails a code to the new address. A new address is a way into the account,
+/// so this needs a confirmed session. An address that already has an account
+/// is answered the same way.
+#[utoipa::path(
+    post,
+    path = "/auth/account-action/email/code",
+    tag = "account-action",
+    request_body = RequestEmailChangeDto,
+    responses((status = 204)),
+)]
+pub async fn request_email_change_code(
+    State(state): State<AppState>,
+    AccountActionCaller(active): AccountActionCaller,
+    ValidatedJson(dto): ValidatedJson<RequestEmailChangeDto>,
+) -> AppResult<StatusCode> {
+    active.require(AccountAction::Email)?;
+    active.require_recent_sign_in()?;
+
+    AuthService::from_state(&state)
+        .request_email_change(active.user.user_id, active.user.session_id, &dto.email)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Only a code asked for in this session changes the address, which already
+/// needed a confirmed session. Sessions and sign-in methods stay.
+#[utoipa::path(
+    post,
+    path = "/auth/account-action/email",
+    tag = "account-action",
+    request_body = ChangeEmailDto,
+    responses((status = 204)),
+)]
+pub async fn change_email(
+    State(state): State<AppState>,
+    AccountActionCaller(active): AccountActionCaller,
+    client: ClientInfo,
+    ValidatedJson(dto): ValidatedJson<ChangeEmailDto>,
+) -> AppResult<StatusCode> {
+    active.require(AccountAction::Email)?;
+
+    AuthService::from_state(&state)
+        .change_email(
+            active.user.user_id,
+            active.user.session_id,
+            &dto.email,
+            &dto.code,
             &client,
         )
         .await?;

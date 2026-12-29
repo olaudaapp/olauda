@@ -7,6 +7,8 @@ export interface LessonWeek {
   week: number;
   monday: Date;
   lessons: readonly Lesson[];
+  /** When the periods of a weekday in it start and end. */
+  timesOf: (day: number) => ScheduleConfig;
 }
 
 export interface UpcomingLesson {
@@ -35,7 +37,6 @@ function compareTimedLessons(a: TimedLesson, b: TimedLesson): number {
  */
 export function findUpcomingLesson(
   weeks: readonly LessonWeek[],
-  config: ScheduleConfig,
   takenCourseIds: ReadonlySet<string>,
   now: Date,
 ): UpcomingLesson | null {
@@ -43,13 +44,13 @@ export function findUpcomingLesson(
   tooFarOff.setHours(0, 0, 0, 0);
 
   const [next] = weeks
-    .flatMap(({ week, monday, lessons }) =>
+    .flatMap(({ week, monday, lessons, timesOf }) =>
       lessons
         .filter((lesson) => !lesson.cancelled)
         .map((lesson): TimedLesson => {
           const date = addDays(monday, lesson.day - 1);
           const start = new Date(date);
-          start.setMinutes(lessonMinutes(config, lesson).start);
+          start.setMinutes(lessonMinutes(timesOf(lesson.day), lesson).start);
           return {
             lesson,
             week,

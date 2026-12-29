@@ -10,10 +10,19 @@ import {
 
 /*
  * A schedule counts weeks from the Monday of the week it was opened in, so a
- * week keeps its number while the schedule stays open. Pages count school
- * days the same way, each week holding one page per school day: `schoolDays`,
- * the group's weekdays with school in order.
+ * week keeps its number while the schedule stays open. Its pages count the
+ * days from that Monday on, but only those with school are turned to. Which
+ * ones these are can differ from week to week.
  */
+
+/** The weekdays with school in a week, numbered from Monday = 1, in order. */
+export type SchoolDaysOf = (week: number) => readonly number[];
+
+/** The days of a schedule that is only one week, with an end on both sides. */
+export const onlyWeek =
+  (days: readonly number[]): SchoolDaysOf =>
+  (week) =>
+    week === 0 ? days : [];
 
 export const weekStartOf = (firstMonday: Date, week: number): Date =>
   addDays(firstMonday, week * DAYS_PER_WEEK);
@@ -22,56 +31,63 @@ export const weekStartOf = (firstMonday: Date, week: number): Date =>
 export const dateOfDay = (firstMonday: Date, week: number, day: number): Date =>
   addDays(weekStartOf(firstMonday, week), day - 1);
 
-export const weekOfPage = (
-  page: number,
-  schoolDays: readonly number[],
-): number => Math.floor(page / schoolDays.length);
+export const pageOf = (week: number, day: number): number =>
+  week * DAYS_PER_WEEK + day - 1;
 
-export const pageOf = (
+export const weekOfPage = (page: number): number =>
+  Math.floor(page / DAYS_PER_WEEK);
+
+/** The weekday a page shows. */
+export const dayOfPage = (page: number): number =>
+  page - weekOfPage(page) * DAYS_PER_WEEK + 1;
+
+export const dateOfPage = (firstMonday: Date, page: number): Date =>
+  addDays(firstMonday, page);
+
+export const pageOfDate = (firstMonday: Date, date: Date): number =>
+  pageOf(weeksBetween(firstMonday, mondayOf(date)), weekdayOf(date));
+
+/** Two timetables sharing a week can leave it without school, but not the next. */
+const MAX_DAYS_APART = 3 * DAYS_PER_WEEK;
+
+/** The page if it has school, or else the nearest one in a direction that has. */
+export function schoolPageFrom(
+  page: number,
+  direction: 1 | -1,
+  schoolDaysOf: SchoolDaysOf,
+): number | null {
+  for (let step = 0; step < MAX_DAYS_APART; step++) {
+    const candidate = page + step * direction;
+    const schoolDays = schoolDaysOf(weekOfPage(candidate));
+    if (schoolDays.includes(dayOfPage(candidate))) return candidate;
+  }
+  return null;
+}
+
+/** The page before (-1) or after (1) another; null at an end. */
+export const pageBeside = (
+  page: number,
+  direction: 1 | -1,
+  schoolDaysOf: SchoolDaysOf,
+): number | null => schoolPageFrom(page + direction, direction, schoolDaysOf);
+
+/** The page of a weekday in a week, or of the last school day before it. */
+export function pageInWeek(
   week: number,
-  dayIndex: number,
-  schoolDays: readonly number[],
-): number => week * schoolDays.length + dayIndex;
-
-/** The school day a page shows. */
-export function dayOfPage(page: number, schoolDays: readonly number[]): number {
-  const week = weekOfPage(page, schoolDays);
-  return schoolDays[page - pageOf(week, 0, schoolDays)]!;
-}
-
-export const dateOfPage = (
-  firstMonday: Date,
-  page: number,
-  schoolDays: readonly number[],
-): Date =>
-  dateOfDay(
-    firstMonday,
-    weekOfPage(page, schoolDays),
-    dayOfPage(page, schoolDays),
-  );
-
-/** The page showing a date; a day without school shows the next one with it. */
-export function pageOfDate(
-  firstMonday: Date,
-  date: Date,
-  schoolDays: readonly number[],
+  day: number,
+  schoolDaysOf: SchoolDaysOf,
 ): number {
-  const week = weeksBetween(firstMonday, mondayOf(date));
-  const weekday = weekdayOf(date);
-  const dayIndex = schoolDays.findIndex((day) => day >= weekday);
-  return dayIndex === -1
-    ? pageOf(week + 1, 0, schoolDays)
-    : pageOf(week, dayIndex, schoolDays);
+  const days = schoolDaysOf(week);
+  return pageOf(week, days.findLast((other) => other <= day) ?? days[0] ?? day);
 }
 
-/** The school day a YYYY-MM-DD date names; null for any other day or no date at all. */
-export function schoolDayOfDate(
+/** The week and weekday of a YYYY-MM-DD date; null if it is no date at all. */
+export function dayOfDate(
   firstMonday: Date,
   date: string,
-  schoolDays: readonly number[],
 ): { week: number; day: number } | null {
   const parsed = parseIsoDate(date);
-  const day = weekdayOf(parsed);
-  if (isoDate(parsed) !== date || !schoolDays.includes(day)) return null;
-  return { week: weeksBetween(firstMonday, mondayOf(parsed)), day };
+  if (isoDate(parsed) !== date) return null;
+  const page = pageOfDate(firstMonday, parsed);
+  return { week: weekOfPage(page), day: dayOfPage(page) };
 }

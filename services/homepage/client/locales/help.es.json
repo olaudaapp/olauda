@@ -237,8 +237,8 @@
       },
       "security": {
         "title": "Iniciar sesión de forma segura",
-        "description": "Cambia tu contraseña, usa llaves de acceso y autenticación de dos factores, y revisa tus dispositivos.",
-        "keywords": "contraseña olvidé restablecer llave de acceso passkey 2fa código recuperación google apple dispositivos cerrar sesión hackeada"
+        "description": "Cambia tu contraseña o tu correo, usa llaves de acceso y autenticación de dos factores, y revisa tus dispositivos.",
+        "keywords": "contraseña correo electrónico cambiar olvidé restablecer llave de acceso passkey 2fa código recuperación google apple dispositivos cerrar sesión hackeada"
       },
       "preferences": {
         "title": "Idioma, tema y notificaciones",

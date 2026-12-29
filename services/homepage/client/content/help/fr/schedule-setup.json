@@ -40,14 +40,19 @@
         "terms": [
           {
             "term": "Heures de cours",
-            "text": "Ajoute, modifie et supprime des heures de cours. Le groupe voit le nouvel emploi du temps dès que tu enregistres."
+            "text": "Ajoute, modifie et supprime des heures de cours. En enregistrant, tu choisis à partir de quand cela s’applique : aujourd’hui, un autre jour ou depuis le début, si quelque chose était faux."
           },
           {
             "term": "Horaires et pauses",
-            "text": "Change l’heure de début, la durée des cours et les pauses. Chaque jour peut avoir ses propres pauses."
+            "text": "Change l’heure de début, la durée des cours et les pauses. Chaque jour peut avoir ses propres pauses. Pour les jours où les cours sont plus courts, par exemple en cas de forte chaleur, active **Horaires réduits**."
+          },
+          {
+            "term": "Jours de congé",
+            "text": "Ajoute des jours sans cours et indique quels jours ont des horaires réduits."
           }
         ]
       },
+      "Les semaines passées gardent l’emploi du temps qu’elles avaient. Tu peux en saisir un nouveau à l’avance, par exemple pour le prochain semestre.",
       "Si un seul jour est différent, ajoute plutôt un [changement d’horaire](schedule-changes)."
     ]
   }

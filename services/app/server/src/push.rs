@@ -130,22 +130,32 @@ pub async fn announcement(
     author: Uuid,
     id: Uuid,
 ) -> AppResult<()> {
-    enqueue(db, group, author, Some(id), None, None).await
+    enqueue(db, group, author, None, News::Announcement(id)).await
 }
 
 /// A single timetable save can affect many lessons, including courses a
 /// lesson moved away from. One shared lesson makes the change group-wide.
+/// `starts_on` is the day ahead from which the change applies; without one, it
+/// already does.
 pub async fn schedule(
     db: &mut PgConnection,
     group: Uuid,
     actor: Uuid,
     affected: impl IntoIterator<Item = Option<Vec<Uuid>>>,
+    starts_on: Option<NaiveDate>,
 ) -> AppResult<()> {
     let courses = affected_courses(affected);
     if courses.as_ref().is_some_and(Vec::is_empty) {
         return Ok(());
     }
-    enqueue(db, group, actor, None, courses.as_deref(), None).await
+    enqueue(
+        db,
+        group,
+        actor,
+        courses.as_deref(),
+        News::Schedule { starts_on },
+    )
+    .await
 }
 
 /// One lesson changed for one week: its notification says how.
@@ -165,7 +175,14 @@ pub async fn lesson_change(
     if courses.as_ref().is_some_and(Vec::is_empty) {
         return Ok(());
     }
-    enqueue(db, group, actor, None, courses.as_deref(), Some(lesson)).await
+    enqueue(db, group, actor, courses.as_deref(), News::Lesson(lesson)).await
+}
+
+/// What a notification tells.
+enum News {
+    Announcement(Uuid),
+    Schedule { starts_on: Option<NaiveDate> },
+    Lesson(LessonWeek),
 }
 
 fn affected_courses(affected: impl IntoIterator<Item = Option<Vec<Uuid>>>) -> Option<Vec<Uuid>> {
@@ -182,13 +199,18 @@ async fn enqueue(
     db: &mut PgConnection,
     group: Uuid,
     actor: Uuid,
-    announcement: Option<Uuid>,
     courses: Option<&[Uuid]>,
-    lesson: Option<LessonWeek>,
+    news: News,
 ) -> AppResult<()> {
+    let (announcement, timetable_starts_on, lesson) = match news {
+        News::Announcement(id) => (Some(id), None, None),
+        News::Schedule { starts_on } => (None, starts_on, None),
+        News::Lesson(lesson) => (None, None, Some(lesson)),
+    };
     sqlx::query!(
-        r#"INSERT INTO push_deliveries (session_id, tenant_id, announcement_id, courses, lesson_id, week_start)
-           SELECT d.session_id, m.tenant_id, $3, $4, $5, $6
+        r#"INSERT INTO push_deliveries (session_id, tenant_id, announcement_id, courses,
+                                       lesson_id, week_start, timetable_starts_on)
+           SELECT d.session_id, m.tenant_id, $3, $4, $5, $6, $7
            FROM user_roles m JOIN push_devices d ON d.user_id = m.user_id
            JOIN users u ON u.id = m.user_id
            WHERE m.tenant_id = $1 AND m.user_id <> $2 AND receives_push(m, $4)
@@ -201,7 +223,8 @@ async fn enqueue(
         announcement,
         courses,
         lesson.as_ref().map(|lesson| lesson.lesson),
-        lesson.as_ref().map(|lesson| lesson.week_start)
+        lesson.as_ref().map(|lesson| lesson.week_start),
+        timetable_starts_on
     )
     .execute(db)
     .await?;

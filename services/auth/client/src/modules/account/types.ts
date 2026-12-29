@@ -8,6 +8,11 @@ export interface SetPasswordErrors {
   new?: string;
 }
 
+export interface ChangeEmailErrors {
+  email?: string;
+  code?: string;
+}
+
 export const CONFIRM_INTENTS = [
   'delete-account',
   'remove-password',

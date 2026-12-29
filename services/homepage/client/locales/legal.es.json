@@ -19,7 +19,7 @@
           "title": "Alcance",
           "paragraphs": [
             "Esta política cubre olauda.com, la aplicación de app.olauda.com y las aplicaciones para iOS y Android. Explica qué datos personales se tratan, para qué se necesitan, cuánto tiempo se conservan y qué derechos tienes.",
-            "Última actualización del 28 de diciembre de 2026"
+            "Última actualización del 29 de diciembre de 2026"
           ]
         },
         {
@@ -64,7 +64,7 @@
             "Olauda es para personas de 16 años o más. Al registrarte confirmas que cumples ese requisito. Para crear una cuenta se necesita tu correo y una contraseña. Solo se guarda el hash de la contraseña (Argon2), nunca la contraseña. También se guardan los siguientes datos."
           ],
           "items": [
-            "Tus ajustes de idioma, tema de color, personalización, notificaciones y procesamiento con IA y tus cursos elegidos.",
+            "Tus ajustes de idioma, tema de color, personalización, notificaciones y procesamiento con IA y los cursos que elegiste, ahora y antes.",
             "Tu nombre, generado al azar hasta que lo cambias, y tu foto de perfil si agregas una.",
             "La fecha de registro y de tu último inicio de sesión.",
             "Si activaste la autenticación de dos factores, su secreto cifrado y tus códigos de recuperación (solo el hash), con sus fechas de creación y uso.",
@@ -72,7 +72,7 @@
             "Al iniciar sesión con Google o Apple, el identificador de la cuenta y la dirección de correo que envía el proveedor."
           ],
           "outro": [
-            "Solo se envían los correos necesarios para tu cuenta, como el código de confirmación tras el registro, los códigos para crear o restablecer la contraseña y las notificaciones de seguridad al cambiar la protección de la cuenta. Esto incluye cambiar la contraseña, activar o desactivar la autenticación de dos factores o agregar o eliminar una llave de acceso o una cuenta de Google o Apple. No se envían boletines ni publicidad.",
+            "Solo se envían los correos necesarios para tu cuenta, como el código de confirmación tras el registro, los códigos para crear o restablecer la contraseña, los códigos para confirmar una nueva dirección y las notificaciones de seguridad al cambiar la protección de la cuenta. Esto incluye cambiar la contraseña o el correo electrónico, activar o desactivar la autenticación de dos factores o agregar o eliminar una llave de acceso o una cuenta de Google o Apple. Si desde otra cuenta se quiere usar una dirección que ya tiene una cuenta, se avisa a esa dirección. No se envían boletines ni publicidad.",
             "Sin correo electrónico no se puede crear una cuenta. La base jurídica es la ejecución de las condiciones de uso (art. 6.1.b del RGPD)."
           ]
         },
@@ -231,7 +231,7 @@
           "items": [
             "Los datos de tu cuenta se conservan hasta que la elimines.",
             "Los registros sin confirmar se eliminan cuando expira el código a los 2 días.",
-            "Los códigos para crear o restablecer la contraseña duran 30 minutos. Se eliminan a las 24 horas y hasta entonces permiten limitar los envíos por correo.",
+            "Los códigos para crear o restablecer la contraseña duran 30 minutos. Se eliminan a las 24 horas y hasta entonces permiten limitar los envíos por correo. Lo mismo ocurre con los códigos para cambiar de correo electrónico, que se guardan junto con la nueva dirección.",
             "Los datos de sesión con IP e identificador del navegador se eliminan unos 7 días después del último uso.",
             "El registro de un dispositivo para notificaciones se elimina cuando cierras sesión, cuando tu sesión termina o si la app no se abre durante 30 días. Las notificaciones aún no entregadas se eliminan como máximo después de una hora.",
             "El enlace de una suscripción al calendario se conserva hasta que lo renuevas o eliminas, sales del grupo o eliminas tu cuenta.",
@@ -239,8 +239,9 @@
             "El registro de actividad se elimina a los 28 días y el de seguridad a los 90 días, ya que los ataques pueden tardar semanas en detectarse.",
             "Los registros de los servidores se conservan hasta 28 días.",
             "Las copias de seguridad duran ocho semanas, 28 días como copia actual y 28 como versión anterior.",
-            "Las tareas y los exámenes se eliminan automáticamente 90 días después de su fecha.",
-            "Los cambios de horario, incluidos reemplazos y cancelaciones, se eliminan automáticamente 90 días después del día al que corresponden.",
+            "Las tareas y los exámenes se eliminan automáticamente después de su fecha: al año y, en los grupos de tipo Abitur, a los dos años. El grupo puede elegir un plazo más corto, de al menos 90 días.",
+            "Los cambios de horario, incluidos reemplazos y cancelaciones, se eliminan tras el mismo plazo, contado desde el día al que corresponden.",
+            "Se guarda qué cursos llevaste antes para que las semanas pasadas del horario muestren las clases que tenías entonces. Se elimina cuando sales del grupo o eliminas tu cuenta.",
             "Tus respuestas sobre los deberes se eliminan un año después de la clase.",
             "Los días que consultaste en el resumen se eliminan unas dos semanas después de cada día.",
             "Los datos de los enlaces de invitación se eliminan 28 días después de que el enlace se usa, se revoca o expira.",
@@ -367,7 +368,7 @@
       "kept": {
         "title": "Qué se conserva y por cuánto tiempo",
         "items": [
-          "El grupo conserva tus tareas, apuntes y anuncios sin vincularlos a tu cuenta. Las tareas y exámenes se eliminan automáticamente 90 días después de su fecha. Lo demás permanece hasta que los administradores lo eliminen o se elimine el grupo.",
+          "El grupo conserva tus tareas, apuntes y anuncios sin vincularlos a tu cuenta. Las tareas y exámenes se eliminan automáticamente después de su fecha, a más tardar a los dos años. Lo demás permanece hasta que los administradores lo eliminen o se elimine el grupo.",
           "Los eventos de seguridad, como el inicio de sesión y la propia eliminación, se borran a los 90 días.",
           "Los reportes de contenido se eliminan 90 días después de que se decide sobre ellos.",
           "Las copias cifradas de la base de datos expiran en un máximo de ocho semanas."

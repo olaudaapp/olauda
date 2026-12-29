@@ -66,6 +66,7 @@ declare module 'vue' {
     BaseProfileHeader: typeof import('./src/common/components/BaseProfileHeader.vue')['default']
     BaseProgressBar: typeof import('./src/common/components/BaseProgressBar.vue')['default']
     BaseRadioGroup: typeof import('./src/common/components/BaseRadioGroup.vue')['default']
+    BaseRadioList: typeof import('./src/common/components/BaseRadioList.vue')['default']
     BaseReveal: typeof import('./src/common/components/BaseReveal.vue')['default']
     BaseRow: typeof import('./src/common/components/BaseRow.vue')['default']
     BaseScrollFade: typeof import('./src/common/components/BaseScrollFade.vue')['default']

@@ -28,18 +28,29 @@ const subjectByName = <Subject extends ScheduleSubject>(
 ) =>
   subjects.find((subject) => subject.name.toLowerCase() === name.toLowerCase());
 
-/** The subject a lesson only names so far, since the group does not have it yet. */
-const newSubjectName = (lesson: Lesson) =>
-  lesson.isDalton || lesson.subjectId ? null : (lesson.subjectName ?? null);
+/**
+ * The subject a lesson only names so far, since the group does not have it yet.
+ * A lesson that is `saved` like that is of a subject deleted since, which it
+ * does not bring back.
+ */
+function newSubjectName(lesson: Lesson, saved: readonly Lesson[]) {
+  if (lesson.isDalton || lesson.subjectId || !lesson.subjectName) return null;
+  const isDeleted = saved.some(
+    ({ id, subjectId, subjectName }) =>
+      id === lesson.id && !subjectId && subjectName === lesson.subjectName,
+  );
+  return isDeleted ? null : lesson.subjectName;
+}
 
 /** The subjects a draft's lessons name that the group still has to get, each once. */
 export function missingSubjectNames(
   lessons: readonly Lesson[],
   subjects: readonly ScheduleSubject[],
+  saved: readonly Lesson[] = [],
 ): string[] {
   const missing = new Map<string, string>();
   for (const lesson of lessons) {
-    const name = newSubjectName(lesson);
+    const name = newSubjectName(lesson, saved);
     if (!name || subjectByName(subjects, name)) continue;
     const key = name.toLowerCase();
     if (!missing.has(key)) missing.set(key, name);
@@ -51,9 +62,10 @@ export function missingSubjectNames(
 export function withSubjectIds(
   lessons: readonly Lesson[],
   subjects: readonly ScheduleSubject[],
+  saved: readonly Lesson[] = [],
 ): Lesson[] {
   return lessons.map((lesson) => {
-    const name = newSubjectName(lesson);
+    const name = newSubjectName(lesson, saved);
     const subject = name ? subjectByName(subjects, name) : undefined;
     return subject ? { ...lesson, subjectId: subject.id } : lesson;
   });

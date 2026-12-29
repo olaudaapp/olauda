@@ -5,22 +5,22 @@ import ScheduleMonth from './ScheduleMonth.vue';
 import { useScheduleMonthHolidays } from '@/modules/schedule/composables/useScheduleMonthHolidays';
 import { useScheduleMonthLessons } from '@/modules/schedule/composables/useScheduleMonthLessons';
 import type { MonthZoomStage } from '@/modules/schedule/composables/useScheduleMonthZoom';
-import type { Timetable } from '@/modules/schedule/types';
-import { abWeekOf } from '@/modules/schedule/utils/abWeeks';
+import type { Schedule } from '@/modules/schedule/types';
 import type { MonthRow } from '@/modules/schedule/utils/monthWeeks';
+import { abWeekOfWeek, hasSchoolOn } from '@/modules/schedule/utils/timetables';
 import type { OpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCounts';
 
 const props = defineProps<{
   /** The months rendered, in order; the page scrolls through them. */
   months: readonly number[];
-  /** The group's weekdays with school, one column each. */
+  /** The weekdays any of the months have school on, one column each. */
   days: readonly number[];
   today: string;
   selectedDate?: string;
   /** The weekday heading a column, as the day picker captions it. */
   weekdayLabel: (day: number) => string;
-  /** The member's regular timetable, undefined until it has loaded. */
-  timetable: Timetable | undefined;
+  /** The member's regular schedule, undefined until it has loaded. */
+  schedule: Schedule | undefined;
   /** A day's open tasks, undefined until they have loaded. */
   openTasksOn: (isoDate: string) => OpenTaskCounts | undefined;
   /** The zoom between a day and the months, while it runs. */
@@ -34,10 +34,12 @@ const emit = defineEmits<{
 const holidays = useScheduleMonthHolidays(() => props.months);
 const hasLessonsOn = useScheduleMonthLessons(
   () => props.months,
-  () => props.timetable,
+  () => props.schedule,
 );
+const isSchoolDay = (date: string) =>
+  !props.schedule || hasSchoolOn(props.schedule, date);
 const abWeekStartingOn = (monday: string) =>
-  abWeekOf(props.timetable?.abWeeks ?? null, monday);
+  props.schedule ? abWeekOfWeek(props.schedule, monday) : null;
 
 const weekdays = computed(() =>
   props.days.map((day) => ({ day, label: props.weekdayLabel(day) })),
@@ -134,6 +136,7 @@ const isScrolled = computed(() => scrollY.value > 0);
           :today="today"
           :selected-date="selectedDate"
           :holidays="holidays"
+          :has-school-on="isSchoolDay"
           :has-lessons-on="hasLessonsOn"
           :ab-week-of="abWeekStartingOn"
           :open-tasks-on="openTasksOn"

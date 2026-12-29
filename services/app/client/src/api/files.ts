@@ -126,10 +126,15 @@ export function importScheduleFromImage(
   groupId: string,
   image: Blob,
   name = 'timetable',
+  /** Whose times fill in what the image does not show; today's by default. */
+  timetableId?: string,
 ): Promise<ImportedScheduleDto> {
   return unwrap(
     api.POST('/groups/{group_id}/admin/schedule/import-image', {
-      params: { path: { group_id: groupId } },
+      params: {
+        path: { group_id: groupId },
+        query: { timetable_id: timetableId },
+      },
       body: { file: image },
       bodySerializer: (body) => fileForm(body, name),
     }),

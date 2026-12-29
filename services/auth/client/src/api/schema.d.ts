@@ -717,6 +717,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/account-action/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Only a code asked for in this session changes the address, which already
+         *     needed a confirmed session. Sessions and sign-in methods stay.
+         */
+        post: operations["change_email"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/account-action/email/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mails a code to the new address. A new address is a way into the account,
+         *     so this needs a confirmed session. An address that already has an account
+         *     is answered the same way.
+         */
+        post: operations["request_email_change_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/account-action/two-factor/setup": {
         parameters: {
             query?: never;
@@ -1512,7 +1553,7 @@ export interface components {
          *     that takes whatever the user enters for it.
          * @enum {string}
          */
-        AccountAction: "confirm" | "password" | "two-factor" | "recovery-codes" | "passkey" | "google" | "apple";
+        AccountAction: "confirm" | "password" | "email" | "two-factor" | "recovery-codes" | "passkey" | "google" | "apple";
         /** @description Where the page sends the outcome; the address already carries it. */
         AccountActionExitDto: {
             action: components["schemas"]["AccountAction"];
@@ -1577,6 +1618,10 @@ export interface components {
         };
         /** @enum {string} */
         AppPlatform: "ios" | "android";
+        ChangeEmailDto: {
+            email: string;
+            code: components["schemas"]["EmailCode"];
+        };
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: string;
@@ -1695,6 +1740,7 @@ export interface components {
             events: components["schemas"]["SecurityEventEntry"][];
             passwordResets: components["schemas"]["PasswordReset"][];
             emailVerifications: components["schemas"]["EmailVerification"][];
+            emailChanges: components["schemas"]["EmailChange"][];
             /** @description The AI assistants connected to the account. */
             connectedAgents: components["schemas"]["ConnectedAgentDto"][];
         };
@@ -1768,6 +1814,17 @@ export interface components {
             claims_supported: string[];
             authorization_response_iss_parameter_supported: boolean;
         };
+        /** @description A code mailed to the new address of an email change. */
+        EmailChange: {
+            newEmail: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            used: boolean;
+            /** Format: int32 */
+            attempts: number;
+        };
         /**
          * @description A code as it is mailed: six digits, quick to read off a phone and type on
          *     another device. Anything else is rejected before it can cost a guess.
@@ -1798,7 +1855,7 @@ export interface components {
          * @description Every reason a client may tell apart and act on.
          * @enum {string}
          */
-        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "MEDIA_BLOCKED" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "EXAM_CONFLICT" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "GEMINI_NOT_CONFIGURED" | "GEMINI_UNREACHABLE" | "CLIENT_OUTDATED" | "NETWORK_BLOCKED" | "OWN_NETWORK" | "AI_PROCESSING_NOT_ALLOWED";
+        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_UNCHANGED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "MEDIA_BLOCKED" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "EXAM_CONFLICT" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "GEMINI_NOT_CONFIGURED" | "GEMINI_UNREACHABLE" | "CLIENT_OUTDATED" | "NETWORK_BLOCKED" | "OWN_NETWORK" | "AI_PROCESSING_NOT_ALLOWED";
         /**
          * @description Where a page of the security log starts: after the entry at this position
          *     in the order asked for.
@@ -2037,6 +2094,10 @@ export interface components {
         };
         RenamePasskeyDto: {
             name: string;
+        };
+        /** @description Asks for a code at the address the account is to get. */
+        RequestEmailChangeDto: {
+            email: string;
         };
         ResendVerificationDto: {
             email: string;
@@ -2385,6 +2446,7 @@ export type AccountProfileDto = components['schemas']['AccountProfileDto'];
 export type AccountSecurityStatsDto = components['schemas']['AccountSecurityStatsDto'];
 export type AccountSummaryDto = components['schemas']['AccountSummaryDto'];
 export type AppPlatform = components['schemas']['AppPlatform'];
+export type ChangeEmailDto = components['schemas']['ChangeEmailDto'];
 export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
 export type ClientRegistrationRequest = components['schemas']['ClientRegistrationRequest'];
 export type ClientRegistrationResponse = components['schemas']['ClientRegistrationResponse'];
@@ -2399,6 +2461,7 @@ export type CredentialsExport = components['schemas']['CredentialsExport'];
 export type DatabaseBackupDto = components['schemas']['DatabaseBackupDto'];
 export type DatabaseStatsDto = components['schemas']['DatabaseStatsDto'];
 export type DiscoveryDto = components['schemas']['DiscoveryDto'];
+export type EmailChange = components['schemas']['EmailChange'];
 export type EmailCode = components['schemas']['EmailCode'];
 export type EmailVerification = components['schemas']['EmailVerification'];
 export type ErrorBody = components['schemas']['ErrorBody'];
@@ -2442,6 +2505,7 @@ export type RegisterPreferencesDto = components['schemas']['RegisterPreferencesD
 export type RegistrationErrorCode = components['schemas']['RegistrationErrorCode'];
 export type RegistrationErrorDto = components['schemas']['RegistrationErrorDto'];
 export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];
+export type RequestEmailChangeDto = components['schemas']['RequestEmailChangeDto'];
 export type ResendVerificationDto = components['schemas']['ResendVerificationDto'];
 export type ResetPasswordDto = components['schemas']['ResetPasswordDto'];
 export type ResetPasswordVerifyDto = components['schemas']['ResetPasswordVerifyDto'];
@@ -3748,6 +3812,68 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SetPasswordDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    change_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeEmailDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    request_email_change_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestEmailChangeDto"];
             };
         };
         responses: {

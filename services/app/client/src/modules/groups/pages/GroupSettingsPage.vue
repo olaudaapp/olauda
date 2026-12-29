@@ -14,6 +14,7 @@ import {
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { useGroupSettingsAccess } from '@/modules/groups/composables/useGroupSettingsAccess';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useReturnRoute } from '@/common/composables/useReturnRoute';
 import type { NavListItem } from '@/common/types';
 
@@ -35,6 +36,7 @@ const router = useRouter();
 const { t } = useI18n();
 
 const groupId = useGroupPageId();
+const { activeGroup } = useGroups();
 
 const { leave: leaveSettings, canReturn } = useReturnRoute({
   name: 'group-home',
@@ -148,7 +150,9 @@ const activeTabLabel = computed(() => {
     return t('schedule.changes.title');
   }
   if (route.params.tab === 'schedule' && route.params.subTab === 'days-off') {
-    return t('schedule.days_off.title');
+    return activeGroup.value?.scheduleConfig.shortDay
+      ? t('schedule.days_off.title_with_short_days')
+      : t('schedule.days_off.title');
   }
   if (route.params.tab === 'schedule' && route.params.subTab === 'calendar') {
     return t('schedule.calendar_feed.title');

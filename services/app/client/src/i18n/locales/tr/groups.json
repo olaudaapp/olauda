@@ -129,6 +129,20 @@
         "none": "Belirtilmedi"
       }
     },
+    "kept_days": {
+      "title": "Eski görevler",
+      "label": "Saklama süresi",
+      "description": "Bu süreden sonra görevler ve program değişiklikleri kalıcı olarak silinir. Süre, tarihlerinden itibaren sayılır.",
+      "options": {
+        "90": "90 gün",
+        "365": "1 yıl",
+        "730": "2 yıl"
+      },
+      "confirm_shorten": {
+        "title": "Eski görevler silinsin mi?",
+        "description": "Tarihinin üzerinden {period} geçen görevler ve program değişiklikleri kalıcı olarak silinecek."
+      }
+    },
     "ai_processing": {
       "description": "Google Gemini, üyelerin eklediği dosya ve metinleri, kendileri izin verdiyse işler. Bu kapalıyken Google Gemini’ye hiçbir şey gönderilmez. Üyeler yine dosya yükleyebilir ama yapay zeka özelliklerini kullanamaz."
     },
@@ -371,6 +385,7 @@
     "save_type": "Grup türü değiştirilemedi.",
     "save_dalton": "Dalton ayarı değiştirilemedi.",
     "save_ai_processing": "Yapay zeka ile işleme ayarı değiştirilemedi.",
+    "save_kept_days": "Eski görevler ayarı değiştirilemedi.",
     "save_holiday_region": "Konum değiştirilemedi.",
     "save_school_days": "Okul günleri değiştirilemedi.",
     "load_holiday_regions": "Konumlar yüklenemedi.",

@@ -115,6 +115,7 @@ pub struct CredentialsExport {
     pub events: Vec<SecurityEventEntry>,
     pub password_resets: Vec<PasswordReset>,
     pub email_verifications: Vec<EmailVerification>,
+    pub email_changes: Vec<EmailChange>,
     /// The AI assistants connected to the account.
     pub connected_agents: Vec<ConnectedAgentDto>,
 }
@@ -191,6 +192,17 @@ pub struct PasswordReset {
 pub struct EmailVerification {
     pub created_at: DateTime<Utc>,
     pub expires_at: DateTime<Utc>,
+}
+
+/// A code mailed to the new address of an email change.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct EmailChange {
+    pub new_email: String,
+    pub created_at: DateTime<Utc>,
+    pub expires_at: DateTime<Utc>,
+    pub used: bool,
+    pub attempts: i32,
 }
 
 /// Where a page of the security log starts: after the entry at this position
@@ -442,6 +454,7 @@ mod contract {
             schema_of::<SecurityEventEntry>(),
             schema_of::<PasswordReset>(),
             schema_of::<EmailVerification>(),
+            schema_of::<EmailChange>(),
             schema_of::<EventPosition>(),
             schema_of::<SecurityEventSearchDto>(),
             schema_of::<SecurityEventRecord>(),

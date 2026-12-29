@@ -1,22 +1,21 @@
+use super::schedule::{LeavingLessons, change_school_days, remove_lessons_from_today};
 use crate::{
     assets::service::{AssetPurpose, claim},
     common::{
         client::ClientInfo,
         cloudinary::{Cloudinary, Delivery},
         group_type::{CourseType, GroupType, SubjectCategory, resolve_course_type},
+        kept_days::KeptDays,
         names::DisplayName,
         open_holidays::HolidayRegion,
         permission::{GroupPermissions, Permission},
         role::{MemberRole, Role},
-        school_week::{AbWeek, AbWeeks, SchoolDays, is_weekday},
+        school_week::SchoolDays,
         wakeup::Wakeup,
     },
     error::{AppError, AppResult},
     group::{
-        dto::{
-            BannedMemberDto, GroupInviteDto, ReplaceScheduleDto, ScheduleConfigDto,
-            ScheduleLessonDto, ScheduleSubDto, ScheduleTimesDto,
-        },
+        dto::{BannedMemberDto, GroupInviteDto},
         invite_token::InviteToken,
         member_policy::{self, Actor, Caller, Target},
         service::{INVITE_TTL, lock_group_owner, role_from_db},
@@ -24,22 +23,21 @@ use crate::{
     holidays::dto::HolidayRegionDto,
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
     schedule::{
-        dto::{CourseDto, SubjectDto, SubstitutionDto},
-        timetable::monday_of,
+        dto::{CourseDto, SubjectDto},
+        past_courses::keep_past_courses,
     },
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
-use chrono::{DateTime, Days, NaiveDate, NaiveTime, Utc};
+use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::json;
 use sqlx::{PgConnection, PgExecutor, PgPool};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 use uuid::Uuid;
 
 const SUBJECT_NAME_TAKEN: &str = "A subject with this name already exists.";
 const COURSE_NAME_TAKEN: &str = "A course with this name already exists.";
-const LESSON_OUTSIDE_WEEK: &str = "Every lesson must fit within the configured school week.";
 
 /// How many people a group's shared invite admits: room for a class, or for a
 /// whole year in the upper school, while a link that leaks still runs out.
@@ -97,62 +95,6 @@ impl Invite {
     }
 }
 
-/// Lessons split into one array per column, so the whole schedule is written
-/// with a single `UNNEST` statement instead of one round-trip per lesson.
-struct LessonColumns {
-    ids: Vec<Uuid>,
-    days: Vec<i32>,
-    slots: Vec<i32>,
-    durations: Vec<i32>,
-    rooms: Vec<Option<String>>,
-    subject_ids: Vec<Option<Uuid>>,
-    course_ids: Vec<Option<Uuid>>,
-    is_dalton: Vec<bool>,
-    ab_weeks: Vec<Option<&'static str>>,
-    /// Whether the lesson was sent with its week, even if none.
-    has_ab_week: Vec<bool>,
-}
-
-impl From<Vec<ScheduleLessonDto>> for LessonColumns {
-    fn from(lessons: Vec<ScheduleLessonDto>) -> Self {
-        let n = lessons.len();
-        let mut columns = Self {
-            ids: Vec::with_capacity(n),
-            days: Vec::with_capacity(n),
-            slots: Vec::with_capacity(n),
-            durations: Vec::with_capacity(n),
-            rooms: Vec::with_capacity(n),
-            subject_ids: Vec::with_capacity(n),
-            course_ids: Vec::with_capacity(n),
-            is_dalton: Vec::with_capacity(n),
-            ab_weeks: Vec::with_capacity(n),
-            has_ab_week: Vec::with_capacity(n),
-        };
-
-        for lesson in lessons {
-            columns.ids.push(lesson.id.unwrap_or_else(Uuid::new_v4));
-            columns.days.push(lesson.day);
-            columns.slots.push(lesson.slot);
-            columns.durations.push(lesson.duration);
-            columns.rooms.push(
-                lesson
-                    .room
-                    .map(|room| room.trim().to_owned())
-                    .filter(|room| !room.is_empty()),
-            );
-            columns.subject_ids.push(lesson.subject_id);
-            columns.course_ids.push(lesson.course_id);
-            columns.is_dalton.push(lesson.is_dalton);
-            columns
-                .ab_weeks
-                .push(lesson.ab_week.flatten().map(AbWeek::as_str));
-            columns.has_ab_week.push(lesson.ab_week.is_some());
-        }
-
-        columns
-    }
-}
-
 struct LockedMembership {
     owner_id: Uuid,
     actor: Actor,
@@ -183,13 +125,14 @@ pub struct GroupSettingsChanges<'a> {
     pub group_type: Option<GroupType>,
     pub dalton_enabled: Option<bool>,
     pub ai_processing: Option<bool>,
+    pub kept_days: Option<KeptDays>,
     pub school_days: Option<SchoolDays>,
     /// `Some(None)` forgets where the group is.
     pub holiday_region: Option<Option<HolidayRegion>>,
 }
 
 pub struct GroupAdminService {
-    db: PgPool,
+    pub(super) db: PgPool,
     cloudinary: Cloudinary,
     asset_sweep: Wakeup,
 }
@@ -219,161 +162,6 @@ fn membership_changed(tenant_id: Uuid, member: Uuid) -> [Notice; 4] {
     ]
 }
 
-const MAX_SCHEDULE_TEXT_CHARS: usize = 100;
-
-/// Blank text changes nothing, so it is stored as no change at all.
-fn non_blank(text: Option<String>) -> Option<String> {
-    text.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty())
-}
-
-/// Whether a room or subject typed into the schedule is more than it can show:
-/// too long once trimmed, or holding control characters (Postgres rejects NUL).
-fn unfit_schedule_text(text: Option<&str>) -> bool {
-    text.map(str::trim).is_some_and(|t| {
-        t.chars().count() > MAX_SCHEDULE_TEXT_CHARS || t.chars().any(char::is_control)
-    })
-}
-
-/// Bounds the free-form parts of a substitution to what the schedule can show,
-/// and rejects one that would leave the lesson as it is.
-fn validate_schedule_sub(dto: ScheduleSubDto) -> AppResult<ScheduleSubDto> {
-    let dto = ScheduleSubDto {
-        subject: non_blank(dto.subject),
-        room: non_blank(dto.room),
-        ..dto
-    };
-
-    if dto.day.is_some_and(|day| !is_weekday(day))
-        || dto.slot.is_some_and(|slot| slot < 1)
-        || dto.duration.is_some_and(|duration| duration < 1)
-        || unfit_schedule_text(dto.subject.as_deref())
-        || unfit_schedule_text(dto.room.as_deref())
-    {
-        return Err(AppError::bad_request(
-            "The substitution does not fit the school week or its texts are too long.",
-        ));
-    }
-
-    let changes_nothing = dto.cancelled != Some(true)
-        && dto.day.is_none()
-        && dto.slot.is_none()
-        && dto.duration.is_none()
-        && dto.subject.is_none()
-        && dto.room.is_none();
-    if changes_nothing {
-        return Err(AppError::bad_request(
-            "The substitution does not change the lesson.",
-        ));
-    }
-
-    Ok(dto)
-}
-
-/// Every break, on every day, follows one of the configured slots and lasts
-/// between 1 and 180 minutes; only weekdays can have breaks of their own.
-fn validate_schedule_config(config: &ScheduleConfigDto) -> AppResult<()> {
-    if NaiveTime::parse_from_str(&config.start_time, "%H:%M").is_err() {
-        return Err(AppError::bad_request(
-            "Start time must use the HH:MM format.",
-        ));
-    }
-
-    if !(1..=15).contains(&config.total_slots) {
-        return Err(AppError::bad_request(
-            "The schedule must contain between 1 and 15 slots.",
-        ));
-    }
-
-    if !(10..=120).contains(&config.lesson_duration_mins) {
-        return Err(AppError::bad_request(
-            "Lesson duration must be between 10 and 120 minutes.",
-        ));
-    }
-
-    validate_breaks(config)
-}
-
-fn stored_schedule_config(config: &ScheduleConfigDto) -> AppResult<serde_json::Value> {
-    serde_json::to_value(config)
-        .map_err(|_| AppError::internal("Failed to serialize the schedule configuration."))
-}
-
-fn validate_breaks(config: &ScheduleConfigDto) -> AppResult<()> {
-    let invalid = |breaks: &BTreeMap<i32, i32>| {
-        breaks.iter().any(|(slot, duration)| {
-            !(1..=config.total_slots).contains(slot) || !(1..=180).contains(duration)
-        })
-    };
-
-    if invalid(&config.breaks)
-        || config
-            .day_breaks
-            .iter()
-            .any(|(day, breaks)| !is_weekday(*day) || invalid(breaks))
-    {
-        return Err(AppError::bad_request(
-            "Breaks must belong to a valid slot and last between 1 and 180 minutes.",
-        ));
-    }
-
-    Ok(())
-}
-
-/// Dalton stands in for a subject in the schedule, so a Dalton lesson cannot
-/// point at a real subject or course as well.
-fn validate_dalton_lesson(
-    is_dalton: bool,
-    subject_id: Option<Uuid>,
-    course_id: Option<Uuid>,
-) -> AppResult<()> {
-    if is_dalton && (subject_id.is_some() || course_id.is_some()) {
-        return Err(AppError::bad_request(
-            "A Dalton lesson cannot belong to a subject or course.",
-        ));
-    }
-
-    Ok(())
-}
-
-/// Whether this week or the next has other lessons now. A change further ahead,
-/// such as after the next holidays, is no news yet.
-fn ab_weeks_change_soon(
-    previous: Option<&AbWeeks>,
-    current: Option<&AbWeeks>,
-    today: NaiveDate,
-) -> bool {
-    let this_monday = monday_of(today);
-    [this_monday, this_monday + Days::new(7)]
-        .into_iter()
-        .any(|monday| {
-            let week_in = |weeks: Option<&AbWeeks>| weeks.map(|weeks| weeks.week_of(monday));
-            week_in(previous) != week_in(current)
-        })
-}
-
-/// The courses to tell about changed A and B weeks: those with a lesson that
-/// takes place in only one of them.
-async fn courses_moved_by_ab_weeks(
-    db: &mut PgConnection,
-    tenant_id: Uuid,
-    previous: Option<serde_json::Value>,
-    current: Option<serde_json::Value>,
-    today: NaiveDate,
-) -> AppResult<Vec<Option<Vec<Uuid>>>> {
-    let [previous, current] = [previous, current].map(|weeks| weeks.and_then(AbWeeks::from_stored));
-    if !ab_weeks_change_soon(previous.as_ref(), current.as_ref(), today) {
-        return Ok(Vec::new());
-    }
-
-    Ok(sqlx::query_scalar!(
-        r#"SELECT lesson_push_courses(tenant_id, subject_id, course_id) AS "courses?"
-           FROM schedules WHERE tenant_id = $1 AND ab_week IS NOT NULL"#,
-        tenant_id
-    )
-    .fetch_all(db)
-    .await?)
-}
-
 impl GroupAdminService {
     pub fn from_state(s: &AppState) -> Self {
         Self {
@@ -391,96 +179,6 @@ impl GroupAdminService {
         .fetch_optional(&self.db)
         .await?
         .ok_or_else(|| AppError::not_found("Group not found"))
-    }
-
-    async fn ensure_dalton_enabled(&self, tenant_id: Uuid) -> AppResult<()> {
-        let enabled = sqlx::query_scalar!(
-            r#"SELECT dalton_enabled FROM groups WHERE id = $1"#,
-            tenant_id
-        )
-        .fetch_optional(&self.db)
-        .await?
-        .ok_or_else(|| AppError::not_found("Group not found"))?;
-
-        if enabled {
-            Ok(())
-        } else {
-            Err(AppError::bad_request(
-                "Dalton is not enabled for this group.",
-            ))
-        }
-    }
-
-    /// Ensures every lesson only points at subjects and courses of this group,
-    /// and that a lesson's course really belongs to its subject.
-    async fn validate_lesson_references(
-        &self,
-        tenant_id: Uuid,
-        lessons: &[(Option<Uuid>, Option<Uuid>)],
-    ) -> AppResult<()> {
-        let subject_ids: Vec<Uuid> = lessons
-            .iter()
-            .filter_map(|(subject_id, _)| *subject_id)
-            .collect::<HashSet<_>>()
-            .into_iter()
-            .collect();
-
-        if !subject_ids.is_empty() {
-            let known = sqlx::query_scalar!(
-                r#"SELECT COUNT(*) FROM subjects WHERE tenant_id = $1 AND id = ANY($2)"#,
-                tenant_id,
-                &subject_ids
-            )
-            .fetch_one(&self.db)
-            .await?
-            .unwrap_or(0);
-
-            if known != subject_ids.len() as i64 {
-                return Err(AppError::bad_request(
-                    "A lesson references a subject outside this group.",
-                ));
-            }
-        }
-
-        let course_ids: Vec<Uuid> = lessons
-            .iter()
-            .filter_map(|(_, course_id)| *course_id)
-            .collect::<HashSet<_>>()
-            .into_iter()
-            .collect();
-
-        if course_ids.is_empty() {
-            return Ok(());
-        }
-
-        let course_subjects: std::collections::HashMap<Uuid, Uuid> = sqlx::query!(
-            r#"SELECT id, subject_id FROM courses WHERE tenant_id = $1 AND id = ANY($2)"#,
-            tenant_id,
-            &course_ids
-        )
-        .fetch_all(&self.db)
-        .await?
-        .into_iter()
-        .map(|row| (row.id, row.subject_id))
-        .collect();
-
-        for (subject_id, course_id) in lessons {
-            let Some(course_id) = course_id else { continue };
-
-            let Some(course_subject) = course_subjects.get(course_id) else {
-                return Err(AppError::bad_request(
-                    "A lesson references a course outside this group.",
-                ));
-            };
-
-            if subject_id.is_some_and(|subject_id| subject_id != *course_subject) {
-                return Err(AppError::bad_request(
-                    "A lesson references a course that belongs to a different subject.",
-                ));
-            }
-        }
-
-        Ok(())
     }
 
     pub async fn get_banned_users(&self, tenant_id: Uuid) -> AppResult<Vec<BannedMemberDto>> {
@@ -861,6 +559,7 @@ impl GroupAdminService {
             group_type,
             dalton_enabled,
             ai_processing,
+            kept_days,
             school_days,
             holiday_region,
         } = changes;
@@ -876,7 +575,7 @@ impl GroupAdminService {
         // Settings left out keep their value. A region and a picture can be
         // cleared, so whether they changed travels apart from their value.
         let region = holiday_region.as_ref().and_then(Option::as_ref);
-        sqlx::query!(
+        let group_type_now = sqlx::query_scalar!(
             r#"UPDATE groups
                SET dalton_enabled = COALESCE($2, dalton_enabled),
                    group_type = COALESCE($3, group_type),
@@ -886,8 +585,9 @@ impl GroupAdminService {
                    name = COALESCE($8, name),
                    avatar_id = CASE WHEN $9 THEN $10 ELSE avatar_id END,
                    ai_processing = COALESCE($11, ai_processing),
-                   school_days = COALESCE($12, school_days)
-               WHERE id = $1"#,
+                   kept_days = COALESCE($12, kept_days)
+               WHERE id = $1
+               RETURNING group_type AS "group_type: GroupType""#,
             tenant_id,
             dalton_enabled,
             group_type as Option<GroupType>,
@@ -899,23 +599,26 @@ impl GroupAdminService {
             avatar_id.is_some(),
             avatar_id.flatten(),
             ai_processing,
-            school_days.as_ref().map(SchoolDays::as_slice),
+            kept_days.map(i32::from),
         )
-        .execute(&mut *tx)
+        .fetch_one(&mut *tx)
         .await?;
+        if kept_days.is_some_and(|days| !days.suits(group_type_now)) {
+            return Err(AppError::bad_request(
+                "Only a group of the upper school keeps its tasks for two years.",
+            ));
+        }
+
+        if let Some(days) = &school_days {
+            change_school_days(&mut tx, tenant_id, days).await?;
+        }
 
         // The pseudo-subject disappears with the setting, so its lessons
         // cannot outlive it. Dalton subject flags stay for a re-enable.
-        if dalton_enabled == Some(false) {
-            let removed = sqlx::query!(
-                r#"DELETE FROM schedules WHERE tenant_id = $1 AND is_dalton"#,
-                tenant_id
-            )
-            .execute(&mut *tx)
-            .await?;
-            if removed.rows_affected() > 0 {
-                crate::push::schedule(&mut tx, tenant_id, user_id, [None]).await?;
-            }
+        if dalton_enabled == Some(false)
+            && remove_lessons_from_today(&mut tx, tenant_id, LeavingLessons::Dalton).await?
+        {
+            crate::push::schedule(&mut tx, tenant_id, user_id, [None], None).await?;
         }
 
         sqlx::query!(
@@ -928,6 +631,7 @@ impl GroupAdminService {
                 "groupType": group_type,
                 "daltonEnabled": dalton_enabled,
                 "aiProcessing": ai_processing,
+                "keptDays": kept_days,
                 "schoolDays": school_days,
                 "holidayRegion": holiday_region
                     .as_ref()
@@ -1174,10 +878,15 @@ impl GroupAdminService {
 
         // The row lock makes lessons, courses and tasks that would reference
         // the subject wait until it is gone, so the check below cannot go stale.
+        // Lessons of timetables that are over do not hold it back.
         let subject = sqlx::query!(
             r#"SELECT name,
-                      EXISTS (SELECT 1 FROM schedules WHERE subject_id = s.id)
-                          OR EXISTS (SELECT 1 FROM courses WHERE subject_id = s.id) AS "referenced!"
+                      EXISTS (
+                          SELECT 1 FROM lessons l
+                          JOIN timetable_lessons tl ON tl.lesson_id = l.id
+                          WHERE l.subject_id = s.id
+                            AND tl.timetable_id IN (SELECT timetables_from_today($2))
+                      ) OR EXISTS (SELECT 1 FROM courses WHERE subject_id = s.id) AS "referenced!"
                FROM subjects s
                WHERE id = $1 AND tenant_id = $2
                FOR UPDATE"#,
@@ -1216,6 +925,16 @@ impl GroupAdminService {
         .execute(&mut *tx)
         .await?;
 
+        // So do the lessons of earlier timetables.
+        sqlx::query!(
+            r#"UPDATE lessons SET former_subject_name = $2, subject_id = NULL
+               WHERE subject_id = $1"#,
+            id,
+            subject.name
+        )
+        .execute(&mut *tx)
+        .await?;
+
         sqlx::query!(r#"DELETE FROM subjects WHERE id = $1"#, id)
             .execute(&mut *tx)
             .await?;
@@ -1230,493 +949,6 @@ impl GroupAdminService {
         .await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Subjects)]).await?;
-        tx.commit().await?;
-
-        Ok(())
-    }
-
-    pub async fn replace_schedule(
-        &self,
-        tenant_id: Uuid,
-        user_id: Uuid,
-        dto: ReplaceScheduleDto,
-    ) -> AppResult<()> {
-        validate_schedule_config(&dto.schedule_config)?;
-
-        if dto.lessons.len() > 250 {
-            return Err(AppError::bad_request(
-                "A schedule may not contain more than 250 lessons.",
-            ));
-        }
-
-        let mut lesson_ids = HashSet::new();
-        let mut references = Vec::with_capacity(dto.lessons.len());
-        let mut has_dalton = false;
-
-        for lesson in &dto.lessons {
-            if lesson.slot < 1 || lesson.duration < 1 {
-                return Err(AppError::bad_request(LESSON_OUTSIDE_WEEK));
-            }
-
-            let end_slot = lesson
-                .slot
-                .checked_add(lesson.duration - 1)
-                .ok_or_else(|| AppError::bad_request(LESSON_OUTSIDE_WEEK))?;
-
-            if end_slot > dto.schedule_config.total_slots {
-                return Err(AppError::bad_request(LESSON_OUTSIDE_WEEK));
-            }
-
-            if unfit_schedule_text(lesson.room.as_deref()) {
-                return Err(AppError::bad_request(
-                    "Room names may not exceed 100 characters or contain control characters.",
-                ));
-            }
-
-            if let Some(id) = lesson.id
-                && !lesson_ids.insert(id)
-            {
-                return Err(AppError::bad_request(
-                    "Duplicate lesson IDs are not allowed.",
-                ));
-            }
-
-            validate_dalton_lesson(lesson.is_dalton, lesson.subject_id, lesson.course_id)?;
-            has_dalton |= lesson.is_dalton;
-
-            references.push((lesson.subject_id, lesson.course_id));
-        }
-
-        if has_dalton {
-            self.ensure_dalton_enabled(tenant_id).await?;
-        }
-
-        let lesson_ids: Vec<_> = lesson_ids.into_iter().collect();
-        if !lesson_ids.is_empty() {
-            let existing_count = sqlx::query_scalar!(
-                r#"SELECT COUNT(*) FROM schedules WHERE tenant_id = $1 AND id = ANY($2)"#,
-                tenant_id,
-                &lesson_ids
-            )
-            .fetch_one(&self.db)
-            .await?
-            .unwrap_or(0);
-
-            if existing_count != lesson_ids.len() as i64 {
-                return Err(AppError::bad_request(
-                    "An existing lesson does not belong to this group.",
-                ));
-            }
-        }
-
-        self.validate_lesson_references(tenant_id, &references)
-            .await?;
-
-        let schedule_config = stored_schedule_config(&dto.schedule_config)?;
-        let lessons = LessonColumns::from(dto.lessons);
-
-        let mut tx = self.db.begin().await?;
-
-        let week = sqlx::query!(
-            r#"UPDATE groups
-               SET schedule_config = $1, school_days = COALESCE($3, school_days),
-                   ab_weeks = CASE WHEN $4 THEN $5 ELSE ab_weeks END
-               WHERE id = $2
-               RETURNING new.school_days AS "school_days!",
-                         (old.schedule_config, old.school_days)
-                         IS DISTINCT FROM (new.schedule_config, new.school_days) AS "changed!",
-                         old.ab_weeks AS "previous_ab_weeks?", new.ab_weeks AS "ab_weeks?",
-                         (now() AT TIME ZONE time_zone)::date AS "today!""#,
-            schedule_config,
-            tenant_id,
-            dto.school_days.as_ref().map(SchoolDays::as_slice),
-            dto.ab_weeks.is_some(),
-            dto.ab_weeks.flatten().map(|weeks| json!(weeks))
-        )
-        .fetch_one(&mut *tx)
-        .await?;
-        let school_days = SchoolDays::from_stored(week.school_days);
-        if !lessons.days.iter().all(|day| school_days.contains(*day)) {
-            return Err(AppError::bad_request(LESSON_OUTSIDE_WEEK));
-        }
-
-        // Lessons are synced instead of deleted and re-created: substitutions
-        // cascade from their lesson, so only lessons that really left the
-        // schedule may take theirs with them. Those on other days were never
-        // part of what was edited and stay for when their day is back.
-        let removed = sqlx::query_scalar!(
-            r#"DELETE FROM schedules
-               WHERE tenant_id = $1 AND NOT (id = ANY($2)) AND day = ANY($3)
-               RETURNING lesson_push_courses(tenant_id, subject_id, course_id) AS "courses?""#,
-            tenant_id,
-            &lessons.ids,
-            school_days.as_slice()
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
-        // While A and B weeks are off, nobody sees what a lesson has of them,
-        // so saving it changes nothing about that.
-        let changed = sqlx::query!(
-            r#"INSERT INTO schedules (id, tenant_id, day, slot, duration, room, subject_id, course_id, is_dalton, ab_week)
-               SELECT t.id, $1, t.day, t.slot, t.duration, t.room, t.subject_id, t.course_id, t.is_dalton,
-                      CASE WHEN $12 AND t.has_ab_week THEN t.ab_week ELSE stored.ab_week END
-               FROM UNNEST($2::uuid[], $3::int4[], $4::int4[], $5::int4[], $6::text[], $7::uuid[], $8::uuid[], $9::bool[],
-                           $10::text[], $11::bool[])
-                    AS t(id, day, slot, duration, room, subject_id, course_id, is_dalton, ab_week, has_ab_week)
-               LEFT JOIN schedules stored ON stored.id = t.id AND stored.tenant_id = $1
-               ON CONFLICT (id) DO UPDATE SET
-                 day = EXCLUDED.day,
-                 slot = EXCLUDED.slot,
-                 duration = EXCLUDED.duration,
-                 room = EXCLUDED.room,
-                 subject_id = EXCLUDED.subject_id,
-                 course_id = EXCLUDED.course_id,
-                 is_dalton = EXCLUDED.is_dalton,
-                 ab_week = EXCLUDED.ab_week
-               WHERE schedules.tenant_id = EXCLUDED.tenant_id
-                 AND (schedules.day, schedules.slot, schedules.duration, schedules.room,
-                      schedules.subject_id, schedules.course_id, schedules.is_dalton, schedules.ab_week)
-                     IS DISTINCT FROM
-                     (EXCLUDED.day, EXCLUDED.slot, EXCLUDED.duration, EXCLUDED.room,
-                      EXCLUDED.subject_id, EXCLUDED.course_id, EXCLUDED.is_dalton, EXCLUDED.ab_week)
-               RETURNING CASE WHEN old.id IS NULL THEN ARRAY[]::uuid[]
-                              ELSE lesson_push_courses(old.tenant_id, old.subject_id, old.course_id)
-                         END AS "previous?",
-                         lesson_push_courses(new.tenant_id, new.subject_id, new.course_id) AS "current?""#,
-            tenant_id,
-            &lessons.ids,
-            &lessons.days,
-            &lessons.slots,
-            &lessons.durations,
-            &lessons.rooms as &[Option<String>],
-            &lessons.subject_ids as &[Option<Uuid>],
-            &lessons.course_ids as &[Option<Uuid>],
-            &lessons.is_dalton,
-            &lessons.ab_weeks as &[Option<&str>],
-            &lessons.has_ab_week,
-            week.ab_weeks.is_some()
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
-        let affected = removed
-            .into_iter()
-            .chain(
-                changed
-                    .into_iter()
-                    .flat_map(|lesson| [lesson.previous, lesson.current]),
-            )
-            .chain(week.changed.then_some(None))
-            .chain(
-                courses_moved_by_ab_weeks(
-                    &mut tx,
-                    tenant_id,
-                    week.previous_ab_weeks,
-                    week.ab_weeks,
-                    week.today,
-                )
-                .await?,
-            );
-        crate::push::schedule(&mut tx, tenant_id, user_id, affected).await?;
-
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta)
-               VALUES ($1, 'group-admin:schedule:replace', $2)"#,
-            user_id,
-            json!({ "tenantId": tenant_id })
-        )
-        .execute(&mut *tx)
-        .await?;
-
-        // The day's layout is part of the group's settings.
-        publish(
-            &mut *tx,
-            [
-                Notice::group(tenant_id, GroupTopic::Schedule),
-                Notice::group(tenant_id, GroupTopic::Settings),
-            ],
-        )
-        .await?;
-        tx.commit().await?;
-
-        Ok(())
-    }
-
-    /// Refused as soon as there are lessons, which another admin may just
-    /// have saved: they have to fit the times. Without any, nobody has a
-    /// schedule to be notified about.
-    pub async fn save_schedule_times(
-        &self,
-        tenant_id: Uuid,
-        user_id: Uuid,
-        dto: ScheduleTimesDto,
-    ) -> AppResult<()> {
-        validate_schedule_config(&dto.schedule_config)?;
-        let schedule_config = stored_schedule_config(&dto.schedule_config)?;
-
-        let mut tx = self.db.begin().await?;
-
-        let saved = sqlx::query!(
-            r#"UPDATE groups
-               SET schedule_config = $1, school_days = $2,
-                   ab_weeks = CASE WHEN $4 THEN $5 ELSE ab_weeks END
-               WHERE id = $3 AND NOT EXISTS (SELECT 1 FROM schedules WHERE tenant_id = $3)"#,
-            schedule_config,
-            dto.school_days.as_slice(),
-            tenant_id,
-            dto.ab_weeks.is_some(),
-            dto.ab_weeks.flatten().map(|weeks| json!(weeks))
-        )
-        .execute(&mut *tx)
-        .await?
-        .rows_affected();
-        if saved == 0 {
-            return Err(AppError::bad_request(
-                "The group has lessons, which its times are saved with.",
-            ));
-        }
-
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta)
-               VALUES ($1, 'group-admin:schedule:times', $2)"#,
-            user_id,
-            json!({ "tenantId": tenant_id })
-        )
-        .execute(&mut *tx)
-        .await?;
-
-        // The A and B weeks are part of the schedule, the rest of the settings.
-        publish(
-            &mut *tx,
-            [
-                Notice::group(tenant_id, GroupTopic::Schedule),
-                Notice::group(tenant_id, GroupTopic::Settings),
-            ],
-        )
-        .await?;
-        tx.commit().await?;
-
-        Ok(())
-    }
-
-    pub async fn save_ab_weeks(
-        &self,
-        tenant_id: Uuid,
-        user_id: Uuid,
-        ab_weeks: Option<AbWeeks>,
-    ) -> AppResult<()> {
-        let mut tx = self.db.begin().await?;
-
-        let saved = sqlx::query!(
-            r#"UPDATE groups SET ab_weeks = $2 WHERE id = $1
-               RETURNING old.ab_weeks AS "previous?", new.ab_weeks AS "current?",
-                         (now() AT TIME ZONE time_zone)::date AS "today!""#,
-            tenant_id,
-            ab_weeks.map(|weeks| json!(weeks))
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(|| AppError::not_found("Group not found"))?;
-
-        let moved = courses_moved_by_ab_weeks(
-            &mut tx,
-            tenant_id,
-            saved.previous,
-            saved.current,
-            saved.today,
-        )
-        .await?;
-        crate::push::schedule(&mut tx, tenant_id, user_id, moved).await?;
-
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta)
-               VALUES ($1, 'group-admin:schedule:ab-weeks', $2)"#,
-            user_id,
-            json!({ "tenantId": tenant_id })
-        )
-        .execute(&mut *tx)
-        .await?;
-
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
-        tx.commit().await?;
-
-        Ok(())
-    }
-
-    /// Gives the lesson its change for one week, replacing the one it had
-    /// that week, so a lesson never shows up more than once on the schedule.
-    pub async fn save_schedule_sub(
-        &self,
-        tenant_id: Uuid,
-        user_id: Uuid,
-        dto: ScheduleSubDto,
-    ) -> AppResult<SubstitutionDto> {
-        let dto = validate_schedule_sub(dto)?;
-        let lesson_courses = self
-            .validate_sub_target(tenant_id, dto.lesson_id, dto.course_id)
-            .await?;
-
-        let day_str = dto.day.map(|d| d.to_string());
-
-        let mut tx = self.db.begin().await?;
-
-        // The conflict guard keeps a change of another group untouched, even
-        // though the lesson was already checked to belong to this one.
-        let row = sqlx::query!(
-            r#"INSERT INTO schedule_subs
-                (tenant_id, lesson_id, week_start, course_id, day, slot, duration, subject, room, cancelled)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-               ON CONFLICT (lesson_id, week_start) DO UPDATE SET
-                 course_id = EXCLUDED.course_id,
-                 day = EXCLUDED.day,
-                 slot = EXCLUDED.slot,
-                 duration = EXCLUDED.duration,
-                 subject = EXCLUDED.subject,
-                 room = EXCLUDED.room,
-                 cancelled = EXCLUDED.cancelled
-               WHERE schedule_subs.tenant_id = EXCLUDED.tenant_id
-               RETURNING id, cancelled, created_at, old.id IS NULL AS "created!",
-                   old.course_id AS "previous?",
-                   (old.course_id, old.day, old.slot, old.duration, old.subject, old.room, old.cancelled)
-                   IS DISTINCT FROM
-                   (new.course_id, new.day, new.slot, new.duration, new.subject, new.room, new.cancelled)
-                   AS "changed!""#,
-            tenant_id,
-            dto.lesson_id,
-            dto.week_start.monday(),
-            dto.course_id,
-            day_str.as_deref(),
-            dto.slot,
-            dto.duration,
-            dto.subject,
-            dto.room,
-            dto.cancelled.unwrap_or(false)
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(|| AppError::not_found("Lesson not found"))?;
-
-        if row.changed {
-            let previous = if row.created {
-                dto.course_id
-            } else {
-                row.previous
-            };
-            let courses = match (previous, dto.course_id) {
-                (Some(before), Some(after)) => Some(vec![before, after]),
-                _ => lesson_courses,
-            };
-            let lesson = crate::push::LessonWeek {
-                lesson: dto.lesson_id,
-                week_start: dto.week_start.monday(),
-            };
-            crate::push::lesson_change(&mut tx, tenant_id, user_id, courses, lesson).await?;
-        }
-
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
-            user_id,
-            if row.created {
-                "schedule:sub:create"
-            } else {
-                "schedule:sub:update"
-            },
-            json!({ "lessonId": dto.lesson_id, "weekStart": dto.week_start, "courseId": dto.course_id })
-        )
-        .execute(&mut *tx)
-        .await?;
-
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
-        tx.commit().await?;
-
-        Ok(SubstitutionDto {
-            id: row.id,
-            lesson_id: dto.lesson_id,
-            course_id: dto.course_id,
-            week_start: dto.week_start.monday(),
-            day: dto.day,
-            slot: dto.slot,
-            duration: dto.duration,
-            subject: dto.subject,
-            room: dto.room,
-            cancelled: row.cancelled,
-            created_at: row.created_at,
-        })
-    }
-
-    /// A substitution may only target a lesson of this group, and a course
-    /// only when that lesson is taught to it: either the lesson belongs to the
-    /// course itself or the course is one of the lesson's subject.
-    async fn validate_sub_target(
-        &self,
-        tenant_id: Uuid,
-        lesson_id: Uuid,
-        course_id: Option<Uuid>,
-    ) -> AppResult<Option<Vec<Uuid>>> {
-        let target = sqlx::query!(
-            r#"SELECT s.subject_id, s.course_id AS lesson_course_id,
-                      lesson_push_courses(s.tenant_id, s.subject_id, s.course_id) AS "courses?",
-                      c.subject_id AS "course_subject_id?"
-               FROM schedules s
-               LEFT JOIN courses c ON c.id = $3 AND c.tenant_id = s.tenant_id
-               WHERE s.id = $1 AND s.tenant_id = $2"#,
-            lesson_id,
-            tenant_id,
-            course_id
-        )
-        .fetch_optional(&self.db)
-        .await?
-        .ok_or_else(|| AppError::not_found("Lesson not found"))?;
-
-        let Some(course_id) = course_id else {
-            return Ok(target.courses);
-        };
-
-        let course_fits = match target.lesson_course_id {
-            Some(lesson_course_id) => lesson_course_id == course_id,
-            None => target
-                .course_subject_id
-                .is_some_and(|course_subject| target.subject_id == Some(course_subject)),
-        };
-
-        if course_fits {
-            Ok(target.courses)
-        } else {
-            Err(AppError::bad_request(
-                "The course does not take part in this lesson.",
-            ))
-        }
-    }
-
-    pub async fn delete_schedule_sub(
-        &self,
-        tenant_id: Uuid,
-        user_id: Uuid,
-        id: Uuid,
-    ) -> AppResult<()> {
-        let mut tx = self.db.begin().await?;
-
-        let removed = sqlx::query!(
-            r#"DELETE FROM schedule_subs sub USING schedules lesson
-               WHERE sub.id = $1 AND sub.tenant_id = $2
-                 AND lesson.id = sub.lesson_id AND lesson.tenant_id = sub.tenant_id
-               RETURNING sub.lesson_id, sub.week_start,
-                         lesson_push_courses(lesson.tenant_id, lesson.subject_id,
-                            COALESCE(sub.course_id, lesson.course_id)) AS "courses?""#,
-            id,
-            tenant_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(|| AppError::not_found("Substitution not found"))?;
-
-        let lesson = crate::push::LessonWeek {
-            lesson: removed.lesson_id,
-            week_start: removed.week_start,
-        };
-        crate::push::lesson_change(&mut tx, tenant_id, user_id, removed.courses, lesson).await?;
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
         tx.commit().await?;
 
         Ok(())
@@ -1851,9 +1083,9 @@ impl GroupAdminService {
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
-        // Deleting the course also removes its lessons and enrollments.
-        // Select the audience in the same snapshot, before both disappear.
-        let rows = sqlx::query!(
+        // Deleting the course also removes its enrollments, and its lessons
+        // from today on. Select the audience before both disappear.
+        let course = sqlx::query!(
             r#"WITH affected AS (
                  INSERT INTO push_deliveries (session_id, tenant_id)
                  SELECT d.session_id, m.tenant_id
@@ -1861,19 +1093,53 @@ impl GroupAdminService {
                  WHERE m.tenant_id = $2 AND m.user_id <> $3
                    AND d.renewed_at > now() - interval '30 days'
                    AND receives_push(m, ARRAY[$1::uuid])
-                   AND (EXISTS (SELECT FROM schedules WHERE tenant_id = $2 AND course_id = $1)
-                        OR EXISTS (SELECT FROM schedule_subs WHERE tenant_id = $2 AND course_id = $1))
+                   AND (EXISTS (
+                            SELECT FROM lessons l
+                            JOIN timetable_lessons tl ON tl.lesson_id = l.id
+                            WHERE l.course_id = $1
+                              AND tl.timetable_id IN (SELECT timetables_from_today($2)))
+                        OR EXISTS (
+                            SELECT FROM schedule_subs
+                            WHERE tenant_id = $2 AND course_id = $1
+                              AND week_start >= date_trunc('week', now())::date))
                )
-               DELETE FROM courses WHERE id = $1 AND tenant_id = $2"#,
+               SELECT name, ARRAY(SELECT user_id FROM user_courses
+                                  WHERE course_id = $1) AS "members!"
+               FROM courses WHERE id = $1 AND tenant_id = $2
+               FOR UPDATE"#,
             course_id,
             tenant_id,
             user_id
         )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| AppError::not_found("Course not found"))?;
+
+        // Past weeks keep the lessons, whose they were and what became of them.
+        remove_lessons_from_today(&mut tx, tenant_id, LeavingLessons::OfCourse(course_id)).await?;
+        keep_past_courses(&mut tx, tenant_id, &course.members).await?;
+        sqlx::query!(
+            r#"DELETE FROM schedule_subs sub USING lessons l, groups g
+               WHERE l.id = sub.lesson_id AND g.id = sub.tenant_id AND sub.course_id = $1
+                 AND schedule_sub_date(sub.week_start, sub.day, l.day)
+                     >= (now() AT TIME ZONE g.time_zone)::date"#,
+            course_id
+        )
         .execute(&mut *tx)
         .await?;
-        if rows.rows_affected() == 0 {
-            return Err(AppError::not_found("Course not found"));
-        }
+        sqlx::query!(
+            r#"UPDATE lessons
+               SET former_course_id = course_id, former_course_name = $2, course_id = NULL
+               WHERE course_id = $1"#,
+            course_id,
+            course.name
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        sqlx::query!(r#"DELETE FROM courses WHERE id = $1"#, course_id)
+            .execute(&mut *tx)
+            .await?;
 
         sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
@@ -1884,7 +1150,14 @@ impl GroupAdminService {
         .execute(&mut *tx)
         .await?;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Subjects)]).await?;
+        publish(
+            &mut *tx,
+            [
+                Notice::group(tenant_id, GroupTopic::Subjects),
+                Notice::group(tenant_id, GroupTopic::Schedule),
+            ],
+        )
+        .await?;
         tx.commit().await?;
 
         Ok(())
@@ -2089,7 +1362,6 @@ async fn realign_course_types<'e>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::common::school_week::WeekStart;
 
     #[test]
     fn every_membership_change_reaches_the_admin_area() {
@@ -2097,37 +1369,6 @@ mod tests {
 
         assert!(notices.contains(&Notice::admin(AdminTopic::Users)));
         assert!(notices.contains(&Notice::admin(AdminTopic::Groups)));
-    }
-
-    #[test]
-    fn only_changed_a_and_b_weeks_of_this_and_the_next_week_are_news() {
-        let weeks = |json: &str| AbWeeks::from_stored(serde_json::from_str(json).unwrap());
-        let known = weeks(r#"[{"from":"2026-11-02","week":"A"}]"#);
-        // A Wednesday in a B week.
-        let today = "2026-11-11".parse().unwrap();
-        let changes_soon = |current: Option<AbWeeks>| {
-            ab_weeks_change_soon(known.as_ref(), current.as_ref(), today)
-        };
-
-        assert!(!changes_soon(known.clone()));
-        assert!(changes_soon(weeks(r#"[{"from":"2026-11-09","week":"A"}]"#)));
-        assert!(changes_soon(None));
-        assert!(changes_soon(weeks(
-            r#"[{"from":"2026-11-02","week":"A"},{"from":"2026-11-16","week":"B"}]"#
-        )));
-        assert!(!changes_soon(weeks(
-            r#"[{"from":"2026-11-02","week":"A"},{"from":"2027-01-11","week":"A"}]"#
-        )));
-    }
-
-    #[test]
-    fn dalton_lessons_cannot_point_at_a_subject_or_course() {
-        let id = Some(Uuid::nil());
-
-        assert!(validate_dalton_lesson(true, None, None).is_ok());
-        assert!(validate_dalton_lesson(true, id, None).is_err());
-        assert!(validate_dalton_lesson(true, None, id).is_err());
-        assert!(validate_dalton_lesson(false, id, id).is_ok());
     }
 
     fn shared_invite(now: DateTime<Utc>) -> Invite {
@@ -2177,96 +1418,6 @@ mod tests {
                 .into_dto(now + INVITE_TTL, &cloudinary)
                 .token
                 .is_none()
-        );
-    }
-
-    fn sub(day: Option<i32>, room: Option<&str>) -> ScheduleSubDto {
-        ScheduleSubDto {
-            lesson_id: Uuid::nil(),
-            week_start: chrono::NaiveDate::from_ymd_opt(2026, 10, 5)
-                .and_then(|monday| WeekStart::try_from(monday).ok())
-                .unwrap(),
-            course_id: None,
-            day,
-            slot: Some(1),
-            duration: Some(1),
-            subject: None,
-            room: room.map(str::to_owned),
-            cancelled: None,
-        }
-    }
-
-    fn config(breaks: &[(i32, i32)], day_breaks: &[(i32, &[(i32, i32)])]) -> ScheduleConfigDto {
-        ScheduleConfigDto {
-            start_time: "08:00".to_owned(),
-            total_slots: 6,
-            lesson_duration_mins: 45,
-            breaks: breaks.iter().copied().collect(),
-            day_breaks: day_breaks
-                .iter()
-                .map(|(day, breaks)| (*day, breaks.iter().copied().collect()))
-                .collect(),
-        }
-    }
-
-    #[test]
-    fn breaks_follow_a_slot_and_last_a_bounded_time() {
-        assert!(validate_breaks(&config(&[(2, 20), (4, 10)], &[])).is_ok());
-        assert!(validate_breaks(&config(&[(0, 20)], &[])).is_err());
-        assert!(validate_breaks(&config(&[(7, 20)], &[])).is_err());
-        assert!(validate_breaks(&config(&[(2, 0)], &[])).is_err());
-        assert!(validate_breaks(&config(&[(2, 181)], &[])).is_err());
-    }
-
-    #[test]
-    fn only_weekdays_have_breaks_of_their_own() {
-        assert!(validate_breaks(&config(&[(2, 20)], &[(3, &[(1, 20)]), (6, &[])])).is_ok());
-        assert!(validate_breaks(&config(&[], &[(8, &[(2, 20)])])).is_err());
-        assert!(validate_breaks(&config(&[], &[(0, &[(2, 20)])])).is_err());
-        assert!(validate_breaks(&config(&[], &[(3, &[(7, 20)])])).is_err());
-    }
-
-    #[test]
-    fn substitutions_stay_within_the_week() {
-        assert!(validate_schedule_sub(sub(Some(7), None)).is_ok());
-        assert!(validate_schedule_sub(sub(None, None)).is_ok());
-        assert!(validate_schedule_sub(sub(Some(8), None)).is_err());
-        assert!(validate_schedule_sub(sub(Some(0), None)).is_err());
-    }
-
-    #[test]
-    fn substitution_texts_are_bounded() {
-        let long = "x".repeat(MAX_SCHEDULE_TEXT_CHARS + 1);
-        assert!(validate_schedule_sub(sub(None, Some(&long))).is_err());
-    }
-
-    #[test]
-    fn substitution_texts_are_trimmed() {
-        let saved = validate_schedule_sub(sub(None, Some("  R101 "))).unwrap();
-        assert_eq!(saved.room.as_deref(), Some("R101"));
-    }
-
-    #[test]
-    fn substitutions_have_to_change_the_lesson() {
-        let unchanged = || ScheduleSubDto {
-            slot: None,
-            duration: None,
-            ..sub(None, Some("   "))
-        };
-        assert!(validate_schedule_sub(unchanged()).is_err());
-        assert!(
-            validate_schedule_sub(ScheduleSubDto {
-                cancelled: Some(false),
-                ..unchanged()
-            })
-            .is_err()
-        );
-        assert!(
-            validate_schedule_sub(ScheduleSubDto {
-                cancelled: Some(true),
-                ..unchanged()
-            })
-            .is_ok()
         );
     }
 }

@@ -534,6 +534,7 @@
       "account": {
         "created": "Konto erstellt",
         "deleted": "Konto gelöscht",
+        "email_changed": "E-Mail-Adresse geändert",
         "password_changed": "Passwort geändert",
         "password_set": "Passwort festgelegt",
         "password_removed": "Passwort entfernt",
@@ -672,11 +673,11 @@
       },
       "cleanup-old-items": {
         "label": "Aufgaben",
-        "rule": "90 Tage nach Datum"
+        "rule": "90 Tage bis 2 Jahre nach Datum, je nach Gruppe"
       },
       "cleanup-old-schedule-subs": {
         "label": "Stundenplanänderungen",
-        "rule": "90 Tage nach dem betroffenen Tag"
+        "rule": "90 Tage bis 2 Jahre nach dem betroffenen Tag, je nach Gruppe"
       },
       "cleanup-old-homework-lessons": {
         "label": "Hausaufgabenantworten",

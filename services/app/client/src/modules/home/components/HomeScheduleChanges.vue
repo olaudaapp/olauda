@@ -23,7 +23,7 @@ const groupId = useGroupPageId();
 const {
   effectiveLessons,
   now,
-  scheduleConfig,
+  timesOf,
   schoolWeek,
   weekStartOf,
   dateOf: dateOfDay,
@@ -35,7 +35,7 @@ const {
 const changes = computed(() =>
   upcomingChanges(
     effectiveLessons.value,
-    scheduleConfig.value,
+    (day) => timesOf(day, schoolWeek.value),
     weekStartOf(schoolWeek.value),
     now.value,
   ),

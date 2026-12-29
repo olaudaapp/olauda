@@ -129,6 +129,20 @@
         "none": "Non précisée"
       }
     },
+    "kept_days": {
+      "title": "Anciennes tâches",
+      "label": "Conserver pendant",
+      "description": "Ensuite, les tâches et les changements d’horaire sont définitivement supprimés. Le délai court à partir de leur date.",
+      "options": {
+        "90": "90 jours",
+        "365": "1 an",
+        "730": "2 ans"
+      },
+      "confirm_shorten": {
+        "title": "Supprimer les anciennes tâches ?",
+        "description": "Les tâches et les changements d’horaire de plus de {period} sont définitivement supprimés."
+      }
+    },
     "ai_processing": {
       "description": "Google Gemini traite les fichiers et les textes que les membres ajoutent, s’ils l’autorisent pour eux-mêmes. Si ce réglage est désactivé, rien n’est envoyé à Google Gemini. Les membres peuvent toujours importer des fichiers, mais pas utiliser les fonctions d’IA."
     },
@@ -371,6 +385,7 @@
     "save_type": "Impossible de changer le type de groupe.",
     "save_dalton": "Impossible de modifier le paramètre Dalton.",
     "save_ai_processing": "Impossible de modifier le paramètre de traitement par l’IA.",
+    "save_kept_days": "Impossible de modifier le réglage des anciennes tâches.",
     "save_holiday_region": "Impossible de modifier le lieu.",
     "save_school_days": "Impossible de modifier les jours de cours.",
     "load_holiday_regions": "Impossible de charger les lieux.",

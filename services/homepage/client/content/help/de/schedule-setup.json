@@ -40,14 +40,19 @@
         "terms": [
           {
             "term": "Stunden",
-            "text": "Stunden hinzufügen, bearbeiten und löschen. Die Gruppe sieht den neuen Stundenplan, sobald du speicherst."
+            "text": "Stunden hinzufügen, bearbeiten und löschen. Beim Speichern wählst du, ab wann das gilt: ab heute, ab einem anderen Tag oder von Anfang an, wenn etwas falsch eingetragen war."
           },
           {
             "term": "Zeiten und Pausen",
-            "text": "Schulbeginn, Stundenlänge und Pausen ändern. Jeder Tag kann eigene Pausen haben."
+            "text": "Schulbeginn, Stundenlänge und Pausen ändern. Jeder Tag kann eigene Pausen haben. Für einzelne Tage mit kürzeren Stunden, etwa bei Hitze, schaltest du **Kurzstunden** ein."
+          },
+          {
+            "term": "Freie Tage",
+            "text": "Tage ohne Schule eintragen und sagen, an welchen Tagen Kurzstunden gelten."
           }
         ]
       },
+      "Vergangene Wochen zeigen weiter den Stundenplan, der damals galt. Einen neuen, etwa fürs nächste Halbjahr, kannst du schon vorher eintragen.",
       "Ist nur ein einzelner Tag anders, füge stattdessen eine [Planänderung](schedule-changes) hinzu."
     ]
   }

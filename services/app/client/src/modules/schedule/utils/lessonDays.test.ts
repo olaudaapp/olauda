@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson, Substitution } from '@/modules/schedule/types';
 import { lessonDays } from './lessonDays';
+import { scheduleOfGroup } from './timetables';
 import { parseIsoDate } from './weekday';
 
 const mondayLesson: Lesson = {
@@ -21,7 +22,7 @@ const change = (extra: Partial<Substitution>): Substitution => ({
   ...extra,
 });
 
-const everyWeek = { lessons: [mondayLesson], abWeeks: null };
+const everyWeek = { ...scheduleOfGroup(null), lessons: [mondayLesson] };
 
 describe('lessonDays', () => {
   it('repeats the timetable every week', () => {
@@ -47,6 +48,11 @@ describe('lessonDays', () => {
   it('finds a lesson of only B weeks every other week', () => {
     const hasLessons = lessonDays(
       {
+        ...everyWeek,
+        timetables: everyWeek.timetables.map((timetable) => ({
+          ...timetable,
+          hasAbWeeks: true,
+        })),
         lessons: [{ ...mondayLesson, abWeek: 'B' }],
         abWeeks: [{ from: '2024-01-01', week: 'A' }],
       },

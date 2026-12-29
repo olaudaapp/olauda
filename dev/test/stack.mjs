@@ -165,15 +165,23 @@ export async function checkStack(config) {
       expect(response.ok, `${response.status} ${url}`);
     }
   });
-  await check('saving the schedule (needs Postgres 18)', async () => {
-    const [group, { lessons }] = await Promise.all([
+  await check('saving the schedule', async () => {
+    const lessonsNow = async () =>
+      (await api(jonas, 'GET', `/groups/${tenth.id}/admin/schedule`)).lessons;
+    const [group, [first, ...others]] = await Promise.all([
       api(jonas, 'GET', `/groups/${tenth.id}`),
-      api(jonas, 'GET', `/groups/${tenth.id}/schedule`),
+      lessonsNow(),
     ]);
     await api(jonas, 'PUT', `/groups/${tenth.id}/admin/schedule`, {
-      lessons,
+      lessons: [{ ...first, room: 'Neubau 1' }, ...others],
       scheduleConfig: group.scheduleConfig,
     });
+    const saved = await lessonsNow();
+    expect(
+      saved.length === others.length + 1 &&
+        saved.find(({ id }) => id === first.id)?.room === 'Neubau 1',
+      'Not saved',
+    );
   });
   await check('A and B weeks decide which weeks have a lesson', async () => {
     const chloe = await signIn('chloe');
@@ -278,6 +286,69 @@ export async function checkStack(config) {
       await api(jonas, 'DELETE', `/groups/${id}`);
     }
   });
+  await check(
+    'a timetable from a later day leaves the others alone',
+    async () => {
+      const { id } = await api(jonas, 'POST', '/groups', {
+        groupName: 'stundenplan ab morgen',
+        groupType: 'regular',
+      });
+      const schedule = `/groups/${id}/admin/schedule`;
+      try {
+        const { id: subjectId } = await api(
+          jonas,
+          'POST',
+          `/groups/${id}/admin/subjects`,
+          { name: 'Test', category: 'core' },
+        );
+        const lesson = { day: 1, slot: 1, duration: 1, subjectId };
+        const save = (lessons, when) =>
+          api(jonas, 'PUT', schedule, {
+            lessons,
+            scheduleConfig: {
+              startTime: '08:00',
+              totalSlots: 6,
+              lessonDurationMins: 45,
+              breaks: {},
+              dayBreaks: {},
+            },
+            ...when,
+          });
+        const versions = async () =>
+          (await api(jonas, 'GET', `${schedule}/timetables`)).lessons.map(
+            ({ slot, room, validFrom, validUntil }) =>
+              [slot, room, validFrom, validUntil].map((value) => value ?? null),
+          );
+        const today = isoDate(new Date());
+        const tomorrow = isoDate(new Date(Date.now() + 24 * 60 * 60 * 1000));
+
+        const { timetableId } = await save([lesson]);
+        const { timetableId: comingId } = await save([{ ...lesson, slot: 2 }], {
+          timetableId,
+          startsOn: tomorrow,
+        });
+        // As the native apps that predate timetables ahead save it.
+        await save([{ ...lesson, room: 'A1' }]);
+        const both = await versions();
+        expect(
+          isDeepStrictEqual(both, [
+            [1, 'A1', null, today],
+            [2, null, tomorrow, null],
+          ]),
+          `Both: ${JSON.stringify(both)}`,
+        );
+
+        await api(jonas, 'DELETE', `${schedule}/timetables/${comingId}`);
+        const left = await versions();
+        expect(
+          isDeepStrictEqual(left, [[1, 'A1', null, null]]),
+          `Left: ${JSON.stringify(left)}`,
+        );
+      } finally {
+        await api(jonas, 'DELETE', `/groups/${id}`);
+      }
+    },
+  );
   await check('a lesson ahead asks about its homework only once', async () => {
     const ben = await signIn('ben');
     const { lessons } = await api(ben, 'GET', `/groups/${tenth.id}/schedule`);

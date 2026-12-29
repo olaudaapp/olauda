@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AbWeek, Lesson, Substitution } from '@/modules/schedule/types';
+import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 import {
   changeDayHeading,
@@ -60,12 +61,12 @@ const rows = scheduleChangeRows(
     },
   ],
   {
+    ...scheduleOfGroup(null),
     lessons: [
       lesson,
       { ...lesson, id: 'art', day: 3 },
       { ...lesson, id: 'music' },
     ],
-    abWeeks: null,
   },
   [{ id: 'subject', name: 'Math', courses: [{ id: 'b', name: 'B' }] }],
 );
@@ -105,15 +106,31 @@ describe('group schedule changes', () => {
     expect(ids('upcoming', 'subject')).toEqual(['later']);
   });
   it('leaves out changes of lessons that are gone', () => {
-    expect(
-      scheduleChangeRows([change], { lessons: [], abWeeks: null }, []),
-    ).toEqual([]);
+    expect(scheduleChangeRows([change], scheduleOfGroup(null), [])).toEqual([]);
+  });
+  it('shows what was changed as the timetable of that week had it', () => {
+    const [row] = scheduleChangeRows(
+      [{ ...change, room: null, cancelled: true }],
+      {
+        ...scheduleOfGroup(null),
+        lessons: [
+          { ...lesson, room: 'before', validUntil: change.weekStart },
+          { ...lesson, room: 'after', validFrom: '2026-12-01' },
+        ],
+      },
+      [],
+    );
+    expect(row?.original.room).toBe('before');
   });
   it('leaves out changes of a week that no longer has the lesson', () => {
     const rowsIn = (week: AbWeek) =>
       scheduleChangeRows(
         [change],
         {
+          timetables: scheduleOfGroup(null).timetables.map((timetable) => ({
+            ...timetable,
+            hasAbWeeks: true,
+          })),
           lessons: [{ ...lesson, abWeek: 'A' }],
           abWeeks: [{ from: change.weekStart, week }],
         },

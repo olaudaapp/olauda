@@ -207,6 +207,7 @@
   "actions": {
     "change_picture": "Profil resmini değiştir",
     "change_password": "Şifreyi değiştir",
+    "change_email": "E-posta adresini değiştir",
     "set_password": "Şifre belirle",
     "remove_password": "Şifreyi kaldır",
     "add_passkey": "Geçiş anahtarı ekle",
@@ -249,6 +250,7 @@
   "success": {
     "delete": "Hesap silindi.",
     "save_password": "Şifre kaydedildi.",
+    "change_email": "E-posta adresi değiştirildi.",
     "reset_suggestions": "Öneriler sıfırlandı.",
     "add_passkey": "Geçiş anahtarı eklendi.",
     "turn_on_two_factor": "İki faktörlü kimlik doğrulama açıldı.",

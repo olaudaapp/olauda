@@ -59,7 +59,15 @@ function sameBreaks(a: ScheduleBreaks, b: ScheduleBreaks): boolean {
 
 /** Drops breaks past the day's last lesson, and own breaks no different from everyone's. */
 export function withTidyBreaks(config: ScheduleConfig): ScheduleConfig {
-  return withBreaksOn(config, null, config.breaks);
+  const { shortDay = null } = config;
+  return {
+    ...withBreaksOn(config, null, config.breaks),
+    shortDay: shortDay && {
+      startTime: shortDay.startTime,
+      lessonDurationMins: shortDay.lessonDurationMins,
+      breaks: breaksWithin(shortDay.breaks, config.totalSlots),
+    },
+  };
 }
 
 /** Whether both make every day run at the same times. */

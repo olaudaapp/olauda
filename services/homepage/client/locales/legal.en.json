@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com, the app at app.olauda.com and the apps for iOS and Android. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: December 28, 2026"
+            "Last updated: December 29, 2026"
           ]
         },
         {
@@ -64,7 +64,7 @@
             "Olauda is for people aged 16 and over. When you sign up, you confirm that you are at least 16 years old. To create an account we need your email address and a password. We only store a hash of your password (Argon2), never the password itself. We also store for your account:"
           ],
           "items": [
-            "your settings (language, colour scheme, personalisation, notifications, AI processing) and your course selection,",
+            "your settings (language, colour scheme, personalisation, notifications, AI processing) and your current and past course selection,",
             "your name, which is randomly generated until you change it, and your profile picture if you add one,",
             "when you registered and when you last signed in,",
             "whether two-factor authentication is enabled, the secret it needs (encrypted) and your recovery codes (as a hash only), each with when they were created and used,",
@@ -72,7 +72,7 @@
             "if you sign in with Google or Apple, the ID of your Google account or Apple Account and the email address Google or Apple sends us for it."
           ],
           "outro": [
-            "We only send you emails your account needs: the confirmation code after registration, codes to reset or set your password, and security notices whenever the protection of your account changes, for example when your password is changed, two-factor authentication is turned on or off, or a passkey, Google account or Apple Account is added or removed. We do not send newsletters or ads.",
+            "We only send you emails your account needs: the confirmation code after registration, codes to reset or set your password, codes to confirm a new email address, and security notices whenever the protection of your account changes, for example when your password or email address is changed, two-factor authentication is turned on or off, or a passkey, Google account or Apple Account is added or removed. When another account wants to switch to an address that already has one, we tell that address. We do not send newsletters or ads.",
             "We cannot create an account without an email address. The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR)."
           ]
         },
@@ -231,7 +231,7 @@
           "items": [
             "We keep account data until you delete your account.",
             "We delete unconfirmed sign-ups once their confirmation code has expired after 2 days.",
-            "Codes to reset or set your password are valid for 30 minutes. We delete them after 24 hours; until then, we use them to limit how many codes an email address receives.",
+            "Codes to reset or set your password are valid for 30 minutes. We delete them after 24 hours; until then, we use them to limit how many codes an email address receives. The same applies to codes for changing your email address, which we store together with the new address.",
             "We delete session data with IP address and browser identifier about 7 days after it was last used.",
             "We delete a device’s registration for notifications when you sign out, your sign-in ends or the app has not been opened for 30 days. We delete notifications not yet delivered after one hour at most.",
             "We keep the link of a calendar subscription until you renew or delete it, leave the group or delete your account.",
@@ -239,8 +239,9 @@
             "We delete the activity log after 28 days and the security log after 90 days. Attacks on an account are often noticed only weeks later, so we keep it longer.",
             "We keep server logs for up to 28 days.",
             "We keep database backups for eight weeks in total: 28 days as the current backup and another 28 days as a prior version.",
-            "We delete tasks and exams in groups automatically 90 days after their due date.",
-            "We delete schedule changes such as substitutions and cancellations automatically 90 days after the day they apply to.",
+            "We delete tasks and exams in groups automatically after their due date: after one year, in Abitur groups after two years. The group can choose a shorter period of at least 90 days.",
+            "We delete schedule changes such as substitutions and cancellations after the same period, counted from the day they apply to.",
+            "We store which courses you took before, so that past weeks in the schedule show the lessons you had then. We delete this when you leave the group or delete your account.",
             "We delete your answers about homework one year after the lesson.",
             "We delete which days you looked at in Recap about two weeks after each day.",
             "We delete details of invite links 28 days after the link was used, was revoked or expired.",
@@ -367,7 +368,7 @@
       "kept": {
         "title": "What is kept, and for how long",
         "items": [
-          "Tasks, notes and announcements you created in groups remain available to the group but are no longer linked to your account. Tasks and exams are deleted automatically 90 days after their date; everything else stays until the group’s admins delete it or the group is deleted.",
+          "Tasks, notes and announcements you created in groups remain available to the group but are no longer linked to your account. Tasks and exams are deleted automatically after their date, after two years at the latest; everything else stays until the group’s admins delete it or the group is deleted.",
           "Entries in the security log, such as sign-ins and the deletion itself, are deleted after 90 days.",
           "Reports of content are deleted 90 days after we have decided on them.",
           "Copies in the encrypted database backups are deleted when those backups expire, after at most eight weeks."

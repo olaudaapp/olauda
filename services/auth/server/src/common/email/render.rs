@@ -162,7 +162,8 @@ mod tests {
 
     const ALL_LOCALES: [Locale; 5] = [Locale::De, Locale::En, Locale::Es, Locale::Fr, Locale::Tr];
 
-    const SECURITY_NOTICES: [SecurityNotice; 15] = [
+    const SECURITY_NOTICES: [SecurityNotice; 16] = [
+        SecurityNotice::EmailChanged,
         SecurityNotice::PasswordChanged,
         SecurityNotice::PasswordSet,
         SecurityNotice::PasswordRemoved,
@@ -185,6 +186,8 @@ mod tests {
             Message::verification(locale, "123456", 48),
             Message::password_reset(locale, "123456", 30),
             Message::password_setup(locale, "123456", 30),
+            Message::email_change(locale, "123456", 30),
+            Message::email_in_use(locale),
         ]
         .into_iter()
         .chain(
@@ -494,6 +497,7 @@ mod tests {
                 Message::verification(locale, "042817", 48),
                 Message::password_reset(locale, "042817", 30),
                 Message::password_setup(locale, "042817", 30),
+                Message::email_change(locale, "042817", 30),
             ] {
                 assert!(message.to_html().contains("042817"));
                 assert!(message.to_text().contains("042817"));

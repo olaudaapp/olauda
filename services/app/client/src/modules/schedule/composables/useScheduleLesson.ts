@@ -6,9 +6,8 @@ import {
   lessonMinutes,
 } from '@/modules/schedule/utils/slotTimes';
 import { isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
-import { schoolDayOfDate } from '@/modules/schedule/utils/schedulePages';
+import { dayOfDate } from '@/modules/schedule/utils/schedulePages';
 import { useSchedule } from './useSchedule';
-import { useScheduleDisplay } from './useScheduleDisplay';
 import { useScheduleLessonChange } from './useScheduleLessonChange';
 
 /**
@@ -23,17 +22,14 @@ export function useScheduleLesson(
 ) {
   // Weeks count from this one, as the schedule counts them.
   const firstMonday = mondayOf(new Date());
-  const { days } = useScheduleDisplay();
-  const schoolDay = computed(() =>
-    schoolDayOfDate(firstMonday, toValue(date), days.value),
-  );
-  const week = computed(() => schoolDay.value?.week ?? 0);
+  const linkedDay = computed(() => dayOfDate(firstMonday, toValue(date)));
+  const week = computed(() => linkedDay.value?.week ?? 0);
 
   const schedule = useSchedule(week, {
-    wholeTimetable: computed(() => toValue(fromChanges)),
+    isWhole: computed(() => toValue(fromChanges)),
   });
   const {
-    scheduleConfig,
+    timesOf,
     loadingLessons,
     lessonsLoadError,
     scheduleOfWeek,
@@ -50,13 +46,13 @@ export function useScheduleLesson(
   const loading = computed(
     () =>
       loadingLessons.value ||
-      (!!schoolDay.value &&
+      (!!linkedDay.value &&
         !substitutionsLoadedFor(week.value) &&
         !substitutionsFailedFor(week.value)),
   );
 
   const weekLessons = computed(() =>
-    schoolDay.value && !loading.value
+    linkedDay.value && !loading.value
       ? scheduleOfWeek(week.value).effectiveLessons
       : [],
   );
@@ -66,10 +62,8 @@ export function useScheduleLesson(
   const lesson = computed((): Lesson | null => {
     const id = toValue(lessonId);
     // A group change can target a course the reader left out of their timetable.
-    if (toValue(fromChanges) && schoolDay.value && !loading.value) {
-      const original = schedule.lessons.value.find(
-        (candidate) => candidate.id === id,
-      );
+    if (toValue(fromChanges) && linkedDay.value && !loading.value) {
+      const original = schedule.scheduledLessonOf(id, week.value);
       if (!original) return null;
       const change = schedule
         .substitutionsOf(week.value)
@@ -86,7 +80,7 @@ export function useScheduleLesson(
     );
     return (
       weekLessons.value.find((candidate) => candidate.id === id) ??
-      sameLesson.find(({ day }) => day === schoolDay.value?.day) ??
+      sameLesson.find(({ day }) => day === linkedDay.value?.day) ??
       sameLesson[0] ??
       null
     );
@@ -105,9 +99,13 @@ export function useScheduleLesson(
     lesson.value ? formatDayHeading(lesson.value.day, week.value) : '',
   );
 
+  /** When the day's periods start and end. */
+  const times = computed(
+    () => lesson.value && timesOf(lesson.value.day, week.value),
+  );
   const time = computed(() =>
-    lesson.value
-      ? formatMinuteRange(lessonMinutes(scheduleConfig.value, lesson.value))
+    lesson.value && times.value
+      ? formatMinuteRange(lessonMinutes(times.value, lesson.value))
       : '',
   );
 
@@ -131,6 +129,7 @@ export function useScheduleLesson(
     lessonDate,
     dayLessons,
     dayHeading,
+    times,
     time,
     scheduledLesson,
     scheduledDayHeading,

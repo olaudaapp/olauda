@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH copy AS (\n               INSERT INTO timetables\n                   (id, tenant_id, starts_on, schedule_config, school_days, has_ab_weeks)\n               SELECT $4, tenant_id, $3, schedule_config, school_days, has_ab_weeks\n               FROM timetables WHERE id = $1 AND tenant_id = $2\n               RETURNING id\n           )\n           INSERT INTO timetable_lessons\n               (timetable_id, lesson_id, tenant_id, slot, duration, room, ab_week)\n           SELECT copy.id, tl.lesson_id, tl.tenant_id, tl.slot, tl.duration, tl.room, tl.ab_week\n           FROM copy, timetable_lessons tl\n           WHERE tl.timetable_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "96185836e68bd24d6d4bfc239597de39d999ce07b5d4cdbf82a6441599d36964"
+}

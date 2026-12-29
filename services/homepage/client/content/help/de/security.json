@@ -8,6 +8,20 @@
     ]
   },
   {
+    "id": "email",
+    "title": "E-Mail-Adresse ändern",
+    "blocks": [
+      {
+        "steps": [
+          "Öffne **Kontoeinstellungen → Konto** und wähle **E-Mail-Adresse ändern**.",
+          "Bestätige, dass du es bist, und gib deine neue Adresse ein.",
+          "Gib den 6-stelligen Code ein, der an die neue Adresse geschickt wurde."
+        ]
+      },
+      "Danach meldest du dich mit der neuen Adresse an. Auf deinen Geräten bleibst du angemeldet, und an die alte Adresse geht ein Hinweis."
+    ]
+  },
+  {
     "id": "passkeys",
     "title": "Ohne Passwort anmelden",
     "blocks": [

@@ -4,16 +4,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
 import { toastError } from '@/api/toastError';
-import type { RegionHolidayDto, SaveDayOffDto } from '@/api/schema';
+import type { RegionHolidayDto } from '@/api/schema';
 import { useKeyedSync } from '@/common/composables/useKeyedSync';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import type { DayOff } from '@/modules/schedule/types';
+import type { AddedDays } from '@/modules/schedule/types';
 import { takesSchool } from '@/modules/schedule/utils/holidays';
 import {
   daysOffQuery,
   scheduleKeys,
+  wholeScheduleQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
+import { timetablesBetween } from '@/modules/schedule/utils/timetables';
+import { isoDate } from '@/modules/schedule/utils/weekday';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useScheduleDisplay } from './useScheduleDisplay';
 
@@ -23,7 +26,10 @@ const SAVE_DELAY_MS = 300;
 const holidayKeyOf = ({ kind, startDate, endDate }: RegionHolidayDto) =>
   `${kind}/${startDate}/${endDate}`;
 
-/** The group's days off, as they are added and its region's holidays turned on and off. */
+/**
+ * The group's days off and its short days, as they are added, and its region's
+ * holidays turned on and off.
+ */
 export function useScheduleDaysOff() {
   const { t } = useI18n();
   const groupId = useGroupPageId();
@@ -39,11 +45,19 @@ export function useScheduleDaysOff() {
   const reloadSchedule = () =>
     queryClient.invalidateQueries({ queryKey: scheduleKeys.all(groupId) });
 
+  const pathOf = { off: 'days-off', short: 'short-days' } as const;
+
   const save = useMutation({
-    mutationFn: async ({ id, body }: { id?: string; body: SaveDayOffDto }) => {
+    mutationFn: async ({
+      id,
+      days: { kind, ...body },
+    }: {
+      id?: string;
+      days: AddedDays;
+    }) => {
       if (id) {
         await unwrap(
-          api.PUT('/groups/{group_id}/admin/schedule/days-off/{id}', {
+          api.PUT(`/groups/{group_id}/admin/schedule/${pathOf[kind]}/{id}`, {
             params: { path: { group_id: groupId, id } },
             body,
           }),
@@ -51,7 +65,7 @@ export function useScheduleDaysOff() {
         return;
       }
       await unwrap(
-        api.POST('/groups/{group_id}/admin/schedule/days-off', {
+        api.POST(`/groups/{group_id}/admin/schedule/${pathOf[kind]}`, {
           params: { path: { group_id: groupId } },
           body,
         }),
@@ -61,9 +75,9 @@ export function useScheduleDaysOff() {
   });
 
   const removal = useMutation({
-    mutationFn: (id: string) =>
+    mutationFn: ({ id, kind }: { id: string; kind: AddedDays['kind'] }) =>
       unwrap(
-        api.DELETE('/groups/{group_id}/admin/schedule/days-off/{id}', {
+        api.DELETE(`/groups/{group_id}/admin/schedule/${pathOf[kind]}/{id}`, {
           params: { path: { group_id: groupId, id } },
         }),
       ),
@@ -110,47 +124,88 @@ export function useScheduleDaysOff() {
   const toggleHoliday = (holiday: RegionHolidayDto) =>
     void holidaySync.set(holiday, !holiday.applies, holiday.applies);
 
-  /** Whether it was saved, as a new day off without an id; a failure is reported. */
-  async function saveDayOff(
-    body: SaveDayOffDto,
-    id?: string,
-  ): Promise<boolean> {
+  const isShort = ({ kind }: Pick<AddedDays, 'kind'>) => kind === 'short';
+
+  /** Whether they were saved, as new ones without an id; a failure is reported. */
+  async function saveDays(days: AddedDays, id?: string): Promise<boolean> {
     try {
-      await save.mutateAsync({ id, body });
+      await save.mutateAsync({ id, days });
       return true;
     } catch (error) {
-      toastError(error, t('schedule.errors.save_day_off'));
+      toastError(
+        error,
+        isShort(days)
+          ? t('schedule.errors.save_short_days')
+          : t('schedule.errors.save_day_off'),
+      );
       return false;
     }
   }
 
-  /** Whether it was confirmed and deleted; a failure is reported. */
-  async function deleteDayOff(id: string): Promise<boolean> {
+  /** Whether it was confirmed and they were deleted; a failure is reported. */
+  async function deleteDays(days: AddedDays & { id: string }) {
     const isConfirmed = await confirmModal.ask({
-      title: t('schedule.days_off.confirm_delete.title'),
-      content: t('schedule.days_off.confirm_delete.description'),
+      title: isShort(days)
+        ? t('schedule.short_days.confirm_delete.title')
+        : t('schedule.days_off.confirm_delete.title'),
+      content: isShort(days)
+        ? t('schedule.short_days.confirm_delete.description')
+        : t('schedule.days_off.confirm_delete.description'),
       submitText: t('common.actions.delete'),
       danger: true,
     });
     if (!isConfirmed) return false;
     try {
-      await removal.mutateAsync(id);
+      await removal.mutateAsync(days);
       return true;
     } catch (error) {
-      toastError(error, t('schedule.errors.delete_day_off'));
+      toastError(
+        error,
+        isShort(days)
+          ? t('schedule.errors.delete_short_days')
+          : t('schedule.errors.delete_day_off'),
+      );
       return false;
     }
   }
 
+  const today = isoDate(new Date());
+  const schedule = useQuery(wholeScheduleQuery(groupId));
+
+  /** From today on, in order; short days only while the group has such times. */
+  const added = computed<(AddedDays & { id: string })[]>(() => {
+    const known = schedule.data.value;
+    const daysOff = (query.data.value?.added ?? []).map((dayOff) => ({
+      kind: 'off' as const,
+      ...dayOff,
+    }));
+    const shortDays = (known?.shortDays ?? [])
+      .filter(
+        ({ startDate, endDate }) =>
+          endDate >= today &&
+          !!known &&
+          timetablesBetween(
+            known,
+            startDate > today ? startDate : today,
+            endDate,
+          ).some(({ config }) => config.shortDay),
+      )
+      .map((days) => ({ kind: 'short' as const, ...days }));
+    return [...daysOff, ...shortDays].sort((a, b) =>
+      a.startDate.localeCompare(b.startDate),
+    );
+  });
+
   return {
-    added: computed<DayOff[]>(() => query.data.value?.added ?? []),
+    added,
+    schedule: schedule.data,
     holidays,
     loading: query.isPending,
     loadFailed: query.isLoadingError,
     reload: () => void query.refetch(),
     saving: save.isPending,
-    saveDayOff,
-    deleteDayOff,
+    saveDays,
+    deleteDays,
     toggleHoliday,
   };
 }

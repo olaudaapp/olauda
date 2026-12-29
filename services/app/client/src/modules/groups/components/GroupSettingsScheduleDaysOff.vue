@@ -2,13 +2,12 @@
 import { computed, ref, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Pencil, Plus } from '@lucide/vue';
-import type { SaveDayOffDto } from '@/api/schema';
 import { localizedName } from '@/common/utils/localizedName';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import ScheduleDayOffModal from '@/modules/schedule/components/ScheduleDayOffModal.vue';
 import { useScheduleDaysOff } from '@/modules/schedule/composables/useScheduleDaysOff';
-import type { DayOff } from '@/modules/schedule/types';
+import type { AddedDays } from '@/modules/schedule/types';
 import { parseIsoDate } from '@/modules/schedule/utils/weekday';
 import GroupHolidaySource from './GroupHolidaySource.vue';
 
@@ -22,13 +21,14 @@ const canSetRegion = computed(() =>
 
 const {
   added,
+  schedule,
   holidays,
   loading,
   loadFailed,
   reload,
   saving,
-  saveDayOff,
-  deleteDayOff,
+  saveDays,
+  deleteDays,
   toggleHoliday,
 } = useScheduleDaysOff();
 
@@ -42,7 +42,7 @@ const rangeFormat = computed(
 const formatDays = ({
   startDate,
   endDate,
-}: Pick<DayOff, 'startDate' | 'endDate'>) =>
+}: Pick<AddedDays, 'startDate' | 'endDate'>) =>
   startDate === endDate
     ? dayFormat.value.format(parseIsoDate(startDate))
     : rangeFormat.value.formatRange(
@@ -51,20 +51,20 @@ const formatDays = ({
       );
 
 const isFormOpen = ref(false);
-/** The day off in the form; none for a new one. */
-const editing = shallowRef<DayOff | null>(null);
+/** The days in the form; none for new ones. */
+const editing = shallowRef<(AddedDays & { id: string }) | null>(null);
 
-function openForm(dayOff: DayOff | null) {
-  editing.value = dayOff;
+function openForm(days: (AddedDays & { id: string }) | null) {
+  editing.value = days;
   isFormOpen.value = true;
 }
 
-async function save(dayOff: SaveDayOffDto) {
-  if (await saveDayOff(dayOff, editing.value?.id)) isFormOpen.value = false;
+async function save(days: AddedDays) {
+  if (await saveDays(days, editing.value?.id)) isFormOpen.value = false;
 }
 
 async function remove() {
-  if (editing.value && (await deleteDayOff(editing.value.id))) {
+  if (editing.value && (await deleteDays(editing.value))) {
     isFormOpen.value = false;
   }
 }
@@ -89,13 +89,15 @@ async function remove() {
         </p>
         <div v-else class="list-bleed">
           <BaseList
-            v-for="(dayOff, index) in added"
-            :key="dayOff.id"
-            :label="dayOff.name"
-            :desc="formatDays(dayOff)"
+            v-for="(days, index) in added"
+            :key="days.id"
+            :label="
+              days.kind === 'off' ? days.name : t('schedule.short_days.value')
+            "
+            :desc="formatDays(days)"
             :readonly="!canManage"
             :separator="index !== added.length - 1"
-            @click="canManage && openForm(dayOff)"
+            @click="canManage && openForm(days)"
           >
             <Pencil
               v-if="canManage"
@@ -149,7 +151,8 @@ async function remove() {
 
     <ScheduleDayOffModal
       :open="isFormOpen"
-      :day-off="editing"
+      :days="editing"
+      :schedule="schedule"
       :saving="saving"
       @save="save"
       @delete="remove"

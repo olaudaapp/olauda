@@ -18,10 +18,11 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import type {
   Holiday,
   Lesson,
+  MemberSchedule,
+  Schedule,
+  ScheduleConfig,
   Substitution,
-  Timetable,
 } from '@/modules/schedule/types';
-import { abWeekOf as abWeekStartingOn } from '@/modules/schedule/utils/abWeeks';
 import {
   groupOverlappingLessons,
   lessonGroupsByDay,
@@ -41,14 +42,17 @@ import {
 import {
   isoDate,
   mondayOf,
+  WEEKDAYS,
   weekdayOf,
   weeksBetween,
 } from '@/modules/schedule/utils/weekday';
 import {
   dateOfDay,
   dateOfPage as dateOfPageFrom,
+  pageBeside,
   pageOf,
   pageOfDate as pageOfDateFrom,
+  schoolPageFrom,
   weekOfPage,
   weekStartOf as weekStartFrom,
 } from '@/modules/schedule/utils/schedulePages';
@@ -57,9 +61,22 @@ import {
   scheduleQuery,
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
-import { holidayOn } from '@/modules/schedule/utils/holidays';
+import {
+  holidayOn,
+  isFirstSchoolDaySince,
+} from '@/modules/schedule/utils/holidays';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
+import {
+  abWeekOfWeek,
+  everySchoolDay,
+  hasSchoolOn as hasSchoolOnIn,
+  isInEffect,
+  isShortDay,
+  schoolDaysOfWeek,
+  timesOn,
+  timetableOn,
+} from '@/modules/schedule/utils/timetables';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
 import {
   daySlots,
@@ -85,11 +102,12 @@ export function useSchedule(
   shownWeek?: Ref<number>,
   {
     includeDeadlines = false,
-    wholeTimetable,
+    isWhole,
     otherWeeks,
   }: {
     includeDeadlines?: boolean;
-    wholeTimetable?: Ref<boolean>;
+    /** Every lesson of the group's, whoever takes it. */
+    isWhole?: Ref<boolean>;
     otherWeeks?: Readonly<Ref<readonly number[]>>;
   } = {},
 ) {
@@ -97,7 +115,7 @@ export function useSchedule(
   const userStore = useUserStore();
   const {
     days,
-    scheduleConfig,
+    placeholderSchedule,
     schedulesCoursesIndividually,
     formatDayName,
     formatDayInitials,
@@ -145,15 +163,15 @@ export function useSchedule(
     );
 
   const scheduleResult = useQuery(
-    computed(() => scheduleQuery(groupId, wholeTimetable?.value)),
+    computed(() => scheduleQuery(groupId, isWhole?.value)),
   );
   // Without its subjects, the schedule still shows its lessons as they are.
   const subjectsResult = useQuery(subjectsQuery(groupId));
 
-  const lessons = computed<Lesson[]>(
-    () => scheduleResult.data.value?.lessons ?? [],
+  const groupSchedule = computed<MemberSchedule>(
+    () => scheduleResult.data.value ?? placeholderSchedule.value,
   );
-  const abWeeks = computed(() => scheduleResult.data.value?.abWeeks ?? null);
+  const lessons = computed(() => groupSchedule.value.lessons);
   /** A failed reload keeps the schedule that is already shown. */
   const lessonsLoadError = computed(() => scheduleResult.isLoadingError.value);
   toastLoadError(scheduleResult, 'schedule.errors.load');
@@ -173,24 +191,59 @@ export function useSchedule(
   const weekKeyOf = (week: number) => isoDate(weekStartOf(week));
   const dateOf = (day: number, week: number) =>
     dateOfDay(firstMonday, week, day);
+  const isoDateOf = (day: number, week: number) => isoDate(dateOf(day, week));
+
   /** Whether it is an A or a B week; null in a group without them. */
   const abWeekOf = (week: number) =>
-    abWeekStartingOn(abWeeks.value, weekKeyOf(week));
+    abWeekOfWeek(groupSchedule.value, weekKeyOf(week));
+
+  /** The weekdays with school in a week, by the timetable of each day. */
+  const schoolDaysOf = useWeekCache((week) =>
+    schoolDaysOfWeek(groupSchedule.value, weekKeyOf(week)),
+  );
+
+  /** Whether a YYYY-MM-DD date has school on its weekday, holidays aside. */
+  const hasSchoolOn = (date: string) =>
+    hasSchoolOnIn(groupSchedule.value, date);
+
+  const timesOfWeek = useWeekCache(
+    (week): ReadonlyMap<number, ScheduleConfig> =>
+      new Map(
+        WEEKDAYS.map((day) => [
+          day,
+          timesOn(groupSchedule.value, isoDateOf(day, week)),
+        ]),
+      ),
+  );
+  /** When the periods of a day start and end; each day has its own times. */
+  const timesOf = (day: number, week: number) => timesOfWeek(week).get(day)!;
+
+  const isShortDayOf = (day: number, week: number) =>
+    isShortDay(groupSchedule.value, isoDateOf(day, week));
+
+  /** A regular lesson as the timetable of its day in the week has it. */
+  const scheduledLessonOf = (id: string, week: number) =>
+    lessons.value.find(
+      (lesson) =>
+        lesson.id === id && isInEffect(lesson, isoDateOf(lesson.day, week)),
+    ) ?? null;
 
   const todayWeek = computed(() =>
     weeksBetween(firstMonday, mondayOf(now.value)),
   );
 
-  /** `schoolDays` are those the page was counted in, the group's by default. */
-  const dateOfPage = (page: number, schoolDays = days.value) =>
-    dateOfPageFrom(firstMonday, page, schoolDays);
-  const pageOfDate = (date: Date) =>
-    pageOfDateFrom(firstMonday, date, days.value);
-  const pageOfDay = (day: number, week: number) =>
-    pageOf(week, days.value.indexOf(day), days.value);
+  const dateOfPage = (page: number) => dateOfPageFrom(firstMonday, page);
+  /** The page showing a date; a day without school shows the next one with it. */
+  const pageOfDate = (date: Date) => {
+    const page = pageOfDateFrom(firstMonday, date);
+    return schoolPageFrom(page, 1, schoolDaysOf) ?? page;
+  };
+  const pageOfDay = (day: number, week: number) => pageOf(week, day);
 
-  const firstDayOf = (week: number) => dateOf(days.value[0]!, week);
-  const lastDayOf = (week: number) => dateOf(days.value.at(-1)!, week);
+  const firstDayOf = (week: number) =>
+    dateOf(schoolDaysOf(week)[0] ?? WEEKDAYS[0]!, week);
+  const lastDayOf = (week: number) =>
+    dateOf(schoolDaysOf(week).at(-1) ?? WEEKDAYS.at(-1)!, week);
 
   const formatDayDate = (day: number, week: number): string =>
     new Intl.DateTimeFormat(locale.value, { day: 'numeric' }).format(
@@ -321,7 +374,7 @@ export function useSchedule(
   const holidaysOfWeek = useWeekCache(
     (week): ReadonlyMap<number, Holiday> =>
       new Map(
-        days.value.flatMap((day) => {
+        schoolDaysOf(week).flatMap((day) => {
           const holiday = holidayOn(
             knownHolidays.value,
             isoDate(dateOf(day, week)),
@@ -334,6 +387,16 @@ export function useSchedule(
   /** The holiday a day of the week falls on, which takes all its lessons. */
   const holidayOf = (day: number, week: number) =>
     holidaysOfWeek(week).get(day);
+
+  /** Whether it is the first day with school under its timetable. */
+  const isFirstDayOfTimetable = (day: number, week: number) => {
+    const date = isoDateOf(day, week);
+    const { startsOn, schoolDays } = timetableOn(groupSchedule.value, date);
+    return (
+      !!startsOn &&
+      isFirstSchoolDaySince(startsOn, date, schoolDays, knownHolidays.value)
+    );
+  };
 
   /** Whether the week may hide holidays because loading them failed. */
   const holidaysFailedFor = (week: number) =>
@@ -360,27 +423,30 @@ export function useSchedule(
       loadingHolidays.value,
   );
 
+  const today = computed(() => isoDate(now.value));
   const personalLessonList = computed(() =>
     personalLessons(lessons.value, subjectsResult.data.value ?? [], {
       courseIds: new Set(
         (userStore.user?.courses ?? []).map(({ courseId }) => courseId),
       ),
+      pastCourses: groupSchedule.value.pastCourses,
       hasCourseSelection: hasCourseSelection.value,
       isPersonalized: isPersonalized.value,
       schedulesCoursesIndividually: schedulesCoursesIndividually.value,
+      today: today.value,
     }),
   );
 
-  /** The regular timetable as the member sees it, before any week's changes. */
-  const memberTimetable = computed<Timetable>(() => ({
+  /** The regular schedule as the member sees it, before any week's changes. */
+  const memberSchedule = computed<Schedule>(() => ({
+    ...groupSchedule.value,
     lessons: personalLessonList.value.lessons,
-    abWeeks: abWeeks.value,
   }));
 
-  /** Lessons the member does not see because of their course selection. */
+  /** Today's lessons the member does not see because of their course selection. */
   const hiddenLessonCount = computed(
     () =>
-      (scheduleResult.data.value?.hiddenByCourses ?? 0) +
+      groupSchedule.value.hiddenByCourses +
       personalLessonList.value.hiddenCount,
   );
 
@@ -396,15 +462,16 @@ export function useSchedule(
   };
 
   const scheduleOfWeek = useWeekCache((week) => {
+    const schoolDays = schoolDaysOf(week);
     const holidays = holidaysOfWeek(week);
     // A holiday leaves its day as if the timetable had no lessons on it, and
     // a change can have moved a lesson to a day that has no school anymore.
     const effectiveLessons = lessonsOfWeek(
-      memberTimetable.value,
+      memberSchedule.value,
       weekKeyOf(week),
       substitutionsOf(week),
     ).filter(
-      (lesson) => days.value.includes(lesson.day) && !holidays.has(lesson.day),
+      (lesson) => schoolDays.includes(lesson.day) && !holidays.has(lesson.day),
     );
     const groupedLessons = groupOverlappingLessons(effectiveLessons);
     const groupsOfDay = lessonGroupsByDay(groupedLessons);
@@ -423,14 +490,14 @@ export function useSchedule(
         freeTimeAfter(
           lesson,
           effectiveLessons.filter(({ day }) => day === lesson.day),
-          scheduleConfig.value,
+          timesOf(lesson.day, week),
           hasCourseSelection.value,
         ),
       ]),
     );
 
     const freeRunsByDay = new Map(
-      days.value.map((day) => {
+      schoolDays.map((day) => {
         const lastAttendedSlot = lastAttendedSlotByDay.get(day);
         const runs =
           isPersonalized.value && lastAttendedSlot !== undefined
@@ -465,26 +532,26 @@ export function useSchedule(
      * its teacher decides when to have them, so the day does not claim to know.
      */
     const takenInBreaksByDay = new Map(
-      days.value.map((day) => [
+      schoolDays.map((day) => [
         day,
         slotsBeforeTakenInBreaks(lessonCellsOfDay(day), freeRunsOfDay(day)),
       ]),
     );
 
     const dayEndMinutesByDay = new Map<number, number | null>(
-      days.value.map((day) => {
+      schoolDays.map((day) => {
         const lastSlot = lastAttendedSlotByDay.get(day);
         return [
           day,
           lastSlot !== undefined
-            ? slotRangeMinutes(scheduleConfig.value, day, lastSlot).end
+            ? slotRangeMinutes(timesOf(day, week), day, lastSlot).end
             : null,
         ];
       }),
     );
 
     const deadlinesByDay = new Map<number, readonly ScheduleDeadline[]>(
-      days.value.map((day) => [
+      schoolDays.map((day) => [
         day,
         holidays.has(day)
           ? []
@@ -495,7 +562,7 @@ export function useSchedule(
       ]),
     );
     const deadlineMinutesByDay = new Map<number, readonly number[]>(
-      days.value.map((day) => [
+      schoolDays.map((day) => [
         day,
         (deadlinesByDay.get(day) ?? []).map(({ minutes }) => minutes),
       ]),
@@ -506,17 +573,18 @@ export function useSchedule(
      * no day of the layout shows a break in are left out instead of staying
      * empty. While loading, every break holds its place for the skeletons.
      */
+    const timesOfDay = (day: number) => timesOf(day, week);
     const buildLayout = (
       dayList: readonly number[],
       { firstSlot, lastSlot, cancelledCells }: Partial<DayCells> = {},
     ) =>
       loadingLessons.value
-        ? buildScheduleLayout(scheduleConfig.value, dayList, {
+        ? buildScheduleLayout(timesOfDay, dayList, {
             breaksBeforeSlot: () => Infinity,
             dayEndSlots: new Set(),
             joinedSlots: new Set(),
           })
-        : buildScheduleLayout(scheduleConfig.value, dayList, {
+        : buildScheduleLayout(timesOfDay, dayList, {
             breaksBeforeSlot: (day) => lastAttendedSlotByDay.get(day) ?? 0,
             takenInBreaks: (day) => takenInBreaksByDay.get(day) ?? new Set(),
             dayEndSlots: new Set(
@@ -539,10 +607,10 @@ export function useSchedule(
       /** Filtered, the slots without a lesson before the day's last one. */
       freeRunsOfDay,
       /** The whole week side by side, sharing its rows. */
-      weekLayout: buildLayout(days.value),
+      weekLayout: buildLayout(schoolDays),
       /** Each day on its own, as a phone shows it. */
       dayLayouts: new Map(
-        days.value.map((day) => [
+        schoolDays.map((day) => [
           day,
           buildLayout([day], daySlotsByDay.get(day)),
         ]),
@@ -579,14 +647,14 @@ export function useSchedule(
   /** Today's page, unless today is no school day. */
   const todayPage = computed(() => {
     const today = weekdayOf(now.value);
-    return days.value.includes(today)
+    return schoolDaysOf(todayWeek.value).includes(today)
       ? pageOfDay(today, todayWeek.value)
       : null;
   });
 
   const isSchoolDayOver = computed(() => {
     const day = weekdayOf(now.value);
-    if (!days.value.includes(day)) return false;
+    if (!schoolDaysOf(todayWeek.value).includes(day)) return false;
     const todaySchedule = scheduleOfWeek(todayWeek.value);
     const lessonsToday = todaySchedule.effectiveLessons.filter(
       (l) => l.day === day,
@@ -595,7 +663,7 @@ export function useSchedule(
 
     const maxEndMins = Math.max(
       ...lessonsToday.map(
-        (lesson) => lessonMinutes(scheduleConfig.value, lesson).end,
+        (lesson) => lessonMinutes(timesOf(day, todayWeek.value), lesson).end,
       ),
       ...(todaySchedule.deadlinesByDay.get(day) ?? [])
         .filter((deadline) => !deadline.completed)
@@ -605,12 +673,15 @@ export function useSchedule(
   });
 
   /** The next school day once today's lessons are over or the week is. */
-  const defaultPage = computed(
-    () => pageOfDate(now.value) + (isSchoolDayOver.value ? 1 : 0),
-  );
+  const defaultPage = computed(() => {
+    const page = pageOfDate(now.value);
+    return isSchoolDayOver.value
+      ? (pageBeside(page, 1, schoolDaysOf) ?? page)
+      : page;
+  });
 
   /** The week a glance at the schedule is about, the next one at its end. */
-  const schoolWeek = computed(() => weekOfPage(defaultPage.value, days.value));
+  const schoolWeek = computed(() => weekOfPage(defaultPage.value));
   const schoolWeekSchedule = computed(() => scheduleOfWeek(schoolWeek.value));
 
   return {
@@ -621,7 +692,12 @@ export function useSchedule(
     lessonsLoadError,
     retrySchedule,
     days,
-    scheduleConfig,
+    schoolDaysOf,
+    hasSchoolOn,
+    everySchoolDay: computed(() => everySchoolDay(groupSchedule.value)),
+    timesOf,
+    isShortDayOf,
+    isFirstDayOfTimetable,
     scheduleOfWeek,
     effectiveLessons: computed(() => schoolWeekSchedule.value.effectiveLessons),
     schoolWeekSubstitutionsFailed: computed(() =>
@@ -647,7 +723,8 @@ export function useSchedule(
     formatWeekMonth,
     formatDayInitials,
     lessons,
-    memberTimetable,
+    scheduledLessonOf,
+    memberSchedule,
     subjects: subjectsResult.data,
     substitutionsOf,
     substitutionsLoadedFor,

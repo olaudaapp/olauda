@@ -125,6 +125,22 @@ impl DataExportService {
         .fetch_all(&mut *tx)
         .await?;
 
+        let past_courses = sqlx::query_as!(
+            PastCourseChoice,
+            r#"SELECT member.tenant_id AS "group_id!", s.name AS "subject?", c.name AS "course?",
+                      choice.last_day AS taken_until
+               FROM past_course_choices choice
+               JOIN user_roles member ON member.id = choice.membership_id
+               CROSS JOIN LATERAL jsonb_each_text(choice.courses) AS taken(subject_id, course_id)
+               LEFT JOIN subjects s ON s.id = taken.subject_id::uuid
+               LEFT JOIN courses c ON c.id = taken.course_id::uuid
+               WHERE member.user_id = $1
+               ORDER BY member.tenant_id, choice.last_day, s.name"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
         let bans = sqlx::query_as!(
             GroupBan,
             r#"SELECT b.tenant_id AS group_id, g.name AS group_name, b.banned_at
@@ -468,6 +484,7 @@ impl DataExportService {
             groups: GroupsExport {
                 memberships,
                 courses,
+                past_courses,
                 bans,
                 mutes,
                 invites,
@@ -508,6 +525,7 @@ impl DataExportService {
                     .collect(),
                 password_resets: credentials.password_resets,
                 email_verifications: credentials.email_verifications,
+                email_changes: credentials.email_changes,
             },
             activity_log,
         })

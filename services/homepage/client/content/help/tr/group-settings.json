@@ -21,6 +21,13 @@
     ]
   },
   {
+    "id": "kept",
+    "title": "Görevler ne kadar kalır",
+    "blocks": [
+      "Görevler ve program değişiklikleri tarihlerinden bir yıl sonra, Abitur türündeki gruplarda iki yıl sonra silinir. **Grup ayarları → Genel** altında daha kısa bir süre seçebilirsin."
+    ]
+  },
+  {
     "id": "dalton",
     "title": "Dalton",
     "blocks": [

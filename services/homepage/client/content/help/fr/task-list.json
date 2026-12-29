@@ -28,6 +28,7 @@
     "title": "Retrouver les tâches archivées",
     "blocks": [
       "Les tâches passent dans les archives après leur date, et les tâches terminées dès le jour prévu. Les tâches épinglées restent. Sélectionne :filter: **Filtre** et active **Archives** pour les voir. **Désarchiver** en fait revenir une.",
+      "Elles restent dans les archives jusqu’à ce que ton groupe [les supprime au bout d’un certain temps](group-settings#kept).",
       "Pour archiver les tâches terminées tout de suite ou jamais, change **Archiver les tâches terminées** sous **Paramètres du compte → Tâches**."
     ]
   },

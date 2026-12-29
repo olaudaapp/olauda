@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE email_changes SET used = true WHERE user_id = $1 AND used = false",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "26dc712d119b23053fc691818c1cf2442f404112394cd253b25b8d0fef9e71a6"
+}

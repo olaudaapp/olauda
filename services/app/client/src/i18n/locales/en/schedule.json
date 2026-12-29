@@ -173,6 +173,7 @@
   },
   "days_off": {
     "title": "Days Off",
+    "title_with_short_days": "Days Off and Short Days",
     "new": "New Day Off",
     "edit": "Edit Day Off",
     "no_school": "No school",
@@ -186,6 +187,7 @@
       "empty": "The public and school holidays of your region show up here after the group’s region is set."
     },
     "fields": {
+      "kind": "Type",
       "name": {
         "label": "Name",
         "placeholder": "Study day"
@@ -273,6 +275,57 @@
     "day_follows_standard": "{day} uses the standard breaks. Changes here apply only to {day}.",
     "day_has_own_breaks": "{day} has its own breaks."
   },
+  "timetables": {
+    "new": "New schedule",
+    "options": {
+      "current": "Current",
+      "from": "From {date}",
+      "until": "Until {date}"
+    },
+    "start": {
+      "title": "When Do the Changes Start?",
+      "options": {
+        "today": {
+          "label": "From today",
+          "description": "Past days stay as they were."
+        },
+        "date": {
+          "label": "From another day",
+          "description": "Before that, everything stays as it is."
+        },
+        "correction": {
+          "label": "From the start",
+          "description": "Corrects all days since then too."
+        }
+      },
+      "next": "The next schedule starts on {date}. It stays as it is."
+    },
+    "move": {
+      "description": "Until then, the schedule before it applies."
+    },
+    "fields": {
+      "first_day": "First Day"
+    },
+    "confirm_delete": {
+      "title": "Delete Schedule?",
+      "description": "The schedule before it applies on its days instead."
+    }
+  },
+  "short_days": {
+    "title": "Short Days",
+    "value": "Short day",
+    "description": "Lessons can be shorter on single days, for example when it’s hot.",
+    "new": "New Short Day",
+    "edit": "Edit Short Day",
+    "turned_off": {
+      "current": "The current schedule has no short days. They can be turned on under “Times and Breaks”.",
+      "from": "The schedule from {date} has no short days. They can be turned on there under “Times and Breaks”."
+    },
+    "confirm_delete": {
+      "title": "Delete Short Day?",
+      "description": "The usual times apply on these days again."
+    }
+  },
   "actions": {
     "previous_week": "Previous Week",
     "next_week": "Next Week",
@@ -282,6 +335,7 @@
     "edit_change": "Edit Schedule Change",
     "show_past_changes": "Show Past Changes",
     "edit_days_off": "Edit Days Off",
+    "choose_short_days": "Choose Days",
     "set_region": "Set Region",
     "add_task": "Add Task",
     "add_note": "Add Note",
@@ -292,6 +346,7 @@
     "delete_lesson": "Delete Lesson",
     "delete_lessons": "Delete Lessons",
     "save_changes": "Save Changes",
+    "change_timetable_start": "Change Start Date",
     "undo": "Undo",
     "redo": "Redo",
     "edit_times": "Change Times",
@@ -315,11 +370,16 @@
     "load_holidays": "Couldn’t load the holidays.",
     "load_days_off": "Couldn’t load the days off.",
     "save": "Couldn’t save the schedule. No changes were applied.",
+    "change_timetable_start": "Couldn’t change the start date.",
+    "delete_timetable": "Couldn’t delete the schedule.",
+    "timetable_replaced": "Another schedule is in effect by now. Your changes weren’t saved.",
     "save_ab_weeks": "Couldn’t save the A/B weeks.",
     "save_change": "Couldn’t save the change.",
     "delete_change": "Couldn’t delete the change.",
     "save_day_off": "Couldn’t save the day off.",
     "delete_day_off": "Couldn’t delete the day off.",
+    "save_short_days": "Couldn’t save the short day.",
+    "delete_short_days": "Couldn’t delete the short day.",
     "change_holiday": "Couldn’t change the holiday.",
     "import_image": "Couldn’t read the schedule from the image.",
     "import_unsupported": "Select an image of the schedule.",

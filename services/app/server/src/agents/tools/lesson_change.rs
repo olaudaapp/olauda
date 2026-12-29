@@ -17,11 +17,11 @@ use crate::{
     group::{admin::service::GroupAdminService, dto::ScheduleSubDto, service::GroupService},
     schedule::{
         dto::{CourseDto, LessonDto, SubstitutionDto},
-        service::ScheduleService,
-        timetable::{monday_of, takes_place_in_week, weeks_between},
+        service::{GroupSchedule, ScheduleService},
+        timetable::{monday_of, takes_place_in_week, weekday_of, weeks_between},
     },
 };
-use chrono::{Datelike, NaiveDate};
+use chrono::NaiveDate;
 use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -101,10 +101,6 @@ impl Wanted {
             }
         )
     }
-}
-
-fn weekday_of(day: NaiveDate) -> i32 {
-    i32::try_from(day.weekday().number_from_monday()).unwrap_or(0)
 }
 
 fn school_day_in_week_of(
@@ -199,6 +195,35 @@ impl Change {
     }
 }
 
+/// The lesson as it is in the week of `date`, on which it has to take place,
+/// be it moved there by the change it has.
+fn lesson_on<'a>(
+    date: NaiveDate,
+    id: Uuid,
+    schedule: &'a GroupSchedule,
+    change: Option<&SubstitutionDto>,
+) -> AppResult<&'a LessonDto> {
+    let mut versions = schedule
+        .lessons
+        .iter()
+        .filter(|lesson| lesson.id == id)
+        .peekable();
+    if versions.peek().is_none() {
+        return Err(AppError::not_found(
+            "Lesson not found. get_day has the lessons.",
+        ));
+    }
+    let weekday = weekday_of(date);
+    versions
+        .filter(|lesson| {
+            weekday == lesson.day || change.and_then(|change| change.day) == Some(weekday)
+        })
+        .find(|lesson| takes_place_in_week(lesson, &schedule.timetables, monday_of(date)))
+        .ok_or_else(|| {
+            AppError::bad_request("The lesson isn't on that day. get_day shows when it is.")
+        })
+}
+
 /// The course a change is for; none means everyone who has the lesson. A
 /// lesson every course of its subject has needs to be told which is meant,
 /// since the user usually speaks of their own.
@@ -255,26 +280,14 @@ impl Tools<'_> {
         let schedules = ScheduleService::from_state(self.state);
         let (summary, schedule, subs, subjects) = tokio::try_join!(
             groups.get_group(&group),
-            schedules.get_schedule(group.tenant_id, None),
+            schedules.group_schedule(group.tenant_id),
             schedules.get_subs(group.tenant_id, weeks_between(monday, monday)),
             schedules.get_subjects(group.tenant_id),
         )?;
-        let wanted = Wanted::of(&args, &summary.school_days)?;
-        let lesson = schedule
-            .lessons
-            .into_iter()
-            .find(|lesson| lesson.id == args.lesson_id)
-            .ok_or_else(|| AppError::not_found("Lesson not found. get_day has the lessons."))?;
-        let current = subs.iter().find(|sub| sub.lesson_id == lesson.id);
-
-        let weekday = weekday_of(args.date);
-        let is_on_weekday =
-            weekday == lesson.day || current.and_then(|change| change.day) == Some(weekday);
-        if !is_on_weekday || !takes_place_in_week(&lesson, schedule.ab_weeks.as_ref(), monday) {
-            return Err(AppError::bad_request(
-                "The lesson isn't on that day. get_day shows when it is.",
-            ));
-        }
+        let timetable = schedule.timetables.on(args.date);
+        let wanted = Wanted::of(&args, &timetable.school_days)?;
+        let current = subs.iter().find(|sub| sub.lesson_id == args.lesson_id);
+        let lesson = lesson_on(args.date, args.lesson_id, &schedule, current)?.clone();
         // As in the app: such a group runs too many courses side by side for
         // one to move.
         if wanted.moves() && summary.group_type == GroupType::Abitur {
@@ -292,7 +305,7 @@ impl Tools<'_> {
 
         let moves = wanted.moves();
         let change = Change::after(&lesson, current, wanted)?;
-        let periods_per_day = summary.schedule_config.total_slots;
+        let periods_per_day = timetable.config.total_slots;
         if moves && change.last_period(&lesson) > periods_per_day {
             return Err(AppError::bad_request(format!(
                 "The lesson would end after the day's last period, {periods_per_day}."
@@ -352,6 +365,8 @@ mod tests {
             course_name: None,
             is_dalton: false,
             ab_week: None,
+            valid_from: None,
+            valid_until: None,
         }
     }
 

@@ -19,9 +19,11 @@ export interface MonthDay {
   iso: string;
   /** False for a day of the month before or after, which only fills the week. */
   inMonth: boolean;
+  /** False where only other weeks have school on the weekday. */
+  hasSchool: boolean;
 }
 
-/** One row of the month view, a week's school days. */
+/** One row of the month view, with a day for each of its columns. */
 export interface MonthWeek {
   /** The week's Monday as YYYY-MM-DD, which names the row within its month. */
   monday: string;
@@ -35,13 +37,15 @@ export interface MonthRow {
 }
 
 /**
- * The weeks with a school day in the month. A week running into the month
- * before or after keeps all its days, those outside the month marked, so it
- * lines up with the same week in the other month.
+ * The weeks with a school day in the month, on the weekdays in `columns`. A
+ * week running into the month before or after keeps all its days, those
+ * outside the month marked, so it lines up with the same week in the other
+ * month.
  */
 export function schoolWeeksOf(
   month: number,
-  schoolDays: readonly number[],
+  columns: readonly number[],
+  hasSchoolOn: (date: string) => boolean,
 ): MonthWeek[] {
   const nextMonth = firstDayOfMonth(month + 1);
   const weeks: MonthWeek[] = [];
@@ -50,15 +54,17 @@ export function schoolWeeksOf(
     monday < nextMonth;
     monday = addDays(monday, 7)
   ) {
-    const days = schoolDays.map((day) => {
+    const days = columns.map((day) => {
       const date = addDays(monday, day - 1);
+      const iso = isoDate(date);
       return {
         date,
-        iso: isoDate(date),
+        iso,
         inMonth: monthIndexOf(date) === month,
+        hasSchool: hasSchoolOn(iso),
       };
     });
-    if (days.some((day) => day.inMonth)) {
+    if (days.some((day) => day.inMonth && day.hasSchool)) {
       weeks.push({ monday: isoDate(monday), days });
     }
   }

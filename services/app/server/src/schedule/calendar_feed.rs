@@ -7,17 +7,14 @@
 use super::{
     dto::{CalendarFeedDto, LessonDto, SubstitutionDto},
     ical::{Calendar, Event, EventTime},
-    personal::PersonalTimetable,
+    personal::PersonalSchedule,
     service::ScheduleService,
-    timetable::{DayLesson, lesson_span, lessons_on, monday_of, weeks_between},
+    timetable::{DayLesson, Timetables, lesson_span, lessons_on, monday_of, weeks_between},
 };
 use crate::{
     agents::subject_names::SubjectNames,
-    common::{
-        locale::Locale, open_holidays::HolidayKind, school_week::AbWeeks, sealed::SealingKey,
-    },
+    common::{locale::Locale, open_holidays::HolidayKind, sealed::SealingKey},
     error::{AppError, AppResult},
-    group::dto::ScheduleConfigDto,
     holidays::{dto::HolidayDto, service::HolidayService},
     realtime::event::{GroupTopic, Notice, publish},
     state::AppState,
@@ -88,7 +85,6 @@ struct Subscriber {
     tenant_id: Uuid,
     group_name: String,
     time_zone: String,
-    schedule_config: ScheduleConfigDto,
     locale: Locale,
     today: NaiveDate,
 }
@@ -190,8 +186,8 @@ impl CalendarFeedService {
         let last = monday_of(subscriber.today) + Days::new(7 * COMING_WEEKS - 1);
 
         let schedules = ScheduleService::from_state(state);
-        let (timetable, subs, holidays) = tokio::try_join!(
-            schedules.member_timetable(subscriber.tenant_id, subscriber.user_id),
+        let (schedule, subs, holidays) = tokio::try_join!(
+            schedules.member_schedule(subscriber.tenant_id, subscriber.user_id),
             schedules.get_subs(
                 subscriber.tenant_id,
                 weeks_between(monday_of(first), monday_of(last))
@@ -203,11 +199,10 @@ impl CalendarFeedService {
         let lessons = lessons_between(
             first,
             last,
-            &timetable.lessons,
-            timetable.ab_weeks.as_ref(),
+            &schedule.lessons,
+            &schedule.timetables,
             &subs,
             &holidays,
-            &subscriber.schedule_config,
         );
         let starts_and_ends: Vec<NaiveDateTime> = lessons
             .iter()
@@ -226,7 +221,7 @@ impl CalendarFeedService {
                 lesson_event(
                     lesson,
                     (*starts, *ends),
-                    &timetable,
+                    &schedule,
                     names,
                     &subscriber,
                     host,
@@ -248,7 +243,7 @@ impl CalendarFeedService {
     /// no shutdown. The account's superadmin role reaches nothing here.
     async fn subscriber(&self, token: &FeedToken) -> AppResult<Subscriber> {
         let row = sqlx::query!(
-            r#"SELECT f.user_id, f.tenant_id, g.name, g.time_zone, g.schedule_config,
+            r#"SELECT f.user_id, f.tenant_id, g.name, g.time_zone,
                       u.preferences->>'language' AS language,
                       (now() AT TIME ZONE g.time_zone)::date AS "today!"
                FROM calendar_feeds f
@@ -273,7 +268,6 @@ impl CalendarFeedService {
             tenant_id: row.tenant_id,
             group_name: row.name,
             time_zone: row.time_zone,
-            schedule_config: ScheduleConfigDto::from_stored(row.schedule_config),
             locale: Locale::from_stored(row.language.as_deref()),
             today: row.today,
         })
@@ -304,7 +298,7 @@ impl CalendarFeedService {
 fn lesson_event(
     lesson: &LessonOnDay<'_>,
     (starts, ends): (DateTime<Utc>, DateTime<Utc>),
-    timetable: &PersonalTimetable,
+    schedule: &PersonalSchedule,
     names: SubjectNames,
     subscriber: &Subscriber,
     host: &str,
@@ -326,7 +320,7 @@ fn lesson_event(
             .as_deref()
             .map(|course| names.course(course)),
         cancelled: day_lesson.cancelled,
-        busy: !day_lesson.cancelled && timetable.attends(day_lesson.lesson),
+        busy: !day_lesson.cancelled && schedule.attends(day_lesson.lesson),
     }
 }
 
@@ -397,10 +391,9 @@ fn lessons_between<'a>(
     first: NaiveDate,
     last: NaiveDate,
     lessons: &'a [LessonDto],
-    ab_weeks: Option<&AbWeeks>,
+    timetables: &Timetables,
     subs: &'a [SubstitutionDto],
     holidays: &[HolidayDto],
-    config: &ScheduleConfigDto,
 ) -> Vec<LessonOnDay<'a>> {
     first
         .iter_days()
@@ -411,11 +404,12 @@ fn lessons_between<'a>(
                 .any(|holiday| holiday.start_date <= *date && *date <= holiday.end_date)
         })
         .flat_map(|date| {
-            lessons_on(date, lessons, ab_weeks, subs)
+            let times = timetables.times_on(date);
+            lessons_on(date, lessons, timetables, subs)
                 .into_iter()
                 .filter_map(move |lesson| {
                     let (starts, ends) =
-                        lesson_span(config, lesson.weekday, lesson.period, lesson.periods)?;
+                        lesson_span(&times, lesson.weekday, lesson.period, lesson.periods)?;
                     Some(LessonOnDay {
                         date,
                         starts: date.and_time(starts),
@@ -457,19 +451,11 @@ fn cancelled(locale: Locale, subject: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::holidays::dto::LocalizedNameDto;
+    use crate::{
+        holidays::dto::LocalizedNameDto,
+        schedule::timetable::tests::{date, one_timetable},
+    };
     use chrono::NaiveTime;
-    use std::collections::BTreeMap;
-
-    fn config() -> ScheduleConfigDto {
-        ScheduleConfigDto {
-            start_time: "08:00".to_owned(),
-            total_slots: 8,
-            lesson_duration_mins: 45,
-            breaks: BTreeMap::new(),
-            day_breaks: BTreeMap::new(),
-        }
-    }
 
     fn lesson(id: u128, day: i32, slot: i32) -> LessonDto {
         LessonDto {
@@ -484,11 +470,9 @@ mod tests {
             course_name: None,
             is_dalton: false,
             ab_week: None,
+            valid_from: None,
+            valid_until: None,
         }
-    }
-
-    fn date(text: &str) -> NaiveDate {
-        text.parse().unwrap()
     }
 
     fn holiday(first: &str, last: &str) -> HolidayDto {
@@ -547,10 +531,9 @@ mod tests {
             date("2026-11-23"),
             date("2026-12-06"),
             &lessons,
-            None,
+            &one_timetable(),
             &[],
             &holidays,
-            &config(),
         );
         let days: Vec<NaiveDate> = found.iter().map(|lesson| lesson.date).collect();
         assert_eq!(
@@ -582,10 +565,9 @@ mod tests {
             date("2026-11-23"),
             date("2026-11-29"),
             &lessons,
-            None,
+            &one_timetable(),
             &[],
             &holidays,
-            &config(),
         );
         assert!(found.is_empty());
     }
@@ -622,7 +604,7 @@ mod tests {
             cancelled: true,
             created_at: DateTime::<Utc>::from_timestamp(0, 0).unwrap(),
         }];
-        let day = lessons_on(date("2026-11-23"), &lessons, None, &subs);
+        let day = lessons_on(date("2026-11-23"), &lessons, &one_timetable(), &subs);
 
         assert_eq!(
             lesson_summary(&day[0], SubjectNames::new(Locale::En), Locale::En).as_deref(),
@@ -640,7 +622,7 @@ mod tests {
         dalton.is_dalton = true;
         dalton.subject_name = None;
         let lessons = [dalton];
-        let day = lessons_on(date("2026-11-23"), &lessons, None, &[]);
+        let day = lessons_on(date("2026-11-23"), &lessons, &one_timetable(), &[]);
 
         assert_eq!(
             lesson_summary(&day[0], SubjectNames::new(Locale::En), Locale::En).as_deref(),

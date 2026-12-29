@@ -237,8 +237,8 @@
       },
       "security": {
         "title": "Se connecter en toute sécurité",
-        "description": "Change ton mot de passe, utilise les clés d’accès et l’authentification à deux facteurs, et vérifie tes appareils.",
-        "keywords": "mot de passe oublié réinitialiser clé accès passkey 2fa code récupération google apple appareils déconnexion piraté"
+        "description": "Change ton mot de passe ou ton adresse e-mail, utilise les clés d’accès et l’authentification à deux facteurs, et vérifie tes appareils.",
+        "keywords": "mot de passe adresse e-mail changer oublié réinitialiser clé accès passkey 2fa code récupération google apple appareils déconnexion piraté"
       },
       "preferences": {
         "title": "Langue, thème et notifications",

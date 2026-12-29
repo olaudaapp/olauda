@@ -15,6 +15,7 @@
   },
   "titles": {
     "confirm": "Sen olduğunu onayla",
+    "email": "E-posta adresini değiştir",
     "two-factor": "İki faktörlü kimlik doğrulamayı aç",
     "recovery-codes": "Yeni kurtarma kodları oluştur",
     "passkey": "Geçiş anahtarı ekle",
@@ -41,7 +42,11 @@
     }
   },
   "fields": {
-    "current_password": "Mevcut şifre"
+    "current_password": "Mevcut şifre",
+    "new_email": "Yeni e-posta adresi"
+  },
+  "email": {
+    "description": "Yeni e-posta adresini gir. Oraya 6 haneli bir kod gönderilir."
   },
   "password": {
     "change": {
@@ -97,6 +102,9 @@
     "confirm_with_google": "Google ile onaylanamadı.",
     "confirm_with_apple": "Apple ile onaylanamadı.",
     "password_wrong": "Şifre yanlış.",
+    "email_unchanged": "Bu zaten şu anki adresin. Farklı bir adres gir.",
+    "email_taken": "Bu adres başka bir hesaba ait. Farklı bir adres gir.",
+    "change_email": "E-posta adresi değiştirilemedi.",
     "second_factor_missing": "Kimlik doğrulama uygulamandaki kodu gir.",
     "locked": "Çok fazla yanlış deneme. Bir dakika sonra tekrar dene. | Çok fazla yanlış deneme. {count} dakika sonra tekrar dene.",
     "current_password_missing": "Mevcut şifreni gir.",

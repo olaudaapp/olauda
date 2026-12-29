@@ -35,7 +35,7 @@ const {
   loadingSubs,
   lessonsLoadError,
   retrySchedule,
-  scheduleConfig,
+  timesOf,
   scheduleOfWeek,
   todayWeek,
   schoolWeek,
@@ -52,7 +52,7 @@ const { holidayLabel } = useHolidayLabel(now, days);
 
 /** The holiday on the day the schedule opens on, as the schedule shows it. */
 const shownHoliday = computed(() => {
-  const day = dayOfPage(defaultPage.value, days.value);
+  const day = dayOfPage(defaultPage.value);
   const holiday = holidayOf(day, schoolWeek.value);
   return holiday ? holidayLabel(holiday) : null;
 });
@@ -67,8 +67,8 @@ const upcoming = computed(() =>
       week,
       monday: weekStartOf(week),
       lessons: scheduleOfWeek(week).effectiveLessons,
+      timesOf: (day: number) => timesOf(day, week),
     })),
-    scheduleConfig.value,
     takenCourseIds.value,
     now.value,
   ),

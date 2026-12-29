@@ -10,6 +10,12 @@ import type {
 } from '@/modules/schedule/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
+import {
+  dayOfPage,
+  onlyWeek,
+  pageBeside,
+  pageOf,
+} from '@/modules/schedule/utils/schedulePages';
 import { freeAbWeek } from '@/modules/schedule/utils/abWeeks';
 import {
   buildScheduleLayout,
@@ -28,18 +34,14 @@ import ScheduleGrid from '@/modules/schedule/components/ScheduleGrid.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
 
 const { t } = useI18n();
-const {
-  scheduleConfig: displayScheduleConfig,
-  formatDayName,
-  getDisplayName,
-} = useScheduleDisplay();
+const { formatDayName, getDisplayName } = useScheduleDisplay();
 
 const props = defineProps<{
   lessons: Lesson[];
   /** The weekdays shown. They stay the same: other ones need a schedule of their own. */
   days: readonly number[];
   subjects?: ScheduleSubject[];
-  scheduleConfig?: ScheduleConfig;
+  config: ScheduleConfig;
   selectedLessonIds?: ReadonlySet<string>;
   /** The empty field a lesson is being added in. */
   activeField?: { day: number; slot: number } | null;
@@ -52,10 +54,6 @@ const props = defineProps<{
 /** The day a phone shows; today at first, unless one is given. */
 const shownDay = defineModel<number>('day');
 
-const activeScheduleConfig = computed(
-  () => props.scheduleConfig ?? displayScheduleConfig.value,
-);
-
 const emit = defineEmits<{
   (e: 'select-lesson', lesson: Lesson, event?: MouseEvent): void;
   (e: 'select-day', day: number, event?: MouseEvent): void;
@@ -65,7 +63,7 @@ const emit = defineEmits<{
 }>();
 
 const layout = computed(() =>
-  buildScheduleLayout(activeScheduleConfig.value, props.days),
+  buildScheduleLayout(() => props.config, props.days),
 );
 
 const dayLayouts = computed(
@@ -73,7 +71,7 @@ const dayLayouts = computed(
     new Map(
       props.days.map((day) => [
         day,
-        buildScheduleLayout(activeScheduleConfig.value, [day]),
+        buildScheduleLayout(() => props.config, [day]),
       ]),
     ),
 );
@@ -176,11 +174,15 @@ const onAddToGroup = (group: Lesson[]) => {
 const isActiveField = (day: number, slot: number) =>
   props.activeField?.day === day && props.activeField.slot === slot;
 
-const dayPager = useSchedulePager(props.days.length);
+const dayPager = useSchedulePager((page, direction) =>
+  pageBeside(page, direction, onlyWeek(props.days)),
+);
 const { showPage, selectedPage } = dayPager;
-const firstIndex = props.days.indexOf(shownDay.value ?? weekdayOf(new Date()));
-showPage(Math.max(firstIndex, 0));
-watch(selectedPage, (page) => (shownDay.value = props.days[page]));
+const firstShown = shownDay.value ?? weekdayOf(new Date());
+showPage(
+  pageOf(0, props.days.includes(firstShown) ? firstShown : props.days[0]!),
+);
+watch(selectedPage, (page) => (shownDay.value = dayOfPage(page)));
 </script>
 
 <template>

@@ -19,7 +19,9 @@ import {
   type ScheduleSettingsPage,
 } from '@/modules/groups/utils/routes';
 import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState.vue';
-import { timetableQuery } from '@/modules/schedule/utils/scheduleQueries';
+import { wholeScheduleQuery } from '@/modules/schedule/utils/scheduleQueries';
+import { timetableOn } from '@/modules/schedule/utils/timetables';
+import { isoDate } from '@/modules/schedule/utils/weekday';
 import GroupSettingsScheduleAbWeeks from './GroupSettingsScheduleAbWeeks.vue';
 import GroupSettingsScheduleCalendar from './GroupSettingsScheduleCalendar.vue';
 import GroupSettingsScheduleChanges from './GroupSettingsScheduleChanges.vue';
@@ -32,12 +34,15 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
-const { checkPermission } = useGroups();
+const { activeGroup, checkPermission } = useGroups();
 
-const timetable = useQuery(timetableQuery(groupId));
+const schedule = useQuery(wholeScheduleQuery(groupId));
 /** Without A and B weeks, only who can turn them on is told about them. */
 const showsAbWeeks = computed(
-  () => checkPermission('edit_schedule') || !!timetable.data.value?.abWeeks,
+  () =>
+    checkPermission('edit_schedule') ||
+    (!!schedule.data.value &&
+      timetableOn(schedule.data.value, isoDate(new Date())).hasAbWeeks),
 );
 
 const pages = computed<
@@ -78,7 +83,9 @@ const pages = computed<
   },
   {
     id: 'days-off',
-    label: t('schedule.days_off.title'),
+    label: activeGroup.value?.scheduleConfig.shortDay
+      ? t('schedule.days_off.title_with_short_days')
+      : t('schedule.days_off.title'),
     icon: markRaw(CalendarOff),
     content: markRaw(GroupSettingsScheduleDaysOff),
   },
@@ -106,7 +113,7 @@ const needsSchedule = shownPageId !== 'days-off';
  */
 const hasSchedule = ref<boolean | undefined>(needsSchedule ? undefined : true);
 watch(
-  [timetable.data, timetable.isFetching, timetable.isLoadingError],
+  [schedule.data, schedule.isFetching, schedule.isLoadingError],
   ([data, isFetching, isLoadingError]) => {
     if (hasSchedule.value !== undefined) return;
     // The pages report a failed load themselves.

@@ -8,6 +8,10 @@ import type {
 import type { SchedulePager } from '@/modules/schedule/composables/useSchedulePager';
 import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
+import {
+  onlyWeek,
+  type SchoolDaysOf,
+} from '@/modules/schedule/utils/schedulePages';
 
 import ScheduleDayTrack from './ScheduleDayTrack.vue';
 import ScheduleStartTimeColumn from './ScheduleStartTimeColumn.vue';
@@ -15,11 +19,12 @@ import ScheduleDayHeader from './ScheduleDayHeader.vue';
 
 const props = withDefaults(
   defineProps<{
-    /** The schedule pages through dates; setup screens show a single weekly template. */
     pager: SchedulePager;
     singleDay?: boolean;
-    /** The weekdays shown; the group's school days by default. */
+    /** The weekdays a weekly template shows; the group's school days by default. */
     days?: readonly number[];
+    /** The school days of each week where the grid pages through dates instead. */
+    schoolDaysOf?: SchoolDaysOf;
     /** The shown week side by side, sharing its rows. */
     layout: ScheduleLayout;
     /** A day on its own, as a phone shows it; the week's rows by default. */
@@ -88,6 +93,9 @@ defineSlots<{
 
 const { days: groupDays, formatDayName } = useScheduleDisplay();
 const shownDays = computed(() => props.days ?? groupDays.value);
+const pagedDaysOf = computed(
+  () => props.schoolDaysOf ?? onlyWeek(shownDays.value),
+);
 const isPhone = useIsPhoneViewport();
 const { y: scrollY } = useWindowScroll();
 const isScrolled = computed(() => scrollY.value > 0);
@@ -132,7 +140,8 @@ function onDayClick(day: number, event: MouseEvent) {
   <ScheduleDayTrack
     v-if="singleDay || isPhone"
     :pager="pager"
-    :days="shownDays"
+    :school-days-of="pagedDaysOf"
+    :spans-weeks="!!schoolDaysOf"
     :tab-label="tabLabelOf"
     :tab-caption="tabCaption"
     :tab-aria-label="dayHeading"

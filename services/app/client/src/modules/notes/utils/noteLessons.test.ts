@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AbWeeks, Lesson, Substitution } from '@/modules/schedule/types';
-import { DEFAULT_SCHEDULE_CONFIG } from '@/modules/schedule/utils/slotTimes';
+import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
 import {
   currentOccurrence,
   isSameLesson,
@@ -37,6 +37,11 @@ const schedule = (
   changes: Substitution[] = [],
   abWeeks: AbWeeks | null = null,
 ): OccurrenceSchedule => ({
+  ...scheduleOfGroup(null),
+  timetables: scheduleOfGroup(null).timetables.map((timetable) => ({
+    ...timetable,
+    hasAbWeeks: abWeeks !== null,
+  })),
   lessons,
   abWeeks,
   substitutionsOfWeek: (weekStart) =>
@@ -139,32 +144,21 @@ describe('currentOccurrence', () => {
     const later = lesson({ id: 'later', day: 3, slot: 5 });
 
     expect(
-      currentOccurrence(
-        schedule([earlier, on, later]),
-        DEFAULT_SCHEDULE_CONFIG,
-        NOW,
-      )?.lessonId,
+      currentOccurrence(schedule([earlier, on, later]), NOW)?.lessonId,
     ).toBe('on');
   });
 
   it('falls back to the last lesson today that has started', () => {
     const earlier = lesson({ id: 'earlier', day: 3, slot: 1 });
-    expect(
-      currentOccurrence(schedule([earlier]), DEFAULT_SCHEDULE_CONFIG, NOW)
-        ?.lessonId,
-    ).toBe('earlier');
+    expect(currentOccurrence(schedule([earlier]), NOW)?.lessonId).toBe(
+      'earlier',
+    );
   });
 
   it('finds nothing before the first lesson or on another day', () => {
     const later = lesson({ id: 'later', day: 3, slot: 5 });
     const yesterday = lesson({ id: 'yesterday', day: 2, slot: 1 });
-    expect(
-      currentOccurrence(
-        schedule([later, yesterday]),
-        DEFAULT_SCHEDULE_CONFIG,
-        NOW,
-      ),
-    ).toBeNull();
+    expect(currentOccurrence(schedule([later, yesterday]), NOW)).toBeNull();
   });
 
   it('skips Dalton lessons and narrows to a subject when asked', () => {
@@ -184,11 +178,9 @@ describe('currentOccurrence', () => {
     const math = lesson({ id: 'math', day: 3, slot: 1 });
 
     const occurrences = schedule([dalton, english, math]);
+    expect(currentOccurrence(occurrences, NOW)?.lessonId).toBe('english');
     expect(
-      currentOccurrence(occurrences, DEFAULT_SCHEDULE_CONFIG, NOW)?.lessonId,
-    ).toBe('english');
-    expect(
-      currentOccurrence(occurrences, DEFAULT_SCHEDULE_CONFIG, NOW, {
+      currentOccurrence(occurrences, NOW, {
         subjectId: 'math',
         courseId: null,
       })?.lessonId,
@@ -205,7 +197,6 @@ describe('latestStartedOccurrence', () => {
   ) => {
     const occurrence = latestStartedOccurrence(
       schedule(lessons, changes),
-      DEFAULT_SCHEDULE_CONFIG,
       math,
       now,
       4,

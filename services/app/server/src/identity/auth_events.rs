@@ -1,6 +1,7 @@
-//! What the authorization server announces about sessions and sign-in
-//! methods, from its stream on the event broker. An ended session ends its
-//! web session here as well, and every open screen of the account updates.
+//! What the authorization server announces about sessions, sign-in methods
+//! and addresses, from its stream on the event broker. An ended session ends
+//! its web session here as well, a changed address is copied, and every open
+//! screen of the account updates.
 //! A lost event costs nothing lasting: an ended web session still ends at its
 //! next refresh.
 //!
@@ -9,14 +10,14 @@
 
 use crate::{
     common::event_consumer::{self, EventHandler, Subscription},
-    identity::{ended_sessions, web_session},
+    identity::{client::AuthServerClient, ended_sessions, users, web_session},
     realtime::event::{AccountTopic, AdminUserTopic, Notice, publish},
     state::AppState,
 };
 use chrono::{DateTime, Utc};
 use serde::Deserialize;
 use sqlx::PgPool;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -58,6 +59,9 @@ pub enum AuthChange {
     /// How the account signs in changed: a password, a passkey, a Google
     /// link, two-factor authentication or its recovery codes.
     SignInMethodsChanged(AccountRef),
+    /// The account's email address changed. Whoever keeps a copy of it asks
+    /// for the new one.
+    EmailChanged(AccountRef),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, ToSchema)]
@@ -78,7 +82,7 @@ impl AuthChange {
     fn user_id(&self) -> Uuid {
         match self {
             Self::SessionStarted(session) | Self::SessionEnded(session) => session.user_id,
-            Self::SignInMethodsChanged(account) => account.user_id,
+            Self::SignInMethodsChanged(account) | Self::EmailChanged(account) => account.user_id,
         }
     }
 }
@@ -89,12 +93,14 @@ pub fn spawn(state: &AppState) {
         SUBSCRIPTION,
         AuthEventHandler {
             db: state.db.clone(),
+            auth_server: state.auth_server.clone(),
         },
     );
 }
 
 struct AuthEventHandler {
     db: PgPool,
+    auth_server: AuthServerClient,
 }
 
 impl EventHandler for AuthEventHandler {
@@ -118,8 +124,23 @@ impl EventHandler for AuthEventHandler {
             .await?;
         }
         tx.commit().await?;
+
+        for user_id in changed_addresses(&events) {
+            users::refresh_email(&self.db, &self.auth_server, user_id).await?;
+        }
         Ok(())
     }
+}
+
+/// Every account whose address changed, once.
+fn changed_addresses(events: &[AuthEvent]) -> BTreeSet<Uuid> {
+    events
+        .iter()
+        .filter_map(|event| match &event.change {
+            Announced::Known(AuthChange::EmailChanged(account)) => Some(account.user_id),
+            _ => None,
+        })
+        .collect()
 }
 
 /// Every account the events concern, once, with the sessions of it that
@@ -175,7 +196,7 @@ mod tests {
                 user_id: Uuid::from_u128(3),
             })),
             AuthEvent {
-                change: Announced::Unknown(serde_json::json!({ "type": "emailChanged" })),
+                change: Announced::Unknown(serde_json::json!({ "type": "nameChanged" })),
                 ..event(AuthChange::SessionEnded(session(4, 40)))
             },
         ];
@@ -194,8 +215,27 @@ mod tests {
     }
 
     #[test]
+    fn a_changed_address_is_copied_once_per_account() {
+        let changed = |user: u128| {
+            event(AuthChange::EmailChanged(AccountRef {
+                user_id: Uuid::from_u128(user),
+            }))
+        };
+        let events = [
+            changed(2),
+            event(AuthChange::SessionStarted(session(1, 10))),
+            changed(2),
+        ];
+
+        assert_eq!(
+            changed_addresses(&events),
+            BTreeSet::from([Uuid::from_u128(2)])
+        );
+    }
+
+    #[test]
     fn an_unknown_change_still_reads_as_an_event() {
-        let json = r#"{"id":"00000000-0000-0000-0000-000000000001","occurredAt":"2026-10-24T12:00:00Z","change":{"type":"emailChanged","userId":"00000000-0000-0000-0000-000000000002"}}"#;
+        let json = r#"{"id":"00000000-0000-0000-0000-000000000001","occurredAt":"2026-10-24T12:00:00Z","change":{"type":"nameChanged","userId":"00000000-0000-0000-0000-000000000002"}}"#;
         let event: AuthEvent = serde_json::from_str(json).unwrap();
         assert!(matches!(event.change, Announced::Unknown(_)));
     }

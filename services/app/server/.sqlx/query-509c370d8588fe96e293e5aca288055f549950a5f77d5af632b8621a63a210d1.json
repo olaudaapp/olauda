@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO timetable_lessons\n               (timetable_id, lesson_id, tenant_id, slot, duration, room, ab_week)\n           SELECT $1, t.id, $2, t.slot, t.duration, t.room, t.ab_week\n           FROM UNNEST($3::uuid[], $4::int4[], $5::int4[], $6::text[], $7::text[])\n                AS t(id, slot, duration, room, ab_week)\n           ON CONFLICT (timetable_id, lesson_id) DO UPDATE SET\n               slot = EXCLUDED.slot,\n               duration = EXCLUDED.duration,\n               room = EXCLUDED.room,\n               ab_week = EXCLUDED.ab_week",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray",
+        "Int4Array",
+        "Int4Array",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "509c370d8588fe96e293e5aca288055f549950a5f77d5af632b8621a63a210d1"
+}

@@ -71,15 +71,24 @@ pub(super) fn last_day_of(year: i32) -> AppResult<NaiveDate> {
     NaiveDate::from_ymd_opt(year, 12, 31).ok_or_else(|| AppError::bad_request("Unknown year."))
 }
 
-/// The name of a day off whose days are in order and near enough to matter.
-fn checked_name(dto: &SaveDayOffDto, this_year: i32) -> AppResult<DisplayName> {
+/// Refuses days that end before they start or are too far off to matter.
+pub fn ensure_near_and_in_order(
+    first: NaiveDate,
+    last: NaiveDate,
+    this_year: i32,
+) -> AppResult<()> {
     let is_near = |date: NaiveDate| (date.year() - this_year).abs() <= HOLIDAY_YEARS_AROUND_NOW;
-    if dto.start_date > dto.end_date {
-        return Err(AppError::bad_request("A day off ends before it starts."));
+    if first > last {
+        return Err(AppError::bad_request("The days end before they start."));
     }
-    if !is_near(dto.start_date) || !is_near(dto.end_date) {
-        return Err(AppError::bad_request("The day off is too far from today."));
+    if !is_near(first) || !is_near(last) {
+        return Err(AppError::bad_request("The days are too far from today."));
     }
+    Ok(())
+}
+
+fn checked_name(dto: &SaveDayOffDto, this_year: i32) -> AppResult<DisplayName> {
+    ensure_near_and_in_order(dto.start_date, dto.end_date, this_year)?;
     DisplayName::parse(&dto.name, DAY_OFF_NAME_MAX_CHARS, "name")
 }
 

@@ -21,6 +21,13 @@
     ]
   },
   {
+    "id": "kept",
+    "title": "How long tasks stay",
+    "blocks": [
+      "Tasks and schedule changes are deleted one year after their date, in Abitur groups after two years. Under **Group Settings → General**, you can choose a shorter time."
+    ]
+  },
+  {
     "id": "dalton",
     "title": "Dalton",
     "blocks": [

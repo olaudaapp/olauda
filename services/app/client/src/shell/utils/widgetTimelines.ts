@@ -2,12 +2,7 @@ import type { RouteLocationNamedRaw } from 'vue-router';
 import { localizedName } from '@/common/utils/localizedName';
 import { formatTimeOfDay } from '@/common/utils/timeOfDay';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
-import type {
-  Holiday,
-  ScheduleConfig,
-  Substitution,
-  Timetable,
-} from '@/modules/schedule/types';
+import type { Holiday, Schedule, Substitution } from '@/modules/schedule/types';
 import {
   daysBetween,
   holidayOn,
@@ -17,6 +12,7 @@ import { lessonDisplayName } from '@/modules/schedule/utils/lesson';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
 import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
+import { timesOn } from '@/modules/schedule/utils/timetables';
 import {
   addDays,
   DAYS_PER_WEEK,
@@ -268,8 +264,7 @@ export interface WidgetWeek {
 
 export function scheduleTimeline(
   context: WidgetContext,
-  timetable: Timetable,
-  config: ScheduleConfig,
+  schedule: Schedule,
   weeks: readonly WidgetWeek[],
   holidays: readonly Holiday[],
   exams: readonly WidgetExam[] = [],
@@ -282,13 +277,13 @@ export function scheduleTimeline(
   });
   const events = weeks
     .flatMap(({ monday, changes }) =>
-      lessonsOfWeek(timetable, monday, changes).flatMap((lesson) => {
+      lessonsOfWeek(schedule, monday, changes).flatMap((lesson) => {
         if (lesson.cancelled || lesson.outsideCourseSelection) return [];
         // Lessons on a day turned off are kept, unseen, until it is back.
         if (!schoolDays.includes(lesson.day)) return [];
         const date = isoDate(addDays(parseIsoDate(monday), lesson.day - 1));
         if (date < today || holidayOn(holidays, date)) return [];
-        const { start, end } = lessonMinutes(config, lesson);
+        const { start, end } = lessonMinutes(timesOn(schedule, date), lesson);
         return [
           {
             date,

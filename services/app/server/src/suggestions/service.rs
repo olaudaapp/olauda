@@ -17,13 +17,12 @@ use crate::{
         role::{MemberRole, Role},
     },
     error::{AppError, AppResult},
-    group::dto::ScheduleConfigDto,
     holidays::{dto::HolidayDto, service::HolidayService},
     items::category::{ItemCategory, ItemType},
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
     schedule::{
-        dto::{ScheduleDto, SubstitutionDto},
-        service::ScheduleService,
+        dto::SubstitutionDto,
+        service::{GroupSchedule, ScheduleService},
         timetable::{monday_of, weeks_between},
     },
     state::AppState,
@@ -62,28 +61,26 @@ pub struct SuggestionService {
 struct Member {
     /// `None` for a superadmin looking into a group they do not belong to.
     role: Option<MemberRole>,
-    config: ScheduleConfigDto,
     /// The time in the group's time zone.
     now: NaiveDateTime,
     subjects_with_courses: Vec<Uuid>,
     dismissed_in_a_row: i64,
 }
 
-/// The group's timetable, with what changes in it from one day to another.
-struct Timetable {
-    schedule: ScheduleDto,
+/// The group's schedule, with what changes in it from one day to another.
+struct Schedule {
+    regular: GroupSchedule,
     subs: Vec<SubstitutionDto>,
     /// `None` when they could not be looked up.
     holidays: Option<Vec<HolidayDto>>,
 }
 
-impl Timetable {
-    fn school_days<'a>(&'a self, config: &'a ScheduleConfigDto) -> SchoolDays<'a> {
+impl Schedule {
+    fn school_days(&self) -> SchoolDays<'_> {
         SchoolDays {
-            lessons: &self.schedule.lessons,
-            ab_weeks: self.schedule.ab_weeks.as_ref(),
+            lessons: &self.regular.lessons,
+            timetables: &self.regular.timetables,
             subs: &self.subs,
-            config,
             holidays: self.holidays.as_deref().unwrap_or_default(),
         }
     }
@@ -126,13 +123,13 @@ impl SuggestionService {
         let member = self.member(tenant_id, user_id).await?;
         let today = member.now.date();
         let now = member.now.time();
-        let (courses, timetable, missed_today) = tokio::try_join!(
+        let (courses, schedule, missed_today) = tokio::try_join!(
             self.member_courses(tenant_id, user_id, &member),
-            self.timetable(tenant_id, today, days_after(today, MAX_DAYS_TO_NEXT_LESSON)),
+            self.schedule(tenant_id, today, days_after(today, MAX_DAYS_TO_NEXT_LESSON)),
             self.is_recap_day(tenant_id, user_id, today),
         )?;
-        let school = timetable.school_days(&member.config);
-        let lessons = member_lessons(&school.lessons_on(today), &courses, &school);
+        let school = schedule.school_days();
+        let lessons = member_lessons(today, &courses, &school);
 
         // Muted members have no say in what the group adds. Without the
         // holidays, a lesson might be asked about that never took place.
@@ -140,7 +137,7 @@ impl SuggestionService {
             && !missed_today
             && tc.ensure_not_muted().is_ok()
             && member.dismissed_in_a_row < DISMISSALS_BEFORE_PAUSE
-            && timetable.holidays.is_some();
+            && schedule.holidays.is_some();
         let homework_question = if asks {
             self.homework_question(tenant_id, user_id, &school, &lessons, today, now)
                 .await?
@@ -184,16 +181,16 @@ impl SuggestionService {
         }
 
         let first_day = days_before(date, MAX_DAYS_TO_NEXT_LESSON);
-        let (courses, timetable) = tokio::try_join!(
+        let (courses, schedule) = tokio::try_join!(
             self.member_courses(tenant_id, user_id, &member),
-            self.timetable(tenant_id, first_day, date),
+            self.schedule(tenant_id, first_day, date),
         )?;
         // Without the holidays, the lesson before may never have taken place.
-        if timetable.holidays.is_none() {
+        if schedule.holidays.is_none() {
             return Ok(UNKNOWN);
         }
-        let school = timetable.school_days(&member.config);
-        let lessons = member_lessons(&school.lessons_on(date), &courses, &school);
+        let school = schedule.school_days();
+        let lessons = member_lessons(date, &courses, &school);
         let Some(lesson) = lessons
             .iter()
             .find(|lesson| lesson.lesson.id == lesson_id)
@@ -250,12 +247,12 @@ impl SuggestionService {
         }
 
         let last_day = days_after(date, MAX_DAYS_TO_NEXT_LESSON);
-        let (courses, timetable) = tokio::try_join!(
+        let (courses, schedule) = tokio::try_join!(
             self.member_courses(tenant_id, user_id, &member),
-            self.timetable(tenant_id, date, last_day),
+            self.schedule(tenant_id, date, last_day),
         )?;
-        let school = timetable.school_days(&member.config);
-        let lessons = member_lessons(&school.lessons_on(date), &courses, &school);
+        let school = schedule.school_days();
+        let lessons = member_lessons(date, &courses, &school);
         let lesson = lessons
             .iter()
             .find(|lesson| lesson.lesson.id == dto.lesson_id)
@@ -481,8 +478,7 @@ impl SuggestionService {
 
     async fn member(&self, tenant_id: Uuid, user_id: Uuid) -> AppResult<Member> {
         let row = sqlx::query!(
-            r#"SELECT g.schedule_config,
-                      (now() AT TIME ZONE g.time_zone) AS "now!",
+            r#"SELECT (now() AT TIME ZONE g.time_zone) AS "now!",
                       g.owner_id = u.id AS "is_owner!",
                       (SELECT ur.role_id FROM user_roles ur
                        WHERE ur.user_id = u.id AND ur.tenant_id = g.id) AS "role_id?",
@@ -510,7 +506,6 @@ impl SuggestionService {
                 .role_id
                 .and_then(|id| Role::from_db_id(i64::from(id)))
                 .map(|role| MemberRole::resolve(role, row.is_owner)),
-            config: ScheduleConfigDto::from_stored(row.schedule_config),
             now: row.now,
             subjects_with_courses: row.subjects_with_courses,
             dismissed_in_a_row: row.dismissed_in_a_row,
@@ -540,14 +535,14 @@ impl SuggestionService {
         ))
     }
 
-    async fn timetable(
+    async fn schedule(
         &self,
         tenant_id: Uuid,
         first_day: NaiveDate,
         last_day: NaiveDate,
-    ) -> AppResult<Timetable> {
-        let (schedule, subs, holidays) = tokio::join!(
-            self.schedules.get_schedule(tenant_id, None),
+    ) -> AppResult<Schedule> {
+        let (regular, subs, holidays) = tokio::join!(
+            self.schedules.group_schedule(tenant_id),
             self.schedules.get_subs(
                 tenant_id,
                 weeks_between(monday_of(first_day), monday_of(last_day))
@@ -555,8 +550,8 @@ impl SuggestionService {
             self.holidays_between(tenant_id, first_day, last_day),
         );
 
-        Ok(Timetable {
-            schedule: schedule?,
+        Ok(Schedule {
+            regular: regular?,
             subs: subs?,
             holidays,
         })

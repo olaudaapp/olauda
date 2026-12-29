@@ -3,8 +3,8 @@
 
 use crate::common::cloudinary::ResourceType;
 pub use crate::identity::service_api::{
-    EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset, RecoveryCodeRecord,
-    SecurityEventEntry, Session,
+    EmailChange, EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset,
+    RecoveryCodeRecord, SecurityEventEntry, Session,
 };
 pub use crate::security_settings::dto::ConnectedAgentDto;
 use chrono::{DateTime, NaiveDate, Utc};
@@ -78,6 +78,7 @@ pub struct Account {
 pub struct GroupsExport {
     pub memberships: Vec<Membership>,
     pub courses: Vec<CourseChoice>,
+    pub past_courses: Vec<PastCourseChoice>,
     pub bans: Vec<GroupBan>,
     pub mutes: Vec<GroupMute>,
     pub invites: Vec<GroupInvite>,
@@ -108,6 +109,17 @@ pub struct CourseChoice {
     pub course: String,
     pub course_type: Option<String>,
     pub enrolled_at: DateTime<Utc>,
+}
+
+/// A course the person took until a day, before they took others. Its name is
+/// gone once the group deleted it.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PastCourseChoice {
+    pub group_id: Uuid,
+    pub subject: Option<String>,
+    pub course: Option<String>,
+    pub taken_until: NaiveDate,
 }
 
 #[derive(Debug, Serialize)]
@@ -372,6 +384,7 @@ pub struct SecurityExport {
     pub events: Vec<SecurityEventEntry>,
     pub password_resets: Vec<PasswordReset>,
     pub email_verifications: Vec<EmailVerification>,
+    pub email_changes: Vec<EmailChange>,
 }
 
 /// An app installation registered for notifications. Its address and key let

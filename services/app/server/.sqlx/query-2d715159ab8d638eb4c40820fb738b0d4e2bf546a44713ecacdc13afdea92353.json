@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO lessons\n               (id, tenant_id, day, subject_id, course_id, is_dalton,\n                former_subject_name, former_course_name, former_course_id)\n           SELECT t.id, $1, t.day, t.subject_id,\n                  CASE WHEN former.former_course_id IS NULL THEN t.course_id END,\n                  t.is_dalton,\n                  former.former_subject_name, former.former_course_name, former.former_course_id\n           FROM UNNEST($2::uuid[], $3::int4[], $4::uuid[], $5::uuid[], $6::bool[], $7::uuid[])\n                AS t(id, day, subject_id, course_id, is_dalton, former_id)\n           LEFT JOIN lessons former ON former.id = t.former_id AND former.tenant_id = $1\n           ON CONFLICT (id) DO UPDATE SET\n               day = EXCLUDED.day,\n               subject_id = EXCLUDED.subject_id,\n               course_id = EXCLUDED.course_id,\n               is_dalton = EXCLUDED.is_dalton,\n               former_subject_name = EXCLUDED.former_subject_name,\n               former_course_name = EXCLUDED.former_course_name,\n               former_course_id = EXCLUDED.former_course_id\n           WHERE lessons.tenant_id = EXCLUDED.tenant_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Int4Array",
+        "UuidArray",
+        "UuidArray",
+        "BoolArray",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2d715159ab8d638eb4c40820fb738b0d4e2bf546a44713ecacdc13afdea92353"
+}

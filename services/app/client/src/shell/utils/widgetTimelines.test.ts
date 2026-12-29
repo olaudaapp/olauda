@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { Holiday, Lesson, Substitution } from '@/modules/schedule/types';
+import type {
+  Holiday,
+  Lesson,
+  Schedule,
+  Substitution,
+} from '@/modules/schedule/types';
 import { DEFAULT_SCHEDULE_CONFIG } from '@/modules/schedule/utils/slotTimes';
+import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
 import { DEFAULT_SCHOOL_DAYS } from '@/modules/schedule/utils/weekday';
 import {
   holidayTimeline,
@@ -112,7 +118,18 @@ const lesson: Lesson = {
   subjectName: 'Mathematics',
   isDalton: false,
 };
-const everyWeek = (lessons: Lesson[]) => ({ lessons, abWeeks: null });
+/** The same lessons and times on every day there is. */
+const everyWeek = (
+  lessons: Lesson[],
+  changes: Partial<Schedule['timetables'][number]> = {},
+): Schedule => ({
+  ...scheduleOfGroup(null),
+  timetables: scheduleOfGroup(null).timetables.map((timetable) => ({
+    ...timetable,
+    ...changes,
+  })),
+  lessons,
+});
 const change: Substitution = {
   id: 'sub',
   lessonId: 'math',
@@ -128,17 +145,21 @@ describe('schedule timeline', () => {
   it('updates at the exact lesson boundaries with personal changes and weekday breaks', () => {
     const { entries, timeZone } = scheduleTimeline(
       context,
-      everyWeek([
-        lesson,
-        { ...lesson, id: 'other', outsideCourseSelection: true },
-        { ...lesson, id: 'music', slot: 3 },
-        { ...lesson, id: 'english', slot: 4 },
-      ]),
-      {
-        ...DEFAULT_SCHEDULE_CONFIG,
-        startTime: '08:00',
-        dayBreaks: { 5: { 1: 5, 2: 15 } },
-      },
+      everyWeek(
+        [
+          lesson,
+          { ...lesson, id: 'other', outsideCourseSelection: true },
+          { ...lesson, id: 'music', slot: 3 },
+          { ...lesson, id: 'english', slot: 4 },
+        ],
+        {
+          config: {
+            ...DEFAULT_SCHEDULE_CONFIG,
+            startTime: '08:00',
+            dayBreaks: { 5: { 1: 5, 2: 15 } },
+          },
+        },
+      ),
       [
         {
           monday: '2026-03-23',
@@ -170,7 +191,6 @@ describe('schedule timeline', () => {
     const { entries } = scheduleTimeline(
       { ...context, schoolDays: [1, 6] },
       everyWeek([lesson, { ...lesson, id: 'art', day: 6 }]),
-      DEFAULT_SCHEDULE_CONFIG,
       [{ monday: '2026-03-23', changes: [] }],
       [],
     );
@@ -183,10 +203,9 @@ describe('schedule timeline', () => {
     const { entries } = scheduleTimeline(
       context,
       {
-        lessons: [{ ...lesson, abWeek: 'B' }],
+        ...everyWeek([{ ...lesson, abWeek: 'B' }], { hasAbWeeks: true }),
         abWeeks: [{ from: '2026-03-23', week: 'A' }],
       },
-      DEFAULT_SCHEDULE_CONFIG,
       [
         { monday: '2026-03-23', changes: [] },
         { monday: '2026-03-30', changes: [] },
@@ -200,7 +219,6 @@ describe('schedule timeline', () => {
     const { entries } = scheduleTimeline(
       context,
       everyWeek([{ ...lesson, day: 1 }]),
-      DEFAULT_SCHEDULE_CONFIG,
       [
         { monday: '2026-03-23', changes: [] },
         { monday: '2026-03-30', changes: [] },
@@ -221,13 +239,12 @@ describe('schedule around holidays', () => {
   const timeline = (
     today: string,
     lessons: Lesson[],
-    exams?: Parameters<typeof scheduleTimeline>[5],
+    exams?: Parameters<typeof scheduleTimeline>[4],
     holidays = [holiday],
   ) =>
     scheduleTimeline(
       { ...context, today },
       everyWeek(lessons),
-      { ...DEFAULT_SCHEDULE_CONFIG, startTime: '08:00' },
       weeks,
       holidays,
       exams,

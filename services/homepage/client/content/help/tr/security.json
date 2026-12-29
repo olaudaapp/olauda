@@ -8,6 +8,20 @@
     ]
   },
   {
+    "id": "email",
+    "title": "E-posta adresini değiştir",
+    "blocks": [
+      {
+        "steps": [
+          "**Hesap ayarları → Hesap** sayfasını aç ve **E-posta adresini değiştir** seçeneğini seç.",
+          "Kimliğini onayla, sonra yeni adresini gir.",
+          "Yeni adrese gönderilen 6 haneli kodu gir."
+        ]
+      },
+      "Bundan sonra yeni adresle oturum açarsın. Cihazlarında oturumun açık kalır ve eski adresine bir bildirim gider."
+    ]
+  },
+  {
     "id": "passkeys",
     "title": "Şifresiz oturum aç",
     "blocks": [

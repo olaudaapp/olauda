@@ -2,6 +2,7 @@ use super::access;
 use crate::{
     auth::{
         dto::*,
+        email_change,
         email_code::{self, Issuance},
         email_verification::{self, SignUp},
         password_attempts, security_notice,
@@ -28,6 +29,7 @@ use crate::{
     state::AppState,
 };
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
+use chrono::{DateTime, Utc};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
@@ -538,6 +540,125 @@ impl AuthService {
             .await
     }
 
+    /// Mails the code that confirms `email` as the account's new address. An
+    /// address that already has an account gets a note saying so instead: the
+    /// answer, the limits and the wrong codes stay the same, so nobody learns
+    /// who has an account.
+    pub async fn request_email_change(
+        &self,
+        user_id: Uuid,
+        session_id: Uuid,
+        email: &str,
+    ) -> AppResult<()> {
+        let email = email.to_lowercase();
+
+        let account = sqlx::query!(
+            r#"SELECT email, language FROM accounts WHERE id = $1"#,
+            user_id
+        )
+        .fetch_optional(&self.db)
+        .await?
+        .ok_or(AppError::TokenExpired)?;
+
+        if account.email == email {
+            return Err(AuthFailure::EmailUnchanged.into());
+        }
+
+        let code = match email_change::issue(&self.db, user_id, session_id, &email).await? {
+            Issuance::Issued(code) => code,
+            Issuance::Throttled { retry_after } => {
+                return Err(AppError::EmailCodeThrottled { retry_after });
+            }
+        };
+
+        let owner_language =
+            sqlx::query_scalar!(r#"SELECT language FROM accounts WHERE email = $1"#, email)
+                .fetch_optional(&self.db)
+                .await?;
+
+        match owner_language {
+            Some(language) => {
+                self.email
+                    .send_email_in_use(&email, Locale::from_stored(Some(&language)))
+                    .await?
+            }
+            None => {
+                let locale = Locale::from_stored(Some(&account.language));
+                self.email
+                    .send_email_change_email(&email, locale, &code)
+                    .await?
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Gives the account the address its code was mailed to. Whoever reads
+    /// the old address can no longer reset the password, so its reset codes
+    /// and tokens end, and it is told about the change.
+    pub async fn change_email(
+        &self,
+        user_id: Uuid,
+        session_id: Uuid,
+        email: &str,
+        code: &EmailCode,
+        client: &ClientInfo,
+    ) -> AppResult<()> {
+        let email = email.to_lowercase();
+        email_change::redeem(&self.db, user_id, session_id, &email, code).await?;
+
+        let mut tx = self.db.begin().await?;
+
+        let former = sqlx::query!(
+            r#"SELECT email, language FROM accounts WHERE id = $1 FOR UPDATE"#,
+            user_id
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(AppError::TokenExpired)?;
+
+        sqlx::query!(
+            r#"UPDATE accounts SET email = $2, email_changed_at = now() WHERE id = $1"#,
+            user_id,
+            email
+        )
+        .execute(&mut *tx)
+        .await
+        // Another account may have taken the address since the code was sent.
+        .map_err(|e| match e.as_database_error() {
+            Some(db) if db.is_unique_violation() => {
+                AppError::from(AuthFailure::EmailAlreadyRegistered)
+            }
+            _ => AppError::Database(e),
+        })?;
+
+        sqlx::query!(
+            r#"UPDATE password_resets SET used = true WHERE email = $1 AND used = false"#,
+            former.email
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        SecurityEvent::new(SecurityEventKind::EmailChanged)
+            .user(user_id)
+            .actor(user_id)
+            .client(client)
+            .record(&mut *tx)
+            .await?;
+
+        tx.commit().await?;
+
+        security_notice::notify_former_address(
+            &self.email,
+            user_id,
+            former.email,
+            Locale::from_stored(Some(&former.language)),
+            SecurityNotice::EmailChanged,
+        );
+
+        Ok(())
+    }
+
     pub async fn forgot_password(&self, email: &str, client: &ClientInfo) -> AppResult<()> {
         let email = email.to_lowercase();
 
@@ -577,8 +698,8 @@ impl AuthService {
 
         email_code::redeem(&self.db, &email, code).await?;
 
-        let current_hash = sqlx::query_scalar!(
-            r#"SELECT password_hash FROM accounts WHERE email = $1"#,
+        let account = sqlx::query!(
+            r#"SELECT password_hash, email_changed_at FROM accounts WHERE email = $1"#,
             email
         )
         .fetch_optional(&self.db)
@@ -589,7 +710,7 @@ impl AuthService {
             .jwt
             .sign_password_reset(
                 &email,
-                password_fingerprint(current_hash.as_deref()),
+                password_fingerprint(account.password_hash.as_deref(), account.email_changed_at),
                 PASSWORD_RESET_TTL,
             )
             .map_err(|e| AppError::internal(e.to_string()))?;
@@ -717,14 +838,16 @@ impl AuthService {
         let email = claims.email.to_lowercase();
 
         let user = sqlx::query!(
-            r#"SELECT id, password_hash FROM accounts WHERE email = $1"#,
+            r#"SELECT id, password_hash, email_changed_at FROM accounts WHERE email = $1"#,
             email
         )
         .fetch_optional(&self.db)
         .await?
         .ok_or_else(invalid_token)?;
 
-        if password_fingerprint(user.password_hash.as_deref()) != claims.password_fingerprint {
+        let fingerprint =
+            password_fingerprint(user.password_hash.as_deref(), user.email_changed_at);
+        if fingerprint != claims.password_fingerprint {
             return Err(invalid_token());
         }
 
@@ -1011,12 +1134,22 @@ pub fn clear_mfa_pending_cookie() -> Cookie<'static> {
 }
 
 /// Identifies the password a reset token replaces without exposing it: once
-/// the password changes, the fingerprint and with it the token stop matching.
-fn password_fingerprint(password_hash: Option<&str>) -> String {
+/// the password or the account's address changes, the fingerprint and with it
+/// the token stop matching.
+fn password_fingerprint(
+    password_hash: Option<&str>,
+    email_changed_at: Option<DateTime<Utc>>,
+) -> String {
+    let changed_at = email_changed_at.map(|at| at.timestamp_micros().to_be_bytes());
     hex::encode(
         Sha256::new()
             .chain_update(b"password-reset\0")
             .chain_update(password_hash.unwrap_or_default())
+            .chain_update(
+                changed_at
+                    .as_ref()
+                    .map_or(&[][..], |bytes| bytes.as_slice()),
+            )
             .finalize(),
     )
 }
@@ -1027,10 +1160,22 @@ mod tests {
 
     #[test]
     fn the_fingerprint_changes_with_the_password() {
-        let first = password_fingerprint(Some("$argon2id$first"));
+        let first = password_fingerprint(Some("$argon2id$first"), None);
 
-        assert_eq!(first, password_fingerprint(Some("$argon2id$first")));
-        assert_ne!(first, password_fingerprint(Some("$argon2id$second")));
-        assert_ne!(first, password_fingerprint(None));
+        assert_eq!(first, password_fingerprint(Some("$argon2id$first"), None));
+        assert_ne!(first, password_fingerprint(Some("$argon2id$second"), None));
+        assert_ne!(first, password_fingerprint(None, None));
+    }
+
+    #[test]
+    fn the_fingerprint_changes_with_the_address() {
+        let changed =
+            |at| password_fingerprint(Some("$argon2id$first"), DateTime::from_timestamp(at, 0));
+
+        assert_ne!(
+            password_fingerprint(Some("$argon2id$first"), None),
+            changed(1)
+        );
+        assert_ne!(changed(1), changed(2));
     }
 }

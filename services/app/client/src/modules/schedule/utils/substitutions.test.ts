@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Lesson, Substitution, Timetable } from '@/modules/schedule/types';
+import type { Lesson, Schedule, Substitution } from '@/modules/schedule/types';
 import { lessonsOfWeek } from './substitutions';
+import { scheduleOfGroup } from './timetables';
 
 function lesson(id: string, extra: Partial<Lesson> = {}): Lesson {
   return {
@@ -29,7 +30,10 @@ function sub(
 }
 
 const MONDAY = '2024-01-01';
-const everyWeek = (lessons: Lesson[]) => ({ lessons, abWeeks: null });
+const everyWeek = (lessons: Lesson[]): Schedule => ({
+  ...scheduleOfGroup(null),
+  lessons,
+});
 
 describe('lessonsOfWeek', () => {
   it('keeps unchanged lessons and their original', () => {
@@ -72,18 +76,56 @@ describe('lessonsOfWeek', () => {
   });
 
   it('leaves out the lessons of the other of A and B weeks', () => {
-    const timetable: Timetable = {
-      lessons: [
-        lesson('every'),
-        lesson('a', { abWeek: 'A' }),
-        lesson('b', { abWeek: 'B' }),
-      ],
-      abWeeks: [{ from: MONDAY, week: 'A' }],
-    };
+    const schedule = everyWeek([
+      lesson('every'),
+      lesson('a', { abWeek: 'A' }),
+      lesson('b', { abWeek: 'B' }),
+    ]);
     const ids = (monday: string) =>
-      lessonsOfWeek(timetable, monday, []).map(({ id }) => id);
+      lessonsOfWeek(
+        {
+          ...schedule,
+          timetables: schedule.timetables.map((timetable) => ({
+            ...timetable,
+            hasAbWeeks: true,
+          })),
+          abWeeks: [{ from: MONDAY, week: 'A' }],
+        },
+        monday,
+        [],
+      ).map(({ id }) => id);
 
     expect(ids(MONDAY)).toEqual(['every', 'a']);
     expect(ids('2024-01-08')).toEqual(['every', 'b']);
+  });
+
+  it('has the lessons of each day as its timetable has them', () => {
+    // Another timetable from Wednesday, 3 January on.
+    const schedule = everyWeek([
+      lesson('monday'),
+      lesson('tuesday', { day: 2, validUntil: '2024-01-02' }),
+      lesson('moved', { day: 4, slot: 1, validUntil: '2024-01-02' }),
+      lesson('moved', { day: 4, slot: 5, validFrom: '2024-01-03' }),
+      lesson('friday', { day: 5, validFrom: '2024-01-03' }),
+    ]);
+    const found = (monday: string, subs: Substitution[] = []) =>
+      lessonsOfWeek(schedule, monday, subs).map(({ id, slot }) => [id, slot]);
+
+    expect(found('2023-12-25')).toEqual([
+      ['monday', 1],
+      ['tuesday', 1],
+      ['moved', 1],
+    ]);
+    expect(found(MONDAY)).toEqual([
+      ['monday', 1],
+      ['tuesday', 1],
+      ['moved', 5],
+      ['friday', 1],
+    ]);
+    expect(found('2024-01-08')).toEqual([
+      ['monday', 1],
+      ['moved', 5],
+      ['friday', 1],
+    ]);
   });
 });

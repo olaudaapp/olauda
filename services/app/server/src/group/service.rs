@@ -5,6 +5,7 @@ use crate::{
         cloudinary::{Cloudinary, Delivery},
         extractors::TenantContext,
         group_type::GroupType,
+        kept_days::KeptDays,
         link_preview::LinkPreview,
         locale::Locale,
         names::DisplayName,
@@ -72,6 +73,10 @@ pub(crate) fn role_from_db(id: i32) -> AppResult<Role> {
     Role::from_db_id(id.into()).ok_or_else(|| AppError::internal(format!("Unknown role id {id}")))
 }
 
+fn kept_days_from_db(days: i32) -> AppResult<KeptDays> {
+    KeptDays::try_from(days).map_err(AppError::internal)
+}
+
 pub struct CreateGroupParams<'a> {
     pub user_id: Uuid,
     pub group_name: &'a DisplayName,
@@ -89,6 +94,7 @@ struct Membership {
     owner_id: Uuid,
     schedule_config: Value,
     school_days: Vec<i32>,
+    kept_days: i32,
     avatar_public_id: Option<String>,
     permissions: Value,
     group_type: GroupType,
@@ -227,6 +233,13 @@ impl GroupService {
         let group_name_str = group.name;
 
         sqlx::query!(
+            r#"INSERT INTO timetables (tenant_id) VALUES ($1)"#,
+            group_id
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        sqlx::query!(
             r#"INSERT INTO user_roles (user_id, role_id, tenant_id) VALUES ($1, $2, $3)"#,
             user_id,
             Role::Admin.db_id_i32(),
@@ -288,6 +301,7 @@ impl GroupService {
                     role,
                     schedule_config: ScheduleConfigDto::from_stored(g.schedule_config),
                     school_days: SchoolDays::from_stored(g.school_days),
+                    kept_days: kept_days_from_db(g.kept_days)?,
                     avatar_url: g
                         .avatar_public_id
                         .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
@@ -323,7 +337,10 @@ impl GroupService {
     async fn memberships(&self, user_id: Uuid) -> AppResult<Vec<Membership>> {
         Ok(sqlx::query_as!(
             Membership,
-            r#"SELECT g.id, g.name, g.owner_id, g.schedule_config, g.school_days, avatar.public_id AS "avatar_public_id?",
+            r#"SELECT g.id, g.name, g.owner_id, current.schedule_config,
+                      school_days_from_today(g.id) AS "school_days!",
+                      kept_days_of(g.group_type, g.kept_days) AS "kept_days!",
+                      avatar.public_id AS "avatar_public_id?",
                       g.permissions, g.group_type AS "group_type: GroupType", g.dalton_enabled,
                       g.ai_processing, g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
                       ur.role_id, ur.done_course_setup, ur.personalized, ur.notifications,
@@ -336,6 +353,8 @@ impl GroupService {
                           AS "offers_course_choice!"
                FROM user_roles ur
                JOIN groups g ON g.id = ur.tenant_id
+               JOIN timetables current
+                   ON current.id = timetable_on(g.id, (now() AT TIME ZONE g.time_zone)::date)
                LEFT JOIN assets avatar ON avatar.id = g.avatar_id
                WHERE ur.user_id = $1
                ORDER BY ur.assigned_at"#,
@@ -349,8 +368,9 @@ impl GroupService {
     /// which therefore is missing from their status list.
     pub async fn get_group(&self, tc: &TenantContext) -> AppResult<GroupSummaryDto> {
         let g = sqlx::query!(
-            r#"SELECT g.name AS "name!", g.schedule_config AS "schedule_config!",
-                      g.school_days AS "school_days!",
+            r#"SELECT g.name AS "name!", current.schedule_config AS "schedule_config!",
+                      school_days_from_today(g.id) AS "school_days!",
+                      kept_days_of(g.group_type, g.kept_days) AS "kept_days!",
                       avatar.public_id AS "avatar_public_id?",
                       g.group_type AS "group_type!: GroupType", g.dalton_enabled AS "dalton_enabled!",
                       g.ai_processing AS "ai_processing!", g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
@@ -364,6 +384,8 @@ impl GroupService {
                           WHERE s.tenant_id = g.id AND s.category <> 'core'
                       ) AS "offers_course_choice!"
                FROM groups g
+               JOIN timetables current
+                   ON current.id = timetable_on(g.id, (now() AT TIME ZONE g.time_zone)::date)
                LEFT JOIN assets avatar ON avatar.id = g.avatar_id
                LEFT JOIN user_roles ur ON ur.tenant_id = g.id AND ur.user_id = $2
                WHERE g.id = $1"#,
@@ -381,6 +403,7 @@ impl GroupService {
             role: tc.tenant_role,
             schedule_config: ScheduleConfigDto::from_stored(g.schedule_config),
             school_days: SchoolDays::from_stored(g.school_days),
+            kept_days: kept_days_from_db(g.kept_days)?,
             avatar_url: g
                 .avatar_public_id
                 .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),

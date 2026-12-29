@@ -21,6 +21,13 @@
     ]
   },
   {
+    "id": "kept",
+    "title": "Combien de temps les tâches restent",
+    "blocks": [
+      "Les tâches et les changements d’horaire sont supprimés un an après leur date, ou deux ans dans les groupes de type Abitur. Sous **Paramètres du groupe → Général**, tu peux choisir une durée plus courte."
+    ]
+  },
+  {
     "id": "dalton",
     "title": "Dalton",
     "blocks": [

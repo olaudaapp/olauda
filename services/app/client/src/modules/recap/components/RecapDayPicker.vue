@@ -13,6 +13,7 @@ import {
   isoDate,
   mondayOf,
   parseIsoDate,
+  WEEKDAYS,
   weeksBetween,
 } from '@/modules/schedule/utils/weekday';
 
@@ -20,6 +21,8 @@ const props = defineProps<{
   /** The days picked, in order, as YYYY-MM-DD. */
   days: readonly string[];
   now: Date;
+  /** Whether a date has school on its weekday; the others are left out. */
+  hasSchoolOn: (date: string) => boolean;
   /** Whether a day can be picked: a school day that is over. */
   isAvailable: (date: string) => boolean;
 }>();
@@ -27,14 +30,17 @@ const props = defineProps<{
 const emit = defineEmits<{ toggle: [date: string] }>();
 
 const { t, locale } = useI18n();
-const { days: schoolDays, formatDayInitials } = useScheduleDisplay();
+const { formatDayInitials } = useScheduleDisplay();
 
 /** Swipes a week at a time like the schedule's days, up to this week. */
 const firstMonday = addDays(
   mondayOf(props.now),
   -RECAP_WEEKS_BACK * DAYS_PER_WEEK,
 );
-const pager = useSchedulePager(RECAP_WEEKS_BACK + 1);
+const pager = useSchedulePager((page, direction) => {
+  const beside = page + direction;
+  return beside >= 0 && beside <= RECAP_WEEKS_BACK ? beside : null;
+});
 const { activePage, selectedPage, incomingPage, settling } = pager;
 
 const pageOf = (date: string) =>
@@ -63,6 +69,9 @@ const bindTrack = (el: Element | ComponentPublicInstance | null) => {
 const dateOf = (page: number, day: number) =>
   addDays(firstMonday, page * DAYS_PER_WEEK + day - 1);
 
+const schoolDaysOf = (page: number) =>
+  WEEKDAYS.filter((day) => props.hasSchoolOn(isoDate(dateOf(page, day))));
+
 const today = computed(() => isoDate(props.now));
 
 const dayNumberFormat = computed(
@@ -81,7 +90,7 @@ const weeks = computed(() =>
   [...new Set([activePage.value, incomingPage.value ?? activePage.value])].map(
     (page) => ({
       page,
-      days: schoolDays.value.map((day) => {
+      days: schoolDaysOf(page).map((day) => {
         const date = dateOf(page, day);
         const iso = isoDate(date);
         return {
@@ -99,8 +108,9 @@ const weeks = computed(() =>
 
 /** A week running into the next month names both, shortened to stay on one line. */
 const monthLabel = computed(() => {
-  const start = dateOf(selectedPage.value, schoolDays.value[0]!);
-  const end = dateOf(selectedPage.value, schoolDays.value.at(-1)!);
+  const page = selectedPage.value;
+  const start = dateOf(page, schoolDaysOf(page)[0] ?? 1);
+  const end = dateOf(page, schoolDaysOf(page).at(-1) ?? DAYS_PER_WEEK);
   return new Intl.DateTimeFormat(locale.value, {
     month: start.getMonth() === end.getMonth() ? 'long' : 'short',
     year: 'numeric',
@@ -152,7 +162,7 @@ function toggle(date: string) {
           class="grid auto-cols-fr grid-flow-col pb-1 select-none"
         >
           <span
-            v-for="day in schoolDays"
+            v-for="day in schoolDaysOf(selectedPage)"
             :key="day"
             class="text-center type-caption font-medium"
           >

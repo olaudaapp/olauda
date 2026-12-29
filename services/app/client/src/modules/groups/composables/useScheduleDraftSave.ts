@@ -3,7 +3,10 @@ import {
   missingSubjectNames,
   withSubjectIds,
 } from '@/modules/groups/utils/draftLessons';
-import type { useGroupScheduleAdmin } from './useGroupScheduleAdmin';
+import type {
+  SavedSchedule,
+  useGroupScheduleAdmin,
+} from './useGroupScheduleAdmin';
 import type { EditableScheduleDraft } from './useScheduleDraft';
 import type { useSubjectAdmin } from './useSubjectAdmin';
 
@@ -23,7 +26,8 @@ export function useScheduleDraftSave(
 
   async function addMissingSubjects() {
     const known = [...subjects.value];
-    for (const name of missingSubjectNames(draft.lessons.value, known)) {
+    const { lessons, saved } = draft;
+    for (const name of missingSubjectNames(lessons.value, known, saved.value)) {
       const subject = await createSubject(name);
       if (!subject) return null;
       known.push(subject);
@@ -31,16 +35,23 @@ export function useScheduleDraftSave(
     return known;
   }
 
-  /** Whether the draft was saved; what went wrong is reported. */
-  async function save(): Promise<boolean> {
-    if (saving.value) return false;
+  /** The id of the timetable it is saved in; null if it was not, which is reported. */
+  async function save(
+    target: Pick<SavedSchedule, 'timetableId' | 'startsOn'>,
+  ): Promise<string | null> {
+    if (saving.value) return null;
     saving.value = true;
     try {
       const known = await addMissingSubjects();
       return (
-        known !== null &&
+        known &&
         (await saveSchedule({
-          lessons: withSubjectIds(draft.lessons.value, known),
+          ...target,
+          lessons: withSubjectIds(
+            draft.lessons.value,
+            known,
+            draft.saved.value,
+          ),
           config: draft.config.value,
           schoolDays: draft.schoolDays.value,
           abWeeks: draft.abWeeks.value,

@@ -2,6 +2,7 @@ import type {
   Lesson,
   ScheduleBreaks,
   ScheduleConfig,
+  ShortDayTimes,
 } from '@/modules/schedule/types';
 import { breaksOn } from './breaks';
 import { lessonLastSlot, lessonSpan } from './lesson';
@@ -21,7 +22,15 @@ export const DEFAULT_SCHEDULE_CONFIG: Readonly<ScheduleConfig> = {
 };
 
 export function scheduleConfigOrDefault(
-  config: Partial<ScheduleConfig> | null | undefined,
+  config:
+    | (Partial<Omit<ScheduleConfig, 'shortDay'>> & {
+        shortDay?:
+          | (Omit<ShortDayTimes, 'breaks'> &
+              Partial<Pick<ShortDayTimes, 'breaks'>>)
+          | null;
+      })
+    | null
+    | undefined,
 ): ScheduleConfig {
   return {
     startTime: config?.startTime ?? DEFAULT_SCHEDULE_CONFIG.startTime,
@@ -30,6 +39,9 @@ export function scheduleConfigOrDefault(
       config?.lessonDurationMins ?? DEFAULT_SCHEDULE_CONFIG.lessonDurationMins,
     breaks: config?.breaks ?? DEFAULT_SCHEDULE_CONFIG.breaks,
     dayBreaks: config?.dayBreaks ?? DEFAULT_SCHEDULE_CONFIG.dayBreaks,
+    shortDay: config?.shortDay
+      ? { ...config.shortDay, breaks: config.shortDay.breaks ?? {} }
+      : null,
   };
 }
 

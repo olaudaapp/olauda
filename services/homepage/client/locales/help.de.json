@@ -237,8 +237,8 @@
       },
       "security": {
         "title": "Sicher anmelden",
-        "description": "Passwort ändern, Passkeys und Zwei-Faktor-Authentifizierung nutzen und Geräte prüfen.",
-        "keywords": "passwort vergessen zurücksetzen passkey 2fa authenticator code wiederherstellung google apple geräte abmelden gehackt login"
+        "description": "Passwort oder E-Mail-Adresse ändern, Passkeys und Zwei-Faktor-Authentifizierung nutzen und Geräte prüfen.",
+        "keywords": "passwort e-mail-adresse ändern vergessen zurücksetzen passkey 2fa authenticator code wiederherstellung google apple geräte abmelden gehackt login"
       },
       "preferences": {
         "title": "Sprache, Design und Mitteilungen",

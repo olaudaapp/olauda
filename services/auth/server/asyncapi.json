@@ -106,6 +106,29 @@
               }
             ],
             "description": "How the account signs in changed: a password, a passkey, a Google\nlink, two-factor authentication or its recovery codes."
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef",
+                "description": "The account's email address changed. Whoever keeps a copy of it asks\nfor the new one."
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "emailChanged"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "The account's email address changed. Whoever keeps a copy of it asks\nfor the new one."
           }
         ]
       },

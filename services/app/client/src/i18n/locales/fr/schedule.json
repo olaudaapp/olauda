@@ -173,6 +173,7 @@
   },
   "days_off": {
     "title": "Jours de congé",
+    "title_with_short_days": "Jours de congé et horaires réduits",
     "new": "Nouveau jour de congé",
     "edit": "Modifier le jour de congé",
     "no_school": "Pas de cours",
@@ -186,6 +187,7 @@
       "empty": "Les jours fériés et les vacances scolaires de ta région apparaissent ici une fois la région du groupe définie."
     },
     "fields": {
+      "kind": "Type",
       "name": {
         "label": "Nom",
         "placeholder": "Journée pédagogique"
@@ -273,6 +275,57 @@
     "day_follows_standard": "Le {day} utilise les pauses standard. Les modifications ici s’appliquent uniquement au {day}.",
     "day_has_own_breaks": "Le {day} a ses propres pauses."
   },
+  "timetables": {
+    "new": "Nouvel emploi du temps",
+    "options": {
+      "current": "Actuel",
+      "from": "À partir du {date}",
+      "until": "Jusqu’au {date}"
+    },
+    "start": {
+      "title": "À partir de quand les modifications s’appliquent-elles ?",
+      "options": {
+        "today": {
+          "label": "À partir d’aujourd’hui",
+          "description": "Les jours passés restent comme ils étaient."
+        },
+        "date": {
+          "label": "À partir d’un autre jour",
+          "description": "Avant ce jour, rien ne change."
+        },
+        "correction": {
+          "label": "Depuis le début",
+          "description": "Corrige aussi tous les jours depuis cette date."
+        }
+      },
+      "next": "L’emploi du temps suivant commence le {date} et reste tel quel."
+    },
+    "move": {
+      "description": "D’ici là, l’emploi du temps précédent s’applique."
+    },
+    "fields": {
+      "first_day": "Premier jour"
+    },
+    "confirm_delete": {
+      "title": "Supprimer l’emploi du temps ?",
+      "description": "L’emploi du temps précédent s’applique alors à ses jours."
+    }
+  },
+  "short_days": {
+    "title": "Horaires réduits",
+    "value": "Horaires réduits",
+    "description": "Certains jours, les heures de cours peuvent être plus courtes, par exemple en cas de forte chaleur.",
+    "new": "Nouveaux horaires réduits",
+    "edit": "Modifier les horaires réduits",
+    "turned_off": {
+      "current": "L’emploi du temps actuel n’a pas d’horaires réduits. Ils s’activent dans « Horaires et pauses ».",
+      "from": "L’emploi du temps à partir du {date} n’a pas d’horaires réduits. Ils s’y activent dans « Horaires et pauses »."
+    },
+    "confirm_delete": {
+      "title": "Supprimer les horaires réduits ?",
+      "description": "Les horaires habituels s’appliquent de nouveau ces jours-là."
+    }
+  },
   "actions": {
     "previous_week": "Semaine précédente",
     "next_week": "Semaine suivante",
@@ -282,6 +335,7 @@
     "edit_change": "Modifier le changement d’horaire",
     "show_past_changes": "Afficher les changements passés",
     "edit_days_off": "Modifier les jours de congé",
+    "choose_short_days": "Choisir les jours",
     "set_region": "Définir la région",
     "add_task": "Ajouter une tâche",
     "add_note": "Ajouter une note",
@@ -292,6 +346,7 @@
     "delete_lesson": "Supprimer l’heure de cours",
     "delete_lessons": "Supprimer les heures de cours",
     "save_changes": "Enregistrer les modifications",
+    "change_timetable_start": "Modifier la date de début",
     "undo": "Annuler",
     "redo": "Rétablir",
     "edit_times": "Modifier les horaires",
@@ -315,11 +370,16 @@
     "load_holidays": "Impossible de charger les vacances.",
     "load_days_off": "Impossible de charger les jours de congé.",
     "save": "Impossible d’enregistrer l’emploi du temps. Aucune modification n’a été appliquée.",
+    "change_timetable_start": "Impossible de modifier la date de début.",
+    "delete_timetable": "Impossible de supprimer l’emploi du temps.",
+    "timetable_replaced": "Un autre emploi du temps s’applique désormais. Tes modifications n’ont pas été enregistrées.",
     "save_ab_weeks": "Impossible d’enregistrer les semaines A/B.",
     "save_change": "Impossible d’enregistrer le changement.",
     "delete_change": "Impossible de supprimer le changement.",
     "save_day_off": "Impossible d’enregistrer le jour de congé.",
     "delete_day_off": "Impossible de supprimer le jour de congé.",
+    "save_short_days": "Impossible d’enregistrer les horaires réduits.",
+    "delete_short_days": "Impossible de supprimer les horaires réduits.",
     "change_holiday": "Impossible de modifier le jour férié ou les vacances.",
     "import_image": "Impossible de lire l’emploi du temps depuis l’image.",
     "import_unsupported": "Sélectionne une image de l’emploi du temps.",

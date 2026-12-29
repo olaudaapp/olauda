@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT done_course_setup AND taken_courses(user_id, tenant_id) = $3 AS \"same!\"\n               FROM user_roles WHERE user_id = $1 AND tenant_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "same!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "48fab9032492be3c96d05b7bbf4115d9c3ee552ef6ecaf77c29016aaf6d12fae"
+}

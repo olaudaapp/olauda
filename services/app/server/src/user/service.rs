@@ -9,11 +9,12 @@ use crate::{
     error::{AppError, AppResult},
     items::completions,
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
+    schedule::past_courses::keep_past_courses,
     state::AppState,
 };
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
 /// What a request changes about how others see the user; the rest stays.
@@ -289,6 +290,20 @@ impl UserService {
             }
         }
 
+        let taken: HashMap<Uuid, Uuid> = courses.iter().copied().collect();
+        let stays_the_same = sqlx::query_scalar!(
+            r#"SELECT done_course_setup AND taken_courses(user_id, tenant_id) = $3 AS "same!"
+               FROM user_roles WHERE user_id = $1 AND tenant_id = $2"#,
+            user_id,
+            tenant_id,
+            json!(taken)
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        if stays_the_same == Some(false) {
+            keep_past_courses(&mut tx, tenant_id, &[user_id]).await?;
+        }
+
         sqlx::query!(
             r#"UPDATE user_roles SET done_course_setup = true
                WHERE user_id = $1 AND tenant_id = $2"#,
@@ -347,6 +362,7 @@ impl UserService {
     pub async fn reset_setup(&self, user_id: Uuid, tenant_id: Uuid) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
+        keep_past_courses(&mut tx, tenant_id, &[user_id]).await?;
         sqlx::query!(
             r#"UPDATE user_roles SET done_course_setup = false
                WHERE user_id = $1 AND tenant_id = $2"#,

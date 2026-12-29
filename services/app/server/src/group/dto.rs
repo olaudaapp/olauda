@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -10,6 +10,7 @@ use crate::holidays::dto::HolidayRegionDto;
 
 use crate::common::{
     group_type::{CourseType, GroupType, SubjectCategory},
+    kept_days::KeptDays,
     link_token::LinkToken,
     locale::Locale,
     patch,
@@ -40,9 +41,11 @@ pub struct GroupSummaryDto {
     pub name: String,
     pub owner_id: Uuid,
     pub role: Role,
+    /// The times of today's timetable. Native apps from before a schedule had
+    /// a history read them; the others take each day's from `TimetablesDto`.
     pub schedule_config: ScheduleConfigDto,
     /// The weekdays the group has school on, from 1 for Monday to 7 for
-    /// Sunday, in order.
+    /// Sunday, in order: under today's timetable or one still to come.
     pub school_days: SchoolDays,
     pub avatar_url: Option<String>,
     /// Resolved against the defaults, so clients never need to know them.
@@ -52,6 +55,8 @@ pub struct GroupSummaryDto {
     /// Whether Google Gemini may process what members who allow it add. Without
     /// it, files are stored as they are and no AI feature works in the group.
     pub ai_processing: bool,
+    /// For how long the group keeps its tasks and schedule changes.
+    pub kept_days: KeptDays,
     /// Where the group's school is, which decides its holidays; unknown if unset.
     pub holiday_region: Option<HolidayRegionDto>,
     /// IANA name of the zone where the group's days begin and end, such as when
@@ -280,8 +285,12 @@ pub struct UpdateGroupSettingsDto {
     pub group_type: Option<GroupType>,
     pub dalton_enabled: Option<bool>,
     pub ai_processing: Option<bool>,
-    /// The weekdays the group has school on. Lessons on a day left out are
-    /// kept, unseen, until it is a school day again.
+    /// Two years only for a group of the upper school. What is older is
+    /// deleted within a day.
+    pub kept_days: Option<KeptDays>,
+    /// The weekdays the group has school on, in today's timetable and every
+    /// later one. Lessons on a day left out are kept, unseen, until it is a
+    /// school day again.
     pub school_days: Option<SchoolDays>,
     /// `null` forgets where the group is, so its schedule shows no holidays.
     #[serde(default, deserialize_with = "patch::nullable")]
@@ -292,12 +301,20 @@ pub struct UpdateGroupSettingsDto {
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ReplaceScheduleDto {
+    /// The timetable that was edited. Native apps from before a schedule had a
+    /// history leave it out: they edit today's, and what they save holds from
+    /// today on.
+    pub timetable_id: Option<Uuid>,
+    /// The day from which the lessons and times hold, as a timetable of their
+    /// own in place of the edited one. Without it, they correct the edited one
+    /// itself, on all of its days.
+    pub starts_on: Option<NaiveDate>,
     pub lessons: Vec<ScheduleLessonDto>,
     pub schedule_config: ScheduleConfigDto,
-    /// Left out, the group keeps its school days.
+    /// Left out, the timetable keeps its school days.
     pub school_days: Option<SchoolDays>,
-    /// `null` turns A and B weeks off. Left out, the group keeps them as they
-    /// are.
+    /// `null` turns A and B weeks off. Left out, the timetable keeps them as
+    /// they are.
     #[serde(default, deserialize_with = "patch::nullable")]
     #[schema(value_type = Option<AbWeeks>)]
     pub ab_weeks: Option<Option<AbWeeks>>,
@@ -314,6 +331,19 @@ pub struct ScheduleTimesDto {
     #[serde(default, deserialize_with = "patch::nullable")]
     #[schema(value_type = Option<AbWeeks>)]
     pub ab_weeks: Option<Option<AbWeeks>>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SavedScheduleDto {
+    /// The timetable the lessons are in: a new one, or the edited one.
+    pub timetable_id: Uuid,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct MoveTimetableDto {
+    pub starts_on: NaiveDate,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -347,7 +377,7 @@ pub struct ScheduleLessonDto {
 }
 
 /// When the school day starts and how its slots and breaks are laid out.
-#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ScheduleConfigDto {
     /// `HH:MM`
@@ -360,6 +390,35 @@ pub struct ScheduleConfigDto {
     /// The days whose breaks differ, each with all of its breaks.
     #[serde(default)]
     pub day_breaks: BTreeMap<i32, BTreeMap<i32, i32>>,
+    /// The times of a short day; none in a group without short days.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub short_day: Option<ShortDayTimesDto>,
+}
+
+/// When the same periods start and end on a short day, such as in a heat wave.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ShortDayTimesDto {
+    /// `HH:MM`
+    pub start_time: String,
+    pub lesson_duration_mins: i32,
+    /// Minutes of break after a slot.
+    #[serde(default)]
+    pub breaks: BTreeMap<i32, i32>,
+}
+
+impl ShortDayTimesDto {
+    /// The configuration as it is on a short day, whichever weekday that is.
+    pub fn applied_to(&self, config: &ScheduleConfigDto) -> ScheduleConfigDto {
+        ScheduleConfigDto {
+            start_time: self.start_time.clone(),
+            total_slots: config.total_slots,
+            lesson_duration_mins: self.lesson_duration_mins,
+            breaks: self.breaks.clone(),
+            day_breaks: BTreeMap::new(),
+            short_day: None,
+        }
+    }
 }
 
 impl Default for ScheduleConfigDto {
@@ -371,6 +430,7 @@ impl Default for ScheduleConfigDto {
             lesson_duration_mins: 45,
             breaks: BTreeMap::new(),
             day_breaks: BTreeMap::new(),
+            short_day: None,
         }
     }
 }

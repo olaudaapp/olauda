@@ -48,6 +48,8 @@ pub fn group_router() -> OpenApiRouter<AppState> {
         .routes(routes!(update_subject, delete_subject))
         .routes(routes!(create_course).layer(rate_limit::content_creation()))
         .routes(routes!(update_course, delete_course))
+        .routes(routes!(get_timetables_admin))
+        .routes(routes!(move_timetable, delete_timetable))
         .routes(routes!(get_schedule_admin))
         .routes(
             routes!(replace_schedule_admin).layer(DefaultBodyLimit::max(SCHEDULE_BODY_LIMIT_BYTES)),

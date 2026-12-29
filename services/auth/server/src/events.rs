@@ -48,6 +48,9 @@ pub enum AuthChange {
     /// How the account signs in changed: a password, a passkey, a Google
     /// link, two-factor authentication or its recovery codes.
     SignInMethodsChanged(AccountRef),
+    /// The account's email address changed. Whoever keeps a copy of it asks
+    /// for the new one.
+    EmailChanged(AccountRef),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -172,7 +175,8 @@ mod tests {
         }
     }
 
-    /// The triggers of 0007_event_outbox.sql build the payloads in SQL.
+    /// The triggers of 0007_event_outbox.sql and 0016_email_change.sql build
+    /// the payloads in SQL.
     #[test]
     fn the_outbox_payloads_are_changes() {
         let user = "00000000-0000-0000-0000-000000000001";
@@ -204,6 +208,10 @@ mod tests {
                 r#"{{"type": "signInMethodsChanged", "userId": "{user}"}}"#
             )),
             AuthChange::SignInMethodsChanged(AccountRef { user_id })
+        );
+        assert_eq!(
+            parse(format!(r#"{{"type": "emailChanged", "userId": "{user}"}}"#)),
+            AuthChange::EmailChanged(AccountRef { user_id })
         );
     }
 }

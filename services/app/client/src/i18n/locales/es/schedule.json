@@ -173,6 +173,7 @@
   },
   "days_off": {
     "title": "Días libres",
+    "title_with_short_days": "Días libres y horario reducido",
     "new": "Nuevo día libre",
     "edit": "Editar día libre",
     "no_school": "Sin clases",
@@ -186,6 +187,7 @@
       "empty": "Los feriados y las vacaciones escolares de tu región aparecen aquí después de definir la región del grupo."
     },
     "fields": {
+      "kind": "Tipo",
       "name": {
         "label": "Nombre",
         "placeholder": "Jornada pedagógica"
@@ -273,6 +275,57 @@
     "day_follows_standard": "El {day} usa los descansos estándar. Los cambios aquí se aplican solo al {day}.",
     "day_has_own_breaks": "El {day} tiene sus propios descansos."
   },
+  "timetables": {
+    "new": "Nuevo horario",
+    "options": {
+      "current": "Actual",
+      "from": "Desde el {date}",
+      "until": "Hasta el {date}"
+    },
+    "start": {
+      "title": "¿Desde cuándo rigen los cambios?",
+      "options": {
+        "today": {
+          "label": "Desde hoy",
+          "description": "Los días pasados quedan como estaban."
+        },
+        "date": {
+          "label": "Desde otro día",
+          "description": "Antes de ese día, todo queda como está."
+        },
+        "correction": {
+          "label": "Desde el principio",
+          "description": "Corrige también todos los días desde entonces."
+        }
+      },
+      "next": "El {date} empieza el siguiente horario, que queda como está."
+    },
+    "move": {
+      "description": "Hasta entonces rige el horario anterior."
+    },
+    "fields": {
+      "first_day": "Primer día"
+    },
+    "confirm_delete": {
+      "title": "¿Eliminar horario?",
+      "description": "En sus días pasa a regir el horario anterior."
+    }
+  },
+  "short_days": {
+    "title": "Horario reducido",
+    "value": "Horario reducido",
+    "description": "Algunos días las clases pueden durar menos, por ejemplo cuando hace mucho calor.",
+    "new": "Nuevo horario reducido",
+    "edit": "Editar horario reducido",
+    "turned_off": {
+      "current": "En el horario actual, el horario reducido está desactivado. Se activa en “Horas y descansos”.",
+      "from": "En el horario desde el {date}, el horario reducido está desactivado. Se activa ahí, en “Horas y descansos”."
+    },
+    "confirm_delete": {
+      "title": "¿Eliminar horario reducido?",
+      "description": "Esos días vuelven a regir las horas habituales."
+    }
+  },
   "actions": {
     "previous_week": "Semana anterior",
     "next_week": "Semana siguiente",
@@ -282,6 +335,7 @@
     "edit_change": "Editar cambio de horario",
     "show_past_changes": "Mostrar cambios anteriores",
     "edit_days_off": "Editar días libres",
+    "choose_short_days": "Elegir días",
     "set_region": "Definir región",
     "add_task": "Agregar tarea",
     "add_note": "Agregar apunte",
@@ -292,6 +346,7 @@
     "delete_lesson": "Eliminar clase",
     "delete_lessons": "Eliminar clases",
     "save_changes": "Guardar cambios",
+    "change_timetable_start": "Cambiar fecha de inicio",
     "undo": "Deshacer",
     "redo": "Rehacer",
     "edit_times": "Cambiar horas",
@@ -315,11 +370,16 @@
     "load_holidays": "No se pudieron cargar las vacaciones.",
     "load_days_off": "No se pudieron cargar los días libres.",
     "save": "No se pudo guardar el horario. No se aplicó ningún cambio.",
+    "change_timetable_start": "No se pudo cambiar la fecha de inicio.",
+    "delete_timetable": "No se pudo eliminar el horario.",
+    "timetable_replaced": "Ahora rige otro horario. Tus cambios no se guardaron.",
     "save_ab_weeks": "No se pudieron guardar las semanas A/B.",
     "save_change": "No se pudo guardar el cambio.",
     "delete_change": "No se pudo eliminar el cambio.",
     "save_day_off": "No se pudo guardar el día libre.",
     "delete_day_off": "No se pudo eliminar el día libre.",
+    "save_short_days": "No se pudo guardar el horario reducido.",
+    "delete_short_days": "No se pudo eliminar el horario reducido.",
     "change_holiday": "No se pudo cambiar el feriado o las vacaciones.",
     "import_image": "No se pudo leer el horario de la imagen.",
     "import_unsupported": "Selecciona una imagen del horario.",

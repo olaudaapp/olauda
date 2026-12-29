@@ -1,11 +1,12 @@
 import type {
   Lesson,
+  Schedule,
   ScheduleSubject,
   Substitution,
-  Timetable,
 } from '@/modules/schedule/types';
-import { abWeekOf, takesPlaceIn } from './abWeeks';
+import { takesPlaceIn } from './abWeeks';
 import { findLessonSubject } from './lesson';
+import { abWeekOn, datesOfWeek, isInEffect } from './timetables';
 
 const isSet = <T>(value: T | null | undefined | ''): value is T =>
   value !== null && value !== undefined && value !== '';
@@ -60,18 +61,31 @@ function latestSubstitutionByLesson(
 }
 
 /**
- * The lessons of the week starting on `monday`, without those of the other of
- * A and B weeks and with the week's changes applied; each keeps its original.
+ * The lessons of the week starting on `monday` as the timetable of each day
+ * has them, without those of the other of A and B weeks and with the week's
+ * changes applied; each keeps its original.
  */
 export function lessonsOfWeek(
-  { lessons, abWeeks }: Timetable,
+  schedule: Pick<Schedule, 'timetables' | 'lessons' | 'abWeeks'>,
   monday: string,
   subs: readonly Substitution[],
 ): Lesson[] {
-  const week = abWeekOf(abWeeks, monday);
+  const days = new Map(
+    [...datesOfWeek(monday)].map(([day, date]) => [
+      day,
+      { date, abWeek: abWeekOn(schedule, date) },
+    ]),
+  );
   const substitutionByLesson = latestSubstitutionByLesson(subs);
-  return lessons
-    .filter((lesson) => takesPlaceIn(lesson, week))
+  return schedule.lessons
+    .filter((lesson) => {
+      const day = days.get(lesson.day);
+      return (
+        !!day &&
+        isInEffect(lesson, day.date) &&
+        takesPlaceIn(lesson, day.abWeek)
+      );
+    })
     .map((original) => {
       const sub = substitutionByLesson.get(original._originalId || original.id);
       const applies =

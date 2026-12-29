@@ -15,11 +15,12 @@ const ROLES = { admin: 2, moderator: 3, user: 4 };
 export class GroupSeed {
   /**
    * `members` are `{ user, role }`; the first is the owner. `files` stores
-   * what tasks and notes carry.
+   * what tasks and notes carry. `timetable` is the one in effect now;
+   * `earlier` and `next` are `{ timetable, weeks }` before and after it.
    */
   constructor(
     rows,
-    { key, now, files, members, timetable, ageDays, ...group },
+    { key, now, files, members, timetable, earlier, next, ageDays, ...group },
   ) {
     this.rows = rows;
     this.key = key;
@@ -28,6 +29,7 @@ export class GroupSeed {
     this.files = files;
     this.members = members;
     this.timetable = timetable ?? { subjects: [], lessons: [] };
+    this.lessonIds = new Set();
     this.createdAt = new Date(now.getTime() - ageDays * 24 * HOUR_MS);
     // The week people look at is an A week, whenever the data is filled in.
     this.abWeeks = this.timetable.lessons.some(({ abWeek }) => abWeek)
@@ -40,16 +42,30 @@ export class GroupSeed {
       created_at: this.createdAt,
       holiday_country: 'DE',
       holiday_subdivision: 'DE-NW',
-      ...(timetable && { schedule_config: timetable.config }),
-      ...(timetable?.schoolDays && { school_days: timetable.schoolDays }),
       ab_weeks: this.abWeeks,
       ...group,
     });
-    this.#addTimetable();
+    this.#addSubjects();
+    const mondayIn = (weeks) => addDays(currentMonday(now), weeks * 7);
+    const daysBefore = (date, days) => addDays(date, -days);
+    if (earlier) {
+      const start = mondayIn(-earlier.weeks);
+      this.#addTimetable(earlier.timetable, null, this.createdAt);
+      this.#addTimetable(this.timetable, start, daysBefore(start, 3));
+    } else {
+      this.#addTimetable(this.timetable, null, this.createdAt);
+    }
+    if (next) {
+      this.#addTimetable(
+        next.timetable,
+        mondayIn(next.weeks),
+        daysBefore(now, 2),
+      );
+    }
     this.#addMembers();
   }
 
-  #addTimetable() {
+  #addSubjects() {
     for (const { name, category, courses } of this.timetable.subjects) {
       this.rows.add('subjects', {
         id: this.subjectId(name),
@@ -67,18 +83,41 @@ export class GroupSeed {
         });
       }
     }
-    for (const lesson of this.timetable.lessons) {
-      this.rows.add('schedules', {
-        id: this.lessonId(lesson),
+  }
+
+  /** `start` is null for the group's first. */
+  #addTimetable({ config, schoolDays, lessons }, start, enteredAt) {
+    const timetableId = id('timetable', this.key, start ? isoDay(start) : '');
+    this.rows.add('timetables', {
+      id: timetableId,
+      tenant_id: this.id,
+      starts_on: start && isoDay(start),
+      ...(config && { schedule_config: config }),
+      ...(schoolDays && { school_days: schoolDays }),
+      has_ab_weeks: Boolean(this.abWeeks),
+      created_at: enteredAt,
+    });
+    for (const lesson of lessons) {
+      const lessonId = this.lessonId(lesson);
+      if (!this.lessonIds.has(lessonId)) {
+        this.lessonIds.add(lessonId);
+        this.rows.add('lessons', {
+          id: lessonId,
+          tenant_id: this.id,
+          day: lesson.day,
+          subject_id: lesson.subject && this.subjectId(lesson.subject),
+          course_id:
+            lesson.course && this.courseId(lesson.subject, lesson.course),
+          is_dalton: Boolean(lesson.dalton),
+        });
+      }
+      this.rows.add('timetable_lessons', {
+        timetable_id: timetableId,
+        lesson_id: lessonId,
         tenant_id: this.id,
-        day: lesson.day,
         slot: lesson.slot,
         duration: lesson.duration,
         room: lesson.room,
-        subject_id: lesson.subject && this.subjectId(lesson.subject),
-        course_id:
-          lesson.course && this.courseId(lesson.subject, lesson.course),
-        is_dalton: Boolean(lesson.dalton),
         ab_week: lesson.abWeek ?? null,
       });
     }
@@ -144,8 +183,16 @@ export class GroupSeed {
   subjectId = (name) => id('subject', this.key, name.toLowerCase());
   courseId = (subject, course) =>
     id('course', this.key, subject.toLowerCase(), course.toLowerCase());
-  lessonId = ({ day, slot, subject, course }) =>
-    id('lesson', this.key, day, slot, subject ?? 'dalton', course ?? '');
+  /** `sameAs` is the slot of the lesson it was under the timetable of now. */
+  lessonId = ({ day, slot, sameAs, subject, course }) =>
+    id(
+      'lesson',
+      this.key,
+      day,
+      sameAs ?? slot,
+      subject ?? 'dalton',
+      course ?? '',
+    );
 
   lessonsOf(subject, course) {
     return this.timetable.lessons.filter(
@@ -469,6 +516,18 @@ export class GroupSeed {
         });
       }
     });
+  }
+
+  /** Days with shorter lessons, counted from the Monday of this week. */
+  addShortDays(days) {
+    for (const day of days) {
+      const date = isoDay(addDays(currentMonday(this.now), day));
+      this.rows.add('short_days', {
+        tenant_id: this.id,
+        start_date: date,
+        end_date: date,
+      });
+    }
   }
 
   addChanges(changes) {

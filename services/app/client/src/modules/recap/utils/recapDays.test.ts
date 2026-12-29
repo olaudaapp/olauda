@@ -17,7 +17,7 @@ const christmas = {
 
 // A Tuesday.
 const calendar = (overrides: Partial<RecapCalendar> = {}): RecapCalendar => ({
-  schoolDays: [1, 2, 3, 4, 5],
+  hasSchoolOn: (date) => ![0, 6].includes(new Date(`${date}T12:00`).getDay()),
   holidays: [],
   now: new Date(2026, 11, 22, 11, 0),
   isTodayOver: false,
@@ -83,7 +83,8 @@ describe('lastRecapDay', () => {
   });
 
   it('is unknown without a school day to look back on', () => {
-    expect(lastRecapDay(calendar({ schoolDays: [] }), () => true)).toBeNull();
+    const withoutSchool = calendar({ hasSchoolOn: () => false });
+    expect(lastRecapDay(withoutSchool, () => true)).toBeNull();
   });
 });
 

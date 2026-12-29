@@ -23,7 +23,6 @@ import type { GroupSetupStep } from '@/modules/groups/utils/groupSetup';
 import { importedDraft } from '@/modules/groups/utils/importedSchedule';
 import type { ScheduleDraft } from '@/modules/groups/types';
 import type { AbWeeks } from '@/modules/schedule/types';
-import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { sameTimes } from '@/modules/schedule/utils/breaks';
 import { withLessonDays } from '@/modules/groups/utils/draftLessons';
 import GroupAbWeeksField from '@/modules/groups/components/GroupAbWeeksField.vue';
@@ -40,8 +39,10 @@ const router = useRouter();
 const confirmModal = useConfirmModal();
 const groupId = useGroupPageId();
 const { checkPermission } = useGroups();
-const { days: groupDays, scheduleConfig } = useScheduleDisplay();
 const {
+  timetable,
+  config: savedConfig,
+  schoolDays: savedSchoolDays,
   lessons: savedLessons,
   abWeeks: savedAbWeeks,
   lessonsLoaded,
@@ -95,8 +96,8 @@ watch(
 const draft = useScheduleDraft();
 type ScheduleFrame = Omit<ScheduleDraft, 'lessons'>;
 const savedFrame = computed<ScheduleFrame>(() => ({
-  config: scheduleConfig.value,
-  schoolDays: groupDays.value,
+  config: savedConfig.value,
+  schoolDays: savedSchoolDays.value,
   abWeeks: savedAbWeeks.value,
 }));
 draft.load({ lessons: [], ...savedFrame.value });
@@ -244,7 +245,11 @@ const confirmReplace = () =>
 
 async function save() {
   if (savedLessons.value.length > 0 && !(await confirmReplace())) return;
-  if (!(await saveDraft())) return;
+  const isSavedNow = await saveDraft({
+    timetableId: timetable.value.id,
+    startsOn: null,
+  });
+  if (!isSavedNow) return;
   isSaved.value = true;
   haptic('success');
   // Going back never lands in a step that is already done, so the page itself

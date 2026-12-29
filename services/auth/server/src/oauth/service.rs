@@ -831,8 +831,8 @@ impl OAuthService {
     /// The account the provider's identity signs in to, or `None` when no
     /// account has it or its email yet. An account that only shares the email
     /// gets the identity linked right away: the provider verified the
-    /// address, and every account here proved it at sign-up and cannot change
-    /// it, so both belong to the same person.
+    /// address, and every account here proved its own with a code, at sign-up
+    /// or when changing it, so both belong to the same person.
     async fn resolve_account(
         &self,
         provider: Provider,

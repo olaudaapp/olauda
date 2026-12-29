@@ -11,6 +11,7 @@ const toast = useToast();
 
 const ACTION_SUCCESS_KEYS: Partial<Record<string, string>> = {
   password: 'account.success.save_password',
+  email: 'account.success.change_email',
   passkey: 'account.success.add_passkey',
   'two-factor': 'account.success.turn_on_two_factor',
   'recovery-codes': 'account.success.regenerate_recovery_codes',

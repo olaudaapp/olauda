@@ -107,6 +107,25 @@ impl EmailService {
         .await
     }
 
+    pub async fn send_email_change_email(
+        &self,
+        to: &str,
+        locale: Locale,
+        code: &EmailCode,
+    ) -> Result<(), AppError> {
+        let valid_minutes = PASSWORD_RESET_CODE_TTL.as_secs() / 60;
+        self.send(
+            to,
+            Message::email_change(locale, code.as_str(), valid_minutes),
+        )
+        .await
+    }
+
+    /// Tells the owner of an address that another account wanted it.
+    pub async fn send_email_in_use(&self, to: &str, locale: Locale) -> Result<(), AppError> {
+        self.send(to, Message::email_in_use(locale)).await
+    }
+
     pub async fn send_security_notice(
         &self,
         to: &str,

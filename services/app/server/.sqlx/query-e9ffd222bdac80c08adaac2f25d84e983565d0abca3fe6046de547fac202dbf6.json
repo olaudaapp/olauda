@@ -1,0 +1,133 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id, l.day, l.subject_id, l.is_dalton,\n                  COALESCE(l.course_id, l.former_course_id) AS course_id,\n                  (l.former_subject_name IS NOT NULL\n                   OR l.former_course_id IS NOT NULL) AS \"is_former!\",\n                  tl.slot, tl.duration, tl.room, tl.ab_week AS \"ab_week: AbWeek\",\n                  EXISTS (SELECT 1 FROM timetable_lessons other\n                          WHERE other.lesson_id = l.id\n                            AND other.timetable_id <> tl.timetable_id) AS \"is_shared!\"\n           FROM timetable_lessons tl\n           JOIN lessons l ON l.id = tl.lesson_id\n           WHERE tl.timetable_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "lessons",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "day",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "lessons",
+            "name": "day"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subject_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "lessons",
+            "name": "subject_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "is_dalton",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "lessons",
+            "name": "is_dalton"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "course_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "is_former!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "slot",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "timetable_lessons",
+            "name": "slot"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "timetable_lessons",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "room",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "timetable_lessons",
+            "name": "room"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "ab_week: AbWeek",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "timetable_lessons",
+            "name": "ab_week"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "is_shared!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null,
+      null,
+      false,
+      false,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "e9ffd222bdac80c08adaac2f25d84e983565d0abca3fe6046de547fac202dbf6"
+}

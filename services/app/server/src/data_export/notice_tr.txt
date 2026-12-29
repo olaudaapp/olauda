@@ -27,11 +27,12 @@ account            Hesabın: e-posta adresi, bir şifrenin ve iki faktörlü
                    ile diğer üyelerin seni gördüğü ad.
 linkedAccounts     Hesabına bağlı oturum açma hizmetleri (Google, Apple), bu
                    hizmetteki hesap kimliğin ve e-posta adresinle birlikte.
-groups             Grup üyeliklerin ve rollerin, kurs seçimin, gruplardaki
-                   yasaklar ve sessize almalar, oluşturduğun, kullandığın veya
-                   iptal ettiğin davet bağlantıları, grup dışında bağlantıyla
-                   paylaştıkların, istediğin davetler ve hangi gruplar için
-                   takvim aboneliğin olduğu.
+groups             Grup üyeliklerin ve rollerin, şimdiki ve önceki kurs
+                   seçimin, gruplardaki yasaklar ve sessize almalar,
+                   oluşturduğun, kullandığın veya iptal ettiğin davet
+                   bağlantıları, grup dışında bağlantıyla paylaştıkların,
+                   istediğin davetler ve hangi gruplar için takvim aboneliğin
+                   olduğu.
 content            Kendi oluşturdukların: ödevler ve sınavlar, notlar,
                    yüklenen dosyalar, grup ve profil resimleri ve duyurular.
 interactions       İşaretlediğin, sabitlediğin, arşivlediğin veya koruduğun
@@ -48,7 +49,8 @@ security           Geçiş anahtarların, kurtarma kodlarının ne zaman
                    olayları (örneğin oturum açmalar ve başarısız oturum açma
                    denemeleri, şifre, geçiş anahtarları ve iki faktörlü kimlik
                    doğrulama değişiklikleri, grup oluşturma, davet kabul etme),
-                   istenen şifre sıfırlama kodları ve onay kodları.
+                   istenen şifre sıfırlama kodları, onay kodları ve kod
+                   istediğin yeni e-posta adresleri.
 activityLog        Hesabının etkinlik günlüğü.
 
 Yüklenen dosyalar, orijinal dosyaya giden bir bağlantıyla birlikte
@@ -129,8 +131,10 @@ maddelerine dayandırır (GDPR Madde 46(2)(c)).
 - Oturumlar: son kullanımlarından yaklaşık 7 gün sonra.
 - Etkinlik günlüğü: 28 gün.
 - Güvenlik olayları: hesabını daha önce silsen bile 90 gün.
-- Gruplardaki ödevler ve sınavlar: teslim tarihlerinden 90 gün sonra.
-- Şifre sıfırlama kodları: 30 dakika geçerlidir, 24 saat sonra silinir; onay
+- Gruplardaki ödevler ve sınavlar: grubun ayarına göre teslim tarihlerinden 90
+  gün ile 2 yıl sonra.
+- Şifre sıfırlama kodları ve e-posta adresi değiştirme kodları (yeni adresle
+  birlikte): 30 dakika geçerlidir, 24 saat sonra silinir; onay
   kodlarıyla birlikte onaylanmamış kayıtlar: 2 gün.
 - İçerik bildirimleri: haklarında karar verildikten 90 gün sonra.
 - Bir ders saatinde ev ödevi verilip verilmediğine ilişkin yanıtlar: ders

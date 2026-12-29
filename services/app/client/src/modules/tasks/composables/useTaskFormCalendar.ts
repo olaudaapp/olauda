@@ -2,14 +2,13 @@ import { computed, type Ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useQueries, useQuery } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Holiday, Substitution } from '@/modules/schedule/types';
 import {
   holidaysQuery,
   scheduleQuery,
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
-import { scheduleConfigOrDefault } from '@/modules/schedule/utils/slotTimes';
+import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
 import {
   addDays,
   isoDate,
@@ -34,7 +33,7 @@ function weekStartsBetween(first: Date, last: Date): string[] {
 }
 
 /**
- * The member's timetable as a new task's form looks into it: the days from
+ * The member's schedule as a new task's form looks into it: the days from
  * today up to `daysAhead` days later, and the day picked in the form. Changes
  * and holidays load per week and year, sharing the schedule page's cache.
  */
@@ -45,7 +44,6 @@ export function useTaskFormCalendar(
   daysAhead: number,
 ) {
   const { user } = storeToRefs(useUserStore());
-  const { findGroup } = useGroups();
 
   const lastDayAhead = addDays(now, daysAhead);
   const weekStartsAhead = weekStartsBetween(now, lastDayAhead);
@@ -90,12 +88,10 @@ export function useTaskFormCalendar(
   );
 
   return computed<LessonCalendar>(() => ({
-    lessons: schedule.data.value?.lessons ?? [],
-    abWeeks: schedule.data.value?.abWeeks ?? null,
+    ...(schedule.data.value ?? scheduleOfGroup(null)),
     substitutionsOfWeek: (weekStart) =>
       substitutionsByWeek.value.get(weekStart) ?? NO_SUBSTITUTIONS,
     holidays: holidays.value,
     courses: user.value?.courses ?? [],
-    config: scheduleConfigOrDefault(findGroup(groupId.value)?.scheduleConfig),
   }));
 }

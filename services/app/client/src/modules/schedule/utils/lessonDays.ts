@@ -1,4 +1,4 @@
-import type { Substitution, Timetable } from '@/modules/schedule/types';
+import type { Schedule, Substitution } from '@/modules/schedule/types';
 import { lessonsOfWeek } from './substitutions';
 import { isoDate, mondayOf, weekdayOf } from './weekday';
 
@@ -7,7 +7,7 @@ import { isoDate, mondayOf, weekdayOf } from './weekday';
  * can move a lesson to another day of its week.
  */
 export function lessonDays(
-  timetable: Timetable,
+  schedule: Schedule,
   substitutions: readonly Substitution[],
 ): (date: Date) => boolean {
   const weekdaysByWeek = new Map<string, ReadonlySet<number>>();
@@ -15,7 +15,7 @@ export function lessonDays(
     let weekdays = weekdaysByWeek.get(monday);
     if (!weekdays) {
       const lessons = lessonsOfWeek(
-        timetable,
+        schedule,
         monday,
         substitutions.filter(({ weekStart }) => weekStart === monday),
       );

@@ -301,7 +301,7 @@ impl NotesService {
 
         let exists = sqlx::query_scalar!(
             r#"SELECT EXISTS (
-                   SELECT 1 FROM schedules
+                   SELECT 1 FROM lessons
                    WHERE id = $1 AND tenant_id = $2 AND NOT is_dalton
                ) AS "exists!""#,
             lesson.lesson_id,

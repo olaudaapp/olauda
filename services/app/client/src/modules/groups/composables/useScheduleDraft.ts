@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import { cloneFnJSON, useManualRefHistory } from '@vueuse/core';
 import type { ScheduleDraft } from '@/modules/groups/types';
 import {
@@ -32,6 +32,8 @@ export function useScheduleDraft() {
     clone: true,
     capacity: MAX_UNDO_STEPS,
   });
+  /** The lessons it started from. */
+  const saved = shallowRef<readonly Lesson[]>([]);
   /** Whether a form has changed something that is no step yet. */
   const hasOpenEdit = ref(false);
 
@@ -105,6 +107,7 @@ export function useScheduleDraft() {
   /** Starts over from a schedule, with nothing to undo. */
   function load(schedule: ScheduleDraft) {
     hasOpenEdit.value = false;
+    saved.value = schedule.lessons;
     draft.value = cloneFnJSON(schedule);
     history.commit();
     history.clear();
@@ -112,6 +115,7 @@ export function useScheduleDraft() {
 
   return {
     lessons,
+    saved,
     config,
     schoolDays,
     abWeeks,

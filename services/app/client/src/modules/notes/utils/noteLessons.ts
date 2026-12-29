@@ -1,12 +1,8 @@
-import type {
-  Lesson,
-  ScheduleConfig,
-  Substitution,
-  Timetable,
-} from '@/modules/schedule/types';
+import type { Lesson, Schedule, Substitution } from '@/modules/schedule/types';
 import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
 import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
 import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
+import { timesOn } from '@/modules/schedule/utils/timetables';
 import {
   addDays,
   isoDate,
@@ -23,8 +19,8 @@ export interface LessonOccurrence extends NoteLesson {
   lastSlot: number;
 }
 
-/** The timetable, as the member sees it, with the changes of its weeks. */
-export interface OccurrenceSchedule extends Timetable {
+/** The schedule, as the member sees it, with the changes of its weeks. */
+export interface OccurrenceSchedule extends Schedule {
   substitutionsOfWeek: (weekStart: string) => readonly Substitution[];
 }
 
@@ -102,7 +98,6 @@ export function recentOccurrences(
  */
 export function currentOccurrence(
   schedule: OccurrenceSchedule,
-  config: ScheduleConfig,
   now: Date,
   subject?: LessonSubject,
 ): LessonOccurrence | null {
@@ -115,7 +110,8 @@ export function currentOccurrence(
         !occurrence.lesson.isDalton &&
         !!occurrence.lesson.subjectId &&
         (!subject || isLessonOf(occurrence.lesson, subject)) &&
-        lessonMinutes(config, occurrence.lesson).start <= minutesNow,
+        lessonMinutes(timesOn(schedule, todayKey), occurrence.lesson).start <=
+          minutesNow,
     )
     .sort(latestFirst);
   return started[0] ?? null;
@@ -128,7 +124,6 @@ export function currentOccurrence(
  */
 export function latestStartedOccurrence(
   schedule: OccurrenceSchedule,
-  config: ScheduleConfig,
   subject: LessonSubject,
   now: Date,
   weeks: number,
@@ -139,7 +134,8 @@ export function latestStartedOccurrence(
     recentOccurrences(schedule, subject, now, weeks).find(
       (occurrence) =>
         occurrence.date < todayKey ||
-        lessonMinutes(config, occurrence.lesson).start <= minutesNow,
+        lessonMinutes(timesOn(schedule, todayKey), occurrence.lesson).start <=
+          minutesNow,
     ) ?? null
   );
 }

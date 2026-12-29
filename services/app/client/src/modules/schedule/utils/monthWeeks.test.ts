@@ -10,9 +10,15 @@ import { DEFAULT_SCHOOL_DAYS, isoDate } from './weekday';
 const october2026 = monthIndexOf(new Date(2026, 9, 21));
 
 /** Each row's school days of the month, by their day of the month. */
-const daysInMonthOf = (month: number, schoolDays = DEFAULT_SCHOOL_DAYS) =>
-  schoolWeeksOf(month, schoolDays).map((week) =>
-    week.days.filter((day) => day.inMonth).map((day) => day.date.getDate()),
+const daysInMonthOf = (
+  month: number,
+  schoolDays = DEFAULT_SCHOOL_DAYS,
+  hasSchoolOn = (_: string) => true,
+) =>
+  schoolWeeksOf(month, schoolDays, hasSchoolOn).map((week) =>
+    week.days
+      .filter((day) => day.inMonth && day.hasSchool)
+      .map((day) => day.date.getDate()),
   );
 
 describe('month weeks', () => {
@@ -40,8 +46,20 @@ describe('month weeks', () => {
     ]);
   });
 
+  it('knows the weeks that have school on a weekday others do not', () => {
+    const saturdaysUntilMidOctober = (date: string) =>
+      date < '2026-10-12' || new Date(`${date}T12:00`).getDay() !== 6;
+    expect(
+      daysInMonthOf(october2026, [1, 6], saturdaysUntilMidOctober),
+    ).toEqual([[3], [5, 10], [12], [19], [26]]);
+  });
+
   it('keeps the days of a week shared with the month before, marked', () => {
-    const [firstWeek] = schoolWeeksOf(october2026, DEFAULT_SCHOOL_DAYS);
+    const [firstWeek] = schoolWeeksOf(
+      october2026,
+      DEFAULT_SCHOOL_DAYS,
+      () => true,
+    );
     expect(firstWeek?.monday).toBe('2026-09-28');
     expect(firstWeek?.days.map((day) => [day.iso, day.inMonth])).toEqual([
       ['2026-09-28', false],
@@ -58,7 +76,11 @@ describe('month weeks', () => {
     expect(daysInMonthOf(august2026)[0]).toEqual([3, 4, 5, 6, 7]);
     expect(daysInMonthOf(august2026).at(-1)).toEqual([31]);
     // November 2026 starts on a Sunday.
-    const [firstWeek] = schoolWeeksOf(october2026 + 1, DEFAULT_SCHOOL_DAYS);
+    const [firstWeek] = schoolWeeksOf(
+      october2026 + 1,
+      DEFAULT_SCHOOL_DAYS,
+      () => true,
+    );
     expect(firstWeek?.monday).toBe('2026-11-02');
   });
 

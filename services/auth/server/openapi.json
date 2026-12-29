@@ -1556,6 +1556,74 @@
         }
       }
     },
+    "/auth/account-action/email": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "Only a code asked for in this session changes the address, which already\nneeded a confirmed session. Sessions and sign-in methods stay.",
+        "operationId": "change_email",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/email/code": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "Mails a code to the new address. A new address is a way into the account,\nso this needs a confirmed session. An address that already has an account\nis answered the same way.",
+        "operationId": "request_email_change_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEmailChangeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/account-action/two-factor/setup": {
       "post": {
         "tags": [
@@ -3321,6 +3389,7 @@
         "enum": [
           "confirm",
           "password",
+          "email",
           "two-factor",
           "recovery-codes",
           "passkey",
@@ -3519,6 +3588,21 @@
           "ios",
           "android"
         ]
+      },
+      "ChangeEmailDto": {
+        "type": "object",
+        "required": [
+          "email",
+          "code"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "$ref": "#/components/schemas/EmailCode"
+          }
+        }
       },
       "ChangePasswordDto": {
         "type": "object",
@@ -3793,6 +3877,7 @@
           "events",
           "passwordResets",
           "emailVerifications",
+          "emailChanges",
           "connectedAgents"
         ],
         "properties": {
@@ -3882,6 +3967,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EmailVerification"
+            }
+          },
+          "emailChanges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailChange"
             }
           },
           "connectedAgents": {
@@ -4114,6 +4205,37 @@
           }
         }
       },
+      "EmailChange": {
+        "type": "object",
+        "description": "A code mailed to the new address of an email change.",
+        "required": [
+          "newEmail",
+          "createdAt",
+          "expiresAt",
+          "used",
+          "attempts"
+        ],
+        "properties": {
+          "newEmail": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "used": {
+            "type": "boolean"
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "EmailCode": {
         "type": "string",
         "description": "A code as it is mailed: six digits, quick to read off a phone and type on\nanother device. Anything else is rejected before it can cost a guess.",
@@ -4194,6 +4316,7 @@
           "INVALID_CREDENTIALS",
           "INCORRECT_PASSWORD",
           "EMAIL_ALREADY_REGISTERED",
+          "EMAIL_UNCHANGED",
           "EMAIL_NOT_VERIFIED",
           "SECOND_FACTOR_REQUIRED",
           "INVALID_SECOND_FACTOR",
@@ -4902,6 +5025,18 @@
         ],
         "properties": {
           "name": {
+            "type": "string"
+          }
+        }
+      },
+      "RequestEmailChangeDto": {
+        "type": "object",
+        "description": "Asks for a code at the address the account is to get.",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
             "type": "string"
           }
         }

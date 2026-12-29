@@ -15,6 +15,7 @@ import {
 import { holidayRegionName } from '@/modules/groups/utils/holidayRegions';
 import { localizedName } from '@/common/utils/localizedName';
 import GroupDeleteModal from './GroupDeleteModal.vue';
+import GroupSettingsGeneralKeptDays from './GroupSettingsGeneralKeptDays.vue';
 import { Globe, GraduationCap } from '@lucide/vue';
 
 const { t, locale } = useI18n();
@@ -104,6 +105,8 @@ async function confirmDeleteGroup() {
         }"
       />
     </div>
+
+    <GroupSettingsGeneralKeptDays />
 
     <BaseSection
       :title="t('account.ai_processing.title')"

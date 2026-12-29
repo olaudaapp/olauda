@@ -61,7 +61,7 @@ export function useHomeGreeting(
     }
     return taglineSchedule(
       schedule.scheduleOfWeek(index).effectiveLessons,
-      schedule.scheduleConfig.value,
+      (day) => schedule.timesOf(day, index),
       facts.value.now,
     );
   });

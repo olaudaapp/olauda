@@ -17,13 +17,13 @@ const isEarlyMorning = (now: Date) => now.getHours() >= 5 && now.getHours() < 8;
 
 export function taglineSchedule(
   lessons: readonly TaglineLesson[],
-  config: ScheduleConfig,
+  timesOf: (day: number) => ScheduleConfig,
   now: Date,
 ) {
   const spans = new Map<number, MinuteRange>();
   for (const lesson of lessons) {
     if (lesson.cancelled || lesson.outsideCourseSelection) continue;
-    const { start, end } = lessonMinutes(config, lesson);
+    const { start, end } = lessonMinutes(timesOf(lesson.day), lesson);
     const span = spans.get(lesson.day);
     spans.set(lesson.day, {
       start: Math.min(span?.start ?? start, start),
@@ -40,7 +40,7 @@ export function taglineSchedule(
     }
   }
 
-  const start = minutesSinceMidnight(config.startTime);
+  const start = minutesSinceMidnight(timesOf(weekdayOf(now)).startTime);
   const hour = Math.round(start / 60);
   const earlyHour =
     isEarlyMorning(now) &&

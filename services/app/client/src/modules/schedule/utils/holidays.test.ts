@@ -4,6 +4,7 @@ import {
   daysUntilSchoolHolidays,
   holidayCountdown,
   holidayOn,
+  isFirstSchoolDaySince,
   monthHolidaysOf,
   takesSchool,
 } from './holidays';
@@ -109,6 +110,22 @@ describe('whether a holiday takes school', () => {
   });
 });
 
+describe('the first school day since a date', () => {
+  const isFirst = (since: string, date: string) =>
+    isFirstSchoolDaySince(since, date, DEFAULT_SCHOOL_DAYS, [autumn]);
+
+  it('is that day itself, or the first one after what is free', () => {
+    expect(isFirst('2026-10-28', '2026-10-28')).toBe(true);
+    expect(isFirst('2026-10-28', '2026-10-29')).toBe(false);
+    // From a Saturday over the holidays to the Monday after them.
+    expect(isFirst('2026-10-31', '2026-10-31')).toBe(false);
+    expect(isFirst('2026-10-31', '2026-11-04')).toBe(false);
+    expect(isFirst('2026-10-31', '2026-11-09')).toBe(true);
+    expect(isFirst('2026-10-31', '2026-11-10')).toBe(false);
+    expect(isFirst('2026-10-28', '2026-10-27')).toBe(false);
+  });
+});
+
 describe('the days off of a month', () => {
   /** Each day off by date, with its start/end edge and whether it carries the holiday's name. */
   const daysOffOf = (
@@ -118,7 +135,7 @@ describe('the days off of a month', () => {
   ) =>
     [
       ...monthHolidaysOf(
-        schoolWeeksOf(monthIndexOf(date), schoolDays),
+        schoolWeeksOf(monthIndexOf(date), schoolDays, () => true),
         holidays,
       ),
     ].map(([iso, { start, end, isNamed }]) => [iso, start, end, isNamed]);

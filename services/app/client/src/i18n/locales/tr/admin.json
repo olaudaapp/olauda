@@ -534,6 +534,7 @@
       "account": {
         "created": "Hesap oluşturuldu",
         "deleted": "Hesap silindi",
+        "email_changed": "E-posta adresi değiştirildi",
         "password_changed": "Şifre değiştirildi",
         "password_set": "Şifre belirlendi",
         "password_removed": "Şifre kaldırıldı",
@@ -672,11 +673,11 @@
       },
       "cleanup-old-items": {
         "label": "Görevler",
-        "rule": "Teslim tarihinden 90 gün sonra"
+        "rule": "Gruba göre teslim tarihinden 90 gün ile 2 yıl sonra"
       },
       "cleanup-old-schedule-subs": {
         "label": "Program değişiklikleri",
-        "rule": "Geçerli oldukları günden 90 gün sonra"
+        "rule": "Gruba göre geçerli oldukları günden 90 gün ile 2 yıl sonra"
       },
       "cleanup-old-homework-lessons": {
         "label": "Ev ödevi yanıtları",

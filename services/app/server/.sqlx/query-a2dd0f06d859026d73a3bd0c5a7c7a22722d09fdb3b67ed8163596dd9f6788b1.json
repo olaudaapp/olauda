@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE users\n           SET last_login_at = GREATEST(last_login_at, $2)\n           WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a2dd0f06d859026d73a3bd0c5a7c7a22722d09fdb3b67ed8163596dd9f6788b1"
+}

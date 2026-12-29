@@ -7,11 +7,17 @@ import type { EditableScheduleDraft } from './useScheduleDraft';
 import { useScheduleImageImport } from './useScheduleImageImport';
 
 /** Reads an image of a schedule into a draft and tells what came of it. */
-export function useScheduleDraftImport(groupId: MaybeRefOrGetter<string>) {
+export function useScheduleDraftImport(
+  groupId: MaybeRefOrGetter<string>,
+  timetableId?: MaybeRefOrGetter<string | undefined>,
+) {
   const { t } = useI18n();
   const toast = useToast();
   const confirmModal = useConfirmModal();
-  const { importing, importFromImage } = useScheduleImageImport(groupId);
+  const { importing, importFromImage } = useScheduleImageImport(
+    groupId,
+    timetableId,
+  );
 
   /**
    * What the picked image makes of a draft, or `null` when there is nothing to

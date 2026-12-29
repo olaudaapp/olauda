@@ -71,7 +71,14 @@ import { useHolidayLabel } from '@/modules/schedule/composables/useHolidayLabel'
 
 import { formatTimeOfDay } from '@/common/utils/timeOfDay';
 import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
-import { dayOfPage, weekOfPage } from '@/modules/schedule/utils/schedulePages';
+import {
+  dayOfDate,
+  dayOfPage,
+  pageBeside,
+  pageInWeek,
+  pageOf,
+  weekOfPage,
+} from '@/modules/schedule/utils/schedulePages';
 import {
   monthIndexOf,
   monthRowOf,
@@ -99,21 +106,27 @@ import {
 
 // Pages run on past the last school day into the following weeks, and back
 // before the first.
-const dayPager = useSchedulePager();
+const dayPager = useSchedulePager((page, direction) =>
+  pageBeside(page, direction, schedule.schoolDaysOf),
+);
 const { hasPaged, selectedPage, goToPage, showPage, skipToPage } = dayPager;
 
 const { days } = useScheduleDisplay();
-const shownWeek = computed(() => weekOfPage(selectedPage.value, days.value));
+const shownWeek = computed(() => weekOfPage(selectedPage.value));
 
 const schedule = useSchedule(shownWeek, { includeDeadlines: true });
 const {
   isPersonalized,
   hiddenLessonCount,
   lessons: scheduleLessons,
-  memberTimetable,
+  memberSchedule,
   loadingLessons,
   lessonsLoadError,
-  scheduleConfig,
+  schoolDaysOf,
+  everySchoolDay,
+  timesOf,
+  isShortDayOf,
+  isFirstDayOfTimetable,
   scheduleOfWeek,
   now,
   minutesToday,
@@ -126,6 +139,7 @@ const {
   pageOfDate,
   pageOfDay,
   abWeekOf,
+  weekStartOf,
   formatDayDate,
   formatDayHeading,
   formatWeekMonth,
@@ -269,15 +283,29 @@ const abWeekLabelsOf = (day: number, week: number) => {
   return abWeek ? [t(`schedule.ab_weeks.options.${abWeek}`)] : [];
 };
 
+/** What makes a day different from the one before, for the lessons it has. */
+const specialsOf = (day: number, week: number) => [
+  ...(isFirstDayOfTimetable(day, week) &&
+  isoDate(dateOf(day, week)) >= todayDate.value
+    ? [t('schedule.timetables.new')]
+    : []),
+  ...(isShortDayOf(day, week) && !holidayOf(day, week)
+    ? [t('schedule.short_days.value')]
+    : []),
+];
+
 const daySublinesOf = (day: number, week: number) => [
+  ...specialsOf(day, week),
   ...abWeekLabelsOf(day, week),
   ...openTasksOf(day, week),
 ];
 
+const selectedDay = computed(() => dayOfPage(selectedPage.value));
+
 const pageOfQueryDate = (date: unknown) => {
   if (typeof date !== 'string') return null;
-  const parsed = parseIsoDate(date);
-  return isoDate(parsed) === date ? pageOfDate(parsed) : null;
+  const day = dayOfDate(weekStartOf(0), date);
+  return day && pageOf(day.week, day.day);
 };
 
 /** A linked date counts as paged to, so the loaded lessons never move off it. */
@@ -286,10 +314,17 @@ const linkedPage = pageOfQueryDate(route.params.date ?? route.query.date);
 if (linkedPage === null) showPage(defaultPage.value);
 else skipToPage(linkedPage);
 
-// Pages count school days, so other ones number them anew; the date stays.
-watch(days, (_, countedIn) => {
-  showPage(pageOfDate(dateOfPage(selectedPage.value, countedIn)));
-});
+// A linked day may turn out to have no school once the timetables are known,
+// or lose it later; the next one that has it shows instead.
+watch(
+  () =>
+    !loadingLessons.value &&
+    !schoolDaysOf(shownWeek.value).includes(selectedDay.value),
+  (isMissing) => {
+    if (isMissing) showPage(pageOfDate(dateOfPage(selectedPage.value)));
+  },
+  { immediate: true },
+);
 
 useDayTurnover({ selectedPage, defaultPage, today: todayDate }, () => {
   // A lesson open beside its day keeps that day.
@@ -348,7 +383,9 @@ watch(loadingLessons, (loading) => {
 
 /** The days stay selected as the weeks change. */
 const shiftWeek = (weeks: -1 | 1) =>
-  skipToPage(selectedPage.value + weeks * days.value.length);
+  skipToPage(
+    pageInWeek(shownWeek.value + weeks, selectedDay.value, schoolDaysOf),
+  );
 
 type BreakRow = Extract<ScheduleRow, { kind: 'break' }>;
 type DeadlineRow = Extract<ScheduleRow, { kind: 'deadline' }>;
@@ -512,14 +549,10 @@ const rowsOfDay = (
       (row) => row.kind === 'break' && row.afterSlot === afterSlot,
     )?.gridRow;
   const freeBlocks = freeRuns.map(({ firstSlot, lastSlot }): FreeBlock => {
-    const time = freeTimeMinutes(
-      scheduleConfig.value,
-      day,
-      firstSlot,
-      lastSlot,
-    );
+    const times = timesOf(day, week);
+    const time = freeTimeMinutes(times, day, firstSlot, lastSlot);
     const lessonsMinutes =
-      (lastSlot - firstSlot + 1) * scheduleConfig.value.lessonDurationMins;
+      (lastSlot - firstSlot + 1) * times.lessonDurationMins;
     return {
       key: `free-${column}-${firstSlot}`,
       gridColumn: column,
@@ -544,7 +577,7 @@ const dayLayoutOf = (day: number, week: number) =>
 const dayRowsOf = useWeekCache(
   (week) =>
     new Map(
-      days.value.map((day) => [
+      schoolDaysOf(week).map((day) => [
         day,
         rowsOfDay(dayLayoutOf(day, week), day, week, 2),
       ]),
@@ -582,14 +615,14 @@ const freeBlocksOf = (day: number, week: number) =>
 const lessonGroupsOf = (day: number, week: number) =>
   lessonGroupsOfWeek(week).get(day) ?? [];
 
-/** Where now falls on todayâ€™s page. */
+/** Where now falls on today's page. */
 const todayMarker = computed(() => {
   const page = todayPage.value;
   if (page === null) {
     return null;
   }
   const week = todayWeek.value;
-  const day = dayOfPage(page, days.value);
+  const day = dayOfPage(page);
   const layout = dayLayoutOf(day, week);
   const cells: RowSpan[] = [
     ...lessonGroupsOf(day, week).map(({ lessons }) => {
@@ -666,9 +699,9 @@ const lessonFreeTimeIn =
   };
 
 /** A break between a lesson's periods, which its teacher places as they like. */
-const lessonBreak = (lesson: Lesson) => {
+const lessonBreakIn = (week: number) => (lesson: Lesson) => {
   const minutes = breakMinutesBetween(
-    scheduleConfig.value,
+    timesOf(lesson.day, week),
     lesson.day,
     lessonsSlotRange([lesson]),
   );
@@ -851,7 +884,6 @@ const daysOffRoute = computed(() =>
     : undefined,
 );
 
-const selectedDay = computed(() => dayOfPage(selectedPage.value, days.value));
 const emptyDay = (day: number, week: number) =>
   split.value &&
   !loadingLessons.value &&
@@ -987,12 +1019,12 @@ const isEmptyScheduleDay = (day: number, week: number) =>
             !showsMonths && !isZooming,
         }"
         :months="monthRange.months.value"
-        :days="days"
+        :days="everySchoolDay"
         :today="todayDate"
         :selected-date="split ? selectedDate : undefined"
         :weekday-label="formatDayInitials"
-        :timetable="
-          loadingLessons || lessonsLoadError ? undefined : memberTimetable
+        :schedule="
+          loadingLessons || lessonsLoadError ? undefined : memberSchedule
         "
         :open-tasks-on="openTasksOn"
         :stage="zoom.stage.value"
@@ -1058,6 +1090,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
           single-day
           sticky-header
           :pager="dayPager"
+          :school-days-of="schoolDaysOf"
           :layout="shownWeekLayout"
           :day-layout="dayLayoutOf"
           :labelled-rows="labelledRowsOf"
@@ -1136,7 +1169,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
               :is-now="lessons.length > 1 && lessonsNow(day, week) === lessons"
               :lesson-has-notes="lessonHasNotesIn(week)"
               :lesson-free-time="lessonFreeTimeIn(week)"
-              :lesson-break="lessonBreak"
+              :lesson-break="lessonBreakIn(week)"
               :has-context-menu="hasLessonMenu"
               :time="layout.differingTimeOf(lessons)"
               :style="layout.groupStyle(lessons, column)"

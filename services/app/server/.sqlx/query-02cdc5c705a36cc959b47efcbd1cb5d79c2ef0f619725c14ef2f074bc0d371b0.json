@@ -1,0 +1,57 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.subject_id, COALESCE(l.course_id, l.former_course_id) AS lesson_course_id,\n                      lesson_push_courses(l.tenant_id, l.subject_id, l.course_id) AS \"courses?\",\n                      c.subject_id AS \"course_subject_id?\"\n               FROM lessons l\n               JOIN timetable_lessons tl\n                   ON tl.lesson_id = l.id\n                   AND tl.timetable_id = timetable_on(l.tenant_id, $4::date + l.day - 1)\n               LEFT JOIN courses c ON c.id = $3 AND c.tenant_id = l.tenant_id\n               WHERE l.id = $1 AND l.tenant_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "subject_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "lessons",
+            "name": "subject_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "lesson_course_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "courses?",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "course_subject_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "courses",
+            "name": "subject_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      true,
+      null,
+      null,
+      true
+    ]
+  },
+  "hash": "02cdc5c705a36cc959b47efcbd1cb5d79c2ef0f619725c14ef2f074bc0d371b0"
+}

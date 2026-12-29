@@ -28,6 +28,7 @@
     "title": "Find archived tasks",
     "blocks": [
       "Tasks move to the archive after their date, and completed ones on the day they’re due. Pinned tasks stay. Select :filter: **Filter** and turn on **Archive** to see them, and choose **Unarchive** to bring one back.",
+      "They stay in the archive until your group [deletes them after a while](group-settings#kept).",
       "To move completed tasks right away or never, change **Archive Completed Tasks** under **Account Settings → Tasks**."
     ]
   },

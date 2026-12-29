@@ -8,6 +8,20 @@
     ]
   },
   {
+    "id": "email",
+    "title": "Cambia tu correo electrónico",
+    "blocks": [
+      {
+        "steps": [
+          "Abre **Configuración de la cuenta → Cuenta** y selecciona **Cambiar correo electrónico**.",
+          "Confirma tu identidad e ingresa tu nueva dirección.",
+          "Ingresa el código de 6 dígitos enviado a la nueva dirección."
+        ]
+      },
+      "Desde entonces inicias sesión con la nueva dirección. Tu sesión sigue abierta en tus dispositivos y a la dirección anterior llega un aviso."
+    ]
+  },
+  {
     "id": "passkeys",
     "title": "Inicia sesión sin contraseña",
     "blocks": [

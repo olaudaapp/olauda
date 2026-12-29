@@ -129,6 +129,20 @@
         "none": "Sin especificar"
       }
     },
+    "kept_days": {
+      "title": "Tareas anteriores",
+      "label": "Conservar durante",
+      "description": "Después, las tareas y los cambios de horario se eliminan de forma definitiva. El tiempo cuenta desde su fecha.",
+      "options": {
+        "90": "90 días",
+        "365": "1 año",
+        "730": "2 años"
+      },
+      "confirm_shorten": {
+        "title": "¿Eliminar tareas anteriores?",
+        "description": "Las tareas y los cambios de horario de hace más de {period} se eliminan de forma definitiva."
+      }
+    },
     "ai_processing": {
       "description": "Google Gemini procesa los archivos y textos que agregan los miembros, si ellos lo permiten. Si está desactivado, no se envía nada a Google Gemini. Los miembros pueden seguir subiendo archivos, pero no usar funciones de IA."
     },
@@ -371,6 +385,7 @@
     "save_type": "No se pudo cambiar el tipo de grupo.",
     "save_dalton": "No se pudo cambiar la configuración de Dalton.",
     "save_ai_processing": "No se pudo cambiar la configuración del procesamiento con IA.",
+    "save_kept_days": "No se pudo cambiar la configuración de las tareas anteriores.",
     "save_holiday_region": "No se pudo cambiar la ubicación.",
     "save_school_days": "No se pudieron cambiar los días de clases.",
     "load_holiday_regions": "No se pudieron cargar las ubicaciones.",

@@ -4,7 +4,10 @@ import type {
   DayOffDto,
   HolidayDto,
   LessonDto,
+  PastCoursesDto,
+  ShortDaysDto,
   SubstitutionDto,
+  TimetableDto,
 } from '@/api/schema';
 
 export type { AbWeek } from '@/api/schema';
@@ -28,12 +31,41 @@ export interface Lesson extends LessonDto {
   courseCount?: number;
 }
 
-/** The regular lessons, and which weeks have those of A and B weeks. */
-export interface Timetable {
-  lessons: readonly Lesson[];
-  /** Null in a group without A and B weeks. */
-  abWeeks: AbWeeks | null;
+/** The times and school days of a group from a day on, until the next one starts. */
+export interface Timetable extends Pick<
+  TimetableDto,
+  'id' | 'schoolDays' | 'hasAbWeeks' | 'createdOn'
+> {
+  /** Null for the group's first, which covers every day before the second. */
+  startsOn: string | null;
+  config: ScheduleConfig;
 }
+
+/** The regular lessons and times of a group, past and coming ones included. */
+export interface Schedule {
+  /** One after the other; there is always at least the first. */
+  timetables: readonly Timetable[];
+  /** The lessons of all of them, each with the days it is like that. */
+  lessons: readonly Lesson[];
+  /** Which weeks are A and B weeks, under a timetable that has them. */
+  abWeeks: AbWeeks | null;
+  /** The days with the shorter times of their timetable, if it has any. */
+  shortDays: readonly ShortDays[];
+}
+
+/** A schedule as a member gets it. */
+export interface MemberSchedule extends Schedule {
+  /** The courses they took before those they take now, in order. */
+  pastCourses: readonly PastCourses[];
+  /** How many of today's lessons are left out as they do not take their courses. */
+  hiddenByCourses: number;
+}
+
+/** A day or run of days with shorter lessons, both ends included. */
+export type ShortDays = ShortDaysDto;
+
+/** The courses a member took until a day, by their subject. */
+export type PastCourses = PastCoursesDto;
 
 /**
  * A day or run of days the group has no school on, both ends included: a
@@ -43,6 +75,11 @@ export type Holiday = HolidayDto;
 
 /** A day off the group added, as it is edited. */
 export type DayOff = DayOffDto;
+
+/** Days the group added that are not like the others: without school, or short. */
+export type AddedDays =
+  | ({ kind: 'off' } & Omit<DayOff, 'id'>)
+  | ({ kind: 'short' } & Omit<ShortDays, 'id'>);
 
 /** Lessons of the same day whose slots overlap share one cell, earliest first. */
 export interface LessonGroup {
@@ -80,6 +117,15 @@ export interface ScheduleConfig {
   breaks: ScheduleBreaks;
   /** The days whose breaks differ, each with all of its breaks. */
   dayBreaks: Partial<Record<number, ScheduleBreaks>>;
+  /** The times of a short day, if the group has set them. */
+  shortDay?: ShortDayTimes | null;
+}
+
+/** When the same periods start and end on a short day, such as in a heat wave. */
+export interface ShortDayTimes {
+  startTime: string;
+  lessonDurationMins: number;
+  breaks: ScheduleBreaks;
 }
 
 export type Substitution = SubstitutionDto;

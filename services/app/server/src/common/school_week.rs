@@ -146,6 +146,32 @@ impl AbWeeks {
         }
     }
 
+    /// These weeks after those known before them, so past weeks stay the A and
+    /// B weeks they were when the two are turned on anew. They reach back to
+    /// the week starting on `first_monday`, the first they are meant for.
+    pub fn after(self, known: Option<&Self>, first_monday: NaiveDate) -> Self {
+        let first = self.0[0].from.monday();
+        let begin = first.min(first_monday);
+        let mut starts: Vec<AbWeekStart> = known
+            .into_iter()
+            .flat_map(|known| &known.0)
+            .filter(|start| start.from.monday() < begin)
+            .copied()
+            .collect();
+        if starts.is_empty() {
+            return self;
+        }
+        if begin < first {
+            starts.push(AbWeekStart {
+                from: WeekStart(begin),
+                week: self.week_of(begin),
+            });
+        }
+        starts.extend(self.0);
+        starts.drain(..starts.len().saturating_sub(MAX_AB_WEEK_STARTS));
+        Self(starts)
+    }
+
     /// Only checked weeks are ever stored, so stored ones that do not read
     /// are a bug; the group then shows every lesson.
     pub fn from_stored(stored: serde_json::Value) -> Option<Self> {
@@ -248,6 +274,32 @@ mod tests {
         assert_eq!(week_of("2027-01-11"), AbWeek::B);
         assert_eq!(week_of("2027-01-18"), AbWeek::A);
         assert_eq!(week_of("2026-11-09"), AbWeek::B);
+    }
+
+    #[test]
+    fn weeks_turned_on_anew_leave_those_before_alone() {
+        let known = ab_weeks(&[("2026-09-07", AbWeek::A)]).unwrap();
+        let anew = ab_weeks(&[("2027-02-08", AbWeek::A)]).unwrap();
+        let monday = |day: &str| day.parse::<NaiveDate>().unwrap();
+        assert_eq!(known.week_of(monday("2027-02-01")), AbWeek::B);
+        assert_eq!(known.week_of(monday("2027-02-08")), AbWeek::A);
+        let other = ab_weeks(&[("2027-02-08", AbWeek::B)]).unwrap();
+
+        let weeks = other.clone().after(Some(&known), monday("2027-02-08"));
+        assert_eq!(weeks.week_of(monday("2026-09-07")), AbWeek::A);
+        assert_eq!(weeks.week_of(monday("2027-02-01")), AbWeek::B);
+        assert_eq!(weeks.week_of(monday("2027-02-08")), AbWeek::B);
+
+        // Meant for weeks that are over as well, they count back to the first.
+        let weeks = other.clone().after(Some(&known), monday("2027-01-11"));
+        assert_eq!(weeks.week_of(monday("2027-01-04")), AbWeek::B);
+        assert_eq!(weeks.week_of(monday("2027-01-11")), AbWeek::B);
+        assert_eq!(weeks.week_of(monday("2027-01-18")), AbWeek::A);
+
+        // Whoever sends the earlier ones along decides about them.
+        let all = ab_weeks(&[("2026-09-07", AbWeek::B), ("2027-02-08", AbWeek::A)]).unwrap();
+        assert_eq!(all.clone().after(Some(&known), monday("2027-02-08")), all);
+        assert_eq!(anew.clone().after(None, monday("2027-02-08")), anew);
     }
 
     #[test]

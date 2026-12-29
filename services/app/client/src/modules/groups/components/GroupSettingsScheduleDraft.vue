@@ -40,8 +40,10 @@ const props = withDefaults(
     editing?: boolean;
     /** The schedule is not known yet, so none is shown. */
     loading?: boolean;
+    /** The timetable being edited; today's by default. */
+    timetableId?: string;
   }>(),
-  { editing: true },
+  { editing: true, timetableId: undefined },
 );
 
 const emit = defineEmits<{
@@ -146,7 +148,10 @@ function redo() {
 
 // Google Gemini reads the image, so only groups that use it can import one.
 const canImportImage = computed(() => usesAiProcessing(groupId));
-const { importing, importDraft } = useScheduleDraftImport(groupId);
+const { importing, importDraft } = useScheduleDraftImport(
+  groupId,
+  () => props.timetableId,
+);
 
 /**
  * An imported schedule can have A and B weeks without saying which one it is
@@ -353,7 +358,7 @@ useEventListener('click', ({ target }: MouseEvent) => {
         :lessons="lessons"
         :days="schoolDays"
         :subjects="subjects"
-        :schedule-config="config"
+        :config="config"
         :is-editable="editing"
         :individual-courses="schedulesCoursesIndividually"
         :selected-lesson-ids="selectedIds"

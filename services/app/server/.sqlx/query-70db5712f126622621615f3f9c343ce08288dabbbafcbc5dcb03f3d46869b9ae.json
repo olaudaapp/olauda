@@ -1,0 +1,275 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH published AS (\n                UPDATE system_announcements SET push_pending = false\n                WHERE push_pending AND starts_at <= now()\n                RETURNING id, created_by, starts_at, ends_at\n            ), queued AS (\n                INSERT INTO push_deliveries (session_id, system_id)\n                SELECT d.session_id, s.id FROM published s CROSS JOIN push_devices d\n                JOIN users u ON u.id = d.user_id\n                WHERE s.created_by IS DISTINCT FROM d.user_id\n                  AND wants_push(u.preferences, 'announcements')\n                  AND s.starts_at > now() - interval '1 hour'\n                  AND (s.ends_at IS NULL OR s.ends_at > now())\n                  AND d.renewed_at > now() - interval '30 days'\n            ), claimed AS (\n                UPDATE push_deliveries SET attempts = attempts + 1,\n                    due_at = now() + interval '1 minute' * (1 << LEAST(attempts, 4))\n                WHERE id IN (SELECT id FROM push_deliveries WHERE due_at <= now()\n                             ORDER BY due_at LIMIT 32 FOR UPDATE SKIP LOCKED)\n                RETURNING id, attempts, created_at, tenant_id, announcement_id,\n                          lesson_id, week_start, timetable_starts_on\n            )\n            SELECT q.id AS \"id!\", t.session_id AS \"session_id!\", t.registration AS \"registration!\",\n                   t.title AS \"title!\", t.announcement, t.language,\n                   (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS \"eligible!\",\n                   q.tenant_id AS group_id, avatar.public_id AS \"group_avatar?\",\n                   q.announcement_id, q.timetable_starts_on, q.week_start,\n                   l.day AS \"lesson_day?\", planned.slot AS \"lesson_slot?\",\n                   planned.duration AS \"lesson_periods?\",\n                   CASE WHEN l.is_dalton THEN 'dalton' ELSE subject.name END AS \"lesson_subject?\",\n                   change.day AS \"change_day?\", change.slot AS \"change_slot?\",\n                   change.duration AS \"change_periods?\",\n                   change.subject AS \"change_subject?\", change.room AS \"change_room?\",\n                   change.cancelled AS \"change_cancelled?\",\n                   now() AT TIME ZONE target.time_zone AS \"group_now?\"\n            FROM claimed q JOIN push_targets t ON t.id = q.id\n            LEFT JOIN groups target ON target.id = q.tenant_id\n            LEFT JOIN assets avatar ON avatar.id = target.avatar_id\n            LEFT JOIN lessons l ON l.id = q.lesson_id AND l.tenant_id = q.tenant_id\n            LEFT JOIN timetable_lessons planned\n                   ON planned.lesson_id = l.id\n                   AND planned.timetable_id = timetable_on(l.tenant_id, q.week_start + l.day - 1)\n            LEFT JOIN subjects subject ON subject.id = l.subject_id\n            LEFT JOIN schedule_subs change\n                   ON change.lesson_id = l.id AND change.week_start = q.week_start",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "session_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "session_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "registration!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "registration"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "announcement",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "announcement"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "language",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "language"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "eligible!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "tenant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "group_avatar?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "public_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "announcement_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "announcement_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "timetable_starts_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "timetable_starts_on"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "week_start",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "week_start"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "lesson_day?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "lessons",
+            "name": "day"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "lesson_slot?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "timetable_lessons",
+            "name": "slot"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "lesson_periods?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "timetable_lessons",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "lesson_subject?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "change_day?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "day"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "change_slot?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "slot"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "change_periods?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "change_subject?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "subject"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "change_room?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "room"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "change_cancelled?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "cancelled"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "group_now?",
+        "type_info": "Timestamp",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      null,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "70db5712f126622621615f3f9c343ce08288dabbbafcbc5dcb03f3d46869b9ae"
+}

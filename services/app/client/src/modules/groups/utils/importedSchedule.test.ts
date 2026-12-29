@@ -35,9 +35,9 @@ describe('importedDraft', () => {
   });
 
   it('takes over the times read from the image', () => {
-    expect(importedDraft({ lessons: [], scheduleConfig }, null).config).toEqual(
-      scheduleConfig,
-    );
+    expect(
+      importedDraft({ lessons: [], scheduleConfig }, null).config,
+    ).toMatchObject(scheduleConfig);
   });
 
   it('turns on A and B weeks it reads, without claiming to know which it is', () => {

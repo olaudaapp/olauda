@@ -1,8 +1,8 @@
 use super::{
     calendar_feed::{CalendarFeedService, FeedToken},
     dto::{
-        CalendarFeedDto, ImportedScheduleDto, ScheduleDto, ScheduleSubsQuery, SubjectDto,
-        SubstitutionDto,
+        CalendarFeedDto, ImportScheduleQuery, ImportedScheduleDto, SaveShortDaysDto, ScheduleDto,
+        ScheduleSubsQuery, ShortDaysDto, SubjectDto, SubstitutionDto, TimetablesDto,
     },
     import,
     service::ScheduleService,
@@ -10,11 +10,11 @@ use super::{
 use crate::{
     assets::{dto::UploadForm, image, service::ReceivedFile},
     common::{
-        client::ClientInfo, extractors::TenantContext, group_type::GroupType,
+        client::ClientInfo, extractors::TenantContext, group_type::GroupType, path_params::IdPath,
         permission::Permission,
     },
     error::{AppError, AppResult, ErrorCode},
-    group::{admin::service::GroupAdminService, dto::ScheduleConfigDto},
+    group::admin::service::GroupAdminService,
     require_permission,
     state::AppState,
 };
@@ -29,7 +29,27 @@ use axum::{
 /// apps that fetch in bursts without keeping a change away for long.
 const CALENDAR_CACHE_CONTROL: &str = "private, max-age=900";
 
-/// The timetable as the member sees it.
+/// The schedule over time as the member sees it: each day has the lessons and
+/// times of the timetable in effect on it.
+#[utoipa::path(
+    get,
+    path = "/schedule/timetables",
+    tag = "schedule",
+    responses((status = 200, body = TimetablesDto)),
+)]
+pub async fn get_timetables(
+    State(s): State<AppState>,
+    tc: TenantContext,
+) -> AppResult<Json<TimetablesDto>> {
+    Ok(Json(
+        ScheduleService::from_state(&s)
+            .get_timetables(tc.tenant_id, Some(tc.user.user_id))
+            .await?,
+    ))
+}
+
+/// The timetable of today as the member sees it, for native apps from before a
+/// schedule had a history.
 #[utoipa::path(
     get,
     path = "/schedule",
@@ -81,6 +101,72 @@ pub async fn get_subjects(
             .get_subjects(tc.tenant_id)
             .await?,
     ))
+}
+
+/// Gives a day or run of days the shorter times of their timetable.
+#[utoipa::path(
+    post,
+    path = "/admin/schedule/short-days",
+    tag = "schedule",
+    request_body = SaveShortDaysDto,
+    responses((status = 201, body = ShortDaysDto)),
+)]
+pub async fn add_short_days(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Json(dto): Json<SaveShortDaysDto>,
+) -> AppResult<(StatusCode, Json<ShortDaysDto>)> {
+    require_permission!(tc, Permission::ManageScheduleChanges);
+
+    let days = ScheduleService::from_state(&s)
+        .add_short_days(tc.tenant_id, tc.user.user_id, &dto)
+        .await?;
+
+    Ok((StatusCode::CREATED, Json(days)))
+}
+
+#[utoipa::path(
+    put,
+    path = "/admin/schedule/short-days/{id}",
+    tag = "schedule",
+    params(IdPath),
+    request_body = SaveShortDaysDto,
+    responses((status = 204)),
+)]
+pub async fn update_short_days(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Path(IdPath { id }): Path<IdPath>,
+    Json(dto): Json<SaveShortDaysDto>,
+) -> AppResult<StatusCode> {
+    require_permission!(tc, Permission::ManageScheduleChanges);
+
+    ScheduleService::from_state(&s)
+        .update_short_days(tc.tenant_id, tc.user.user_id, id, &dto)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/admin/schedule/short-days/{id}",
+    tag = "schedule",
+    params(IdPath),
+    responses((status = 204)),
+)]
+pub async fn delete_short_days(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Path(IdPath { id }): Path<IdPath>,
+) -> AppResult<StatusCode> {
+    require_permission!(tc, Permission::ManageScheduleChanges);
+
+    ScheduleService::from_state(&s)
+        .delete_short_days(tc.tenant_id, tc.user.user_id, id)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// The member's calendar feed of the schedule, if they have one.
@@ -177,6 +263,7 @@ pub async fn get_calendar_file(
     post,
     path = "/admin/schedule/import-image",
     tag = "schedule",
+    params(ImportScheduleQuery),
     request_body(content = UploadForm, content_type = "multipart/form-data"),
     responses((status = 200, body = ImportedScheduleDto)),
 )]
@@ -184,6 +271,7 @@ pub async fn import_schedule_image(
     State(s): State<AppState>,
     tc: TenantContext,
     client: ClientInfo,
+    Query(query): Query<ImportScheduleQuery>,
     multipart: Multipart,
 ) -> AppResult<Json<ImportedScheduleDto>> {
     require_permission!(tc, Permission::EditSchedule);
@@ -210,7 +298,8 @@ pub async fn import_schedule_image(
     }
 
     let group = sqlx::query!(
-        r#"SELECT group_type AS "group_type: GroupType", dalton_enabled, schedule_config
+        r#"SELECT group_type AS "group_type: GroupType", dalton_enabled,
+                  (now() AT TIME ZONE time_zone)::date AS "today!"
            FROM groups WHERE id = $1"#,
         tc.tenant_id
     )
@@ -218,16 +307,23 @@ pub async fn import_schedule_image(
     .await?
     .ok_or_else(|| AppError::not_found("Group not found."))?;
 
-    let config = ScheduleConfigDto::from_stored(group.schedule_config);
     let schedule_service = ScheduleService::from_state(&s);
-    let existing_subjects = schedule_service.get_subjects(tc.tenant_id).await?;
+    let (timetables, existing_subjects) = tokio::try_join!(
+        schedule_service.timetables(tc.tenant_id),
+        schedule_service.get_subjects(tc.tenant_id),
+    )?;
+    let config = &query
+        .timetable_id
+        .and_then(|id| timetables.find(id))
+        .unwrap_or_else(|| timetables.on(group.today))
+        .config;
 
     let raw = import::extract_raw_from_image(
         &s.gemini,
         &normalized,
         group.group_type,
         group.dalton_enabled,
-        &config,
+        config,
         &existing_subjects,
     )
     .await?;
@@ -314,7 +410,7 @@ pub async fn import_schedule_image(
     let imported = import::finalize(
         raw,
         group.dalton_enabled,
-        &config,
+        config,
         &existing_subjects,
         all_subjects,
         &plan,

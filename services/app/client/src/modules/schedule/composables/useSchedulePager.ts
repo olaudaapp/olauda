@@ -20,11 +20,16 @@ type Direction = 1 | -1;
 export type SchedulePager = ReturnType<typeof useSchedulePager>;
 
 /**
- * Pages through a schedule by swiping or picking a page. With a page count,
- * the pages run from 0 to one short of it and a pull past either end gives;
- * without one, every page has a neighbour on both sides.
+ * Pages through a schedule by swiping or picking a page. `beside` tells the
+ * page before (-1) or after (1) another one, and null at an end, where a pull
+ * gives; by default, the pages run on without end.
  */
-export function useSchedulePager(pageCount?: number) {
+export function useSchedulePager(
+  beside: (page: number, direction: Direction) => number | null = (
+    page,
+    direction,
+  ) => page + direction,
+) {
   const trackRef = shallowRef<HTMLElement | null>(null);
   const reducedMotion = usePreferredReducedMotion();
 
@@ -92,9 +97,6 @@ export function useSchedulePager(pageCount?: number) {
       ? -1
       : 1,
   );
-
-  const exists = (page: number) =>
-    pageCount === undefined || (page >= 0 && page < pageCount);
 
   const pageWidth = () => (trackRef.value?.clientWidth ?? 0) + PAGE_GAP;
 
@@ -213,10 +215,10 @@ export function useSchedulePager(pageCount?: number) {
       event.preventDefault();
       tracker.record(event.timeStamp, touch.clientX);
 
-      const neighbour = activePage.value - Math.sign(dx);
-      const hasNeighbour = dx !== 0 && exists(neighbour);
-      incomingPage.value = hasNeighbour ? neighbour : null;
-      offset.value = hasNeighbour ? dx : dx * EDGE_RESISTANCE;
+      const neighbour =
+        dx === 0 ? null : beside(activePage.value, dx < 0 ? 1 : -1);
+      incomingPage.value = neighbour;
+      offset.value = neighbour === null ? dx * EDGE_RESISTANCE : dx;
     },
     { passive: false },
   );
@@ -267,7 +269,6 @@ export function useSchedulePager(pageCount?: number) {
 
   return {
     trackRef,
-    pageCount,
     activePage,
     selectedPage,
     incomingPage,

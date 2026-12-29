@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ab_weeks, dalton_enabled, (now() AT TIME ZONE time_zone)::date AS \"today!\"\n           FROM groups WHERE id = $1 FOR NO KEY UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ab_weeks",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "ab_weeks"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "dalton_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "dalton_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "today!",
+        "type_info": "Date",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "b4441860bbfb1d41eccac3fde099651492550c6b6b7c90ea1229cefffe98cc56"
+}

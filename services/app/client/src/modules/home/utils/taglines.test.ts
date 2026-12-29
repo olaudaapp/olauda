@@ -5,6 +5,7 @@ import { taglineSchedule } from './taglines';
 const monday = new Date(2024, 0, 1, 6);
 const first = { day: 1, slot: 1 };
 const config = DEFAULT_SCHEDULE_CONFIG;
+const everyDay = () => config;
 
 describe('schedule taglines', () => {
   it('measures the span including breaks, gaps and multi-period lessons', () => {
@@ -15,18 +16,18 @@ describe('schedule taglines', () => {
       { day: 3, slot: 1, duration: 7, cancelled: true },
       { day: 4, slot: 1, duration: 8, outsideCourseSelection: true },
     ];
-    expect(taglineSchedule(lessons, config, monday).longestDay).toBe(1);
+    expect(taglineSchedule(lessons, everyDay, monday).longestDay).toBe(1);
     expect(
       taglineSchedule(
         lessons,
-        { ...config, dayBreaks: { 2: { 4: 15 } } },
+        () => ({ ...config, dayBreaks: { 2: { 4: 15 } } }),
         monday,
       ).longestDay,
     ).toBe(2);
   });
 
   it('skips both lines in an empty week', () => {
-    expect(taglineSchedule([], config, monday)).toEqual({
+    expect(taglineSchedule([], everyDay, monday)).toEqual({
       longestDay: null,
       earlyHour: null,
     });
@@ -41,7 +42,8 @@ describe('schedule taglines', () => {
     ['11:00', null],
   ] as const)('rounds %s before checking the hour', (startTime, hour) => {
     expect(
-      taglineSchedule([first], { ...config, startTime }, monday).earlyHour,
+      taglineSchedule([first], () => ({ ...config, startTime }), monday)
+        .earlyHour,
     ).toBe(hour);
   });
 
@@ -51,7 +53,7 @@ describe('schedule taglines', () => {
       { ...first, slot: 2 },
       { day: 2, slot: 1 },
     ];
-    expect(taglineSchedule(lessons, config, monday).earlyHour).toBeNull();
+    expect(taglineSchedule(lessons, everyDay, monday).earlyHour).toBeNull();
   });
 
   it.each([
@@ -65,7 +67,7 @@ describe('schedule taglines', () => {
       expect(
         taglineSchedule(
           [{ day, slot: 1 }],
-          config,
+          everyDay,
           new Date(2024, 0, day, hour),
         ).earlyHour,
       ).toBe(expected);

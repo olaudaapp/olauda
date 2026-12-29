@@ -15,6 +15,7 @@
   },
   "titles": {
     "confirm": "Confirm It’s You",
+    "email": "Change Email Address",
     "two-factor": "Turn On Two-Factor Authentication",
     "recovery-codes": "Create New Recovery Codes",
     "passkey": "Add Passkey",
@@ -41,7 +42,11 @@
     }
   },
   "fields": {
-    "current_password": "Current Password"
+    "current_password": "Current Password",
+    "new_email": "New Email Address"
+  },
+  "email": {
+    "description": "Enter your new email address. A 6-digit code is sent there."
   },
   "password": {
     "change": {
@@ -97,6 +102,9 @@
     "confirm_with_google": "Couldn’t confirm with Google.",
     "confirm_with_apple": "Couldn’t confirm with Apple.",
     "password_wrong": "The password is wrong.",
+    "email_unchanged": "That’s your current address. Enter a different one.",
+    "email_taken": "This address belongs to another account. Enter a different one.",
+    "change_email": "Couldn’t change the email address.",
     "second_factor_missing": "Enter the code from your authenticator app.",
     "locked": "Too many wrong attempts. Try again in a minute. | Too many wrong attempts. Try again in {count} minutes.",
     "current_password_missing": "Enter your current password.",

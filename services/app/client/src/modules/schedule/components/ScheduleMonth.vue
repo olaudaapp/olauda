@@ -15,8 +15,9 @@ import {
 
 const props = defineProps<{
   month: number;
-  /** The group's weekdays with school, one column each. */
+  /** The weekdays with a column each. A week without school on one leaves it empty. */
   days: readonly number[];
+  hasSchoolOn: (date: string) => boolean;
   today: string;
   selectedDate?: string;
   /** The holidays known around the month, which may run into it. */
@@ -37,7 +38,9 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n();
 
-const weeks = computed(() => schoolWeeksOf(props.month, props.days));
+const weeks = computed(() =>
+  schoolWeeksOf(props.month, props.days, props.hasSchoolOn),
+);
 const holidaysByDate = computed(() =>
   monthHolidaysOf(weeks.value, props.holidays),
 );
@@ -159,7 +162,8 @@ const abWeeks = computed(
     new Map(
       weeks.value.flatMap(({ monday, days }) => {
         const hasSchool = days.some(
-          (day) => day.inMonth && !holidaysByDate.value.has(day.iso),
+          (day) =>
+            day.inMonth && day.hasSchool && !holidaysByDate.value.has(day.iso),
         );
         const abWeek = hasSchool ? props.abWeekOf(monday) : null;
         return abWeek ? [[monday, abWeek] as const] : [];
@@ -176,7 +180,9 @@ const pickedIn = (monday: string) =>
  * the day picker, which shows the whole week.
  */
 const isShown = (day: MonthDay, monday: string) =>
-  day.inMonth || pickedIn(monday) !== null;
+  day.hasSchool && (day.inMonth || pickedIn(monday) !== null);
+/** Fading in as part of the day picker, a day of another month is no button yet. */
+const isOpenable = (day: MonthDay) => day.hasSchool && day.inMonth;
 
 const isFilled = (day: MonthDay, monday: string) =>
   day.iso === (pickedIn(monday) ?? props.selectedDate ?? props.today);
@@ -239,8 +245,8 @@ const isFilled = (day: MonthDay, monday: string) =>
             ? 'duration-350 ease-settle'
             : 'pointer-events-none opacity-0 duration-200 ease-out'
         "
-        :tabindex="day.inMonth ? undefined : -1"
-        :aria-hidden="day.inMonth ? undefined : 'true'"
+        :tabindex="isOpenable(day) ? undefined : -1"
+        :aria-hidden="isOpenable(day) ? undefined : 'true'"
         :aria-label="dayLabel(day)"
         :aria-pressed="selectedDate ? day.iso === selectedDate : undefined"
         :aria-current="day.iso === today ? 'date' : undefined"

@@ -207,6 +207,7 @@
   "actions": {
     "change_picture": "Profilbild ändern",
     "change_password": "Passwort ändern",
+    "change_email": "E-Mail-Adresse ändern",
     "set_password": "Passwort festlegen",
     "remove_password": "Passwort entfernen",
     "add_passkey": "Passkey hinzufügen",
@@ -249,6 +250,7 @@
   "success": {
     "delete": "Konto gelöscht.",
     "save_password": "Passwort gespeichert.",
+    "change_email": "E-Mail-Adresse geändert.",
     "reset_suggestions": "Vorschläge zurückgesetzt.",
     "add_passkey": "Passkey hinzugefügt.",
     "turn_on_two_factor": "Zwei-Faktor-Authentifizierung eingeschaltet.",

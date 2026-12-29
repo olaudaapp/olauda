@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import { useAiProcessing } from '@/modules/account/composables/useAiProcessing';
 import { useDataExport } from '@/modules/account/composables/useDataExport';
 
@@ -14,12 +15,23 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const { exporting, downloadDataExport } = useDataExport();
 const aiProcessing = useAiProcessing();
+const { running, run } = useAccountAction();
 </script>
 
 <template>
   <div class="flex flex-col gap-10">
     <BaseSection :title="t('account.settings.account.email')">
-      <span class="type-item">{{ email }}</span>
+      <span class="type-item wrap-anywhere">{{ email }}</span>
+      <BaseButton
+        form
+        surface
+        class="self-start"
+        :loading="running === 'email'"
+        :disabled="!!running"
+        @click="run('email')"
+      >
+        {{ t('account.actions.change_email') }}
+      </BaseButton>
     </BaseSection>
 
     <BaseSection

@@ -3,10 +3,6 @@ import { computed, h, ref, watch, type FunctionalComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Plus, RotateCcw } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
-import {
-  formatTimeOfDay,
-  minutesSinceMidnight,
-} from '@/common/utils/timeOfDay';
 import type { ScheduleConfig } from '@/modules/schedule/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { breaksOn } from '@/modules/schedule/utils/breaks';
@@ -14,7 +10,9 @@ import {
   MAX_SLOTS,
   type useScheduleConfigForm,
 } from '@/modules/groups/composables/useScheduleConfigForm';
+import { useScheduleTimeFields } from '@/modules/groups/composables/useScheduleTimeFields';
 import GroupSettingsScheduleDayPlan from './GroupSettingsScheduleDayPlan.vue';
+import GroupSettingsScheduleTimeFields from './GroupSettingsScheduleTimeFields.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -30,10 +28,11 @@ const props = withDefaults(
 );
 
 const { t, locale } = useI18n();
-const { days: groupDays, scheduleConfig, formatDayName } = useScheduleDisplay();
+const { days: groupDays, formatDayName } = useScheduleDisplay();
 const days = computed(() => props.schoolDays ?? groupDays.value);
 
 const {
+  saved: scheduleConfig,
   form,
   shownDay,
   draftConfig,
@@ -47,30 +46,13 @@ const {
   resetBreaksOn,
 } = props.times;
 
-const TIME_STEP_MINS = 5;
-const LATEST_START_MINS = 24 * 60 - TIME_STEP_MINS;
-const MIN_LESSON_MINS = 10;
-const MAX_LESSON_MINS = 120;
+const fields = useScheduleTimeFields();
 
 /** The day's settings, each with a stepper while they are being edited. */
-const fields = computed(() => {
+const dayFields = computed(() => {
   const config = props.editable ? form.value : scheduleConfig.value;
   return [
-    {
-      label: t('schedule.config.start_time'),
-      value: config.startTime,
-      stepper: {
-        modelValue: minutesSinceMidnight(config.startTime),
-        min: 0,
-        max: LATEST_START_MINS,
-        step: TIME_STEP_MINS,
-        decrementLabel: t('schedule.actions.earlier'),
-        incrementLabel: t('schedule.actions.later'),
-      },
-      set: (minutes: number) => {
-        form.value.startTime = formatTimeOfDay(minutes);
-      },
-    },
+    fields.startTime(config, (time) => (form.value.startTime = time)),
     {
       label: t('schedule.config.periods_per_day'),
       value: String(config.totalSlots),
@@ -86,21 +68,10 @@ const fields = computed(() => {
         form.value.totalSlots = slots;
       },
     },
-    {
-      label: t('schedule.config.lesson_length'),
-      value: t('schedule.minutes', { minutes: config.lessonDurationMins }),
-      stepper: {
-        modelValue: config.lessonDurationMins,
-        min: MIN_LESSON_MINS,
-        max: MAX_LESSON_MINS,
-        step: TIME_STEP_MINS,
-        decrementLabel: t('schedule.actions.shorter'),
-        incrementLabel: t('schedule.actions.longer'),
-      },
-      set: (minutes: number) => {
-        form.value.lessonDurationMins = minutes;
-      },
-    },
+    fields.lessonLength(
+      config,
+      (minutes) => (form.value.lessonDurationMins = minutes),
+    ),
   ];
 });
 
@@ -196,32 +167,11 @@ watch(
 
 <template>
   <div class="@container">
-    <dl
-      class="flex flex-col @lg:flex-row @lg:justify-between gap-x-8 gap-y-4 max-w-form mt-4 mb-8"
-    >
-      <div
-        v-for="{ label, value, stepper, set } in fields"
-        :key="label"
-        class="flex flex-col"
-      >
-        <dt class="type-secondary">{{ label }}</dt>
-        <dd
-          class="flex items-center justify-between h-8.5 gap-2 whitespace-nowrap text-lg font-semibold tabular-nums text-on-ghost"
-        >
-          <BaseNumericText
-            :value="value"
-            :aria-live="editable ? 'polite' : undefined"
-          />
-          <BaseInlineReveal :show="editable">
-            <BaseStepper
-              v-bind="stepper"
-              :aria-label="label"
-              @update:model-value="set"
-            />
-          </BaseInlineReveal>
-        </dd>
-      </div>
-    </dl>
+    <GroupSettingsScheduleTimeFields
+      class="mt-4 mb-8"
+      :fields="dayFields"
+      :editable="editable"
+    />
 
     <!-- One plan for both modes, so its controls come and go with editing. -->
     <section class="flex flex-col gap-3 max-w-form" :aria-label="planTitle">

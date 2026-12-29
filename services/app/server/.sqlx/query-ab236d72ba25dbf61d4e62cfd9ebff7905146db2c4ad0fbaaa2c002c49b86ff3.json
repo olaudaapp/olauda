@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO past_course_choices (membership_id, last_day, courses)\n           SELECT member.id, (now() AT TIME ZONE g.time_zone)::date - 1,\n                  taken_courses(member.user_id, g.id)\n           FROM user_roles member\n           JOIN groups g ON g.id = member.tenant_id\n           WHERE g.id = $1\n             AND member.user_id = ANY($2)\n             AND member.done_course_setup\n             AND (member.courses_chosen_at IS NULL\n                  OR member.courses_chosen_at < now() - interval '7 days')\n           ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ab236d72ba25dbf61d4e62cfd9ebff7905146db2c4ad0fbaaa2c002c49b86ff3"
+}

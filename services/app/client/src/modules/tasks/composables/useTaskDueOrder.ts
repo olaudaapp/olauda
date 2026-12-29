@@ -8,6 +8,7 @@ import {
   scheduleQuery,
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
+import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
 import type { Task } from '@/modules/tasks/types';
 import { dueWeekRange, inDueOrder } from '@/modules/tasks/utils/dueLesson';
 
@@ -61,8 +62,7 @@ export function useTaskDueOrder(
     inDueOrder(
       items.value,
       {
-        lessons: schedule.data.value?.lessons ?? [],
-        abWeeks: schedule.data.value?.abWeeks ?? null,
+        ...(schedule.data.value ?? scheduleOfGroup(null)),
         substitutionsOfWeek: (weekStart) =>
           substitutions.data.value?.get(weekStart) ?? [],
         courses: user.value?.courses ?? [],

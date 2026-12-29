@@ -28,10 +28,10 @@ account            Tu cuenta: dirección de correo electrónico, si tienes
 linkedAccounts     Servicios de inicio de sesión vinculados a tu cuenta
                    (Google, Apple), con tu ID de cuenta y tu dirección de
                    correo electrónico en ese servicio.
-groups             Tus membresías y roles en grupos, tu selección de cursos,
-                   bloqueos y silenciamientos en grupos, los enlaces de
-                   invitación que creaste, usaste o revocaste, lo que
-                   compartiste fuera de un grupo con un enlace, las
+groups             Tus membresías y roles en grupos, tu selección de cursos
+                   actual y anterior, bloqueos y silenciamientos en grupos,
+                   los enlaces de invitación que creaste, usaste o revocaste,
+                   lo que compartiste fuera de un grupo con un enlace, las
                    invitaciones que pediste y para qué grupos tienes una
                    suscripción al calendario.
 content            Lo que creaste tú: tareas y exámenes, apuntes, archivos e
@@ -51,8 +51,9 @@ security           Tus llaves de acceso, cuándo se crearon y usaron tus código
                    inicios de sesión e intentos fallidos, cambios de
                    contraseña, llaves de acceso y autenticación de dos
                    factores, creación de grupos, aceptación de invitaciones),
-                   códigos pedidos para restablecer la contraseña y códigos de
-                   confirmación.
+                   códigos pedidos para restablecer la contraseña, códigos de
+                   confirmación y las nuevas direcciones de correo para las
+                   que pediste un código.
 activityLog        El registro de actividad de tu cuenta.
 
 Los archivos subidos aparecen en content.files con un enlace al archivo
@@ -139,9 +140,11 @@ Comisión Europea (art. 46(2)(c) del RGPD).
 - Sesiones: unos 7 días después de su último uso.
 - Registro de actividad: 28 días.
 - Eventos de seguridad: 90 días, incluso si eliminas tu cuenta antes.
-- Tareas y exámenes en grupos: 90 días después de su fecha de entrega.
-- Códigos para restablecer la contraseña: válidos 30 minutos, eliminados a las
-  24 horas; registros sin confirmar con sus códigos de confirmación: 2 días.
+- Tareas y exámenes en grupos: de 90 días a 2 años después de su fecha de
+  entrega, según la configuración del grupo.
+- Códigos para restablecer la contraseña y para cambiar de correo electrónico
+  (con la nueva dirección): válidos 30 minutos, eliminados a las 24 horas;
+  registros sin confirmar con sus códigos de confirmación: 2 días.
 - Reportes: 90 días después de que decidimos sobre ellos.
 - Respuestas sobre si hubo deberes en una clase: un año después de la clase.
 - Días que consultaste en el resumen: unas dos semanas después del día.

@@ -14,6 +14,7 @@ pub mod geoip;
 pub mod gotenberg;
 pub mod group_type;
 pub mod hetzner;
+pub mod kept_days;
 pub mod keys;
 pub mod link_preview;
 pub mod link_token;

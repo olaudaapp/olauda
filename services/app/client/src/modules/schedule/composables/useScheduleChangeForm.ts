@@ -12,7 +12,11 @@ import {
   emptyChangeForm,
 } from '@/modules/schedule/utils/changeForm';
 import { findLessonSubject } from '@/modules/schedule/utils/lesson';
-import { scheduleKeys } from '@/modules/schedule/utils/scheduleQueries';
+import {
+  scheduleKeys,
+  scheduleQuery,
+} from '@/modules/schedule/utils/scheduleQueries';
+import { schoolDaysOfWeek } from '@/modules/schedule/utils/timetables';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { courseOptionLabel } from '@/modules/courses/utils/subjectLabels';
 
@@ -90,9 +94,16 @@ export function useScheduleChangeForm(
         ],
   );
 
+  const schedule = useQuery(scheduleQuery(groupId));
+  const schoolDays = computed(() =>
+    schedule.data.value && weekStart.value
+      ? schoolDaysOfWeek(schedule.data.value, weekStart.value)
+      : days.value,
+  );
+
   // The lesson's own day stands for "no change", so picking it again sends none.
   const dayOptions = computed(() =>
-    days.value.map((day) =>
+    schoolDays.value.map((day) =>
       day === lesson.value?.day
         ? {
             label: `${t('schedule.changes.no_change')} (${formatDayName(day)})`,

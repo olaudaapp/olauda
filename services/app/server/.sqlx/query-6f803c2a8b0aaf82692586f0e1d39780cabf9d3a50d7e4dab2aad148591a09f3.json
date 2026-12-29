@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM lessons l\n           WHERE l.tenant_id = $1\n             AND NOT EXISTS (SELECT 1 FROM timetable_lessons WHERE lesson_id = l.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6f803c2a8b0aaf82692586f0e1d39780cabf9d3a50d7e4dab2aad148591a09f3"
+}

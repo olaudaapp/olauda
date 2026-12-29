@@ -15,6 +15,7 @@
   },
   "titles": {
     "confirm": "Confirma que eres tú",
+    "email": "Cambiar correo electrónico",
     "two-factor": "Activar autenticación de dos factores",
     "recovery-codes": "Crear nuevos códigos de recuperación",
     "passkey": "Agregar llave de acceso",
@@ -41,7 +42,11 @@
     }
   },
   "fields": {
-    "current_password": "Contraseña actual"
+    "current_password": "Contraseña actual",
+    "new_email": "Nueva dirección de correo electrónico"
+  },
+  "email": {
+    "description": "Ingresa tu nueva dirección de correo electrónico. Allí se envía un código de 6 dígitos."
   },
   "password": {
     "change": {
@@ -97,6 +102,9 @@
     "confirm_with_google": "No se pudo confirmar con Google.",
     "confirm_with_apple": "No se pudo confirmar con Apple.",
     "password_wrong": "La contraseña es incorrecta.",
+    "email_unchanged": "Esa es tu dirección actual. Ingresa una distinta.",
+    "email_taken": "Esta dirección pertenece a otra cuenta. Ingresa una distinta.",
+    "change_email": "No se pudo cambiar el correo electrónico.",
     "second_factor_missing": "Ingresa el código de tu app de autenticación.",
     "locked": "Demasiados intentos incorrectos. Inténtalo de nuevo en un minuto. | Demasiados intentos incorrectos. Inténtalo de nuevo en {count} minutos.",
     "current_password_missing": "Ingresa tu contraseña actual.",

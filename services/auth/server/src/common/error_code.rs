@@ -23,6 +23,8 @@ pub enum ErrorCode {
     InvalidCredentials,
     IncorrectPassword,
     EmailAlreadyRegistered,
+    /// The new address of an email change is the current one.
+    EmailUnchanged,
     EmailNotVerified,
     SecondFactorRequired,
     InvalidSecondFactor,

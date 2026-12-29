@@ -237,8 +237,8 @@
       },
       "security": {
         "title": "Sign in securely",
-        "description": "Change your password, use passkeys and two-factor authentication, and check your devices.",
-        "keywords": "password forgot reset passkey 2fa authenticator code recovery google apple devices sign out hacked login"
+        "description": "Change your password or email address, use passkeys and two-factor authentication, and check your devices.",
+        "keywords": "password email address change forgot reset passkey 2fa authenticator code recovery google apple devices sign out hacked login"
       },
       "preferences": {
         "title": "Language, theme, and notifications",

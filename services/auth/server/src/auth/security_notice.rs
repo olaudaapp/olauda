@@ -25,10 +25,35 @@ static PENDING: LazyLock<Mutex<JoinSet<()>>> = LazyLock::new(|| Mutex::new(JoinS
 pub fn notify(db: &PgPool, email: &EmailService, user_id: Uuid, event: SecurityNotice) {
     let (db, email) = (db.clone(), email.clone());
 
+    in_background(user_id, event, async move {
+        send(&db, &email, user_id, event).await
+    });
+}
+
+/// Like [`notify`], to an address the account no longer has.
+pub fn notify_former_address(
+    email: &EmailService,
+    user_id: Uuid,
+    address: String,
+    locale: Locale,
+    event: SecurityNotice,
+) {
+    let email = email.clone();
+
+    in_background(user_id, event, async move {
+        email.send_security_notice(&address, locale, event).await
+    });
+}
+
+fn in_background(
+    user_id: Uuid,
+    event: SecurityNotice,
+    sending: impl Future<Output = AppResult<()>> + Send + 'static,
+) {
     let mut pending = PENDING.lock().unwrap_or_else(PoisonError::into_inner);
     while pending.try_join_next().is_some() {}
     pending.spawn(async move {
-        if let Err(e) = send(&db, &email, user_id, event).await {
+        if let Err(e) = sending.await {
             tracing::warn!(%user_id, ?event, "Security notice not sent: {e}");
         }
     });

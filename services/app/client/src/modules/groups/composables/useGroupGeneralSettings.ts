@@ -12,8 +12,8 @@ import type { GroupType, HolidayRegion } from '@/modules/groups/types';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
 /**
- * The group's name, picture, type, Dalton and AI processing settings, state
- * and school days, and deleting it.
+ * The group's name, picture, type, Dalton and AI processing settings, state,
+ * school days and how long it keeps tasks, and deleting it.
  */
 export function useGroupGeneralSettings() {
   const groupId = useGroupPageId();
@@ -68,12 +68,14 @@ export function useGroupGeneralSettings() {
     groupType: settingsSave(),
     daltonEnabled: settingsSave(),
     aiProcessing: settingsSave(),
+    keptDays: settingsSave(),
     schoolDays: settingsSave(),
     holidayRegion: settingsSave(),
   };
   const savingGroupType = saves.groupType.isPending;
   const savingDaltonEnabled = saves.daltonEnabled.isPending;
   const savingAiProcessing = saves.aiProcessing.isPending;
+  const savingKeptDays = saves.keptDays.isPending;
   const savingHolidayRegion = saves.holidayRegion.isPending;
 
   /** Whether the change was saved; a failure is reported with `errorText`. */
@@ -126,6 +128,14 @@ export function useGroupGeneralSettings() {
     );
   }
 
+  function saveKeptDays(keptDays: number): Promise<boolean> {
+    return saveSettings(
+      'keptDays',
+      keptDays,
+      t('groups.errors.save_kept_days'),
+    );
+  }
+
   function saveHolidayRegion(region: HolidayRegion | null): Promise<boolean> {
     return saveSettings(
       'holidayRegion',
@@ -163,6 +173,8 @@ export function useGroupGeneralSettings() {
     saveDaltonEnabled,
     savingAiProcessing,
     saveAiProcessing,
+    savingKeptDays,
+    saveKeptDays,
     savingHolidayRegion,
     saveHolidayRegion,
     saveSchoolDays,

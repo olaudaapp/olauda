@@ -6,13 +6,12 @@ import {
   isoDate,
   mondayOf,
   parseIsoDate,
-  weekdayOf,
 } from '@/modules/schedule/utils/weekday';
 
 /**
- * How many weeks before this one the recap reaches back. Tasks and schedule
- * changes are deleted after 90 days, so a day before that would show less than
- * there was.
+ * How many weeks before this one the recap reaches back. A group can have its
+ * tasks and schedule changes deleted after 90 days, so a day before that would
+ * show less than there was.
  */
 export const RECAP_WEEKS_BACK = 12;
 
@@ -21,8 +20,8 @@ const EVENING_START_MINUTES = 18 * 60;
 
 /** What tells which days the recap has. */
 export interface RecapCalendar {
-  /** The group's weekdays with school, numbered from Monday = 1. */
-  schoolDays: readonly number[];
+  /** Whether a YYYY-MM-DD date has school on its weekday, holidays aside. */
+  hasSchoolOn: (date: string) => boolean;
   holidays: readonly Holiday[];
   now: Date;
   /** Whether today's lessons are over, as the recap covers whole days only. */
@@ -40,13 +39,13 @@ export const firstRecapDay = (now: Date) =>
 /** Whether a YYYY-MM-DD date is a school day that is over. */
 export function isRecapDay(
   date: string,
-  { schoolDays, holidays, now, isTodayOver }: RecapCalendar,
+  { hasSchoolOn, holidays, now, isTodayOver }: RecapCalendar,
 ): boolean {
   const today = isoDate(now);
   return (
     (date < today || (date === today && isTodayOver)) &&
     date >= firstRecapDay(now) &&
-    schoolDays.includes(weekdayOf(parseIsoDate(date))) &&
+    hasSchoolOn(date) &&
     !holidayOn(holidays, date)
   );
 }

@@ -377,7 +377,8 @@ export interface paths {
         head?: never;
         /**
          * The group's profile (name, picture), configuration (type, Dalton, AI
-         *     processing, region) and school days need separate permissions.
+         *     processing, region, how long tasks are kept) and school days need separate
+         *     permissions.
          */
         patch: operations["update_group_settings"];
         trace?: never;
@@ -473,6 +474,51 @@ export interface paths {
         patch: operations["update_course"];
         trace?: never;
     };
+    "/groups/{group_id}/admin/schedule/timetables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The whole group's schedule over time. Readable by every member, like
+         *     `/schedule/timetables`.
+         */
+        get: operations["get_timetables_admin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/admin/schedule/timetables/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Deletes a timetable, whose days the one before it takes over. The group's
+         *     first stays.
+         */
+        delete: operations["delete_timetable"];
+        options?: never;
+        head?: never;
+        /** Lets a timetable start on another day. The group's first has no start. */
+        patch: operations["move_timetable"];
+        trace?: never;
+    };
     "/groups/{group_id}/admin/schedule": {
         parameters: {
             query?: never;
@@ -483,11 +529,15 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The whole timetable without personalization. Readable by every member,
-         *     like `/schedule`.
+         * The whole timetable of today without personalization, for native apps from
+         *     before a schedule had a history. Readable by every member, like
+         *     `/schedule`.
          */
         get: operations["get_schedule_admin"];
-        /** Replaces the timetable and the layout of the school day at once. */
+        /**
+         * Saves all lessons and times of a timetable at once: as a new one from a day
+         *     on, or as a correction of the edited one.
+         */
         put: operations["replace_schedule_admin"];
         post?: never;
         delete?: never;
@@ -529,7 +579,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Turns A and B weeks on or off, or changes which weeks are which. */
+        /**
+         * Turns A and B weeks on or off from today on, or changes which weeks are
+         *     which.
+         */
         put: operations["save_ab_weeks"];
         post?: never;
         delete?: never;
@@ -886,6 +939,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/schedule/timetables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The schedule over time as the member sees it: each day has the lessons and
+         *     times of the timetable in effect on it.
+         */
+        get: operations["get_timetables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/schedule": {
         parameters: {
             query?: never;
@@ -895,7 +970,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** The timetable as the member sees it. */
+        /**
+         * The timetable of today as the member sees it, for native apps from before a
+         *     schedule had a history.
+         */
         get: operations["get_schedule"];
         put?: never;
         post?: never;
@@ -936,6 +1014,43 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/admin/schedule/short-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gives a day or run of days the shorter times of their timetable. */
+        post: operations["add_short_days"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/admin/schedule/short-days/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_short_days"];
+        post?: never;
+        delete: operations["delete_short_days"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3071,7 +3186,7 @@ export interface components {
          *     that takes whatever the user enters for it.
          * @enum {string}
          */
-        AccountAction: "confirm" | "password" | "two-factor" | "recovery-codes" | "passkey" | "google" | "apple";
+        AccountAction: "confirm" | "password" | "email" | "two-factor" | "recovery-codes" | "passkey" | "google" | "apple";
         /** @description The page that takes the action; it works once, for a few minutes. */
         AccountActionLinkDto: {
             url: string;
@@ -3730,7 +3845,7 @@ export interface components {
          * @description Every reason a client may tell apart and act on.
          * @enum {string}
          */
-        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "MEDIA_BLOCKED" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "EXAM_CONFLICT" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "GEMINI_NOT_CONFIGURED" | "GEMINI_UNREACHABLE" | "CLIENT_OUTDATED" | "NETWORK_BLOCKED" | "OWN_NETWORK" | "AI_PROCESSING_NOT_ALLOWED";
+        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_UNCHANGED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "MEDIA_BLOCKED" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "EXAM_CONFLICT" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "GEMINI_NOT_CONFIGURED" | "GEMINI_UNREACHABLE" | "CLIENT_OUTDATED" | "NETWORK_BLOCKED" | "OWN_NETWORK" | "AI_PROCESSING_NOT_ALLOWED";
         /**
          * @description What changed. Events carry no content: a client reloads what shows the
          *     change through the regular endpoints, which authorize every read, so an
@@ -3976,10 +4091,14 @@ export interface components {
             /** Format: uuid */
             ownerId: string;
             role: components["schemas"]["Role"];
+            /**
+             * @description The times of today's timetable. Native apps from before a schedule had
+             *     a history read them; the others take each day's from `TimetablesDto`.
+             */
             scheduleConfig: components["schemas"]["ScheduleConfigDto"];
             /**
              * @description The weekdays the group has school on, from 1 for Monday to 7 for
-             *     Sunday, in order.
+             *     Sunday, in order: under today's timetable or one still to come.
              */
             schoolDays: components["schemas"]["SchoolDays"];
             avatarUrl?: string | null;
@@ -3992,6 +4111,8 @@ export interface components {
              *     it, files are stored as they are and no AI feature works in the group.
              */
             aiProcessing: boolean;
+            /** @description For how long the group keeps its tasks and schedule changes. */
+            keptDays: components["schemas"]["KeptDays"];
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
             /**
              * @description IANA name of the zone where the group's days begin and end, such as when
@@ -4162,8 +4283,8 @@ export interface components {
             /** @description Number of courses automatically created from the image. */
             createdCourses: number;
             /**
-             * @description Subject labels spotted in the image that did not match any subject in
-             *     the group yet (populated only when the caller cannot create subjects).
+             * @description Subjects of the image that the group does not have, by built-in key or
+             *     name (populated only when the caller cannot create subjects).
              */
             unmatchedSubjects: string[];
             /**
@@ -4374,9 +4495,19 @@ export interface components {
         };
         /** @enum {string} */
         JoinRequestStatus: "waiting" | "allowed" | "joined";
+        /**
+         * Format: int32
+         * @description How many days a group keeps its tasks and schedule changes after their
+         *     day: 90, 365 or 730.
+         */
+        KeptDays: number;
         /** @enum {string} */
         KnownHomework: "unknown" | "unsure" | "missing" | "settled";
-        /** @description A lesson of the weekly timetable. */
+        /**
+         * @description A lesson of the weekly timetable. It stays the same lesson from one of the
+         *     group's timetables to the next as long as its subject or course and its
+         *     weekday do.
+         */
         LessonDto: {
             /** Format: uuid */
             id: string;
@@ -4404,6 +4535,16 @@ export interface components {
             courseName?: string | null;
             isDalton: boolean;
             abWeek?: components["schemas"]["AbWeek"] | null;
+            /**
+             * Format: date
+             * @description The first day it is like this; none since the group's first timetable.
+             */
+            validFrom?: string | null;
+            /**
+             * Format: date
+             * @description The last day it is like this; none while no other timetable follows.
+             */
+            validUntil?: string | null;
         };
         /**
          * @description What the group knows about the homework due in a lesson, beyond the tasks
@@ -4462,6 +4603,10 @@ export interface components {
             mfaEnabled: boolean;
             /** @description Only while two-factor authentication is on. */
             recoveryCodesLeft?: number | null;
+        };
+        MoveTimetableDto: {
+            /** Format: date */
+            startsOn: string;
         };
         /** @description A network superadmins blocked from signing in and up. */
         NetworkBlockDto: {
@@ -4611,6 +4756,18 @@ export interface components {
              */
             credentialId: string;
         };
+        /** @description The courses a member took until a day, before they took others. */
+        PastCoursesDto: {
+            /** Format: date */
+            lastDay: string;
+            /**
+             * @description The course of each subject they had chosen one of. Either may no longer
+             *     exist.
+             */
+            courses: {
+                [key: string]: string;
+            };
+        };
         /** @description A PDF, shown page by page as images. */
         PdfDto: {
             downloadUrl: string;
@@ -4708,6 +4865,20 @@ export interface components {
             name: string;
         };
         ReplaceScheduleDto: {
+            /**
+             * Format: uuid
+             * @description The timetable that was edited. Native apps from before a schedule had a
+             *     history leave it out: they edit today's, and what they save holds from
+             *     today on.
+             */
+            timetableId?: string | null;
+            /**
+             * Format: date
+             * @description The day from which the lessons and times hold, as a timetable of their
+             *     own in place of the edited one. Without it, they correct the edited one
+             *     itself, on all of its days.
+             */
+            startsOn?: string | null;
             lessons: components["schemas"]["ScheduleLessonDto"][];
             scheduleConfig: components["schemas"]["ScheduleConfigDto"];
             schoolDays?: components["schemas"]["SchoolDays"] | null;
@@ -4874,6 +5045,15 @@ export interface components {
              */
             endDate: string;
         };
+        SaveShortDaysDto: {
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description The same as `startDate` for a single day.
+             */
+            endDate: string;
+        };
         /** @description The body for both posting and rescheduling an announcement. */
         SaveSystemAnnouncementDto: {
             content: string;
@@ -4888,6 +5068,13 @@ export interface components {
              * @description Omitted to show the announcement until it is deleted.
              */
             endsAt?: string | null;
+        };
+        SavedScheduleDto: {
+            /**
+             * Format: uuid
+             * @description The timetable the lessons are in: a new one, or the edited one.
+             */
+            timetableId: string;
         };
         /** @description When the school day starts and how its slots and breaks are laid out. */
         ScheduleConfigDto: {
@@ -4907,7 +5094,12 @@ export interface components {
                     [key: string]: number;
                 };
             };
+            shortDay?: components["schemas"]["ShortDayTimesDto"] | null;
         };
+        /**
+         * @description The timetable of today. Native apps from before a schedule had a history
+         *     read it; drop it once no served version predates `TimetablesDto`.
+         */
         ScheduleDto: {
             lessons: components["schemas"]["LessonDto"][];
             abWeeks?: components["schemas"]["AbWeeks"] | null;
@@ -5131,6 +5323,26 @@ export interface components {
             /** Format: int64 */
             fileCount: number;
         };
+        /** @description When the same periods start and end on a short day, such as in a heat wave. */
+        ShortDayTimesDto: {
+            /** @description `HH:MM` */
+            startTime: string;
+            /** Format: int32 */
+            lessonDurationMins: number;
+            /** @description Minutes of break after a slot. */
+            breaks?: {
+                [key: string]: number;
+            };
+        };
+        /** @description A day or run of days with shorter lessons, both dates included. */
+        ShortDaysDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+        };
         SignInMethods: {
             password: boolean;
             passkeys: number;
@@ -5341,6 +5553,46 @@ export interface components {
          * @enum {string}
          */
         Theme: "system" | "light" | "dark";
+        TimetableDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: date
+             * @description None for the group's first, which covers every day before the second.
+             */
+            startsOn?: string | null;
+            scheduleConfig: components["schemas"]["ScheduleConfigDto"];
+            schoolDays: components["schemas"]["SchoolDays"];
+            hasAbWeeks: boolean;
+            /**
+             * Format: date
+             * @description The day its lessons were first entered.
+             */
+            createdOn: string;
+        };
+        /**
+         * @description The group's schedule over time: its timetables, each in effect from its
+         *     first day until the day before the next one's.
+         */
+        TimetablesDto: {
+            /** @description In order; the group always has at least the first. */
+            timetables: components["schemas"]["TimetableDto"][];
+            /**
+             * @description The lessons of all of them. One that a timetable changed is listed
+             *     again from then on, under the same id.
+             */
+            lessons: components["schemas"]["LessonDto"][];
+            abWeeks?: components["schemas"]["AbWeeks"] | null;
+            /** @description The days with the shorter times of their timetable, if it has any. */
+            shortDays: components["schemas"]["ShortDaysDto"][];
+            /** @description The courses the member took before those they take now, in order. */
+            pastCourses: components["schemas"]["PastCoursesDto"][];
+            /**
+             * @description How many lessons of today's timetable a personalized one left out
+             *     because they belong to courses the member does not take.
+             */
+            hiddenByCourses: number;
+        };
         /** @description Hints for the assistant's client, which may ask the user before a change. */
         ToolAnnotations: {
             /**
@@ -5432,6 +5684,7 @@ export interface components {
             groupType?: components["schemas"]["GroupType"] | null;
             daltonEnabled?: boolean | null;
             aiProcessing?: boolean | null;
+            keptDays?: components["schemas"]["KeptDays"] | null;
             schoolDays?: components["schemas"]["SchoolDays"] | null;
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
         };
@@ -5767,6 +6020,7 @@ export type ItemType = components['schemas']['ItemType'];
 export type JoinRequestAcceptedDto = components['schemas']['JoinRequestAcceptedDto'];
 export type JoinRequestDto = components['schemas']['JoinRequestDto'];
 export type JoinRequestStatus = components['schemas']['JoinRequestStatus'];
+export type KeptDays = components['schemas']['KeptDays'];
 export type KnownHomework = components['schemas']['KnownHomework'];
 export type LessonDto = components['schemas']['LessonDto'];
 export type LessonHomeworkDto = components['schemas']['LessonHomeworkDto'];
@@ -5779,6 +6033,7 @@ export type McpResult = components['schemas']['McpResult'];
 export type MemberRole = components['schemas']['MemberRole'];
 export type MetricPoint = components['schemas']['MetricPoint'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
+export type MoveTimetableDto = components['schemas']['MoveTimetableDto'];
 export type NetworkBlockDto = components['schemas']['NetworkBlockDto'];
 export type NoteDto = components['schemas']['NoteDto'];
 export type NoteLessonDto = components['schemas']['NoteLessonDto'];
@@ -5791,6 +6046,7 @@ export type Outcome = components['schemas']['Outcome'];
 export type PageLoadDto = components['schemas']['PageLoadDto'];
 export type PasskeyList = components['schemas']['PasskeyList'];
 export type PasskeySummary = components['schemas']['PasskeySummary'];
+export type PastCoursesDto = components['schemas']['PastCoursesDto'];
 export type PdfDto = components['schemas']['PdfDto'];
 export type Permission = components['schemas']['Permission'];
 export type PlatformOpens = components['schemas']['PlatformOpens'];
@@ -5822,7 +6078,9 @@ export type RpcRequest = components['schemas']['RpcRequest'];
 export type RpcResponse = components['schemas']['RpcResponse'];
 export type SaveAbWeeksDto = components['schemas']['SaveAbWeeksDto'];
 export type SaveDayOffDto = components['schemas']['SaveDayOffDto'];
+export type SaveShortDaysDto = components['schemas']['SaveShortDaysDto'];
 export type SaveSystemAnnouncementDto = components['schemas']['SaveSystemAnnouncementDto'];
+export type SavedScheduleDto = components['schemas']['SavedScheduleDto'];
 export type ScheduleConfigDto = components['schemas']['ScheduleConfigDto'];
 export type ScheduleDto = components['schemas']['ScheduleDto'];
 export type ScheduleLessonDto = components['schemas']['ScheduleLessonDto'];
@@ -5844,6 +6102,8 @@ export type ShareListDto = components['schemas']['ShareListDto'];
 export type SharedContentDto = components['schemas']['SharedContentDto'];
 export type SharedNoteDto = components['schemas']['SharedNoteDto'];
 export type SharedTaskDto = components['schemas']['SharedTaskDto'];
+export type ShortDayTimesDto = components['schemas']['ShortDayTimesDto'];
+export type ShortDaysDto = components['schemas']['ShortDaysDto'];
 export type SignInMethods = components['schemas']['SignInMethods'];
 export type SlowQueryDto = components['schemas']['SlowQueryDto'];
 export type SolutionLength = components['schemas']['SolutionLength'];
@@ -5863,6 +6123,8 @@ export type TaskAttachmentQuotaDto = components['schemas']['TaskAttachmentQuotaD
 export type TaskPreferencesDto = components['schemas']['TaskPreferencesDto'];
 export type TextContent = components['schemas']['TextContent'];
 export type Theme = components['schemas']['Theme'];
+export type TimetableDto = components['schemas']['TimetableDto'];
+export type TimetablesDto = components['schemas']['TimetablesDto'];
 export type ToolAnnotations = components['schemas']['ToolAnnotations'];
 export type ToolCallResult = components['schemas']['ToolCallResult'];
 export type ToolDescription = components['schemas']['ToolDescription'];
@@ -6884,6 +7146,101 @@ export interface operations {
             };
         };
     };
+    get_timetables_admin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetablesDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_timetable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    move_timetable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveTimetableDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_schedule_admin: {
         parameters: {
             query?: never;
@@ -6930,12 +7287,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description No Content */
-            204: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SavedScheduleDto"];
+                };
             };
             /** @description The request failed */
             default: {
@@ -7917,6 +8276,37 @@ export interface operations {
             };
         };
     };
+    get_timetables: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetablesDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_schedule: {
         parameters: {
             query?: never;
@@ -8001,6 +8391,105 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SubjectDto"][];
                 };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    add_short_days: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveShortDaysDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShortDaysDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_short_days: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveShortDaysDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_short_days: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The request failed */
             default: {
@@ -11853,7 +12342,13 @@ export interface operations {
     };
     import_schedule_image: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description The timetable whose times fill in what the image does not show; today's
+                 *     by default.
+                 */
+                timetable_id?: string;
+            };
             header?: never;
             path: {
                 group_id: string;

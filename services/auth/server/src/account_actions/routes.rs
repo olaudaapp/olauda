@@ -17,7 +17,12 @@ pub fn auth_client_router() -> OpenApiRouter<AppState> {
         .routes(routes!(change_password))
         .routes(routes!(request_password_setup_code))
         .routes(routes!(set_first_password))
+        .routes(routes!(change_email))
         .layer(rate_limit::per_client(30, Duration::from_secs(3)));
+
+    let outgoing_mail = OpenApiRouter::new()
+        .routes(routes!(request_email_change_code))
+        .layer(rate_limit::outgoing_mail());
 
     let changes = OpenApiRouter::new()
         .routes(routes!(set_up_two_factor))
@@ -36,6 +41,7 @@ pub fn auth_client_router() -> OpenApiRouter<AppState> {
 
     OpenApiRouter::new()
         .merge(confirm)
+        .merge(outgoing_mail)
         .merge(changes)
         .merge(normal)
 }

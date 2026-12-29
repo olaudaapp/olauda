@@ -14,7 +14,8 @@ import { weekdayOf } from '@/modules/schedule/utils/weekday';
 /** Which days the group's recap has, today among them once its lessons are over. */
 export function useRecapCalendar(schedule: ReturnType<typeof useSchedule>) {
   const groupId = useGroupPageId();
-  const { now, days, minutesToday, todayWeek, scheduleOfWeek } = schedule;
+  const { now, hasSchoolOn, minutesToday, todayWeek, scheduleOfWeek } =
+    schedule;
 
   // Twelve weeks reach back into last year at most.
   const years = computed(() => [
@@ -28,7 +29,7 @@ export function useRecapCalendar(schedule: ReturnType<typeof useSchedule>) {
   });
 
   const calendar = computed<RecapCalendar>(() => ({
-    schoolDays: days.value,
+    hasSchoolOn,
     holidays: holidays.value.flatMap(({ data }) => data ?? []),
     now: now.value,
     isTodayOver: isDayOver(

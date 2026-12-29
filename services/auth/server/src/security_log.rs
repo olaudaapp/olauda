@@ -52,6 +52,7 @@ pub enum SecurityEventKind {
 
     AccountCreated,
     AccountDeleted,
+    EmailChanged,
     PasswordChanged,
     PasswordSet,
     PasswordRemoved,
@@ -91,6 +92,7 @@ impl SecurityEventKind {
             Self::RefreshTokenReused => ("auth:refresh_token_reused", Failure),
             Self::AccountCreated => ("account:created", Success),
             Self::AccountDeleted => ("account:deleted", Success),
+            Self::EmailChanged => ("account:email_changed", Success),
             Self::PasswordChanged => ("account:password_changed", Success),
             Self::PasswordSet => ("account:password_set", Success),
             Self::PasswordRemoved => ("account:password_removed", Success),

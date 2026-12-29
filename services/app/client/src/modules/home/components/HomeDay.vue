@@ -31,23 +31,30 @@ const props = defineProps<{
 const { t } = useI18n();
 const { user } = storeToRefs(useUserStore());
 const groupId = useGroupPageId();
-const { now, minutesToday, scheduleConfig, getDisplayName } = props.schedule;
+const { now, minutesToday, getDisplayName } = props.schedule;
 
 const day = computed(() => weekdayOf(parseIsoDate(props.date)));
+const week = computed(
+  () =>
+    props.schedule.todayWeek.value +
+    weeksBetween(mondayOf(now.value), mondayOf(parseIsoDate(props.date))),
+);
 
 const minutesOf = ({ firstSlot, lastSlot }: DayLessonRow) =>
-  slotRangeMinutes(scheduleConfig.value, day.value, firstSlot, lastSlot);
+  slotRangeMinutes(
+    props.schedule.timesOf(day.value, week.value),
+    day.value,
+    firstSlot,
+    lastSlot,
+  );
 
 /** Of today, only what is still to come. */
 const rows = computed(() => {
-  const week =
-    props.schedule.todayWeek.value +
-    weeksBetween(mondayOf(now.value), mondayOf(parseIsoDate(props.date)));
   const takenCourseIds = new Set(
     user.value?.courses.map(({ courseId }) => courseId),
   );
   return dayLessonRows(
-    props.schedule.scheduleOfWeek(week).groupedLessons,
+    props.schedule.scheduleOfWeek(week.value).groupedLessons,
     day.value,
     takenCourseIds,
   ).filter((row) => !props.isToday || minutesOf(row).end > minutesToday.value);

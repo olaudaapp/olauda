@@ -3,10 +3,11 @@
 //! matters most. Tapping it opens the schedule with the rest.
 
 use crate::{
-    agents::subject_names::SubjectNames, common::locale::Locale, group::dto::ScheduleConfigDto,
-    schedule::timetable::lesson_span,
+    agents::subject_names::SubjectNames,
+    common::{locale::Locale, school_week::is_weekday},
+    schedule::timetable::{Timetables, day_in_week, lesson_span, monday_of, weekday_of},
 };
-use chrono::{Datelike, Days, NaiveDate, NaiveDateTime, Weekday};
+use chrono::{Datelike, NaiveDate, NaiveDateTime, Weekday};
 
 /// When a lesson takes place: its day and its periods.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -19,9 +20,9 @@ pub struct Slot {
 impl Slot {
     /// Once its last period ended; once its day passed where the group's
     /// periods have no readable times.
-    fn is_over(self, now: NaiveDateTime, config: &ScheduleConfigDto) -> bool {
-        let weekday = i32::try_from(self.date.weekday().number_from_monday()).unwrap_or(0);
-        match lesson_span(config, weekday, self.period, self.periods) {
+    fn is_over(self, now: NaiveDateTime, timetables: &Timetables) -> bool {
+        let times = timetables.times_on(self.date);
+        match lesson_span(&times, weekday_of(self.date), self.period, self.periods) {
             Some((_, ends)) => self.date.and_time(ends) <= now,
             None => self.date < now.date(),
         }
@@ -112,10 +113,10 @@ impl<'a> LessonChange<'a> {
     }
 
     /// Whether the lesson already took place, where it was moved to as well.
-    pub fn is_over(&self, now: NaiveDateTime, config: &ScheduleConfigDto) -> bool {
-        self.planned.is_over(now, config)
+    pub fn is_over(&self, now: NaiveDateTime, timetables: &Timetables) -> bool {
+        self.planned.is_over(now, timetables)
             && match self.outcome {
-                Outcome::Moved(moved) => moved.is_over(now, config),
+                Outcome::Moved(moved) => moved.is_over(now, timetables),
                 _ => true,
             }
     }
@@ -142,12 +143,8 @@ impl<'a> LessonChange<'a> {
     }
 }
 
-/// Weekdays count from 1 for Monday, like the timetable's.
 fn day_of_week(week_start: NaiveDate, weekday: i32) -> Option<NaiveDate> {
-    let offset = u64::try_from(weekday.checked_sub(1)?)
-        .ok()
-        .filter(|days| *days < 7)?;
-    week_start.checked_add_days(Days::new(offset))
+    is_weekday(weekday).then(|| day_in_week(week_start, weekday))
 }
 
 /// The day as said within the coming week: today, tomorrow or its weekday.
@@ -167,8 +164,8 @@ impl Day {
     }
 }
 
-/// How far a lesson's date is: a day of the coming week, then weeks.
-fn when(locale: Locale, date: NaiveDate, today: NaiveDate) -> String {
+/// How far a date is: a day of the coming week, then weeks.
+pub fn when(locale: Locale, date: NaiveDate, today: NaiveDate) -> String {
     let weeks = (monday_of(date) - monday_of(today)).num_weeks();
     if (date - today).num_days() < 7 || weeks < 1 {
         return day(locale, date, today);
@@ -185,10 +182,6 @@ fn when(locale: Locale, date: NaiveDate, today: NaiveDate) -> String {
         (Locale::Fr, _) => format!("dans {weeks} semaines"),
         (Locale::Tr, _) => format!("{weeks} hafta sonra"),
     }
-}
-
-fn monday_of(date: NaiveDate) -> NaiveDate {
-    date - Days::new(u64::from(date.weekday().num_days_from_monday()))
 }
 
 fn day(locale: Locale, date: NaiveDate, today: NaiveDate) -> String {
@@ -313,8 +306,11 @@ fn changed(locale: Locale, lesson: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{
+        group::dto::ScheduleConfigDto,
+        schedule::timetable::{Timetable, tests::timetable},
+    };
     use chrono::NaiveTime;
-    use std::collections::BTreeMap;
 
     /// A Wednesday.
     fn today() -> NaiveDate {
@@ -458,30 +454,31 @@ mod tests {
 
     #[test]
     fn a_lesson_is_over_after_its_last_period_wherever_it_was_moved() {
-        // Period 3 runs from 9:30 to 10:15.
-        let config = ScheduleConfigDto {
-            start_time: "08:00".to_owned(),
-            total_slots: 8,
-            lesson_duration_mins: 45,
-            breaks: BTreeMap::new(),
-            day_breaks: BTreeMap::new(),
+        let with_times = |config| {
+            let timetable = Timetable {
+                config,
+                ..timetable(1, None)
+            };
+            Timetables::new(vec![timetable], None, Vec::new())
         };
+        // Period 3 runs from 9:30 to 10:15.
+        let timetables = with_times(ScheduleConfigDto::default());
         let at = |hour, minute| today().and_time(NaiveTime::from_hms_opt(hour, minute, 0).unwrap());
         let today_cancelled = LessonChange::of(planned(this_week(), 3, 1), cancelled()).unwrap();
-        assert!(!today_cancelled.is_over(at(10, 0), &config));
-        assert!(today_cancelled.is_over(at(10, 15), &config));
+        assert!(!today_cancelled.is_over(at(10, 0), &timetables));
+        assert!(today_cancelled.is_over(at(10, 15), &timetables));
         let yesterday = LessonChange::of(planned(this_week(), 2, 1), cancelled()).unwrap();
-        assert!(yesterday.is_over(at(7, 0), &config));
+        assert!(yesterday.is_over(at(7, 0), &timetables));
         let moved_to_friday = Some(Change {
             weekday: Some("5"),
             ..change()
         });
         let moved = LessonChange::of(planned(this_week(), 2, 1), moved_to_friday).unwrap();
-        assert!(!moved.is_over(at(12, 0), &config));
-        let unreadable = ScheduleConfigDto {
+        assert!(!moved.is_over(at(12, 0), &timetables));
+        let unreadable = with_times(ScheduleConfigDto {
             start_time: "soon".to_owned(),
-            ..config
-        };
+            ..ScheduleConfigDto::default()
+        });
         assert!(!today_cancelled.is_over(at(23, 0), &unreadable));
         assert!(yesterday.is_over(at(0, 0), &unreadable));
     }

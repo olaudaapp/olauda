@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Holiday, Lesson, Substitution } from '@/modules/schedule/types';
 import { DEFAULT_SCHEDULE_CONFIG } from '@/modules/schedule/utils/slotTimes';
+import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
 import {
   dueSlotOn,
   dueWeekRange,
@@ -93,8 +94,8 @@ function schedule(
   } = {},
 ): DueLessonSchedule {
   return {
+    ...scheduleOfGroup(null),
     lessons,
-    abWeeks: null,
     substitutionsOfWeek: (weekStart) =>
       substitutions.filter((sub) => sub.weekStart === weekStart),
     courses,
@@ -520,13 +521,12 @@ describe('the lesson calendar of a new task', () => {
     }: { substitutions?: Substitution[]; holidays?: Holiday[] } = {},
   ): LessonCalendar {
     return {
+      ...scheduleOfGroup(null),
       lessons,
-      abWeeks: null,
       substitutionsOfWeek: (weekStart) =>
         substitutions.filter((sub) => sub.weekStart === weekStart),
       holidays,
       courses: [],
-      config: DEFAULT_SCHEDULE_CONFIG,
     };
   }
 
@@ -620,8 +620,13 @@ describe('the lesson calendar of a new task', () => {
   });
 
   it('waits for the week that has the lesson', () => {
+    const lab = calendar([{ ...lesson('lab', 'math', 2, 1), abWeek: 'A' }]);
     const days: LessonCalendar = {
-      ...calendar([{ ...lesson('lab', 'math', 2, 1), abWeek: 'A' }]),
+      ...lab,
+      timetables: lab.timetables.map((timetable) => ({
+        ...timetable,
+        hasAbWeeks: true,
+      })),
       abWeeks: [{ from: WEEK, week: 'A' }],
     };
 

@@ -926,7 +926,7 @@
         "tags": [
           "groups"
         ],
-        "summary": "The group's profile (name, picture), configuration (type, Dalton, AI\nprocessing, region) and school days need separate permissions.",
+        "summary": "The group's profile (name, picture), configuration (type, Dalton, AI\nprocessing, region, how long tasks are kept) and school days need separate\npermissions.",
         "operationId": "update_group_settings",
         "requestBody": {
           "content": {
@@ -1360,6 +1360,137 @@
         }
       }
     },
+    "/groups/{group_id}/admin/schedule/timetables": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "The whole group's schedule over time. Readable by every member, like\n`/schedule/timetables`.",
+        "operationId": "get_timetables_admin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimetablesDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/admin/schedule/timetables/{id}": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Deletes a timetable, whose days the one before it takes over. The group's\nfirst stays.",
+        "operationId": "delete_timetable",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Lets a timetable start on another day. The group's first has no start.",
+        "operationId": "move_timetable",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveTimetableDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/admin/schedule": {
       "parameters": [
         {
@@ -1376,7 +1507,7 @@
         "tags": [
           "groups"
         ],
-        "summary": "The whole timetable without personalization. Readable by every member,\nlike `/schedule`.",
+        "summary": "The whole timetable of today without personalization, for native apps from\nbefore a schedule had a history. Readable by every member, like\n`/schedule`.",
         "operationId": "get_schedule_admin",
         "responses": {
           "200": {
@@ -1405,7 +1536,7 @@
         "tags": [
           "groups"
         ],
-        "summary": "Replaces the timetable and the layout of the school day at once.",
+        "summary": "Saves all lessons and times of a timetable at once: as a new one from a day\non, or as a correction of the edited one.",
         "operationId": "replace_schedule_admin",
         "requestBody": {
           "content": {
@@ -1418,8 +1549,15 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedScheduleDto"
+                }
+              }
+            }
           },
           "default": {
             "description": "The request failed",
@@ -1495,7 +1633,7 @@
         "tags": [
           "groups"
         ],
-        "summary": "Turns A and B weeks on or off, or changes which weeks are which.",
+        "summary": "Turns A and B weeks on or off from today on, or changes which weeks are\nwhich.",
         "operationId": "save_ab_weeks",
         "requestBody": {
           "content": {
@@ -2842,6 +2980,48 @@
         }
       }
     },
+    "/groups/{group_id}/schedule/timetables": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "The schedule over time as the member sees it: each day has the lessons and\ntimes of the timetable in effect on it.",
+        "operationId": "get_timetables",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimetablesDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/schedule": {
       "parameters": [
         {
@@ -2858,7 +3038,7 @@
         "tags": [
           "schedule"
         ],
-        "summary": "The timetable as the member sees it.",
+        "summary": "The timetable of today as the member sees it, for native apps from before a\nschedule had a history.",
         "operationId": "get_schedule",
         "responses": {
           "200": {
@@ -2976,6 +3156,145 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/admin/schedule/short-days": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "Gives a day or run of days the shorter times of their timetable.",
+        "operationId": "add_short_days",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveShortDaysDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortDaysDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/admin/schedule/short-days/{id}": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "schedule"
+        ],
+        "operationId": "update_short_days",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveShortDaysDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "schedule"
+        ],
+        "operationId": "delete_short_days",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "default": {
             "description": "The request failed",
@@ -7900,6 +8219,18 @@
         ],
         "summary": "Reads a photo or screenshot of a timetable with `gemini-helium` at low\nthinking, automatically sets up missing subjects and courses (when the\ncaller has permission), infers times/breaks/slots when decipherable, and\nreturns the full schedule ready for review or saving.",
         "operationId": "import_schedule_image",
+        "parameters": [
+          {
+            "name": "timetable_id",
+            "in": "query",
+            "description": "The timetable whose times fill in what the image does not show; today's\nby default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -8329,6 +8660,7 @@
         "enum": [
           "confirm",
           "password",
+          "email",
           "two-factor",
           "recovery-codes",
           "passkey",
@@ -10112,6 +10444,7 @@
           "INVALID_CREDENTIALS",
           "INCORRECT_PASSWORD",
           "EMAIL_ALREADY_REGISTERED",
+          "EMAIL_UNCHANGED",
           "EMAIL_NOT_VERIFIED",
           "SECOND_FACTOR_REQUIRED",
           "INVALID_SECOND_FACTOR",
@@ -10934,6 +11267,7 @@
           "groupType",
           "daltonEnabled",
           "aiProcessing",
+          "keptDays",
           "timeZone",
           "effectivePermissions",
           "courseSetup",
@@ -10958,11 +11292,12 @@
             "$ref": "#/components/schemas/Role"
           },
           "scheduleConfig": {
-            "$ref": "#/components/schemas/ScheduleConfigDto"
+            "$ref": "#/components/schemas/ScheduleConfigDto",
+            "description": "The times of today's timetable. Native apps from before a schedule had\na history read them; the others take each day's from `TimetablesDto`."
           },
           "schoolDays": {
             "$ref": "#/components/schemas/SchoolDays",
-            "description": "The weekdays the group has school on, from 1 for Monday to 7 for\nSunday, in order."
+            "description": "The weekdays the group has school on, from 1 for Monday to 7 for\nSunday, in order: under today's timetable or one still to come."
           },
           "avatarUrl": {
             "type": [
@@ -10983,6 +11318,10 @@
           "aiProcessing": {
             "type": "boolean",
             "description": "Whether Google Gemini may process what members who allow it add. Without\nit, files are stored as they are and no AI feature works in the group."
+          },
+          "keptDays": {
+            "$ref": "#/components/schemas/KeptDays",
+            "description": "For how long the group keeps its tasks and schedule changes."
           },
           "holidayRegion": {
             "oneOf": [
@@ -11438,7 +11777,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Subject labels spotted in the image that did not match any subject in\nthe group yet (populated only when the caller cannot create subjects)."
+            "description": "Subjects of the image that the group does not have, by built-in key or\nname (populated only when the caller cannot create subjects)."
           },
           "skippedLessons": {
             "type": "integer",
@@ -11970,6 +12309,11 @@
           "joined"
         ]
       },
+      "KeptDays": {
+        "type": "integer",
+        "format": "int32",
+        "description": "How many days a group keeps its tasks and schedule changes after their\nday: 90, 365 or 730."
+      },
       "KnownHomework": {
         "type": "string",
         "enum": [
@@ -11981,7 +12325,7 @@
       },
       "LessonDto": {
         "type": "object",
-        "description": "A lesson of the weekly timetable.",
+        "description": "A lesson of the weekly timetable. It stays the same lesson from one of the\ngroup's timetables to the next as long as its subject or course and its\nweekday do.",
         "required": [
           "id",
           "day",
@@ -12054,6 +12398,22 @@
                 "type": "null"
               }
             ]
+          },
+          "validFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The first day it is like this; none since the group's first timetable."
+          },
+          "validUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The last day it is like this; none while no other timetable follows."
           }
         }
       },
@@ -12226,6 +12586,18 @@
             ],
             "description": "Only while two-factor authentication is on.",
             "minimum": 0
+          }
+        }
+      },
+      "MoveTimetableDto": {
+        "type": "object",
+        "required": [
+          "startsOn"
+        ],
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date"
           }
         }
       },
@@ -12655,6 +13027,32 @@
           }
         }
       },
+      "PastCoursesDto": {
+        "type": "object",
+        "description": "The courses a member took until a day, before they took others.",
+        "required": [
+          "lastDay",
+          "courses"
+        ],
+        "properties": {
+          "lastDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "courses": {
+            "type": "object",
+            "description": "The course of each subject they had chosen one of. Either may no longer\nexist.",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "propertyNames": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
       "PdfDto": {
         "type": "object",
         "description": "A PDF, shown page by page as images.",
@@ -12933,6 +13331,22 @@
           "scheduleConfig"
         ],
         "properties": {
+          "timetableId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The timetable that was edited. Native apps from before a schedule had a\nhistory leave it out: they edit today's, and what they save holds from\ntoday on."
+          },
+          "startsOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day from which the lessons and times hold, as a timetable of their\nown in place of the edited one. Without it, they correct the edited one\nitself, on all of its days."
+          },
           "lessons": {
             "type": "array",
             "items": {
@@ -12946,7 +13360,7 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SchoolDays",
-                "description": "Left out, the group keeps its school days."
+                "description": "Left out, the timetable keeps its school days."
               },
               {
                 "type": "null"
@@ -12957,7 +13371,7 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AbWeeks",
-                "description": "`null` turns A and B weeks off. Left out, the group keeps them as they\nare."
+                "description": "`null` turns A and B weeks off. Left out, the timetable keeps them as\nthey are."
               },
               {
                 "type": "null"
@@ -13478,6 +13892,24 @@
           }
         }
       },
+      "SaveShortDaysDto": {
+        "type": "object",
+        "required": [
+          "startDate",
+          "endDate"
+        ],
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The same as `startDate` for a single day."
+          }
+        }
+      },
       "SaveSystemAnnouncementDto": {
         "type": "object",
         "description": "The body for both posting and rescheduling an announcement.",
@@ -13506,6 +13938,19 @@
             ],
             "format": "date-time",
             "description": "Omitted to show the announcement until it is deleted."
+          }
+        }
+      },
+      "SavedScheduleDto": {
+        "type": "object",
+        "required": [
+          "timetableId"
+        ],
+        "properties": {
+          "timetableId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The timetable the lessons are in: a new one, or the edited one."
           }
         }
       },
@@ -13560,11 +14005,23 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          "shortDay": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ShortDayTimesDto",
+                "description": "The times of a short day; none in a group without short days."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
       "ScheduleDto": {
         "type": "object",
+        "description": "The timetable of today. Native apps from before a schedule had a history\nread it; drop it once no served version predates `TimetablesDto`.",
         "required": [
           "lessons",
           "hiddenByCourses"
@@ -14251,6 +14708,59 @@
           }
         }
       },
+      "ShortDayTimesDto": {
+        "type": "object",
+        "description": "When the same periods start and end on a short day, such as in a heat wave.",
+        "required": [
+          "startTime",
+          "lessonDurationMins"
+        ],
+        "properties": {
+          "startTime": {
+            "type": "string",
+            "description": "`HH:MM`"
+          },
+          "lessonDurationMins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "breaks": {
+            "type": "object",
+            "description": "Minutes of break after a slot.",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "propertyNames": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "ShortDaysDto": {
+        "type": "object",
+        "description": "A day or run of days with shorter lessons, both dates included.",
+        "required": [
+          "id",
+          "startDate",
+          "endDate"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
       "SignInMethods": {
         "type": "object",
         "required": [
@@ -14792,6 +15302,101 @@
           "dark"
         ]
       },
+      "TimetableDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "scheduleConfig",
+          "schoolDays",
+          "hasAbWeeks",
+          "createdOn"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "None for the group's first, which covers every day before the second."
+          },
+          "scheduleConfig": {
+            "$ref": "#/components/schemas/ScheduleConfigDto"
+          },
+          "schoolDays": {
+            "$ref": "#/components/schemas/SchoolDays"
+          },
+          "hasAbWeeks": {
+            "type": "boolean"
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The day its lessons were first entered."
+          }
+        }
+      },
+      "TimetablesDto": {
+        "type": "object",
+        "description": "The group's schedule over time: its timetables, each in effect from its\nfirst day until the day before the next one's.",
+        "required": [
+          "timetables",
+          "lessons",
+          "shortDays",
+          "pastCourses",
+          "hiddenByCourses"
+        ],
+        "properties": {
+          "timetables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimetableDto"
+            },
+            "description": "In order; the group always has at least the first."
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonDto"
+            },
+            "description": "The lessons of all of them. One that a timetable changed is listed\nagain from then on, under the same id."
+          },
+          "abWeeks": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbWeeks",
+                "description": "How A and B weeks alternate, for the timetables that have them; none\nwhere no timetable has had any."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shortDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShortDaysDto"
+            },
+            "description": "The days with the shorter times of their timetable, if it has any."
+          },
+          "pastCourses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PastCoursesDto"
+            },
+            "description": "The courses the member took before those they take now, in order."
+          },
+          "hiddenByCourses": {
+            "type": "integer",
+            "description": "How many lessons of today's timetable a personalized one left out\nbecause they belong to courses the member does not take.",
+            "minimum": 0
+          }
+        }
+      },
       "ToolAnnotations": {
         "type": "object",
         "description": "Hints for the assistant's client, which may ask the user before a change.",
@@ -15063,11 +15668,22 @@
               "null"
             ]
           },
+          "keptDays": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/KeptDays",
+                "description": "Two years only for a group of the upper school. What is older is\ndeleted within a day."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "schoolDays": {
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SchoolDays",
-                "description": "The weekdays the group has school on. Lessons on a day left out are\nkept, unseen, until it is a school day again."
+                "description": "The weekdays the group has school on, in today's timetable and every\nlater one. Lessons on a day left out are kept, unseen, until it is a\nschool day again."
               },
               {
                 "type": "null"

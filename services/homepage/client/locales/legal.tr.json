@@ -19,7 +19,7 @@
           "title": "Kapsam",
           "paragraphs": [
             "Bu politika olauda.com sitesini, app.olauda.com adresindeki uygulamayı ve iOS ile Android uygulamalarını kapsar. Hangi kişisel verilerin neden işlendiğini, ne kadar saklandığını ve haklarını açıklar.",
-            "Son güncelleme 28 Aralık 2026"
+            "Son güncelleme 29 Aralık 2026"
           ]
         },
         {
@@ -64,7 +64,7 @@
             "Olauda 16 yaş ve üstü kişiler içindir. Kaydolurken en az 16 yaşında olduğunu doğrularsın. Hesap oluşturmak için e-posta adresin ve şifren gerekir. Şifrenin yalnızca özeti (Argon2) saklanır. Hesabın için aşağıdaki bilgiler de kaydedilir."
           ],
           "items": [
-            "Dil, renk teması, kişiselleştirme, bildirim ve yapay zeka ile işleme ayarların ile kurs seçimlerin.",
+            "Dil, renk teması, kişiselleştirme, bildirim ve yapay zeka ile işleme ayarların ile şimdiki ve önceki kurs seçimlerin.",
             "Sen değiştirene kadar rastgele oluşturulan adın ve eklersen profil resmin.",
             "Kayıt ve son oturum açma zamanların.",
             "İki faktörlü kimlik doğrulamanın açık olup olmadığı, gerekli gizli anahtar (şifrelenmiş) ve kurtarma kodların (yalnızca özetleri) ile oluşturulma ve kullanım zamanları.",
@@ -72,7 +72,7 @@
             "Google veya Apple ile oturum açarsan hesap kimliğin ve sağlayıcının ilettiği e-posta adresi."
           ],
           "outro": [
-            "Yalnızca hesabın için gerekli e-postalar gönderilir. Bunlar kayıt sonrası doğrulama kodu, şifre belirleme veya sıfırlama kodları ve hesap koruman değiştiğinde gönderilen güvenlik bildirimleridir. Şifre değişikliği, iki faktörlü kimlik doğrulamanın açılıp kapatılması, geçiş anahtarı veya Google ya da Apple hesabı eklenip kaldırılması buna dahildir. Bülten veya reklam gönderilmez.",
+            "Yalnızca hesabın için gerekli e-postalar gönderilir. Bunlar kayıt sonrası doğrulama kodu, şifre belirleme veya sıfırlama kodları, yeni e-posta adresini onaylama kodları ve hesap koruman değiştiğinde gönderilen güvenlik bildirimleridir. Şifre veya e-posta adresi değişikliği, iki faktörlü kimlik doğrulamanın açılıp kapatılması, geçiş anahtarı veya Google ya da Apple hesabı eklenip kaldırılması buna dahildir. Başka bir hesap, zaten hesabı olan bir adresi kullanmak isterse o adrese haber verilir. Bülten veya reklam gönderilmez.",
             "E-posta adresi olmadan hesap oluşturulamaz. Hukuki dayanak kullanım koşullarının ifasıdır (GDPR md. 6/1-b)."
           ]
         },
@@ -231,7 +231,7 @@
           "items": [
             "Hesap verilerin hesabını silene kadar saklanır.",
             "Doğrulanmayan kayıtlar 2 gün sonra doğrulama kodunun süresi dolunca silinir.",
-            "Şifre sıfırlama veya belirleme kodları 30 dakika geçerlidir. 24 saat sonra silinir ve o zamana kadar adres başına gönderilen kod sayısını sınırlamak için kullanılır.",
+            "Şifre sıfırlama veya belirleme kodları 30 dakika geçerlidir. 24 saat sonra silinir ve o zamana kadar adres başına gönderilen kod sayısını sınırlamak için kullanılır. E-posta adresini değiştirme kodları için de aynısı geçerlidir; bunlar yeni adresle birlikte saklanır.",
             "IP adresi ve tarayıcı tanımlayıcısı dahil oturum verileri son kullanımdan yaklaşık 7 gün sonra silinir.",
             "Bir cihazın bildirim kaydı çıkış yaptığında, oturumun sona erdiğinde veya uygulama 30 gün boyunca açılmadığında silinir. Henüz iletilmemiş bildirimler en geç bir saat sonra silinir.",
             "Takvim aboneliğinin bağlantısı, sen onu yenileyene veya silene, gruptan ayrılana ya da hesabını silene kadar saklanır.",
@@ -239,8 +239,9 @@
             "Etkinlik günlüğü 28, güvenlik günlüğü 90 gün sonra silinir. Hesaba yönelik saldırılar bazen haftalar sonra fark edilir.",
             "Sunucu günlükleri en fazla 28 gün saklanır.",
             "Yedekler 28 gün güncel yedek ve 28 gün önceki sürüm olarak toplam sekiz hafta saklanır.",
-            "Gruplardaki görev ve sınavlar tarihlerinden 90 gün sonra otomatik olarak silinir.",
-            "Öğretmen değişiklikleri ve iptaller gibi program değişiklikleri ilgili günden 90 gün sonra otomatik olarak silinir.",
+            "Gruplardaki görev ve sınavlar tarihlerinden sonra otomatik olarak silinir: bir yıl, Abitur türündeki gruplarda iki yıl sonra. Grup, en az 90 gün olmak üzere daha kısa bir süre seçebilir.",
+            "Öğretmen değişiklikleri ve iptaller gibi program değişiklikleri, ilgili günden itibaren aynı süre sonunda silinir.",
+            "Daha önce aldığın kurslar, ders programındaki geçmiş haftalar o zamanki derslerini göstersin diye saklanır. Gruptan ayrıldığında veya hesabını sildiğinde silinir.",
             "Ev ödevi sorularına verdiğin yanıtlar ders saatinden bir yıl sonra silinir.",
             "Özette baktığın günler, her günden yaklaşık iki hafta sonra silinir.",
             "Davet bağlantılarına ait bilgiler, bağlantı kullanıldıktan, iptal edildikten veya süresi dolduktan 28 gün sonra silinir.",
@@ -367,7 +368,7 @@
       "kept": {
         "title": "Saklanan veriler ve süreler",
         "items": [
-          "Oluşturduğun görevler, notlar ve duyurular hesabınla bağlantıları kaldırılarak grupta kalır. Görevler ve sınavlar tarihlerinden 90 gün sonra otomatik olarak silinir. Diğer içerikler yöneticiler silene veya grup silinene kadar kalır.",
+          "Oluşturduğun görevler, notlar ve duyurular hesabınla bağlantıları kaldırılarak grupta kalır. Görevler ve sınavlar tarihlerinden en geç iki yıl sonra otomatik olarak silinir. Diğer içerikler yöneticiler silene veya grup silinene kadar kalır.",
           "Oturum açma ve hesap silme dahil güvenlik kayıtları 90 gün sonra silinir.",
           "İçerik şikâyetleri, haklarında karar verildikten 90 gün sonra silinir.",
           "Şifreli veri tabanı yedeklerindeki kopyalar en geç sekiz hafta içinde silinir."

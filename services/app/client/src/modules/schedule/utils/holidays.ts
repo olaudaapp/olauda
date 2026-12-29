@@ -53,6 +53,26 @@ export const daysBetween = (from: string, to: string) =>
     (parseIsoDate(to).getTime() - parseIsoDate(from).getTime()) / MS_PER_DAY,
   );
 
+/** No holidays last longer, so no search for school has to look further. */
+const LONGEST_HOLIDAYS_DAYS = 100;
+
+/** Whether a YYYY-MM-DD date is the first day with school since another one. */
+export function isFirstSchoolDaySince(
+  since: string,
+  date: string,
+  schoolDays: readonly number[],
+  holidays: readonly Holiday[],
+): boolean {
+  if (date < since || daysBetween(since, date) > LONGEST_HOLIDAYS_DAYS) {
+    return false;
+  }
+  const hasSchool = (day: Date) =>
+    schoolDays.includes(weekdayOf(day)) && !holidayOn(holidays, isoDate(day));
+  let first = parseIsoDate(since);
+  while (isoDate(first) < date && !hasSchool(first)) first = addDays(first, 1);
+  return isoDate(first) === date && hasSchool(first);
+}
+
 /** School holidays at least a week long count down; shorter ones don't. */
 const COUNTDOWN_MIN_DAYS = 5;
 
@@ -144,7 +164,9 @@ export function monthHolidaysOf(
 ): Map<string, MonthHoliday> {
   const byDate = new Map<string, MonthHoliday>();
   weeks.forEach(({ days }) => {
-    const holidayOfDay = days.map((day) => holidayOn(holidays, day.iso));
+    const holidayOfDay = days.map((day) =>
+      day.hasSchool ? holidayOn(holidays, day.iso) : undefined,
+    );
     // The school days right before and after the row's own.
     const lastOfPreviousWeek = addDays(days.at(-1)!.date, -DAYS_PER_WEEK);
     const firstOfNextWeek = addDays(days[0]!.date, DAYS_PER_WEEK);

@@ -35,7 +35,7 @@ const {
   loadChanges,
   deleteChange,
 } = useGroupScheduleChanges();
-const { timetable, loadingLessons, lessonsLoadFailed, loadLessons } =
+const { schedule, loadingLessons, lessonsLoadFailed, loadLessons } =
   useGroupScheduleAdmin();
 const { checkPermission } = useGroups();
 const { data: subjects } = useQuery(subjectsQuery(useGroupPageId()));
@@ -61,7 +61,7 @@ const kinds = computed(() =>
 );
 
 const rows = computed(() =>
-  scheduleChangeRows(changes.value, timetable.value, subjects.value ?? []),
+  scheduleChangeRows(changes.value, schedule.value, subjects.value ?? []),
 );
 const matches = computed(() =>
   rankByQuery(rows.value, search.value, ({ lesson, original }) =>

@@ -4,7 +4,7 @@ import type { useSchedule } from './useSchedule';
 
 type ScheduleOfChanges = Pick<
   ReturnType<typeof useSchedule>,
-  | 'lessons'
+  | 'scheduledLessonOf'
   | 'substitutionsOf'
   | 'substitutionsLoadedFor'
   | 'weekKeyOf'
@@ -21,7 +21,7 @@ export function useScheduleLessonChange(
   week: MaybeRefOrGetter<number>,
 ) {
   const {
-    lessons,
+    scheduledLessonOf,
     substitutionsOf,
     substitutionsLoadedFor,
     weekKeyOf,
@@ -34,8 +34,9 @@ export function useScheduleLessonChange(
    */
   const scheduledLesson = computed(() => {
     const shown = toValue(lesson);
-    const scheduledId = shown?._originalId ?? shown?.id;
-    return lessons.value.find(({ id }) => id === scheduledId) ?? null;
+    return (
+      shown && scheduledLessonOf(shown._originalId ?? shown.id, toValue(week))
+    );
   });
 
   const scheduledDayHeading = computed(() =>

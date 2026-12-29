@@ -43,6 +43,18 @@ describe('missingSubjectNames', () => {
     ];
     expect(missingSubjectNames(lessons, [math])).toEqual(['Robotics']);
   });
+
+  it('does not bring back a deleted subject an earlier timetable names', () => {
+    const latin = lesson({ id: 'former', subjectName: 'Latin' });
+    const moved = { ...latin, room: 'A1' };
+    expect(missingSubjectNames([moved], [math], [latin])).toEqual([]);
+    expect(withSubjectIds([moved], [math], [latin])).toEqual([moved]);
+
+    const chosenAnew = { ...latin, subjectName: 'Greek' };
+    expect(missingSubjectNames([chosenAnew], [math], [latin])).toEqual([
+      'Greek',
+    ]);
+  });
 });
 
 describe('withSubjectIds', () => {

@@ -22,7 +22,7 @@ import { useScheduleLessonChange } from './useScheduleLessonChange';
 
 type ScheduleOfLessonMenu = Pick<
   ReturnType<typeof useSchedule>,
-  | 'lessons'
+  | 'scheduledLessonOf'
   | 'dateOf'
   | 'getDisplayName'
   | 'substitutionsOf'

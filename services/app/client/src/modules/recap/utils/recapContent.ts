@@ -132,7 +132,12 @@ export function recapOf(
       const dueIn = dayLessons.find((lesson) =>
         isDueInLesson(
           task,
-          { lesson, date: dueDate, dayLessons, config: source.config },
+          {
+            lesson,
+            date: dueDate,
+            dayLessons,
+            config: source.timesOn(dueDate),
+          },
           source.courses,
           source.timeZone,
         ),

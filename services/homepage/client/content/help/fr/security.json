@@ -8,6 +8,20 @@
     ]
   },
   {
+    "id": "email",
+    "title": "Changer d’adresse e-mail",
+    "blocks": [
+      {
+        "steps": [
+          "Ouvre **Paramètres du compte → Compte** et sélectionne **Changer d’adresse e-mail**.",
+          "Confirme ton identité, puis entre ta nouvelle adresse.",
+          "Entre le code à 6 chiffres envoyé à la nouvelle adresse."
+        ]
+      },
+      "Ensuite, tu te connectes avec la nouvelle adresse. Tu restes connecté sur tes appareils, et ton ancienne adresse reçoit un avertissement."
+    ]
+  },
+  {
     "id": "passkeys",
     "title": "Se connecter sans mot de passe",
     "blocks": [

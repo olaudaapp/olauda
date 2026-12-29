@@ -12,6 +12,7 @@ import {
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
 import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import { daltonTimeAt } from '@/modules/schedule/utils/daltonTime';
+import { timesOn } from '@/modules/schedule/utils/timetables';
 import { isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
 import { useScheduleDisplay } from './useScheduleDisplay';
 
@@ -26,7 +27,7 @@ export function useDaltonTime() {
   const userStore = useUserStore();
   const groupId = useGroupPageId();
   const { findGroup, activeGroupDaltonEnabled } = useGroups();
-  const { scheduleConfig, schedulesCoursesIndividually } = useScheduleDisplay();
+  const { schedulesCoursesIndividually } = useScheduleDisplay();
   const now = useNow({ interval: NOW_INTERVAL_MS });
 
   const weekKey = computed(() => isoDate(mondayOf(now.value)));
@@ -71,21 +72,23 @@ export function useDaltonTime() {
       },
     );
     return lessonsOfWeek(
-      { lessons, abWeeks: schedule.abWeeks ?? null },
+      { ...schedule, lessons },
       weekKey.value,
       substitutions,
     );
   });
 
   const daltonTime = computed(() => {
-    if (!activeGroupDaltonEnabled.value) return null;
+    const schedule = scheduleResult.data.value;
+    if (!activeGroupDaltonEnabled.value || !schedule) return null;
+    const date = isoDate(now.value);
     const time = daltonTimeAt(
       todaysLessons.value,
-      scheduleConfig.value,
+      timesOn(schedule, date),
       takenCourseIds.value,
       now.value,
     );
-    return time && { ...time, date: isoDate(now.value) };
+    return time && { ...time, date };
   });
 
   return { daltonTime };

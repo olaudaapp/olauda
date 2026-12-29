@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM schedule_subs sub USING lessons l, groups g\n               WHERE l.id = sub.lesson_id AND g.id = sub.tenant_id AND sub.course_id = $1\n                 AND schedule_sub_date(sub.week_start, sub.day, l.day)\n                     >= (now() AT TIME ZONE g.time_zone)::date",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "73bc2182004fdb4742f93fd8673aaf58ba40a27f8c46b67a84f84f5e055575c1"
+}

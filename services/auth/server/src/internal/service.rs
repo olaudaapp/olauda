@@ -8,8 +8,9 @@ use crate::{
     error::{AppError, AppResult},
     internal::dto::{
         AccessControlsDto, AccountProfileDto, AccountSecurityStatsDto, AccountSummaryDto,
-        CredentialsExport, EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset,
-        RecoveryCodeRecord, SecurityEventEntry, Session, SignInDayDto, SignUpPreferences,
+        CredentialsExport, EmailChange, EmailVerification, LinkedAccount, PasskeyRecord,
+        PasswordReset, RecoveryCodeRecord, SecurityEventEntry, Session, SignInDayDto,
+        SignUpPreferences,
     },
     mfa::service::disable_mfa,
     oidc::browser_session,
@@ -339,6 +340,17 @@ impl InternalService {
         .fetch_all(&mut *tx)
         .await?;
 
+        let email_changes = sqlx::query_as!(
+            EmailChange,
+            r#"SELECT email AS new_email, created_at, expires_at, used, attempts
+               FROM email_changes
+               WHERE user_id = $1
+               ORDER BY created_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
         tx.commit().await?;
 
         let connected_agents = AgentService::from_state(&self.state)
@@ -363,6 +375,7 @@ impl InternalService {
             events,
             password_resets,
             email_verifications,
+            email_changes,
             connected_agents,
         })
     }

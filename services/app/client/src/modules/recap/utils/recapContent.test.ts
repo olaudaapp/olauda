@@ -93,7 +93,7 @@ const source = (overrides: Partial<RecapSource> = {}): RecapSource => {
     tasks: [],
     notes: [],
     gaveHomework: new Map(),
-    config,
+    timesOn: () => config,
     courses: [],
     timeZone: 'Europe/Berlin',
     ...overrides,

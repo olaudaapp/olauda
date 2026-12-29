@@ -41,7 +41,7 @@ export function useHomeMoment(
   const { findGroup, timeZoneOf } = useGroups();
   const { user } = storeToRefs(useUserStore());
   const { daltonTime } = useDaltonTime();
-  const { now, days, scheduleConfig } = schedule;
+  const { now, days } = schedule;
   const { visitId, lastVisit } = useHomeVisit(now);
 
   const thisYear = now.value.getFullYear();
@@ -59,17 +59,21 @@ export function useHomeMoment(
       schedule.lessons.value.length > 0 || schedule.hiddenLessonCount.value > 0,
   );
 
-  function lessonsOn(date: Date) {
-    const weeksAhead = weeksBetween(mondayOf(now.value), mondayOf(date));
-    return schedule
-      .scheduleOfWeek(schedule.todayWeek.value + weeksAhead)
+  const weekOf = (date: Date) =>
+    schedule.todayWeek.value +
+    weeksBetween(mondayOf(now.value), mondayOf(date));
+  const timesOn = (date: Date) =>
+    schedule.timesOf(weekdayOf(date), weekOf(date));
+
+  const lessonsOn = (date: Date) =>
+    schedule
+      .scheduleOfWeek(weekOf(date))
       .effectiveLessons.filter((lesson) => lesson.day === weekdayOf(date));
-  }
 
   function homeDayOf(date: Date): HomeDay {
     const lessons = lessonsOn(date)
       .filter((lesson) => !lesson.cancelled && !lesson.outsideCourseSelection)
-      .map((lesson) => lessonMinutes(scheduleConfig.value, lesson))
+      .map((lesson) => lessonMinutes(timesOn(date), lesson))
       .sort((a, b) => a.start - b.start);
     const iso = isoDate(date);
     return {
@@ -111,7 +115,7 @@ export function useHomeMoment(
       {
         date: today.value.date,
         lessons: lessonsOn(now.value),
-        config: scheduleConfig.value,
+        config: timesOn(now.value),
         courses: user.value?.courses ?? [],
         timeZone: timeZoneOf(groupId),
       },

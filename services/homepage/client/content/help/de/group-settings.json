@@ -21,6 +21,13 @@
     ]
   },
   {
+    "id": "kept",
+    "title": "Wie lange Aufgaben bleiben",
+    "blocks": [
+      "Aufgaben und Planänderungen werden ein Jahr nach ihrem Datum gelöscht, in Abiturgruppen nach zwei Jahren. Unter **Gruppeneinstellungen → Allgemein** kannst du eine kürzere Zeit wählen."
+    ]
+  },
+  {
     "id": "dalton",
     "title": "Dalton",
     "blocks": [

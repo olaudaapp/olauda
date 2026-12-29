@@ -129,6 +129,20 @@
         "none": "Not specified"
       }
     },
+    "kept_days": {
+      "title": "Older Tasks",
+      "label": "Keep For",
+      "description": "After that, tasks and schedule changes are permanently deleted. The time counts from their date.",
+      "options": {
+        "90": "90 days",
+        "365": "1 year",
+        "730": "2 years"
+      },
+      "confirm_shorten": {
+        "title": "Delete Older Tasks?",
+        "description": "Tasks and schedule changes older than {period} are permanently deleted."
+      }
+    },
     "ai_processing": {
       "description": "Google Gemini processes files and text members add, if they allow it for themselves. When this is off, nothing is sent to Google Gemini. Members can still upload files, but AI features aren’t available."
     },
@@ -371,6 +385,7 @@
     "save_type": "Couldn’t change the group type.",
     "save_dalton": "Couldn’t change the Dalton setting.",
     "save_ai_processing": "Couldn’t change the AI processing setting.",
+    "save_kept_days": "Couldn’t change the setting for older tasks.",
     "save_holiday_region": "Couldn’t change the location.",
     "save_school_days": "Couldn’t change the school days.",
     "load_holiday_regions": "Couldn’t load the locations.",

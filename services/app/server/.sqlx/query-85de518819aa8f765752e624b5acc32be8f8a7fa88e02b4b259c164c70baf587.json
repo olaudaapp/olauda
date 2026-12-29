@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE timetables SET has_ab_weeks = $2\n               WHERE id IN (SELECT timetables_from_today($1))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "85de518819aa8f765752e624b5acc32be8f8a7fa88e02b4b259c164c70baf587"
+}

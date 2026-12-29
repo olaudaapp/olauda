@@ -2,12 +2,10 @@
 //! and when a lesson's course meets next or met before.
 
 use crate::{
-    common::school_week::AbWeeks,
-    group::dto::ScheduleConfigDto,
     holidays::dto::HolidayDto,
     schedule::{
         dto::{LessonDto, SubstitutionDto},
-        timetable::{DayLesson, lesson_span, lessons_on},
+        timetable::{DayLesson, Timetables, lesson_span, lessons_on},
     },
 };
 use chrono::{Days, NaiveDate, NaiveDateTime, NaiveTime};
@@ -53,13 +51,12 @@ impl MemberCourses {
     }
 }
 
-/// The group's timetable around a day, with its holidays.
+/// The group's schedule around a day, with its holidays.
 pub struct SchoolDays<'a> {
     pub lessons: &'a [LessonDto],
-    pub ab_weeks: Option<&'a AbWeeks>,
+    pub timetables: &'a Timetables,
     /// The changes of every week looked at.
     pub subs: &'a [SubstitutionDto],
-    pub config: &'a ScheduleConfigDto,
     pub holidays: &'a [HolidayDto],
 }
 
@@ -73,7 +70,7 @@ impl<'a> SchoolDays<'a> {
         if is_holiday {
             Vec::new()
         } else {
-            lessons_on(date, self.lessons, self.ab_weeks, self.subs)
+            lessons_on(date, self.lessons, self.timetables, self.subs)
         }
     }
 
@@ -87,7 +84,7 @@ impl<'a> SchoolDays<'a> {
                     .iter()
                     .filter(|other| other.lesson.id != lesson.lesson.id || day != date)
                     .filter(|other| lesson.meets_again_in(other))
-                    .filter_map(|other| self.times(other))
+                    .filter_map(|other| self.times(other, day))
                     .map(|(starts, _)| starts)
                     .filter(|starts| day != date || *starts > lesson.starts)
                     .min()
@@ -106,7 +103,7 @@ impl<'a> SchoolDays<'a> {
         (0..=MAX_DAYS_TO_NEXT_LESSON)
             .filter_map(|back| date.checked_sub_days(Days::new(back)))
             .find_map(|day| {
-                member_lessons(&self.lessons_on(day), courses, self)
+                member_lessons(day, courses, self)
                     .into_iter()
                     .filter(|other| lesson.shares_course_with(other.lesson))
                     .filter(|other| day != date || other.starts < lesson.starts)
@@ -115,8 +112,13 @@ impl<'a> SchoolDays<'a> {
             })
     }
 
-    fn times(&self, lesson: &DayLesson) -> Option<(NaiveTime, NaiveTime)> {
-        lesson_span(self.config, lesson.weekday, lesson.period, lesson.periods)
+    fn times(&self, lesson: &DayLesson, date: NaiveDate) -> Option<(NaiveTime, NaiveTime)> {
+        lesson_span(
+            &self.timetables.times_on(date),
+            lesson.weekday,
+            lesson.period,
+            lesson.periods,
+        )
     }
 }
 
@@ -156,11 +158,12 @@ fn takes_place_for_its_subject(lesson: &DayLesson) -> bool {
 /// The member's lessons of the day that can have given homework, the one to
 /// end last first.
 pub fn member_lessons<'a>(
-    day: &[DayLesson<'a>],
+    date: NaiveDate,
     courses: &MemberCourses,
     school: &SchoolDays<'a>,
 ) -> Vec<HadLesson<'a>> {
-    let mut had: Vec<HadLesson<'a>> = day
+    let mut had: Vec<HadLesson<'a>> = school
+        .lessons_on(date)
         .iter()
         .filter(|lesson| takes_place_for_its_subject(lesson))
         .filter_map(|lesson| {
@@ -168,7 +171,7 @@ pub fn member_lessons<'a>(
             if !courses.has_lesson(subject_id, lesson.lesson.course_id) {
                 return None;
             }
-            let (starts, ends) = school.times(lesson)?;
+            let (starts, ends) = school.times(lesson, date)?;
             Some(HadLesson {
                 lesson: lesson.lesson,
                 subject_id,
@@ -185,8 +188,13 @@ pub fn member_lessons<'a>(
 mod tests {
     use super::*;
     use crate::{
-        common::open_holidays::HolidayKind, holidays::dto::LocalizedNameDto,
-        schedule::timetable::monday_of,
+        common::open_holidays::HolidayKind,
+        group::dto::ScheduleConfigDto,
+        holidays::dto::LocalizedNameDto,
+        schedule::timetable::{
+            Timetable, monday_of,
+            tests::{date, timetable},
+        },
     };
     use chrono::{DateTime, Utc};
     use std::collections::BTreeMap;
@@ -199,14 +207,17 @@ mod tests {
     // A Monday.
     const MONDAY: &str = "2026-11-23";
 
-    fn config() -> ScheduleConfigDto {
-        ScheduleConfigDto {
-            start_time: "08:00".to_owned(),
-            total_slots: 8,
-            lesson_duration_mins: 45,
-            breaks: BTreeMap::new(),
-            day_breaks: BTreeMap::new(),
-        }
+    /// One timetable without breaks.
+    fn timetables() -> Timetables {
+        let timetable = Timetable {
+            config: ScheduleConfigDto {
+                breaks: BTreeMap::new(),
+                day_breaks: BTreeMap::new(),
+                ..ScheduleConfigDto::default()
+            },
+            ..timetable(1, None)
+        };
+        Timetables::new(vec![timetable], None, Vec::new())
     }
 
     fn lesson(id: u128, day: i32, slot: i32, subject: Uuid, course: Option<Uuid>) -> LessonDto {
@@ -222,6 +233,8 @@ mod tests {
             course_name: None,
             is_dalton: false,
             ab_week: None,
+            valid_from: None,
+            valid_until: None,
         }
     }
 
@@ -257,10 +270,6 @@ mod tests {
         }
     }
 
-    fn date(text: &str) -> NaiveDate {
-        text.parse().unwrap()
-    }
-
     fn time(text: &str) -> NaiveTime {
         NaiveTime::parse_from_str(text, "%H:%M").unwrap()
     }
@@ -274,7 +283,7 @@ mod tests {
         day: NaiveDate,
         courses: &MemberCourses,
     ) -> Vec<HadLesson<'a>> {
-        member_lessons(&school.lessons_on(day), courses, school)
+        member_lessons(day, courses, school)
     }
 
     #[test]
@@ -285,12 +294,11 @@ mod tests {
             lesson(3, 1, 3, PHYSICS, None),
             lesson(4, 1, 4, MATH, None),
         ];
-        let config = config();
+        let timetables = timetables();
         let school = SchoolDays {
             lessons: &lessons,
-            ab_weeks: None,
+            timetables: &timetables,
             subs: &[],
-            config: &config,
             holidays: &[],
         };
         let courses = MemberCourses::new([(MATH, MATH_LK)], [MATH]);
@@ -320,12 +328,11 @@ mod tests {
         let mut given_away = change(2, date(MONDAY));
         given_away.subject = Some("physics".to_owned());
         let subs = [cancelled, given_away];
-        let config = config();
+        let timetables = timetables();
         let school = SchoolDays {
             lessons: &lessons,
-            ab_weeks: None,
+            timetables: &timetables,
             subs: &subs,
-            config: &config,
             holidays: &[],
         };
 
@@ -336,13 +343,12 @@ mod tests {
     #[test]
     fn holidays_have_no_lessons() {
         let lessons = [lesson(1, 1, 1, MATH, None)];
-        let config = config();
+        let timetables = timetables();
         let holidays = [holiday("2026-11-23", "2026-11-27")];
         let school = SchoolDays {
             lessons: &lessons,
-            ab_weeks: None,
+            timetables: &timetables,
             subs: &[],
-            config: &config,
             holidays: &holidays,
         };
 
@@ -356,12 +362,11 @@ mod tests {
             lesson(2, 1, 5, MATH, Some(MATH_LK)),
             lesson(3, 1, 3, MATH, Some(MATH_GK)),
         ];
-        let config = config();
+        let timetables = timetables();
         let school = SchoolDays {
             lessons: &lessons,
-            ab_weeks: None,
+            timetables: &timetables,
             subs: &[],
-            config: &config,
             holidays: &[],
         };
         let courses = MemberCourses::new([(MATH, MATH_LK)], [MATH]);
@@ -387,13 +392,12 @@ mod tests {
         let mut cancelled = change(2, date(MONDAY));
         cancelled.cancelled = true;
         let subs = [cancelled];
-        let config = config();
+        let timetables = timetables();
         let holidays = [holiday("2026-11-30", "2026-12-04")];
         let school = SchoolDays {
             lessons: &lessons,
-            ab_weeks: None,
+            timetables: &timetables,
             subs: &subs,
-            config: &config,
             holidays: &holidays,
         };
         let had = had_on(&school, date(MONDAY), &MemberCourses::default());
@@ -413,12 +417,11 @@ mod tests {
             lesson(3, 3, 1, MATH, None),
             lesson(4, 3, 5, MATH, Some(MATH_LK)),
         ];
-        let config = config();
+        let timetables = timetables();
         let school = SchoolDays {
             lessons: &lessons,
-            ab_weeks: None,
+            timetables: &timetables,
             subs: &[],
-            config: &config,
             holidays: &[],
         };
         let courses = MemberCourses::new([(MATH, MATH_LK)], [MATH]);
@@ -445,13 +448,12 @@ mod tests {
         let mut cancelled = change(1, date("2026-11-30"));
         cancelled.cancelled = true;
         let subs = [cancelled];
-        let config = config();
+        let timetables = timetables();
         let holidays = [holiday("2026-11-25", "2026-11-27")];
         let school = SchoolDays {
             lessons: &lessons,
-            ab_weeks: None,
+            timetables: &timetables,
             subs: &subs,
-            config: &config,
             holidays: &holidays,
         };
         let courses = MemberCourses::default();
@@ -465,13 +467,12 @@ mod tests {
     #[test]
     fn no_next_lesson_within_two_weeks_is_unknown() {
         let lessons = [lesson(1, 1, 1, MATH, None)];
-        let config = config();
+        let timetables = timetables();
         let holidays = [holiday("2026-11-24", "2026-12-31")];
         let school = SchoolDays {
             lessons: &lessons,
-            ab_weeks: None,
+            timetables: &timetables,
             subs: &[],
-            config: &config,
             holidays: &holidays,
         };
         let had = had_on(&school, date(MONDAY), &MemberCourses::default());

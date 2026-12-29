@@ -173,6 +173,7 @@
   },
   "days_off": {
     "title": "Freie Tage",
+    "title_with_short_days": "Freie Tage und Kurzstunden",
     "new": "Neuer freier Tag",
     "edit": "Freien Tag bearbeiten",
     "no_school": "Schulfrei",
@@ -186,6 +187,7 @@
       "empty": "Die Feiertage und Schulferien deiner Region erscheinen hier, nachdem die Region der Gruppe festgelegt wurde."
     },
     "fields": {
+      "kind": "Art",
       "name": {
         "label": "Name",
         "placeholder": "Studientag"
@@ -273,6 +275,57 @@
     "day_follows_standard": "{day} nutzt die Standardpausen. Änderungen hier gelten nur für {day}.",
     "day_has_own_breaks": "{day} hat eigene Pausen."
   },
+  "timetables": {
+    "new": "Neuer Stundenplan",
+    "options": {
+      "current": "Aktuell",
+      "from": "Ab {date}",
+      "until": "Bis {date}"
+    },
+    "start": {
+      "title": "Ab wann gelten die Änderungen?",
+      "options": {
+        "today": {
+          "label": "Ab heute",
+          "description": "Vergangene Tage bleiben, wie sie waren."
+        },
+        "date": {
+          "label": "Ab einem anderen Tag",
+          "description": "Davor bleibt alles, wie es ist."
+        },
+        "correction": {
+          "label": "Von Anfang an",
+          "description": "Korrigiert auch alle Tage seitdem."
+        }
+      },
+      "next": "Am {date} beginnt der nächste Stundenplan. Er bleibt, wie er ist."
+    },
+    "move": {
+      "description": "Bis dahin gilt der Stundenplan davor."
+    },
+    "fields": {
+      "first_day": "Erster Tag"
+    },
+    "confirm_delete": {
+      "title": "Stundenplan löschen?",
+      "description": "An seinen Tagen gilt dann der Stundenplan davor."
+    }
+  },
+  "short_days": {
+    "title": "Kurzstunden",
+    "value": "Kurzstunden",
+    "description": "An einzelnen Tagen können die Stunden kürzer sein, etwa bei Hitze.",
+    "new": "Neue Kurzstunden",
+    "edit": "Kurzstunden bearbeiten",
+    "turned_off": {
+      "current": "Der aktuelle Stundenplan hat keine Kurzstunden. Sie lassen sich unter „Zeiten und Pausen“ einschalten.",
+      "from": "Der Stundenplan ab {date} hat keine Kurzstunden. Sie lassen sich dort unter „Zeiten und Pausen“ einschalten."
+    },
+    "confirm_delete": {
+      "title": "Kurzstunden löschen?",
+      "description": "An diesen Tagen gelten wieder die üblichen Zeiten."
+    }
+  },
   "actions": {
     "previous_week": "Vorherige Woche",
     "next_week": "Nächste Woche",
@@ -282,6 +335,7 @@
     "edit_change": "Planänderung bearbeiten",
     "show_past_changes": "Vergangene Planänderungen anzeigen",
     "edit_days_off": "Freie Tage bearbeiten",
+    "choose_short_days": "Tage auswählen",
     "set_region": "Region festlegen",
     "add_task": "Aufgabe hinzufügen",
     "add_note": "Notiz hinzufügen",
@@ -292,6 +346,7 @@
     "delete_lesson": "Stunde löschen",
     "delete_lessons": "Stunden löschen",
     "save_changes": "Änderungen speichern",
+    "change_timetable_start": "Startdatum ändern",
     "undo": "Rückgängig",
     "redo": "Wiederholen",
     "edit_times": "Zeiten ändern",
@@ -315,11 +370,16 @@
     "load_holidays": "Die Ferien konnten nicht geladen werden.",
     "load_days_off": "Die freien Tage konnten nicht geladen werden.",
     "save": "Der Stundenplan konnte nicht gespeichert werden. Es wurden keine Änderungen übernommen.",
+    "change_timetable_start": "Das Startdatum konnte nicht geändert werden.",
+    "delete_timetable": "Der Stundenplan konnte nicht gelöscht werden.",
+    "timetable_replaced": "Inzwischen gilt ein anderer Stundenplan. Deine Änderungen wurden nicht gespeichert.",
     "save_ab_weeks": "Die A/B-Wochen konnten nicht gespeichert werden.",
     "save_change": "Die Änderung konnte nicht gespeichert werden.",
     "delete_change": "Die Änderung konnte nicht gelöscht werden.",
     "save_day_off": "Der freie Tag konnte nicht gespeichert werden.",
     "delete_day_off": "Der freie Tag konnte nicht gelöscht werden.",
+    "save_short_days": "Die Kurzstunden konnten nicht gespeichert werden.",
+    "delete_short_days": "Die Kurzstunden konnten nicht gelöscht werden.",
     "change_holiday": "Der Feiertag oder die Ferien konnten nicht geändert werden.",
     "import_image": "Der Stundenplan konnte nicht aus dem Bild gelesen werden.",
     "import_unsupported": "Wähle ein Bild des Stundenplans aus.",

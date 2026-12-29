@@ -32,7 +32,7 @@ export function useRecap(
   const groupId = useGroupPageId();
   const { user } = storeToRefs(useUserStore());
   const { timeZoneOf } = useGroups();
-  const { now, days, todayWeek, scheduleConfig, isPersonalized } = schedule;
+  const { now, todayWeek, isPersonalized } = schedule;
 
   const taskList = (archived: boolean) =>
     useQuery(
@@ -119,16 +119,18 @@ export function useRecap(
       },
       hasSchoolOn: (date) => {
         const day = parseIsoDate(date);
-        const weekday = weekdayOf(day);
         return (
-          days.value.includes(weekday) &&
-          !schedule.holidayOf(weekday, weekOf(day))
+          schedule.hasSchoolOn(date) &&
+          !schedule.holidayOf(weekdayOf(day), weekOf(day))
         );
       },
       tasks: tasks.value.filter(({ task }) => !isPutAway(task.id)),
       notes: notes.value,
       gaveHomework: gaveHomework.value,
-      config: scheduleConfig.value,
+      timesOn: (date) => {
+        const day = parseIsoDate(date);
+        return schedule.timesOf(weekdayOf(day), weekOf(day));
+      },
       courses: user.value?.courses ?? [],
       timeZone: timeZoneOf(groupId),
     }),

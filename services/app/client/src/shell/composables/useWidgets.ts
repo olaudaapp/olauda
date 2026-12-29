@@ -17,7 +17,6 @@ import {
   scheduleQuery,
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
-import { scheduleConfigOrDefault } from '@/modules/schedule/utils/slotTimes';
 import {
   addDays,
   DAYS_PER_WEEK,
@@ -276,6 +275,7 @@ function observeSchedule(
         hasCourseSelection,
         isPersonalized: group.personalized && hasCourseSelection,
         schedulesCoursesIndividually: group.groupType === 'abitur',
+        pastCourses: schedule.data.value.pastCourses,
       },
     );
     const weeks = mondays.map((monday, index) => ({
@@ -284,8 +284,7 @@ function observeSchedule(
     }));
     return scheduleTimeline(
       context,
-      { lessons, abWeeks: schedule.data.value.abWeeks ?? null },
-      scheduleConfigOrDefault(group.scheduleConfig),
+      { ...schedule.data.value, lessons },
       weeks,
       known.value,
       tasks?.open.value?.filter(isExamOfMember),

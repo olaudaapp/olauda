@@ -1,9 +1,11 @@
 import type {
+  Lesson,
+  Schedule,
   ScheduleSubject,
   Substitution,
-  Timetable,
 } from '@/modules/schedule/types';
-import { abWeekOf, takesPlaceIn } from '@/modules/schedule/utils/abWeeks';
+import { takesPlaceIn } from '@/modules/schedule/utils/abWeeks';
+import { abWeekOn, isInEffect } from '@/modules/schedule/utils/timetables';
 import {
   addDays,
   isoDate,
@@ -27,24 +29,29 @@ export type ChangeKind = (typeof changeKinds)[number];
 /** The changes with their lessons, before and after. */
 export function scheduleChangeRows(
   changes: readonly Substitution[],
-  { lessons, abWeeks }: Timetable,
+  schedule: Pick<Schedule, 'timetables' | 'lessons' | 'abWeeks'>,
   subjects: readonly ScheduleSubject[],
 ) {
-  const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+  /** Each lesson as every timetable has it. */
+  const versionsOf = Map.groupBy(schedule.lessons, ({ id }) => id);
   return changes.flatMap((change) => {
-    const original = byId.get(change.lessonId);
-    // A deleted lesson takes its changes along; only a list loaded just before
-    // still holds them.
+    const monday = parseIsoDate(change.weekStart);
+    const dateOf = ({ day }: Lesson) => isoDate(addDays(monday, day - 1));
+    const original = versionsOf
+      .get(change.lessonId)
+      ?.find((lesson) => isInEffect(lesson, dateOf(lesson)));
+    // A lesson the week's timetable does not have cannot change in it.
     if (!original) return [];
     // Once A and B weeks swapped, the week no longer has the changed lesson.
-    if (!takesPlaceIn(original, abWeekOf(abWeeks, change.weekStart))) return [];
+    if (!takesPlaceIn(original, abWeekOn(schedule, dateOf(original)))) {
+      return [];
+    }
     const lesson = changedGroupLesson(original, change, subjects);
-    const monday = parseIsoDate(change.weekStart);
     return {
       change,
       original,
       lesson,
-      date: isoDate(addDays(monday, lesson.day - 1)),
+      date: dateOf(lesson),
       originalDate: addDays(monday, original.day - 1),
     };
   });

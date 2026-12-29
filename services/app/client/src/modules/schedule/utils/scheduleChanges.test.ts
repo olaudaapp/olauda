@@ -5,6 +5,7 @@ import { replacedDetails, upcomingChanges } from './scheduleChanges';
 
 // Monday; the default config starts at 08:00 with 45-minute lessons.
 const WEEK_START = new Date(2024, 0, 1);
+const everyDay = () => DEFAULT_SCHEDULE_CONFIG;
 
 function lesson(id: string, extra: Partial<Lesson> = {}): Lesson {
   const base: Lesson = {
@@ -41,9 +42,14 @@ describe('upcomingChanges', () => {
       { ...lesson('plain', { room: 'B2' }), _original: undefined },
     ];
     const now = new Date(2024, 0, 1, 7);
-    expect(
-      ids(upcomingChanges(lessons, DEFAULT_SCHEDULE_CONFIG, WEEK_START, now)),
-    ).toEqual(['room', 'cancelled', 'subject', 'day', 'period', 'longer']);
+    expect(ids(upcomingChanges(lessons, everyDay, WEEK_START, now))).toEqual([
+      'room',
+      'cancelled',
+      'subject',
+      'day',
+      'period',
+      'longer',
+    ]);
   });
 
   it('leaves out changes of lessons that have ended', () => {
@@ -55,9 +61,10 @@ describe('upcomingChanges', () => {
     ];
     // Tuesday 08:50: the first lesson ended at 08:45, the second still runs.
     const now = new Date(2024, 0, 2, 8, 50);
-    expect(
-      ids(upcomingChanges(lessons, DEFAULT_SCHEDULE_CONFIG, WEEK_START, now)),
-    ).toEqual(['tuesday-second', 'wednesday']);
+    expect(ids(upcomingChanges(lessons, everyDay, WEEK_START, now))).toEqual([
+      'tuesday-second',
+      'wednesday',
+    ]);
   });
 
   it('lists a later week in full, earliest first', () => {
@@ -67,14 +74,7 @@ describe('upcomingChanges', () => {
     ];
     const lastSunday = new Date(2023, 11, 31, 12);
     expect(
-      ids(
-        upcomingChanges(
-          lessons,
-          DEFAULT_SCHEDULE_CONFIG,
-          WEEK_START,
-          lastSunday,
-        ),
-      ),
+      ids(upcomingChanges(lessons, everyDay, WEEK_START, lastSunday)),
     ).toEqual(['monday', 'friday']);
   });
 });

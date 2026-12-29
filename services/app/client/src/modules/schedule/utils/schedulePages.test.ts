@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import {
   dateOfPage,
+  dayOfDate,
   dayOfPage,
+  onlyWeek,
+  pageBeside,
+  pageInWeek,
   pageOf,
   pageOfDate,
-  schoolDayOfDate,
+  schoolPageFrom,
   weekOfPage,
   weekStartOf,
 } from './schedulePages';
 import { DEFAULT_SCHOOL_DAYS, isoDate } from './weekday';
 
 const firstMonday = new Date(2026, 9, 12);
-const weekdays = DEFAULT_SCHOOL_DAYS;
+/** Saturdays had school until this week. */
+const schoolDaysOf = (week: number) =>
+  week < 0 ? [...DEFAULT_SCHOOL_DAYS, 6] : DEFAULT_SCHOOL_DAYS;
 
 describe('schedule pages', () => {
   it('counts weeks from the first Monday, also backwards', () => {
@@ -19,49 +25,49 @@ describe('schedule pages', () => {
     expect(isoDate(weekStartOf(firstMonday, -1))).toBe('2026-10-05');
   });
 
-  it('gives each week one page per school day', () => {
-    expect(pageOf(1, 2, weekdays)).toBe(7);
-    expect(weekOfPage(7, weekdays)).toBe(1);
-    expect(weekOfPage(-1, weekdays)).toBe(-1);
-    expect(isoDate(dateOfPage(firstMonday, 7, weekdays))).toBe('2026-10-21');
-    expect(isoDate(dateOfPage(firstMonday, -1, weekdays))).toBe('2026-10-09');
+  it('gives each day of a week a page', () => {
+    const wednesday = pageOf(1, 3);
+    expect(weekOfPage(wednesday)).toBe(1);
+    expect(dayOfPage(wednesday)).toBe(3);
+    expect(isoDate(dateOfPage(firstMonday, wednesday))).toBe('2026-10-21');
+
+    const sunday = pageOf(-1, 7);
+    expect(weekOfPage(sunday)).toBe(-1);
+    expect(dayOfPage(sunday)).toBe(7);
+    expect(isoDate(dateOfPage(firstMonday, sunday))).toBe('2026-10-11');
+    expect(pageOfDate(firstMonday, new Date(2026, 9, 11, 15))).toBe(sunday);
   });
 
-  it('shows a weekend on the Monday after it', () => {
-    expect(pageOfDate(firstMonday, new Date(2026, 9, 16, 15), weekdays)).toBe(
-      4,
-    );
-    expect(pageOfDate(firstMonday, new Date(2026, 9, 17), weekdays)).toBe(5);
-    expect(pageOfDate(firstMonday, new Date(2026, 9, 18), weekdays)).toBe(5);
+  it('turns only to days with school, whichever a week has', () => {
+    const monday = pageOf(0, 1);
+    expect(pageBeside(monday, -1, schoolDaysOf)).toBe(pageOf(-1, 6));
+    expect(pageBeside(pageOf(-1, 6), 1, schoolDaysOf)).toBe(monday);
+    expect(pageBeside(pageOf(0, 5), 1, schoolDaysOf)).toBe(pageOf(1, 1));
   });
 
-  it('reads the school day a date names', () => {
-    expect(schoolDayOfDate(firstMonday, '2026-10-21', weekdays)).toEqual({
-      week: 1,
-      day: 3,
-    });
-    expect(schoolDayOfDate(firstMonday, '2026-10-17', weekdays)).toBeNull();
-    expect(schoolDayOfDate(firstMonday, '2026-02-30', weekdays)).toBeNull();
-    expect(schoolDayOfDate(firstMonday, 'soon', weekdays)).toBeNull();
+  it('shows a day without school on the next one with it', () => {
+    expect(schoolPageFrom(pageOf(0, 5), 1, schoolDaysOf)).toBe(pageOf(0, 5));
+    expect(schoolPageFrom(pageOf(0, 6), 1, schoolDaysOf)).toBe(pageOf(1, 1));
+    expect(schoolPageFrom(pageOf(-1, 6), 1, schoolDaysOf)).toBe(pageOf(-1, 6));
   });
 
-  it('pages through whichever weekdays have school', () => {
-    // No school on Wednesdays, but on Saturdays.
-    const days = [1, 2, 4, 5, 6];
-    expect(dayOfPage(7, days)).toBe(4);
-    expect(dayOfPage(-1, days)).toBe(6);
-    expect(isoDate(dateOfPage(firstMonday, 7, days))).toBe('2026-10-22');
-    expect(isoDate(dateOfPage(firstMonday, -1, days))).toBe('2026-10-10');
+  it('ends on both sides of an only week', () => {
+    const week = onlyWeek([1, 2, 4]);
+    expect(pageBeside(pageOf(0, 2), 1, week)).toBe(pageOf(0, 4));
+    expect(pageBeside(pageOf(0, 4), 1, week)).toBeNull();
+    expect(pageBeside(pageOf(0, 1), -1, week)).toBeNull();
+  });
 
-    // A Wednesday shows the Thursday after it, a Sunday the Monday.
-    expect(pageOfDate(firstMonday, new Date(2026, 9, 14), days)).toBe(2);
-    expect(pageOfDate(firstMonday, new Date(2026, 9, 17), days)).toBe(4);
-    expect(pageOfDate(firstMonday, new Date(2026, 9, 18), days)).toBe(5);
+  it('keeps the weekday in another week if that has it', () => {
+    expect(pageInWeek(1, 3, schoolDaysOf)).toBe(pageOf(1, 3));
+    expect(pageInWeek(0, 6, schoolDaysOf)).toBe(pageOf(0, 5));
+    expect(pageInWeek(0, 1, () => [2, 3])).toBe(pageOf(0, 2));
+  });
 
-    expect(schoolDayOfDate(firstMonday, '2026-10-17', days)).toEqual({
-      week: 0,
-      day: 6,
-    });
-    expect(schoolDayOfDate(firstMonday, '2026-10-14', days)).toBeNull();
+  it('reads the day a date names', () => {
+    expect(dayOfDate(firstMonday, '2026-10-21')).toEqual({ week: 1, day: 3 });
+    expect(dayOfDate(firstMonday, '2026-10-11')).toEqual({ week: -1, day: 7 });
+    expect(dayOfDate(firstMonday, '2026-02-30')).toBeNull();
+    expect(dayOfDate(firstMonday, 'soon')).toBeNull();
   });
 });

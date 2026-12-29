@@ -141,6 +141,7 @@ mod tests {
             groups: GroupsExport {
                 memberships: vec![],
                 courses: vec![],
+                past_courses: vec![],
                 bans: vec![],
                 mutes: vec![],
                 invites: vec![],
@@ -176,6 +177,7 @@ mod tests {
                 events: vec![],
                 password_resets: vec![],
                 email_verifications: vec![],
+                email_changes: vec![],
             },
             activity_log: vec![],
         }

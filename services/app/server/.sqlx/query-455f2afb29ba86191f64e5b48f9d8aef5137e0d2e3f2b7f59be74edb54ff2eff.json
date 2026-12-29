@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO timetables AS t\n                   (id, tenant_id, starts_on, schedule_config, school_days, has_ab_weeks)\n               VALUES ($1, $2, $3, $4, $5, $6)\n               ON CONFLICT (id) DO UPDATE SET\n                   schedule_config = EXCLUDED.schedule_config,\n                   school_days = EXCLUDED.school_days,\n                   has_ab_weeks = EXCLUDED.has_ab_weeks,\n                   created_at = CASE WHEN $7 THEN now() ELSE t.created_at END\n               RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "timetables",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Jsonb",
+        "Int4Array",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "455f2afb29ba86191f64e5b48f9d8aef5137e0d2e3f2b7f59be74edb54ff2eff"
+}

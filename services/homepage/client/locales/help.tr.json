@@ -237,8 +237,8 @@
       },
       "security": {
         "title": "Güvenle oturum aç",
-        "description": "Şifreni değiştir, geçiş anahtarı ve iki faktörlü kimlik doğrulama kullan ve cihazlarını kontrol et.",
-        "keywords": "şifre unuttum sıfırla geçiş anahtarı passkey 2fa kod kurtarma google apple cihazlar oturumu kapat çalındı parola"
+        "description": "Şifreni veya e-posta adresini değiştir, geçiş anahtarı ve iki faktörlü kimlik doğrulama kullan ve cihazlarını kontrol et.",
+        "keywords": "şifre e-posta adresi değiştir unuttum sıfırla geçiş anahtarı passkey 2fa kod kurtarma google apple cihazlar oturumu kapat çalındı parola"
       },
       "preferences": {
         "title": "Dil, tema ve bildirimler",

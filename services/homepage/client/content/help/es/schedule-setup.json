@@ -40,14 +40,19 @@
         "terms": [
           {
             "term": "Clases",
-            "text": "Agrega, edita y elimina clases. El grupo ve el nuevo horario cuando guardas."
+            "text": "Agrega, edita y elimina clases. Al guardar, eliges desde cuándo rige el cambio: desde hoy, desde otro día o desde el principio, si algo estaba mal."
           },
           {
             "term": "Horas y descansos",
-            "text": "Cambia la hora de inicio, la duración de las clases y los descansos. Cada día puede tener sus propios descansos."
+            "text": "Cambia la hora de inicio, la duración de las clases y los descansos. Cada día puede tener sus propios descansos. Para días con clases más cortas, por ejemplo cuando hace mucho calor, activa **Horario reducido**."
+          },
+          {
+            "term": "Días libres",
+            "text": "Agrega días sin clases e indica qué días tienen horario reducido."
           }
         ]
       },
+      "Las semanas pasadas siguen mostrando el horario que tenían. Puedes ingresar uno nuevo con anticipación, por ejemplo para el próximo semestre.",
       "Si solo cambia un día en particular, agrega un [cambio de horario](schedule-changes)."
     ]
   }

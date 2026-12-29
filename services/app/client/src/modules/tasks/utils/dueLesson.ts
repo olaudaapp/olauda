@@ -1,9 +1,9 @@
 import type {
   Holiday,
   Lesson,
+  Schedule,
   ScheduleConfig,
   Substitution,
-  Timetable,
 } from '@/modules/schedule/types';
 import type { Task } from '@/modules/tasks/types';
 import { holidayOn } from '@/modules/schedule/utils/holidays';
@@ -17,6 +17,7 @@ import {
   slotStartMinutes,
 } from '@/modules/schedule/utils/slotTimes';
 import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
+import { timesOn } from '@/modules/schedule/utils/timetables';
 import {
   addDays,
   daysSinceMonday,
@@ -41,7 +42,10 @@ const DUE_LESSON_RANK: Record<DueLesson['kind'], number> = {
   cancelled: 2,
 };
 
-export interface DueLessonSchedule extends Timetable {
+export interface DueLessonSchedule extends Pick<
+  Schedule,
+  'timetables' | 'lessons' | 'abWeeks'
+> {
   substitutionsOfWeek: (weekStart: string) => readonly Substitution[];
   /** The courses the member takes. */
   courses: readonly { subjectId: string; courseId: string }[];
@@ -257,13 +261,12 @@ export function isDueInLesson(
   );
 }
 
-/** The member's timetable for the days ahead, as a new task's form looks into it. */
-export interface LessonCalendar extends Timetable {
+/** The member's schedule for the days ahead, as a new task's form looks into it. */
+export interface LessonCalendar extends Schedule {
   substitutionsOfWeek: (weekStart: string) => readonly Substitution[];
   holidays: readonly Holiday[];
   /** The courses the member takes. */
   courses: DueLessonSchedule['courses'];
-  config: ScheduleConfig;
 }
 
 /** The lessons of a YYYY-MM-DD day with its week's changes applied; none on a holiday. */
@@ -309,13 +312,17 @@ export function nextLessonDay(
   const minutesNow = now.getHours() * 60 + now.getMinutes();
   for (let ahead = 0; ahead <= maxDaysAhead; ahead++) {
     const day = addDays(now, ahead);
-    const slot = dueSlotOn(subject, isoDate(day), calendar);
+    const date = isoDate(day);
+    const slot = dueSlotOn(subject, date, calendar);
     if (slot === null) continue;
     const started =
       ahead === 0 &&
-      slotStartMinutes(calendar.config, daysSinceMonday(day) + 1, slot) <=
-        minutesNow;
-    if (!started) return isoDate(day);
+      slotStartMinutes(
+        timesOn(calendar, date),
+        daysSinceMonday(day) + 1,
+        slot,
+      ) <= minutesNow;
+    if (!started) return date;
   }
   return null;
 }

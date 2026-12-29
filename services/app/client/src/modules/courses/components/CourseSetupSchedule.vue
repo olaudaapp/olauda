@@ -6,6 +6,12 @@ import { nextOpenDayIndex } from '@/modules/courses/utils/setupDays';
 import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
+import {
+  dayOfPage,
+  onlyWeek,
+  pageBeside,
+  pageOf,
+} from '@/modules/schedule/utils/schedulePages';
 import { buildScheduleLayout } from '@/modules/schedule/utils/layout';
 import {
   groupOverlappingLessons,
@@ -37,12 +43,17 @@ const SETTLED: ReadonlySet<CourseState> = new Set([
 const isPhone = useIsPhoneViewport();
 const { days, getDisplayName } = useScheduleDisplay();
 
-const layout = computed(() => buildScheduleLayout(props.config, days.value));
+const layout = computed(() =>
+  buildScheduleLayout(() => props.config, days.value),
+);
 
 const dayLayouts = computed(
   () =>
     new Map(
-      days.value.map((day) => [day, buildScheduleLayout(props.config, [day])]),
+      days.value.map((day) => [
+        day,
+        buildScheduleLayout(() => props.config, [day]),
+      ]),
     ),
 );
 
@@ -74,7 +85,10 @@ const isUnselectable = (lesson: Lesson) =>
   !isToggleable(lesson) && !isSettled(lesson);
 
 // The choice reads as a week, so a phone starts it whatever today is.
-const dayPager = useSchedulePager(days.value.length);
+const dayPager = useSchedulePager((page, direction) =>
+  pageBeside(page, direction, onlyWeek(days.value)),
+);
+dayPager.showPage(pageOf(0, days.value[0]!));
 
 let autoAdvanceTimer: ReturnType<typeof setTimeout> | null = null;
 const cancelAutoAdvance = () => {
@@ -95,13 +109,14 @@ async function toggle(lesson: Lesson) {
   if (!isPhone.value) return;
   await nextTick();
   const currentPage = dayPager.selectedPage.value;
-  const nextPage = nextOpenDayIndex(
+  const nextIndex = nextOpenDayIndex(
     days.value,
-    currentPage,
+    days.value.indexOf(dayOfPage(currentPage)),
     props.lessons,
     props.states,
   );
-  if (nextPage === null) return;
+  if (nextIndex === null) return;
+  const nextPage = pageOf(0, days.value[nextIndex]!);
 
   // A short beat lets the checkmark register before the next day slides in.
   autoAdvanceTimer = setTimeout(() => {

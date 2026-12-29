@@ -174,7 +174,7 @@ const subjectOptions = computed(() => {
     label: subjectLabel(subject.name, t, te),
     value: subject.id,
   }));
-  if (activeGroupDaltonEnabled.value) {
+  if (activeGroupDaltonEnabled.value || opened.isDalton) {
     own.push({
       label: t(`courses.subjects.${DALTON_SUBJECT_KEY}`),
       value: DALTON_LESSON_OPTION,
@@ -183,9 +183,20 @@ const subjectOptions = computed(() => {
   return [...own.sort(byLabel), ...newSubjectOptions.value];
 });
 
+/** Those of the subject, and one deleted since for the lesson that had it. */
+const courses = computed(() => {
+  const existing = selectedSubject.value?.courses ?? [];
+  const isDeleted =
+    !!opened.courseId &&
+    subjectOption.value === subjectOptionOf(opened) &&
+    !existing.some(({ id }) => id === opened.courseId);
+  return isDeleted
+    ? [...existing, { id: opened.courseId!, name: opened.courseName ?? '' }]
+    : existing;
+});
 const courseOptions = computed(() => [
   { label: t('schedule.editor.fields.course.none'), value: '' },
-  ...(selectedSubject.value?.courses ?? []).map((course) => ({
+  ...courses.value.map((course) => ({
     label: courseOptionLabel(course, t, te),
     value: course.id,
   })),
@@ -196,7 +207,7 @@ const courseOptions = computed(() => [
 const showsCourse = computed(
   () =>
     (schedulesCoursesIndividually.value || !!courseId.value) &&
-    (selectedSubject.value?.courses.length ?? 0) > 0,
+    courses.value.length > 0,
 );
 
 // An edited lesson opened before the subjects arrived gets its subject once they do.
@@ -221,7 +232,7 @@ const entered = computed<Omit<Lesson, 'id'> | null>(() => {
   if (!isDalton && !subjectName) return null;
 
   // A course of another subject does not stay when the subject changes.
-  const course = subject?.courses.find(({ id }) => id === courseId.value);
+  const course = courses.value.find(({ id }) => id === courseId.value);
   return {
     day,
     slot,

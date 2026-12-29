@@ -119,6 +119,8 @@ pub enum AccountAction {
     Confirm,
     /// Changes the password, or sets a first one.
     Password,
+    /// Changes the account's email address.
+    Email,
     /// Turns on two-factor authentication.
     TwoFactor,
     /// Replaces the recovery codes.

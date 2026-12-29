@@ -534,6 +534,7 @@
       "account": {
         "created": "Account created",
         "deleted": "Account deleted",
+        "email_changed": "Email address changed",
         "password_changed": "Password changed",
         "password_set": "Password set",
         "password_removed": "Password removed",
@@ -672,11 +673,11 @@
       },
       "cleanup-old-items": {
         "label": "Tasks",
-        "rule": "90 days after their due date"
+        "rule": "90 days to 2 years after their due date, depending on the group"
       },
       "cleanup-old-schedule-subs": {
         "label": "Schedule Changes",
-        "rule": "90 days after the day they apply to"
+        "rule": "90 days to 2 years after the day they apply to, depending on the group"
       },
       "cleanup-old-homework-lessons": {
         "label": "Homework Answers",

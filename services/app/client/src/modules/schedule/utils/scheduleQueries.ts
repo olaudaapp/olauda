@@ -1,6 +1,9 @@
 import { queryOptions } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
+import type { TimetablesDto } from '@/api/schema';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
+import type { MemberSchedule } from '@/modules/schedule/types';
+import { scheduleConfigOrDefault } from './slotTimes';
 
 /** The weeks of schedule changes asked for, each named by its Monday. */
 export interface WeekRange {
@@ -10,12 +13,10 @@ export interface WeekRange {
 
 export const scheduleKeys = {
   all: (groupId: string) => groupKeys.topic(groupId, 'schedule'),
-  /** The member's timetable, without the lessons of courses they leave out. */
-  lessons: (groupId: string) =>
-    [...scheduleKeys.all(groupId), 'lessons'] as const,
+  /** The member's lessons, without those of courses they leave out. */
+  own: (groupId: string) => [...scheduleKeys.all(groupId), 'own'] as const,
   /** Every lesson of the group, whoever takes it. */
-  timetable: (groupId: string) =>
-    [...scheduleKeys.all(groupId), 'timetable'] as const,
+  whole: (groupId: string) => [...scheduleKeys.all(groupId), 'whole'] as const,
   substitutions: (groupId: string) =>
     [...scheduleKeys.all(groupId), 'substitutions'] as const,
   substitutionsOf: (groupId: string, weeks: WeekRange) =>
@@ -30,27 +31,43 @@ export const scheduleKeys = {
   calendarFeed: (groupId: string) => groupKeys.topic(groupId, 'calendarFeed'),
 };
 
-export const scheduleQuery = (groupId: string, wholeTimetable = false) =>
+const scheduleFrom = ({
+  timetables,
+  abWeeks,
+  ...schedule
+}: TimetablesDto): MemberSchedule => ({
+  ...schedule,
+  timetables: timetables.map(({ scheduleConfig, startsOn, ...timetable }) => ({
+    ...timetable,
+    startsOn: startsOn ?? null,
+    config: scheduleConfigOrDefault(scheduleConfig),
+  })),
+  abWeeks: abWeeks ?? null,
+});
+
+/** Every past, present and coming lesson of the group's, or only the member's own. */
+export const scheduleQuery = (groupId: string, isWhole = false) =>
   queryOptions({
-    queryKey: wholeTimetable
-      ? scheduleKeys.timetable(groupId)
-      : scheduleKeys.lessons(groupId),
-    queryFn: ({ signal }) =>
-      unwrap(
-        api.GET(
-          wholeTimetable
-            ? '/groups/{group_id}/admin/schedule'
-            : '/groups/{group_id}/schedule',
-          {
-            params: { path: { group_id: groupId } },
-            signal,
-          },
+    queryKey: isWhole ? scheduleKeys.whole(groupId) : scheduleKeys.own(groupId),
+    queryFn: async ({ signal }) =>
+      scheduleFrom(
+        await unwrap(
+          api.GET(
+            isWhole
+              ? '/groups/{group_id}/admin/schedule/timetables'
+              : '/groups/{group_id}/schedule/timetables',
+            {
+              params: { path: { group_id: groupId } },
+              signal,
+            },
+          ),
         ),
       ),
   });
 
-/** The whole timetable without personalization, which every member may read. */
-export const timetableQuery = (groupId: string) => scheduleQuery(groupId, true);
+/** The whole group's schedule without personalization, which every member may read. */
+export const wholeScheduleQuery = (groupId: string) =>
+  scheduleQuery(groupId, true);
 
 export const substitutionsQuery = (groupId: string, weeks: WeekRange) =>
   queryOptions({

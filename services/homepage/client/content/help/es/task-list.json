@@ -28,6 +28,7 @@
     "title": "Encuentra las tareas archivadas",
     "blocks": [
       "Las tareas pasan al archivo después de su fecha, y las completadas el mismo día de la entrega. Las fijadas permanecen. Selecciona :filter: **Filtro** y activa **Archivo** para verlas. Con **Desarchivar** recuperas una.",
+      "Permanecen en el archivo hasta que tu grupo [las elimina después de un tiempo](group-settings#kept).",
       "Para archivar las completadas de inmediato o nunca, cambia **Archivar tareas completadas** en **Configuración de la cuenta → Tareas**."
     ]
   },

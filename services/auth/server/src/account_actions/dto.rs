@@ -11,6 +11,8 @@ pub enum AccountAction {
     Confirm,
     /// Changes the password, or sets a first one.
     Password,
+    /// Changes the account's email address.
+    Email,
     /// Turns on two-factor authentication.
     TwoFactor,
     /// Replaces the recovery codes.
@@ -28,6 +30,7 @@ impl AccountAction {
         match self {
             Self::Confirm => "confirm",
             Self::Password => "password",
+            Self::Email => "email",
             Self::TwoFactor => "two-factor",
             Self::RecoveryCodes => "recovery-codes",
             Self::Passkey => "passkey",
@@ -40,6 +43,7 @@ impl AccountAction {
         [
             Self::Confirm,
             Self::Password,
+            Self::Email,
             Self::TwoFactor,
             Self::RecoveryCodes,
             Self::Passkey,
@@ -140,6 +144,7 @@ mod tests {
         for action in [
             AccountAction::Confirm,
             AccountAction::Password,
+            AccountAction::Email,
             AccountAction::TwoFactor,
             AccountAction::RecoveryCodes,
             AccountAction::Passkey,

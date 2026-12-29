@@ -186,7 +186,7 @@ impl Tool {
             }
             Self::GetNote => "One class note in full: its whole text and its files with links.",
             Self::GetSchedule => {
-                "The group's weekly schedule: when periods start and end, which weekdays have school, each lesson by weekday (1 = Monday) and period, and the changes of the next weeks. A lesson with abWeek takes place only in A or only in B weeks, which get_day tells apart."
+                "The group's weekly schedule: when periods start and end, which weekdays have school, each lesson by weekday (1 = Monday) and period, and the changes of the next weeks. A lesson with abWeek takes place only in A or only in B weeks, which get_day tells apart. It is today's schedule; with nextScheduleStarts, another one follows from that day on, which get_day shows."
             }
             Self::GetDay => {
                 "Everything on one day or several days in a row: the lessons with that week's changes applied (cancelled ones marked) and their times, holidays, and the tasks due. An exam the students take in turns over several days is listed once, on the first of its days shown."

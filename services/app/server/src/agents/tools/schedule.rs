@@ -12,10 +12,9 @@ use crate::{
         school_week::{AbWeek, SchoolDays},
     },
     error::{AppError, AppResult},
-    group::{dto::ScheduleConfigDto, service::GroupService},
+    group::dto::ScheduleConfigDto,
     holidays::{dto::HolidayDto, handlers::HOLIDAY_YEARS_AROUND_NOW, service::HolidayService},
     schedule::{
-        dto::LessonDto,
         service::ScheduleService,
         timetable::{
             DayLesson, lesson_span, lessons_on, monday_of, takes_place_in_week, weeks_between,
@@ -24,7 +23,7 @@ use crate::{
 };
 use chrono::{Datelike, Days, NaiveDate, NaiveTime};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -65,6 +64,10 @@ struct AgentSchedule {
     this_week: Option<AbWeek>,
     lessons: Vec<AgentLesson>,
     changes: Vec<AgentScheduleChange>,
+    /// The day another schedule takes the place of this one; get_day has its
+    /// lessons from then on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    next_schedule_starts: Option<NaiveDate>,
 }
 
 #[derive(Debug, Serialize)]
@@ -142,6 +145,9 @@ struct AgentDay {
     ab_week: Option<AbWeek>,
     /// The holiday the day falls in; its lessons don't take place.
     holiday: Option<String>,
+    /// The periods are shorter than usual, such as in a heat wave.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    short_day: bool,
     lessons: Vec<AgentDayLesson>,
     tasks_due: Vec<AgentTask>,
 }
@@ -177,36 +183,32 @@ struct AgentHoliday {
 impl Tools<'_> {
     pub(super) async fn get_schedule(&self, args: GroupArgs) -> AppResult<impl Serialize> {
         let group = self.group(args.group_id).await?;
-        let groups = GroupService::from_state(self.state);
         let schedules = ScheduleService::from_state(self.state);
-        let this_monday = monday_of(self.today(group.tenant_id).await?);
+        let today = self.today(group.tenant_id).await?;
+        let this_monday = monday_of(today);
         let weeks = weeks_between(
             this_monday,
             this_monday + Days::new(7 * (SCHEDULE_CHANGE_WEEKS - 1)),
         );
-        let (summary, schedule, subs, names) = tokio::try_join!(
-            groups.get_group(&group),
-            schedules.member_timetable(group.tenant_id, self.user_id()),
+        let (schedule, subs, names) = tokio::try_join!(
+            schedules.member_schedule(group.tenant_id, self.user_id()),
             schedules.get_subs(group.tenant_id, weeks),
             self.subject_names(),
         )?;
 
-        let config = summary.schedule_config;
+        let timetables = &schedule.timetables;
+        let current = timetables.on(today);
         // A change for one course is not the member's when their lesson is
         // another course's, and one of a week without the lesson is nobody's.
-        let ab_weeks = schedule.ab_weeks.as_ref();
-        let lesson_by_id: HashMap<Uuid, &LessonDto> = schedule
-            .lessons
-            .iter()
-            .map(|lesson| (lesson.id, lesson))
-            .collect();
         let changes = subs
             .into_iter()
             .filter(|sub| {
-                lesson_by_id.get(&sub.lesson_id).is_some_and(|lesson| {
-                    sub.course_id
-                        .is_none_or(|changed| Some(changed) == lesson.course_id)
-                        && takes_place_in_week(lesson, ab_weeks, sub.week_start)
+                schedule.lessons.iter().any(|lesson| {
+                    lesson.id == sub.lesson_id
+                        && sub
+                            .course_id
+                            .is_none_or(|changed| Some(changed) == lesson.course_id)
+                        && takes_place_in_week(lesson, timetables, sub.week_start)
                 })
             })
             .map(|sub| AgentScheduleChange {
@@ -221,13 +223,21 @@ impl Tools<'_> {
             })
             .collect();
         Ok(AgentSchedule {
-            this_week: ab_weeks.map(|ab_weeks| ab_weeks.week_of(this_monday)),
+            this_week: timetables.ab_week_on(today),
+            next_schedule_starts: timetables
+                .last_day_of(current.id)
+                .and_then(|last| last.succ_opt()),
+            first_period_starts: current.config.start_time.clone(),
+            period_minutes: current.config.lesson_duration_mins,
+            periods_per_day: current.config.total_slots,
+            school_weekdays: current.school_days.clone(),
             lessons: schedule
                 .lessons
-                .into_iter()
+                .iter()
+                .filter(|lesson| lesson.is_in_effect(today))
                 .map(|lesson| {
                     let (starts, ends) =
-                        lesson_times(&config, lesson.day, lesson.slot, lesson.duration);
+                        lesson_times(&current.config, lesson.day, lesson.slot, lesson.duration);
                     AgentLesson {
                         id: lesson.id,
                         ab_week: lesson.ab_week,
@@ -238,15 +248,11 @@ impl Tools<'_> {
                         ends,
                         subject: lesson.subject_name.as_deref().map(|s| names.subject(s)),
                         course: lesson.course_name.as_deref().map(|c| names.course(c)),
-                        room: lesson.room,
+                        room: lesson.room.clone(),
                     }
                 })
                 .collect(),
             changes,
-            first_period_starts: config.start_time,
-            period_minutes: config.lesson_duration_mins,
-            periods_per_day: config.total_slots,
-            school_weekdays: summary.school_days,
         })
     }
 
@@ -268,11 +274,8 @@ impl Tools<'_> {
             ..TaskFilter::default()
         };
 
-        let summary = GroupService::from_state(self.state)
-            .get_group(&group)
-            .await?;
         let (mut days, current, archived) = tokio::try_join!(
-            self.days_of(group.tenant_id, &summary.schedule_config, first, day_count),
+            self.days_of(group.tenant_id, first, day_count),
             self.tasks_of(group.tenant_id, due_then(false)),
             self.tasks_of(group.tenant_id, due_then(true)),
         )?;
@@ -285,14 +288,13 @@ impl Tools<'_> {
     pub(super) async fn days_of(
         &self,
         group_id: Uuid,
-        config: &ScheduleConfigDto,
         first: NaiveDate,
         day_count: u8,
     ) -> AppResult<AgentDays> {
         let last = last_of(first, day_count);
         let schedules = ScheduleService::from_state(self.state);
         let (schedule, subs, names, locale) = tokio::try_join!(
-            schedules.member_timetable(group_id, self.user_id()),
+            schedules.member_schedule(group_id, self.user_id()),
             schedules.get_subs(group_id, weeks_between(monday_of(first), monday_of(last))),
             self.subject_names(),
             self.locale(),
@@ -314,21 +316,20 @@ impl Tools<'_> {
                     .iter()
                     .find(|holiday| holiday.start_date <= date && date <= holiday.end_date)
                     .map(|holiday| holiday.name.in_locale(locale).to_owned());
+                let times = schedule.timetables.times_on(date);
                 let lessons = if holiday.is_some() {
                     Vec::new()
                 } else {
-                    lessons_on(date, &schedule.lessons, schedule.ab_weeks.as_ref(), &subs)
+                    lessons_on(date, &schedule.lessons, &schedule.timetables, &subs)
                         .into_iter()
-                        .map(|lesson| day_lesson(config, lesson, names))
+                        .map(|lesson| day_lesson(&times, lesson, names))
                         .collect()
                 };
                 AgentDay {
                     date,
                     weekday: date.weekday().number_from_monday(),
-                    ab_week: schedule
-                        .ab_weeks
-                        .as_ref()
-                        .map(|ab_weeks| ab_weeks.week_of(monday_of(date))),
+                    ab_week: schedule.timetables.ab_week_on(date),
+                    short_day: holiday.is_none() && schedule.timetables.is_short_day(date),
                     holiday,
                     lessons,
                     tasks_due: Vec::new(),
@@ -434,6 +435,7 @@ mod tests {
             lesson_duration_mins: 45,
             breaks: BTreeMap::from([(2, 20)]),
             day_breaks: BTreeMap::from([(5, BTreeMap::from([(1, 10)]))]),
+            short_day: None,
         }
     }
 

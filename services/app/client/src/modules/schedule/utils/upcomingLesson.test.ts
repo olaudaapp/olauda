@@ -28,21 +28,20 @@ function at(day: number, time: string): Date {
 }
 
 const noCourses = new Set<string>();
+const timesOf = () => config;
 
 /** The week of 2024-01-01 and the one after, with the same lessons unless told otherwise. */
 function weeks(thisWeek: Lesson[], nextWeek = thisWeek) {
   const monday = at(1, '00:00');
   return [
-    { week: 0, monday, lessons: thisWeek },
-    { week: 1, monday: addDays(monday, 7), lessons: nextWeek },
+    { week: 0, monday, lessons: thisWeek, timesOf },
+    { week: 1, monday: addDays(monday, 7), lessons: nextWeek, timesOf },
   ];
 }
 
 describe('findUpcomingLesson', () => {
   it('returns null without lessons', () => {
-    expect(
-      findUpcomingLesson(weeks([]), config, noCourses, at(1, '07:00')),
-    ).toBeNull();
+    expect(findUpcomingLesson(weeks([]), noCourses, at(1, '07:00'))).toBeNull();
   });
 
   it('picks the next lesson to start, not the one in progress', () => {
@@ -52,32 +51,28 @@ describe('findUpcomingLesson', () => {
       lesson('mon-2', 1, 2),
     ];
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(1, '08:10'))
-        ?.lesson.id,
+      findUpcomingLesson(weeks(lessons), noCourses, at(1, '08:10'))?.lesson.id,
     ).toBe('mon-2');
   });
 
   it('looks ahead to later days of the week', () => {
     const lessons = [lesson('mon-1', 1, 1), lesson('wed-4', 3, 4)];
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(1, '12:00'))
-        ?.lesson.id,
+      findUpcomingLesson(weeks(lessons), noCourses, at(1, '12:00'))?.lesson.id,
     ).toBe('wed-4');
   });
 
   it("wraps around to the week's first lesson after the last one", () => {
     const lessons = [lesson('tue-2', 2, 2), lesson('fri-5', 5, 5)];
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(6, '10:00'))
-        ?.lesson.id,
+      findUpcomingLesson(weeks(lessons), noCourses, at(6, '10:00'))?.lesson.id,
     ).toBe('tue-2');
   });
 
   it('treats Sunday as the end of the week', () => {
     const lessons = [lesson('mon-1', 1, 1), lesson('fri-1', 5, 1)];
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(7, '09:00'))
-        ?.lesson.id,
+      findUpcomingLesson(weeks(lessons), noCourses, at(7, '09:00'))?.lesson.id,
     ).toBe('mon-1');
   });
 
@@ -87,15 +82,14 @@ describe('findUpcomingLesson', () => {
       lesson('mon-3', 1, 3),
     ];
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(1, '08:00'))
-        ?.lesson.id,
+      findUpcomingLesson(weeks(lessons), noCourses, at(1, '08:00'))?.lesson.id,
     ).toBe('mon-3');
   });
 
   it('returns null when every lesson is cancelled', () => {
     const lessons = [lesson('mon-2', 1, 2, { cancelled: true })];
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(1, '08:00')),
+      findUpcomingLesson(weeks(lessons), noCourses, at(1, '08:00')),
     ).toBeNull();
   });
 
@@ -106,8 +100,7 @@ describe('findUpcomingLesson', () => {
     ];
     const taken = new Set(['course-b']);
     expect(
-      findUpcomingLesson(weeks(lessons), config, taken, at(1, '08:00'))?.lesson
-        .id,
+      findUpcomingLesson(weeks(lessons), taken, at(1, '08:00'))?.lesson.id,
     ).toBe('own');
   });
 
@@ -117,8 +110,7 @@ describe('findUpcomingLesson', () => {
       lesson('second', 1, 2, { courseId: 'b' }),
     ];
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(1, '08:00'))
-        ?.lesson.id,
+      findUpcomingLesson(weeks(lessons), noCourses, at(1, '08:00'))?.lesson.id,
     ).toBe('first');
   });
 
@@ -129,15 +121,14 @@ describe('findUpcomingLesson', () => {
     ];
     const taken = new Set(['course-b']);
     expect(
-      findUpcomingLesson(weeks(lessons), config, taken, at(5, '18:00'))?.lesson
-        .id,
+      findUpcomingLesson(weeks(lessons), taken, at(5, '18:00'))?.lesson.id,
     ).toBe('own');
   });
 
   it('tells the week and day the lesson takes place on', () => {
     const lessons = [lesson('mon-1', 1, 1), lesson('fri-1', 5, 1)];
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(5, '10:00')),
+      findUpcomingLesson(weeks(lessons), noCourses, at(5, '10:00')),
     ).toMatchObject({ week: 1, date: at(8, '00:00') });
   });
 
@@ -147,7 +138,6 @@ describe('findUpcomingLesson', () => {
     expect(
       findUpcomingLesson(
         weeks([monday, tuesday], [{ ...monday, cancelled: true }, tuesday]),
-        config,
         noCourses,
         at(5, '10:00'),
       )?.lesson.id,
@@ -157,11 +147,10 @@ describe('findUpcomingLesson', () => {
   it('counts a lesson six days away but not one a week away', () => {
     const lessons = [lesson('mon-1', 1, 1)];
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(2, '07:00'))
-        ?.lesson.id,
+      findUpcomingLesson(weeks(lessons), noCourses, at(2, '07:00'))?.lesson.id,
     ).toBe('mon-1');
     expect(
-      findUpcomingLesson(weeks(lessons), config, noCourses, at(1, '10:00')),
+      findUpcomingLesson(weeks(lessons), noCourses, at(1, '10:00')),
     ).toBeNull();
   });
 });

@@ -8,6 +8,20 @@
     ]
   },
   {
+    "id": "email",
+    "title": "Change your email address",
+    "blocks": [
+      {
+        "steps": [
+          "Open **Account Settings → Account** and select **Change Email Address**.",
+          "Confirm it’s you, then enter your new address.",
+          "Enter the 6-digit code sent to the new address."
+        ]
+      },
+      "From then on, you sign in with the new address. You stay signed in on your devices, and a note goes to your old address."
+    ]
+  },
+  {
     "id": "passkeys",
     "title": "Sign in without a password",
     "blocks": [

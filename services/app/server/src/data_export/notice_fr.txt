@@ -30,11 +30,12 @@ linkedAccounts     Services de connexion associés à ton compte (Google, Apple)
                    avec ton identifiant de compte et ton adresse e-mail chez ce
                    service.
 groups             Tes adhésions à des groupes et tes rôles, ta sélection de
-                   cours, les blocages et mises en sourdine dans les groupes,
-                   les liens d’invitation que tu as créés, utilisés ou
-                   révoqués, ce que tu as partagé par un lien en dehors d’un
-                   groupe, les invitations que tu as demandées et les groupes
-                   pour lesquels tu as un abonnement au calendrier.
+                   cours actuelle et passée, les blocages et mises en sourdine
+                   dans les groupes, les liens d’invitation que tu as créés,
+                   utilisés ou révoqués, ce que tu as partagé par un lien en
+                   dehors d’un groupe, les invitations que tu as demandées et
+                   les groupes pour lesquels tu as un abonnement au
+                   calendrier.
 content            Ce que tu as créé toi-même : tâches et examens, notes,
                    fichiers, photos de groupe et de profil importés, et
                    annonces.
@@ -54,8 +55,9 @@ security           Tes clés d’accès, quand tes codes de récupération ont �
                    connexion infructueuses, modifications du mot de passe, des
                    clés d’accès et de l’authentification à deux facteurs,
                    création d’un groupe, acceptation d’une invitation), codes
-                   demandés pour réinitialiser le mot de passe et codes de
-                   confirmation.
+                   demandés pour réinitialiser le mot de passe, codes de
+                   confirmation et nouvelles adresses e-mail pour lesquelles tu
+                   as demandé un code.
 activityLog        Le journal d’activité de ton compte.
 
 Les fichiers importés figurent sous content.files avec un lien vers le fichier
@@ -144,9 +146,11 @@ Commission européenne (art. 46, par. 2, point c du RGPD).
 - Sessions : environ 7 jours après leur dernière utilisation.
 - Journal d’activité : 28 jours.
 - Événements de sécurité : 90 jours, même si tu supprimes ton compte avant.
-- Tâches et examens dans les groupes : 90 jours après leur date limite.
-- Codes de réinitialisation du mot de passe : valables 30 minutes, supprimés
-  après 24 heures ; inscriptions non confirmées avec leurs codes de
+- Tâches et examens dans les groupes : de 90 jours à 2 ans après leur date
+  limite, selon le réglage du groupe.
+- Codes de réinitialisation du mot de passe et de changement d’adresse e-mail
+  (avec la nouvelle adresse) : valables 30 minutes, supprimés après
+  24 heures ; inscriptions non confirmées avec leurs codes de
   confirmation : 2 jours.
 - Signalements : 90 jours après la décision prise à leur sujet.
 - Réponses à la question sur les devoirs à la maison : un an après l’heure de

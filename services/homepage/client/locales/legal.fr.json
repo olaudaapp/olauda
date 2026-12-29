@@ -19,7 +19,7 @@
           "title": "Champ d’application",
           "paragraphs": [
             "Cette politique s’applique au site olauda.com, à l’application sur app.olauda.com et aux applications pour iOS et Android. Elle explique quelles données personnelles sont traitées, pourquoi, pendant combien de temps et quels sont tes droits.",
-            "Mise à jour du 28 décembre 2026"
+            "Mise à jour du 29 décembre 2026"
           ]
         },
         {
@@ -64,7 +64,7 @@
             "Olauda s’adresse aux personnes de 16 ans et plus. En t’inscrivant, tu confirmes avoir au moins 16 ans. Une adresse e-mail et un mot de passe sont nécessaires. Seule l’empreinte du mot de passe (Argon2) est conservée. Les données suivantes sont aussi enregistrées."
           ],
           "items": [
-            "Tes paramètres de langue, thème, personnalisation, notifications et traitement par l’IA, ainsi que tes choix de cours.",
+            "Tes paramètres de langue, thème, personnalisation, notifications et traitement par l’IA, ainsi que tes choix de cours actuels et passés.",
             "Ton nom, généré au hasard tant que tu ne le changes pas, et ta photo de profil si tu en ajoutes une.",
             "La date de ton inscription et celle de ta dernière connexion.",
             "L’état de l’authentification à deux facteurs, le secret associé (chiffré) et les empreintes des codes de récupération, avec les dates de création et d’utilisation.",
@@ -72,7 +72,7 @@
             "Si tu te connectes avec Google ou Apple, l’identifiant de ton compte et l’adresse e-mail communiquée par le fournisseur."
           ],
           "outro": [
-            "Les seuls e-mails envoyés sont ceux nécessaires à ton compte, dont le code de confirmation après inscription, les codes de définition ou de réinitialisation du mot de passe et les alertes quand la protection de ton compte change. Cela comprend les changements de mot de passe, l’activation ou la désactivation du deuxième facteur et l’ajout ou le retrait d’une clé d’accès ou d’un compte Google ou Apple. Aucune lettre d’information ni publicité n’est envoyée.",
+            "Les seuls e-mails envoyés sont ceux nécessaires à ton compte, dont le code de confirmation après inscription, les codes de définition ou de réinitialisation du mot de passe, les codes de confirmation d’une nouvelle adresse et les alertes quand la protection de ton compte change. Cela comprend les changements de mot de passe ou d’adresse e-mail, l’activation ou la désactivation du deuxième facteur et l’ajout ou le retrait d’une clé d’accès ou d’un compte Google ou Apple. Quand un autre compte veut utiliser une adresse qui a déjà un compte, cette adresse en est informée. Aucune lettre d’information ni publicité n’est envoyée.",
             "La création d’un compte exige une adresse e-mail. La base juridique est l’exécution des conditions d’utilisation (art. 6, par. 1, b du RGPD)."
           ]
         },
@@ -233,7 +233,7 @@
           "items": [
             "Les données de compte restent jusqu’à sa suppression.",
             "Les inscriptions non confirmées sont supprimées à l’expiration du code après 2 jours.",
-            "Les codes de définition ou réinitialisation du mot de passe sont valables 30 minutes et supprimés après 24 heures. Entre-temps, ils servent à limiter les envois par adresse e-mail.",
+            "Les codes de définition ou réinitialisation du mot de passe sont valables 30 minutes et supprimés après 24 heures. Entre-temps, ils servent à limiter les envois par adresse e-mail. Il en va de même pour les codes de changement d’adresse, enregistrés avec la nouvelle adresse.",
             "Les données de session avec adresse IP et identifiant du navigateur sont supprimées environ 7 jours après la dernière utilisation.",
             "L’enregistrement d’un appareil pour les notifications est supprimé lorsque tu te déconnectes, que ta connexion prend fin ou que l’application n’a pas été ouverte pendant 30 jours. Les notifications pas encore remises sont supprimées au plus tard après une heure.",
             "Le lien d’un abonnement au calendrier est conservé jusqu’à ce que tu le renouvelles ou le supprimes, que tu quittes le groupe ou que tu supprimes ton compte.",
@@ -241,8 +241,9 @@
             "Le journal d’activité est supprimé après 28 jours et le journal de sécurité après 90 jours, car les attaques sont souvent détectées plusieurs semaines plus tard.",
             "Les journaux des serveurs sont conservés jusqu’à 28 jours.",
             "Les sauvegardes sont conservées huit semaines, soit 28 jours comme sauvegarde courante puis 28 comme version antérieure.",
-            "Les tâches et examens des groupes sont supprimés automatiquement 90 jours après leur échéance.",
-            "Les changements d’horaire, dont les remplacements et annulations, sont supprimés automatiquement 90 jours après la date concernée.",
+            "Les tâches et examens des groupes sont supprimés automatiquement après leur échéance : au bout d’un an, ou de deux ans dans les groupes de type Abitur. Le groupe peut choisir un délai plus court, d’au moins 90 jours.",
+            "Les changements d’horaire, dont les remplacements et annulations, sont supprimés après le même délai, compté à partir du jour concerné.",
+            "Les cours que tu suivais auparavant sont conservés pour que les semaines passées de l’emploi du temps montrent ceux que tu avais alors. Ils sont supprimés quand tu quittes le groupe ou supprimes ton compte.",
             "Tes réponses sur les devoirs à la maison sont supprimées un an après l’heure de cours.",
             "Les jours que tu as consultés dans le récap sont supprimés environ deux semaines après chacun d’eux.",
             "Les données des liens d’invitation sont supprimées 28 jours après l’utilisation, la révocation ou l’expiration du lien.",
@@ -369,7 +370,7 @@
       "kept": {
         "title": "Données conservées et délais",
         "items": [
-          "Tes tâches, notes et annonces restent dans le groupe sans lien avec ton compte. Les tâches et examens sont automatiquement supprimés 90 jours après leur date. Le reste demeure jusqu’à sa suppression par les administrateurs ou celle du groupe.",
+          "Tes tâches, notes et annonces restent dans le groupe sans lien avec ton compte. Les tâches et examens sont automatiquement supprimés après leur date, au plus tard au bout de deux ans. Le reste demeure jusqu’à sa suppression par les administrateurs ou celle du groupe.",
           "Les événements de sécurité, dont les connexions et la suppression du compte, sont supprimés après 90 jours.",
           "Les signalements de contenus sont supprimés 90 jours après la décision prise à leur sujet.",
           "Les copies des sauvegardes chiffrées expirent après huit semaines au maximum."

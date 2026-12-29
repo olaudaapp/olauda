@@ -1,6 +1,6 @@
 use super::{
     PushRegistration,
-    lesson_change::{Change, LessonChange, Planned},
+    lesson_change::{Change, LessonChange, Planned, when},
     providers::{Outcome, Providers},
     registration_key,
 };
@@ -10,7 +10,8 @@ use crate::{
         locale::Locale,
         sealed::SealingKey,
     },
-    group::dto::ScheduleConfigDto,
+    error::AppResult,
+    schedule::{service::ScheduleService, timetable::Timetables},
     state::AppState,
 };
 use aes_gcm::{
@@ -22,7 +23,11 @@ use chrono::{NaiveDate, NaiveDateTime};
 use futures_util::{StreamExt, stream};
 use serde::Serialize;
 use sqlx::PgPool;
-use std::{borrow::Cow, time::Duration};
+use std::{
+    borrow::Cow,
+    collections::{HashMap, HashSet},
+    time::Duration,
+};
 use uuid::Uuid;
 
 #[derive(Serialize)]
@@ -69,6 +74,18 @@ fn schedule_message(language: Locale) -> &'static str {
     }
 }
 
+/// For a schedule that takes the place of today's on a day ahead.
+fn next_schedule_message(language: Locale, starts_on: NaiveDate, today: NaiveDate) -> String {
+    let when = when(language, starts_on, today);
+    match language {
+        Locale::De => format!("Dein Stundenplan ändert sich {when}."),
+        Locale::En => format!("Your schedule changes {when}."),
+        Locale::Es => format!("Tu horario cambia {when}."),
+        Locale::Fr => format!("Ton emploi du temps change {when}."),
+        Locale::Tr => format!("Ders programın {when} değişiyor."),
+    }
+}
+
 const SEALED_ALERT_BYTES: usize = 2048;
 
 /// CryptoKit's combined representation: nonce, ciphertext, authentication tag.
@@ -94,6 +111,7 @@ fn encrypt(key: &str, mut alert: Alert<'_>) -> Option<String> {
 
 struct Worker {
     db: PgPool,
+    schedules: ScheduleService,
     key: SealingKey,
     providers: Providers,
     cloudinary: Cloudinary,
@@ -128,6 +146,7 @@ pub fn spawn(state: &AppState) {
     };
     let worker = Worker {
         db: state.db.clone(),
+        schedules: ScheduleService::from_state(state),
         key: registration_key(state),
         providers,
         cloudinary: state.cloudinary.clone(),
@@ -155,6 +174,8 @@ struct Delivery {
     group_id: Option<Uuid>,
     group_avatar: Option<String>,
     announcement_id: Option<Uuid>,
+    /// The first day of a schedule that was still ahead.
+    timetable_starts_on: Option<NaiveDate>,
     week_start: Option<NaiveDate>,
     lesson_day: Option<i32>,
     lesson_slot: Option<i32>,
@@ -166,9 +187,8 @@ struct Delivery {
     change_subject: Option<String>,
     change_room: Option<String>,
     change_cancelled: Option<bool>,
-    /// The group's wall-clock time, for lesson changes only.
+    /// The group's wall-clock time.
     group_now: Option<NaiveDateTime>,
-    schedule_config: Option<serde_json::Value>,
 }
 
 impl Delivery {
@@ -193,29 +213,35 @@ impl Delivery {
         LessonChange::of(planned, change)
     }
 
-    /// `None` for a change to a lesson that already took place.
-    fn body(&self) -> Option<Cow<'_, str>> {
+    /// The first day of a schedule still ahead, in the group's time.
+    fn next_schedule(&self) -> Option<NaiveDate> {
+        let today = self.group_now?.date();
+        self.timetable_starts_on.filter(|day| *day > today)
+    }
+
+    /// `None` for a change to a lesson that already took place. `timetables`
+    /// are the group's, without which no lesson has times.
+    fn body(&self, timetables: Option<&Timetables>) -> Option<Cow<'_, str>> {
         if let Some(announcement) = &self.announcement {
             return Some(Cow::Borrowed(announcement));
         }
         let language = Locale::from_stored(self.language.as_deref());
-        let (Some(lesson), Some(now)) = (self.lesson_change(), self.group_now) else {
-            return Some(Cow::Borrowed(schedule_message(language)));
-        };
-        let config = self
-            .schedule_config
-            .clone()
-            .map(ScheduleConfigDto::from_stored)
-            .unwrap_or_default();
-        if lesson.is_over(now, &config) {
-            return None;
+        if let (Some(lesson), Some(now), Some(timetables)) =
+            (self.lesson_change(), self.group_now, timetables)
+        {
+            return (!lesson.is_over(now, timetables))
+                .then(|| Cow::Owned(lesson.message(language, now.date())));
         }
-        Some(Cow::Owned(lesson.message(language, now.date())))
+        if let (Some(starts_on), Some(now)) = (self.next_schedule(), self.group_now) {
+            let message = next_schedule_message(language, starts_on, now.date());
+            return Some(Cow::Owned(message));
+        }
+        Some(Cow::Borrowed(schedule_message(language)))
     }
 }
 
 impl Worker {
-    async fn batch(&self) -> Result<bool, sqlx::Error> {
+    async fn batch(&self) -> AppResult<bool> {
         // A lease recovers a batch after a restart. No database connection
         // stays checked out while a provider is answering.
         let deliveries = sqlx::query_as!(
@@ -238,26 +264,29 @@ impl Worker {
                     due_at = now() + interval '1 minute' * (1 << LEAST(attempts, 4))
                 WHERE id IN (SELECT id FROM push_deliveries WHERE due_at <= now()
                              ORDER BY due_at LIMIT 32 FOR UPDATE SKIP LOCKED)
-                RETURNING id, attempts, created_at, tenant_id, announcement_id, lesson_id, week_start
+                RETURNING id, attempts, created_at, tenant_id, announcement_id,
+                          lesson_id, week_start, timetable_starts_on
             )
             SELECT q.id AS "id!", t.session_id AS "session_id!", t.registration AS "registration!",
                    t.title AS "title!", t.announcement, t.language,
                    (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS "eligible!",
                    q.tenant_id AS group_id, avatar.public_id AS "group_avatar?",
-                   q.announcement_id, q.week_start,
-                   l.day AS "lesson_day?", l.slot AS "lesson_slot?", l.duration AS "lesson_periods?",
+                   q.announcement_id, q.timetable_starts_on, q.week_start,
+                   l.day AS "lesson_day?", planned.slot AS "lesson_slot?",
+                   planned.duration AS "lesson_periods?",
                    CASE WHEN l.is_dalton THEN 'dalton' ELSE subject.name END AS "lesson_subject?",
                    change.day AS "change_day?", change.slot AS "change_slot?",
                    change.duration AS "change_periods?",
                    change.subject AS "change_subject?", change.room AS "change_room?",
                    change.cancelled AS "change_cancelled?",
-                   now() AT TIME ZONE g.time_zone AS "group_now?",
-                   g.schedule_config AS "schedule_config?"
+                   now() AT TIME ZONE target.time_zone AS "group_now?"
             FROM claimed q JOIN push_targets t ON t.id = q.id
             LEFT JOIN groups target ON target.id = q.tenant_id
             LEFT JOIN assets avatar ON avatar.id = target.avatar_id
-            LEFT JOIN schedules l ON l.id = q.lesson_id AND l.tenant_id = q.tenant_id
-            LEFT JOIN groups g ON g.id = l.tenant_id
+            LEFT JOIN lessons l ON l.id = q.lesson_id AND l.tenant_id = q.tenant_id
+            LEFT JOIN timetable_lessons planned
+                   ON planned.lesson_id = l.id
+                   AND planned.timetable_id = timetable_on(l.tenant_id, q.week_start + l.day - 1)
             LEFT JOIN subjects subject ON subject.id = l.subject_id
             LEFT JOIN schedule_subs change
                    ON change.lesson_id = l.id AND change.week_start = q.week_start"#
@@ -267,8 +296,21 @@ impl Worker {
         if deliveries.is_empty() {
             return Ok(false);
         }
+        let groups: HashSet<Uuid> = deliveries
+            .iter()
+            .filter(|job| job.week_start.is_some())
+            .filter_map(|job| job.group_id)
+            .collect();
+        let mut timetables = HashMap::new();
+        for group in groups {
+            timetables.insert(group, self.schedules.timetables(group).await?);
+        }
+        let timetables = &timetables;
         let completed: Vec<_> = stream::iter(deliveries)
-            .map(|job| self.deliver(job))
+            .map(|job| {
+                let timetables = job.group_id.and_then(|group| timetables.get(&group));
+                self.deliver(job, timetables)
+            })
             .buffer_unordered(16)
             .filter_map(std::future::ready)
             .collect()
@@ -279,7 +321,7 @@ impl Worker {
         Ok(true)
     }
 
-    async fn deliver(&self, job: Delivery) -> Option<i64> {
+    async fn deliver(&self, job: Delivery, timetables: Option<&Timetables>) -> Option<i64> {
         if !job.eligible {
             return Some(job.id);
         }
@@ -290,7 +332,7 @@ impl Worker {
         let Some(device) = device else {
             return Some(job.id);
         };
-        let Some(body) = job.body() else {
+        let Some(body) = job.body(timetables) else {
             return Some(job.id);
         };
         let alert = Alert {
@@ -329,6 +371,44 @@ impl Worker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_new_schedule_is_announced_with_its_first_day_until_it_starts() {
+        let body_on = |day| {
+            Delivery {
+                id: 1,
+                session_id: Uuid::nil(),
+                registration: String::new(),
+                title: "Klasse".to_owned(),
+                announcement: None,
+                language: Some("en".to_owned()),
+                eligible: true,
+                group_id: Some(Uuid::nil()),
+                group_avatar: None,
+                announcement_id: None,
+                timetable_starts_on: NaiveDate::from_ymd_opt(2026, 12, 21),
+                week_start: None,
+                lesson_day: None,
+                lesson_slot: None,
+                lesson_periods: None,
+                lesson_subject: None,
+                change_day: None,
+                change_slot: None,
+                change_periods: None,
+                change_subject: None,
+                change_room: None,
+                change_cancelled: None,
+                group_now: NaiveDate::from_ymd_opt(2026, 12, day)
+                    .and_then(|date| date.and_hms_opt(18, 0, 0)),
+            }
+            .body(None)
+            .unwrap()
+            .into_owned()
+        };
+        assert_eq!(body_on(16), "Your schedule changes on Monday.");
+        assert_eq!(body_on(20), "Your schedule changes tomorrow.");
+        assert_eq!(body_on(21), "Your schedule changed.");
+    }
 
     #[test]
     fn native_wire_format_is_padded_randomized_and_authenticated() {
