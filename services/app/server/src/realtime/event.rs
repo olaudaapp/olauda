@@ -215,6 +215,18 @@ impl Notice {
         ]
     }
 
+    /// A change to who belongs to the group or how, which also changes what the
+    /// affected member sees of it.
+    pub const fn membership(group_id: Uuid, member: Uuid) -> [Self; 4] {
+        let [admin_users, admin_groups] = Self::admin_memberships();
+        [
+            Self::group(group_id, GroupTopic::Members),
+            Self::account(member, AccountTopic::Groups),
+            admin_users,
+            admin_groups,
+        ]
+    }
+
     /// Tells every stream that notices may have been lost.
     pub(super) const fn resync() -> Self {
         Self {
@@ -319,6 +331,17 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn every_membership_change_reaches_the_member_and_the_admin_area() {
+        let (group_id, member) = (Uuid::new_v4(), Uuid::new_v4());
+        let notices = Notice::membership(group_id, member);
+
+        assert!(notices.contains(&Notice::group(group_id, GroupTopic::Members)));
+        assert!(notices.contains(&Notice::account(member, AccountTopic::Groups)));
+        assert!(notices.contains(&Notice::admin(AdminTopic::Users)));
+        assert!(notices.contains(&Notice::admin(AdminTopic::Groups)));
     }
 
     #[test]

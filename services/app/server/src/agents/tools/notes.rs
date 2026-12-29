@@ -1,8 +1,8 @@
 //! The group's class notes: what was covered in a lesson, kept by course.
 
-use super::{AgentFile, Done, Tools, agent_files, moved_to, validated};
+use super::{AgentFile, Done, Tools, agent_files, moved_to};
 use crate::{
-    common::{content_actor::ContentActor, permission::Permission},
+    common::{content_actor::ContentActor, extractors::validated, permission::Permission},
     error::{AppError, AppResult},
     items::dto::ItemSubjectDto,
     notes::{

@@ -9,6 +9,7 @@ use super::{
     service::GroupAdminService,
 };
 use crate::{
+    activity_log::record_activity,
     common::school_week::{AbWeek, AbWeeks, SchoolDays, is_weekday},
     error::{AppError, AppResult},
     group::dto::{
@@ -18,7 +19,11 @@ use crate::{
     realtime::event::{GroupTopic, Notice, publish},
     schedule::{
         dto::SubstitutionDto,
-        timetable::{Timetable, Timetables, monday_of},
+        service::load_timetables,
+        timetable::{
+            LESSON_MINS, MAX_BREAK_MINS, MAX_LESSONS, MAX_PERIODS, MAX_ROOM_CHARS, Timetable,
+            Timetables, monday_of,
+        },
     },
 };
 use chrono::{Days, NaiveDate, NaiveTime};
@@ -28,8 +33,6 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use uuid::Uuid;
 
 const LESSON_OUTSIDE_WEEK: &str = "Every lesson must fit within the configured school week.";
-const MAX_LESSONS: usize = 250;
-const MAX_SCHEDULE_TEXT_CHARS: usize = 100;
 
 /// A few a school year are plenty, and one a day would be a script.
 const MAX_TIMETABLES: usize = 200;
@@ -98,6 +101,31 @@ impl LockedSchedule {
         Ok(())
     }
 
+    /// The first day of the new timetable that saving `edited` makes; `None`
+    /// for a correction of the timetable itself.
+    fn first_day_of_new(
+        &self,
+        edited: &Timetable,
+        dto: &ReplaceScheduleDto,
+        has_lessons: bool,
+    ) -> AppResult<Option<NaiveDate>> {
+        let asked = match dto.timetable_id {
+            Some(_) => dto.starts_on,
+            // Native apps from before a schedule had a history know neither
+            // field. What they save holds from today on.
+            None => (has_lessons && self.has_past(edited)).then_some(self.today),
+        };
+        let Some(day) = asked.filter(|day| Some(*day) != edited.starts_on) else {
+            return Ok(None);
+        };
+        let (_, next) = self.neighbours(edited.id);
+        self.ensure_fits_between(day, Some(edited), next)?;
+        if self.timetables.iter().len() >= MAX_TIMETABLES {
+            return Err(AppError::bad_request("The group has too many timetables."));
+        }
+        Ok(Some(day))
+    }
+
     /// Which weeks are A and B weeks, once a timetable in effect from a day on
     /// has these; the group's first is in effect from any day.
     fn ab_weeks_with(&self, weeks: AbWeeks, first_day: Option<NaiveDate>) -> AbWeeks {
@@ -155,26 +183,8 @@ async fn lock_schedule(db: &mut PgConnection, tenant_id: Uuid) -> AppResult<Lock
     )
     .fetch_optional(&mut *db)
     .await?
-    .ok_or_else(|| AppError::not_found("Group not found"))?;
-    let timetables = sqlx::query!(
-        r#"SELECT t.id, t.starts_on, t.schedule_config, t.school_days, t.has_ab_weeks,
-                  (t.created_at AT TIME ZONE g.time_zone)::date AS "created_on!"
-           FROM timetables t JOIN groups g ON g.id = t.tenant_id
-           WHERE t.tenant_id = $1"#,
-        tenant_id
-    )
-    .fetch_all(&mut *db)
-    .await?
-    .into_iter()
-    .map(|row| Timetable {
-        id: row.id,
-        starts_on: row.starts_on,
-        config: ScheduleConfigDto::from_stored(row.schedule_config),
-        school_days: SchoolDays::from_stored(row.school_days),
-        has_ab_weeks: row.has_ab_weeks,
-        created_on: row.created_on,
-    })
-    .collect();
+    .ok_or_else(AppError::group_not_found)?;
+    let timetables = load_timetables(db, tenant_id).await?;
 
     Ok(LockedSchedule {
         today: group.today,
@@ -286,6 +296,52 @@ impl<'a> FromIterator<&'a StoredLesson> for LessonColumns {
     }
 }
 
+/// Lessons on days without school were never part of what was edited, so a new
+/// timetable has them too, for when their day is back.
+async fn copy_lessons_without_school(
+    db: &mut PgConnection,
+    from: Uuid,
+    to: Uuid,
+    school_days: &SchoolDays,
+) -> AppResult<()> {
+    sqlx::query!(
+        r#"INSERT INTO timetable_lessons
+               (timetable_id, lesson_id, tenant_id, slot, duration, room, ab_week)
+           SELECT $1, tl.lesson_id, tl.tenant_id, tl.slot, tl.duration, tl.room, tl.ab_week
+           FROM timetable_lessons tl JOIN lessons l ON l.id = tl.lesson_id
+           WHERE tl.timetable_id = $2 AND l.day <> ALL($3)
+           ON CONFLICT DO NOTHING"#,
+        to,
+        from,
+        school_days.as_slice()
+    )
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+/// Takes the lessons that were left out of a timetable, again except for those
+/// on days without school.
+async fn remove_other_lessons(
+    db: &mut PgConnection,
+    timetable_id: Uuid,
+    school_days: &SchoolDays,
+    kept: &[StoredLesson],
+) -> AppResult<()> {
+    let kept: Vec<Uuid> = kept.iter().map(|lesson| lesson.id).collect();
+    sqlx::query!(
+        r#"DELETE FROM timetable_lessons tl USING lessons l
+           WHERE tl.timetable_id = $1 AND l.id = tl.lesson_id
+             AND l.day = ANY($2) AND l.id <> ALL($3)"#,
+        timetable_id,
+        school_days.as_slice(),
+        &kept
+    )
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
 /// Lessons no timetable has any more go, along with their changes; notes keep
 /// their date.
 async fn delete_unused_lessons(db: &mut PgConnection, tenant_id: Uuid) -> AppResult<()> {
@@ -294,23 +350,6 @@ async fn delete_unused_lessons(db: &mut PgConnection, tenant_id: Uuid) -> AppRes
            WHERE l.tenant_id = $1
              AND NOT EXISTS (SELECT 1 FROM timetable_lessons WHERE lesson_id = l.id)"#,
         tenant_id
-    )
-    .execute(db)
-    .await?;
-    Ok(())
-}
-
-async fn record_activity(
-    db: &mut PgConnection,
-    user_id: Uuid,
-    kind: &str,
-    meta: serde_json::Value,
-) -> AppResult<()> {
-    sqlx::query!(
-        r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
-        user_id,
-        kind,
-        meta
     )
     .execute(db)
     .await?;
@@ -354,6 +393,22 @@ async fn courses_of_lessons(
     .await?)
 }
 
+/// The lessons as a timetable with these school days and weeks shows them.
+fn shown_lessons<'a>(
+    lessons: impl IntoIterator<Item = &'a StoredLesson>,
+    school_days: &SchoolDays,
+    has_ab_weeks: bool,
+) -> Vec<StoredLesson> {
+    lessons
+        .into_iter()
+        .filter(|lesson| school_days.contains(lesson.identity.day))
+        .map(|lesson| StoredLesson {
+            ab_week: lesson.ab_week.filter(|_| has_ab_weeks),
+            ..lesson.clone()
+        })
+        .collect()
+}
+
 /// The lessons only one of two versions of a timetable has, or has like that.
 fn changed_lessons(before: &[StoredLesson], after: &[StoredLesson]) -> Vec<Identity> {
     let only_in = |these: &[StoredLesson], others: &[StoredLesson]| -> Vec<Identity> {
@@ -378,9 +433,8 @@ fn non_blank(text: Option<String>) -> Option<String> {
 /// Whether a room or subject typed into the schedule is more than it can show:
 /// too long once trimmed, or holding control characters (Postgres rejects NUL).
 fn unfit_schedule_text(text: Option<&str>) -> bool {
-    text.map(str::trim).is_some_and(|t| {
-        t.chars().count() > MAX_SCHEDULE_TEXT_CHARS || t.chars().any(char::is_control)
-    })
+    text.map(str::trim)
+        .is_some_and(|t| t.chars().count() > MAX_ROOM_CHARS || t.chars().any(char::is_control))
 }
 
 /// Bounds the free-form parts of a substitution to what the schedule can show,
@@ -419,7 +473,7 @@ fn validate_schedule_sub(dto: ScheduleSubDto) -> AppResult<ScheduleSubDto> {
 }
 
 fn validate_schedule_config(config: &ScheduleConfigDto) -> AppResult<()> {
-    if !(1..=15).contains(&config.total_slots) {
+    if !(1..=MAX_PERIODS).contains(&config.total_slots) {
         return Err(AppError::bad_request(
             "The schedule must contain between 1 and 15 slots.",
         ));
@@ -443,7 +497,7 @@ fn validate_times(start_time: &str, lesson_duration_mins: i32) -> AppResult<()> 
             "Start time must use the HH:MM format.",
         ));
     }
-    if !(10..=120).contains(&lesson_duration_mins) {
+    if !LESSON_MINS.contains(&lesson_duration_mins) {
         return Err(AppError::bad_request(
             "Lesson duration must be between 10 and 120 minutes.",
         ));
@@ -461,7 +515,7 @@ fn stored_schedule_config(config: &ScheduleConfigDto) -> AppResult<serde_json::V
 fn validate_breaks(config: &ScheduleConfigDto) -> AppResult<()> {
     let invalid = |breaks: &BTreeMap<i32, i32>| {
         breaks.iter().any(|(slot, duration)| {
-            !(1..=config.total_slots).contains(slot) || !(1..=180).contains(duration)
+            !(1..=config.total_slots).contains(slot) || !(1..=MAX_BREAK_MINS).contains(duration)
         })
     };
 
@@ -626,20 +680,7 @@ impl GroupAdminService {
         }
         validate_lesson_references(&mut tx, tenant_id, &assigned).await?;
 
-        let starts_on = match dto.timetable_id {
-            Some(_) => dto.starts_on,
-            // Native apps from before a schedule had a history know neither
-            // field. What they save holds from today on.
-            None => (!known.is_empty() && schedule.has_past(edited)).then_some(schedule.today),
-        }
-        .filter(|day| Some(*day) != edited.starts_on);
-        if let Some(day) = starts_on {
-            let (_, next) = schedule.neighbours(edited.id);
-            schedule.ensure_fits_between(day, Some(edited), next)?;
-            if schedule.timetables.iter().len() >= MAX_TIMETABLES {
-                return Err(AppError::bad_request("The group has too many timetables."));
-            }
-        }
+        let starts_on = schedule.first_day_of_new(edited, &dto, !known.is_empty())?;
 
         let mut config = dto.schedule_config;
         if dto.timetable_id.is_none() {
@@ -679,20 +720,10 @@ impl GroupAdminService {
             },
         );
         let lessons = lessons_to_store(&dto.lessons, &plan, &known, has_ab_weeks);
-        let shown = |lessons: Vec<StoredLesson>, days: &SchoolDays, has_ab_weeks: bool| {
-            lessons
-                .into_iter()
-                .filter(|lesson| days.contains(lesson.identity.day))
-                .map(|lesson| StoredLesson {
-                    ab_week: lesson.ab_week.filter(|_| has_ab_weeks),
-                    ..lesson
-                })
-                .collect::<Vec<_>>()
-        };
-        let before = known.iter().map(|(lesson, _)| lesson.clone()).collect();
+        let before = known.iter().map(|(lesson, _)| lesson);
         let changed = changed_lessons(
-            &shown(before, &edited.school_days, edited.has_ab_weeks),
-            &shown(lessons.clone(), &school_days, has_ab_weeks),
+            &shown_lessons(before, &edited.school_days, edited.has_ab_weeks),
+            &shown_lessons(&lessons, &school_days, has_ab_weeks),
         );
         let has_other_days = config != edited.config || school_days != edited.school_days;
         // A native app that does not ask from when on it holds needs no new
@@ -737,34 +768,10 @@ impl GroupAdminService {
         .await?;
 
         store_lessons(&mut tx, tenant_id, timetable_id, &plan, &lessons, &former).await?;
-        // Lessons on days without school were never part of what was edited
-        // and stay for when their day is back.
         if starts_on.is_some() {
-            sqlx::query!(
-                r#"INSERT INTO timetable_lessons
-                       (timetable_id, lesson_id, tenant_id, slot, duration, room, ab_week)
-                   SELECT $1, tl.lesson_id, tl.tenant_id, tl.slot, tl.duration, tl.room, tl.ab_week
-                   FROM timetable_lessons tl JOIN lessons l ON l.id = tl.lesson_id
-                   WHERE tl.timetable_id = $2 AND l.day <> ALL($3)
-                   ON CONFLICT DO NOTHING"#,
-                timetable_id,
-                edited.id,
-                school_days.as_slice()
-            )
-            .execute(&mut *tx)
-            .await?;
+            copy_lessons_without_school(&mut tx, edited.id, timetable_id, &school_days).await?;
         } else {
-            let ids: Vec<Uuid> = lessons.iter().map(|lesson| lesson.id).collect();
-            sqlx::query!(
-                r#"DELETE FROM timetable_lessons tl USING lessons l
-                   WHERE tl.timetable_id = $1 AND l.id = tl.lesson_id
-                     AND l.day = ANY($2) AND l.id <> ALL($3)"#,
-                timetable_id,
-                school_days.as_slice(),
-                &ids
-            )
-            .execute(&mut *tx)
-            .await?;
+            remove_other_lessons(&mut tx, timetable_id, &school_days, &lessons).await?;
             let last_day = schedule.timetables.last_day_of(edited.id);
             for planned in &plan {
                 if let Fate::SplitFrom(old) = planned.fate {
@@ -790,21 +797,17 @@ impl GroupAdminService {
         };
 
         if !schedule.is_over(edited) {
-            let mut affected = courses_of_lessons(&mut tx, tenant_id, changed).await?;
+            let weeks_change =
+                ab_weeks_change_soon(previous_weeks, ab_weeks.as_ref(), schedule.today);
+            let of_one_week = lessons
+                .iter()
+                .filter(|lesson| weeks_change && lesson.ab_week.is_some())
+                .map(|lesson| lesson.identity);
+            let concerned = changed.into_iter().chain(of_one_week);
+            let mut affected = courses_of_lessons(&mut tx, tenant_id, concerned).await?;
             // Other times or days are everyone's.
             if has_other_days {
                 affected.push(None);
-            }
-            if ab_weeks_change_soon(previous_weeks, ab_weeks.as_ref(), schedule.today) {
-                let of_one_week = lessons.iter().filter(|lesson| lesson.ab_week.is_some());
-                affected.extend(
-                    courses_of_lessons(
-                        &mut tx,
-                        tenant_id,
-                        of_one_week.map(|lesson| lesson.identity),
-                    )
-                    .await?,
-                );
             }
             let is_ahead = starts_on
                 .or(edited.starts_on)
@@ -813,7 +816,7 @@ impl GroupAdminService {
         }
 
         record_activity(
-            &mut tx,
+            &mut *tx,
             user_id,
             "group-admin:schedule:replace",
             json!({ "tenantId": tenant_id, "startsOn": starts_on }),
@@ -857,7 +860,7 @@ impl GroupAdminService {
         }
 
         record_activity(
-            &mut tx,
+            &mut *tx,
             user_id,
             "group-admin:timetable:move",
             json!({ "tenantId": tenant_id, "startsOn": starts_on }),
@@ -894,7 +897,7 @@ impl GroupAdminService {
         }
 
         record_activity(
-            &mut tx,
+            &mut *tx,
             user_id,
             "group-admin:timetable:delete",
             json!({ "tenantId": tenant_id, "startsOn": timetable.starts_on }),
@@ -943,7 +946,7 @@ impl GroupAdminService {
         }
 
         record_activity(
-            &mut tx,
+            &mut *tx,
             user_id,
             "group-admin:schedule:times",
             json!({ "tenantId": tenant_id }),
@@ -999,7 +1002,7 @@ impl GroupAdminService {
             crate::push::schedule(&mut tx, tenant_id, user_id, affected, None).await?;
         }
         record_activity(
-            &mut tx,
+            &mut *tx,
             user_id,
             "group-admin:schedule:ab-weeks",
             json!({ "tenantId": tenant_id }),
@@ -1085,18 +1088,11 @@ impl GroupAdminService {
             crate::push::lesson_change(&mut tx, tenant_id, user_id, courses, lesson).await?;
         }
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
-            user_id,
-            if row.created {
+        record_activity(&mut *tx, user_id, if row.created {
                 "schedule:sub:create"
             } else {
                 "schedule:sub:update"
-            },
-            json!({ "lessonId": dto.lesson_id, "weekStart": dto.week_start, "courseId": dto.course_id })
-        )
-        .execute(&mut *tx)
-        .await?;
+            }, json!({ "lessonId": dto.lesson_id, "weekStart": dto.week_start, "courseId": dto.course_id })).await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
         tx.commit().await?;
@@ -1658,7 +1654,7 @@ mod tests {
 
     #[test]
     fn substitution_texts_are_bounded() {
-        let long = "x".repeat(MAX_SCHEDULE_TEXT_CHARS + 1);
+        let long = "x".repeat(MAX_ROOM_CHARS + 1);
         assert!(validate_schedule_sub(sub(None, Some(&long))).is_err());
     }
 

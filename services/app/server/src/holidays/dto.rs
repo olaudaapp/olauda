@@ -168,6 +168,12 @@ pub struct HolidayDto {
     pub added_by_group: bool,
 }
 
+impl HolidayDto {
+    pub fn covers(&self, date: NaiveDate) -> bool {
+        self.start_date <= date && date <= self.end_date
+    }
+}
+
 /// What a group's days off are made of, from today to the end of next year.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

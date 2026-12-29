@@ -1,10 +1,10 @@
 use crate::{
+    activity_log::record_activity,
     common::{
         cloudinary::Cloudinary, content_actor::ContentActor, gemini::Gemini,
-        generation_limits::GenerationLimits, names::DisplayName, school_week::AbWeek,
-        text::DisplayText, wakeup::Wakeup,
+        generation_limits::GenerationLimits, names::DisplayName, text::DisplayText, wakeup::Wakeup,
     },
-    error::{AppError, AppResult, ErrorCode},
+    error::{AppError, AppResult},
     items::{
         attachments::{self, AttachmentDto},
         category::{ItemCategory, ItemType},
@@ -13,30 +13,25 @@ use crate::{
             CreateItemDto, ItemCompletionsDto, ItemDto, ItemEditorDto, ItemListDto,
             SolutionStreamEvent, UpdateItemDto,
         },
-        duplicates::{self, CandidateTask, DraftTask},
-        exam_conflicts::{ExamAudience, GroupTimetable, WeeklyLesson},
-        solution::{self, SolutionLength},
-        solvable::{self, SolvabilityChecks},
+        duplicates::{self, NewTask},
+        exam_conflicts,
+        solution::{self, SolutionLength, SolutionTarget},
+        solvable::SolvabilityChecks,
         subject::resolve_subject,
         timing::{DueTimeDto, IndividualDatesDto, allows_individual_dates, validate_timing},
     },
     realtime::{
-        STREAM_CONTENT_TYPE,
         event::{AdminTopic, GroupTopic, Notice, publish},
+        ndjson_response,
     },
     state::AppState,
 };
-use axum::{
-    body::Body,
-    http::header,
-    response::{IntoResponse, Response},
-};
+use axum::response::Response;
 use chrono::{DateTime, NaiveDate, Utc};
-use futures_util::{StreamExt, stream};
+use futures_util::stream;
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
-use std::{collections::HashMap, convert::Infallible, net::IpAddr, time::Duration};
-use tokio::{sync::mpsc, time::Instant};
+use std::{collections::HashMap, net::IpAddr};
 use uuid::Uuid;
 
 pub(crate) const TITLE_MAX_CHARS: usize = 60;
@@ -88,6 +83,7 @@ struct ItemRow {
     creator_name: Option<String>,
     creator_email: Option<String>,
     takes_course: bool,
+    pinned: bool,
 }
 
 impl ItemRow {
@@ -209,7 +205,8 @@ impl ItemsService {
         // after their due day (which the member's task settings can change),
         // and once past due when they belong to a course the member does not
         // take, since nobody expects them to tick those off.
-        let mut rows = sqlx::query!(
+        let mut rows = sqlx::query_as!(
+            ItemRow,
             r#"SELECT i.id, i.category AS "category: ItemCategory", i.type AS "type: ItemType", i.title,
                       i.subject_id, i.course_id,
                       COALESCE(s.name, i.custom_subject) as "subject_name!", c.name as "course_name?",
@@ -226,10 +223,7 @@ impl ItemsService {
                       i.created_at, i.updated_at,
                       u.name AS "creator_name?", u.email as "creator_email?: String",
                       m.takes_course as "takes_course!",
-                      (
-                          m.takes_course
-                          OR i.id IN (SELECT item_id FROM pinned_items WHERE user_id = $2)
-                      ) as "matches_courses!"
+                      i.id IN (SELECT item_id FROM pinned_items WHERE user_id = $2) AS "pinned!"
                FROM items i
                LEFT JOIN subjects s ON s.id = i.subject_id
                LEFT JOIN courses c ON c.id = i.course_id
@@ -297,14 +291,14 @@ impl ItemsService {
             f.subject_id,
             f.r#type.map(ItemType::as_str)
         )
-            .fetch_all(&self.db)
-            .await?;
+        .fetch_all(&self.db)
+        .await?;
 
         // Filtering here instead of in SQL lets one query also tell how many
         // items the member's course selection hid.
         let row_count = rows.len();
         if f.personalized {
-            rows.retain(|r| r.matches_courses);
+            rows.retain(|row| row.takes_course || row.pinned);
         }
         let hidden_by_courses = row_count - rows.len();
 
@@ -326,39 +320,12 @@ impl ItemsService {
         let generation_configured = self.gemini.generation_configured();
         let items: Vec<ItemDto> = rows
             .into_iter()
-            .map(|r| {
-                let item_attachments = attachments.remove(&r.id).unwrap_or_default();
-                let item_editors = editors.remove(&r.id).unwrap_or_default();
-                ItemRow {
-                    id: r.id,
-                    category: r.category,
-                    r#type: r.r#type,
-                    title: r.title,
-                    subject_id: r.subject_id,
-                    course_id: r.course_id,
-                    subject_name: r.subject_name,
-                    course_name: r.course_name,
-                    description: r.description,
-                    due_date: r.due_date,
-                    due_time_kind: r.due_time_kind,
-                    due_slot: r.due_slot,
-                    due_time_mins: r.due_time_mins,
-                    due_latest_date: r.due_latest_date,
-                    individual_in_lessons: r.individual_in_lessons,
-                    length_mins: r.length_mins,
-                    created_by: r.created_by,
-                    editor_note: r.editor_note,
-                    solvable: r.solvable,
-                    solution: r.solution,
-                    created_at: r.created_at,
-                    updated_at: r.updated_at,
-                    creator_name: r.creator_name,
-                    creator_email: r.creator_email,
-                    takes_course: r.takes_course,
-                }
-                .into_dto(
-                    item_attachments,
-                    item_editors,
+            .map(|row| {
+                let attachments = attachments.remove(&row.id).unwrap_or_default();
+                let editors = editors.remove(&row.id).unwrap_or_default();
+                row.into_dto(
+                    attachments,
+                    editors,
                     include_creator_email,
                     generation_configured,
                 )
@@ -417,7 +384,8 @@ impl ItemsService {
                                 AND uc.subject_id = i.subject_id
                                 AND (i.course_id IS NULL OR uc.course_id = i.course_id)
                           )
-                      ) as "takes_course!"
+                      ) as "takes_course!",
+                      i.id IN (SELECT item_id FROM pinned_items WHERE user_id = $3) AS "pinned!"
                FROM items i
                LEFT JOIN subjects s ON s.id = i.subject_id
                LEFT JOIN courses c ON c.id = i.course_id
@@ -478,78 +446,6 @@ impl ItemsService {
         Ok(())
     }
 
-    /// Another written exam on the day that some student could have to write
-    /// as well. Exams of the very same subject are the duplicate check's.
-    async fn find_written_exam_conflict(
-        &self,
-        tenant_id: Uuid,
-        subject_id: Option<Uuid>,
-        course_id: Option<Uuid>,
-        custom_subject: Option<&str>,
-        due_date: DateTime<Utc>,
-    ) -> AppResult<Option<Uuid>> {
-        let same_day = sqlx::query!(
-            r#"SELECT i.id, i.subject_id, i.course_id FROM items i
-               JOIN groups g ON g.id = i.tenant_id
-               WHERE i.tenant_id = $1
-                 AND i.type = 'written_exam'
-                 AND (i.due_date AT TIME ZONE g.time_zone)::date = ($2 AT TIME ZONE g.time_zone)::date
-                 AND NOT (i.subject_id IS NOT DISTINCT FROM $3
-                          AND i.course_id IS NOT DISTINCT FROM $4
-                          AND lower(i.custom_subject) IS NOT DISTINCT FROM lower($5))
-               ORDER BY i.created_at"#,
-            tenant_id,
-            due_date,
-            subject_id,
-            course_id,
-            custom_subject
-        )
-        .fetch_all(&self.db)
-        .await?;
-        if same_day.is_empty() {
-            return Ok(None);
-        }
-
-        let lessons = sqlx::query_as!(
-            WeeklyLesson,
-            r#"SELECT l.day, tl.slot, tl.duration, l.subject_id, l.course_id,
-                      CASE WHEN t.has_ab_weeks THEN tl.ab_week END AS "ab_week: AbWeek"
-               FROM groups g
-               JOIN timetables t
-                   ON t.id = timetable_on(g.id, ($2 AT TIME ZONE g.time_zone)::date)
-               JOIN timetable_lessons tl ON tl.timetable_id = t.id
-               JOIN lessons l ON l.id = tl.lesson_id
-               WHERE g.id = $1 AND l.subject_id IS NOT NULL"#,
-            tenant_id,
-            due_date
-        )
-        .fetch_all(&self.db)
-        .await?;
-        let courses = sqlx::query!(
-            r#"SELECT id, subject_id FROM courses WHERE tenant_id = $1"#,
-            tenant_id
-        )
-        .fetch_all(&self.db)
-        .await?;
-        let timetable = GroupTimetable::new(
-            lessons,
-            courses
-                .into_iter()
-                .map(|course| (course.id, course.subject_id)),
-        );
-
-        let new_exam = ExamAudience::new(subject_id, course_id);
-        Ok(same_day
-            .into_iter()
-            .find(|other| {
-                timetable.can_share_a_student(
-                    new_exam,
-                    ExamAudience::new(other.subject_id, other.course_id),
-                )
-            })
-            .map(|other| other.id))
-    }
-
     pub async fn create_item(
         &self,
         tenant_id: Uuid,
@@ -602,114 +498,19 @@ impl ItemsService {
 
         let subject = resolve_subject(&self.db, tenant_id, &dto.subject).await?;
 
-        // Assignments with different types (e.g. homework vs Dalton) are distinct,
-        // whereas two exams for the same subject on the same day always warn.
-        // When Gemini is configured, semantic duplicate screening refines this:
-        // high-confidence non-duplicates override SQL false positives, while
-        // high-confidence matches across nearby dates or wording catch misses.
         if !dto.confirm_duplicate {
-            let sql_duplicate = sqlx::query_scalar!(
-                r#"SELECT i.id FROM items i
-                   JOIN groups g ON g.id = i.tenant_id
-                   WHERE i.tenant_id = $1
-                     AND i.category = $2
-                     AND ($2 = 'exam' OR i.type IS NOT DISTINCT FROM $7)
-                     AND i.subject_id IS NOT DISTINCT FROM $3
-                     AND i.course_id IS NOT DISTINCT FROM $4
-                     AND lower(i.custom_subject) IS NOT DISTINCT FROM lower($5)
-                     AND (i.due_date AT TIME ZONE g.time_zone)::date = ($6 AT TIME ZONE g.time_zone)::date
-                   LIMIT 1"#,
-                tenant_id,
-                dto.category.as_str(),
-                subject.subject_id(),
-                subject.course_id(),
-                subject.custom_name(),
+            let task = NewTask {
+                category: dto.category,
+                item_type: dto.r#type,
+                title: title.as_str(),
+                subject: &subject,
+                description: &description,
                 due_date,
-                dto.r#type.map(ItemType::as_str)
-            )
-            .fetch_optional(&self.db)
-            .await?;
-
-            // Where Gemini may not process the task, only the exact check runs.
-            let duplicate_id = if actor.ai_processing_allowed && self.gemini.classifier_configured()
-            {
-                let candidate_rows = sqlx::query!(
-                    r#"SELECT i.id, i.category AS "category: ItemCategory",
-                              i.type AS "type: ItemType", i.title,
-                              COALESCE(s.name, i.custom_subject) AS "subject_name!",
-                              c.name AS "course_name?",
-                              COALESCE(i.description, '') AS "description!",
-                              i.due_date AS "due_date!"
-                       FROM items i
-                       LEFT JOIN subjects s ON s.id = i.subject_id
-                       LEFT JOIN courses c ON c.id = i.course_id
-                       WHERE i.tenant_id = $1
-                         AND i.category = $2
-                         AND (
-                             ($4::uuid IS NOT NULL AND i.id = $4)
-                             OR (i.due_date >= $3::timestamptz - interval '14 days'
-                                 AND i.due_date <= $3::timestamptz + interval '14 days')
-                         )
-                       ORDER BY COALESCE(i.id = $4, false) DESC,
-                                abs(extract(epoch FROM (i.due_date - $3::timestamptz))) ASC
-                       LIMIT 30"#,
-                    tenant_id,
-                    dto.category.as_str(),
-                    due_date,
-                    sql_duplicate
-                )
-                .fetch_all(&self.db)
-                .await?;
-
-                let candidates: Vec<CandidateTask> = candidate_rows
-                    .into_iter()
-                    .map(|r| CandidateTask {
-                        id: r.id,
-                        category: r.category,
-                        item_type: r.r#type,
-                        title: r.title,
-                        subject_name: r.subject_name,
-                        course_name: r.course_name,
-                        description: r.description,
-                        due_date: r.due_date,
-                    })
-                    .collect();
-
-                let draft_subject_name = match subject.subject_id() {
-                    Some(subject_id) => sqlx::query_scalar!(
-                        r#"SELECT name FROM subjects WHERE id = $1"#,
-                        subject_id
-                    )
-                    .fetch_optional(&self.db)
-                    .await?
-                    .unwrap_or_default(),
-                    None => subject.custom_name().unwrap_or_default().to_owned(),
-                };
-                let draft_course_name = match subject.course_id() {
-                    Some(course_id) => {
-                        sqlx::query_scalar!(r#"SELECT name FROM courses WHERE id = $1"#, course_id)
-                            .fetch_optional(&self.db)
-                            .await?
-                    }
-                    None => None,
-                };
-
-                let draft = DraftTask {
-                    category: dto.category,
-                    item_type: dto.r#type,
-                    title: title.as_str(),
-                    subject_name: &draft_subject_name,
-                    course_name: draft_course_name.as_deref(),
-                    description: &description,
-                    due_date,
-                };
-
-                duplicates::find_duplicate(&self.gemini, &draft, &candidates, sql_duplicate).await
-            } else {
-                sql_duplicate
             };
-
-            if let Some(duplicate_id) = duplicate_id {
+            let gemini = actor.ai_processing_allowed.then_some(&self.gemini);
+            if let Some(duplicate_id) =
+                duplicates::find_duplicate(&self.db, gemini, tenant_id, &task).await?
+            {
                 let duplicate = self
                     .get_item_by_id(tenant_id, actor.user_id, duplicate_id, false)
                     .await?;
@@ -719,15 +520,8 @@ impl ItemsService {
 
         if dto.r#type == Some(ItemType::WrittenExam)
             && !dto.confirm_exam_conflict
-            && let Some(conflict_id) = self
-                .find_written_exam_conflict(
-                    tenant_id,
-                    subject.subject_id(),
-                    subject.course_id(),
-                    subject.custom_name(),
-                    due_date,
-                )
-                .await?
+            && let Some(conflict_id) =
+                exam_conflicts::find_conflict(&self.db, tenant_id, &subject, due_date).await?
         {
             let conflict = self
                 .get_item_by_id(tenant_id, actor.user_id, conflict_id, false)
@@ -735,19 +529,11 @@ impl ItemsService {
             return Err(AppError::ExamConflict(Box::new(conflict)));
         }
 
-        let mut tx = self.db.begin().await?;
+        let (due_time_kind, due_slot, due_time_mins) = DueTimeDto::columns_of(dto.due_time);
+        let (due_latest_date, individual_in_lessons) =
+            IndividualDatesDto::columns_of(dto.individual_dates);
 
-        let (due_time_kind, due_slot, due_time_mins) = match dto.due_time {
-            Some(time) => {
-                let (kind, slot, mins) = time.to_columns();
-                (Some(kind), slot, mins)
-            }
-            None => (None, None, None),
-        };
-        let (due_latest_date, individual_in_lessons) = match dto.individual_dates {
-            Some(individual) => (Some(individual.latest_date), Some(individual.in_lessons)),
-            None => (None, None),
-        };
+        let mut tx = self.db.begin().await?;
 
         let row = sqlx::query!(
             r#"INSERT INTO items (
@@ -780,12 +566,12 @@ impl ItemsService {
 
         attachments::attach(&mut tx, row.id, actor.user_id, attachment_ids).await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:create', $2)"#,
+        record_activity(
+            &mut *tx,
             actor.user_id,
-            json!({ "id": row.id, "category": dto.category, "type": dto.r#type })
+            "item:create",
+            json!({ "id": row.id, "category": dto.category, "type": dto.r#type }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(
@@ -887,17 +673,9 @@ impl ItemsService {
             next_length_mins,
         )?;
 
-        let (due_time_kind, due_slot, due_time_mins) = match next_due_time {
-            Some(time) => {
-                let (kind, slot, mins) = time.to_columns();
-                (Some(kind), slot, mins)
-            }
-            None => (None, None, None),
-        };
-        let (due_latest_date, individual_in_lessons) = match next_individual_dates {
-            Some(individual) => (Some(individual.latest_date), Some(individual.in_lessons)),
-            None => (None, None),
-        };
+        let (due_time_kind, due_slot, due_time_mins) = DueTimeDto::columns_of(next_due_time);
+        let (due_latest_date, individual_in_lessons) =
+            IndividualDatesDto::columns_of(next_individual_dates);
 
         // Fields left out keep their value; a subject replaces all three of
         // its columns, since a custom subject clears the group's and back.
@@ -948,13 +726,7 @@ impl ItemsService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:update', $2)"#,
-            actor.user_id,
-            json!({ "id": id })
-        )
-        .execute(&mut *tx)
-        .await?;
+        record_activity(&mut *tx, actor.user_id, "item:update", json!({ "id": id })).await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
         tx.commit().await?;
@@ -1010,12 +782,12 @@ impl ItemsService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:attachment:add', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "itemId": item_id, "attachmentId": attachment_id })
+            "item:attachment:add",
+            json!({ "itemId": item_id, "attachmentId": attachment_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         let attachment = attachments::of_item(&mut tx, &self.cloudinary, item_id, is_superadmin)
@@ -1071,12 +843,12 @@ impl ItemsService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:attachment:remove', $2)"#,
+        record_activity(
+            &mut *tx,
             actor.user_id,
-            json!({ "itemId": item_id, "attachmentId": attachment_id })
+            "item:attachment:remove",
+            json!({ "itemId": item_id, "attachmentId": attachment_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
@@ -1096,20 +868,20 @@ impl ItemsService {
         id: Uuid,
         actor: ContentActor,
     ) -> AppResult<()> {
-        let item = sqlx::query!(
-            r#"SELECT id, created_by as "created_by?: Uuid" FROM items WHERE id = $1 AND tenant_id = $2"#,
+        let mut tx = self.db.begin().await?;
+
+        let created_by = sqlx::query_scalar!(
+            r#"SELECT created_by FROM items WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
             id,
             tenant_id
         )
-            .fetch_optional(&self.db)
-            .await?
-            .ok_or_else(|| AppError::not_found("Not found."))?;
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| AppError::not_found("Not found."))?;
 
-        if !actor.may_delete(item.created_by) {
+        if !actor.may_delete(created_by) {
             return Err(AppError::forbidden("Not allowed to delete this item."));
         }
-
-        let mut tx = self.db.begin().await?;
 
         sqlx::query!(
             r#"DELETE FROM items WHERE id = $1 AND tenant_id = $2"#,
@@ -1119,13 +891,7 @@ impl ItemsService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:delete', $2)"#,
-            actor.user_id,
-            json!({ "id": id })
-        )
-        .execute(&mut *tx)
-        .await?;
+        record_activity(&mut *tx, actor.user_id, "item:delete", json!({ "id": id })).await?;
 
         publish(
             &mut *tx,
@@ -1166,12 +932,12 @@ impl ItemsService {
         .await?
         .ok_or_else(|| AppError::not_found("Not found."))?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:note:update', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "itemId": id })
+            "item:note:update",
+            json!({ "itemId": id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
@@ -1222,12 +988,9 @@ impl ItemsService {
             ));
         }
 
-        if let Some(existing) = state.solution {
-            let (tx, rx) = mpsc::channel(1);
-            let _ = tx
-                .send(SolutionStreamEvent::Done { solution: existing })
-                .await;
-            return Ok(ndjson_stream(rx));
+        if let Some(solution) = state.solution {
+            let saved = SolutionStreamEvent::Done { solution };
+            return Ok(ndjson_response(stream::iter([saved])));
         }
 
         if !state.solvable {
@@ -1237,10 +1000,7 @@ impl ItemsService {
         }
 
         if !self.gemini.generation_configured() {
-            return Err(AppError::Upstream {
-                code: ErrorCode::GeminiNotConfigured,
-                message: "Gemini API key is not configured.",
-            });
+            return Err(AppError::gemini_not_configured());
         }
 
         // Only cache misses call `gemini-helium`; superadmins are exempt.
@@ -1248,227 +1008,20 @@ impl ItemsService {
             return Err(AppError::RateLimited { retry_after });
         }
 
-        let (tx, rx) = mpsc::channel(32);
-        let db = self.db.clone();
-        let cloudinary = self.cloudinary.clone();
-        let gemini = self.gemini.clone();
-        let length = state.length;
-
-        tokio::spawn(async move {
-            let result = produce_solution_stream(
-                &db,
-                &cloudinary,
-                &gemini,
-                SolutionTarget {
-                    tenant_id,
-                    item_id,
-                    user_id,
-                    length,
-                },
-                &tx,
-            )
-            .await;
-
-            if let Err((code, message)) = result {
-                let _ = tx.send(SolutionStreamEvent::Error { code, message }).await;
-            }
-        });
-
-        Ok(ndjson_stream(rx))
-    }
-}
-
-/// The solution one member asked for: an assignment at their chosen length.
-struct SolutionTarget {
-    tenant_id: Uuid,
-    item_id: Uuid,
-    user_id: Uuid,
-    length: SolutionLength,
-}
-
-/// When each step before a solution's first word finished, counted from the
-/// start of its generation, to see what the member waits for.
-#[derive(Default)]
-struct SolutionTiming {
-    slot_granted: Duration,
-    media_loaded: Duration,
-    stream_opened: Duration,
-    media_files: usize,
-}
-
-impl SolutionTiming {
-    fn log_first_delta(&self, item_id: Uuid, first_delta: Duration) {
-        tracing::info!(
-            %item_id,
-            media_files = self.media_files,
-            slot_granted_ms = self.slot_granted.as_millis(),
-            media_loaded_ms = self.media_loaded.as_millis(),
-            stream_opened_ms = self.stream_opened.as_millis(),
-            first_delta_ms = first_delta.as_millis(),
-            "Solution reached its first word"
+        let events = solution::generate(
+            self.db.clone(),
+            self.cloudinary.clone(),
+            self.gemini.clone(),
+            SolutionTarget {
+                tenant_id,
+                item_id,
+                user_id,
+                length: state.length,
+            },
         );
+        Ok(ndjson_response(stream::unfold(
+            events,
+            |mut events| async move { Some((events.recv().await?, events)) },
+        )))
     }
-}
-
-async fn produce_solution_stream(
-    db: &PgPool,
-    cloudinary: &Cloudinary,
-    gemini: &Gemini,
-    target: SolutionTarget,
-    tx: &mpsc::Sender<SolutionStreamEvent>,
-) -> Result<(), (Option<ErrorCode>, String)> {
-    let SolutionTarget {
-        tenant_id,
-        item_id,
-        user_id,
-        length,
-    } = target;
-    let started = Instant::now();
-    let ctx = solvable::load_task_context(db, tenant_id, item_id)
-        .await
-        .map_err(|_| (None, "Database error.".to_owned()))?
-        .ok_or_else(|| (None, "Item not found.".to_owned()))?;
-
-    let mut timing = SolutionTiming::default();
-    let opened = {
-        // The attachments are no longer held once the stream has opened.
-        let _slot = solution::media_slot(&ctx).await;
-        timing.slot_granted = started.elapsed();
-        let media = solvable::load_media_blocks(cloudinary, &ctx.attachments).await;
-        timing.media_loaded = started.elapsed();
-        timing.media_files = media.len();
-        let opened = solution::open_stream(gemini, &ctx, media, length).await;
-        timing.stream_opened = started.elapsed();
-        opened
-    };
-    let mut deltas = opened.map_err(|err| match err {
-        AppError::Upstream { code, message } => (Some(code), message.to_owned()),
-        _ => (
-            Some(ErrorCode::GeminiUnreachable),
-            "Couldn't generate a solution right now.".to_owned(),
-        ),
-    })?;
-
-    let mut accumulated = String::new();
-    let mut char_count = 0usize;
-
-    while let Some(chunk) = deltas.recv().await {
-        match chunk {
-            Ok(text) => {
-                let remaining = solution::MAX_SOLUTION_CHARS.saturating_sub(char_count);
-                if remaining == 0 {
-                    continue;
-                }
-                let piece: String = text.chars().take(remaining).collect();
-                if char_count == 0 {
-                    timing.log_first_delta(item_id, started.elapsed());
-                }
-                char_count += piece.chars().count();
-                accumulated.push_str(&piece);
-                // Ignore send errors if the requester disconnected; still finish
-                // saving the solution for the group.
-                let _ = tx.send(SolutionStreamEvent::Delta { text: piece }).await;
-            }
-            Err(err) => {
-                tracing::warn!(%item_id, "Gemini solution stream interrupted: {err}");
-                return Err((
-                    Some(ErrorCode::GeminiUnreachable),
-                    "Couldn't generate a solution right now.".to_owned(),
-                ));
-            }
-        }
-    }
-
-    let cleaned = accumulated.trim().to_owned();
-    if cleaned.is_empty() {
-        return Err((
-            Some(ErrorCode::GeminiUnreachable),
-            "Gemini returned an empty solution.".to_owned(),
-        ));
-    }
-
-    let mut db_tx = db
-        .begin()
-        .await
-        .map_err(|_| (None, "Database error.".to_owned()))?;
-
-    // Another member may have finished the same length first; everybody
-    // then keeps the solution that was saved first.
-    let stored = sqlx::query_scalar!(
-        r#"WITH inserted AS (
-               INSERT INTO item_solutions (item_id, length, solution)
-               SELECT id, $3, $4 FROM items
-               WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'
-               ON CONFLICT (item_id, length) DO NOTHING
-               RETURNING solution
-           )
-           SELECT solution AS "solution!" FROM inserted
-           UNION ALL
-           SELECT sol.solution FROM item_solutions sol
-           JOIN items i ON i.id = sol.item_id
-           WHERE sol.item_id = $1 AND i.tenant_id = $2 AND sol.length = $3
-           LIMIT 1"#,
-        item_id,
-        tenant_id,
-        length as SolutionLength,
-        cleaned
-    )
-    .fetch_optional(&mut *db_tx)
-    .await
-    .map_err(|_| (None, "Database error.".to_owned()))?
-    .ok_or_else(|| (None, "Item not found.".to_owned()))?;
-
-    let _ = sqlx::query!(
-        r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:solution:generate', $2)"#,
-        user_id,
-        json!({ "itemId": item_id, "length": length })
-    )
-    .execute(&mut *db_tx)
-    .await;
-
-    let _ = publish(&mut *db_tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await;
-    db_tx
-        .commit()
-        .await
-        .map_err(|_| (None, "Database error.".to_owned()))?;
-
-    let _ = tx
-        .send(SolutionStreamEvent::Done { solution: stored })
-        .await;
-    Ok(())
-}
-
-fn ndjson_stream(rx: mpsc::Receiver<SolutionStreamEvent>) -> Response {
-    const KEEP_ALIVE: Duration = Duration::from_secs(15);
-
-    let events = stream::unfold(rx, |mut rx| async move {
-        let event = rx.recv().await?;
-        let mut line = serde_json::to_string(&event).unwrap_or_default();
-        line.push('\n');
-        Some((Some(line), rx))
-    })
-    .chain(stream::iter([None]));
-
-    let start = Instant::now() + KEEP_ALIVE;
-    let keep_alive = stream::unfold(
-        tokio::time::interval_at(start, KEEP_ALIVE),
-        |mut ticks| async move {
-            ticks.tick().await;
-            Some((Some(String::from("\n")), ticks))
-        },
-    );
-
-    let lines = stream::select(events, keep_alive)
-        .take_while(|line| std::future::ready(line.is_some()))
-        .filter_map(|line| std::future::ready(line.map(Ok::<_, Infallible>)));
-
-    (
-        [
-            (header::CONTENT_TYPE, STREAM_CONTENT_TYPE),
-            (header::CACHE_CONTROL, "no-store"),
-            (header::HeaderName::from_static("x-accel-buffering"), "no"),
-        ],
-        Body::from_stream(lines),
-    )
-        .into_response()
 }

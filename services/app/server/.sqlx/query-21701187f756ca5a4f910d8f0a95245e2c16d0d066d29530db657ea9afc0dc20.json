@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO timetable_lessons\n               (timetable_id, lesson_id, tenant_id, slot, duration, room, ab_week)\n           SELECT $1, tl.lesson_id, tl.tenant_id, tl.slot, tl.duration, tl.room, tl.ab_week\n           FROM timetable_lessons tl JOIN lessons l ON l.id = tl.lesson_id\n           WHERE tl.timetable_id = $2 AND l.day <> ALL($3)\n           ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "21701187f756ca5a4f910d8f0a95245e2c16d0d066d29530db657ea9afc0dc20"
+}

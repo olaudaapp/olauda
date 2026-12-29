@@ -34,10 +34,82 @@ pub struct AttachmentDto {
     pub file: FileDto,
 }
 
-/// How many attachments a task holds, in total and from one member.
+/// An attachment as stored, with the task or note it belongs to.
+pub struct AttachmentRow {
+    pub owner_id: Uuid,
+    pub id: Uuid,
+    pub created_by: Option<Uuid>,
+    pub created_at: DateTime<Utc>,
+    pub asset_id: Uuid,
+    pub creator_name: Option<String>,
+    pub creator_email: Option<String>,
+}
+
+/// The attachments by what they belong to, in the order of the rows.
+pub async fn by_owner(
+    conn: &mut PgConnection,
+    cloudinary: &Cloudinary,
+    rows: Vec<AttachmentRow>,
+    include_creator_email: bool,
+) -> AppResult<HashMap<Uuid, Vec<AttachmentDto>>> {
+    let asset_ids: Vec<Uuid> = rows.iter().map(|row| row.asset_id).collect();
+    let files = stored_file::load(conn, &asset_ids).await?;
+
+    let mut by_owner: HashMap<Uuid, Vec<AttachmentDto>> = HashMap::new();
+    for row in rows {
+        let file = files
+            .get(&row.asset_id)
+            .ok_or_else(|| AppError::internal("An attachment's file is missing"))?;
+        by_owner
+            .entry(row.owner_id)
+            .or_default()
+            .push(AttachmentDto {
+                id: row.id,
+                created_by: row.created_by,
+                created_by_name: row.creator_name,
+                created_by_email: row.creator_email.filter(|_| include_creator_email),
+                created_at: row.created_at,
+                file: file.to_dto(cloudinary),
+            });
+    }
+    Ok(by_owner)
+}
+
+/// How many attachments a task or note holds, in total and from one member.
 pub struct AttachmentCount {
     pub total: usize,
     pub own: usize,
+}
+
+impl AttachmentCount {
+    pub fn new(total: i64, own: i64) -> Self {
+        Self {
+            total: usize::try_from(total).unwrap_or(usize::MAX),
+            own: usize::try_from(own).unwrap_or(usize::MAX),
+        }
+    }
+}
+
+/// Claims the uploader's own uploads for attachments and gives the ids these
+/// get, in the same order. Fails as a whole if any of them is not a claimable
+/// upload of theirs, so the caller's transaction changes nothing.
+pub async fn claim_uploads(
+    conn: &mut PgConnection,
+    uploader: Uuid,
+    asset_ids: &[Uuid],
+) -> AppResult<Vec<Uuid>> {
+    let mut unique = asset_ids.to_vec();
+    unique.sort_unstable();
+    unique.dedup();
+    if unique.len() != asset_ids.len() {
+        return Err(AppError::UploadUnavailable);
+    }
+
+    claim(conn, asset_ids, AssetPurpose::Attachment, uploader).await?;
+
+    // Time-ordered IDs keep attachments added in one statement, which share
+    // their `created_at`, in the order they were sent.
+    Ok(asset_ids.iter().map(|_| Uuid::now_v7()).collect())
 }
 
 /// The attachments of `item_ids`, in the order they were added.
@@ -51,8 +123,9 @@ pub async fn of_items(
         return Ok(HashMap::new());
     }
 
-    let rows = sqlx::query!(
-        r#"SELECT ia.item_id, ia.id, ia.created_by, ia.created_at, ia.asset_id,
+    let rows = sqlx::query_as!(
+        AttachmentRow,
+        r#"SELECT ia.item_id AS owner_id, ia.id, ia.created_by, ia.created_at, ia.asset_id,
                   u.name AS "creator_name?", u.email AS "creator_email?: String"
            FROM item_attachments ia
            LEFT JOIN users u ON u.id = ia.created_by
@@ -63,25 +136,7 @@ pub async fn of_items(
     .fetch_all(&mut *conn)
     .await?;
 
-    let asset_ids: Vec<Uuid> = rows.iter().map(|row| row.asset_id).collect();
-    let files = stored_file::load(&mut *conn, &asset_ids).await?;
-
-    let mut by_item: HashMap<Uuid, Vec<AttachmentDto>> = HashMap::new();
-    for row in rows {
-        let file = files
-            .get(&row.asset_id)
-            .ok_or_else(|| AppError::internal("An attachment's file is missing"))?;
-        by_item.entry(row.item_id).or_default().push(AttachmentDto {
-            id: row.id,
-            created_by: row.created_by,
-            created_by_name: row.creator_name,
-            created_by_email: row.creator_email.filter(|_| include_creator_email),
-            created_at: row.created_at,
-            file: file.to_dto(cloudinary),
-        });
-    }
-
-    Ok(by_item)
+    by_owner(conn, cloudinary, rows, include_creator_email).await
 }
 
 pub async fn of_item(
@@ -112,15 +167,10 @@ pub async fn count<'e>(
     .fetch_one(db)
     .await?;
 
-    Ok(AttachmentCount {
-        total: usize::try_from(row.total).unwrap_or(usize::MAX),
-        own: usize::try_from(row.own).unwrap_or(usize::MAX),
-    })
+    Ok(AttachmentCount::new(row.total, row.own))
 }
 
 /// Attaches the uploader's own uploads to the item, keeping the given order.
-/// Fails as a whole if any of them is not a claimable upload of theirs, so the
-/// caller's transaction leaves the item untouched.
 pub async fn attach(
     conn: &mut PgConnection,
     item_id: Uuid,
@@ -130,19 +180,7 @@ pub async fn attach(
     if asset_ids.is_empty() {
         return Ok(Vec::new());
     }
-
-    let mut unique = asset_ids.to_vec();
-    unique.sort_unstable();
-    unique.dedup();
-    if unique.len() != asset_ids.len() {
-        return Err(AppError::UploadUnavailable);
-    }
-
-    claim(&mut *conn, asset_ids, AssetPurpose::Attachment, uploader).await?;
-
-    // Time-ordered IDs keep attachments added in one statement, which share
-    // their `created_at`, in the order they were sent.
-    let attachment_ids: Vec<Uuid> = asset_ids.iter().map(|_| Uuid::now_v7()).collect();
+    let attachment_ids = claim_uploads(&mut *conn, uploader, asset_ids).await?;
 
     sqlx::query!(
         r#"INSERT INTO item_attachments (id, item_id, asset_id, created_by)

@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate, Weekday};
+use chrono::{Datelike, Days, NaiveDate, Weekday};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -9,6 +9,11 @@ use utoipa::ToSchema;
 pub struct WeekStart(NaiveDate);
 
 impl WeekStart {
+    /// The week a day is in.
+    pub fn of(day: NaiveDate) -> Self {
+        Self(day - Days::new(u64::from(day.weekday().num_days_from_monday())))
+    }
+
     pub const fn monday(self) -> NaiveDate {
         self.0
     }

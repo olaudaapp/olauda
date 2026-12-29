@@ -5,7 +5,7 @@ use super::limits::{AgentKey, RetryAfter};
 use crate::{
     common::{
         error_code::ErrorCode,
-        extractors::AuthUser,
+        extractors::{AuthUser, bearer_token},
         tokens::{AGENT_READ_SCOPE, AGENT_WRITE_SCOPE, AgentAccessClaims},
     },
     error::{AppError, ErrorBody, too_many_requests},
@@ -63,12 +63,7 @@ where
             resource_metadata: format!("{}{RESOURCE_METADATA_PATH}", state.config.api_origin),
         };
 
-        let token = parts
-            .headers
-            .get(header::AUTHORIZATION)
-            .and_then(|value| value.to_str().ok())
-            .and_then(|value| value.strip_prefix("Bearer "))
-            .ok_or_else(unauthorized)?;
+        let token = bearer_token(&parts.headers).ok_or_else(unauthorized)?;
         let claims: AgentAccessClaims = state
             .auth_keys
             .verify_agent_access(token)

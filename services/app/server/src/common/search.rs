@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 /// Turns free text into an `ILIKE` substring pattern. The wildcards are
 /// escaped so a search for `50%` matches literally instead of everything.
-pub fn contains_pattern(search: &str) -> String {
+fn contains_pattern(search: &str) -> String {
     let mut pattern = String::with_capacity(search.len() + 2);
     pattern.push('%');
     for c in search.chars() {
@@ -18,7 +18,7 @@ pub fn contains_pattern(search: &str) -> String {
 }
 
 /// Normalises an optional search parameter: blank input means "no search".
-pub fn search_term(raw: Option<&str>) -> Option<&str> {
+fn search_term(raw: Option<&str>) -> Option<&str> {
     raw.map(str::trim).filter(|s| !s.is_empty())
 }
 

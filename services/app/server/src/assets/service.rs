@@ -19,7 +19,10 @@ use crate::{
     state::AppState,
 };
 use axum::{
-    extract::{Multipart, multipart::MultipartError},
+    extract::{
+        Multipart,
+        multipart::{Field, MultipartError},
+    },
     http::StatusCode,
 };
 use chrono::NaiveDate;
@@ -80,15 +83,9 @@ impl ReceivedFile {
     /// [`MAX_UPLOAD_BYTES`].
     pub async fn read(mut multipart: Multipart) -> AppResult<Self> {
         while let Some(mut field) = multipart.next_field().await.map_err(multipart_error)? {
-            if field.name() != Some(MULTIPART_FIELD) {
-                continue;
+            if field.name() == Some(MULTIPART_FIELD) {
+                return Self::from_field(&mut field).await;
             }
-
-            let name = field.file_name().and_then(display_file_name);
-            let bytes = read_field(&mut field, MAX_UPLOAD_BYTES)
-                .await?
-                .ok_or_else(file_too_large)?;
-            return Ok(Self { bytes, name });
         }
 
         Err(AppError::bad_request("No file was sent."))
@@ -109,11 +106,7 @@ impl ReceivedFile {
                     if files.len() == max_files {
                         return Err(AppError::bad_request("Too many files."));
                     }
-                    let name = field.file_name().and_then(display_file_name);
-                    let bytes = read_field(&mut field, MAX_UPLOAD_BYTES)
-                        .await?
-                        .ok_or_else(file_too_large)?;
-                    files.push(Self { bytes, name });
+                    files.push(Self::from_field(&mut field).await?);
                 }
                 Some("kind") => {
                     if kind.is_some() {
@@ -144,6 +137,14 @@ impl ReceivedFile {
         Ok((files, today, kind))
     }
 
+    async fn from_field(field: &mut Field<'_>) -> AppResult<Self> {
+        let name = field.file_name().and_then(display_file_name);
+        let bytes = read_field(field, MAX_UPLOAD_BYTES)
+            .await?
+            .ok_or_else(file_too_large)?;
+        Ok(Self { bytes, name })
+    }
+
     /// Recognises the file by its content and re-encodes it if it is an image.
     pub(super) async fn prepare(self) -> AppResult<PreparedUpload> {
         Ok(PreparedUpload {
@@ -166,10 +167,7 @@ fn multipart_error(err: MultipartError) -> AppError {
 }
 
 /// The field's bytes, or `None` once they would grow past `max_bytes`.
-async fn read_field(
-    field: &mut axum::extract::multipart::Field<'_>,
-    max_bytes: usize,
-) -> AppResult<Option<Vec<u8>>> {
+async fn read_field(field: &mut Field<'_>, max_bytes: usize) -> AppResult<Option<Vec<u8>>> {
     let mut bytes = Vec::new();
     while let Some(chunk) = field.chunk().await.map_err(multipart_error)? {
         if bytes.len() + chunk.len() > max_bytes {
@@ -240,6 +238,13 @@ fn prepare_blocking(bytes: Vec<u8>) -> Option<PreparedFile> {
     }
 }
 
+async fn turned(image: Vec<u8>, turn: Rotation) -> AppResult<NormalizedImage> {
+    image::run_image_work(move || image::rotate(&image, turn))
+        .await
+        .map_err(|e| AppError::internal(format!("Turning an image failed: {e}")))?
+        .ok_or(AppError::UnsupportedFile)
+}
+
 /// Puts uploads of `uploader` for `purpose` to use. Each upload can be
 /// claimed once, within its claim window; fails as a whole unless every one
 /// of them was still free, so the caller's transaction changes nothing.
@@ -297,116 +302,69 @@ impl AssetService {
         exempt_from_quota: bool,
         file: ReceivedFile,
     ) -> AppResult<UploadDto> {
-        let name = file.name;
-        let (stored, scan) = match prepare(file.bytes).await? {
-            PreparedFile::Image(image) => {
-                let scan = scan::scan_attachment_image(
-                    &self.gemini,
-                    &image.bytes,
-                    image.encoding.mime_type(),
-                )
-                .await;
-                if scan.policy == PolicyVerdict::Block {
-                    return Err(AppError::MediaBlocked);
-                }
-
-                let (final_image, applied_rotation) = match scan.rotation {
-                    Some(rot) => {
-                        let raw = image.bytes;
-                        match image::run_image_work(move || image::rotate(&raw, rot))
-                            .await
-                            .ok()
-                            .flatten()
-                        {
-                            Some(turned) => (turned, Some(rot)),
-                            None => return Err(AppError::UnsupportedFile),
-                        }
-                    }
-                    None => (image, None),
-                };
-
-                let asset = NewAsset::image(
-                    AssetPurpose::Attachment,
-                    final_image,
-                    name.clone(),
-                    applied_rotation.map(Rotation::degrees),
-                );
-                let id = self
-                    .store(Some(uploader), exempt_from_quota, asset)
-                    .await?
-                    .id;
-                (
-                    id,
-                    MediaScan {
-                        rotation: applied_rotation,
-                        ..scan
-                    },
-                )
+        let PreparedUpload { name, file } = file.prepare().await?;
+        let scan = self.scan(&file).await;
+        if scan.policy == PolicyVerdict::Block {
+            return Err(AppError::MediaBlocked);
+        }
+        let file = match (file, scan.rotation) {
+            (PreparedFile::Image(image), Some(rotation)) => {
+                PreparedFile::Image(turned(image.bytes, rotation).await?)
             }
-            PreparedFile::Pdf(bytes) => {
-                let scan = scan::scan_attachment_pdf(&self.gemini, &bytes).await;
-                if scan.policy == PolicyVerdict::Block {
-                    return Err(AppError::MediaBlocked);
-                }
-                let pdf =
-                    NewAsset::file(AssetPurpose::Attachment, FileKind::Pdf, bytes, name.clone());
-                let id = self.store(Some(uploader), exempt_from_quota, pdf).await?.id;
-                (id, scan)
-            }
-            PreparedFile::Office {
-                format,
-                bytes,
-                preview,
-            } => {
-                let policy = match preview.as_ref() {
-                    Some(thumb) => {
-                        scan::scan_policy_only(
-                            &self.gemini,
-                            &thumb.bytes,
-                            thumb.encoding.mime_type(),
-                        )
-                        .await
-                    }
-                    None => PolicyVerdict::Allow,
-                };
-                if policy == PolicyVerdict::Block {
-                    return Err(AppError::MediaBlocked);
-                }
-
-                let kind = FileKind::Office(format);
-                let document = NewAsset::file(AssetPurpose::Attachment, kind, bytes, name.clone());
-                let id = self
-                    .store_document(uploader, exempt_from_quota, document, preview)
-                    .await?;
-                (
-                    id,
-                    MediaScan {
-                        policy,
-                        ..MediaScan::default()
-                    },
-                )
-            }
+            (file, _) => file,
         };
+        let upload = PreparedUpload {
+            name: name.clone(),
+            file,
+        };
+        let stored = self
+            .store_attachment(uploader, exempt_from_quota, upload, scan.rotation)
+            .await?;
 
         if let PolicyVerdict::AutoReport { probability } = scan.policy {
-            self.report_automatically(stored, tenant_id, uploader, name.as_deref(), probability)
-                .await;
+            self.report_automatically(
+                stored,
+                Some(tenant_id),
+                uploader,
+                name.as_deref(),
+                probability,
+            )
+            .await;
         }
 
-        let file = stored_file::load(&self.db, &[stored])
-            .await?
-            .remove(&stored)
-            .ok_or_else(|| AppError::internal("A stored upload vanished"))?;
-
-        Ok(UploadDto {
-            id: stored,
-            file: file.to_dto(&self.cloudinary),
-            scan: UploadScanDto {
+        self.upload_dto(
+            stored,
+            UploadScanDto {
                 rotated_by: scan.rotation.map(Rotation::degrees),
                 low_legibility: scan.low_legibility,
                 off_topic: scan.off_topic,
             },
-        })
+        )
+        .await
+    }
+
+    /// Of an office document, only the preview it carries can be looked at.
+    async fn scan(&self, file: &PreparedFile) -> MediaScan {
+        match file {
+            PreparedFile::Image(image) => {
+                scan::scan_attachment_image(&self.gemini, &image.bytes, image.encoding.mime_type())
+                    .await
+            }
+            PreparedFile::Pdf(bytes) => scan::scan_attachment_pdf(&self.gemini, bytes).await,
+            PreparedFile::Office { preview: None, .. } => MediaScan::default(),
+            PreparedFile::Office {
+                preview: Some(preview),
+                ..
+            } => MediaScan {
+                policy: scan::scan_policy_only(
+                    &self.gemini,
+                    &preview.bytes,
+                    preview.encoding.mime_type(),
+                )
+                .await,
+                ..MediaScan::default()
+            },
+        }
     }
 
     /// Stores a file for a task or note as it is, for a group that does
@@ -417,52 +375,56 @@ impl AssetService {
         exempt_from_quota: bool,
         file: ReceivedFile,
     ) -> AppResult<UploadDto> {
+        let upload = file.prepare().await?;
         let stored = self
-            .store_unscreened(uploader, exempt_from_quota, file.prepare().await?)
+            .store_attachment(uploader, exempt_from_quota, upload, None)
             .await?;
-
-        self.uploads(&[stored])
-            .await?
-            .pop()
-            .ok_or_else(|| AppError::internal("A stored upload vanished"))
+        self.upload_dto(stored, UploadScanDto::default()).await
     }
 
-    /// Stores a verified upload as it is, for a caller that screens it itself
-    /// or a group that does without screening.
-    pub(super) async fn store_unscreened(
+    /// Stores a verified upload as it is. Screening it is up to the caller,
+    /// who also says how an image was turned for that.
+    pub(super) async fn store_attachment(
         &self,
         uploader: Uuid,
         exempt_from_quota: bool,
         upload: PreparedUpload,
+        turned_by: Option<Rotation>,
     ) -> AppResult<Uuid> {
+        const PURPOSE: AssetPurpose = AssetPurpose::Attachment;
         let PreparedUpload { name, file } = upload;
-        match file {
+        let asset = match file {
             PreparedFile::Image(image) => {
-                let asset = NewAsset::image(AssetPurpose::Attachment, image, name, None);
-                Ok(self
-                    .store(Some(uploader), exempt_from_quota, asset)
-                    .await?
-                    .id)
+                NewAsset::image(PURPOSE, image, name, turned_by.map(Rotation::degrees))
             }
-            PreparedFile::Pdf(bytes) => {
-                let pdf = NewAsset::file(AssetPurpose::Attachment, FileKind::Pdf, bytes, name);
-                Ok(self.store(Some(uploader), exempt_from_quota, pdf).await?.id)
-            }
+            PreparedFile::Pdf(bytes) => NewAsset::file(PURPOSE, FileKind::Pdf, bytes, name),
             PreparedFile::Office {
                 format,
                 bytes,
                 preview,
             } => {
-                let document = NewAsset::file(
-                    AssetPurpose::Attachment,
-                    FileKind::Office(format),
-                    bytes,
-                    name,
-                );
-                self.store_document(uploader, exempt_from_quota, document, preview)
-                    .await
+                let document = NewAsset::file(PURPOSE, FileKind::Office(format), bytes, name);
+                return self
+                    .store_document(uploader, exempt_from_quota, document, preview)
+                    .await;
             }
-        }
+        };
+        Ok(self
+            .store(Some(uploader), exempt_from_quota, asset)
+            .await?
+            .id)
+    }
+
+    async fn upload_dto(&self, id: Uuid, scan: UploadScanDto) -> AppResult<UploadDto> {
+        let file = stored_file::load(&self.db, &[id])
+            .await?
+            .remove(&id)
+            .ok_or_else(|| AppError::internal("A stored upload vanished"))?;
+        Ok(UploadDto {
+            id,
+            file: file.to_dto(&self.cloudinary),
+            scan,
+        })
     }
 
     /// The stored uploads in the order of `ids`.
@@ -502,14 +464,14 @@ impl AssetService {
     pub(super) async fn report_automatically(
         &self,
         stored: Uuid,
-        tenant_id: Uuid,
+        tenant_id: Option<Uuid>,
         uploader: Uuid,
         name: Option<&str>,
         probability: f64,
     ) {
         if let Err(err) = self
             .reports
-            .report_automatic_media(stored, Some(tenant_id), uploader, name, probability)
+            .report_automatic_media(stored, tenant_id, uploader, name, probability)
             .await
         {
             tracing::warn!(%stored, "Failed to file automatic media report: {err}");
@@ -554,6 +516,8 @@ impl AssetService {
             )
             .await?;
 
+        // Keyed by the copy it was turned from, as another turn may have replaced
+        // it in the meantime.
         let mut tx = self.db.begin().await?;
         let updated = sqlx::query!(
             r#"UPDATE assets
@@ -563,83 +527,56 @@ impl AssetService {
                    width = $5,
                    height = $6,
                    auto_rotation = NULL
-               WHERE id = $1 AND auto_rotation IS NOT NULL"#,
+               WHERE id = $1 AND public_id = $7 AND auto_rotation IS NOT NULL"#,
             asset_id,
             turned.public_id,
             turned.format,
             turned.byte_size,
             turned.width,
-            turned.height
+            turned.height,
+            row.public_id
         )
         .execute(&mut *tx)
         .await?;
 
         if updated.rows_affected() == 0 {
-            let _ = self
-                .cloudinary
-                .destroy(&turned.public_id, ResourceType::Image)
-                .await;
+            self.destroy_copy(&turned.public_id).await;
             return Err(AppError::bad_request("Rotation was already reverted."));
         }
 
         // If already attached to a task or note, notify open views in the group.
-        let attached_to_item = sqlx::query_scalar!(
-            r#"SELECT EXISTS(
-                   SELECT 1 FROM item_attachments ia
-                   JOIN items i ON i.id = ia.item_id
-                   WHERE ia.asset_id = $1 AND i.tenant_id = $2
-               ) AS "attached!""#,
+        let attached = sqlx::query!(
+            r#"SELECT EXISTS (
+                          SELECT 1 FROM item_attachments ia
+                          JOIN items i ON i.id = ia.item_id
+                          WHERE ia.asset_id = $1 AND i.tenant_id = $2
+                      ) AS "to_task!",
+                      EXISTS (
+                          SELECT 1 FROM note_attachments na
+                          JOIN notes n ON n.id = na.note_id
+                          WHERE na.asset_id = $1 AND n.tenant_id = $2
+                      ) AS "to_note!""#,
             asset_id,
             tenant_id
         )
         .fetch_one(&mut *tx)
         .await?;
-
-        let attached_to_note = sqlx::query_scalar!(
-            r#"SELECT EXISTS(
-                   SELECT 1 FROM note_attachments na
-                   JOIN notes n ON n.id = na.note_id
-                   WHERE na.asset_id = $1 AND n.tenant_id = $2
-               ) AS "attached!""#,
-            asset_id,
-            tenant_id
+        let shown_in = [
+            attached.to_task.then_some(GroupTopic::Tasks),
+            attached.to_note.then_some(GroupTopic::Notes),
+        ];
+        publish(
+            &mut *tx,
+            shown_in
+                .into_iter()
+                .flatten()
+                .map(|topic| Notice::group(tenant_id, topic)),
         )
-        .fetch_one(&mut *tx)
         .await?;
-
-        let mut notices = Vec::new();
-        if attached_to_item {
-            notices.push(Notice::group(tenant_id, GroupTopic::Tasks));
-        }
-        if attached_to_note {
-            notices.push(Notice::group(tenant_id, GroupTopic::Notes));
-        }
-        if !notices.is_empty() {
-            publish(&mut *tx, notices).await?;
-        }
         tx.commit().await?;
 
-        if let Err(err) = self
-            .cloudinary
-            .destroy(&row.public_id, ResourceType::Image)
-            .await
-        {
-            tracing::warn!(
-                public_id = row.public_id,
-                "Failed to delete rotated asset copy: {err}"
-            );
-        }
-
-        let file = stored_file::load(&self.db, &[asset_id])
-            .await?
-            .remove(&asset_id)
-            .ok_or_else(|| AppError::internal("A stored upload vanished"))?;
-
-        Ok(UploadDto {
-            id: asset_id,
-            file: file.to_dto(&self.cloudinary),
-            scan: UploadScanDto::default(),
-        })
+        self.destroy_copy(&row.public_id).await;
+        self.upload_dto(asset_id, UploadScanDto::default()).await
     }
 
     /// Turns an image that is still waiting in a form clockwise by `turn`,
@@ -699,34 +636,35 @@ impl AssetService {
         .execute(&self.db)
         .await?;
 
-        let replaced = if updated.rows_affected() == 0 {
-            &turned.public_id
-        } else {
-            &row.public_id
-        };
-        if let Err(err) = self.cloudinary.destroy(replaced, ResourceType::Image).await {
-            tracing::warn!(
-                public_id = replaced,
-                "Failed to delete turned image copy: {err}"
-            );
-        }
         if updated.rows_affected() == 0 {
+            self.destroy_copy(&turned.public_id).await;
             return Err(AppError::UploadUnavailable);
         }
 
-        let file = stored_file::load(&self.db, &[asset_id])
-            .await?
-            .remove(&asset_id)
-            .ok_or_else(|| AppError::internal("A stored upload vanished"))?;
-
-        Ok(UploadDto {
-            id: asset_id,
-            file: file.to_dto(&self.cloudinary),
-            scan: UploadScanDto {
+        self.destroy_copy(&row.public_id).await;
+        self.upload_dto(
+            asset_id,
+            UploadScanDto {
                 rotated_by: Some(turn.degrees()),
                 ..UploadScanDto::default()
             },
-        })
+        )
+        .await
+    }
+
+    /// Deletes a copy of an image that no upload shows. One that stays behind
+    /// only takes up space.
+    async fn destroy_copy(&self, public_id: &str) {
+        if let Err(err) = self
+            .cloudinary
+            .destroy(public_id, ResourceType::Image)
+            .await
+        {
+            tracing::warn!(
+                public_id,
+                "Failed to delete a copy of a turned image: {err}"
+            );
+        }
     }
 
     /// Stores a copy of an image turned clockwise by `turn` under a fresh
@@ -744,10 +682,7 @@ impl AssetService {
             .await
             .map_err(|e| AppError::internal(format!("Failed to download image to turn: {e}")))?;
 
-        let turned = image::run_image_work(move || image::rotate(&original_bytes, turn))
-            .await
-            .map_err(|e| AppError::internal(format!("Rotating image failed: {e}")))?
-            .ok_or(AppError::UnsupportedFile)?;
+        let turned = turned(original_bytes, turn).await?;
 
         let new_public_id = AssetFolder::Tasks.new_public_id(None);
         let byte_size = i64::try_from(turned.bytes.len())
@@ -844,13 +779,9 @@ impl AssetService {
             .store(Some(uploader), exempt_from_quota, picture)
             .await?;
 
-        if let PolicyVerdict::AutoReport { probability } = policy
-            && let Err(err) = self
-                .reports
-                .report_automatic_media(stored.id, None, uploader, None, probability)
-                .await
-        {
-            tracing::warn!(id = %stored.id, "Failed to file automatic media report: {err}");
+        if let PolicyVerdict::AutoReport { probability } = policy {
+            self.report_automatically(stored.id, None, uploader, None, probability)
+                .await;
         }
 
         Ok(AvatarUploadDto {

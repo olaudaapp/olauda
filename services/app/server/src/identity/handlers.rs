@@ -1,4 +1,8 @@
-use super::{dto::*, users, web_session};
+use super::{
+    dto::*,
+    users,
+    web_session::{self, host_cookie, random_token},
+};
 use crate::{
     common::{
         client::ClientInfo,
@@ -383,21 +387,9 @@ pub async fn get_me(
 }
 
 fn login_cookie(value: String) -> Cookie<'static> {
-    let mut c = Cookie::new(LOGIN_COOKIE, value);
-    c.set_http_only(true);
-    c.set_secure(true);
-    c.set_path("/");
     // Lax: the browser comes back from the authorization server with a
     // top-level navigation.
-    c.set_same_site(SameSite::Lax);
-    c.set_max_age(cookie::time::Duration::seconds(
-        chrono_ttl(WEB_LOGIN_TTL).num_seconds(),
-    ));
-    c
-}
-
-fn random_token() -> String {
-    BASE64_URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>())
+    host_cookie(LOGIN_COOKIE, value, WEB_LOGIN_TTL, SameSite::Lax)
 }
 
 /// A path within the app; anything that could lead elsewhere (`//host`,

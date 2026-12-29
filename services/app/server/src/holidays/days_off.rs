@@ -6,20 +6,20 @@ use super::{
         DayOffDto, DaysOffDto, HolidayDto, LocalizedNameDto, RegionHolidayDto, SaveDayOffDto,
         SetHolidayDto,
     },
-    handlers::HOLIDAY_YEARS_AROUND_NOW,
-    service::HolidayService,
+    service::{HolidayService, is_near_year},
 };
 use crate::{
+    activity_log::record_activity,
     common::{
         names::{DAY_OFF_NAME_MAX_CHARS, DisplayName},
         open_holidays::HolidayKind,
     },
     error::{AppError, AppResult},
     realtime::event::{GroupTopic, Notice, publish},
+    schedule::service::today_at_school,
 };
 use chrono::{Datelike, NaiveDate, Utc};
 use serde_json::json;
-use sqlx::PgConnection;
 use uuid::Uuid;
 
 /// What tells the holidays of a region apart: no two of a kind are listed for
@@ -77,7 +77,7 @@ pub fn ensure_near_and_in_order(
     last: NaiveDate,
     this_year: i32,
 ) -> AppResult<()> {
-    let is_near = |date: NaiveDate| (date.year() - this_year).abs() <= HOLIDAY_YEARS_AROUND_NOW;
+    let is_near = |date: NaiveDate| is_near_year(date.year(), this_year);
     if first > last {
         return Err(AppError::bad_request("The days end before they start."));
     }
@@ -120,31 +120,9 @@ fn region_holidays_from(
     upcoming
 }
 
-async fn record_activity(
-    db: &mut PgConnection,
-    user_id: Uuid,
-    kind: &str,
-    meta: serde_json::Value,
-) -> AppResult<()> {
-    sqlx::query!(
-        r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
-        user_id,
-        kind,
-        meta
-    )
-    .execute(db)
-    .await?;
-    Ok(())
-}
-
 impl HolidayService {
     pub async fn days_off(&self, tenant_id: Uuid) -> AppResult<DaysOffDto> {
-        let today = sqlx::query_scalar!(
-            r#"SELECT (now() AT TIME ZONE time_zone)::date AS "today!" FROM groups WHERE id = $1"#,
-            tenant_id
-        )
-        .fetch_one(&self.db)
-        .await?;
+        let today = today_at_school(&self.db, tenant_id).await?;
         let next_year = today.year() + 1;
 
         let (added, ignored, holidays, holidays_next_year) = tokio::try_join!(
@@ -187,7 +165,7 @@ impl HolidayService {
         .await?;
 
         record_activity(
-            &mut tx,
+            &mut *tx,
             user_id,
             "schedule:day_off:create",
             json!({ "tenantId": tenant_id, "name": day_off.name }),
@@ -225,7 +203,7 @@ impl HolidayService {
         }
 
         record_activity(
-            &mut tx,
+            &mut *tx,
             user_id,
             "schedule:day_off:update",
             json!({ "tenantId": tenant_id, "name": name.as_str() }),
@@ -250,7 +228,7 @@ impl HolidayService {
         .ok_or_else(|| AppError::not_found("Day off not found."))?;
 
         record_activity(
-            &mut tx,
+            &mut *tx,
             user_id,
             "schedule:day_off:delete",
             json!({ "tenantId": tenant_id, "name": name }),
@@ -272,8 +250,7 @@ impl HolidayService {
     ) -> AppResult<()> {
         let key = HolidayKey::from(dto);
         if !dto.applies {
-            let is_known = (dto.start_date.year() - Utc::now().year()).abs()
-                <= HOLIDAY_YEARS_AROUND_NOW
+            let is_known = is_near_year(dto.start_date.year(), Utc::now().year())
                 && self
                     .region_holidays(tenant_id, dto.start_date.year())
                     .await?
@@ -311,7 +288,7 @@ impl HolidayService {
         }
 
         record_activity(
-            &mut tx,
+            &mut *tx,
             user_id,
             if dto.applies {
                 "schedule:holiday:turn_on"

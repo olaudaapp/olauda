@@ -11,7 +11,6 @@ use crate::{
     error::AppResult,
     items::attachments::AttachmentDto,
     reports::service::{REASON_MAX_CHARS, Reporter, ReportsService},
-    require_permission,
     state::AppState,
 };
 use axum::{
@@ -71,7 +70,7 @@ pub async fn create_note(
     tc: TenantContext,
     ValidatedJson(dto): ValidatedJson<CreateNoteDto>,
 ) -> AppResult<(StatusCode, Json<CreatedDto>)> {
-    require_permission!(tc, Permission::CreateNotes);
+    tc.require(Permission::CreateNotes)?;
 
     let id = NotesService::from_state(&s)
         .create_note(tc.tenant_id, ContentActor::from_context(&tc)?, &dto)
@@ -136,7 +135,7 @@ pub async fn add_note_attachment(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<AddNoteAttachmentDto>,
 ) -> AppResult<(StatusCode, Json<AttachmentDto>)> {
-    require_permission!(tc, Permission::CreateNotes);
+    tc.require(Permission::CreateNotes)?;
 
     let attachment = NotesService::from_state(&s)
         .add_attachment(

@@ -280,15 +280,20 @@ impl SharesService {
 
     pub async fn link_preview(&self, token: &LinkToken) -> AppResult<LinkPreview> {
         let share = self.require_open(token).await?;
-        let due_day = sqlx::query_scalar!(
-            r#"SELECT (i.due_date AT TIME ZONE g.time_zone)::date AS "due_day!"
-               FROM items i
-               JOIN groups g ON g.id = i.tenant_id
-               WHERE i.id = $1"#,
-            share.target.task_id()
-        )
-        .fetch_optional(&self.db)
-        .await?;
+        let due_day = match share.target.task_id() {
+            Some(task_id) => {
+                sqlx::query_scalar!(
+                    r#"SELECT (i.due_date AT TIME ZONE g.time_zone)::date AS "due_day!"
+                       FROM items i
+                       JOIN groups g ON g.id = i.tenant_id
+                       WHERE i.id = $1"#,
+                    task_id
+                )
+                .fetch_optional(&self.db)
+                .await?
+            }
+            None => None,
+        };
         let (title, description) = summary(share.content, due_day, share.locale);
 
         Ok(LinkPreview {

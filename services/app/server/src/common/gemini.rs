@@ -8,8 +8,9 @@
 //! [`Gemini::classifier_configured`] or [`Gemini::generation_configured`] and
 //! fall back to local behavior rather than failing core operations.
 
+use crate::error::{AppError, ErrorCode};
 use base64::{Engine, engine::general_purpose::STANDARD as BASE64};
-use reqwest::{Client, StatusCode};
+use reqwest::{Client, RequestBuilder, Response, StatusCode};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
     collections::{BTreeMap, HashMap},
@@ -18,7 +19,7 @@ use std::{
 };
 
 pub const DECISION_MODEL: &str = "gemini-decision-2";
-pub const HELIUM_MODEL: &str = "gemini-helium";
+const HELIUM_MODEL: &str = "gemini-helium";
 /// Used only when `gemini-helium` returns persistent 503 high-demand errors.
 const HELIUM_FALLBACK_MODEL: &str = "gemini-3.8-flash";
 
@@ -32,7 +33,8 @@ const STREAM_IDLE_TIMEOUT: Duration = Duration::from_secs(180);
 /// Overrides the shared client's short timeout for the stream's whole body;
 /// only a stream that keeps sending data runs this long.
 const STREAM_MAX_DURATION: Duration = Duration::from_secs(10 * 60);
-const INTERACTION_MAX_ATTEMPTS: usize = 3;
+const HELIUM_MAX_ATTEMPTS: u32 = 3;
+const FALLBACK_MAX_ATTEMPTS: u32 = 2;
 const INTERACTION_RETRY_DELAY: Duration = Duration::from_millis(1200);
 
 #[derive(Debug, thiserror::Error)]
@@ -51,6 +53,19 @@ pub enum GeminiError {
     StreamStalled(Duration),
     #[error("Gemini stream failed: {0}")]
     StreamFailed(String),
+}
+
+impl GeminiError {
+    /// The failure as clients learn of it; `message` says what did not work.
+    pub fn into_app_error(self, message: &'static str) -> AppError {
+        match self {
+            Self::NotConfigured => AppError::gemini_not_configured(),
+            _ => AppError::Upstream {
+                code: ErrorCode::GeminiUnreachable,
+                message,
+            },
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -135,211 +150,139 @@ impl Gemini {
         Ok(response.json().await?)
     }
 
-    /// Runs a stateless interaction (`POST /v1beta/interactions`) with `model`
-    /// constrained to a JSON Schema and parses the resulting model output.
+    /// Runs a stateless interaction (`POST /v1beta/interactions`) constrained to
+    /// a JSON Schema and parses the resulting model output.
     pub async fn interact_json<T: DeserializeOwned>(
         &self,
-        model: &'static str,
         input: Vec<InputContent>,
-        system_instruction: Option<&str>,
-        thinking_level: Option<&str>,
+        system_instruction: &str,
+        thinking_level: &str,
         schema: serde_json::Value,
     ) -> Result<T, GeminiError> {
-        let models: &[&'static str] = &[model, HELIUM_FALLBACK_MODEL];
-        let text = self
-            .run_interaction(
-                models,
-                input,
-                system_instruction,
-                thinking_level,
-                Some(TextResponseFormat {
-                    kind: "text",
-                    mime_type: "application/json",
-                    schema,
-                }),
-            )
+        let response_format = TextResponseFormat {
+            kind: "text",
+            mime_type: "application/json",
+            schema,
+        };
+        let (input, response_format) = (&input, &response_format);
+        let response = self
+            .send_with_fallback(|model| async move {
+                let interaction = CreateInteractionRequest {
+                    model,
+                    input,
+                    system_instruction,
+                    store: false,
+                    stream: None,
+                    generation_config: GenerationConfig::of(model, thinking_level),
+                    response_format: Some(response_format),
+                };
+                let request = self
+                    .interaction_request("interactions", &interaction)
+                    .timeout(INTERACTION_TIMEOUT);
+                Ok(request.send().await?)
+            })
             .await?;
+
+        let interaction: InteractionResponse = response.json().await?;
+        let text = interaction.output_text().ok_or(GeminiError::EmptyOutput)?;
         Ok(serde_json::from_str(&text)?)
     }
 
-    /// Runs a stateless `gemini-helium` interaction returning a channel of
-    /// incremental text deltas (`POST /v1beta/interactions?alt=sse`, `stream: true`).
-    /// Falls back to `gemini-3.8-flash` on persistent `503` or `429` responses.
+    /// Runs a stateless interaction returning a channel of incremental text
+    /// deltas (`POST /v1beta/interactions?alt=sse`, `stream: true`).
     pub async fn interact_text_stream(
         &self,
         input: Vec<InputContent>,
-        system_instruction: Option<&str>,
-        thinking_level: Option<&str>,
+        system_instruction: &str,
+        thinking_level: &str,
     ) -> Result<tokio::sync::mpsc::Receiver<Result<String, GeminiError>>, GeminiError> {
-        if !self.generation_configured() {
-            return Err(GeminiError::NotConfigured);
-        }
-
-        let url = format!("{}/v1beta/interactions?alt=sse", self.0.base_url);
-
-        let mut last_status = StatusCode::SERVICE_UNAVAILABLE;
-        let mut last_body = String::new();
-
-        for model in [HELIUM_MODEL, HELIUM_FALLBACK_MODEL] {
-            let generation_config =
-                thinking_level_for_model(model, thinking_level).map(|level| GenerationConfig {
-                    thinking_level: level,
-                });
-            let payload = CreateInteractionRequest {
-                model,
-                input: &input,
-                system_instruction,
-                store: false,
-                stream: Some(true),
-                generation_config: generation_config.as_ref(),
-                response_format: None,
-            };
-
-            let max_attempts = if model == HELIUM_MODEL {
-                INTERACTION_MAX_ATTEMPTS
-            } else {
-                2
-            };
-
-            for attempt in 1..=max_attempts {
+        let input = &input;
+        let response = self
+            .send_with_fallback(|model| async move {
+                let interaction = CreateInteractionRequest {
+                    model,
+                    input,
+                    system_instruction,
+                    store: false,
+                    stream: Some(true),
+                    generation_config: GenerationConfig::of(model, thinking_level),
+                    response_format: None,
+                };
                 let request = self
-                    .0
-                    .http
-                    .post(&url)
+                    .interaction_request("interactions?alt=sse", &interaction)
                     .timeout(STREAM_MAX_DURATION)
-                    .header("x-goog-api-key", &self.0.generation_key)
-                    .header("Accept", "text/event-stream")
-                    .header("Api-Revision", INTERACTIONS_API_REVISION)
-                    .json(&payload)
-                    .send();
-                let response = tokio::time::timeout(INTERACTION_TIMEOUT, request)
+                    .header("Accept", "text/event-stream");
+                tokio::time::timeout(INTERACTION_TIMEOUT, request.send())
                     .await
-                    .map_err(|_| GeminiError::StreamStalled(INTERACTION_TIMEOUT))??;
+                    .map_err(|_| GeminiError::StreamStalled(INTERACTION_TIMEOUT))?
+                    .map_err(GeminiError::from)
+            })
+            .await?;
 
-                let status = response.status();
-                if status.is_success() {
-                    let (tx, rx) = tokio::sync::mpsc::channel(32);
-                    tokio::spawn(forward_interaction_sse(response, tx));
-                    return Ok(rx);
-                }
-
-                let body = response.text().await.unwrap_or_default();
-                if status == StatusCode::SERVICE_UNAVAILABLE
-                    || status == StatusCode::TOO_MANY_REQUESTS
-                {
-                    last_status = status;
-                    last_body = body;
-                    if status == StatusCode::SERVICE_UNAVAILABLE && attempt < max_attempts {
-                        tokio::time::sleep(INTERACTION_RETRY_DELAY * attempt as u32).await;
-                        continue;
-                    }
-                    if model == HELIUM_MODEL {
-                        tracing::warn!(
-                            "gemini-helium stream returned {status}; falling back to {HELIUM_FALLBACK_MODEL}"
-                        );
-                    }
-                    break;
-                }
-
-                return Err(GeminiError::Status { status, body });
-            }
-        }
-
-        Err(GeminiError::Status {
-            status: last_status,
-            body: last_body,
-        })
+        let (tx, rx) = tokio::sync::mpsc::channel(32);
+        tokio::spawn(forward_interaction_sse(response, tx));
+        Ok(rx)
     }
 
-    async fn run_interaction(
+    fn interaction_request(
         &self,
-        models: &[&'static str],
-        input: Vec<InputContent>,
-        system_instruction: Option<&str>,
-        thinking_level: Option<&str>,
-        response_format: Option<TextResponseFormat>,
-    ) -> Result<String, GeminiError> {
+        path: &str,
+        interaction: &CreateInteractionRequest<'_>,
+    ) -> RequestBuilder {
+        self.0
+            .http
+            .post(format!("{}/v1beta/{path}", self.0.base_url))
+            .header("x-goog-api-key", &self.0.generation_key)
+            .header("Api-Revision", INTERACTIONS_API_REVISION)
+            .json(interaction)
+    }
+
+    /// The first answer that is no refusal: from `gemini-helium`, asked again
+    /// while it is overloaded, or else from its fallback.
+    async fn send_with_fallback<F>(
+        &self,
+        send: impl Fn(&'static str) -> F,
+    ) -> Result<Response, GeminiError>
+    where
+        F: Future<Output = Result<Response, GeminiError>>,
+    {
         if !self.generation_configured() {
             return Err(GeminiError::NotConfigured);
         }
 
-        let url = format!("{}/v1beta/interactions", self.0.base_url);
-
-        let mut last_status = StatusCode::SERVICE_UNAVAILABLE;
-        let mut last_body = String::new();
-
-        for (index, &model) in models.iter().enumerate() {
-            let generation_config =
-                thinking_level_for_model(model, thinking_level).map(|level| GenerationConfig {
-                    thinking_level: level,
-                });
-            let payload = CreateInteractionRequest {
-                model,
-                input: &input,
-                system_instruction,
-                store: false,
-                stream: None,
-                generation_config: generation_config.as_ref(),
-                response_format: response_format.as_ref(),
-            };
-
-            let max_attempts = if index == 0 {
-                INTERACTION_MAX_ATTEMPTS
-            } else {
-                2
-            };
-
+        let mut refusal = (StatusCode::SERVICE_UNAVAILABLE, String::new());
+        for (model, max_attempts) in [
+            (HELIUM_MODEL, HELIUM_MAX_ATTEMPTS),
+            (HELIUM_FALLBACK_MODEL, FALLBACK_MAX_ATTEMPTS),
+        ] {
             for attempt in 1..=max_attempts {
-                let response = self
-                    .0
-                    .http
-                    .post(&url)
-                    .timeout(INTERACTION_TIMEOUT)
-                    .header("x-goog-api-key", &self.0.generation_key)
-                    .header("Api-Revision", INTERACTIONS_API_REVISION)
-                    .json(&payload)
-                    .send()
-                    .await?;
-
+                let response = send(model).await?;
                 let status = response.status();
                 if status.is_success() {
-                    let interaction: InteractionResponse = response.json().await?;
-                    return interaction.output_text().ok_or(GeminiError::EmptyOutput);
+                    return Ok(response);
                 }
 
                 let body = response.text().await.unwrap_or_default();
-                if status == StatusCode::SERVICE_UNAVAILABLE
-                    || status == StatusCode::TOO_MANY_REQUESTS
-                {
-                    last_status = status;
-                    last_body = body;
-                    if status == StatusCode::SERVICE_UNAVAILABLE && attempt < max_attempts {
-                        tokio::time::sleep(INTERACTION_RETRY_DELAY * attempt as u32).await;
-                        continue;
-                    }
-                    if let Some(&fallback) = models.get(index + 1) {
-                        tracing::warn!("{model} returned {status}; falling back to {fallback}");
-                    }
+                let is_overloaded = status == StatusCode::SERVICE_UNAVAILABLE;
+                if !is_overloaded && status != StatusCode::TOO_MANY_REQUESTS {
+                    return Err(GeminiError::Status { status, body });
+                }
+                refusal = (status, body);
+                if !is_overloaded || attempt == max_attempts {
                     break;
                 }
-
-                return Err(GeminiError::Status { status, body });
+                tokio::time::sleep(INTERACTION_RETRY_DELAY * attempt).await;
+            }
+            if model == HELIUM_MODEL {
+                let status = refusal.0;
+                tracing::warn!(
+                    "{model} returned {status}; falling back to {HELIUM_FALLBACK_MODEL}"
+                );
             }
         }
 
-        Err(GeminiError::Status {
-            status: last_status,
-            body: last_body,
-        })
-    }
-}
-
-fn thinking_level_for_model<'a>(model: &str, level: Option<&'a str>) -> Option<&'a str> {
-    // gemini-3.8-flash rejects `minimal`; downgrade to its lowest supported level.
-    if model == HELIUM_FALLBACK_MODEL && level == Some("minimal") {
-        Some("low")
-    } else {
-        level
+        let (status, body) = refusal;
+        Err(GeminiError::Status { status, body })
     }
 }
 
@@ -528,17 +471,26 @@ struct GenerationConfig<'a> {
     thinking_level: &'a str,
 }
 
+impl<'a> GenerationConfig<'a> {
+    /// `gemini-3.8-flash` rejects `minimal`, so it gets its lowest level instead.
+    fn of(model: &str, thinking_level: &'a str) -> Self {
+        let thinking_level = match thinking_level {
+            "minimal" if model == HELIUM_FALLBACK_MODEL => "low",
+            level => level,
+        };
+        Self { thinking_level }
+    }
+}
+
 #[derive(Serialize)]
 struct CreateInteractionRequest<'a> {
     model: &'static str,
     input: &'a [InputContent],
-    #[serde(skip_serializing_if = "Option::is_none")]
-    system_instruction: Option<&'a str>,
+    system_instruction: &'a str,
     store: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     stream: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    generation_config: Option<&'a GenerationConfig<'a>>,
+    generation_config: GenerationConfig<'a>,
     #[serde(skip_serializing_if = "Option::is_none")]
     response_format: Option<&'a TextResponseFormat>,
 }
@@ -823,18 +775,10 @@ mod tests {
 
     #[test]
     fn downgrades_minimal_thinking_for_helium_fallback_model() {
-        assert_eq!(
-            thinking_level_for_model(HELIUM_MODEL, Some("minimal")),
-            Some("minimal")
-        );
-        assert_eq!(
-            thinking_level_for_model(HELIUM_FALLBACK_MODEL, Some("minimal")),
-            Some("low")
-        );
-        assert_eq!(
-            thinking_level_for_model(HELIUM_FALLBACK_MODEL, Some("low")),
-            Some("low")
-        );
-        assert_eq!(thinking_level_for_model(HELIUM_FALLBACK_MODEL, None), None);
+        let level = |model, level| GenerationConfig::of(model, level).thinking_level;
+
+        assert_eq!(level(HELIUM_MODEL, "minimal"), "minimal");
+        assert_eq!(level(HELIUM_FALLBACK_MODEL, "minimal"), "low");
+        assert_eq!(level(HELIUM_FALLBACK_MODEL, "low"), "low");
     }
 }

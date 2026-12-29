@@ -4,7 +4,7 @@ use super::{
         CalendarFeedDto, ImportScheduleQuery, ImportedScheduleDto, SaveShortDaysDto, ScheduleDto,
         ScheduleSubsQuery, ShortDaysDto, SubjectDto, SubstitutionDto, TimetablesDto,
     },
-    import,
+    import::{self, ProvisionedOutcome},
     service::ScheduleService,
 };
 use crate::{
@@ -13,9 +13,8 @@ use crate::{
         client::ClientInfo, extractors::TenantContext, group_type::GroupType, path_params::IdPath,
         permission::Permission,
     },
-    error::{AppError, AppResult, ErrorCode},
+    error::{AppError, AppResult},
     group::admin::service::GroupAdminService,
-    require_permission,
     state::AppState,
 };
 use axum::{
@@ -116,7 +115,7 @@ pub async fn add_short_days(
     tc: TenantContext,
     Json(dto): Json<SaveShortDaysDto>,
 ) -> AppResult<(StatusCode, Json<ShortDaysDto>)> {
-    require_permission!(tc, Permission::ManageScheduleChanges);
+    tc.require(Permission::ManageScheduleChanges)?;
 
     let days = ScheduleService::from_state(&s)
         .add_short_days(tc.tenant_id, tc.user.user_id, &dto)
@@ -139,7 +138,7 @@ pub async fn update_short_days(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<SaveShortDaysDto>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ManageScheduleChanges);
+    tc.require(Permission::ManageScheduleChanges)?;
 
     ScheduleService::from_state(&s)
         .update_short_days(tc.tenant_id, tc.user.user_id, id, &dto)
@@ -160,7 +159,7 @@ pub async fn delete_short_days(
     tc: TenantContext,
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ManageScheduleChanges);
+    tc.require(Permission::ManageScheduleChanges)?;
 
     ScheduleService::from_state(&s)
         .delete_short_days(tc.tenant_id, tc.user.user_id, id)
@@ -274,7 +273,7 @@ pub async fn import_schedule_image(
     Query(query): Query<ImportScheduleQuery>,
     multipart: Multipart,
 ) -> AppResult<Json<ImportedScheduleDto>> {
-    require_permission!(tc, Permission::EditSchedule);
+    tc.require(Permission::EditSchedule)?;
     tc.ai_processing.require()?;
     let bytes = ReceivedFile::read(multipart).await?.into_bytes();
 
@@ -284,10 +283,7 @@ pub async fn import_schedule_image(
         .ok_or(AppError::UnsupportedFile)?;
 
     if !s.gemini.generation_configured() {
-        return Err(AppError::Upstream {
-            code: ErrorCode::GeminiNotConfigured,
-            message: "Gemini API key is not configured.",
-        });
+        return Err(AppError::gemini_not_configured());
     }
 
     // Rate-limit non-superadmins before calling the paid `gemini-helium` model.
@@ -305,7 +301,7 @@ pub async fn import_schedule_image(
     )
     .fetch_optional(&s.db)
     .await?
-    .ok_or_else(|| AppError::not_found("Group not found."))?;
+    .ok_or_else(AppError::group_not_found)?;
 
     let schedule_service = ScheduleService::from_state(&s);
     let (timetables, existing_subjects) = tokio::try_join!(
@@ -329,88 +325,23 @@ pub async fn import_schedule_image(
 
     let plan = import::plan_provisioning(&raw, group.group_type, &existing_subjects);
 
-    let mut created_subjects = Vec::new();
-    let mut created_courses = 0usize;
-
-    let all_subjects = if tc.can(Permission::EditSubjectsCourses)
-        && (!plan.new_subjects.is_empty() || !plan.courses_for_existing.is_empty())
-    {
-        let admin_service = GroupAdminService::from_state(&s);
-
-        for planned_subject in &plan.new_subjects {
-            match admin_service
-                .create_subject(
-                    tc.tenant_id,
-                    tc.user.user_id,
-                    &planned_subject.name,
-                    Some(planned_subject.category),
-                    false,
-                )
-                .await
-            {
-                Ok(subject) => {
-                    created_subjects.push(subject.name.clone());
-                    for course in &planned_subject.courses {
-                        match admin_service
-                            .create_course(
-                                tc.tenant_id,
-                                tc.user.user_id,
-                                subject.id,
-                                &course.name,
-                                course.course_type,
-                            )
-                            .await
-                        {
-                            Ok(_) => created_courses += 1,
-                            Err(AppError::NameTaken(_)) => {}
-                            Err(err) => {
-                                tracing::warn!("Skipping imported course: {err}");
-                            }
-                        }
-                    }
-                }
-                Err(AppError::NameTaken(_)) => {}
-                Err(err) => {
-                    tracing::warn!("Skipping imported subject: {err}");
-                }
-            }
-        }
-
-        for planned_course in &plan.courses_for_existing {
-            match admin_service
-                .create_course(
-                    tc.tenant_id,
-                    tc.user.user_id,
-                    planned_course.subject_id,
-                    &planned_course.name,
-                    planned_course.course_type,
-                )
-                .await
-            {
-                Ok(_) => created_courses += 1,
-                Err(AppError::NameTaken(_)) => {}
-                Err(err) => {
-                    tracing::warn!("Skipping imported course for existing subject: {err}");
-                }
-            }
-        }
-
-        Some(schedule_service.get_subjects(tc.tenant_id).await?)
+    let has_plans = !plan.new_subjects.is_empty() || !plan.courses_for_existing.is_empty();
+    let (outcome, all_subjects) = if has_plans && tc.can(Permission::EditSubjectsCourses) {
+        let outcome = GroupAdminService::from_state(&s)
+            .provision(tc.tenant_id, tc.user.user_id, &plan)
+            .await;
+        (outcome, schedule_service.get_subjects(tc.tenant_id).await?)
     } else {
-        None
+        (ProvisionedOutcome::default(), existing_subjects)
     };
-    let all_subjects = all_subjects.as_deref().unwrap_or(&existing_subjects);
 
     let imported = import::finalize(
         &raw,
         group.dalton_enabled,
         config,
-        all_subjects,
+        &all_subjects,
         &plan,
-        import::ProvisionedOutcome {
-            created_subjects,
-            created_courses,
-        },
+        outcome,
     );
 
     Ok(Json(imported))

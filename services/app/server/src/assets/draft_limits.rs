@@ -4,7 +4,7 @@
 //! get enough for a busy school day, while scripts cannot burn the
 //! API quota. Superadmins bypass these limits.
 
-use crate::common::generation_limits::{Budget, GenerationLimits};
+use crate::common::{generation_limits::GenerationLimits, keyed_limiter::Budget};
 use std::time::Duration;
 
 /// Covers every lesson of a long day uploaded in one sitting, plus up to 48

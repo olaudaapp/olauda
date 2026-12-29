@@ -17,6 +17,14 @@ use sqlx::PgPool;
 use std::net::IpAddr;
 use uuid::Uuid;
 
+/// How far from this year holidays can be asked for, which bounds how many
+/// years the server keeps cached.
+const YEARS_AROUND_NOW: i32 = 2;
+
+pub fn is_near_year(year: i32, this_year: i32) -> bool {
+    (year - this_year).abs() <= YEARS_AROUND_NOW
+}
+
 pub struct HolidayService {
     pub(super) db: PgPool,
     open_holidays: OpenHolidays,
@@ -64,43 +72,32 @@ impl HolidayService {
     /// Best-effort holiday region for `ip`, checked against OpenHolidays so
     /// clients only receive valid choices. Returns `None` on any lookup error.
     pub async fn detect_region(&self, ip: Option<IpAddr>) -> DetectedHolidayRegionDto {
-        let Some(ip) = ip else {
-            return DetectedHolidayRegionDto { region: None };
+        let region = match ip {
+            Some(ip) => self.region_of(ip).await,
+            None => None,
         };
-        let Some(location) = self.geoip.lookup(ip).await else {
-            return DetectedHolidayRegionDto { region: None };
-        };
-        let Some(country_code) = location
+        DetectedHolidayRegionDto { region }
+    }
+
+    async fn region_of(&self, ip: IpAddr) -> Option<HolidayRegionDto> {
+        let location = self.geoip.lookup(ip).await?;
+        let country_code = location
             .country_code
             .as_deref()
             .map(str::trim)
-            .filter(|c| !c.is_empty())
-        else {
-            return DetectedHolidayRegionDto { region: None };
-        };
-
-        let Ok(countries) = self.open_holidays.countries().await else {
-            return DetectedHolidayRegionDto { region: None };
-        };
-        let Some(country) = countries
+            .filter(|code| !code.is_empty())?;
+        let countries = self.open_holidays.countries().await.ok()?;
+        let country = countries
             .iter()
-            .find(|c| c.code.eq_ignore_ascii_case(country_code))
-        else {
-            return DetectedHolidayRegionDto { region: None };
-        };
+            .find(|country| country.code.eq_ignore_ascii_case(country_code))?;
+        let areas = self.open_holidays.areas(&country.code).await.ok();
 
-        let subdivision = match self.open_holidays.areas(&country.code).await {
-            Ok(areas) => match_geoip_subdivision(&country.code, &areas, &location),
-            Err(_) => None,
-        };
-
-        DetectedHolidayRegionDto {
-            region: Some(HolidayRegionDto {
-                country: country.code.clone(),
-                subdivision,
-                group: None,
-            }),
-        }
+        Some(HolidayRegionDto {
+            country: country.code.clone(),
+            subdivision: areas
+                .and_then(|areas| match_geoip_subdivision(&country.code, &areas, &location)),
+            group: None,
+        })
     }
 
     /// The region, once OpenHolidays confirms it knows each of its places.
@@ -159,11 +156,8 @@ impl HolidayService {
         for year in first.year()..=last.year() {
             for holiday in self.group_holidays(tenant_id, year).await? {
                 // A run across the new year is listed in both years.
-                let listed = found.iter().any(|known| {
-                    known.start_date == holiday.start_date
-                        && known.end_date == holiday.end_date
-                        && known.kind == holiday.kind
-                });
+                let key = HolidayKey::from(&holiday);
+                let listed = found.iter().any(|known| HolidayKey::from(known) == key);
                 if !listed && holiday.start_date <= last && first <= holiday.end_date {
                     found.push(holiday);
                 }

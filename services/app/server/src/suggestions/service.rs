@@ -12,6 +12,7 @@ use super::{
     },
 };
 use crate::{
+    activity_log::record_activity,
     common::{
         extractors::TenantContext,
         role::{MemberRole, Role},
@@ -23,13 +24,13 @@ use crate::{
     schedule::{
         dto::SubstitutionDto,
         service::{GroupSchedule, ScheduleService},
-        timetable::{monday_of, weeks_between},
+        timetable::weeks_between,
     },
     state::AppState,
 };
-use chrono::{DateTime, Datelike, Days, NaiveDate, NaiveDateTime, NaiveTime, Utc};
+use chrono::{DateTime, Days, NaiveDate, NaiveDateTime, NaiveTime, Utc};
 use sqlx::PgPool;
-use std::collections::{BTreeSet, HashSet};
+use std::collections::HashSet;
 use uuid::Uuid;
 
 /// After this many questions dismissed in a row, the member is not asked
@@ -426,12 +427,7 @@ impl SuggestionService {
             .execute(&mut *tx)
             .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type) VALUES ($1, 'profile:suggestions:reset')"#,
-            user_id
-        )
-        .execute(&mut *tx)
-        .await?;
+        record_activity(&mut *tx, user_id, "profile:suggestions:reset", None).await?;
 
         publish(&mut *tx, [Notice::account(user_id, AccountTopic::Profile)]).await?;
         tx.commit().await?;
@@ -502,10 +498,7 @@ impl SuggestionService {
         .await?;
 
         Ok(Member {
-            role: row
-                .role_id
-                .and_then(|id| Role::from_db_id(i64::from(id)))
-                .map(|role| MemberRole::resolve(role, row.is_owner)),
+            role: member_role(row.role_id, row.is_owner),
             now: row.now,
             subjects_with_courses: row.subjects_with_courses,
             dismissed_in_a_row: row.dismissed_in_a_row,
@@ -543,38 +536,21 @@ impl SuggestionService {
     ) -> AppResult<Schedule> {
         let (regular, subs, holidays) = tokio::join!(
             self.schedules.group_schedule(tenant_id),
-            self.schedules.get_subs(
-                tenant_id,
-                weeks_between(monday_of(first_day), monday_of(last_day))
-            ),
-            self.holidays_between(tenant_id, first_day, last_day),
+            self.schedules
+                .get_subs(tenant_id, weeks_between(first_day, last_day)),
+            self.holidays
+                .group_holidays_between(tenant_id, first_day, last_day),
         );
 
         Ok(Schedule {
             regular: regular?,
             subs: subs?,
-            holidays,
-        })
-    }
-
-    async fn holidays_between(
-        &self,
-        tenant_id: Uuid,
-        first: NaiveDate,
-        last: NaiveDate,
-    ) -> Option<Vec<HolidayDto>> {
-        let years: BTreeSet<i32> = [first.year(), last.year()].into();
-        let mut found = Vec::new();
-        for year in years {
-            match self.holidays.group_holidays(tenant_id, year).await {
-                Ok(holidays) => found.extend(holidays),
-                Err(error) => {
+            holidays: holidays
+                .inspect_err(|error| {
                     tracing::warn!("Holidays not looked up for suggestions: {error}");
-                    return None;
-                }
-            }
-        }
-        Some(found)
+                })
+                .ok(),
+        })
     }
 
     /// Whether the member caught up on the day with the recap.
@@ -749,9 +725,7 @@ impl SuggestionService {
             ItemCategory::Exam.as_str(),
             &lesson_filling_exams[..] as &[&str]
         )
-        .fetch_one(&self.db)
-        .await?;
-
+        .fetch_one(&self.db);
         let answers = sqlx::query!(
             r#"SELECT a.answer = 'yes' AS "has_homework!",
                       g.owner_id = a.user_id AS "is_owner!",
@@ -778,8 +752,8 @@ impl SuggestionService {
                WHERE a.homework_lesson_id = $1 AND a.answer <> 'dismissed'"#,
             occurrence_id
         )
-        .fetch_all(&self.db)
-        .await?;
+        .fetch_all(&self.db);
+        let (lesson, answers) = tokio::try_join!(lesson, answers)?;
 
         Ok(LessonEvidence {
             homework_added: lesson.homework_added,
@@ -792,10 +766,7 @@ impl SuggestionService {
                 .into_iter()
                 .map(|answer| Answer {
                     has_homework: answer.has_homework,
-                    role: answer
-                        .role_id
-                        .and_then(|id| Role::from_db_id(i64::from(id)))
-                        .map(|role| MemberRole::resolve(role, answer.is_owner)),
+                    role: member_role(answer.role_id, answer.is_owner),
                     record: AnswerRecord {
                         matched: count(answer.matched),
                         settled: count(answer.settled),
@@ -851,6 +822,12 @@ impl SuggestionService {
         .fetch_one(&self.db)
         .await?)
     }
+}
+
+/// `None` for someone who does not belong to the group.
+fn member_role(role_id: Option<i32>, is_owner: bool) -> Option<MemberRole> {
+    let role = Role::from_db_id(i64::from(role_id?))?;
+    Some(MemberRole::resolve(role, is_owner))
 }
 
 fn question_about(

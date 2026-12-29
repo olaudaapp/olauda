@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE users\n               SET preferences = jsonb_set(\n                   preferences,\n                   '{dismissedNotices}',\n                   COALESCE(preferences->'dismissedNotices', '[]'::jsonb) || to_jsonb($2::text)\n               )\n               WHERE id = $1\n                 AND NOT COALESCE(preferences->'dismissedNotices', '[]'::jsonb) ? $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b6fcab8e8d79009e5e5360ee5d39a0480a0d79dda438c702416a95a9478e9933"
+}

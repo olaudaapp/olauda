@@ -4,6 +4,7 @@ use super::dto::{
 };
 use super::user_agent::{BrowserKind, ClientPlatform, DeviceKind};
 use crate::{
+    activity_log::record_activity,
     assets::service::{AssetPurpose, claim},
     common::{names::DisplayName, wakeup::Wakeup},
     error::{AppError, AppResult},
@@ -81,12 +82,12 @@ impl UserService {
             return Err(AppError::not_found("User not found"));
         }
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'profile:update', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "name": name.map(DisplayName::as_str), "avatarId": avatar_id })
+            "profile:update",
+            json!({ "name": name.map(DisplayName::as_str), "avatarId": avatar_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         let groups = sqlx::query_scalar!(
@@ -131,10 +132,13 @@ impl UserService {
         .await?
         .ok_or_else(|| AppError::not_found("Membership not found"))?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'profile:personalization:update', $2)"#,
-            user_id, json!({ "personalized": personalized, "groupId": tenant_id })
-        ).execute(&mut *tx).await?;
+        record_activity(
+            &mut *tx,
+            user_id,
+            "profile:personalization:update",
+            json!({ "personalized": personalized, "groupId": tenant_id }),
+        )
+        .await?;
 
         publish(
             &mut *tx,
@@ -146,10 +150,6 @@ impl UserService {
         Ok(())
     }
 
-    /// Saves the settings named in `changes` and keeps every other one. A page's
-    /// settings (`tasks`, `schedule`, ...) arrive one at a time, so they extend
-    /// the stored ones instead of replacing them. Merging inside a single
-    /// statement keeps two settings saved at once from overwriting each other.
     pub async fn update_group_notifications(
         &self,
         user_id: Uuid,
@@ -170,10 +170,13 @@ impl UserService {
         .await?
         .ok_or_else(|| AppError::not_found("Membership not found"))?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'profile:notifications:update', $2)"#,
-            user_id, json!({ "notifications": notifications, "groupId": tenant_id })
-        ).execute(&mut *tx).await?;
+        record_activity(
+            &mut *tx,
+            user_id,
+            "profile:notifications:update",
+            json!({ "notifications": notifications, "groupId": tenant_id }),
+        )
+        .await?;
 
         publish(&mut *tx, [Notice::account(user_id, AccountTopic::Groups)]).await?;
         tx.commit().await?;
@@ -181,70 +184,80 @@ impl UserService {
         Ok(())
     }
 
+    /// Saves the settings named in `changes` and keeps every other one. A page's
+    /// settings (`tasks`, `schedule`, ...) arrive one at a time, so they extend
+    /// the stored ones instead of replacing them. Merging inside a single
+    /// statement keeps two settings saved at once from overwriting each other.
     pub async fn update_preferences(
         &self,
         user_id: Uuid,
         changes: &UpdatePreferencesDto,
     ) -> AppResult<PreferencesDto> {
+        let changes = json!(changes);
+        let mut tx = self.db.begin().await?;
+
         let preferences = sqlx::query_scalar!(
-            r#"WITH updated AS (
-                   UPDATE users u
-                   SET preferences = u.preferences || COALESCE((
-                       SELECT jsonb_object_agg(
-                           change.key,
-                           CASE WHEN jsonb_typeof(change.value) = 'object'
-                                 AND jsonb_typeof(u.preferences -> change.key) = 'object'
-                                THEN (u.preferences -> change.key) || change.value
-                                ELSE change.value
-                           END)
-                       FROM jsonb_each($2::jsonb) AS change
-                   ), '{}'::jsonb)
-                   WHERE u.id = $1
-                   RETURNING u.preferences
-               ),
-               logged AS (
-                   INSERT INTO user_activity (user_id, type, meta)
-                   SELECT $1, 'profile:preferences:update', $2 FROM updated
-               )
-               SELECT preferences AS "preferences!" FROM updated"#,
+            r#"UPDATE users u
+               SET preferences = u.preferences || COALESCE((
+                   SELECT jsonb_object_agg(
+                       change.key,
+                       CASE WHEN jsonb_typeof(change.value) = 'object'
+                             AND jsonb_typeof(u.preferences -> change.key) = 'object'
+                            THEN (u.preferences -> change.key) || change.value
+                            ELSE change.value
+                       END)
+                   FROM jsonb_each($2::jsonb) AS change
+               ), '{}'::jsonb)
+               WHERE u.id = $1
+               RETURNING u.preferences"#,
             user_id,
-            json!(changes)
+            changes
         )
-        .fetch_optional(&self.db)
+        .fetch_optional(&mut *tx)
         .await?
         .ok_or_else(|| AppError::not_found("User not found"))?;
 
-        publish(&self.db, [Notice::account(user_id, AccountTopic::Profile)]).await?;
+        record_activity(&mut *tx, user_id, "profile:preferences:update", changes).await?;
+        publish(&mut *tx, [Notice::account(user_id, AccountTopic::Profile)]).await?;
+        tx.commit().await?;
 
         Ok(PreferencesDto::from_stored(preferences))
     }
 
     pub async fn dismiss_notice(&self, user_id: Uuid, notice: DismissibleNotice) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
+
         // Appending inside a single statement keeps concurrent dismissals from
         // overwriting each other, and repeats neither duplicate the entry nor
         // log activity again.
-        sqlx::query!(
-            r#"WITH dismissed AS (
-                   UPDATE users
-                   SET preferences = jsonb_set(
-                       preferences,
-                       '{dismissedNotices}',
-                       COALESCE(preferences->'dismissedNotices', '[]'::jsonb) || to_jsonb($2::text)
-                   )
-                   WHERE id = $1
-                     AND NOT COALESCE(preferences->'dismissedNotices', '[]'::jsonb) ? $2
-                   RETURNING id
+        let dismissed = sqlx::query!(
+            r#"UPDATE users
+               SET preferences = jsonb_set(
+                   preferences,
+                   '{dismissedNotices}',
+                   COALESCE(preferences->'dismissedNotices', '[]'::jsonb) || to_jsonb($2::text)
                )
-               INSERT INTO user_activity (user_id, type, meta)
-               SELECT id, 'profile:notice:dismiss', $3 FROM dismissed"#,
+               WHERE id = $1
+                 AND NOT COALESCE(preferences->'dismissedNotices', '[]'::jsonb) ? $2"#,
             user_id,
-            notice.as_str(),
-            json!({ "notice": notice.as_str() })
+            notice.as_str()
         )
-        .execute(&self.db)
-        .await?;
+        .execute(&mut *tx)
+        .await?
+        .rows_affected()
+            > 0;
 
-        publish(&self.db, [Notice::account(user_id, AccountTopic::Profile)]).await?;
+        if dismissed {
+            record_activity(
+                &mut *tx,
+                user_id,
+                "profile:notice:dismiss",
+                json!({ "notice": notice.as_str() }),
+            )
+            .await?;
+        }
+        publish(&mut *tx, [Notice::account(user_id, AccountTopic::Profile)]).await?;
+        tx.commit().await?;
 
         Ok(())
     }
@@ -313,17 +326,7 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        // Only this group's selection is replaced; the user's courses in other
-        // groups stay untouched.
-        sqlx::query!(
-            r#"DELETE FROM user_courses
-               WHERE user_id = $1
-                 AND subject_id IN (SELECT id FROM subjects WHERE tenant_id = $2)"#,
-            user_id,
-            tenant_id
-        )
-        .execute(&mut *tx)
-        .await?;
+        drop_courses(&mut tx, user_id, tenant_id).await?;
 
         if !courses.is_empty() {
             sqlx::query!(
@@ -343,10 +346,13 @@ impl UserService {
             .map(|(s, c)| json!({ "subjectId": s, "courseId": c }))
             .collect();
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'profile:setup:complete', $2)"#,
-            user_id, json!({ "courses": courses_json })
-        ).execute(&mut *tx).await?;
+        record_activity(
+            &mut *tx,
+            user_id,
+            "profile:setup:complete",
+            json!({ "courses": courses_json }),
+        )
+        .await?;
 
         publish(
             &mut *tx,
@@ -372,15 +378,7 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"DELETE FROM user_courses
-               WHERE user_id = $1
-                 AND subject_id IN (SELECT id FROM subjects WHERE tenant_id = $2)"#,
-            user_id,
-            tenant_id
-        )
-        .execute(&mut *tx)
-        .await?;
+        drop_courses(&mut tx, user_id, tenant_id).await?;
 
         publish(
             &mut *tx,
@@ -445,16 +443,8 @@ impl UserService {
         user_id: Uuid,
         status: VisibilityStatus,
     ) -> AppResult<()> {
-        sqlx::query!(
-            r#"SELECT id FROM items WHERE id = $1 AND tenant_id = $2"#,
-            item_id,
-            tenant_id
-        )
-        .fetch_optional(&self.db)
-        .await?
-        .ok_or_else(|| AppError::not_found("Item not found."))?;
-
         let mut tx = self.db.begin().await?;
+        ensure_item_in_group(&mut tx, item_id, tenant_id).await?;
 
         // An upsert, so two tabs archiving at once still leave a single row.
         sqlx::query!(
@@ -468,10 +458,13 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:visibility:set', $2)"#,
-            user_id, json!({ "itemId": item_id, "status": status })
-        ).execute(&mut *tx).await?;
+        record_activity(
+            &mut *tx,
+            user_id,
+            "item:visibility:set",
+            json!({ "itemId": item_id, "status": status }),
+        )
+        .await?;
 
         publish(&mut *tx, [marks_changed(user_id, tenant_id)]).await?;
         tx.commit().await?;
@@ -495,10 +488,13 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:visibility:remove', $2)"#,
-            user_id, json!({ "itemId": item_id })
-        ).execute(&mut *tx).await?;
+        record_activity(
+            &mut *tx,
+            user_id,
+            "item:visibility:remove",
+            json!({ "itemId": item_id }),
+        )
+        .await?;
 
         publish(&mut *tx, [marks_changed(user_id, tenant_id)]).await?;
         tx.commit().await?;
@@ -518,28 +514,20 @@ impl UserService {
         let browser = BrowserKind::classify(user_agent);
         // Byte slicing would panic on a multi-byte UTF-8 boundary.
         let ua: String = user_agent.chars().take(100).collect();
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'page:load', $2)"#,
+        record_activity(
+            &self.db,
             user_id,
-            json!({ "userAgent": ua, "device": device, "browser": browser, "platform": platform })
+            "page:load",
+            json!({ "userAgent": ua, "device": device, "browser": browser, "platform": platform }),
         )
-        .execute(&self.db)
         .await?;
 
         Ok(())
     }
 
     pub async fn check_item(&self, tenant_id: Uuid, item_id: Uuid, user_id: Uuid) -> AppResult<()> {
-        sqlx::query!(
-            r#"SELECT id FROM items WHERE id = $1 AND tenant_id = $2"#,
-            item_id,
-            tenant_id
-        )
-        .fetch_optional(&self.db)
-        .await?
-        .ok_or_else(|| AppError::not_found("Not found."))?;
-
         let mut tx = self.db.begin().await?;
+        ensure_item_in_group(&mut tx, item_id, tenant_id).await?;
 
         // An upsert, so checking from two tabs at once is not a conflict.
         sqlx::query!(
@@ -559,12 +547,12 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:check', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "itemId": item_id })
+            "item:check",
+            json!({ "itemId": item_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         let notices = check_changed(&mut tx, user_id, tenant_id).await?;
@@ -590,12 +578,12 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:uncheck', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "itemId": item_id })
+            "item:uncheck",
+            json!({ "itemId": item_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         let notices = check_changed(&mut tx, user_id, tenant_id).await?;
@@ -606,16 +594,8 @@ impl UserService {
     }
 
     pub async fn pin_item(&self, tenant_id: Uuid, item_id: Uuid, user_id: Uuid) -> AppResult<()> {
-        sqlx::query!(
-            r#"SELECT id FROM items WHERE id = $1 AND tenant_id = $2"#,
-            item_id,
-            tenant_id
-        )
-        .fetch_optional(&self.db)
-        .await?
-        .ok_or_else(|| AppError::not_found("Not found."))?;
-
         let mut tx = self.db.begin().await?;
+        ensure_item_in_group(&mut tx, item_id, tenant_id).await?;
 
         sqlx::query!(
             r#"INSERT INTO pinned_items (item_id, user_id, pinned_at) VALUES ($1, $2, now())
@@ -626,13 +606,7 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:pin', $2)"#,
-            user_id,
-            json!({ "itemId": item_id })
-        )
-        .execute(&mut *tx)
-        .await?;
+        record_activity(&mut *tx, user_id, "item:pin", json!({ "itemId": item_id })).await?;
 
         publish(&mut *tx, [marks_changed(user_id, tenant_id)]).await?;
         tx.commit().await?;
@@ -651,12 +625,12 @@ impl UserService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:unpin', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "itemId": item_id })
+            "item:unpin",
+            json!({ "itemId": item_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(&mut *tx, [marks_changed(user_id, tenant_id)]).await?;
@@ -664,6 +638,41 @@ impl UserService {
 
         Ok(())
     }
+}
+
+/// Takes the user out of their courses in this group; those in other groups
+/// stay untouched.
+pub(crate) async fn drop_courses(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    tenant_id: Uuid,
+) -> AppResult<()> {
+    sqlx::query!(
+        r#"DELETE FROM user_courses
+           WHERE user_id = $1
+             AND subject_id IN (SELECT id FROM subjects WHERE tenant_id = $2)"#,
+        user_id,
+        tenant_id
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+async fn ensure_item_in_group(
+    conn: &mut PgConnection,
+    item_id: Uuid,
+    tenant_id: Uuid,
+) -> AppResult<()> {
+    sqlx::query_scalar!(
+        r#"SELECT id FROM items WHERE id = $1 AND tenant_id = $2"#,
+        item_id,
+        tenant_id
+    )
+    .fetch_optional(conn)
+    .await?
+    .ok_or_else(|| AppError::not_found("Item not found."))?;
+    Ok(())
 }
 
 /// A member's checks, pins and archive change only what they see.

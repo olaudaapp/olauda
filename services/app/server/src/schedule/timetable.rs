@@ -8,11 +8,19 @@ use crate::{
     group::dto::ScheduleConfigDto,
 };
 use chrono::{Datelike, Days, NaiveDate, NaiveTime, TimeDelta};
-use std::{borrow::Cow, collections::HashMap};
+use std::{borrow::Cow, collections::HashMap, ops::RangeInclusive};
 use uuid::Uuid;
 
+/// What a timetable can hold. Reading one off a picture keeps to the same, so
+/// what comes of it can be saved.
+pub const MAX_LESSONS: usize = 250;
+pub const MAX_PERIODS: i32 = 15;
+pub const LESSON_MINS: RangeInclusive<i32> = 10..=120;
+pub const MAX_BREAK_MINS: i32 = 180;
+pub const MAX_ROOM_CHARS: usize = 100;
+
 pub fn monday_of(day: NaiveDate) -> NaiveDate {
-    day - Days::new(u64::from(day.weekday().num_days_from_monday()))
+    WeekStart::of(day).monday()
 }
 
 /// The weekday as lessons name theirs: 1 for Monday to 7 for Sunday.
@@ -25,12 +33,12 @@ pub fn day_in_week(monday: NaiveDate, weekday: i32) -> NaiveDate {
     monday + Days::new(u64::try_from(weekday.clamp(1, 7) - 1).unwrap_or(0))
 }
 
-/// The changes of the weeks from the one starting on `first_monday` to the
-/// one starting on `last_monday`.
-pub fn weeks_between(first_monday: NaiveDate, last_monday: NaiveDate) -> ScheduleSubsQuery {
+/// The changes of the weeks from the one `first_day` is in to the one
+/// `last_day` is in.
+pub fn weeks_between(first_day: NaiveDate, last_day: NaiveDate) -> ScheduleSubsQuery {
     ScheduleSubsQuery {
-        from: WeekStart::try_from(first_monday).ok(),
-        to: WeekStart::try_from(last_monday).ok(),
+        from: Some(WeekStart::of(first_day)),
+        to: Some(WeekStart::of(last_day)),
     }
 }
 
@@ -185,6 +193,11 @@ impl<'a> DayLesson<'a> {
         } else {
             self.subject
         }
+    }
+
+    /// When it starts and ends at the times of its day.
+    pub fn span(&self, times: &ScheduleConfigDto) -> Option<(NaiveTime, NaiveTime)> {
+        lesson_span(times, self.weekday, self.period, self.periods)
     }
 }
 

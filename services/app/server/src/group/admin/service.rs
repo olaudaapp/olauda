@@ -1,5 +1,6 @@
 use super::schedule::{LeavingLessons, change_school_days, remove_lessons_from_today};
 use crate::{
+    activity_log::record_activity,
     assets::service::{AssetPurpose, claim},
     common::{
         client::ClientInfo,
@@ -15,10 +16,9 @@ use crate::{
     },
     error::{AppError, AppResult},
     group::{
-        dto::{BannedMemberDto, GroupInviteDto},
-        invite_token::InviteToken,
+        dto::BannedMemberDto,
         member_policy::{self, Actor, Caller, Target},
-        service::{INVITE_TTL, lock_group_owner, role_from_db},
+        service::{delete_group_row, lock_group_owner, role_from_db},
     },
     holidays::dto::HolidayRegionDto,
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
@@ -29,7 +29,6 @@ use crate::{
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
-use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::json;
 use sqlx::{PgConnection, PgExecutor, PgPool};
@@ -38,62 +37,6 @@ use uuid::Uuid;
 
 const SUBJECT_NAME_TAKEN: &str = "A subject with this name already exists.";
 const COURSE_NAME_TAKEN: &str = "A course with this name already exists.";
-
-/// How many people a group's shared invite admits: room for a class, or for a
-/// whole year in the upper school, while a link that leaks still runs out.
-const fn shared_invite_capacity(group_type: GroupType) -> i32 {
-    match group_type {
-        GroupType::Regular => 50,
-        GroupType::Abitur => 250,
-    }
-}
-
-struct Invite {
-    id: Uuid,
-    token: String,
-    created_by: Option<Uuid>,
-    created_by_name: Option<String>,
-    created_by_avatar: Option<String>,
-    created_at: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
-    max_uses: i32,
-    use_count: i32,
-    used_at: Option<DateTime<Utc>>,
-    used_by: Option<Uuid>,
-    used_by_name: Option<String>,
-    revoked_at: Option<DateTime<Utc>>,
-    revoked_by: Option<Uuid>,
-    revoked_by_name: Option<String>,
-}
-
-impl Invite {
-    fn is_open(&self, now: DateTime<Utc>) -> bool {
-        self.used_at.is_none() && self.revoked_at.is_none() && self.expires_at > now
-    }
-
-    fn into_dto(self, now: DateTime<Utc>, cloudinary: &Cloudinary) -> GroupInviteDto {
-        GroupInviteDto {
-            id: self.id,
-            // Spent tokens are useless to admins, so they are not handed out again.
-            token: self.is_open(now).then_some(self.token),
-            created_by: self.created_by,
-            created_by_name: self.created_by_name,
-            created_by_avatar_url: self
-                .created_by_avatar
-                .map(|id| cloudinary.image_url(&id, Delivery::Image)),
-            created_at: self.created_at,
-            expires_at: self.expires_at,
-            max_uses: self.max_uses,
-            use_count: self.use_count,
-            used_at: self.used_at,
-            used_by: self.used_by,
-            used_by_name: self.used_by_name,
-            revoked_at: self.revoked_at,
-            revoked_by: self.revoked_by,
-            revoked_by_name: self.revoked_by_name,
-        }
-    }
-}
 
 struct LockedMembership {
     owner_id: Uuid,
@@ -133,7 +76,7 @@ pub struct GroupSettingsChanges<'a> {
 
 pub struct GroupAdminService {
     pub(super) db: PgPool,
-    cloudinary: Cloudinary,
+    pub(super) cloudinary: Cloudinary,
     asset_sweep: Wakeup,
 }
 
@@ -148,18 +91,6 @@ fn validate_category(group_type: GroupType, category: SubjectCategory) -> AppRes
             group_type.subject_categories()
         )))
     }
-}
-
-/// A change to who belongs to the group or how, which also changes what the
-/// affected member sees of it.
-fn membership_changed(tenant_id: Uuid, member: Uuid) -> [Notice; 4] {
-    let [admin_users, admin_groups] = Notice::admin_memberships();
-    [
-        Notice::group(tenant_id, GroupTopic::Members),
-        Notice::account(member, AccountTopic::Groups),
-        admin_users,
-        admin_groups,
-    ]
 }
 
 impl GroupAdminService {
@@ -178,7 +109,7 @@ impl GroupAdminService {
         )
         .fetch_optional(&self.db)
         .await?
-        .ok_or_else(|| AppError::not_found("Group not found"))
+        .ok_or_else(AppError::group_not_found)
     }
 
     pub async fn get_banned_users(&self, tenant_id: Uuid) -> AppResult<Vec<BannedMemberDto>> {
@@ -327,7 +258,7 @@ impl GroupAdminService {
             .await?;
         }
 
-        publish(&mut *tx, membership_changed(tenant_id, target)).await?;
+        publish(&mut *tx, Notice::membership(tenant_id, target)).await?;
         tx.commit().await?;
 
         Ok(())
@@ -367,7 +298,7 @@ impl GroupAdminService {
                 .await?;
         }
 
-        publish(&mut *tx, membership_changed(tenant_id, target)).await?;
+        publish(&mut *tx, Notice::membership(tenant_id, target)).await?;
         tx.commit().await?;
 
         Ok(())
@@ -397,7 +328,7 @@ impl GroupAdminService {
         )
         .await?;
 
-        publish(&mut *tx, membership_changed(tenant_id, target)).await?;
+        publish(&mut *tx, Notice::membership(tenant_id, target)).await?;
         tx.commit().await?;
 
         Ok(())
@@ -473,7 +404,7 @@ impl GroupAdminService {
             .record(&mut *tx)
             .await?;
 
-        publish(&mut *tx, membership_changed(tenant_id, target)).await?;
+        publish(&mut *tx, Notice::membership(tenant_id, target)).await?;
         tx.commit().await?;
 
         Ok(())
@@ -621,10 +552,10 @@ impl GroupAdminService {
             crate::push::schedule(&mut tx, tenant_id, user_id, [None], None).await?;
         }
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta)
-               VALUES ($1, 'group-admin:rename', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
+            "group-admin:rename",
             json!({
                 "name": name.map(DisplayName::as_str),
                 "avatarId": avatar_id,
@@ -636,9 +567,8 @@ impl GroupAdminService {
                 "holidayRegion": holiday_region
                     .as_ref()
                     .map(|region| region.as_ref().map(HolidayRegionDto::from)),
-            })
+            }),
         )
-        .execute(&mut *tx)
         .await?;
 
         // Disabling Dalton takes its lessons out of the schedule, as other
@@ -667,7 +597,7 @@ impl GroupAdminService {
         let group = sqlx::query!(r#"SELECT permissions FROM groups WHERE id = $1"#, tenant_id)
             .fetch_optional(&self.db)
             .await?
-            .ok_or_else(|| AppError::not_found("Group not found"))?;
+            .ok_or_else(AppError::group_not_found)?;
 
         Ok(GroupPermissions::from_json_with_defaults(
             &group.permissions,
@@ -691,7 +621,7 @@ impl GroupAdminService {
         )
         .fetch_optional(&mut *tx)
         .await?
-        .ok_or_else(|| AppError::not_found("Group not found"))?;
+        .ok_or_else(AppError::group_not_found)?;
 
         let mut merged = GroupPermissions::from_json_with_defaults(&group.permissions);
         for (&permission, &role) in changes {
@@ -729,40 +659,19 @@ impl GroupAdminService {
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
-        // Read before the cascade removes them: every member loses the group.
-        let members = sqlx::query_scalar!(
-            r#"SELECT user_id FROM user_roles WHERE tenant_id = $1"#,
-            tenant_id
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
-        // Everything in the group cascades with it; the asset sweep deletes
-        // the files its items and avatar leave behind.
-        let name = sqlx::query_scalar!(
-            r#"DELETE FROM groups WHERE id = $1 RETURNING name"#,
-            tenant_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(|| AppError::not_found("Group not found"))?;
+        let deleted = delete_group_row(&mut tx, tenant_id)
+            .await?
+            .ok_or_else(AppError::group_not_found)?;
 
         SecurityEvent::new(SecurityEventKind::GroupDeleted)
             .actor(user_id)
             .tenant(tenant_id)
             .client(client)
-            .metadata(json!({ "groupName": name }))
+            .metadata(json!({ "groupName": deleted.name }))
             .record(&mut *tx)
             .await?;
 
-        // The group's own notice reaches the streams of its invite links,
-        // which stop opening with it.
-        let notices = members
-            .into_iter()
-            .map(|member| Notice::account(member, AccountTopic::Groups))
-            .chain([Notice::group(tenant_id, GroupTopic::Settings)])
-            .chain(Notice::admin_memberships());
-        publish(&mut *tx, notices).await?;
+        publish(&mut *tx, deleted.notices()).await?;
         tx.commit().await?;
         self.asset_sweep.wake();
 
@@ -795,13 +704,12 @@ impl GroupAdminService {
         .await
         .map_err(|e| AppError::name_taken_on_conflict(e, SUBJECT_NAME_TAKEN))?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta)
-               VALUES ($1, 'group-admin:subject:create', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "subjectId": row.id })
+            "group-admin:subject:create",
+            json!({ "subjectId": row.id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Subjects)]).await?;
@@ -858,13 +766,12 @@ impl GroupAdminService {
             realign_course_types(&mut *tx, id, group_type, category).await?;
         }
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta)
-               VALUES ($1, 'group-admin:subject:update', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "subjectId": id })
+            "group-admin:subject:update",
+            json!({ "subjectId": id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Subjects)]).await?;
@@ -939,13 +846,12 @@ impl GroupAdminService {
             .execute(&mut *tx)
             .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta)
-               VALUES ($1, 'group-admin:subject:delete', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "subjectId": id })
+            "group-admin:subject:delete",
+            json!({ "subjectId": id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Subjects)]).await?;
@@ -1003,13 +909,12 @@ impl GroupAdminService {
         .await
         .map_err(|e| AppError::name_taken_on_conflict(e, COURSE_NAME_TAKEN))?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
+        record_activity(
+            &mut *tx,
             user_id,
             "group-admin:course:create",
-            json!({ "courseId": course.id, "subjectId": subject_id })
+            json!({ "courseId": course.id, "subjectId": subject_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Subjects)]).await?;
@@ -1056,13 +961,12 @@ impl GroupAdminService {
         .await
         .map_err(|e| AppError::name_taken_on_conflict(e, COURSE_NAME_TAKEN))?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
+        record_activity(
+            &mut *tx,
             user_id,
             "group-admin:course:update",
-            json!({ "courseId": course_id, "name": name.as_str() })
+            json!({ "courseId": course_id, "name": name.as_str() }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Subjects)]).await?;
@@ -1141,13 +1045,12 @@ impl GroupAdminService {
             .execute(&mut *tx)
             .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
+        record_activity(
+            &mut *tx,
             user_id,
             "group-admin:course:delete",
-            json!({ "courseId": course_id })
+            json!({ "courseId": course_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(
@@ -1158,155 +1061,6 @@ impl GroupAdminService {
             ],
         )
         .await?;
-        tx.commit().await?;
-
-        Ok(())
-    }
-
-    pub async fn get_invites(&self, tenant_id: Uuid) -> AppResult<Vec<GroupInviteDto>> {
-        let invites = sqlx::query_as!(
-            Invite,
-            r#"SELECT id, token, created_by, created_at, expires_at, max_uses, use_count,
-                      used_at, used_by, revoked_at, revoked_by,
-                      (SELECT name FROM users WHERE id = created_by) AS created_by_name,
-                      (SELECT a.public_id FROM users u JOIN assets a ON a.id = u.avatar_id
-                       WHERE u.id = created_by) AS created_by_avatar,
-                      (SELECT name FROM users WHERE id = used_by) AS used_by_name,
-                      (SELECT name FROM users WHERE id = revoked_by) AS revoked_by_name
-               FROM group_invites
-               WHERE tenant_id = $1
-               ORDER BY created_at DESC"#,
-            tenant_id
-        )
-        .fetch_all(&self.db)
-        .await?;
-
-        let now = Utc::now();
-        Ok(invites
-            .into_iter()
-            .map(|i| i.into_dto(now, &self.cloudinary))
-            .collect())
-    }
-
-    /// The group's open invite for several people, created if it has none.
-    /// A group has one at a time, so there is a single link to revoke when it
-    /// spreads further than it should.
-    pub async fn ensure_shared_invite(
-        &self,
-        tenant_id: Uuid,
-        user_id: Uuid,
-        client: &ClientInfo,
-    ) -> AppResult<GroupInviteDto> {
-        let mut tx = self.db.begin().await?;
-
-        // Two moderators asking at once must end up with the same invite.
-        let group_type = sqlx::query_scalar!(
-            r#"SELECT group_type AS "group_type: GroupType" FROM groups
-               WHERE id = $1 FOR NO KEY UPDATE"#,
-            tenant_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(|| AppError::not_found("Group not found."))?;
-
-        let open_invite = sqlx::query_as!(
-            Invite,
-            r#"SELECT id, token, created_by, created_at, expires_at, max_uses, use_count,
-                      used_at, used_by, revoked_at, revoked_by,
-                      (SELECT name FROM users WHERE id = created_by) AS created_by_name,
-                      (SELECT a.public_id FROM users u JOIN assets a ON a.id = u.avatar_id
-                       WHERE u.id = created_by) AS created_by_avatar,
-                      (SELECT name FROM users WHERE id = used_by) AS used_by_name,
-                      (SELECT name FROM users WHERE id = revoked_by) AS revoked_by_name
-               FROM group_invites
-               WHERE tenant_id = $1 AND max_uses > 1
-                 AND expires_at > now() AND used_at IS NULL AND revoked_at IS NULL
-               ORDER BY created_at DESC
-               LIMIT 1"#,
-            tenant_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?;
-
-        if let Some(invite) = open_invite {
-            return Ok(invite.into_dto(Utc::now(), &self.cloudinary));
-        }
-
-        let token = InviteToken::generate();
-        let invite = sqlx::query_as!(
-            Invite,
-            r#"INSERT INTO group_invites (token, tenant_id, created_by, expires_at, max_uses)
-               VALUES ($1, $2, $3, $4, $5)
-               RETURNING id, token, created_by, created_at, expires_at, max_uses, use_count,
-                         used_at, used_by, revoked_at, revoked_by,
-                         (SELECT name FROM users WHERE id = created_by) AS created_by_name,
-                         (SELECT a.public_id FROM users u JOIN assets a ON a.id = u.avatar_id
-                          WHERE u.id = created_by) AS created_by_avatar,
-                         (SELECT name FROM users WHERE id = used_by) AS used_by_name,
-                         (SELECT name FROM users WHERE id = revoked_by) AS revoked_by_name"#,
-            token.as_str(),
-            tenant_id,
-            user_id,
-            Utc::now() + INVITE_TTL,
-            shared_invite_capacity(group_type)
-        )
-        .fetch_one(&mut *tx)
-        .await?;
-
-        SecurityEvent::new(SecurityEventKind::InviteCreated)
-            .actor(user_id)
-            .tenant(tenant_id)
-            .client(client)
-            .metadata(json!({
-                "inviteId": invite.id,
-                "expiresAt": invite.expires_at,
-                "maxUses": invite.max_uses,
-            }))
-            .record(&mut *tx)
-            .await?;
-
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Members)]).await?;
-        tx.commit().await?;
-
-        Ok(invite.into_dto(Utc::now(), &self.cloudinary))
-    }
-
-    pub async fn revoke_invite(
-        &self,
-        tenant_id: Uuid,
-        user_id: Uuid,
-        invite_id: Uuid,
-        client: &ClientInfo,
-    ) -> AppResult<()> {
-        let mut tx = self.db.begin().await?;
-
-        let rows_affected = sqlx::query!(
-            r#"UPDATE group_invites
-               SET revoked_at = now(), revoked_by = $1
-               WHERE id = $2 AND tenant_id = $3 AND revoked_at IS NULL AND used_at IS NULL"#,
-            user_id,
-            invite_id,
-            tenant_id
-        )
-        .execute(&mut *tx)
-        .await?
-        .rows_affected();
-
-        if rows_affected == 0 {
-            return Err(AppError::bad_request(
-                "Invite not found or already used/revoked.",
-            ));
-        }
-
-        SecurityEvent::new(SecurityEventKind::InviteRevoked)
-            .actor(user_id)
-            .tenant(tenant_id)
-            .client(client)
-            .metadata(json!({ "inviteId": invite_id }))
-            .record(&mut *tx)
-            .await?;
-
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Members)]).await?;
         tx.commit().await?;
 
         Ok(())
@@ -1357,67 +1111,4 @@ async fn realign_course_types<'e>(
     .await?;
 
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_membership_change_reaches_the_admin_area() {
-        let notices = membership_changed(Uuid::nil(), Uuid::nil());
-
-        assert!(notices.contains(&Notice::admin(AdminTopic::Users)));
-        assert!(notices.contains(&Notice::admin(AdminTopic::Groups)));
-    }
-
-    fn shared_invite(now: DateTime<Utc>) -> Invite {
-        Invite {
-            id: Uuid::nil(),
-            token: "secret".to_owned(),
-            created_by: None,
-            created_by_name: None,
-            created_by_avatar: None,
-            created_at: now,
-            expires_at: now + INVITE_TTL,
-            max_uses: 50,
-            use_count: 12,
-            used_at: None,
-            used_by: None,
-            used_by_name: None,
-            revoked_at: None,
-            revoked_by: None,
-            revoked_by_name: None,
-        }
-    }
-
-    #[test]
-    fn a_shared_invite_hands_out_its_token_until_it_no_longer_opens() {
-        let now = Utc::now();
-        let cloudinary = Cloudinary::for_tests();
-        let used_up = Invite {
-            use_count: 50,
-            used_at: Some(now),
-            ..shared_invite(now)
-        };
-        let revoked = Invite {
-            revoked_at: Some(now),
-            ..shared_invite(now)
-        };
-
-        assert!(
-            shared_invite(now)
-                .into_dto(now, &cloudinary)
-                .token
-                .is_some()
-        );
-        assert!(used_up.into_dto(now, &cloudinary).token.is_none());
-        assert!(revoked.into_dto(now, &cloudinary).token.is_none());
-        assert!(
-            shared_invite(now)
-                .into_dto(now + INVITE_TTL, &cloudinary)
-                .token
-                .is_none()
-        );
-    }
 }

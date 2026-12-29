@@ -18,7 +18,6 @@ use crate::{
     },
     error::{AppError, AppResult},
     holidays::service::HolidayService,
-    require_permission,
     schedule::{
         dto::{
             CourseDto, ScheduleDto, ScheduleSubsQuery, SubjectDto, SubstitutionDto, TimetablesDto,
@@ -56,7 +55,7 @@ pub async fn create_invite(
     tc: TenantContext,
     client: ClientInfo,
 ) -> AppResult<(StatusCode, Json<InviteCreatedDto>)> {
-    require_permission!(tc, Permission::InviteMembers);
+    tc.require(Permission::InviteMembers)?;
 
     let invite = GroupService::from_state(&s)
         .create_invite(tc.tenant_id, tc.user.user_id, &client)
@@ -374,7 +373,7 @@ pub async fn get_banned_users(
     State(s): State<AppState>,
     tc: TenantContext,
 ) -> AppResult<Json<Vec<BannedMemberDto>>> {
-    require_permission!(tc, Permission::ModerateMembers);
+    tc.require(Permission::ModerateMembers)?;
 
     Ok(Json(
         GroupAdminService::from_state(&s)
@@ -396,7 +395,7 @@ pub async fn revert_ban(
     client: ClientInfo,
     Path(MemberPath { user_id: target }): Path<MemberPath>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ModerateMembers);
+    tc.require(Permission::ModerateMembers)?;
 
     GroupAdminService::from_state(&s)
         .revert_ban(tc.tenant_id, tc.user.user_id, target, &client)
@@ -559,13 +558,13 @@ pub async fn update_group_settings(
     }
 
     if edits_profile {
-        require_permission!(tc, Permission::EditGroupProfile);
+        tc.require(Permission::EditGroupProfile)?;
     }
     if edits_configuration {
-        require_permission!(tc, Permission::EditGroupConfiguration);
+        tc.require(Permission::EditGroupConfiguration)?;
     }
     if edits_schedule {
-        require_permission!(tc, Permission::EditSchedule);
+        tc.require(Permission::EditSchedule)?;
     }
 
     let holiday_region = match &dto.holiday_region {
@@ -667,7 +666,7 @@ pub async fn get_subjects_admin(
     State(s): State<AppState>,
     tc: TenantContext,
 ) -> AppResult<Json<Vec<SubjectDto>>> {
-    require_permission!(tc, Permission::EditSubjectsCourses);
+    tc.require(Permission::EditSubjectsCourses)?;
 
     Ok(Json(
         ScheduleService::from_state(&s)
@@ -688,7 +687,7 @@ pub async fn create_subject(
     tc: TenantContext,
     Json(dto): Json<CreateSubjectDto>,
 ) -> AppResult<(StatusCode, Json<SubjectDto>)> {
-    require_permission!(tc, Permission::EditSubjectsCourses);
+    tc.require(Permission::EditSubjectsCourses)?;
     let name = DisplayName::parse(&dto.name, SUBJECT_NAME_MAX_CHARS, "name")?;
 
     let subject = GroupAdminService::from_state(&s)
@@ -718,7 +717,7 @@ pub async fn update_subject(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<UpdateSubjectDto>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::EditSubjectsCourses);
+    tc.require(Permission::EditSubjectsCourses)?;
     let name = dto
         .name
         .as_deref()
@@ -752,7 +751,7 @@ pub async fn delete_subject(
     tc: TenantContext,
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::EditSubjectsCourses);
+    tc.require(Permission::EditSubjectsCourses)?;
 
     GroupAdminService::from_state(&s)
         .delete_subject(tc.tenant_id, tc.user.user_id, id)
@@ -775,7 +774,7 @@ pub async fn create_course(
     Path(SubjectPath { subject_id }): Path<SubjectPath>,
     Json(dto): Json<CreateCourseDto>,
 ) -> AppResult<(StatusCode, Json<CourseDto>)> {
-    require_permission!(tc, Permission::EditSubjectsCourses);
+    tc.require(Permission::EditSubjectsCourses)?;
     let name = DisplayName::parse(&dto.name, COURSE_NAME_MAX_CHARS, "name")?;
 
     let course = GroupAdminService::from_state(&s)
@@ -805,7 +804,7 @@ pub async fn update_course(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<UpdateCourseDto>,
 ) -> AppResult<Json<CourseDto>> {
-    require_permission!(tc, Permission::EditSubjectsCourses);
+    tc.require(Permission::EditSubjectsCourses)?;
     let name = DisplayName::parse(&dto.name, COURSE_NAME_MAX_CHARS, "name")?;
 
     Ok(Json(
@@ -827,7 +826,7 @@ pub async fn delete_course(
     tc: TenantContext,
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::EditSubjectsCourses);
+    tc.require(Permission::EditSubjectsCourses)?;
 
     GroupAdminService::from_state(&s)
         .delete_course(tc.tenant_id, tc.user.user_id, id)
@@ -889,7 +888,7 @@ pub async fn replace_schedule_admin(
     tc: TenantContext,
     Json(dto): Json<ReplaceScheduleDto>,
 ) -> AppResult<Json<SavedScheduleDto>> {
-    require_permission!(tc, Permission::EditSchedule);
+    tc.require(Permission::EditSchedule)?;
 
     let timetable_id = GroupAdminService::from_state(&s)
         .save_timetable(tc.tenant_id, tc.user.user_id, dto)
@@ -913,7 +912,7 @@ pub async fn move_timetable(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<MoveTimetableDto>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::EditSchedule);
+    tc.require(Permission::EditSchedule)?;
 
     GroupAdminService::from_state(&s)
         .move_timetable(tc.tenant_id, tc.user.user_id, id, dto.starts_on)
@@ -936,7 +935,7 @@ pub async fn delete_timetable(
     tc: TenantContext,
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::EditSchedule);
+    tc.require(Permission::EditSchedule)?;
 
     GroupAdminService::from_state(&s)
         .delete_timetable(tc.tenant_id, tc.user.user_id, id)
@@ -960,7 +959,7 @@ pub async fn save_schedule_times(
     tc: TenantContext,
     Json(dto): Json<ScheduleTimesDto>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::EditSchedule);
+    tc.require(Permission::EditSchedule)?;
 
     GroupAdminService::from_state(&s)
         .save_schedule_times(tc.tenant_id, tc.user.user_id, dto)
@@ -983,7 +982,7 @@ pub async fn save_ab_weeks(
     tc: TenantContext,
     Json(dto): Json<SaveAbWeeksDto>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::EditSchedule);
+    tc.require(Permission::EditSchedule)?;
 
     GroupAdminService::from_state(&s)
         .save_ab_weeks(tc.tenant_id, tc.user.user_id, dto.ab_weeks)
@@ -1024,7 +1023,7 @@ pub async fn save_schedule_sub(
     tc: TenantContext,
     Json(dto): Json<ScheduleSubDto>,
 ) -> AppResult<Json<SubstitutionDto>> {
-    require_permission!(tc, Permission::ManageScheduleChanges);
+    tc.require(Permission::ManageScheduleChanges)?;
 
     Ok(Json(
         GroupAdminService::from_state(&s)
@@ -1045,7 +1044,7 @@ pub async fn delete_schedule_sub(
     tc: TenantContext,
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ManageScheduleChanges);
+    tc.require(Permission::ManageScheduleChanges)?;
 
     GroupAdminService::from_state(&s)
         .delete_schedule_sub(tc.tenant_id, tc.user.user_id, id)
@@ -1064,7 +1063,7 @@ pub async fn get_invites(
     State(s): State<AppState>,
     tc: TenantContext,
 ) -> AppResult<Json<Vec<GroupInviteDto>>> {
-    require_permission!(tc, Permission::ModerateMembers);
+    tc.require(Permission::ModerateMembers)?;
 
     Ok(Json(
         GroupAdminService::from_state(&s)
@@ -1088,8 +1087,8 @@ pub async fn ensure_shared_invite(
     tc: TenantContext,
     client: ClientInfo,
 ) -> AppResult<Json<GroupInviteDto>> {
-    require_permission!(tc, Permission::InviteMembers);
-    require_permission!(tc, Permission::ModerateMembers);
+    tc.require(Permission::InviteMembers)?;
+    tc.require(Permission::ModerateMembers)?;
 
     Ok(Json(
         GroupAdminService::from_state(&s)
@@ -1111,7 +1110,7 @@ pub async fn revoke_invite(
     client: ClientInfo,
     Path(IdPath { id: invite_id }): Path<IdPath>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ModerateMembers);
+    tc.require(Permission::ModerateMembers)?;
 
     GroupAdminService::from_state(&s)
         .revoke_invite(tc.tenant_id, tc.user.user_id, invite_id, &client)

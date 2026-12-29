@@ -5,7 +5,7 @@ use crate::{
     holidays::dto::HolidayDto,
     schedule::{
         dto::{LessonDto, SubstitutionDto},
-        timetable::{DayLesson, Timetables, lesson_span, lessons_on},
+        timetable::{DayLesson, Timetables, lessons_on},
     },
 };
 use chrono::{Days, NaiveDate, NaiveDateTime, NaiveTime};
@@ -63,11 +63,7 @@ pub struct SchoolDays<'a> {
 impl<'a> SchoolDays<'a> {
     /// The lessons on the day; none on a holiday.
     pub fn lessons_on(&self, date: NaiveDate) -> Vec<DayLesson<'a>> {
-        let is_holiday = self
-            .holidays
-            .iter()
-            .any(|holiday| holiday.start_date <= date && date <= holiday.end_date);
-        if is_holiday {
+        if self.holidays.iter().any(|holiday| holiday.covers(date)) {
             Vec::new()
         } else {
             lessons_on(date, self.lessons, self.timetables, self.subs)
@@ -113,12 +109,7 @@ impl<'a> SchoolDays<'a> {
     }
 
     fn times(&self, lesson: &DayLesson, date: NaiveDate) -> Option<(NaiveTime, NaiveTime)> {
-        lesson_span(
-            &self.timetables.times_on(date),
-            lesson.weekday,
-            lesson.period,
-            lesson.periods,
-        )
+        lesson.span(&self.timetables.times_on(date))
     }
 }
 

@@ -253,13 +253,6 @@ impl Standing {
     }
 }
 
-#[macro_export]
-macro_rules! require_permission {
-    ($tc:expr, $perm:expr) => {
-        $tc.require($perm)?
-    };
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

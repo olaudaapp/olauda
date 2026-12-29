@@ -1,4 +1,5 @@
 use crate::{
+    activity_log::record_activity,
     assets::service::{AssetPurpose, claim},
     common::{
         client::ClientInfo,
@@ -27,7 +28,10 @@ use crate::{
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
-    user::standing::{is_superadmin, remember_visited_group, resolve_landing_group},
+    user::{
+        service::drop_courses,
+        standing::{is_superadmin, remember_visited_group, resolve_landing_group},
+    },
 };
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
@@ -46,7 +50,7 @@ pub(crate) async fn lock_group_owner(conn: &mut PgConnection, tenant_id: Uuid) -
     )
     .fetch_optional(conn)
     .await?
-    .ok_or_else(|| AppError::not_found("Group not found."))
+    .ok_or_else(AppError::group_not_found)
 }
 
 /// Takes a user whose account is being deleted out of all their groups and
@@ -65,6 +69,66 @@ pub(crate) async fn leave_all_groups(
     .await?;
 
     Ok(groups)
+}
+
+/// What everyone has to hear once an account that belonged to `groups` is gone.
+pub(crate) fn account_deleted_notices(
+    user_id: Uuid,
+    groups: Vec<Uuid>,
+) -> impl Iterator<Item = Notice> {
+    std::iter::once(Notice::account(user_id, AccountTopic::Security))
+        .chain(
+            groups
+                .into_iter()
+                .map(|group| Notice::group(group, GroupTopic::Members)),
+        )
+        .chain(Notice::admin_memberships())
+}
+
+/// A group that was just deleted, with everyone who belonged to it.
+pub(crate) struct DeletedGroup {
+    id: Uuid,
+    pub name: String,
+    members: Vec<Uuid>,
+}
+
+impl DeletedGroup {
+    /// The group's own notice reaches the streams of its invite links, which
+    /// stop opening with it.
+    pub fn notices(self) -> impl Iterator<Item = Notice> {
+        self.members
+            .into_iter()
+            .map(|member| Notice::account(member, AccountTopic::Groups))
+            .chain([Notice::group(self.id, GroupTopic::Settings)])
+            .chain(Notice::admin_memberships())
+    }
+}
+
+/// Everything in the group cascades with it; the asset sweep deletes the files
+/// its items and avatar leave behind. `None` if there is no such group.
+pub(crate) async fn delete_group_row(
+    conn: &mut PgConnection,
+    group_id: Uuid,
+) -> AppResult<Option<DeletedGroup>> {
+    // Read before the cascade removes them: every member loses the group.
+    let members = sqlx::query_scalar!(
+        r#"SELECT user_id FROM user_roles WHERE tenant_id = $1"#,
+        group_id
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let name = sqlx::query_scalar!(
+        r#"DELETE FROM groups WHERE id = $1 RETURNING name"#,
+        group_id
+    )
+    .fetch_optional(conn)
+    .await?;
+
+    Ok(name.map(|name| DeletedGroup {
+        id: group_id,
+        name,
+        members,
+    }))
 }
 
 /// An unknown id means the `roles` table and `Role` drifted apart, which must
@@ -88,7 +152,8 @@ pub struct CreateGroupParams<'a> {
     pub client: &'a ClientInfo,
 }
 
-struct Membership {
+/// A group with where the caller stands in it.
+struct GroupRow {
     id: Uuid,
     name: String,
     owner_id: Uuid,
@@ -200,12 +265,15 @@ impl GroupService {
     }
 
     pub async fn create_group(&self, params: CreateGroupParams<'_>) -> AppResult<Uuid> {
-        let user_id = params.user_id;
-        let group_name = params.group_name;
-        let avatar_id = params.avatar_id;
-        let group_type = params.group_type;
-        let dalton_enabled = params.dalton_enabled;
-        let holiday_region = params.holiday_region;
+        let CreateGroupParams {
+            user_id,
+            group_name,
+            avatar_id,
+            group_type,
+            dalton_enabled,
+            holiday_region,
+            client,
+        } = params;
 
         let mut tx = self.db.begin().await?;
 
@@ -213,10 +281,10 @@ impl GroupService {
             claim(&mut tx, &[avatar_id], AssetPurpose::GroupAvatar, user_id).await?;
         }
 
-        let group = sqlx::query!(
+        let group_id = sqlx::query_scalar!(
             r#"INSERT INTO groups (name, avatar_id, owner_id, group_type, dalton_enabled,
                                   holiday_country, holiday_subdivision, holiday_group)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, name"#,
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id"#,
             group_name.as_str(),
             avatar_id,
             user_id,
@@ -228,9 +296,6 @@ impl GroupService {
         )
         .fetch_one(&mut *tx)
         .await?;
-
-        let group_id = group.id;
-        let group_name_str = group.name;
 
         sqlx::query!(
             r#"INSERT INTO timetables (tenant_id) VALUES ($1)"#,
@@ -251,9 +316,9 @@ impl GroupService {
         SecurityEvent::new(SecurityEventKind::GroupCreated)
             .actor(user_id)
             .tenant(group_id)
-            .client(params.client)
+            .client(client)
             .metadata(json!({
-                "groupName": group_name_str,
+                "groupName": group_name.as_str(),
                 "groupType": group_type,
                 "daltonEnabled": dalton_enabled,
                 "holidayRegion": holiday_region.as_ref().map(HolidayRegionDto::from),
@@ -287,43 +352,9 @@ impl GroupService {
 
         let groups = memberships
             .into_iter()
-            .map(|g| {
-                let role = role_from_db(g.role_id)?;
-                let has_owner_rights = is_superadmin || g.owner_id == user_id;
-                let standing = Standing::resolve(role, has_owner_rights, g.muted);
-                let permissions = GroupPermissions::from_json_with_defaults(&g.permissions);
-                let effective_permissions = permissions.effective_permissions(standing);
-
-                Ok(GroupSummaryDto {
-                    id: g.id,
-                    name: g.name,
-                    owner_id: g.owner_id,
-                    role,
-                    schedule_config: ScheduleConfigDto::from_stored(g.schedule_config),
-                    school_days: SchoolDays::from_stored(g.school_days),
-                    kept_days: kept_days_from_db(g.kept_days)?,
-                    avatar_url: g
-                        .avatar_public_id
-                        .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
-                    permissions,
-                    group_type: g.group_type,
-                    dalton_enabled: g.dalton_enabled,
-                    ai_processing: g.ai_processing,
-                    holiday_region: HolidayRegion::from_stored(
-                        g.holiday_country,
-                        g.holiday_subdivision,
-                        g.holiday_group,
-                    )
-                    .as_ref()
-                    .map(HolidayRegionDto::from),
-                    time_zone: g.time_zone,
-                    effective_permissions,
-                    course_setup: CourseSetup::of(g.done_course_setup, g.offers_course_choice),
-                    personalized: g.personalized,
-                    banned: g.banned,
-                    muted: standing == Standing::Muted,
-                    notifications: g.notifications,
-                })
+            .map(|group| {
+                let has_owner_rights = is_superadmin || group.owner_id == user_id;
+                self.summary(group, has_owner_rights)
             })
             .collect::<AppResult<_>>()?;
 
@@ -334,9 +365,47 @@ impl GroupService {
         })
     }
 
-    async fn memberships(&self, user_id: Uuid) -> AppResult<Vec<Membership>> {
+    fn summary(&self, group: GroupRow, has_owner_rights: bool) -> AppResult<GroupSummaryDto> {
+        let role = role_from_db(group.role_id)?;
+        let standing = Standing::resolve(role, has_owner_rights, group.muted);
+        let permissions = GroupPermissions::from_json_with_defaults(&group.permissions);
+        let effective_permissions = permissions.effective_permissions(standing);
+
+        Ok(GroupSummaryDto {
+            id: group.id,
+            name: group.name,
+            owner_id: group.owner_id,
+            role,
+            schedule_config: ScheduleConfigDto::from_stored(group.schedule_config),
+            school_days: SchoolDays::from_stored(group.school_days),
+            kept_days: kept_days_from_db(group.kept_days)?,
+            avatar_url: group
+                .avatar_public_id
+                .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
+            permissions,
+            group_type: group.group_type,
+            dalton_enabled: group.dalton_enabled,
+            ai_processing: group.ai_processing,
+            holiday_region: HolidayRegion::from_stored(
+                group.holiday_country,
+                group.holiday_subdivision,
+                group.holiday_group,
+            )
+            .as_ref()
+            .map(HolidayRegionDto::from),
+            time_zone: group.time_zone,
+            effective_permissions,
+            course_setup: CourseSetup::of(group.done_course_setup, group.offers_course_choice),
+            personalized: group.personalized,
+            banned: group.banned,
+            muted: standing == Standing::Muted,
+            notifications: group.notifications,
+        })
+    }
+
+    async fn memberships(&self, user_id: Uuid) -> AppResult<Vec<GroupRow>> {
         Ok(sqlx::query_as!(
-            Membership,
+            GroupRow,
             r#"SELECT g.id, g.name, g.owner_id, current.schedule_config,
                       school_days_from_today(g.id) AS "school_days!",
                       kept_days_of(g.group_type, g.kept_days) AS "kept_days!",
@@ -367,17 +436,24 @@ impl GroupService {
     /// Also serves superadmins looking at a group they are not a member of,
     /// which therefore is missing from their status list.
     pub async fn get_group(&self, tc: &TenantContext) -> AppResult<GroupSummaryDto> {
-        let g = sqlx::query!(
-            r#"SELECT g.name AS "name!", current.schedule_config AS "schedule_config!",
+        let group = sqlx::query_as!(
+            GroupRow,
+            r#"SELECT g.id AS "id!", g.name AS "name!", g.owner_id AS "owner_id!",
+                      current.schedule_config AS "schedule_config!",
                       school_days_from_today(g.id) AS "school_days!",
                       kept_days_of(g.group_type, g.kept_days) AS "kept_days!",
                       avatar.public_id AS "avatar_public_id?",
+                      g.permissions AS "permissions!",
                       g.group_type AS "group_type!: GroupType", g.dalton_enabled AS "dalton_enabled!",
-                      g.ai_processing AS "ai_processing!", g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
-                      g.banned_at IS NOT NULL AS "banned!",
+                      g.ai_processing AS "ai_processing!", g.holiday_country, g.holiday_subdivision,
+                      g.holiday_group, g.time_zone AS "time_zone!",
+                      $3::integer AS "role_id!",
                       COALESCE(ur.done_course_setup, false) AS "done_course_setup!",
                       COALESCE(ur.personalized, true) AS "personalized!",
                       COALESCE(ur.notifications, true) AS "notifications!",
+                      g.banned_at IS NOT NULL AS "banned!",
+                      EXISTS (SELECT 1 FROM group_mutes m
+                              WHERE m.tenant_id = g.id AND m.user_id = $2) AS "muted!",
                       ur.user_id IS NOT NULL AND EXISTS (
                           SELECT 1 FROM courses c
                           JOIN subjects s ON s.id = c.subject_id
@@ -390,42 +466,14 @@ impl GroupService {
                LEFT JOIN user_roles ur ON ur.tenant_id = g.id AND ur.user_id = $2
                WHERE g.id = $1"#,
             tc.tenant_id,
-            tc.user.user_id
+            tc.user.user_id,
+            tc.tenant_role.db_id_i32()
         )
         .fetch_optional(&self.db)
         .await?
-        .ok_or_else(|| AppError::not_found("Group not found."))?;
+        .ok_or_else(AppError::group_not_found)?;
 
-        Ok(GroupSummaryDto {
-            id: tc.tenant_id,
-            name: g.name,
-            owner_id: tc.group_owner_id,
-            role: tc.tenant_role,
-            schedule_config: ScheduleConfigDto::from_stored(g.schedule_config),
-            school_days: SchoolDays::from_stored(g.school_days),
-            kept_days: kept_days_from_db(g.kept_days)?,
-            avatar_url: g
-                .avatar_public_id
-                .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
-            permissions: tc.group_permissions.clone(),
-            group_type: g.group_type,
-            dalton_enabled: g.dalton_enabled,
-            ai_processing: g.ai_processing,
-            holiday_region: HolidayRegion::from_stored(
-                g.holiday_country,
-                g.holiday_subdivision,
-                g.holiday_group,
-            )
-            .as_ref()
-            .map(HolidayRegionDto::from),
-            time_zone: g.time_zone,
-            effective_permissions: tc.effective_permissions(),
-            course_setup: CourseSetup::of(g.done_course_setup, g.offers_course_choice),
-            personalized: g.personalized,
-            banned: g.banned,
-            muted: tc.standing() == Standing::Muted,
-            notifications: g.notifications,
-        })
+        self.summary(group, tc.has_owner_rights())
     }
 
     pub async fn record_visit(&self, user_id: Uuid, group_id: Uuid) -> AppResult<()> {
@@ -454,34 +502,16 @@ impl GroupService {
             return Err(AppError::bad_request("You are not a member of this group."));
         }
 
-        sqlx::query!(
-            r#"DELETE FROM user_courses
-               WHERE user_id = $1
-                 AND course_id IN (SELECT id FROM courses WHERE tenant_id = $2)"#,
-            user_id,
-            group_id
-        )
-        .execute(&mut *tx)
-        .await?;
-
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'group:leave', $2)"#,
-            user_id,
-            json!({ "groupId": group_id })
-        )
-        .execute(&mut *tx)
-        .await?;
-
-        publish(
+        drop_courses(&mut tx, user_id, group_id).await?;
+        record_activity(
             &mut *tx,
-            [
-                Notice::account(user_id, AccountTopic::Groups),
-                Notice::group(group_id, GroupTopic::Members),
-            ]
-            .into_iter()
-            .chain(Notice::admin_memberships()),
+            user_id,
+            "group:leave",
+            json!({ "groupId": group_id }),
         )
         .await?;
+
+        publish(&mut *tx, Notice::membership(group_id, user_id)).await?;
         tx.commit().await?;
 
         Ok(())
@@ -659,8 +689,11 @@ impl GroupService {
         &self,
         params: AcceptInviteParams<'_>,
     ) -> AppResult<InviteAcceptedDto> {
-        let user_id = params.user_id;
-        let token = params.token;
+        let AcceptInviteParams {
+            user_id,
+            token,
+            client,
+        } = params;
 
         let mut tx = self.db.begin().await?;
 
@@ -730,21 +763,12 @@ impl GroupService {
             .user(user_id)
             .actor(user_id)
             .tenant(group_id)
-            .client(params.client)
+            .client(client)
             .metadata(json!({ "inviteId": invite_id }))
             .record(&mut *tx)
             .await?;
 
-        publish(
-            &mut *tx,
-            [
-                Notice::account(user_id, AccountTopic::Groups),
-                Notice::group(group_id, GroupTopic::Members),
-            ]
-            .into_iter()
-            .chain(Notice::admin_memberships()),
-        )
-        .await?;
+        publish(&mut *tx, Notice::membership(group_id, user_id)).await?;
         tx.commit().await?;
 
         Ok(InviteAcceptedDto {

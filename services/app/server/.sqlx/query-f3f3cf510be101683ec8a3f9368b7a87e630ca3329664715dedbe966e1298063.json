@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (i.due_date AT TIME ZONE g.time_zone)::date AS \"due_day!\"\n                       FROM items i\n                       JOIN groups g ON g.id = i.tenant_id\n                       WHERE i.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "due_day!",
+        "type_info": "Date",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f3f3cf510be101683ec8a3f9368b7a87e630ca3329664715dedbe966e1298063"
+}

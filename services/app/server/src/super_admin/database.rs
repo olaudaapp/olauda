@@ -11,7 +11,6 @@ use crate::{
         ConnectionPoolDto, DatabaseBackupDto, DatabaseStatsDto, SlowQueryDto, TableStatsDto,
     },
 };
-use reqwest::Method;
 use sqlx::{PgConnection, PgPool};
 
 /// The tables the page lists: the few that decide the size.
@@ -26,9 +25,7 @@ pub async fn read_databases(state: &AppState) -> AppResult<DatabasesDto> {
     let reader = DatabaseReader::new(&state.db);
     let (app, auth) = tokio::join!(
         reader.read(),
-        state
-            .auth_server
-            .call::<(), DatabaseStatsDto>(Method::GET, "/database", None, None),
+        state.auth_server.get::<DatabaseStatsDto>("/database"),
     );
     Ok(DatabasesDto {
         app: app?,

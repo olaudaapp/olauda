@@ -13,12 +13,13 @@ use crate::{
     },
     error::{AppError, AppResult},
     group::dto::ScheduleConfigDto,
-    holidays::{dto::HolidayDto, handlers::HOLIDAY_YEARS_AROUND_NOW, service::HolidayService},
+    holidays::{
+        dto::HolidayDto,
+        service::{HolidayService, is_near_year},
+    },
     schedule::{
-        service::ScheduleService,
-        timetable::{
-            DayLesson, lesson_span, lessons_on, monday_of, takes_place_in_week, weeks_between,
-        },
+        service::{ScheduleService, today_at_school},
+        timetable::{DayLesson, lesson_span, lessons_on, takes_place_in_week, weeks_between},
     },
 };
 use chrono::{Datelike, Days, NaiveDate, NaiveTime};
@@ -184,12 +185,8 @@ impl Tools<'_> {
     pub(super) async fn get_schedule(&self, args: GroupArgs) -> AppResult<impl Serialize> {
         let group = self.group(args.group_id).await?;
         let schedules = ScheduleService::from_state(self.state);
-        let today = self.today(group.tenant_id).await?;
-        let this_monday = monday_of(today);
-        let weeks = weeks_between(
-            this_monday,
-            this_monday + Days::new(7 * (SCHEDULE_CHANGE_WEEKS - 1)),
-        );
+        let today = today_at_school(&self.state.db, group.tenant_id).await?;
+        let weeks = weeks_between(today, today + Days::new(7 * (SCHEDULE_CHANGE_WEEKS - 1)));
         let (schedule, subs, names) = tokio::try_join!(
             schedules.member_schedule(group.tenant_id, self.user_id()),
             schedules.get_subs(group.tenant_id, weeks),
@@ -264,7 +261,7 @@ impl Tools<'_> {
         }
         let first = match args.date {
             Some(date) => date,
-            None => self.today(group.tenant_id).await?,
+            None => today_at_school(&self.state.db, group.tenant_id).await?,
         };
         let last = last_of(first, day_count);
         let due_then = |archived| TaskFilter {
@@ -274,10 +271,11 @@ impl Tools<'_> {
             ..TaskFilter::default()
         };
 
+        let (marks, names) = tokio::try_join!(self.task_marks(), self.subject_names())?;
         let (mut days, current, archived) = tokio::try_join!(
-            self.days_of(group.tenant_id, first, day_count),
-            self.tasks_of(group.tenant_id, due_then(false)),
-            self.tasks_of(group.tenant_id, due_then(true)),
+            self.days_of(group.tenant_id, first, day_count, names),
+            self.tasks_of(group.tenant_id, due_then(false), &marks, names),
+            self.tasks_of(group.tenant_id, due_then(true), &marks, names),
         )?;
         days.list_due(current.into_iter().chain(archived).collect());
         Ok(days)
@@ -290,14 +288,13 @@ impl Tools<'_> {
         group_id: Uuid,
         first: NaiveDate,
         day_count: u8,
+        names: SubjectNames,
     ) -> AppResult<AgentDays> {
         let last = last_of(first, day_count);
         let schedules = ScheduleService::from_state(self.state);
-        let (schedule, subs, names, locale) = tokio::try_join!(
+        let (schedule, subs) = tokio::try_join!(
             schedules.member_schedule(group_id, self.user_id()),
-            schedules.get_subs(group_id, weeks_between(monday_of(first), monday_of(last))),
-            self.subject_names(),
-            self.locale(),
+            schedules.get_subs(group_id, weeks_between(first, last)),
         )?;
         let (holidays, holidays_unknown) = match self.holidays_between(group_id, first, last).await
         {
@@ -314,8 +311,8 @@ impl Tools<'_> {
             .map(|date| {
                 let holiday = holidays
                     .iter()
-                    .find(|holiday| holiday.start_date <= date && date <= holiday.end_date)
-                    .map(|holiday| holiday.name.in_locale(locale).to_owned());
+                    .find(|holiday| holiday.covers(date))
+                    .map(|holiday| holiday.name.in_locale(names.locale()).to_owned());
                 let times = schedule.timetables.times_on(date);
                 let lessons = if holiday.is_some() {
                     Vec::new()
@@ -345,9 +342,11 @@ impl Tools<'_> {
 
     pub(super) async fn list_holidays(&self, args: ListHolidaysArgs) -> AppResult<impl Serialize> {
         let group = self.group(args.group_id).await?;
-        let this_year = self.today(group.tenant_id).await?.year();
+        let this_year = today_at_school(&self.state.db, group.tenant_id)
+            .await?
+            .year();
         let year = args.year.unwrap_or(this_year);
-        if (year - this_year).abs() > HOLIDAY_YEARS_AROUND_NOW {
+        if !is_near_year(year, this_year) {
             return Err(AppError::bad_request(
                 "Holidays are only known for the years around this one.",
             ));

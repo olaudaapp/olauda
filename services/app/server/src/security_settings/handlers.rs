@@ -5,9 +5,9 @@ use crate::{
         path_params::IdPath,
     },
     error::{AppError, AppResult},
-    group::service::leave_all_groups,
+    group::service::{account_deleted_notices, leave_all_groups},
     identity::{client::OnBehalf, users, web_session},
-    realtime::event::{AccountTopic, AdminUserTopic, GroupTopic, Notice, publish},
+    realtime::event::{AccountTopic, AdminUserTopic, Notice, publish},
     security_settings::dto::{
         AccountActionLinkDto, ConnectedAgentListDto, LinkedProviderDto, MfaStatusDto, PasskeyList,
         RenamePasskeyDto, SessionListDto, SignInMethods, StartAccountActionDto,
@@ -240,14 +240,7 @@ pub async fn delete_me(
     let groups = leave_all_groups(&mut tx, user.user_id).await?;
     users::forget(&mut tx, user.user_id).await?;
 
-    let notices = std::iter::once(Notice::account(user.user_id, AccountTopic::Security))
-        .chain(
-            groups
-                .into_iter()
-                .map(|group| Notice::group(group, GroupTopic::Members)),
-        )
-        .chain(Notice::admin_memberships());
-    publish(&mut *tx, notices).await?;
+    publish(&mut *tx, account_deleted_notices(user.user_id, groups)).await?;
     tx.commit().await?;
     // The profile picture goes with the account.
     state.asset_sweep.wake();

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM group_invites\n               WHERE tenant_id = $1 AND max_uses > 1\n                 AND expires_at > now() AND used_at IS NULL AND revoked_at IS NULL\n               ORDER BY created_at DESC\n               LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_invites",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "5509d1c6c96eb16b79f60d5cab5f02dd159dcab475188e828cc9df4840699d9e"
+}

@@ -16,12 +16,12 @@ use crate::{
         locale::Locale,
     },
     error::{AppError, AppResult},
-    holidays::service::HolidayService,
+    holidays::{dto::HolidayDto, service::HolidayService},
     identity::ended_sessions,
     items::service::{GetItemsFilter, ItemsService},
     schedule::{
         service::ScheduleService,
-        timetable::{Timetables, monday_of, weeks_between},
+        timetable::{Timetables, weeks_between},
     },
     state::AppState,
 };
@@ -208,7 +208,7 @@ async fn member(state: &AppState, token: &str, group_id: Uuid) -> AppResult<Memb
     )
     .fetch_optional(&state.db)
     .await?
-    .ok_or_else(|| AppError::not_found("Group not found."))?;
+    .ok_or_else(AppError::group_not_found)?;
 
     Ok(Member {
         user_id: owner.user_id,
@@ -221,20 +221,24 @@ async fn member(state: &AppState, token: &str, group_id: Uuid) -> AppResult<Memb
 }
 
 impl Member {
-    /// The group's school days and holidays around the weeks a widget covers.
-    async fn school(&self, state: &AppState, timetables: Timetables) -> AppResult<School> {
+    /// The group's holidays around the weeks a widget covers.
+    async fn holidays(&self, state: &AppState) -> AppResult<Vec<HolidayDto>> {
         // Holidays that ended still explain why today, a weekend, has no school.
         let first = self.today - Days::new(14);
         let last = self.today + Days::new(365);
-        Ok(School {
+        HolidayService::from_state(state)
+            .group_holidays_between(self.group_id, first, last)
+            .await
+    }
+
+    fn school(&self, timetables: Timetables, holidays: Vec<HolidayDto>) -> School {
+        School {
             group_id: self.group_id,
             time_zone: self.time_zone.clone(),
             today: self.today,
             timetables,
-            holidays: HolidayService::from_state(state)
-                .group_holidays_between(self.group_id, first, last)
-                .await?,
-        })
+            holidays,
+        }
     }
 
     /// The tasks the member has not checked off, by when they are due.
@@ -268,23 +272,24 @@ impl Member {
 }
 
 async fn holidays(state: &AppState, member: Member, texts: Texts) -> AppResult<WidgetTimeline> {
-    let timetables = ScheduleService::from_state(state)
-        .timetables(member.group_id)
-        .await?;
-    let school = member.school(state, timetables).await?;
-    Ok(school.holiday_timeline(texts, member.has_region))
+    let schedules = ScheduleService::from_state(state);
+    let (timetables, holidays) = tokio::try_join!(
+        schedules.timetables(member.group_id),
+        member.holidays(state),
+    )?;
+    Ok(member
+        .school(timetables, holidays)
+        .holiday_timeline(texts, member.has_region))
 }
 
 async fn schedule(state: &AppState, member: Member, texts: Texts) -> AppResult<WidgetTimeline> {
     let schedules = ScheduleService::from_state(state);
-    let monday = monday_of(member.today);
-    let (schedule, changes, tasks) = tokio::try_join!(
+    let last_week = member.today + Days::new(7 * (SCHEDULE_WEEKS - 1));
+    let (schedule, changes, tasks, holidays) = tokio::try_join!(
         schedules.member_schedule(member.group_id, member.user_id),
-        schedules.get_subs(
-            member.group_id,
-            weeks_between(monday, monday + Days::new(7 * (SCHEDULE_WEEKS - 1))),
-        ),
+        schedules.get_subs(member.group_id, weeks_between(member.today, last_week)),
         member.open_tasks(state),
+        member.holidays(state),
     )?;
     let lessons: Vec<_> = schedule
         .lessons
@@ -293,7 +298,7 @@ async fn schedule(state: &AppState, member: Member, texts: Texts) -> AppResult<W
         .cloned()
         .collect();
     let exams: Vec<Exam> = tasks.iter().filter_map(Task::as_exam).collect();
-    let school = member.school(state, schedule.timetables).await?;
+    let school = member.school(schedule.timetables, holidays);
     Ok(school.schedule_timeline(texts, &lessons, &changes, &exams))
 }
 

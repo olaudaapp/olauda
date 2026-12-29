@@ -2,16 +2,8 @@
 //! makers' servers, which many users share, so the limits count per user and
 //! assistant rather than per network like the API's other limits.
 
-use governor::{
-    Quota, RateLimiter,
-    clock::{Clock, DefaultClock},
-    state::keyed::DefaultKeyedStateStore,
-};
-use std::{
-    num::NonZeroU32,
-    sync::{Arc, Weak},
-    time::Duration,
-};
+use crate::common::keyed_limiter::{Budget, KeyedLimiter};
+use std::time::Duration;
 use uuid::Uuid;
 
 /// Requests of any kind: a conversation that reads a lot still fits, a loop
@@ -31,12 +23,10 @@ const PRUNE_INTERVAL: Duration = Duration::from_secs(60);
 /// The user and the assistant acting for them.
 pub type AgentKey = (Uuid, String);
 
-type Limiter = RateLimiter<AgentKey, DefaultKeyedStateStore<AgentKey>, DefaultClock>;
-
 #[derive(Clone)]
 pub struct AgentLimits {
-    calls: Arc<Limiter>,
-    changes: Arc<Limiter>,
+    calls: KeyedLimiter<AgentKey>,
+    changes: KeyedLimiter<AgentKey>,
 }
 
 /// How long until the assistant may try again.
@@ -46,53 +36,31 @@ pub struct RetryAfter(pub Duration);
 impl Default for AgentLimits {
     fn default() -> Self {
         Self {
-            calls: Arc::new(limiter(CALL_BURST, CALL_REFILL)),
-            changes: Arc::new(limiter(CHANGE_BURST, CHANGE_REFILL)),
+            calls: KeyedLimiter::new(Budget {
+                burst: CALL_BURST,
+                refill: CALL_REFILL,
+            }),
+            changes: KeyedLimiter::new(Budget {
+                burst: CHANGE_BURST,
+                refill: CHANGE_REFILL,
+            }),
         }
     }
 }
 
 impl AgentLimits {
     pub fn check_call(&self, key: &AgentKey) -> Result<(), RetryAfter> {
-        check(&self.calls, key)
+        self.calls.check(key).map_err(RetryAfter)
     }
 
     pub fn check_change(&self, key: &AgentKey) -> Result<(), RetryAfter> {
-        check(&self.changes, key)
+        self.changes.check(key).map_err(RetryAfter)
     }
 
-    /// Forgets idle assistants regularly, so the limiters hold only recent
-    /// ones. Holds them weakly, so the task ends with the server.
     pub fn spawn_pruning(&self) {
-        let limiters: [Weak<Limiter>; 2] =
-            [Arc::downgrade(&self.calls), Arc::downgrade(&self.changes)];
-        tokio::spawn(async move {
-            let mut interval = tokio::time::interval(PRUNE_INTERVAL);
-            loop {
-                interval.tick().await;
-                for limiter in &limiters {
-                    let Some(limiter) = limiter.upgrade() else {
-                        return;
-                    };
-                    limiter.retain_recent();
-                }
-            }
-        });
+        self.calls.spawn_pruning(PRUNE_INTERVAL);
+        self.changes.spawn_pruning(PRUNE_INTERVAL);
     }
-}
-
-fn limiter(burst: u32, refill: Duration) -> Limiter {
-    let burst = NonZeroU32::new(burst).expect("a limit allows at least one request");
-    let quota = Quota::with_period(refill)
-        .expect("a limit refills over a non-zero period")
-        .allow_burst(burst);
-    RateLimiter::keyed(quota)
-}
-
-fn check(limiter: &Limiter, key: &AgentKey) -> Result<(), RetryAfter> {
-    limiter
-        .check_key(key)
-        .map_err(|not_until| RetryAfter(not_until.wait_time_from(DefaultClock::default().now())))
 }
 
 #[cfg(test)]

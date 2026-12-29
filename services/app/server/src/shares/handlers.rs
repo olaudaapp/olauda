@@ -12,7 +12,6 @@ use crate::{
     },
     error::AppResult,
     reports::service::{REASON_MAX_CHARS, Reporter, ReportsService},
-    require_permission,
     state::AppState,
 };
 use axum::{
@@ -77,7 +76,7 @@ async fn share(
     target: ShareTarget,
     token: &LinkToken,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ShareOutside);
+    tc.require(Permission::ShareOutside)?;
 
     SharesService::from_state(s)
         .create(tc.tenant_id, tc.user.user_id, target, token)

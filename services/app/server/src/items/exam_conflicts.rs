@@ -7,21 +7,98 @@
 //! taking the one clashes in the weekly schedule with every way of taking the
 //! other, as courses of the same block do.
 
-use crate::common::school_week::AbWeek;
+use crate::{common::school_week::AbWeek, error::AppResult, items::subject::ResolvedSubject};
+use chrono::{DateTime, Utc};
+use sqlx::PgPool;
 use std::collections::HashMap;
 use uuid::Uuid;
+
+/// Another written exam on the day that some student could have to write as
+/// well. Exams of the very same subject are the duplicate check's.
+pub async fn find_conflict(
+    db: &PgPool,
+    tenant_id: Uuid,
+    subject: &ResolvedSubject,
+    due_date: DateTime<Utc>,
+) -> AppResult<Option<Uuid>> {
+    let same_day = sqlx::query!(
+        r#"SELECT i.id, i.subject_id, i.course_id FROM items i
+           JOIN groups g ON g.id = i.tenant_id
+           WHERE i.tenant_id = $1
+             AND i.type = 'written_exam'
+             AND (i.due_date AT TIME ZONE g.time_zone)::date = ($2 AT TIME ZONE g.time_zone)::date
+             AND NOT (i.subject_id IS NOT DISTINCT FROM $3
+                      AND i.course_id IS NOT DISTINCT FROM $4
+                      AND lower(i.custom_subject) IS NOT DISTINCT FROM lower($5))
+           ORDER BY i.created_at"#,
+        tenant_id,
+        due_date,
+        subject.subject_id(),
+        subject.course_id(),
+        subject.custom_name()
+    )
+    .fetch_all(db)
+    .await?;
+    if same_day.is_empty() {
+        return Ok(None);
+    }
+
+    let timetable = timetable_on(db, tenant_id, due_date).await?;
+    let new_exam = ExamAudience::new(subject.subject_id(), subject.course_id());
+    Ok(same_day
+        .into_iter()
+        .find(|other| {
+            let other = ExamAudience::new(other.subject_id, other.course_id);
+            timetable.can_share_a_student(new_exam, other)
+        })
+        .map(|other| other.id))
+}
+
+async fn timetable_on(
+    db: &PgPool,
+    tenant_id: Uuid,
+    due_date: DateTime<Utc>,
+) -> AppResult<GroupTimetable> {
+    let (lessons, courses) = tokio::try_join!(
+        sqlx::query_as!(
+            WeeklyLesson,
+            r#"SELECT l.day, tl.slot, tl.duration, l.subject_id, l.course_id,
+                      CASE WHEN t.has_ab_weeks THEN tl.ab_week END AS "ab_week: AbWeek"
+               FROM groups g
+               JOIN timetables t
+                   ON t.id = timetable_on(g.id, ($2 AT TIME ZONE g.time_zone)::date)
+               JOIN timetable_lessons tl ON tl.timetable_id = t.id
+               JOIN lessons l ON l.id = tl.lesson_id
+               WHERE g.id = $1 AND l.subject_id IS NOT NULL"#,
+            tenant_id,
+            due_date
+        )
+        .fetch_all(db),
+        sqlx::query!(
+            r#"SELECT id, subject_id FROM courses WHERE tenant_id = $1"#,
+            tenant_id
+        )
+        .fetch_all(db),
+    )?;
+    Ok(GroupTimetable::new(
+        lessons,
+        courses
+            .into_iter()
+            .map(|course| (course.id, course.subject_id)),
+    ))
+}
 
 /// Who writes an exam: a group subject's members, or those of one of its
 /// courses. A subject typed in by hand has no known members.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ExamAudience {
+enum ExamAudience {
     Subject { subject_id: Uuid },
     Course { subject_id: Uuid, course_id: Uuid },
     Unknown,
 }
 
 impl ExamAudience {
-    pub fn new(subject_id: Option<Uuid>, course_id: Option<Uuid>) -> Self {
+    fn new(subject_id: Option<Uuid>, course_id: Option<Uuid>) -> Self {
         match (subject_id, course_id) {
             (Some(subject_id), Some(course_id)) => Self::Course {
                 subject_id,
@@ -35,14 +112,14 @@ impl ExamAudience {
 
 /// A lesson of the regular weekly schedule.
 #[derive(Debug, Clone, Copy)]
-pub struct WeeklyLesson {
-    pub day: i32,
-    pub slot: i32,
-    pub duration: i32,
-    pub subject_id: Option<Uuid>,
-    pub course_id: Option<Uuid>,
+struct WeeklyLesson {
+    day: i32,
+    slot: i32,
+    duration: i32,
+    subject_id: Option<Uuid>,
+    course_id: Option<Uuid>,
     /// Set when it takes place only in A or only in B weeks.
-    pub ab_week: Option<AbWeek>,
+    ab_week: Option<AbWeek>,
 }
 
 impl WeeklyLesson {
@@ -60,16 +137,13 @@ impl WeeklyLesson {
 
 /// The group's weekly schedule and courses, as far as they tell who can take
 /// what together.
-pub struct GroupTimetable {
+struct GroupTimetable {
     lessons: Vec<WeeklyLesson>,
     courses_by_subject: HashMap<Uuid, Vec<Uuid>>,
 }
 
 impl GroupTimetable {
-    pub fn new(
-        lessons: Vec<WeeklyLesson>,
-        courses: impl IntoIterator<Item = (Uuid, Uuid)>,
-    ) -> Self {
+    fn new(lessons: Vec<WeeklyLesson>, courses: impl IntoIterator<Item = (Uuid, Uuid)>) -> Self {
         let mut courses_by_subject: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
         for (course_id, subject_id) in courses {
             courses_by_subject
@@ -84,7 +158,7 @@ impl GroupTimetable {
     }
 
     /// Whether some student could have to write both exams.
-    pub fn can_share_a_student(&self, a: ExamAudience, b: ExamAudience) -> bool {
+    fn can_share_a_student(&self, a: ExamAudience, b: ExamAudience) -> bool {
         let (Some(a_ways), Some(b_ways)) = (self.ways_of_taking(a), self.ways_of_taking(b)) else {
             return true;
         };

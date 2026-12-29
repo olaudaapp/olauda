@@ -15,7 +15,6 @@ use crate::{
     },
     error::AppResult,
     reports::service::{REASON_MAX_CHARS, Reporter, ReportsService},
-    require_permission,
     state::AppState,
 };
 use axum::{
@@ -111,7 +110,7 @@ pub async fn create_item(
     tc: TenantContext,
     ValidatedJson(dto): ValidatedJson<CreateItemDto>,
 ) -> AppResult<(StatusCode, Json<CreatedDto>)> {
-    require_permission!(tc, Permission::CreateItems);
+    tc.require(Permission::CreateItems)?;
 
     let id = ItemsService::from_state(&s)
         .create_item(tc.tenant_id, ContentActor::from_context(&tc)?, &dto)
@@ -174,7 +173,7 @@ pub async fn update_item_note(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<UpdateEditorNoteDto>,
 ) -> AppResult<Json<EditorNoteDto>> {
-    require_permission!(tc, Permission::ManageNotes);
+    tc.require(Permission::ManageNotes)?;
     let note = DisplayText::parse_optional(Some(&dto.editor_note), NOTE_MAX_CHARS, "editorNote")?;
 
     let editor_note = ItemsService::from_state(&s)
@@ -204,7 +203,7 @@ pub async fn add_attachment(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<AddAttachmentDto>,
 ) -> AppResult<(StatusCode, Json<AttachmentDto>)> {
-    require_permission!(tc, Permission::CreateItems);
+    tc.require(Permission::CreateItems)?;
 
     let attachment = ItemsService::from_state(&s)
         .add_attachment(

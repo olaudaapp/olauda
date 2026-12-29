@@ -10,7 +10,7 @@ use crate::{
     realtime::event::{AccountTopic, AdminTopic, Notice, publish},
 };
 use chrono::{DateTime, Utc};
-use reqwest::{Method, StatusCode};
+use reqwest::StatusCode;
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -142,9 +142,7 @@ async fn account_profile(
     auth_server: &AuthServerClient,
     user_id: Uuid,
 ) -> AppResult<AccountProfileDto> {
-    auth_server
-        .call::<(), _>(Method::GET, &format!("/accounts/{user_id}"), None, None)
-        .await
+    auth_server.get(&format!("/accounts/{user_id}")).await
 }
 
 /// Copies the address the account has now, and has the screens that show it

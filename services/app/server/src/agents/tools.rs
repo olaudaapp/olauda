@@ -33,7 +33,6 @@ use utoipa::{
     openapi::{RefOr, schema::Schema},
 };
 use uuid::Uuid;
-use validator::Validate;
 
 /// What an assistant learns when it connects.
 pub const INSTRUCTIONS: &str = "Olauda organizes a school class or study group: its tasks \
@@ -505,7 +504,7 @@ impl Tools<'_> {
         )
         .fetch_optional(&self.state.db)
         .await?
-        .ok_or_else(|| AppError::not_found("Group not found."))
+        .ok_or_else(AppError::group_not_found)
     }
 
     /// The days the moments fall on in the group's time zone, in their order.
@@ -528,15 +527,6 @@ impl Tools<'_> {
         .fetch_all(&self.state.db)
         .await?)
     }
-
-    /// Today in the group's time zone.
-    async fn today(&self, group_id: Uuid) -> AppResult<NaiveDate> {
-        Ok(self
-            .local_dates(group_id, &[Utc::now()])
-            .await?
-            .pop()
-            .unwrap_or_else(|| Utc::now().date_naive()))
-    }
 }
 
 /// The subject a change moves a task or note to, if it moves it at all.
@@ -552,12 +542,6 @@ fn moved_to(
         (None, None) => Ok(None),
         (None, Some(_)) => Err(AppError::bad_request("Give courseId with its subjectId.")),
     }
-}
-
-fn validated<T: Validate>(dto: &T) -> AppResult<()> {
-    dto.validate().map_err(|e| {
-        AppError::Validation(e.field_errors().keys().map(ToString::to_string).collect())
-    })
 }
 
 #[cfg(test)]

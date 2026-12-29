@@ -48,32 +48,20 @@ impl AuthServerKeys {
 
     /// The claims of an access token for this API, if it holds up.
     pub async fn verify_access(&self, token: &str) -> Option<AccessClaims> {
-        self.verify(token, ACCESS_TOKEN_TYPE).await
+        self.verify(token, &self.audience).await
     }
 
     /// The claims of an AI assistant's access token for the MCP endpoint, if
     /// it holds up.
     pub async fn verify_agent_access(&self, token: &str) -> Option<AgentAccessClaims> {
-        self.verify_for(token, ACCESS_TOKEN_TYPE, &self.agent_audience)
-            .await
-    }
-
-    /// The claims of a token of type `typ` the authorization server signed
-    /// for this API, if it holds up.
-    pub async fn verify<C: DeserializeOwned>(&self, token: &str, typ: &str) -> Option<C> {
-        self.verify_for(token, typ, &self.audience).await
+        self.verify(token, &self.agent_audience).await
     }
 
     /// A key this API does not know yet makes it fetch the keys once more.
-    async fn verify_for<C: DeserializeOwned>(
-        &self,
-        token: &str,
-        typ: &str,
-        audience: &str,
-    ) -> Option<C> {
-        match self.verify_with_current(token, typ, audience) {
+    async fn verify<C: DeserializeOwned>(&self, token: &str, audience: &str) -> Option<C> {
+        match self.verify_with_current(token, audience) {
             Err(TokenError::UnknownKey(_)) if self.refetch().await => {
-                self.verify_with_current(token, typ, audience).ok()
+                self.verify_with_current(token, audience).ok()
             }
             result => result.ok(),
         }
@@ -82,7 +70,6 @@ impl AuthServerKeys {
     fn verify_with_current<C: DeserializeOwned>(
         &self,
         token: &str,
-        typ: &str,
         audience: &str,
     ) -> Result<C, TokenError> {
         let keys = self.keys.read().unwrap_or_else(PoisonError::into_inner);
@@ -92,7 +79,7 @@ impl AuthServerKeys {
             Expected {
                 issuer: &self.issuer,
                 audience,
-                typ,
+                typ: ACCESS_TOKEN_TYPE,
             },
         )
     }

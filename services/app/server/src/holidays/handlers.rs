@@ -3,7 +3,7 @@ use super::{
         DayOffDto, DaysOffDto, DetectedHolidayRegionDto, HolidayAreasDto, HolidayCountryDto,
         HolidayDto, HolidaysQuery, SaveDayOffDto, SetHolidayDto,
     },
-    service::HolidayService,
+    service::{HolidayService, is_near_year},
 };
 use crate::{
     common::{
@@ -13,7 +13,6 @@ use crate::{
         permission::Permission,
     },
     error::{AppError, AppResult},
-    require_permission,
     state::AppState,
 };
 use axum::{
@@ -22,10 +21,6 @@ use axum::{
     http::StatusCode,
 };
 use chrono::{Datelike, Utc};
-
-/// How far from this year holidays can be asked for, which bounds how many
-/// years the server keeps cached.
-pub const HOLIDAY_YEARS_AROUND_NOW: i32 = 2;
 
 /// The countries OpenHolidays knows holidays for.
 #[utoipa::path(
@@ -90,7 +85,7 @@ pub async fn get_group_holidays(
     tc: TenantContext,
     Query(query): Query<HolidaysQuery>,
 ) -> AppResult<Json<Vec<HolidayDto>>> {
-    if (query.year - Utc::now().year()).abs() > HOLIDAY_YEARS_AROUND_NOW {
+    if !is_near_year(query.year, Utc::now().year()) {
         return Err(AppError::bad_request(
             "No holidays are known for this year.",
         ));
@@ -134,7 +129,7 @@ pub async fn add_day_off(
     tc: TenantContext,
     Json(dto): Json<SaveDayOffDto>,
 ) -> AppResult<(StatusCode, Json<DayOffDto>)> {
-    require_permission!(tc, Permission::ManageScheduleChanges);
+    tc.require(Permission::ManageScheduleChanges)?;
 
     let day_off = HolidayService::from_state(&s)
         .add_day_off(tc.tenant_id, tc.user.user_id, &dto)
@@ -157,7 +152,7 @@ pub async fn update_day_off(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<SaveDayOffDto>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ManageScheduleChanges);
+    tc.require(Permission::ManageScheduleChanges)?;
 
     HolidayService::from_state(&s)
         .update_day_off(tc.tenant_id, tc.user.user_id, id, &dto)
@@ -178,7 +173,7 @@ pub async fn delete_day_off(
     tc: TenantContext,
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ManageScheduleChanges);
+    tc.require(Permission::ManageScheduleChanges)?;
 
     HolidayService::from_state(&s)
         .delete_day_off(tc.tenant_id, tc.user.user_id, id)
@@ -200,7 +195,7 @@ pub async fn set_holiday(
     tc: TenantContext,
     Json(dto): Json<SetHolidayDto>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ManageScheduleChanges);
+    tc.require(Permission::ManageScheduleChanges)?;
 
     HolidayService::from_state(&s)
         .set_holiday(tc.tenant_id, tc.user.user_id, &dto)

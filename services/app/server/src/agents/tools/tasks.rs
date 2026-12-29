@@ -1,10 +1,10 @@
 //! The group's tasks, and the user's own marks on them: completed, pinned,
 //! archived.
 
-use super::{AgentFile, Done, Tools, agent_files, moved_to, validated};
+use super::{AgentFile, Done, Tools, agent_files, moved_to};
 use crate::{
     agents::subject_names::SubjectNames,
-    common::{content_actor::ContentActor, patch, permission::Permission},
+    common::{content_actor::ContentActor, extractors::validated, patch, permission::Permission},
     error::{AppError, AppResult},
     items::{
         category::{ItemCategory, ItemType},
@@ -316,27 +316,22 @@ impl Tools<'_> {
         &self,
         group_id: Uuid,
         filter: TaskFilter,
+        marks: &TaskMarks,
+        names: SubjectNames,
     ) -> AppResult<Vec<AgentTask>> {
-        let items = ItemsService::from_state(self.state);
-        let (mut list, marks, names) = tokio::try_join!(
-            items.get_items(
-                group_id,
-                self.user_id(),
-                GetItemsFilter {
-                    category: filter.category,
-                    r#type: filter.r#type,
-                    archived: filter.archived,
-                    // The service would keep pinned tasks of other subjects,
-                    // as the app's list does.
-                    subject_id: None,
-                    hide_checked: false,
-                    personalized: true,
-                },
-                false,
-            ),
-            self.task_marks(),
-            self.subject_names(),
-        )?;
+        let shown = GetItemsFilter {
+            category: filter.category,
+            r#type: filter.r#type,
+            archived: filter.archived,
+            // The service would keep pinned tasks of other subjects, as the
+            // app's list does.
+            subject_id: None,
+            hide_checked: false,
+            personalized: true,
+        };
+        let mut list = ItemsService::from_state(self.state)
+            .get_items(group_id, self.user_id(), shown, false)
+            .await?;
         if let Some(subject_id) = filter.subject_id {
             list.items
                 .retain(|item| item.subject_id == Some(subject_id));
@@ -372,7 +367,8 @@ impl Tools<'_> {
             due_until: args.due_until,
             completed: args.completed,
         };
-        self.tasks_of(group.tenant_id, filter).await
+        let (marks, names) = tokio::try_join!(self.task_marks(), self.subject_names())?;
+        self.tasks_of(group.tenant_id, filter, &marks, names).await
     }
 
     pub(super) async fn get_task(&self, args: TaskArgs) -> AppResult<impl Serialize> {

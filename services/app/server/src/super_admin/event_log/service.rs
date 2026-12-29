@@ -1,6 +1,6 @@
 use super::dto::*;
 use crate::{
-    common::pagination::{SortOrder, search_params},
+    common::{pagination::SortOrder, search::search_params},
     error::AppResult,
     identity::{
         client::AuthServerClient,

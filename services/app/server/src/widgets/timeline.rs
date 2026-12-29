@@ -12,7 +12,7 @@ use crate::{
     },
     schedule::{
         dto::{LessonDto, SubstitutionDto},
-        timetable::{Timetables, lesson_span, lessons_on, monday_of, weekday_of},
+        timetable::{Timetables, lessons_on, monday_of, weekday_of},
     },
 };
 use chrono::{Days, NaiveDate, NaiveDateTime, NaiveTime};
@@ -201,7 +201,7 @@ impl School {
     fn holiday_on(&self, day: NaiveDate) -> Option<&HolidayDto> {
         self.holidays
             .iter()
-            .filter(|holiday| holiday.start_date <= day && day <= holiday.end_date)
+            .filter(|holiday| holiday.covers(day))
             .min_by_key(|holiday| (!holiday.added_by_group, holiday.kind != HolidayKind::School))
     }
 
@@ -382,8 +382,7 @@ impl School {
                     .into_iter()
                     .filter(|lesson| !lesson.cancelled)
                     .filter_map(move |lesson| {
-                        let (starts, ends) =
-                            lesson_span(&times, lesson.weekday, lesson.period, lesson.periods)?;
+                        let (starts, ends) = lesson.span(&times)?;
                         Some(LessonEvent {
                             starts: day.and_time(starts),
                             ends: day.and_time(ends),

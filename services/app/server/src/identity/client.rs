@@ -245,6 +245,16 @@ impl AuthServerClient {
         Ok(request)
     }
 
+    /// Reads from the service API for the API itself, on nobody's behalf.
+    pub async fn get<R: DeserializeOwned>(&self, path: &str) -> AppResult<R> {
+        self.call::<(), R>(Method::GET, path, None, None).await
+    }
+
+    /// Deletes through the service API, on nobody's behalf.
+    pub async fn delete(&self, path: &str) -> AppResult<()> {
+        self.execute::<()>(Method::DELETE, path, None, None).await
+    }
+
     /// Calls the service API and reads its answer.
     pub async fn call<B, R>(
         &self,

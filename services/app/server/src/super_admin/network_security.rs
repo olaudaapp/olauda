@@ -36,19 +36,12 @@ impl NetworkSecurityService {
 
     pub async fn anomalies(&self, range: AnomalyRange) -> AppResult<SecurityAnomaliesDto> {
         self.auth_server
-            .call::<(), _>(
-                Method::GET,
-                &format!("/security/anomalies?hours={}", range.hours()),
-                None,
-                None,
-            )
+            .get(&format!("/security/anomalies?hours={}", range.hours()))
             .await
     }
 
     pub async fn blocks(&self) -> AppResult<Vec<NetworkBlockDto>> {
-        self.auth_server
-            .call::<(), _>(Method::GET, "/network-blocks", None, None)
-            .await
+        self.auth_server.get("/network-blocks").await
     }
 
     /// The authorization server checks the network itself; only whether it
@@ -92,7 +85,7 @@ impl NetworkSecurityService {
 
     pub async fn unblock(&self, id: Uuid, admin_id: Uuid, client: &ClientInfo) -> AppResult<()> {
         self.auth_server
-            .execute::<()>(Method::DELETE, &format!("/network-blocks/{id}"), None, None)
+            .delete(&format!("/network-blocks/{id}"))
             .await?;
 
         self.record(

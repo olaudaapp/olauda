@@ -8,14 +8,15 @@ use crate::{
         group_type::GroupType,
         hetzner::{HetznerCloud, HetznerError},
         metric::{MetricPoint, grid_points},
-        pagination::{Window, search_params},
+        pagination::Window,
         role::{MemberRole, Role},
+        search::search_params,
         wakeup::Wakeup,
     },
     error::{AppError, AppResult, ErrorCode},
     group::{
         member_policy::{self, Caller, Target},
-        service::{leave_all_groups, role_from_db},
+        service::{account_deleted_notices, delete_group_row, leave_all_groups, role_from_db},
     },
     identity::{
         auth_events,
@@ -238,10 +239,8 @@ impl SuperAdminService {
 
     /// The authorization server keeps how accounts sign in, so it counts.
     pub async fn get_account_security(&self) -> AppResult<AccountSecurityDto> {
-        let stats: AccountSecurityStatsDto = self
-            .auth_server
-            .call::<(), _>(Method::GET, "/stats/account-security", None, None)
-            .await?;
+        let stats: AccountSecurityStatsDto =
+            self.auth_server.get("/stats/account-security").await?;
 
         Ok(AccountSecurityDto {
             second_factor: SecondFactorBreakdown {
@@ -291,9 +290,7 @@ impl SuperAdminService {
     /// from here.
     pub async fn get_daily_activity(&self) -> AppResult<Vec<DailyActivityDto>> {
         let sign_ins_path = format!("/stats/sign-ins?days={DAILY_ACTIVITY_DAYS}");
-        let sign_ins =
-            self.auth_server
-                .call::<(), Vec<SignInDayDto>>(Method::GET, &sign_ins_path, None, None);
+        let sign_ins = self.auth_server.get::<Vec<SignInDayDto>>(&sign_ins_path);
         let rows = sqlx::query!(
             r#"SELECT d.day AS "day!",
                       COALESCE(u.n, 0) AS "new_users!",
@@ -443,12 +440,9 @@ impl SuperAdminService {
             r#"SELECT job AS "job!", overdue AS "overdue_count!" FROM background_job_backlog()"#
         )
         .fetch_all(&self.db);
-        let remote = self.auth_server.call::<(), Vec<JobBacklogDto>>(
-            Method::GET,
-            "/background-jobs",
-            None,
-            None,
-        );
+        let remote = self
+            .auth_server
+            .get::<Vec<JobBacklogDto>>("/background-jobs");
         let (local, remote, event_backlog) = tokio::join!(
             local,
             remote,
@@ -553,7 +547,7 @@ impl SuperAdminService {
         )
         .fetch_optional(&self.db)
         .await?
-        .ok_or_else(group_not_found)?;
+        .ok_or_else(AppError::group_not_found)?;
 
         Ok(AdminGroupDto::from_row(row, &self.cloudinary))
     }
@@ -577,7 +571,7 @@ impl SuperAdminService {
         )
         .fetch_optional(&mut *tx)
         .await?
-        .ok_or_else(group_not_found)?;
+        .ok_or_else(AppError::group_not_found)?;
 
         SecurityEvent::new(SecurityEventKind::AdminGroupBanned)
             .actor(admin_id)
@@ -614,7 +608,7 @@ impl SuperAdminService {
         )
         .fetch_optional(&mut *tx)
         .await?
-        .ok_or_else(group_not_found)?;
+        .ok_or_else(AppError::group_not_found)?;
 
         SecurityEvent::new(SecurityEventKind::AdminGroupUnbanned)
             .actor(admin_id)
@@ -645,40 +639,19 @@ impl SuperAdminService {
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
-        // Read before the cascade removes them: every member loses the group.
-        let members = sqlx::query_scalar!(
-            r#"SELECT user_id FROM user_roles WHERE tenant_id = $1"#,
-            group_id
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
-        // Everything in the group cascades with it; the asset sweep deletes
-        // the files its items and avatar leave behind.
-        let name = sqlx::query_scalar!(
-            r#"DELETE FROM groups WHERE id = $1 RETURNING name"#,
-            group_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(group_not_found)?;
+        let deleted = delete_group_row(&mut tx, group_id)
+            .await?
+            .ok_or_else(AppError::group_not_found)?;
 
         SecurityEvent::new(SecurityEventKind::AdminGroupDeleted)
             .actor(admin_id)
             .tenant(group_id)
             .client(client)
-            .metadata(json!({ "groupName": name }))
+            .metadata(json!({ "groupName": deleted.name }))
             .record(&mut *tx)
             .await?;
 
-        // The group's own notice reaches the streams of its invite links,
-        // which stop opening with it.
-        let notices = members
-            .into_iter()
-            .map(|member| Notice::account(member, AccountTopic::Groups))
-            .chain([Notice::group(group_id, GroupTopic::Settings)])
-            .chain(Notice::admin_memberships());
-        publish(&mut *tx, notices).await?;
+        publish(&mut *tx, deleted.notices()).await?;
         tx.commit().await?;
         self.asset_sweep.wake();
 
@@ -921,12 +894,7 @@ impl SuperAdminService {
             .await?;
 
         self.auth_server
-            .execute::<()>(
-                Method::DELETE,
-                &format!("/accounts/{target_id}/suspension"),
-                None,
-                None,
-            )
+            .delete(&format!("/accounts/{target_id}/suspension"))
             .await?;
         publish(&mut *tx, [Notice::admin(AdminTopic::Users)]).await?;
         tx.commit().await?;
@@ -955,12 +923,7 @@ impl SuperAdminService {
 
         // The authorization server tells the user by email.
         self.auth_server
-            .execute::<()>(
-                Method::DELETE,
-                &format!("/accounts/{target_id}/two-factor"),
-                None,
-                None,
-            )
+            .delete(&format!("/accounts/{target_id}/two-factor"))
             .await?;
 
         SecurityEvent::new(SecurityEventKind::AdminTwoFactorReset)
@@ -985,12 +948,7 @@ impl SuperAdminService {
 
     pub async fn list_user_sessions(&self, target_id: Uuid) -> AppResult<Vec<SessionInfo>> {
         self.auth_server
-            .call::<(), _>(
-                Method::GET,
-                &format!("/accounts/{target_id}/sessions"),
-                None,
-                None,
-            )
+            .get(&format!("/accounts/{target_id}/sessions"))
             .await
     }
 
@@ -1010,12 +968,7 @@ impl SuperAdminService {
         }
 
         self.auth_server
-            .execute::<()>(
-                Method::DELETE,
-                &format!("/accounts/{target_id}/sessions/{session_id}"),
-                None,
-                None,
-            )
+            .delete(&format!("/accounts/{target_id}/sessions/{session_id}"))
             .await?;
 
         let mut tx = self.db.begin().await?;
@@ -1056,12 +1009,7 @@ impl SuperAdminService {
         // The account goes first, so nobody can sign in to what remains if
         // the rest fails; a repeated deletion picks up where it stopped.
         self.auth_server
-            .execute::<()>(
-                Method::DELETE,
-                &format!("/accounts/{target_id}"),
-                None,
-                None,
-            )
+            .delete(&format!("/accounts/{target_id}"))
             .await?;
 
         let groups = leave_all_groups(&mut tx, target_id).await?;
@@ -1079,27 +1027,13 @@ impl SuperAdminService {
             .record(&mut *tx)
             .await?;
 
-        publish(
-            &mut *tx,
-            std::iter::once(security_changed(target_id))
-                .chain(
-                    groups
-                        .into_iter()
-                        .map(|group| Notice::group(group, GroupTopic::Members)),
-                )
-                .chain(Notice::admin_memberships()),
-        )
-        .await?;
+        publish(&mut *tx, account_deleted_notices(target_id, groups)).await?;
         tx.commit().await?;
         // The profile picture goes with the account.
         self.asset_sweep.wake();
 
         Ok(())
     }
-}
-
-fn group_not_found() -> AppError {
-    AppError::not_found("Group not found.")
 }
 
 /// Superadmins act with owner rights in every group, whether or not they are

@@ -127,17 +127,7 @@ impl SecurityEventKind {
 }
 
 /// One entry for the security log, built up and then stored with
-/// [`Self::record`]:
-///
-/// ```ignore
-/// SecurityEvent::new(SecurityEventKind::PasskeyRemoved)
-///     .user(user_id)
-///     .actor(user_id)
-///     .client(&client)
-///     .metadata(json!({ "passkeyId": passkey_id }))
-///     .record(&mut *tx)
-///     .await?;
-/// ```
+/// [`Self::record`].
 ///
 /// Metadata names what was affected, never a secret: no password, code or
 /// token goes into it.

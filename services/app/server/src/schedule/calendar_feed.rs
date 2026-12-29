@@ -9,7 +9,7 @@ use super::{
     ical::{Calendar, Event, EventTime},
     personal::PersonalSchedule,
     service::ScheduleService,
-    timetable::{DayLesson, Timetables, lesson_span, lessons_on, monday_of, weeks_between},
+    timetable::{DayLesson, Timetables, lessons_on, monday_of, weeks_between},
 };
 use crate::{
     agents::subject_names::SubjectNames,
@@ -189,10 +189,7 @@ impl CalendarFeedService {
         let holidays = HolidayService::from_state(state);
         let (schedule, subs, holidays) = tokio::try_join!(
             schedules.member_schedule(subscriber.tenant_id, subscriber.user_id),
-            schedules.get_subs(
-                subscriber.tenant_id,
-                weeks_between(monday_of(first), monday_of(last))
-            ),
+            schedules.get_subs(subscriber.tenant_id, weeks_between(first, last)),
             holidays.group_holidays_between(subscriber.tenant_id, first, last),
         )?;
 
@@ -373,18 +370,13 @@ fn lessons_between<'a>(
     first
         .iter_days()
         .take_while(|date| *date <= last)
-        .filter(|date| {
-            !holidays
-                .iter()
-                .any(|holiday| holiday.start_date <= *date && *date <= holiday.end_date)
-        })
+        .filter(|date| !holidays.iter().any(|holiday| holiday.covers(*date)))
         .flat_map(|date| {
             let times = timetables.times_on(date);
             lessons_on(date, lessons, timetables, subs)
                 .into_iter()
                 .filter_map(move |lesson| {
-                    let (starts, ends) =
-                        lesson_span(&times, lesson.weekday, lesson.period, lesson.periods)?;
+                    let (starts, ends) = lesson.span(&times)?;
                     Some(LessonOnDay {
                         date,
                         starts: date.and_time(starts),

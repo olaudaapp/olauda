@@ -20,6 +20,7 @@ use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD};
 use chrono::{DateTime, TimeDelta, Utc};
 use sha2::{Digest, Sha256};
 use sqlx::{PgExecutor, PgPool};
+use std::time::Duration;
 use uuid::Uuid;
 
 /// A refresh that finds the access token renewed this recently was beaten to
@@ -63,7 +64,7 @@ pub async fn start(
         .as_deref()
         .ok_or_else(|| AppError::internal("The sign-in came back without an ID token"))?;
 
-    let token = BASE64_URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>());
+    let token = random_token();
 
     sqlx::query!(
         r#"INSERT INTO web_sessions
@@ -121,10 +122,7 @@ pub async fn refresh(state: &AppState, token: &str, client: &ClientInfo) -> AppR
         return Ok(());
     }
 
-    let refresh_token = state
-        .sessions
-        .open(&session.refresh_token)
-        .and_then(|bytes| String::from_utf8(bytes).ok())
+    let refresh_token = open_refresh_token(state, &session.refresh_token)
         .ok_or_else(|| AppError::internal("A web session's refresh token does not open"))?;
 
     let renewed = match state.auth_server.refresh(&refresh_token, client).await {
@@ -170,10 +168,7 @@ pub async fn end(state: &AppState, token: &str) -> AppResult<Option<EndedSession
     .await?;
 
     Ok(ended.map(|row| EndedSession {
-        refresh_token: state
-            .sessions
-            .open(&row.refresh_token)
-            .and_then(|bytes| String::from_utf8(bytes).ok()),
+        refresh_token: open_refresh_token(state, &row.refresh_token),
         id_token: row.id_token,
     }))
 }
@@ -214,18 +209,37 @@ pub async fn end_family<'e>(
     Ok(())
 }
 
+fn open_refresh_token(state: &AppState, sealed: &str) -> Option<String> {
+    let bytes = state.sessions.open(sealed)?;
+    String::from_utf8(bytes).ok()
+}
+
 pub fn cookie(value: String) -> Cookie<'static> {
-    let mut c = Cookie::new(SESSION_COOKIE, value);
-    c.set_http_only(true);
-    c.set_secure(true);
-    c.set_path("/");
     // Lax: the session comes along when a link from an email or another site
     // opens the app, which then calls the API.
-    c.set_same_site(SameSite::Lax);
-    c.set_max_age(cookie::time::Duration::seconds(
-        chrono_ttl(WEB_SESSION_TTL).num_seconds(),
+    host_cookie(SESSION_COOKIE, value, WEB_SESSION_TTL, SameSite::Lax)
+}
+
+/// A cookie only this host gets and no script can read.
+pub(super) fn host_cookie(
+    name: &'static str,
+    value: String,
+    ttl: Duration,
+    same_site: SameSite,
+) -> Cookie<'static> {
+    let mut cookie = Cookie::new(name, value);
+    cookie.set_http_only(true);
+    cookie.set_secure(true);
+    cookie.set_path("/");
+    cookie.set_same_site(same_site);
+    cookie.set_max_age(cookie::time::Duration::seconds(
+        chrono_ttl(ttl).num_seconds(),
     ));
-    c
+    cookie
+}
+
+pub(super) fn random_token() -> String {
+    BASE64_URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>())
 }
 
 pub fn removal() -> Cookie<'static> {

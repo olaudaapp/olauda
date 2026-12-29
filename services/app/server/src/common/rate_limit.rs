@@ -5,17 +5,17 @@
 //! signing in at the start of a lesson looks like a single client. The burst
 //! therefore covers a class, while the refill still caps sustained guessing.
 
+use super::keyed_limiter::prune_idle;
 use crate::error::{ErrorCode, too_many_requests};
 use axum::{body::Body, http::Request, response::Response};
 use governor::{clock::QuantaInstant, middleware::NoOpMiddleware};
 use std::{
     net::{IpAddr, Ipv6Addr},
-    sync::Arc,
     time::Duration,
 };
 use tower_governor::{
     GovernorError, GovernorLayer,
-    governor::{GovernorConfigBuilder, SharedRateLimiter},
+    governor::GovernorConfigBuilder,
     key_extractor::{KeyExtractor, SmartIpKeyExtractor},
 };
 
@@ -24,7 +24,6 @@ type Middleware = NoOpMiddleware<QuantaInstant>;
 pub type ClientRateLimit = GovernorLayer<ClientNetwork, Middleware, Body>;
 
 /// How often limiters forget clients whose quota has fully replenished.
-/// Without it, every address ever seen would keep an entry for good.
 const PRUNE_INTERVAL: Duration = Duration::from_secs(60);
 
 /// The prefix a single IPv6 subscriber is handed at minimum. Keying on whole
@@ -70,7 +69,7 @@ pub fn per_client(burst: u32, replenish_every: Duration) -> ClientRateLimit {
         .finish()
         .expect("rate limits use a non-zero burst and period");
 
-    prune_idle_clients(config.limiter());
+    prune_idle(config.limiter(), PRUNE_INTERVAL);
 
     GovernorLayer::new(config).error_handler(json_error)
 }
@@ -133,22 +132,6 @@ pub fn join_requests() -> ClientRateLimit {
 /// Every report lands in the superadmins' queue, which a flood would bury.
 pub fn reports() -> ClientRateLimit {
     per_client(10, Duration::from_secs(60))
-}
-
-/// Holds the limiter weakly, so the task ends along with its layer.
-fn prune_idle_clients(limiter: &SharedRateLimiter<IpAddr, Middleware>) {
-    let limiter = Arc::downgrade(limiter);
-
-    tokio::spawn(async move {
-        let mut interval = tokio::time::interval(PRUNE_INTERVAL);
-        loop {
-            interval.tick().await;
-            let Some(limiter) = limiter.upgrade() else {
-                break;
-            };
-            limiter.retain_recent();
-        }
-    });
 }
 
 #[cfg(test)]

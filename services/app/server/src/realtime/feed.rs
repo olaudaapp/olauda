@@ -4,11 +4,12 @@ use axum::{
     http::header,
     response::{IntoResponse, Response},
 };
-use futures_util::{StreamExt, stream};
+use futures_util::{Stream, StreamExt, stream};
+use serde::Serialize;
 use std::{convert::Infallible, time::Duration};
 
-/// The content type of every live update stream: one JSON `Event` per line
-/// (NDJSON), read with `fetch` on every platform.
+/// The content type of every stream: one JSON value per line (NDJSON), read with
+/// `fetch` on every platform.
 pub const STREAM_CONTENT_TYPE: &str = "application/x-ndjson";
 
 /// Proxies and load balancers close connections that stay silent for long,
@@ -21,15 +22,20 @@ pub trait Feed: Send + 'static {
     fn next(&mut self) -> impl Future<Output = Option<Event>> + Send;
 }
 
-/// Sends `feed` as one JSON line per event, with empty lines in between to
-/// keep the connection alive, until the feed ends.
+/// Sends `feed` as one JSON line per event until the feed ends.
 pub fn into_stream(feed: impl Feed) -> Response {
-    // `None` marks the feed's end, after which the keep-alive stops too.
-    let events = stream::unfold(feed, |mut feed| async move {
-        let event = feed.next().await?;
-        Some((Some(event_line(&event)), feed))
-    })
-    .chain(stream::iter([None]));
+    ndjson_response(stream::unfold(feed, |mut feed| async move {
+        Some((feed.next().await?, feed))
+    }))
+}
+
+/// Sends each value as one JSON line, with empty lines in between to keep the
+/// connection alive, until there are no more.
+pub fn ndjson_response<T: Serialize>(values: impl Stream<Item = T> + Send + 'static) -> Response {
+    // `None` marks the end of the values, after which the keep-alive stops too.
+    let lines = values
+        .map(|value| Some(json_line(&value)))
+        .chain(stream::iter([None]));
 
     let start = tokio::time::Instant::now() + KEEP_ALIVE;
     let keep_alive = stream::unfold(
@@ -40,9 +46,9 @@ pub fn into_stream(feed: impl Feed) -> Response {
         },
     );
 
-    // The events stay polled as one stream, so no event is ever dropped
-    // half-read when a keep-alive goes out.
-    let lines = stream::select(events, keep_alive)
+    // The values stay polled as one stream, so none is ever dropped half-read
+    // when a keep-alive goes out.
+    let body = stream::select(lines, keep_alive)
         .take_while(|line| std::future::ready(line.is_some()))
         .filter_map(|line| std::future::ready(line.map(Ok::<_, Infallible>)));
 
@@ -53,13 +59,13 @@ pub fn into_stream(feed: impl Feed) -> Response {
             // Tells proxies that buffer by default to pass every line on.
             (header::HeaderName::from_static("x-accel-buffering"), "no"),
         ],
-        Body::from_stream(lines),
+        Body::from_stream(body),
     )
         .into_response()
 }
 
-fn event_line(event: &Event) -> String {
-    let mut line = serde_json::to_string(event).unwrap_or_default();
+fn json_line(value: &impl Serialize) -> String {
+    let mut line = serde_json::to_string(value).unwrap_or_default();
     line.push('\n');
     line
 }

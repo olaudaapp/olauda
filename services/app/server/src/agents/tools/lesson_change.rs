@@ -274,14 +274,13 @@ impl Tools<'_> {
     pub(super) async fn change_lesson(&self, args: ChangeLessonArgs) -> AppResult<Done> {
         let group = self.group(args.group_id).await?;
         group.require(Permission::ManageScheduleChanges)?;
-        let monday = monday_of(args.date);
 
         let groups = GroupService::from_state(self.state);
         let schedules = ScheduleService::from_state(self.state);
         let (summary, schedule, subs, subjects) = tokio::try_join!(
             groups.get_group(&group),
             schedules.group_schedule(group.tenant_id),
-            schedules.get_subs(group.tenant_id, weeks_between(monday, monday)),
+            schedules.get_subs(group.tenant_id, weeks_between(args.date, args.date)),
             schedules.get_subjects(group.tenant_id),
         )?;
         let timetable = schedule.timetables.on(args.date);
@@ -315,10 +314,9 @@ impl Tools<'_> {
         let admin = GroupAdminService::from_state(self.state);
         let user_id = self.user_id();
         if change != Change::default() {
-            let week_start = WeekStart::try_from(monday).map_err(AppError::bad_request)?;
             let dto = ScheduleSubDto {
                 lesson_id: lesson.id,
-                week_start,
+                week_start: WeekStart::of(args.date),
                 course_id,
                 day: change.weekday,
                 slot: change.period,

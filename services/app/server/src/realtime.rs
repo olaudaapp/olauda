@@ -7,7 +7,7 @@
 pub mod event;
 mod feed;
 
-pub use feed::STREAM_CONTENT_TYPE;
+pub use feed::{STREAM_CONTENT_TYPE, ndjson_response};
 pub mod handlers;
 pub mod hub;
 mod link_feed;

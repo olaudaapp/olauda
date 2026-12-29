@@ -1,8 +1,8 @@
 use super::{
     draft::{FileDrafts, MAX_DRAFT_FILES},
     dto::{
-        AvatarUploadDto, DraftUploadForm, FileDraftUploadDto, TaskAttachmentQuotaDto, UploadDto,
-        UploadForm, UploadLimitsDto,
+        AvatarUploadDto, DraftUploadForm, FileDraftKind, FileDraftUploadDto,
+        TaskAttachmentQuotaDto, UploadDto, UploadForm, UploadLimitsDto,
     },
     file_kind::MAX_UPLOAD_BYTES,
     image::MAX_DIMENSION,
@@ -94,10 +94,10 @@ pub async fn draft_upload(
     }
     let (files, today, kind) = ReceivedFile::read_selection(multipart, MAX_DRAFT_FILES).await?;
 
-    tc.require_any(&[match kind {
-        super::dto::FileDraftKind::Note => Permission::CreateNotes,
-        _ => Permission::CreateItems,
-    }])?;
+    tc.require(match kind {
+        FileDraftKind::Note => Permission::CreateNotes,
+        FileDraftKind::Assignment | FileDraftKind::Exam => Permission::CreateItems,
+    })?;
     let drafted = drafts
         .draft_upload(
             tc.tenant_id,

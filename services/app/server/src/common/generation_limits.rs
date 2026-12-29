@@ -2,39 +2,28 @@
 //! per network, so neither one account nor many throwaway ones can run up API
 //! costs. Each feature sets its own budgets; superadmins bypass them.
 
-use super::rate_limit::client_network;
-use chrono::TimeDelta;
-use governor::{
-    Quota, RateLimiter,
-    clock::{Clock, DefaultClock},
-    state::keyed::DefaultKeyedStateStore,
+use super::{
+    keyed_limiter::{Budget, KeyedLimiter},
+    rate_limit::client_network,
 };
-use std::{hash::Hash, net::IpAddr, num::NonZeroU32, sync::Arc, time::Duration};
+use chrono::TimeDelta;
+use std::{net::IpAddr, time::Duration};
 use uuid::Uuid;
 
 /// How often idle keys whose quota has fully replenished are evicted.
 const PRUNE_INTERVAL: Duration = Duration::from_secs(10 * 60);
 
-type KeyedLimiter<K> = RateLimiter<K, DefaultKeyedStateStore<K>, DefaultClock>;
-
-/// `burst` generations at once, and one more every `refill`.
-#[derive(Debug, Clone, Copy)]
-pub struct Budget {
-    pub burst: u32,
-    pub refill: Duration,
-}
-
 #[derive(Clone)]
 pub struct GenerationLimits {
-    per_user: Arc<KeyedLimiter<Uuid>>,
-    per_network: Arc<KeyedLimiter<IpAddr>>,
+    per_user: KeyedLimiter<Uuid>,
+    per_network: KeyedLimiter<IpAddr>,
 }
 
 impl GenerationLimits {
     pub fn new(per_user: Budget, per_network: Budget) -> Self {
         Self {
-            per_user: Arc::new(keyed_limiter(per_user)),
-            per_network: Arc::new(keyed_limiter(per_network)),
+            per_user: KeyedLimiter::new(per_user),
+            per_network: KeyedLimiter::new(per_network),
         }
     }
 
@@ -43,46 +32,17 @@ impl GenerationLimits {
     pub fn check(&self, user_id: Uuid, ip: Option<IpAddr>) -> Result<(), TimeDelta> {
         // Check per-user first so one noisy account cannot drain a shared
         // school NAT's network budget once its own quota is empty.
-        check_key(&self.per_user, &user_id)?;
-        if let Some(ip) = ip {
-            check_key(&self.per_network, &client_network(ip))?;
-        }
-        Ok(())
-    }
-
-    /// Evicts idle entries periodically; holds the limiters weakly so the task
-    /// stops with the server.
-    pub fn spawn_pruning(&self) {
-        let per_user = Arc::downgrade(&self.per_user);
-        let per_network = Arc::downgrade(&self.per_network);
-        tokio::spawn(async move {
-            let mut interval = tokio::time::interval(PRUNE_INTERVAL);
-            loop {
-                interval.tick().await;
-                let (Some(users), Some(networks)) = (per_user.upgrade(), per_network.upgrade())
-                else {
-                    return;
-                };
-                users.retain_recent();
-                networks.retain_recent();
-            }
+        let checked = self.per_user.check(&user_id).and_then(|()| match ip {
+            Some(ip) => self.per_network.check(&client_network(ip)),
+            None => Ok(()),
         });
+        checked.map_err(|wait| TimeDelta::from_std(wait).unwrap_or(TimeDelta::hours(1)))
     }
-}
 
-fn keyed_limiter<K: Hash + Eq + Clone>(budget: Budget) -> KeyedLimiter<K> {
-    let burst = NonZeroU32::new(budget.burst).expect("burst must be non-zero");
-    let quota = Quota::with_period(budget.refill)
-        .expect("refill period must be non-zero")
-        .allow_burst(burst);
-    RateLimiter::keyed(quota)
-}
-
-fn check_key<K: Hash + Eq + Clone>(limiter: &KeyedLimiter<K>, key: &K) -> Result<(), TimeDelta> {
-    limiter.check_key(key).map_err(|not_until| {
-        let wait = not_until.wait_time_from(DefaultClock::default().now());
-        TimeDelta::from_std(wait).unwrap_or(TimeDelta::hours(1))
-    })
+    pub fn spawn_pruning(&self) {
+        self.per_user.spawn_pruning(PRUNE_INTERVAL);
+        self.per_network.spawn_pruning(PRUNE_INTERVAL);
+    }
 }
 
 #[cfg(test)]

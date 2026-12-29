@@ -52,6 +52,7 @@ impl SystemAnnouncementService {
     /// Only running announcements can be read, so ids of scheduled, ended or
     /// unknown ones are skipped rather than reported.
     pub async fn mark_read(&self, user_id: Uuid, ids: &[Uuid]) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
         sqlx::query!(
             r#"INSERT INTO system_announcement_reads (user_id, announcement_id)
                SELECT $1, a.id FROM system_announcements a
@@ -61,17 +62,18 @@ impl SystemAnnouncementService {
             user_id,
             ids
         )
-        .execute(&self.db)
+        .execute(&mut *tx)
         .await?;
 
         publish(
-            &self.db,
+            &mut *tx,
             [Notice::platform_for(
                 user_id,
                 PlatformTopic::SystemAnnouncements,
             )],
         )
         .await?;
+        tx.commit().await?;
 
         Ok(())
     }

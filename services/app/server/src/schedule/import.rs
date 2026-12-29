@@ -3,32 +3,32 @@
 //! the codes in them stand for. Times, slots and new subjects and courses are
 //! worked out from that here, so the model never has to calculate.
 
-use super::dto::{
-    CourseDto, DetectedScheduleConfigDto, ImportedLessonDto, ImportedScheduleDto, SubjectDto,
+use super::{
+    dto::{
+        CourseDto, DetectedScheduleConfigDto, ImportedLessonDto, ImportedScheduleDto, SubjectDto,
+    },
+    timetable::{LESSON_MINS, MAX_BREAK_MINS, MAX_LESSONS, MAX_PERIODS, MAX_ROOM_CHARS},
 };
 use crate::{
     agents::subject_names::built_in_subject_key,
     assets::image::NormalizedImage,
     common::{
-        gemini::{Gemini, GeminiError, HELIUM_MODEL, InputContent},
+        gemini::{Gemini, InputContent},
         group_type::{CourseType, GroupType, SubjectCategory, resolve_course_type},
         names::{COURSE_NAME_MAX_CHARS, DisplayName, SUBJECT_NAME_MAX_CHARS},
         school_week::{AbWeek, is_weekday},
     },
-    error::{AppError, AppResult, ErrorCode},
-    group::dto::{ScheduleConfigDto, ShortDayTimesDto},
+    error::{AppError, AppResult},
+    group::{
+        admin::service::GroupAdminService,
+        dto::{ScheduleConfigDto, ShortDayTimesDto},
+    },
 };
 use chrono::{NaiveTime, Timelike};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use uuid::Uuid;
 
-const MAX_IMPORTED_LESSONS: usize = 250;
-const MAX_SLOT: i32 = 15;
-const MIN_LESSON_MINS: i32 = 10;
-const MAX_LESSON_MINS: i32 = 120;
-const MAX_BREAK_MINS: i32 = 180;
-const ROOM_MAX_CHARS: usize = 100;
 const MAX_NEW_SUBJECTS: usize = 40;
 const MAX_NEW_COURSES_PER_SUBJECT: usize = 30;
 const DALTON: &str = "dalton";
@@ -295,37 +295,20 @@ pub async fn extract_raw_from_image(
     dalton_enabled: bool,
     subjects: &[SubjectDto],
 ) -> AppResult<RawScheduleImport> {
-    if !gemini.generation_configured() {
-        return Err(AppError::Upstream {
-            code: ErrorCode::GeminiNotConfigured,
-            message: "Gemini API key is not configured.",
-        });
-    }
-
     gemini
         .interact_json(
-            HELIUM_MODEL,
             vec![
                 InputContent::image(&image.bytes, image.encoding.mime_type()),
                 InputContent::text(request_text(subjects)),
             ],
-            Some(&system_instruction(group_type, dalton_enabled)),
-            Some("low"),
+            &system_instruction(group_type, dalton_enabled),
+            "low",
             response_schema(),
         )
         .await
         .map_err(|err| {
             tracing::warn!("Gemini schedule image import failed: {err}");
-            match err {
-                GeminiError::NotConfigured => AppError::Upstream {
-                    code: ErrorCode::GeminiNotConfigured,
-                    message: "Gemini API key is not configured.",
-                },
-                _ => AppError::Upstream {
-                    code: ErrorCode::GeminiUnreachable,
-                    message: "Couldn't read the schedule from the image.",
-                },
-            }
+            err.into_app_error("Couldn't read the schedule from the image.")
         })
 }
 
@@ -748,6 +731,75 @@ pub struct ProvisionedOutcome {
     pub created_courses: usize,
 }
 
+impl GroupAdminService {
+    /// Creates the plan's subjects and courses. One that cannot be created is
+    /// left out, so the import still gives everything else it read.
+    pub async fn provision(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        plan: &ProvisioningPlan,
+    ) -> ProvisionedOutcome {
+        let mut outcome = ProvisionedOutcome::default();
+
+        for planned in &plan.new_subjects {
+            let created = self
+                .create_subject(
+                    tenant_id,
+                    user_id,
+                    &planned.name,
+                    Some(planned.category),
+                    false,
+                )
+                .await;
+            let Some(subject) = created_or_skipped("subject", created) else {
+                continue;
+            };
+            for course in &planned.courses {
+                let created = self
+                    .create_course(
+                        tenant_id,
+                        user_id,
+                        subject.id,
+                        &course.name,
+                        course.course_type,
+                    )
+                    .await;
+                outcome.created_courses +=
+                    usize::from(created_or_skipped("course", created).is_some());
+            }
+            outcome.created_subjects.push(subject.name);
+        }
+
+        for course in &plan.courses_for_existing {
+            let created = self
+                .create_course(
+                    tenant_id,
+                    user_id,
+                    course.subject_id,
+                    &course.name,
+                    course.course_type,
+                )
+                .await;
+            outcome.created_courses += usize::from(created_or_skipped("course", created).is_some());
+        }
+
+        outcome
+    }
+}
+
+/// `None` for one the group already has by that name, or that failed.
+fn created_or_skipped<T>(what: &str, created: AppResult<T>) -> Option<T> {
+    match created {
+        Ok(created) => Some(created),
+        Err(AppError::NameTaken(_)) => None,
+        Err(err) => {
+            tracing::warn!("Skipping imported {what}: {err}");
+            None
+        }
+    }
+}
+
 /// Adds a lesson read off the image. One that is there already is not added
 /// again; read as the same in the A and in the B week, it is one of every week.
 fn add_lesson(lessons: &mut Vec<ImportedLessonDto>, lesson: ImportedLessonDto) {
@@ -779,7 +831,7 @@ pub fn finalize(
         .lessons
         .iter()
         .filter_map(|line| ReadLesson::from_line(line))
-        .take(MAX_IMPORTED_LESSONS)
+        .take(MAX_LESSONS)
         .collect();
     // The app counts its slots from 1, so a period 0 only takes one if lessons
     // are in it.
@@ -799,13 +851,13 @@ pub fn finalize(
             };
             for (first, last) in stretches {
                 let slot = first + shift;
-                if slot > MAX_SLOT {
+                if slot > MAX_PERIODS {
                     continue;
                 }
                 let imported = ImportedLessonDto {
                     day: lesson.day,
                     slot,
-                    duration: (last - first + 1).min(MAX_SLOT - slot + 1),
+                    duration: (last - first + 1).min(MAX_PERIODS - slot + 1),
                     room: lesson.room.clone(),
                     subject_id: None,
                     subject_name: None,
@@ -968,7 +1020,7 @@ fn most_common_length(periods: &[ReadPeriod]) -> Option<i32> {
     let mut counts: BTreeMap<i32, usize> = BTreeMap::new();
     for period in periods {
         if let (Some(start), Some(end)) = (period.start, period.end)
-            && (MIN_LESSON_MINS..=MAX_LESSON_MINS).contains(&(end - start))
+            && LESSON_MINS.contains(&(end - start))
         {
             *counts.entry(end - start).or_default() += 1;
         }
@@ -996,7 +1048,7 @@ fn clean_room(raw: &str) -> Option<String> {
     let room: String = raw
         .chars()
         .filter(|c| !c.is_control())
-        .take(ROOM_MAX_CHARS)
+        .take(MAX_ROOM_CHARS)
         .collect();
     (!room.is_empty()).then_some(room)
 }

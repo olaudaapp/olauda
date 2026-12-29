@@ -6,6 +6,7 @@ use super::{
     },
 };
 use crate::{
+    activity_log::record_activity,
     assets::{dto::FileDto, stored_file},
     common::role::Role,
     common::{
@@ -82,6 +83,31 @@ struct NewReport<'a> {
     details: ReportedTaskDto,
 }
 
+impl<'a> NewReport<'a> {
+    /// One that a person filed, with a snapshot of what it is about, so it still
+    /// shows that once the content itself is gone.
+    fn filed_by(
+        reporter: Reporter<'a>,
+        report_type: ReportType,
+        category: Option<ReportCategory>,
+        reason: Option<&'a DisplayText>,
+        author_id: Option<Uuid>,
+        details: ReportedTaskDto,
+    ) -> Self {
+        Self {
+            report_type,
+            automatic: false,
+            category,
+            reason: reason.map(DisplayText::as_str),
+            reporter_id: reporter.id(),
+            reporter_email: reporter.email(),
+            author_id,
+            screening_score: None,
+            details,
+        }
+    }
+}
+
 /// The open reports about one piece of content, which a decision settles
 /// together.
 struct ReportedContent {
@@ -138,35 +164,28 @@ impl ReportsService {
             return Ok(());
         }
 
-        // A snapshot, so the report still shows what was reported after the
-        // task is gone.
-        let report_id = Self::insert(
-            &mut tx,
-            NewReport {
-                report_type: ReportType::Task,
-                automatic: false,
-                category,
-                reason: reason.map(DisplayText::as_str),
-                reporter_id: reporter.id(),
-                reporter_email: reporter.email(),
-                author_id: item.creator_id,
-                screening_score: None,
-                details: ReportedTaskDto {
-                    item_id: item.id,
-                    item_title: item.title,
-                    item_category: Some(item.category),
-                    item_type: item.r#type,
-                    item_subject: item.subject_name,
-                    item_course: item.course_name,
-                    item_description: item.description,
-                    item_due_date: Some(item.due_date),
-                    item_editor_note: item.editor_note,
-                    item_tenant_id: Some(item.tenant_id),
-                    creator_email: item.creator_email,
-                },
-            },
-        )
-        .await?;
+        let details = ReportedTaskDto {
+            item_id: item.id,
+            item_title: item.title,
+            item_category: Some(item.category),
+            item_type: item.r#type,
+            item_subject: item.subject_name,
+            item_course: item.course_name,
+            item_description: item.description,
+            item_due_date: Some(item.due_date),
+            item_editor_note: item.editor_note,
+            item_tenant_id: Some(item.tenant_id),
+            creator_email: item.creator_email,
+        };
+        let report = NewReport::filed_by(
+            reporter,
+            ReportType::Task,
+            category,
+            reason,
+            item.creator_id,
+            details,
+        );
+        let report_id = Self::insert(&mut tx, report).await?;
 
         // The files stay until the report is decided, even if the task goes
         // first.
@@ -182,13 +201,12 @@ impl ReportsService {
         .await?;
 
         if let Some(reporter_id) = reporter.id() {
-            sqlx::query!(
-                r#"INSERT INTO user_activity (user_id, type, meta)
-                   VALUES ($1, 'item:report', $2)"#,
+            record_activity(
+                &mut *tx,
                 reporter_id,
-                json!({ "itemId": item.id })
+                "item:report",
+                json!({ "itemId": item.id }),
             )
-            .execute(&mut *tx)
             .await?;
         }
 
@@ -230,33 +248,28 @@ impl ReportsService {
             return Ok(());
         }
 
-        let report_id = Self::insert(
-            &mut tx,
-            NewReport {
-                report_type: ReportType::Note,
-                automatic: false,
-                category,
-                reason: reason.map(DisplayText::as_str),
-                reporter_id: reporter.id(),
-                reporter_email: reporter.email(),
-                author_id: note.creator_id,
-                screening_score: None,
-                details: ReportedTaskDto {
-                    item_id: note.id,
-                    item_title: note.title,
-                    item_category: None,
-                    item_type: None,
-                    item_subject: note.subject_name,
-                    item_course: note.course_name,
-                    item_description: note.content,
-                    item_due_date: None,
-                    item_editor_note: String::new(),
-                    item_tenant_id: Some(note.tenant_id),
-                    creator_email: note.creator_email,
-                },
-            },
-        )
-        .await?;
+        let details = ReportedTaskDto {
+            item_id: note.id,
+            item_title: note.title,
+            item_category: None,
+            item_type: None,
+            item_subject: note.subject_name,
+            item_course: note.course_name,
+            item_description: note.content,
+            item_due_date: None,
+            item_editor_note: String::new(),
+            item_tenant_id: Some(note.tenant_id),
+            creator_email: note.creator_email,
+        };
+        let report = NewReport::filed_by(
+            reporter,
+            ReportType::Note,
+            category,
+            reason,
+            note.creator_id,
+            details,
+        );
+        let report_id = Self::insert(&mut tx, report).await?;
 
         // The files stay until the report is decided, even if the note goes
         // first.
@@ -272,13 +285,12 @@ impl ReportsService {
         .await?;
 
         if let Some(reporter_id) = reporter.id() {
-            sqlx::query!(
-                r#"INSERT INTO user_activity (user_id, type, meta)
-                   VALUES ($1, 'note:report', $2)"#,
+            record_activity(
+                &mut *tx,
                 reporter_id,
-                json!({ "noteId": note.id })
+                "note:report",
+                json!({ "noteId": note.id }),
             )
-            .execute(&mut *tx)
             .await?;
         }
 

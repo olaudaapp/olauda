@@ -6,6 +6,7 @@ use super::{
     service::ScheduleService,
 };
 use crate::{
+    activity_log::record_activity,
     error::{AppError, AppResult},
     holidays::days_off::ensure_near_and_in_order,
     realtime::event::{GroupTopic, Notice, publish},
@@ -22,17 +23,16 @@ async fn record_and_publish(
     kind: &str,
     days: &ShortDaysDto,
 ) -> AppResult<()> {
-    sqlx::query!(
-        r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
+    record_activity(
+        &mut *db,
         user_id,
         kind,
         json!({
             "tenantId": tenant_id,
             "startDate": days.start_date,
             "endDate": days.end_date,
-        })
+        }),
     )
-    .execute(&mut *db)
     .await?;
     publish(db, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
     Ok(())

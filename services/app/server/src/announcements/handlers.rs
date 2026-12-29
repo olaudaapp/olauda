@@ -14,7 +14,6 @@ use crate::{
         text::DisplayText,
     },
     error::AppResult,
-    require_permission,
     state::AppState,
 };
 use axum::{
@@ -73,7 +72,7 @@ pub async fn create_announcement(
     tc: TenantContext,
     Json(dto): Json<CreateAnnouncementDto>,
 ) -> AppResult<(StatusCode, Json<AnnouncementDto>)> {
-    require_permission!(tc, Permission::ManageAnnouncements);
+    tc.require(Permission::ManageAnnouncements)?;
     let content = DisplayText::parse(&dto.content, CONTENT_MAX_CHARS, "content")?;
 
     let announcement = AnnouncementService::from_state(&s)
@@ -95,7 +94,7 @@ pub async fn suggest_announcement(
     tc: TenantContext,
     Json(dto): Json<AnnouncementSuggestionRequestDto>,
 ) -> AppResult<Json<AnnouncementSuggestionDto>> {
-    require_permission!(tc, Permission::ManageAnnouncements);
+    tc.require(Permission::ManageAnnouncements)?;
 
     let trimmed = dto.content.trim();
     // Suggestions are advisory: where Google Gemini may not process what
@@ -127,7 +126,7 @@ pub async fn delete_announcement(
     tc: TenantContext,
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<StatusCode> {
-    require_permission!(tc, Permission::ManageAnnouncements);
+    tc.require(Permission::ManageAnnouncements)?;
 
     AnnouncementService::from_state(&s)
         .delete(tc.tenant_id, id)

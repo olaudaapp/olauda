@@ -56,6 +56,7 @@ impl AnnouncementService {
     /// Ids outside the tenant are skipped by the join rather than reported, so
     /// the endpoint cannot be used to probe other groups' announcements.
     pub async fn mark_read(&self, tenant_id: Uuid, user_id: Uuid, ids: &[Uuid]) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
         sqlx::query!(
             r#"INSERT INTO user_announcement_read_status (user_id, announcement_id)
                SELECT $1, a.id FROM announcements a
@@ -65,11 +66,11 @@ impl AnnouncementService {
             tenant_id,
             ids
         )
-        .execute(&self.db)
+        .execute(&mut *tx)
         .await?;
 
         publish(
-            &self.db,
+            &mut *tx,
             [Notice::member(
                 user_id,
                 tenant_id,
@@ -77,6 +78,7 @@ impl AnnouncementService {
             )],
         )
         .await?;
+        tx.commit().await?;
 
         Ok(())
     }
@@ -115,12 +117,13 @@ impl AnnouncementService {
     }
 
     pub async fn delete(&self, tenant_id: Uuid, id: Uuid) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
         let deleted = sqlx::query!(
             r#"DELETE FROM announcements WHERE id = $1 AND tenant_id = $2"#,
             id,
             tenant_id
         )
-        .execute(&self.db)
+        .execute(&mut *tx)
         .await?
         .rows_affected();
 
@@ -129,10 +132,11 @@ impl AnnouncementService {
         }
 
         publish(
-            &self.db,
+            &mut *tx,
             [Notice::group(tenant_id, GroupTopic::Announcements)],
         )
         .await?;
+        tx.commit().await?;
 
         Ok(())
     }

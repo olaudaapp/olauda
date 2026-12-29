@@ -18,10 +18,10 @@ use super::{
 };
 use crate::{
     common::{
-        gemini::{Gemini, HELIUM_MODEL, InputContent},
+        gemini::{Gemini, InputContent},
         gotenberg::Gotenberg,
     },
-    error::{AppError, AppResult, ErrorCode},
+    error::{AppError, AppResult},
     items::{
         category::{ItemCategory, ItemType},
         service::TITLE_MAX_CHARS as TASK_TITLE_MAX,
@@ -158,7 +158,7 @@ impl FileDrafts {
         if self.gemini.generation_configured() {
             Ok(())
         } else {
-            Err(gemini_not_configured())
+            Err(AppError::gemini_not_configured())
         }
     }
 
@@ -196,7 +196,7 @@ impl FileDrafts {
         let readables: Vec<Readable> = uploads.iter().map(Readable::of).collect();
         let store = try_join_all(uploads.into_iter().map(|upload| {
             self.assets
-                .store_unscreened(uploader, exempt_from_quota, upload)
+                .store_attachment(uploader, exempt_from_quota, upload, None)
         }));
         let read = async {
             let shown = self.shown_to_model(&readables).await;
@@ -234,7 +234,7 @@ impl FileDrafts {
                 self.assets
                     .report_automatically(
                         ids[upload],
-                        tenant_id,
+                        Some(tenant_id),
                         uploader,
                         names[upload].as_deref(),
                         probability,
@@ -369,13 +369,7 @@ impl FileDrafts {
         // `minimal` thinking misread files now and then; `low` costs about a
         // second more.
         self.gemini
-            .interact_json(
-                HELIUM_MODEL,
-                input,
-                Some(SYSTEM_INSTRUCTION),
-                Some("low"),
-                response_schema(kind),
-            )
+            .interact_json(input, SYSTEM_INSTRUCTION, "low", response_schema(kind))
             .await
             .inspect_err(|err| tracing::warn!("Gemini file draft failed: {err}"))
             .ok()
@@ -454,13 +448,6 @@ impl FileDrafts {
             }
         }
         Ok(by_subject)
-    }
-}
-
-fn gemini_not_configured() -> AppError {
-    AppError::Upstream {
-        code: ErrorCode::GeminiNotConfigured,
-        message: "Gemini API key is not configured.",
     }
 }
 

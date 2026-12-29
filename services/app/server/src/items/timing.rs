@@ -1,11 +1,13 @@
 use super::category::{ItemCategory, ItemType};
-use crate::error::{AppError, AppResult};
+use crate::{
+    error::{AppError, AppResult},
+    schedule::timetable::MAX_PERIODS,
+};
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-pub const MIN_SLOT: i16 = 1;
-pub const MAX_SLOT: i16 = 15;
+const MAX_SLOT: i16 = MAX_PERIODS as i16;
 pub const MAX_TIME_MINS: i16 = 24 * 60 - 1;
 pub const EXAM_LENGTH_STEP_MINS: i16 = 5;
 pub const EXAM_LENGTH_MAX_MINS: i16 = 360;
@@ -23,12 +25,16 @@ pub enum DueTimeDto {
 }
 
 impl DueTimeDto {
-    /// Splits into `(due_time_kind, due_slot, due_time_mins)` for storage.
-    pub const fn to_columns(self) -> (&'static str, Option<i16>, Option<i16>) {
-        match self {
-            Self::Lesson => ("lesson", None, None),
-            Self::Period { slot } => ("period", Some(slot), None),
-            Self::Time { minutes } => ("time", None, Some(minutes)),
+    /// `(due_time_kind, due_slot, due_time_mins)` as stored, all empty without a
+    /// time.
+    pub const fn columns_of(
+        time: Option<Self>,
+    ) -> (Option<&'static str>, Option<i16>, Option<i16>) {
+        match time {
+            None => (None, None, None),
+            Some(Self::Lesson) => (Some("lesson"), None, None),
+            Some(Self::Period { slot }) => (Some("period"), Some(slot), None),
+            Some(Self::Time { minutes }) => (Some("time"), None, Some(minutes)),
         }
     }
 
@@ -50,7 +56,7 @@ impl DueTimeDto {
         match self {
             Self::Lesson => Ok(()),
             Self::Period { slot } => {
-                if !(MIN_SLOT..=MAX_SLOT).contains(&slot) {
+                if !(1..=MAX_SLOT).contains(&slot) {
                     return Err(AppError::bad_request("Period must be between 1 and 15."));
                 }
                 Ok(())
@@ -78,6 +84,13 @@ pub struct IndividualDatesDto {
 }
 
 impl IndividualDatesDto {
+    /// `(due_latest_date, individual_in_lessons)` as stored.
+    pub fn columns_of(dates: Option<Self>) -> (Option<NaiveDate>, Option<bool>) {
+        dates
+            .map(|dates| (dates.latest_date, dates.in_lessons))
+            .unzip()
+    }
+
     pub const fn from_columns(
         latest_date: Option<NaiveDate>,
         in_lessons: Option<bool>,
@@ -170,8 +183,8 @@ mod tests {
                 r#"{"kind":"time","minutes":1080}"#,
             ),
         ] {
-            let (kind, slot, mins) = time.to_columns();
-            assert_eq!(DueTimeDto::from_columns(Some(kind), slot, mins), Some(time));
+            let (kind, slot, mins) = DueTimeDto::columns_of(Some(time));
+            assert_eq!(DueTimeDto::from_columns(kind, slot, mins), Some(time));
             assert_eq!(serde_json::to_string(&time).unwrap(), expected_json);
             assert_eq!(
                 serde_json::from_str::<DueTimeDto>(expected_json).unwrap(),

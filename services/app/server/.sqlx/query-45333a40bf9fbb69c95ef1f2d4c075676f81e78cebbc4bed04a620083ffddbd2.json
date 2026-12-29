@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM timetable_lessons tl USING lessons l\n           WHERE tl.timetable_id = $1 AND l.id = tl.lesson_id\n             AND l.day = ANY($2) AND l.id <> ALL($3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4Array",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "45333a40bf9fbb69c95ef1f2d4c075676f81e78cebbc4bed04a620083ffddbd2"
+}

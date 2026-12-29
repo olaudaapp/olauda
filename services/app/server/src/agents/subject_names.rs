@@ -252,6 +252,10 @@ impl SubjectNames {
         Self { locale }
     }
 
+    pub fn locale(self) -> Locale {
+        self.locale
+    }
+
     pub fn subject(self, stored: &str) -> String {
         self.built_in(stored).unwrap_or_else(|| stored.to_owned())
     }

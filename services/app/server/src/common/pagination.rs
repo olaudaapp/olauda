@@ -1,6 +1,5 @@
 //! Paging for the admin lists, which load further rows as they are scrolled.
 
-pub use crate::common::search::search_params;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 

@@ -1,4 +1,5 @@
 mod access_control;
+mod activity_log;
 mod agents;
 mod announcements;
 mod api;

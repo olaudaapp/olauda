@@ -9,6 +9,7 @@ use super::{
 use crate::{
     error::{AppError, AppResult},
     items::category::ItemCategory,
+    schedule::service::today_at_school,
 };
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
@@ -47,13 +48,15 @@ impl Tools<'_> {
             return Err(AppError::bad_request("days must be between 1 and 7."));
         }
 
+        let (marks, names) = tokio::try_join!(self.task_marks(), self.subject_names())?;
+
         // One group after the other: together they could take every
         // connection to the database.
         let mut agendas = Vec::new();
         for group in self.open_groups().await? {
             let first = match args.date {
                 Some(date) => date,
-                None => self.today(group.id).await?,
+                None => today_at_school(&self.state.db, group.id).await?,
             };
             let still_open = TaskFilter {
                 due_until: Some(last_of(first, day_count)),
@@ -61,8 +64,8 @@ impl Tools<'_> {
                 ..TaskFilter::default()
             };
             let (mut days, tasks, mut announcements) = tokio::try_join!(
-                self.days_of(group.id, first, day_count),
-                self.tasks_of(group.id, still_open),
+                self.days_of(group.id, first, day_count, names),
+                self.tasks_of(group.id, still_open, &marks, names),
                 self.announcements_of(group.id),
             )?;
             announcements.retain(|announcement| !announcement.read);

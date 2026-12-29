@@ -4,6 +4,7 @@ use super::{
     lesson_link::is_plausible_lesson_date,
 };
 use crate::{
+    activity_log::record_activity,
     common::{
         cloudinary::Cloudinary, content_actor::ContentActor, group_type::CourseType,
         names::DisplayName, text::DisplayText, wakeup::Wakeup,
@@ -364,13 +365,7 @@ impl NotesService {
 
         attachments::attach(&mut tx, id, actor.user_id, attachment_ids).await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'note:create', $2)"#,
-            actor.user_id,
-            json!({ "id": id })
-        )
-        .execute(&mut *tx)
-        .await?;
+        record_activity(&mut *tx, actor.user_id, "note:create", json!({ "id": id })).await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Notes)]).await?;
         tx.commit().await?;
@@ -449,13 +444,7 @@ impl NotesService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'note:update', $2)"#,
-            actor.user_id,
-            json!({ "id": id })
-        )
-        .execute(&mut *tx)
-        .await?;
+        record_activity(&mut *tx, actor.user_id, "note:update", json!({ "id": id })).await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Notes)]).await?;
         tx.commit().await?;
@@ -489,13 +478,7 @@ impl NotesService {
             .execute(&mut *tx)
             .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'note:delete', $2)"#,
-            actor.user_id,
-            json!({ "id": id })
-        )
-        .execute(&mut *tx)
-        .await?;
+        record_activity(&mut *tx, actor.user_id, "note:delete", json!({ "id": id })).await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Notes)]).await?;
         tx.commit().await?;
@@ -545,12 +528,12 @@ impl NotesService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'note:attachment:add', $2)"#,
+        record_activity(
+            &mut *tx,
             user_id,
-            json!({ "noteId": note_id, "attachmentId": attachment_id })
+            "note:attachment:add",
+            json!({ "noteId": note_id, "attachmentId": attachment_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         let attachment = attachments::of_note(&mut tx, &self.cloudinary, note_id, is_superadmin)
@@ -601,12 +584,12 @@ impl NotesService {
         .execute(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'note:attachment:remove', $2)"#,
+        record_activity(
+            &mut *tx,
             actor.user_id,
-            json!({ "noteId": note_id, "attachmentId": attachment_id })
+            "note:attachment:remove",
+            json!({ "noteId": note_id, "attachmentId": attachment_id }),
         )
-        .execute(&mut *tx)
         .await?;
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Notes)]).await?;

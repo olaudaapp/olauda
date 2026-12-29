@@ -208,7 +208,7 @@ impl TenantContext {
         .fetch_optional(db)
         .await?;
 
-        let row = row.ok_or_else(group_not_found)?;
+        let row = row.ok_or_else(AppError::group_not_found)?;
         let is_superadmin = row.is_superadmin && reach == Reach::Full;
 
         // A banned user is signed out rather than told to come back later.
@@ -222,7 +222,7 @@ impl TenantContext {
         let tenant_role = match (is_superadmin, row.tenant_role.as_deref()) {
             (true, _) => Role::Superadmin,
             (false, Some(role)) => Role::from_str_or_user(role),
-            (false, None) => return Err(group_not_found()),
+            (false, None) => return Err(AppError::group_not_found()),
         };
 
         // Checked after membership, so non-members still cannot tell a banned
@@ -291,17 +291,6 @@ impl TenantContext {
     pub fn has_owner_rights(&self) -> bool {
         self.is_superadmin || self.is_owner()
     }
-
-    pub fn effective_permissions(&self) -> Vec<Permission> {
-        self.group_permissions
-            .effective_permissions(self.standing())
-    }
-}
-
-/// Non-members get the same answer as for a missing or malformed group id, so
-/// group ids cannot be probed for existence.
-fn group_not_found() -> AppError {
-    AppError::not_found("Group not found.")
 }
 
 /// Route layer for everything nested under `/groups/{group_id}`. It reads
@@ -318,7 +307,7 @@ pub async fn resolve_tenant(
     let (parts, body) = request.into_parts();
     let user = AuthUser::from_credentials(&parts, &state).await?;
     let mut request = Request::from_parts(parts, body);
-    let Path(GroupPath { group_id }) = path.map_err(|_| group_not_found())?;
+    let Path(GroupPath { group_id }) = path.map_err(|_| AppError::group_not_found())?;
     let tenant = TenantContext::resolve(&state.db, user, group_id).await?;
     request.extensions_mut().insert(tenant);
     Ok(next.run(request).await)
@@ -379,6 +368,13 @@ fn from_route_layer<T: Clone + Send + Sync + 'static>(
     })
 }
 
+/// Names the fields that do not pass the DTO's `validate()`.
+pub fn validated(dto: &impl Validate) -> AppResult<()> {
+    dto.validate().map_err(|e| {
+        AppError::Validation(e.field_errors().keys().map(ToString::to_string).collect())
+    })
+}
+
 /// `Json<T>` that runs the DTO's `validate()` before the handler sees it, so
 /// handlers never carry validation boilerplate.
 pub struct ValidatedJson<T>(pub T);
@@ -395,10 +391,7 @@ where
             .await
             .map_err(|e: JsonRejection| AppError::BadRequest(e.body_text()))?;
 
-        value.validate().map_err(|e| {
-            AppError::Validation(e.field_errors().keys().map(ToString::to_string).collect())
-        })?;
-
+        validated(&value)?;
         Ok(ValidatedJson(value))
     }
 }

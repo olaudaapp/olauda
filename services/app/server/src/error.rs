@@ -150,6 +150,19 @@ impl AppError {
         Self::NotFound(msg.into())
     }
 
+    /// Those outside a group get the same answer as for a missing or malformed
+    /// id, so group ids cannot be probed for existence.
+    pub fn group_not_found() -> Self {
+        Self::not_found("Group not found.")
+    }
+
+    pub fn gemini_not_configured() -> Self {
+        Self::Upstream {
+            code: ErrorCode::GeminiNotConfigured,
+            message: "Gemini API key is not configured.",
+        }
+    }
+
     pub fn internal(msg: impl Into<String>) -> Self {
         Self::Internal(anyhow::anyhow!(msg.into()))
     }

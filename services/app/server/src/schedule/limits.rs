@@ -4,7 +4,7 @@
 //! heavily capped both per account and per network so random users or
 //! throwaway accounts cannot run up API costs. Superadmins bypass these limits.
 
-use crate::common::generation_limits::{Budget, GenerationLimits};
+use crate::common::{generation_limits::GenerationLimits, keyed_limiter::Budget};
 use std::time::Duration;
 
 /// A normal user sets up a group's timetable once and may retry once or twice

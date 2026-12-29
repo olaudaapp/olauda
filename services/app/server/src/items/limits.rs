@@ -5,7 +5,7 @@
 //! misses for non-superadmins: generous enough that normal students never
 //! notice them, while stopping scripts from burning paid API quota.
 
-use crate::common::generation_limits::{Budget, GenerationLimits};
+use crate::common::{generation_limits::GenerationLimits, keyed_limiter::Budget};
 use std::time::Duration;
 
 /// Covers a full evening of new homework in one sitting, plus up to 48

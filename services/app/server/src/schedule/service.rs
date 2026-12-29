@@ -17,7 +17,7 @@ use crate::{
     state::AppState,
 };
 use chrono::NaiveDate;
-use sqlx::{PgPool, types::Json};
+use sqlx::{PgExecutor, PgPool, types::Json};
 use std::collections::HashMap;
 use uuid::Uuid;
 
@@ -32,33 +32,54 @@ pub struct GroupSchedule {
     pub lessons: Vec<LessonDto>,
 }
 
+pub async fn today_at_school(db: impl PgExecutor<'_>, tenant_id: Uuid) -> AppResult<NaiveDate> {
+    sqlx::query_scalar!(
+        r#"SELECT (now() AT TIME ZONE time_zone)::date AS "today!" FROM groups WHERE id = $1"#,
+        tenant_id
+    )
+    .fetch_optional(db)
+    .await?
+    .ok_or_else(AppError::group_not_found)
+}
+
+/// The group's timetables in no particular order, which `Timetables` gives
+/// them.
+pub async fn load_timetables(
+    db: impl PgExecutor<'_>,
+    tenant_id: Uuid,
+) -> Result<Vec<Timetable>, sqlx::Error> {
+    let rows = sqlx::query!(
+        r#"SELECT t.id, t.starts_on, t.schedule_config, t.school_days, t.has_ab_weeks,
+                  (t.created_at AT TIME ZONE g.time_zone)::date AS "created_on!"
+           FROM timetables t
+           JOIN groups g ON g.id = t.tenant_id
+           WHERE t.tenant_id = $1"#,
+        tenant_id
+    )
+    .fetch_all(db)
+    .await?;
+
+    Ok(rows
+        .into_iter()
+        .map(|row| Timetable {
+            id: row.id,
+            starts_on: row.starts_on,
+            config: ScheduleConfigDto::from_stored(row.schedule_config),
+            school_days: SchoolDays::from_stored(row.school_days),
+            has_ab_weeks: row.has_ab_weeks,
+            created_on: row.created_on,
+        })
+        .collect())
+}
+
 impl ScheduleService {
     pub fn from_state(s: &AppState) -> Self {
         Self { db: s.db.clone() }
     }
 
-    /// The day it is at the group's school.
-    pub async fn today(&self, tenant_id: Uuid) -> AppResult<NaiveDate> {
-        sqlx::query_scalar!(
-            r#"SELECT (now() AT TIME ZONE time_zone)::date AS "today!" FROM groups WHERE id = $1"#,
-            tenant_id
-        )
-        .fetch_optional(&self.db)
-        .await?
-        .ok_or_else(|| AppError::not_found("Group not found."))
-    }
-
     pub async fn timetables(&self, tenant_id: Uuid) -> AppResult<Timetables> {
         let (timetables, ab_weeks, short_days) = tokio::try_join!(
-            sqlx::query!(
-                r#"SELECT t.id, t.starts_on, t.schedule_config, t.school_days, t.has_ab_weeks,
-                          (t.created_at AT TIME ZONE g.time_zone)::date AS "created_on!"
-                   FROM timetables t
-                   JOIN groups g ON g.id = t.tenant_id
-                   WHERE t.tenant_id = $1"#,
-                tenant_id
-            )
-            .fetch_all(&self.db),
+            load_timetables(&self.db, tenant_id),
             sqlx::query_scalar!(r#"SELECT ab_weeks FROM groups WHERE id = $1"#, tenant_id)
                 .fetch_optional(&self.db),
             sqlx::query_as!(
@@ -71,17 +92,7 @@ impl ScheduleService {
         )?;
 
         Ok(Timetables::new(
-            timetables
-                .into_iter()
-                .map(|row| Timetable {
-                    id: row.id,
-                    starts_on: row.starts_on,
-                    config: ScheduleConfigDto::from_stored(row.schedule_config),
-                    school_days: SchoolDays::from_stored(row.school_days),
-                    has_ab_weeks: row.has_ab_weeks,
-                    created_on: row.created_on,
-                })
-                .collect(),
+            timetables,
             ab_weeks.flatten().and_then(AbWeeks::from_stored),
             short_days,
         ))
@@ -166,7 +177,7 @@ impl ScheduleService {
         let (timetables, choice, today) = tokio::try_join!(
             self.timetables(tenant_id),
             self.choice_of(tenant_id, personalized_for),
-            self.today(tenant_id),
+            today_at_school(&self.db, tenant_id),
         )?;
         let lessons = self.lessons_of(tenant_id, &timetables).await?;
 
@@ -220,7 +231,7 @@ impl ScheduleService {
     ) -> AppResult<ScheduleDto> {
         let (schedule, today) = tokio::try_join!(
             self.get_timetables(tenant_id, personalized_for),
-            self.today(tenant_id),
+            today_at_school(&self.db, tenant_id),
         )?;
         let has_ab_weeks = schedule
             .timetables

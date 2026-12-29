@@ -2,16 +2,32 @@
 //! `gemini-helium`, combining the task text and all readable attachments,
 //! at the length the member chose.
 
-use super::solvable::{TaskContext, format_task_text};
+use super::{
+    dto::SolutionStreamEvent,
+    solvable::{TaskContext, format_task_text, load_media_blocks, load_task_context},
+};
 use crate::{
-    common::gemini::{Gemini, GeminiError, InputContent},
+    activity_log::record_activity,
+    common::{
+        cloudinary::Cloudinary,
+        gemini::{Gemini, GeminiError, InputContent},
+    },
     error::{AppError, AppResult, ErrorCode},
+    realtime::event::{GroupTopic, Notice, publish},
 };
 use serde::{Deserialize, Serialize};
-use tokio::sync::{Semaphore, SemaphorePermit, mpsc};
+use serde_json::json;
+use sqlx::PgPool;
+use std::time::Duration;
+use tokio::{
+    sync::{Semaphore, SemaphorePermit, mpsc},
+    time::Instant,
+};
 use utoipa::ToSchema;
+use uuid::Uuid;
 
-pub const MAX_SOLUTION_CHARS: usize = 24_000;
+const MAX_SOLUTION_CHARS: usize = 24_000;
+const UNAVAILABLE: &str = "Couldn't generate a solution right now.";
 
 /// A solution holds its task's media (up to the media byte limit, and its
 /// encoded copy) until Gemini has received it, so only a few may at once.
@@ -22,7 +38,7 @@ static MEDIA_SLOTS: Semaphore = Semaphore::const_new(2);
 /// One of the solutions' slots for loading `ctx`'s media and handing it to
 /// Gemini, held until the stream has opened; none when the task has no
 /// readable attachment, since then nothing large is held.
-pub async fn media_slot(ctx: &TaskContext) -> Option<SemaphorePermit<'static>> {
+async fn media_slot(ctx: &TaskContext) -> Option<SemaphorePermit<'static>> {
     if !ctx.has_readable_media() {
         return None;
     }
@@ -114,41 +130,211 @@ Formatting:
 - Use headings sparingly only when separating sections genuinely helps, and ONLY use level-3 headings (### Heading). Never use #, ##, ####, or horizontal rules.
 - Only use a Markdown pipe table when the task genuinely calls for tabular data.";
 
-/// Opens a live text-delta stream from `gemini-helium` (with automatic
-/// `gemini-3.8-flash` fallback on `503`/`429`) for `ctx`, written at `length`.
-pub async fn open_stream(
+/// The solution one member asked for: an assignment at their chosen length.
+#[derive(Debug, Clone, Copy)]
+pub struct SolutionTarget {
+    pub tenant_id: Uuid,
+    pub item_id: Uuid,
+    pub user_id: Uuid,
+    pub length: SolutionLength,
+}
+
+/// Generates the solution in the background and saves it for the group, also
+/// once whoever asked for it is gone. The last event is what came of it.
+pub fn generate(
+    db: PgPool,
+    cloudinary: Cloudinary,
+    gemini: Gemini,
+    target: SolutionTarget,
+) -> mpsc::Receiver<SolutionStreamEvent> {
+    let (tx, rx) = mpsc::channel(32);
+    tokio::spawn(async move {
+        let written = write_solution(&db, &cloudinary, &gemini, target, &tx).await;
+        let _ = tx
+            .send(match written {
+                Ok(solution) => SolutionStreamEvent::Done { solution },
+                Err(err) => failed(&err),
+            })
+            .await;
+    });
+    rx
+}
+
+fn failed(err: &AppError) -> SolutionStreamEvent {
+    let code = match err {
+        AppError::Upstream { code, .. } => Some(*code),
+        AppError::Database(err) => {
+            tracing::error!("Database error while generating a solution: {err}");
+            None
+        }
+        _ => None,
+    };
+    SolutionStreamEvent::Error {
+        code,
+        message: err.to_string(),
+    }
+}
+
+const fn unreachable(message: &'static str) -> AppError {
+    AppError::Upstream {
+        code: ErrorCode::GeminiUnreachable,
+        message,
+    }
+}
+
+async fn write_solution(
+    db: &PgPool,
+    cloudinary: &Cloudinary,
     gemini: &Gemini,
-    ctx: &TaskContext,
+    target: SolutionTarget,
+    tx: &mpsc::Sender<SolutionStreamEvent>,
+) -> AppResult<String> {
+    let started = Instant::now();
+    let task = load_task_context(db, target.tenant_id, target.item_id)
+        .await?
+        .ok_or_else(|| AppError::not_found("Item not found."))?;
+
+    let mut timing = SolutionTiming::default();
+    let deltas = {
+        // The attachments are no longer held once the stream has opened.
+        let _slot = media_slot(&task).await;
+        timing.slot_granted = started.elapsed();
+        let media = load_media_blocks(cloudinary, &task.attachments).await;
+        timing.media_loaded = started.elapsed();
+        timing.media_files = media.len();
+        let deltas = open_stream(gemini, &task, media, target.length).await?;
+        timing.stream_opened = started.elapsed();
+        deltas
+    };
+
+    let on_first_delta = || timing.log_first_delta(target.item_id, started.elapsed());
+    let text = forward_deltas(deltas, tx, on_first_delta).await?;
+    save(db, target, text.trim()).await
+}
+
+/// When each step before a solution's first word finished, counted from the
+/// start of its generation, to see what the member waits for.
+#[derive(Default)]
+struct SolutionTiming {
+    slot_granted: Duration,
+    media_loaded: Duration,
+    stream_opened: Duration,
+    media_files: usize,
+}
+
+impl SolutionTiming {
+    fn log_first_delta(&self, item_id: Uuid, first_delta: Duration) {
+        tracing::info!(
+            %item_id,
+            media_files = self.media_files,
+            slot_granted_ms = self.slot_granted.as_millis(),
+            media_loaded_ms = self.media_loaded.as_millis(),
+            stream_opened_ms = self.stream_opened.as_millis(),
+            first_delta_ms = first_delta.as_millis(),
+            "Solution reached its first word"
+        );
+    }
+}
+
+/// Opens a live text-delta stream from `gemini-helium` (with automatic
+/// `gemini-3.8-flash` fallback on `503`/`429`) for `task`, written at `length`.
+async fn open_stream(
+    gemini: &Gemini,
+    task: &TaskContext,
     media: Vec<InputContent>,
     length: SolutionLength,
 ) -> AppResult<mpsc::Receiver<Result<String, GeminiError>>> {
-    if !gemini.generation_configured() {
-        return Err(AppError::Upstream {
-            code: ErrorCode::GeminiNotConfigured,
-            message: "Gemini API key is not configured.",
-        });
-    }
-
     let mut input = Vec::with_capacity(media.len() + 1);
-    input.push(InputContent::text(format_task_text(ctx, media.len())));
+    input.push(InputContent::text(format_task_text(task, media.len())));
     input.extend(media);
 
     gemini
-        .interact_text_stream(input, Some(&length.system_instruction()), Some("low"))
+        .interact_text_stream(input, &length.system_instruction(), "low")
         .await
         .map_err(|err| {
             tracing::warn!("Gemini assignment solution stream failed to open: {err}");
-            match err {
-                GeminiError::NotConfigured => AppError::Upstream {
-                    code: ErrorCode::GeminiNotConfigured,
-                    message: "Gemini API key is not configured.",
-                },
-                _ => AppError::Upstream {
-                    code: ErrorCode::GeminiUnreachable,
-                    message: "Couldn't generate a solution right now.",
-                },
-            }
+            err.into_app_error(UNAVAILABLE)
         })
+}
+
+/// Passes the text on as it arrives, up to the longest solution there can be,
+/// and gives all of it.
+async fn forward_deltas(
+    mut deltas: mpsc::Receiver<Result<String, GeminiError>>,
+    tx: &mpsc::Sender<SolutionStreamEvent>,
+    on_first_delta: impl Fn(),
+) -> AppResult<String> {
+    let mut solution = String::new();
+    let mut remaining = MAX_SOLUTION_CHARS;
+
+    while let Some(delta) = deltas.recv().await {
+        let delta = delta.map_err(|err| {
+            tracing::warn!("Gemini solution stream interrupted: {err}");
+            unreachable(UNAVAILABLE)
+        })?;
+        let text: String = delta.chars().take(remaining).collect();
+        if text.is_empty() {
+            continue;
+        }
+        if solution.is_empty() {
+            on_first_delta();
+        }
+        remaining -= text.chars().count();
+        solution.push_str(&text);
+        // Fails once the requester has left; the solution is still finished
+        // for the group.
+        let _ = tx.send(SolutionStreamEvent::Delta { text }).await;
+    }
+
+    if solution.trim().is_empty() {
+        return Err(unreachable("Gemini returned an empty solution."));
+    }
+    Ok(solution)
+}
+
+/// Saves the solution and gives the one the group keeps: another member may
+/// have finished the same length first, and then everybody keeps theirs.
+async fn save(db: &PgPool, target: SolutionTarget, solution: &str) -> AppResult<String> {
+    let mut tx = db.begin().await?;
+
+    let stored = sqlx::query_scalar!(
+        r#"WITH inserted AS (
+               INSERT INTO item_solutions (item_id, length, solution)
+               SELECT id, $3, $4 FROM items
+               WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'
+               ON CONFLICT (item_id, length) DO NOTHING
+               RETURNING solution
+           )
+           SELECT solution AS "solution!" FROM inserted
+           UNION ALL
+           SELECT sol.solution FROM item_solutions sol
+           JOIN items i ON i.id = sol.item_id
+           WHERE sol.item_id = $1 AND i.tenant_id = $2 AND sol.length = $3
+           LIMIT 1"#,
+        target.item_id,
+        target.tenant_id,
+        target.length as SolutionLength,
+        solution
+    )
+    .fetch_optional(&mut *tx)
+    .await?
+    .ok_or_else(|| AppError::not_found("Item not found."))?;
+
+    record_activity(
+        &mut *tx,
+        target.user_id,
+        "item:solution:generate",
+        json!({ "itemId": target.item_id, "length": target.length }),
+    )
+    .await?;
+    publish(
+        &mut *tx,
+        [Notice::group(target.tenant_id, GroupTopic::Tasks)],
+    )
+    .await?;
+    tx.commit().await?;
+
+    Ok(stored)
 }
 
 #[cfg(test)]

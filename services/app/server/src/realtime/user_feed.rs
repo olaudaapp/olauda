@@ -70,8 +70,10 @@ impl UserFeed {
             .ok_or(AppError::TooManyStreams)?;
         // Subscribed first, so no change slips in while the groups are loaded.
         let notices = state.realtime.subscribe();
-        let groups = memberships(&state.db, user.user_id).await?;
-        let superadmin = is_superadmin(&state.db, user.user_id).await?;
+        let (groups, superadmin) = tokio::try_join!(
+            memberships(&state.db, user.user_id),
+            is_superadmin(&state.db, user.user_id),
+        )?;
         let lifetime = (user.expires_at - Utc::now()).to_std().unwrap_or_default();
 
         Ok(Self {

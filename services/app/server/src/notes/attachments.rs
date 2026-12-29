@@ -2,15 +2,11 @@
 //! note to an upload the attaching member made themselves.
 
 use crate::{
-    assets::{
-        dto::FileDto,
-        service::{AssetPurpose, claim},
-        stored_file,
-    },
+    assets::{dto::FileDto, stored_file},
     common::cloudinary::Cloudinary,
     error::{AppError, AppResult},
     items::{
-        attachments::{AttachmentCount, AttachmentDto},
+        attachments::{AttachmentCount, AttachmentDto, AttachmentRow, by_owner, claim_uploads},
         category::AttachmentQuota,
     },
 };
@@ -25,62 +21,30 @@ pub const NOTE_ATTACHMENT_QUOTA: AttachmentQuota = AttachmentQuota {
     total: 24,
 };
 
-/// The attachments of `note_ids`, in the order they were added.
-pub async fn of_notes(
-    conn: &mut PgConnection,
-    cloudinary: &Cloudinary,
-    note_ids: &[Uuid],
-    include_creator_email: bool,
-) -> AppResult<HashMap<Uuid, Vec<AttachmentDto>>> {
-    if note_ids.is_empty() {
-        return Ok(HashMap::new());
-    }
-
-    let rows = sqlx::query!(
-        r#"SELECT na.note_id, na.id, na.created_by, na.created_at, na.asset_id,
-                  u.name AS "creator_name?", u.email AS "creator_email?: String"
-           FROM note_attachments na
-           LEFT JOIN users u ON u.id = na.created_by
-           WHERE na.note_id = ANY($1)
-           ORDER BY na.created_at, na.id"#,
-        note_ids
-    )
-    .fetch_all(&mut *conn)
-    .await?;
-
-    let asset_ids: Vec<Uuid> = rows.iter().map(|row| row.asset_id).collect();
-    let files = stored_file::load(&mut *conn, &asset_ids).await?;
-
-    let mut by_note: HashMap<Uuid, Vec<AttachmentDto>> = HashMap::new();
-    for row in rows {
-        let file = files
-            .get(&row.asset_id)
-            .ok_or_else(|| AppError::internal("An attachment's file is missing"))?;
-        by_note.entry(row.note_id).or_default().push(AttachmentDto {
-            id: row.id,
-            created_by: row.created_by,
-            created_by_name: row.creator_name,
-            created_by_email: row.creator_email.filter(|_| include_creator_email),
-            created_at: row.created_at,
-            file: file.to_dto(cloudinary),
-        });
-    }
-
-    Ok(by_note)
-}
-
+/// The note's attachments, in the order they were added.
 pub async fn of_note(
     conn: &mut PgConnection,
     cloudinary: &Cloudinary,
     note_id: Uuid,
     include_creator_email: bool,
 ) -> AppResult<Vec<AttachmentDto>> {
-    Ok(
-        of_notes(conn, cloudinary, &[note_id], include_creator_email)
-            .await?
-            .remove(&note_id)
-            .unwrap_or_default(),
+    let rows = sqlx::query_as!(
+        AttachmentRow,
+        r#"SELECT na.note_id AS owner_id, na.id, na.created_by, na.created_at, na.asset_id,
+                  u.name AS "creator_name?", u.email AS "creator_email?: String"
+           FROM note_attachments na
+           LEFT JOIN users u ON u.id = na.created_by
+           WHERE na.note_id = $1
+           ORDER BY na.created_at, na.id"#,
+        note_id
     )
+    .fetch_all(&mut *conn)
+    .await?;
+
+    Ok(by_owner(conn, cloudinary, rows, include_creator_email)
+        .await?
+        .remove(&note_id)
+        .unwrap_or_default())
 }
 
 /// The first file of each of `note_ids` that has one, which lists show as the
@@ -129,15 +93,10 @@ pub async fn count<'e>(
     .fetch_one(db)
     .await?;
 
-    Ok(AttachmentCount {
-        total: usize::try_from(row.total).unwrap_or(usize::MAX),
-        own: usize::try_from(row.own).unwrap_or(usize::MAX),
-    })
+    Ok(AttachmentCount::new(row.total, row.own))
 }
 
 /// Attaches the uploader's own uploads to the note, keeping the given order.
-/// Fails as a whole if any of them is not a claimable upload of theirs, so the
-/// caller's transaction leaves the note untouched.
 pub async fn attach(
     conn: &mut PgConnection,
     note_id: Uuid,
@@ -147,19 +106,7 @@ pub async fn attach(
     if asset_ids.is_empty() {
         return Ok(Vec::new());
     }
-
-    let mut unique = asset_ids.to_vec();
-    unique.sort_unstable();
-    unique.dedup();
-    if unique.len() != asset_ids.len() {
-        return Err(AppError::UploadUnavailable);
-    }
-
-    claim(&mut *conn, asset_ids, AssetPurpose::Attachment, uploader).await?;
-
-    // Time-ordered IDs keep attachments added in one statement, which share
-    // their `created_at`, in the order they were sent.
-    let attachment_ids: Vec<Uuid> = asset_ids.iter().map(|_| Uuid::now_v7()).collect();
+    let attachment_ids = claim_uploads(&mut *conn, uploader, asset_ids).await?;
 
     sqlx::query!(
         r#"INSERT INTO note_attachments (id, note_id, asset_id, created_by)
