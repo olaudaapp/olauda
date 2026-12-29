@@ -977,13 +977,13 @@ onBeforeUnmount(() => {
               :key="item.id"
               v-bind="isTabBar ? pageTabAttrs(item, index) : undefined"
               data-tab
-              class="relative cursor-pointer touch-target after:min-h-12 after:min-w-12"
+              class="relative cursor-pointer touch-target"
               :class="[
                 tabClass,
                 touchAction(index),
                 isTabBar
                   ? 'rounded-full text-on-ghost focus-visible:-outline-offset-2 forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:forced-color-adjust-none'
-                  : 'text-on-ghost-muted transition-hover hover:text-on-ghost',
+                  : 'hover-brighten',
               ]"
             >
               <input

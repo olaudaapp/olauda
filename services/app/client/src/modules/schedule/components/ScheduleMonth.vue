@@ -202,7 +202,7 @@ const isFilled = (day: MonthDay, monday: string) =>
       :key="week.monday"
       data-month-block
       :data-month-row="week.monday"
-      class="relative grid auto-cols-fr grid-flow-col py-2 select-none transition-colors ease-out not-first-of-type:border-t motion-reduce:transition-none"
+      class="relative grid auto-cols-fr grid-flow-col py-2 select-none transition-colors ease-out not-first-of-type:border-t"
       :class="[
         pickedIn(week.monday) === null
           ? 'border-ghost-border duration-300 delay-150'
@@ -217,7 +217,7 @@ const isFilled = (day: MonthDay, monday: string) =>
       <!-- In the gutter beside its dates, as calendars number their weeks. -->
       <span
         v-if="abWeeks.has(week.monday)"
-        class="pointer-events-none absolute -left-4 top-5 w-4 text-center text-xs/4 font-medium text-on-ghost-muted transition-opacity ease-out motion-reduce:transition-none"
+        class="pointer-events-none absolute -left-4 top-5 w-4 text-center type-caption font-medium transition-opacity ease-out"
         :class="
           pickedIn(week.monday) !== null
             ? 'opacity-0 duration-150'
@@ -233,10 +233,10 @@ const isFilled = (day: MonthDay, monday: string) =>
         v-for="day in week.days"
         :key="day.iso"
         type="button"
-        class="group relative flex cursor-pointer flex-col items-center outline-none transition-opacity motion-reduce:transition-none"
+        class="group relative flex flex-col items-center outline-none transition-opacity"
         :class="
           isShown(day, week.monday)
-            ? 'duration-350 ease-(--ease-settle)'
+            ? 'duration-350 ease-settle'
             : 'pointer-events-none opacity-0 duration-200 ease-out'
         "
         :tabindex="day.inMonth ? undefined : -1"
@@ -252,7 +252,7 @@ const isFilled = (day: MonthDay, monday: string) =>
           <span
             v-if="holidaysByDate.has(day.iso)"
             aria-hidden="true"
-            class="pointer-events-none absolute inset-y-0 bg-action transition-opacity ease-out motion-reduce:transition-none"
+            class="pointer-events-none absolute inset-y-0 bg-action transition-opacity ease-out"
             :class="[
               holidayBandClass(day.iso),
               pickedIn(week.monday) !== null
@@ -276,7 +276,7 @@ const isFilled = (day: MonthDay, monday: string) =>
              row stands in for the day picker. -->
         <span
           aria-hidden="true"
-          class="mt-1 flex h-8 w-full flex-col items-center text-xs text-on-ghost-muted transition-opacity ease-out motion-reduce:transition-none"
+          class="mt-1 flex h-8 w-full flex-col items-center type-caption transition-opacity ease-out"
           :class="
             pickedIn(week.monday) !== null
               ? 'opacity-0 duration-150'

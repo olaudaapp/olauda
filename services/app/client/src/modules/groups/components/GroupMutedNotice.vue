@@ -53,9 +53,7 @@ const inHeader = computed(
   </span>
 
   <Teleport v-if="inHeader" :to="headerNotice.target.value">
-    <div
-      class="flex items-center gap-2 text-sm text-on-ghost-muted whitespace-nowrap"
-    >
+    <div class="flex items-center gap-2 type-secondary whitespace-nowrap">
       <MicOff :size="16" class="shrink-0" aria-hidden="true" />
       <span>{{ t('groups.notices.muted') }}</span>
     </div>

@@ -154,8 +154,8 @@ useGroupCreateContext({
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col px-4 pt-0 pb-4">
-    <div class="flex w-full max-w-192 flex-1 flex-col mx-auto">
+  <div class="page-body">
+    <div class="page-column">
       <BaseDetailHeader :embedded="embedded" @back="leave">
         <template v-if="canManageScheduleChanges && lesson" #actions>
           <BaseButton
@@ -211,16 +211,12 @@ useGroupCreateContext({
 
       <BaseEmptyState
         v-else-if="!loading"
+        :message="t('schedule.lesson.not_found.description')"
+        :primary-label="t('schedule.actions.back_to_schedule')"
         class="flex-1"
         :primary-action="goToSchedule"
       >
         {{ t('schedule.lesson.not_found.title') }}
-        <template #message>{{
-          t('schedule.lesson.not_found.description')
-        }}</template>
-        <template #primary-action-label>{{
-          t('schedule.actions.back_to_schedule')
-        }}</template>
       </BaseEmptyState>
 
       <div v-else class="flex flex-col gap-3" aria-busy="true">

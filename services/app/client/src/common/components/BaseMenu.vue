@@ -415,7 +415,7 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
         </div>
 
         <div
-          class="transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] overflow-hidden"
+          class="transition-all duration-300 ease-glide overflow-hidden"
           :class="
             !isAtRoot
               ? 'max-h-11 opacity-100 pointer-events-auto mt-1'
@@ -433,12 +433,12 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
       </div>
 
       <div
-        class="relative overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-[height]"
+        class="relative overflow-hidden transition-[height] duration-300 ease-glide will-change-[height]"
         :style="{ height: menuHeight === 'auto' ? 'auto' : `${menuHeight}px` }"
       >
         <div
           ref="rootViewEl"
-          class="w-full transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+          class="w-full transition-all duration-300 ease-glide"
           :class="
             activeViewId === 'root'
               ? 'relative translate-x-0 opacity-100 pointer-events-auto'
@@ -452,7 +452,7 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
 
         <div
           ref="subViewEl"
-          class="w-full transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+          class="w-full transition-all duration-300 ease-glide"
           :class="
             activeViewId !== 'root'
               ? 'relative translate-x-0 opacity-100 pointer-events-auto'

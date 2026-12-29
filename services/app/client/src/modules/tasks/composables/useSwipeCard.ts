@@ -21,7 +21,7 @@ function restWidth(buttonCount: number) {
 /** Settles the card and its buttons together. */
 const SWIPE_SETTLE_TIMING = `${SWIPE_SETTLE_MS}ms ${SWIPE_SETTLE_EASING}`;
 
-const FOCUS_TIMING = 'var(--duration-focus) var(--ease-focus)';
+const FOCUS_TIMING = 'var(--transition-duration-focus) var(--ease-focus)';
 
 export interface SwipeCardOptions {
   enabled: MaybeRefOrGetter<boolean>;

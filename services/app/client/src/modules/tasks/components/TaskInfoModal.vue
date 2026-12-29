@@ -43,86 +43,69 @@ const showUpdated = computed(() => {
 </script>
 
 <template>
-  <BaseModal :open="open" sheet @cancel="emit('cancel')">
-    <template #title>
-      {{ title ?? t('tasks.info.title') }}
-    </template>
-
+  <BaseModal
+    :title="title ?? t('tasks.info.title')"
+    :open="open"
+    sheet
+    @cancel="emit('cancel')"
+  >
     <template #content>
       <dl class="flex flex-col gap-4">
-        <div>
-          <dt class="text-sm text-on-ghost-muted font-normal">
-            {{ t('tasks.info.created') }}
-          </dt>
-          <dd class="text-base text-on-ghost font-medium">
-            {{ formatDate(item?.createdAt) }}
-          </dd>
-        </div>
+        <BaseFact :label="t('tasks.info.created')">{{
+          formatDate(item?.createdAt)
+        }}</BaseFact>
 
-        <div>
-          <dt class="text-sm text-on-ghost-muted font-normal">
-            {{ t('tasks.info.edited') }}
-          </dt>
-          <dd class="text-base text-on-ghost font-medium">
-            <span v-if="showUpdated">{{ formatDate(item?.updatedAt) }}</span>
-            <span v-else class="text-on-ghost-muted">{{
-              t('tasks.info.not_edited')
-            }}</span>
-          </dd>
-        </div>
+        <BaseFact :label="t('tasks.info.edited')"
+          ><span v-if="showUpdated">{{ formatDate(item?.updatedAt) }}</span>
+          <span v-else class="text-on-ghost-muted">{{
+            t('tasks.info.not_edited')
+          }}</span></BaseFact
+        >
 
-        <div>
-          <dt class="text-sm text-on-ghost-muted font-normal">
-            {{ t('tasks.info.created_by') }}
-          </dt>
-          <dd class="text-base text-on-ghost font-medium">
-            <BaseLink
-              v-if="item?.createdBy && item.createdByName"
-              :to="groupMemberRoute(groupId, item.createdBy)"
-              @click="emit('cancel')"
-              >{{ item.createdByName }}</BaseLink
+        <BaseFact :label="t('tasks.info.created_by')"
+          ><BaseLink
+            v-if="item?.createdBy && item.createdByName"
+            :to="groupMemberRoute(groupId, item.createdBy)"
+            @click="emit('cancel')"
+            >{{ item.createdByName }}</BaseLink
+          >
+          <template v-else>{{
+            item?.createdByName || t('common.unknown')
+          }}</template>
+          <span
+            v-if="isSuperAdmin && item?.createdByEmail"
+            class="type-secondary ml-0.5"
+          >
+            ({{ item?.createdByEmail }})
+          </span></BaseFact
+        >
+
+        <BaseFact
+          v-if="item?.editors?.length"
+          :label="t('tasks.info.edited_by')"
+          ><ul class="flex flex-col gap-1">
+            <li
+              v-for="(editor, index) in item.editors"
+              :key="editor.id ?? index"
             >
-            <template v-else>{{
-              item?.createdByName || t('common.unknown')
-            }}</template>
-            <span
-              v-if="isSuperAdmin && item?.createdByEmail"
-              class="text-on-ghost-muted text-sm ml-0.5"
-            >
-              ({{ item?.createdByEmail }})
-            </span>
-          </dd>
-        </div>
-
-        <div v-if="item?.editors?.length">
-          <dt class="text-sm text-on-ghost-muted font-normal">
-            {{ t('tasks.info.edited_by') }}
-          </dt>
-          <dd class="text-base text-on-ghost font-medium">
-            <ul class="flex flex-col gap-1">
-              <li
-                v-for="(editor, index) in item.editors"
-                :key="editor.id ?? index"
+              <BaseLink
+                v-if="editor.id && editor.name"
+                :to="groupMemberRoute(groupId, editor.id)"
+                @click="emit('cancel')"
+                >{{ editor.name }}</BaseLink
               >
-                <BaseLink
-                  v-if="editor.id && editor.name"
-                  :to="groupMemberRoute(groupId, editor.id)"
-                  @click="emit('cancel')"
-                  >{{ editor.name }}</BaseLink
-                >
-                <template v-else>{{
-                  editor.name || t('common.unknown')
-                }}</template>
-                <span
-                  v-if="isSuperAdmin && editor.email"
-                  class="text-on-ghost-muted text-sm ml-0.5"
-                >
-                  ({{ editor.email }})
-                </span>
-              </li>
-            </ul>
-          </dd>
-        </div>
+              <template v-else>{{
+                editor.name || t('common.unknown')
+              }}</template>
+              <span
+                v-if="isSuperAdmin && editor.email"
+                class="type-secondary ml-0.5"
+              >
+                ({{ editor.email }})
+              </span>
+            </li>
+          </ul></BaseFact
+        >
       </dl>
     </template>
   </BaseModal>

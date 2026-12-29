@@ -7,6 +7,7 @@ import { useAccountAction } from '@/modules/account/composables/useAccountAction
 import { useSignInMethods } from '@/modules/account/composables/useSignInMethods';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
+import AccountSecurityStatus from '@/modules/account/components/AccountSecurityStatus.vue';
 
 const { t } = useI18n();
 const toast = useToast();
@@ -31,30 +32,13 @@ async function confirmRemovePassword() {
 
 <template>
   <BaseFormContent>
-    <div class="flex items-center gap-2 p-3 mx-auto">
-      <div
-        class="flex items-center justify-center size-11"
-        :class="hasPassword ? 'text-success' : 'text-on-ghost-muted'"
-      >
-        <KeyRound :size="32" />
-      </div>
-      <div class="flex flex-col">
-        <span class="text-sm text-on-ghost-muted">
-          {{ t('account.password.title') }}
-        </span>
-        <span
-          class="text-base font-bold"
-          :class="hasPassword ? 'text-on-ghost' : 'text-on-ghost-muted'"
-        >
-          {{
-            hasPassword
-              ? t('account.password.set')
-              : t('account.password.not_set')
-          }}
-        </span>
-      </div>
-    </div>
-    <p class="text-sm/relaxed text-on-ghost-muted m-0 font-sans">
+    <AccountSecurityStatus
+      :icon="KeyRound"
+      :label="t('account.password.title')"
+      :value="t(`account.password.${hasPassword ? 'set' : 'not_set'}`)"
+      :protected="hasPassword"
+    />
+    <p class="type-prose">
       {{
         hasPassword
           ? t('account.password.description')
@@ -77,7 +61,7 @@ async function confirmRemovePassword() {
     </BaseButton>
 
     <template v-if="hasPassword && canRemovePassword">
-      <p class="text-sm/relaxed text-on-ghost-muted m-0 font-sans">
+      <p class="type-prose">
         {{ t('account.password.remove.description') }}
       </p>
       <BaseButton

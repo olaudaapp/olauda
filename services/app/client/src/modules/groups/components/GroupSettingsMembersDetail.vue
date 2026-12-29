@@ -81,12 +81,12 @@ function confirmRemove(ban: boolean) {
           :size="16"
         />
         <div class="flex flex-col gap-1 min-w-0">
-          <h2 class="min-w-0 break-words [overflow-wrap:anywhere]">
+          <h2 class="min-w-0 wrap-anywhere">
             {{ member.name }}
           </h2>
           <span
             v-if="member.muted || isSelf"
-            class="flex shrink-0 items-center gap-2 text-base/tight font-medium text-on-ghost-muted"
+            class="flex shrink-0 items-center gap-2 text-base font-medium text-on-ghost-muted"
           >
             <template v-if="isSelf">{{ t('groups.members.you') }}</template>
             <template v-else-if="member.muted">
@@ -97,57 +97,38 @@ function confirmRemove(ban: boolean) {
         </div>
       </header>
 
-      <dl class="grid grid-cols-2 gap-x-6 gap-y-3 m-0">
-        <div class="min-w-0">
-          <dt class="text-sm text-on-ghost-muted">
-            {{ t('groups.members.role') }}
-          </dt>
-          <dd class="m-0 font-semibold">{{ roleLabels[member.role] }}</dd>
-        </div>
-        <div class="min-w-0">
-          <dt class="text-sm text-on-ghost-muted">
-            {{ t('groups.members.member_since') }}
-          </dt>
-          <dd class="m-0 font-semibold">{{ joinedOn }}</dd>
-        </div>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-3">
+        <BaseFact :label="t('groups.members.role')">{{
+          roleLabels[member.role]
+        }}</BaseFact>
+        <BaseFact :label="t('groups.members.member_since')">{{
+          joinedOn
+        }}</BaseFact>
       </dl>
 
-      <section v-if="canManage" class="flex flex-col gap-2">
-        <h3>{{ t('groups.members.manage') }}</h3>
+      <BaseSection v-if="canManage" :title="t('groups.members.manage')">
         <div class="flex flex-col gap-4">
-          <div
-            v-if="canAssignRole || member.canMute"
-            class="flex flex-col -mx-6"
-          >
+          <div v-if="canAssignRole || member.canMute" class="list-bleed">
             <BaseList
               v-if="canAssignRole"
+              :label="t('groups.members.role')"
+              :desc="t('groups.members.role_hint', { name: member.name })"
               select
               :separator="member.canMute"
               :model-value="member.role"
-              :title="t('groups.members.role')"
               :options="roleOptionsFor(member)"
               @update:model-value="onRoleChange"
-              ><template #label>{{ t('groups.members.role') }}</template
-              ><template #desc>{{
-                t('groups.members.role_hint', {
-                  name: member.name,
-                })
-              }}</template></BaseList
-            >
+            />
 
             <BaseList
               v-if="member.canMute"
+              :label="t('groups.members.mute')"
+              :desc="t('groups.members.mute_hint', { name: member.name })"
               toggle
               :separator="false"
               :checked="!!member.muted"
               @update:checked="setMuted(member.userId, $event)"
-              ><template #label>{{ t('groups.members.mute') }}</template
-              ><template #desc>{{
-                t('groups.members.mute_hint', {
-                  name: member.name,
-                })
-              }}</template></BaseList
-            >
+            />
           </div>
 
           <BaseButton
@@ -159,26 +140,20 @@ function confirmRemove(ban: boolean) {
             {{ t('common.actions.remove') }}
           </BaseButton>
         </div>
-      </section>
+      </BaseSection>
     </div>
 
-    <div v-else-if="loadingMembers" class="flex justify-center p-8">
-      <BaseSpinner />
-    </div>
+    <BaseLoading v-else-if="loadingMembers" />
 
     <BaseEmptyState
       v-else-if="membersLoaded"
+      :message="t('groups.members.not_found.description')"
+      :primary-label="t('groups.actions.show_all_members')"
       class="flex-1"
       :icon="UserRoundX"
       :primary-action="showAllMembers"
     >
       {{ t('groups.members.not_found.title') }}
-      <template #message>{{
-        t('groups.members.not_found.description')
-      }}</template>
-      <template #primary-action-label>{{
-        t('groups.actions.show_all_members')
-      }}</template>
     </BaseEmptyState>
 
     <BaseLoadError v-else @retry="loadMembers">

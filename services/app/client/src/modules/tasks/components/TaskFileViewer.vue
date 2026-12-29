@@ -318,7 +318,8 @@ onBeforeUnmount(() => {
     <BaseBackdrop
       v-if="visible"
       ref="overlayRef"
-      class="z-(--z-viewer)! p-4 outline-none"
+      tint="shade"
+      class="z-viewer! p-4 outline-none"
       role="dialog"
       aria-modal="true"
       :aria-label="currentFileLabel"
@@ -331,7 +332,7 @@ onBeforeUnmount(() => {
       <p class="sr-only" aria-live="polite">{{ currentFileLabel }}</p>
 
       <div
-        class="w-full h-full touch-pan-y"
+        class="size-full touch-pan-y"
         @click.self="onBackdropClick"
         @touchstart.passive="gestures.onTouchStart"
         @touchmove="gestures.onTouchMove"
@@ -401,7 +402,7 @@ onBeforeUnmount(() => {
                   >
                     <img
                       :src="imageUrl(files[index])"
-                      class="absolute inset-0 w-full h-full object-contain"
+                      class="absolute inset-0 size-full object-contain"
                       draggable="false"
                       :alt="fileName(files[index])"
                       @load="onFullLoad($event, index)"
@@ -418,7 +419,7 @@ onBeforeUnmount(() => {
                     v-if="thumbSrc(files[index])"
                     :src="thumbSrc(files[index])"
                     :data-viewer-thumb="index === currentIndex ? '' : null"
-                    class="absolute inset-0 w-full h-full object-fill transition-opacity duration-200 ease-out"
+                    class="absolute inset-0 size-full object-fill transition-opacity duration-200 ease-out"
                     :class="loadedSlides[index] ? 'opacity-0' : 'opacity-100'"
                     draggable="false"
                     aria-hidden="true"

@@ -1,10 +1,9 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useShareLink } from '@/common/composables/useShareLink';
-import { useToast } from '@/common/composables/useToast';
 import { newLinkToken } from '@/common/utils/linkToken';
 import type { SupportedLocale } from '@/i18n';
 import { useOwnJoinRequests } from '@/modules/groups/composables/useOwnJoinRequests';
@@ -21,7 +20,6 @@ interface AskedGroup {
 /** Asking for an invite: the person sends the link to the group's chat themselves. */
 export function useAskToJoin() {
   const { t, locale } = useI18n();
-  const toast = useToast();
   const { absoluteUrl } = useAbsoluteUrl();
   const { shareLink } = useShareLink();
   const { findOwnRequest, saveOwnRequest } = useOwnJoinRequests();
@@ -87,9 +85,7 @@ export function useAskToJoin() {
       const failure = await registering;
       if (!isSent) return;
       if (failure) {
-        toast.error(
-          apiErrorMessage(failure.error, t('groups.errors.ask_for_invite')),
-        );
+        toastError(failure.error, t('groups.errors.ask_for_invite'));
       } else {
         saveOwnRequest({ ...request, isSent: true });
       }

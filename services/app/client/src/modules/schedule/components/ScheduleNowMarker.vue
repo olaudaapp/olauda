@@ -114,12 +114,12 @@ const transform = computed(
   <div
     v-if="marker"
     ref="root"
-    class="pointer-events-none z-[3] col-start-2 row-span-full rounded-xl"
+    class="pointer-events-none z-3 col-start-2 row-span-full rounded-xl"
   >
     <div
       class="relative"
       :class="{
-        'transition-transform duration-700 ease-(--ease-settle)': glides,
+        'transition-transform duration-700 ease-settle': glides,
         invisible: !transform,
       }"
       :style="{ transform: transform ?? undefined }"
@@ -139,7 +139,7 @@ const transform = computed(
         ref="labelEl"
         type="button"
         :aria-label="`${label}, ${t('schedule.actions.toggle_time_display')}`"
-        class="pointer-events-auto absolute left-1/2 -translate-1/2 cursor-pointer rounded-md text-xs font-medium whitespace-nowrap text-accent tabular-nums touch-target after:min-h-11 after:min-w-11"
+        class="pointer-events-auto absolute left-1/2 -translate-1/2 rounded-md text-xs font-medium whitespace-nowrap text-accent tabular-nums touch-target after:min-h-11 after:min-w-11"
         @click="emit('toggle-time')"
       >
         {{ label }}

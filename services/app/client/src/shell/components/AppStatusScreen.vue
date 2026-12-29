@@ -15,22 +15,24 @@ function reloadApp() {
 
 <template>
   <main class="flex flex-1 items-center justify-center px-4">
-    <BaseEmptyState v-if="kind === 'outdated'" :icon="Download" full-page>
+    <BaseEmptyState
+      v-if="kind === 'outdated'"
+      :message="t('shell.update_required.description')"
+      :icon="Download"
+      full-page
+    >
       {{ t('shell.update_required.title') }}
-      <template #message>{{ t('shell.update_required.description') }}</template>
     </BaseEmptyState>
 
     <BaseEmptyState
       v-else
+      :message="t('shell.connection.unreachable.description')"
+      :primary-label="t('common.actions.retry')"
       :icon="CloudOff"
       full-page
       :primary-action="reloadApp"
     >
       {{ t('shell.connection.unreachable.title') }}
-      <template #message>{{
-        t('shell.connection.unreachable.description')
-      }}</template>
-      <template #primary-action-label>{{ t('common.actions.retry') }}</template>
     </BaseEmptyState>
   </main>
 </template>

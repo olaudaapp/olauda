@@ -30,37 +30,21 @@ function toggleExams() {
     <BaseButton
       v-if="daltonEnabled"
       size="sm"
-      surface
-      :variant="type === 'dalton' ? 'action' : 'ghost'"
-      :aria-pressed="type === 'dalton'"
+      :pressed="type === 'dalton'"
       @click="toggleDalton"
     >
       {{ t('tasks.types.dalton') }}
     </BaseButton>
-    <BaseButton
-      size="sm"
-      surface
-      :variant="category === 'exam' ? 'action' : 'ghost'"
-      :aria-pressed="category === 'exam'"
-      @click="toggleExams"
-    >
+    <BaseButton size="sm" :pressed="category === 'exam'" @click="toggleExams">
       {{ t('tasks.filters.categories.exam') }}
     </BaseButton>
-    <BaseButton
-      size="sm"
-      surface
-      :variant="archived ? 'action' : 'ghost'"
-      :aria-pressed="archived"
-      @click="archived = !archived"
-    >
+    <BaseButton size="sm" :pressed="archived" @click="archived = !archived">
       {{ t('tasks.filters.archive') }}
     </BaseButton>
     <BaseButton
       v-if="personalizationEnabled"
       size="sm"
-      surface
-      :variant="allCourses ? 'action' : 'ghost'"
-      :aria-pressed="allCourses"
+      :pressed="allCourses"
       @click="allCourses = !allCourses"
     >
       {{ t('tasks.filters.all_courses') }}

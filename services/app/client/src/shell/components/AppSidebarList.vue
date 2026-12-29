@@ -75,7 +75,7 @@ watch(
         { 'dissolve-leave-to': !selection.visible },
         selection.visible
           ? selection.slides
-            ? 'transition-[translate] duration-400 ease-(--ease-spring)'
+            ? 'transition-[translate] duration-400 ease-spring'
             : 'dissolve-enter-active'
           : { 'dissolve-leave-active': !selectionElsewhere },
       ]"

@@ -36,7 +36,7 @@ const description = computed(() => {
 <template>
   <span class="relative flex">
     <BaseCheckbox
-      class="checkbox"
+      class="js-checkbox"
       :aria-label="t('tasks.fields.completed', { title: taskTitle })"
       :aria-describedby="description && descriptionId"
       :checked="isChecked"
@@ -53,7 +53,7 @@ const description = computed(() => {
       <span
         v-if="completedCount"
         aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 top-6 flex justify-center text-xs/3.5 font-semibold transition-colors duration-240 ease-out"
+        class="pointer-events-none absolute inset-x-0 top-6 flex justify-center text-xs font-semibold transition-colors duration-240 ease-out"
         :class="isChecked ? 'text-on-ghost' : 'text-on-ghost-muted'"
       >
         <BaseNumericText :value="completedCount" />

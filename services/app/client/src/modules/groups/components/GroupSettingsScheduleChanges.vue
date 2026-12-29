@@ -142,12 +142,7 @@ function deleteEdited() {
 
 <template>
   <div class="flex w-full flex-1 flex-col">
-    <div
-      v-if="loadingChanges || loadingLessons"
-      class="flex justify-center p-8"
-    >
-      <BaseSpinner />
-    </div>
+    <BaseLoading v-if="loadingChanges || loadingLessons" />
     <BaseLoadError v-else-if="changesLoadFailed" @retry="loadChanges">
       {{ t('schedule.errors.load_changes') }}
     </BaseLoadError>
@@ -157,12 +152,10 @@ function deleteEdited() {
     <BaseEmptyState
       v-else-if="!changes.length"
       :icon="CalendarDays"
+      :message="canManage ? t('schedule.changes.empty.description') : undefined"
       class="flex-1"
     >
       {{ t('schedule.changes.empty.title') }}
-      <template v-if="canManage" #message>{{
-        t('schedule.changes.empty.description')
-      }}</template>
     </BaseEmptyState>
     <template v-else>
       <div class="flex items-center gap-2">
@@ -172,53 +165,50 @@ function deleteEdited() {
           class="min-w-0 flex-1"
           :placeholder="t('schedule.changes.search')"
         />
-        <BaseTooltip
-          :content="t('schedule.changes.filters.title')"
-          placement="bottom"
-        >
-          <!-- A tooltip never opens on touch, so an active filter shows on the
+        <!-- A tooltip never opens on touch, so an active filter shows on the
              button itself. -->
-          <BaseButton
-            :variant="filtered ? 'action' : 'ghost'"
-            :surface="!filtered"
-            :icon="ListFilter"
-            :aria-label="
-              filtered
-                ? t('schedule.changes.filters.title_active')
-                : t('schedule.changes.filters.title')
-            "
-            @click="showFilters = true"
-          />
-        </BaseTooltip>
+        <BaseIconButton
+          :label="t('schedule.changes.filters.title')"
+          :state-label="
+            filtered ? t('schedule.changes.filters.title_active') : undefined
+          "
+          :variant="filtered ? 'action' : 'ghost'"
+          :surface="!filtered"
+          :icon="ListFilter"
+          @click="showFilters = true"
+        />
       </div>
-      <BaseModal :open="showFilters" sheet @cancel="showFilters = false">
-        <template #title>{{ t('schedule.changes.filters.title') }}</template>
+      <BaseModal
+        :title="t('schedule.changes.filters.title')"
+        :open="showFilters"
+        sheet
+        @cancel="showFilters = false"
+      >
         <template #content>
-          <div class="-mx-4 flex flex-col [--list-inset:--spacing(4)]">
+          <div class="list-bleed [--list-inset:--spacing(4)]">
             <BaseList
               v-model="range"
+              :label="t('schedule.changes.range.label')"
               select
               :options="ranges"
-              :title="t('schedule.changes.range.label')"
-            >
-              <template #label>{{
-                t('schedule.changes.range.label')
-              }}</template>
-            </BaseList>
+            />
             <BaseList
               v-model="kind"
+              :label="t('schedule.changes.kind.label')"
               select
               :options="kinds"
-              :title="t('schedule.changes.kind.label')"
               :separator="false"
-            >
-              <template #label>{{ t('schedule.changes.kind.label') }}</template>
-            </BaseList>
+            />
           </div>
         </template>
       </BaseModal>
       <BaseEmptyState
         v-if="!days.length"
+        :secondary-label="
+          hasHiddenPast
+            ? t('schedule.actions.show_past_changes')
+            : t('tasks.actions.reset_filters')
+        "
         :icon="CalendarDays"
         class="flex-1"
         :secondary-action="hasHiddenPast ? showPast : resetFilters"
@@ -228,11 +218,6 @@ function deleteEdited() {
             ? t('schedule.changes.empty_filtered')
             : t('schedule.changes.empty_upcoming')
         }}
-        <template #secondary-action-label>{{
-          hasHiddenPast
-            ? t('schedule.actions.show_past_changes')
-            : t('tasks.actions.reset_filters')
-        }}</template>
       </BaseEmptyState>
       <div v-else class="mt-8 flex flex-col gap-8">
         <template
@@ -251,7 +236,7 @@ function deleteEdited() {
                 </span>
               </time>
             </h3>
-            <div class="-mx-6 flex flex-col">
+            <div class="list-bleed">
               <GroupSettingsScheduleChange
                 v-for="(row, index) in entries"
                 :key="row.change.id"

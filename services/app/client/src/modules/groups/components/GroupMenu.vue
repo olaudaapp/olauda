@@ -55,8 +55,7 @@ function leave(group: UserGroup) {
       ref="menu"
       :open="open && !!group"
       :title="group?.name"
-      :class="!isMobile ? 'fixed! min-w-45' : ''"
-      :style="!isMobile ? menuStyles : undefined"
+      :style="menuStyles"
       @close="emit('close')"
     >
       <template v-if="group">

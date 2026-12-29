@@ -66,7 +66,7 @@ const listToggleLabel = computed(() =>
        detail loads, so what follows stays put once they arrive. -->
   <div
     ref="root"
-    class="pointer-events-none sticky top-(--header-height) z-(--z-docked) mb-3 flex min-h-11 items-center justify-between gap-2 pt-1"
+    class="pointer-events-none sticky top-(--header-height) z-docked mb-3 flex min-h-11 items-center justify-between gap-2 pt-1"
   >
     <BaseScrollFade
       v-show="isScrolled"

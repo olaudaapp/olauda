@@ -17,8 +17,14 @@ const emit = defineEmits<{
 const props = withDefaults(
   defineProps<{
     open: boolean;
+    /** The slot of the same name can hold more than text. */
+    title?: string;
+    /** Shows a narrower card, for little content. Nothing changes in a sheet. */
+    narrow?: boolean;
     submit?: () => void | Promise<void>;
+    submitText?: string;
     cancel?: () => void;
+    cancelText?: string;
     danger?: boolean;
     error?: string;
     loading?: boolean;
@@ -115,6 +121,7 @@ useOverlayLayer(() => props.open, {
         :labelledby="titleId"
         :elevated="elevated"
         :round="!showCornerCloseButton"
+        :narrow="narrow"
         @cancel="dismiss"
       >
         <BaseRow
@@ -136,7 +143,7 @@ useOverlayLayer(() => props.open, {
 
           <BaseRow class="min-w-0" :class="{ 'mx-auto': headerActions }">
             <h3 :id="titleId" class="min-w-0">
-              <slot name="title"></slot>
+              <slot name="title">{{ title }}</slot>
             </h3>
 
             <slot name="title-infopop"></slot>
@@ -161,7 +168,9 @@ useOverlayLayer(() => props.open, {
         <BaseForm
           v-if="submit"
           :submit="submit"
+          :submit-text="submitText"
           :cancel="handleCancel"
+          :cancel-text="cancelText"
           :error="error"
           :danger="danger"
           :loading="loading"
@@ -212,14 +221,16 @@ useOverlayLayer(() => props.open, {
         />
 
         <h3 :id="titleId">
-          <slot name="title"></slot>
+          <slot name="title">{{ title }}</slot>
         </h3>
       </BaseRow>
 
       <BaseForm
         v-if="submit"
         :submit="submit"
+        :submit-text="submitText"
         :cancel="handleCancel"
+        :cancel-text="cancelText"
         :error="error"
         :danger="danger"
         :loading="loading"

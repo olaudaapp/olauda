@@ -7,7 +7,7 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useOpenTasks } from '@/modules/home/composables/useOpenTasks';
 import { addedByOthersSince } from '@/modules/home/utils/news';
 import HomeSection from './HomeSection.vue';
-import HomeTaskList from './HomeTaskList.vue';
+import TaskCardList from '@/modules/tasks/components/TaskCardList.vue';
 
 const props = defineProps<{ since: Date }>();
 
@@ -34,6 +34,6 @@ const newTasks = computed(() =>
       query: { category: 'all' },
     }"
   >
-    <HomeTaskList :tasks="newTasks.slice(0, TASK_COUNT)" />
+    <TaskCardList :tasks="newTasks.slice(0, TASK_COUNT)" />
   </HomeSection>
 </template>

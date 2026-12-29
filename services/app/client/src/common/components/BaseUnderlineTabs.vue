@@ -101,7 +101,7 @@ useResizeObserver(listRef, () => updateIndicator(false));
         <RouterLink
           :to="item.to"
           :aria-current="item.id === activeId ? 'page' : undefined"
-          class="group flex items-center gap-2 border-b-2 border-transparent py-3 font-medium whitespace-nowrap text-on-ghost-muted outline-none transition-hover hover:text-on-ghost aria-[current=page]:text-on-ghost focus-visible:text-on-ghost forced-colors:aria-[current=page]:border-[Highlight]"
+          class="group flex items-center gap-2 border-b-2 border-transparent py-3 font-medium whitespace-nowrap hover-brighten outline-none aria-[current=page]:text-on-ghost focus-visible:text-on-ghost forced-colors:aria-[current=page]:border-[Highlight]"
         >
           <component
             :is="tabIcon(item.icon)"

@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useGroupPageId } from './useGroupPageId';
 import type { ScheduleSubstitution } from '@/modules/groups/types';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
@@ -17,7 +17,6 @@ import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 export function useGroupScheduleChanges() {
   const groupId = useGroupPageId();
   const { t } = useI18n();
-  const toast = useToast();
   const queryClient = useQueryClient();
   const confirmModal = useConfirmModal();
 
@@ -37,8 +36,7 @@ export function useGroupScheduleChanges() {
           params: { path: { group_id: groupId, id } },
         }),
       ),
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, t('schedule.errors.delete_change'))),
+    onError: (error) => toastError(error, t('schedule.errors.delete_change')),
     onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: groupKeys.topic(groupId, 'schedule'),

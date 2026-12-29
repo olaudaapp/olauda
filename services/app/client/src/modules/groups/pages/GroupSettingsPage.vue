@@ -219,23 +219,18 @@ useHeaderOverlay(() =>
   <BasePaneTransition :pane-key="paneKey" :direction="transitionDirection">
     <template v-if="!activeTab">
       <div class="flex-1 px-6 py-4">
-        <div class="mx-auto flex max-w-200 flex-col">
+        <div class="mx-auto flex max-w-settings flex-col">
           <GroupSettingsAppearance class="pb-6" />
 
-          <div class="-mx-6 flex flex-col">
+          <div class="list-bleed">
             <BaseList
               v-for="(item, index) in navItems"
               :key="item.id"
+              :icon="item.icon"
+              :label="item.label"
               :separator="index !== navItems.length - 1"
               :to="{ name: 'group-admin', params: { groupId, tab: item.id } }"
-            >
-              <template #icon>
-                <component :is="item.icon" :size="20" :stroke-width="1.8" />
-              </template>
-              <template #label>
-                {{ item.label }}
-              </template>
-            </BaseList>
+            />
           </div>
         </div>
       </div>
@@ -245,7 +240,7 @@ useHeaderOverlay(() =>
       <div class="flex flex-1 flex-col p-6 pt-4 md:py-8">
         <div
           class="flex w-full flex-1 flex-col mx-auto"
-          :class="isEditingLessons ? 'max-w-350' : 'max-w-200'"
+          :class="isEditingLessons ? 'max-w-350' : 'max-w-settings'"
         >
           <GroupSettingsMyCourses v-if="activeTab === 'courses'" />
 

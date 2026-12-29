@@ -2,7 +2,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import type { AccountAction } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import { accountActionFinished } from '@/modules/account/composables/useAccountAction';
@@ -132,7 +132,7 @@ export function useOAuth() {
         'unlink-apple': UNLINK_FAILURE_KEYS.apple,
         'remove-passkey': 'account.errors.remove_passkey',
       };
-      toast.error(apiErrorMessage(err, t(fallbacks[pending.kind])));
+      toastError(err, t(fallbacks[pending.kind]));
     }
   }
 

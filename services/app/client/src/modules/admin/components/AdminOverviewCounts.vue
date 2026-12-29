@@ -48,9 +48,7 @@ const tiles = computed(() => {
       :to="tile.to"
     >
       <AdminStatTrend v-if="tile.trend" v-bind="tile.trend" />
-      <span v-else class="text-3xl font-bold leading-none text-on-ghost-muted"
-        >–</span
-      >
+      <span v-else class="type-figure text-on-ghost-muted">–</span>
     </AdminOverviewTile>
   </div>
 </template>

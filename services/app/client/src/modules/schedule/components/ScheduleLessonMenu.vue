@@ -38,8 +38,7 @@ const menuStyles = useAnchoredMenu(menu, () =>
       ref="menu"
       :open="open"
       :title="title"
-      :class="!isMobile ? 'fixed! min-w-45' : ''"
-      :style="!isMobile ? menuStyles : undefined"
+      :style="menuStyles"
       @close="emit('close')"
       @click.stop
     >

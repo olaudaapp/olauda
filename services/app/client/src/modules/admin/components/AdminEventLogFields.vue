@@ -16,7 +16,7 @@ defineProps<{
     <template v-for="field in fields" :key="field.key">
       <dt class="text-on-ghost-muted">{{ field.label }}</dt>
       <dd
-        class="m-0 break-words"
+        class="break-words"
         :class="{ 'font-mono text-xs/5 select-all break-all': field.isId }"
         :title="field.title"
       >

@@ -51,7 +51,7 @@ const periodLabel = computed(() => {
     <div>
       <div class="flex flex-wrap items-baseline gap-x-3">
         <h1
-          class="min-w-0 break-words [overflow-wrap:anywhere]"
+          class="min-w-0 wrap-anywhere"
           :class="{ 'text-on-ghost-muted': lesson.cancelled }"
         >
           <span

@@ -20,7 +20,7 @@ const href = computed(() =>
 // Links inside wrapped text skip the enlarged target so it can't overlap neighbouring lines and links.
 const classes = computed(() => [
   'relative hover:underline active:underline underline-offset-[0.125em] decoration-skip-ink text-accent transition-hover cursor-pointer',
-  { 'touch-target after:min-w-12 after:min-h-12': !props.inline },
+  { 'touch-target': !props.inline },
 ]);
 </script>
 

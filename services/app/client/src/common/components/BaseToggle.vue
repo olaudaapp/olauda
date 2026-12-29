@@ -63,7 +63,7 @@ function toggle() {
 
 const buttonClasses = computed(() => [
   props.decorative ? '' : 'group',
-  'relative inline-flex h-6 w-14 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 touch-target after:min-h-12 after:min-w-12',
+  'relative inline-flex h-6 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 touch-target',
   model.value ? 'bg-accent forced-colors:bg-[Highlight]' : 'bg-ghost',
 ]);
 

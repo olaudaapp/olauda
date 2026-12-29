@@ -1,8 +1,7 @@
 import { useI18n } from 'vue-i18n';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { isNativeApp } from '@/api/platform';
 import type { ReauthRequest } from '@/api/reauth';
-import { useToast } from '@/common/composables/useToast';
 import { openAccountAction } from '@/modules/auth/utils/accountActions';
 import {
   clearPendingReauth,
@@ -18,7 +17,6 @@ import {
  */
 export function useReauth() {
   const { t } = useI18n();
-  const toast = useToast();
 
   let inFlight: Promise<boolean> | null = null;
 
@@ -38,7 +36,7 @@ export function useReauth() {
         );
       } catch (err: unknown) {
         if (!isNativeApp) clearPendingReauth();
-        toast.error(apiErrorMessage(err, t('auth.errors.reauth')));
+        toastError(err, t('auth.errors.reauth'));
         return false;
       } finally {
         inFlight = null;

@@ -7,9 +7,8 @@ import {
 } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQueryClient } from '@tanstack/vue-query';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { streamTaskSolution } from '@/api/solutionStream';
-import { useToast } from '@/common/composables/useToast';
 import { taskKeys, updateCachedTask } from '@/modules/tasks/utils/taskQueries';
 
 export type SolutionPhase = 'idle' | 'loading' | 'streaming' | 'revealed';
@@ -36,7 +35,6 @@ export function useTaskSolution(options: {
   solution: MaybeRefOrGetter<string | null | undefined>;
 }) {
   const { t } = useI18n();
-  const toast = useToast();
   const queryClient = useQueryClient();
 
   const phase = ref<SolutionPhase>('idle');
@@ -163,7 +161,7 @@ export function useTaskSolution(options: {
     } catch (e: unknown) {
       if (signal.aborted) return;
       reset();
-      toast.error(apiErrorMessage(e, t('tasks.errors.generate_solution')));
+      toastError(e, t('tasks.errors.generate_solution'));
     } finally {
       if (abortController?.signal === signal) {
         abortController = null;

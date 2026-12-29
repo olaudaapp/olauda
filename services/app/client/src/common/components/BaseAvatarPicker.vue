@@ -2,9 +2,8 @@
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Pencil } from '@lucide/vue';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
-import { useToast } from '@/common/composables/useToast';
 
 const props = defineProps<{
   /** Its initial stands in for a picture; the placeholder for both. */
@@ -20,7 +19,6 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const toast = useToast();
 
 const isMenuOpen = ref(false);
 const { handlers: menuTrigger } = useMenuTrigger(isMenuOpen, () => {
@@ -57,7 +55,7 @@ async function savePicture(cropped: Blob) {
     // The preview stays until what it stands for is there, so nothing blinks.
     if (props.picture) await whenLoaded(props.picture);
   } catch (error) {
-    toast.error(apiErrorMessage(error, t('common.errors.upload_picture')));
+    toastError(error, t('common.errors.upload_picture'));
   } finally {
     preview.value = null;
     URL.revokeObjectURL(url);
@@ -79,7 +77,7 @@ async function removePicture() {
   <div class="relative size-24 shrink-0">
     <button
       type="button"
-      class="group relative block rounded-full cursor-pointer disabled:cursor-not-allowed"
+      class="group relative block rounded-full disabled:cursor-not-allowed"
       :aria-label="label"
       aria-haspopup="menu"
       :aria-expanded="isMenuOpen"
@@ -89,10 +87,8 @@ async function removePicture() {
       @click.stop="menuTrigger.click"
     >
       <Transition
-        enter-active-class="transition-opacity duration-200 ease-out"
-        enter-from-class="opacity-0"
-        leave-active-class="absolute inset-0 transition-opacity duration-200 ease-out"
-        leave-to-class="opacity-0"
+        name="fade"
+        leave-active-class="absolute inset-0 fade-leave-active"
       >
         <BaseAvatar
           v-if="shownKey"

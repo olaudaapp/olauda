@@ -39,11 +39,11 @@ async function pickGroupType(target: GroupType) {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 max-w-120">
-    <p class="text-base/relaxed text-on-ghost-muted m-0">
+  <div class="flex flex-col gap-4 max-w-form">
+    <p class="type-prose">
       {{ t('groups.settings.type.description') }}
     </p>
-    <p v-if="!canEditConfiguration" class="text-base text-on-ghost-muted m-0">
+    <p v-if="!canEditConfiguration" class="text-base">
       {{ t('groups.settings.no_permission') }}
     </p>
 

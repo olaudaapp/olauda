@@ -63,7 +63,7 @@ const isScrolled = computed(() => scrollY.value > 0);
       data-month-layer
       :class="
         stage
-          ? 'fixed inset-y-0 -ml-4 w-[calc(100cqw+--spacing(8))] z-(--z-docked) overflow-hidden'
+          ? 'fixed inset-y-0 -ml-4 w-[calc(100cqw+--spacing(8))] z-docked overflow-hidden'
           : undefined
       "
       :style="
@@ -90,7 +90,7 @@ const isScrolled = computed(() => scrollY.value > 0);
       <div
         data-month-weekdays
         aria-hidden="true"
-        class="top-(--header-height) z-(--z-docked) grid h-(--month-weekdays-height) auto-cols-fr grid-flow-col bg-canvas px-4 pb-1"
+        class="top-(--header-height) z-docked grid h-(--month-weekdays-height) auto-cols-fr grid-flow-col bg-canvas px-4 pb-1"
         :class="
           stage
             ? 'absolute inset-x-0'
@@ -100,7 +100,7 @@ const isScrolled = computed(() => scrollY.value > 0);
         <span
           v-for="{ day, label } in weekdays"
           :key="day"
-          class="text-center text-xs font-medium text-on-ghost-muted"
+          class="text-center type-caption font-medium"
         >
           {{ label }}
         </span>

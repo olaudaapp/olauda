@@ -14,7 +14,7 @@ defineProps<{
   <div
     role="option"
     :aria-selected="active"
-    class="relative flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-hover active:bg-ghost-hover press:bg-ghost-press"
+    class="relative flex items-center gap-3 px-4 py-2.5 transition-hover active:bg-ghost-hover press:bg-ghost-press"
     :class="{
       'before:absolute before:top-0 before:left-15 before:right-4 before:border-t before:border-ghost-border':
         separated,
@@ -35,20 +35,16 @@ defineProps<{
     </span>
 
     <span class="flex-1 min-w-0">
-      <span
-        class="flex items-center gap-1 text-sm/tight font-medium text-on-ghost"
-      >
+      <span class="flex items-center gap-1 text-sm font-medium text-on-ghost">
         <template v-if="item.parent">
           <span class="text-on-ghost-muted truncate">{{ item.parent }}</span>
           <ChevronRight :size="14" class="shrink-0 text-on-ghost-subtle" />
         </template>
         <span class="truncate">{{ item.label }}</span>
       </span>
-      <span
-        v-if="item.description"
-        class="block text-xs text-on-ghost-muted truncate mt-1"
-        >{{ item.description }}</span
-      >
+      <span v-if="item.description" class="block type-caption truncate mt-1">{{
+        item.description
+      }}</span>
     </span>
 
     <template v-if="item.kind === 'option'">

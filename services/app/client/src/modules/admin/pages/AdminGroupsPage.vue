@@ -93,7 +93,7 @@ function openGroup(group: AdminGroup, event: MouseEvent) {
     </AdminListToolbar>
 
     <div class="flex items-center justify-between gap-3">
-      <span class="text-sm text-on-ghost-muted tabular-nums" aria-live="polite">
+      <span class="type-secondary tabular-nums" aria-live="polite">
         <template v-if="state === 'ready'">
           {{ t('admin.groups.count', { count: n(total) }, total) }}
         </template>
@@ -103,9 +103,7 @@ function openGroup(group: AdminGroup, event: MouseEvent) {
       </BaseButton>
     </div>
 
-    <div v-if="state === 'loading'" class="flex justify-center p-10">
-      <BaseSpinner on="ghost" size="24px" />
-    </div>
+    <BaseLoading v-if="state === 'loading'" />
     <BaseLoadError v-else-if="state === 'failed'" @retry="refresh">
       {{ t('admin.groups.errors.load') }}
     </BaseLoadError>
@@ -206,7 +204,7 @@ function openGroup(group: AdminGroup, event: MouseEvent) {
               </td>
               <td class="tabular-nums">{{ g.memberCount }}</td>
               <td class="tabular-nums">{{ g.itemCount }}</td>
-              <td class="whitespace-nowrap text-sm text-on-ghost-muted">
+              <td class="whitespace-nowrap type-secondary">
                 {{ fmtDate(g.createdAt) }}
               </td>
             </tr>

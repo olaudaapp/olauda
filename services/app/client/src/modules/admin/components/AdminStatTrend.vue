@@ -13,8 +13,8 @@ const { t } = useI18n();
 
 <template>
   <div class="flex flex-wrap items-start gap-2">
-    <BaseNumericText :value="value" class="text-3xl font-bold leading-none" />
-    <div class="flex items-center text-base/5">
+    <BaseNumericText :value="value" class="type-figure" />
+    <div class="flex items-center text-base">
       <ArrowUp
         :class="increase > 0 ? 'text-success' : 'text-on-ghost-muted'"
         :size="20"

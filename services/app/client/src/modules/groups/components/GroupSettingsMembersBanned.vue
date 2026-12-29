@@ -3,11 +3,13 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupBans } from '@/modules/groups/composables/useGroupBans';
+import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { Ban } from '@lucide/vue';
 
 const { bannedUsers, loadingBannedUsers: loading, revertBan } = useGroupBans();
 
 const { t, locale } = useI18n();
+const isMobile = useIsMobileViewport();
 const { checkPermission } = useGroups();
 const canModerateMembers = computed(() => checkPermission('moderate_members'));
 
@@ -20,12 +22,7 @@ function bannedOnLabel(bannedAt: string): string {
 
 <template>
   <div class="flex flex-1 flex-col">
-    <div
-      v-if="loading && bannedUsers.length === 0"
-      class="flex justify-center p-8"
-    >
-      <BaseSpinner />
-    </div>
+    <BaseLoading v-if="loading && bannedUsers.length === 0" />
     <BaseEmptyState
       v-else-if="bannedUsers.length === 0"
       class="flex-1"
@@ -33,42 +30,28 @@ function bannedOnLabel(bannedAt: string): string {
     >
       {{ t('groups.members.banned.empty') }}
     </BaseEmptyState>
-    <div v-else class="flex w-full flex-col">
-      <template v-for="(user, index) in bannedUsers" :key="user.userId">
-        <div v-if="index > 0" class="separator md:ml-14 md:mr-3"></div>
-        <div class="flex items-center justify-between py-3 gap-2">
-          <div class="flex items-center gap-4 min-w-0">
-            <BaseAvatar
-              class="max-md:hidden"
-              :name="user.name"
-              :picture="user.avatarUrl"
-              :size="10"
-            />
-            <div class="flex flex-col gap-1 min-w-0">
-              <span
-                class="font-semibold text-base/tight whitespace-nowrap overflow-hidden text-ellipsis"
-                >{{ user.name }}</span
-              >
-              <span class="md:hidden text-on-ghost-muted text-sm/4">{{
-                bannedOnLabel(user.bannedAt)
-              }}</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-1 flex-shrink-0">
-            <span class="max-md:hidden text-on-ghost-muted text-sm">{{
-              bannedOnLabel(user.bannedAt)
-            }}</span>
-
-            <BaseButton
-              :disabled="!canModerateMembers"
-              variant="ghost"
-              @click="revertBan(user.userId)"
-            >
-              {{ t('groups.actions.unban') }}
-            </BaseButton>
-          </div>
-        </div>
-      </template>
+    <div v-else class="list-bleed">
+      <BaseList
+        v-for="(user, index) in bannedUsers"
+        :key="user.userId"
+        readonly
+        :desc="bannedOnLabel(user.bannedAt)"
+        :separator="index < bannedUsers.length - 1"
+      >
+        <!-- Without the picture, names fit on a phone. -->
+        <template v-if="!isMobile" #icon>
+          <BaseAvatar :name="user.name" :picture="user.avatarUrl" :size="10" />
+        </template>
+        <template #label>
+          <span class="block max-md:truncate">{{ user.name }}</span>
+        </template>
+        <BaseButton
+          :disabled="!canModerateMembers"
+          @click="revertBan(user.userId)"
+        >
+          {{ t('groups.actions.unban') }}
+        </BaseButton>
+      </BaseList>
     </div>
   </div>
 </template>

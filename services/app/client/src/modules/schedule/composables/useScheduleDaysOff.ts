@@ -3,10 +3,10 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import type { RegionHolidayDto, SaveDayOffDto } from '@/api/schema';
 import { useKeyedSync } from '@/common/composables/useKeyedSync';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
-import { useToast } from '@/common/composables/useToast';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { DayOff } from '@/modules/schedule/types';
 import { takesSchool } from '@/modules/schedule/utils/holidays';
@@ -26,7 +26,6 @@ const holidayKeyOf = ({ kind, startDate, endDate }: RegionHolidayDto) =>
 /** The group's days off, as they are added and its region's holidays turned on and off. */
 export function useScheduleDaysOff() {
   const { t } = useI18n();
-  const toast = useToast();
   const groupId = useGroupPageId();
   const queryClient = useQueryClient();
   const confirmModal = useConfirmModal();
@@ -93,7 +92,7 @@ export function useScheduleDaysOff() {
     send: (holiday, applies) => setHoliday.mutateAsync({ holiday, applies }),
     delay: SAVE_DELAY_MS,
     onFailed: (_, __, error) =>
-      toast.error(apiErrorMessage(error, t('schedule.errors.change_holiday'))),
+      toastError(error, t('schedule.errors.change_holiday')),
   });
 
   /** Only those that take school: turning any other on or off changes nothing. */
@@ -120,7 +119,7 @@ export function useScheduleDaysOff() {
       await save.mutateAsync({ id, body });
       return true;
     } catch (error) {
-      toast.error(apiErrorMessage(error, t('schedule.errors.save_day_off')));
+      toastError(error, t('schedule.errors.save_day_off'));
       return false;
     }
   }
@@ -138,7 +137,7 @@ export function useScheduleDaysOff() {
       await removal.mutateAsync(id);
       return true;
     } catch (error) {
-      toast.error(apiErrorMessage(error, t('schedule.errors.delete_day_off')));
+      toastError(error, t('schedule.errors.delete_day_off'));
       return false;
     }
   }

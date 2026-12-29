@@ -155,6 +155,7 @@ async function publishAnyway() {
 
 <template>
   <BaseModal
+    :submit-text="t('common.actions.add')"
     :open="open"
     :submit="submit"
     :loading="submitting"
@@ -174,19 +175,18 @@ async function publishAnyway() {
 
     <template #content>
       <BaseFormContent :error="submitError">
-        <BaseFormGroup id="announcement-content-input" :error="contentError">
-          <BaseLabel for="announcement-content-input" required>{{
-            t('announcements.form.text.label')
-          }}</BaseLabel>
+        <BaseFormGroup
+          id="announcement-content-input"
+          :label="t('announcements.form.text.label')"
+          required
+          :error="contentError"
+        >
           <BaseInput
             id="announcement-content-input"
             ref="contentInputRef"
             v-model="annContent"
             :placeholder="t('announcements.form.text.placeholder')"
             :maxlength="ANNOUNCEMENT_MAX_CHARS"
-            :aria-describedby="
-              contentError ? 'announcement-content-input-error' : undefined
-            "
           />
         </BaseFormGroup>
 
@@ -196,13 +196,20 @@ async function publishAnyway() {
         />
       </BaseFormContent>
     </template>
-
-    <template #action-text>
-      {{ t('common.actions.add') }}
-    </template>
   </BaseModal>
 
   <BaseModal
+    :title="
+      pendingSuggestion === 'schedule_change'
+        ? t('announcements.suggestions.schedule_change_title')
+        : t('announcements.suggestions.important_title')
+    "
+    :submit-text="
+      pendingSuggestion === 'schedule_change'
+        ? t('announcements.actions.open_schedule')
+        : t('announcements.actions.mark_important')
+    "
+    :cancel-text="t('announcements.actions.publish_anyway')"
     :open="pendingSuggestion !== null"
     sheet
     :submit="acceptSuggestion"
@@ -210,34 +217,14 @@ async function publishAnyway() {
     :loading="submitting"
     @cancel="pendingSuggestion = null"
   >
-    <template #title>
-      {{
-        pendingSuggestion === 'schedule_change'
-          ? t('announcements.suggestions.schedule_change_title')
-          : t('announcements.suggestions.important_title')
-      }}
-    </template>
-
     <template #content>
-      <p class="mt-0 mb-2">
+      <p class="mb-2">
         {{
           pendingSuggestion === 'schedule_change'
             ? t('announcements.suggestions.schedule_change')
             : t('announcements.suggestions.important')
         }}
       </p>
-    </template>
-
-    <template #action-text>
-      {{
-        pendingSuggestion === 'schedule_change'
-          ? t('announcements.actions.open_schedule')
-          : t('announcements.actions.mark_important')
-      }}
-    </template>
-
-    <template #cancel-text>
-      {{ t('announcements.actions.publish_anyway') }}
     </template>
   </BaseModal>
 </template>

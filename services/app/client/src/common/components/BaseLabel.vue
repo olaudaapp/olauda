@@ -12,11 +12,7 @@ const labelId = computed(() => `${props.for}-label`);
 </script>
 
 <template>
-  <label
-    :id="labelId"
-    class="block text-on-ghost-muted text-sm mb-1.5"
-    :for="props.for"
-  >
+  <label :id="labelId" class="mb-1.5 block type-secondary" :for="props.for">
     <slot />
 
     <span v-if="props.required" class="text-danger ml-1" aria-hidden="true"

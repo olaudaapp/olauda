@@ -170,7 +170,7 @@ defineExpose({ groupButton: groupButtonRef });
 
 <template>
   <header
-    class="relative flex w-full justify-center items-center overflow-x-clip text-on-ghost font-display p-0 pt-[env(safe-area-inset-top,0px)] h-(--header-height) z-(--z-header)"
+    class="relative flex w-full justify-center items-center overflow-x-clip text-on-ghost font-display p-0 pt-[env(safe-area-inset-top,0px)] h-(--header-height) z-header"
     :class="[
       { 'bg-canvas': !showsFade },
       handingOverSearch && searchModal.revealClasses,
@@ -191,7 +191,7 @@ defineExpose({ groupButton: groupButtonRef });
 
     <div
       ref="rowRef"
-      class="relative h-full w-full flex items-center gap-2 pr-4 pl-(--header-start)"
+      class="relative size-full flex items-center gap-2 pr-4 pl-(--header-start)"
       :class="rowWidthClass"
     >
       <div
@@ -205,7 +205,7 @@ defineExpose({ groupButton: groupButtonRef });
           :icon="ChevronLeft"
           @click="overlay.back"
         />
-        <span class="logo-text leading-8 truncate">{{ overlay.title }}</span>
+        <span class="logo-text">{{ overlay.title }}</span>
       </div>
       <div
         v-else-if="isBesideSidebar"
@@ -213,9 +213,7 @@ defineExpose({ groupButton: groupButtonRef });
         class="flex min-w-0"
         :class="{ 'pl-3': route.meta.edgeToEdge }"
       >
-        <span v-if="title" class="logo-text leading-8 truncate">{{
-          title
-        }}</span>
+        <span v-if="title" class="logo-text">{{ title }}</span>
       </div>
       <div
         v-else-if="activeGroupId && groupName"
@@ -227,7 +225,7 @@ defineExpose({ groupButton: groupButtonRef });
           type="button"
           aria-haspopup="menu"
           :aria-expanded="groupMenuOpen"
-          class="relative flex items-center gap-3 cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover rounded-full p-1 min-w-0 touch-target after:min-w-12 after:min-h-12"
+          class="relative flex items-center gap-3 hover-fill rounded-full p-1 min-w-0 touch-target"
           v-on="groupMenuTrigger"
         >
           <BaseAvatar
@@ -237,7 +235,7 @@ defineExpose({ groupButton: groupButtonRef });
             class="shrink-0"
           />
 
-          <span class="logo-text font-display leading-8 truncate min-w-0">
+          <span class="logo-text min-w-0 font-display">
             {{ title ?? groupName }}
             <span v-if="title" class="sr-only">{{ groupName }}</span>
           </span>
@@ -271,7 +269,7 @@ defineExpose({ groupButton: groupButtonRef });
       <div
         v-else-if="title"
         :ref="setLeadingEl"
-        class="search-handover flex leading-8 gap-3 px-1 min-w-0 sidebar:-ml-1"
+        class="search-handover flex gap-3 px-1 min-w-0 sidebar:-ml-1"
       >
         <router-link
           :to="{ name: 'groups' }"
@@ -279,16 +277,16 @@ defineExpose({ groupButton: groupButtonRef });
         >
           <AppLogo aria-hidden="true" />
         </router-link>
-        <span class="logo-text leading-8 truncate">{{ title }}</span>
+        <span class="logo-text">{{ title }}</span>
       </div>
       <router-link
         v-else
         :ref="setLeadingEl"
         :to="{ name: 'groups' }"
-        class="search-handover flex leading-8 gap-3 px-1 min-w-0 sidebar:-ml-1"
+        class="search-handover flex gap-3 px-1 min-w-0 sidebar:-ml-1"
       >
         <AppLogo aria-hidden="true" />
-        <span class="logo-text font-logo truncate">Olauda</span>
+        <span class="logo-text font-logo">Olauda</span>
       </router-link>
 
       <!-- Beside the title, or on narrow screens where the content ends. -->
@@ -353,8 +351,12 @@ defineExpose({ groupButton: groupButtonRef });
 }
 
 .logo-text {
+  overflow: hidden;
   font-size: var(--text-2xl);
   font-weight: 700;
+  line-height: calc(var(--spacing) * 8);
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: opacity 0.2s ease;
 }
 

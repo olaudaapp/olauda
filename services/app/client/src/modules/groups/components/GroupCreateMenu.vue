@@ -119,8 +119,7 @@ watch(
       ref="menuComponentRef"
       :open="isOpen"
       :title="t('common.actions.add')"
-      :class="!isMobile ? 'fixed! min-w-45' : ''"
-      :style="!isMobile ? menuStyles : undefined"
+      :style="menuStyles"
       @close="close"
     >
       <BaseMenuButton

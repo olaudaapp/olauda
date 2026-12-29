@@ -28,13 +28,11 @@ const description = computed(() => {
 
 <template>
   <BaseEmptyState
+    :message="description"
+    :primary-label="t('schedule.actions.set_up')"
     :icon="CalendarDays"
     :primary-action="canEditSchedule ? openScheduleSetup : undefined"
   >
     {{ t('schedule.empty.title') }}
-    <template #message>{{ description }}</template>
-    <template #primary-action-label>
-      {{ t('schedule.actions.set_up') }}
-    </template>
   </BaseEmptyState>
 </template>

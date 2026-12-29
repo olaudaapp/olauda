@@ -18,60 +18,47 @@ const aiProcessing = useAiProcessing();
 
 <template>
   <div class="flex flex-col gap-10">
-    <section class="flex flex-col gap-2">
-      <h3>{{ t('account.settings.account.email') }}</h3>
-      <span class="text-base font-semibold text-on-ghost">{{ email }}</span>
-    </section>
+    <BaseSection :title="t('account.settings.account.email')">
+      <span class="type-item">{{ email }}</span>
+    </BaseSection>
 
-    <section class="flex flex-col">
-      <h3 class="mb-2">{{ t('account.data_export.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted mt-0">
-        {{ t('account.data_export.description') }}
-      </p>
-      <div>
-        <BaseButton
-          form
-          variant="action"
-          :loading="exporting"
-          @click="downloadDataExport"
-        >
-          {{ t('account.actions.export_data') }}
-        </BaseButton>
-      </div>
-    </section>
+    <BaseSection
+      :title="t('account.data_export.title')"
+      :description="t('account.data_export.description')"
+    >
+      <BaseButton
+        form
+        variant="action"
+        :loading="exporting"
+        @click="downloadDataExport"
+      >
+        {{ t('account.actions.export_data') }}
+      </BaseButton>
+    </BaseSection>
 
-    <section class="flex flex-col">
-      <h3 class="mb-2">{{ t('account.ai_processing.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted mt-0">
-        {{ t('account.ai_processing.description') }}
-      </p>
-      <div class="flex flex-col -mx-6">
+    <BaseSection
+      :title="t('account.ai_processing.title')"
+      :description="t('account.ai_processing.description')"
+    >
+      <div class="list-bleed">
         <BaseList
+          :label="t('account.ai_processing.label')"
           toggle
           :separator="false"
           :checked="aiProcessing.allowed.value"
           :disabled="aiProcessing.saving.value"
           @update:checked="void aiProcessing.setAllowed($event)"
-        >
-          <template #label>
-            {{ t('account.ai_processing.label') }}
-          </template>
-        </BaseList>
+        />
       </div>
-    </section>
+    </BaseSection>
 
-    <section class="flex flex-col">
-      <h3 class="mb-2">
-        {{ t('common.danger_zone') }}
-      </h3>
-      <p class="text-sm/relaxed mt-0">
-        {{ t('account.danger_zone') }}
-      </p>
-      <div>
-        <BaseButton form variant="danger" @click="emit('deleteAccount')">
-          {{ t('account.actions.delete') }}
-        </BaseButton>
-      </div>
-    </section>
+    <BaseSection
+      :title="t('common.danger_zone')"
+      :description="t('account.danger_zone')"
+    >
+      <BaseButton form variant="danger" @click="emit('deleteAccount')">
+        {{ t('account.actions.delete') }}
+      </BaseButton>
+    </BaseSection>
   </div>
 </template>

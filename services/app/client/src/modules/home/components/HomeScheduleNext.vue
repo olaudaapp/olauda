@@ -159,7 +159,7 @@ const isVisible = computed(
         <div
           class="flex flex-col justify-center items-center min-h-14.5 text-on-ghost-muted whitespace-nowrap [grid-column:1] [grid-row:1]"
         >
-          <span class="font-bold text-lg tracking-wider text-on-ghost">
+          <span class="font-bold text-lg text-on-ghost">
             {{ upcomingLessonPreview.periods }}
           </span>
           <span class="text-xs tabular-nums">

@@ -42,25 +42,15 @@ defineExpose({
     ref="buttonEl"
     type="button"
     :disabled="disabled"
-    class="flex justify-between items-center w-full text-left border-0 py-2 gap-4 cursor-pointer transition-hover user-select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent! focus-visible:-outline-offset-2"
+    class="flex justify-between items-center w-full text-left border-0 py-2 gap-4 hover-fill select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent! focus-visible:-outline-offset-2"
     :class="[
-      danger
-        ? 'text-danger hover:bg-danger-hover active:bg-danger-hover press:bg-danger-press!'
-        : 'text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press!',
+      danger ? 'text-danger' : 'text-on-ghost',
+      forceHover && 'bg-ghost-hover',
       isMobile ? (icon ? 'pl-4' : 'pl-4.5') : icon ? 'pl-2.5' : 'pl-3',
       isMobile ? 'pr-4' : isSubmenu || isSelect ? 'pr-2.5' : 'pr-3',
       { 'font-semibold': active },
       isMobile ? 'rounded-xl min-h-12' : 'rounded-lg min-h-9',
     ]"
-    :style="
-      forceHover
-        ? {
-            backgroundColor: danger
-              ? 'var(--color-danger-hover)'
-              : 'var(--color-ghost-hover)',
-          }
-        : {}
-    "
     :role="isSelect ? 'menuitemradio' : 'menuitem'"
     :aria-checked="isSelect ? active : undefined"
     data-menu-item
@@ -92,7 +82,7 @@ defineExpose({
             isMobile
               ? 'text-sm/6'
               : $slots.description
-                ? 'text-sm/5'
+                ? 'text-sm'
                 : 'text-sm/4',
           ]"
           ><slot></slot
@@ -100,7 +90,7 @@ defineExpose({
         <span
           v-if="$slots.description"
           data-menu-description
-          class="text-xs/4 text-on-ghost-muted font-normal"
+          class="type-caption font-normal"
           ><slot name="description"></slot
         ></span>
       </span>

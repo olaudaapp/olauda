@@ -112,38 +112,29 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
 </script>
 
 <template>
-  <div v-if="!subTab" class="flex flex-col -mx-6">
-    <BaseList :to="subTabRoute('password')">
-      <template #icon>
-        <KeyRound :size="20" :stroke-width="1.8" />
-      </template>
-      <template #label>
-        {{ t('account.password.title') }}
-      </template>
-      <template #value>
-        {{ passwordStatus }}
-      </template>
-    </BaseList>
+  <div v-if="!subTab" class="list-bleed">
+    <BaseList
+      :icon="KeyRound"
+      :label="t('account.password.title')"
+      :value="passwordStatus"
+      :to="subTabRoute('password')"
+    />
 
-    <BaseList :to="subTabRoute('passkeys')">
-      <template #icon>
-        <component :is="passkeyIcon" :size="20" :stroke-width="1.8" />
-      </template>
-      <template #label>
-        {{ t('account.passkeys.title') }}
-      </template>
+    <BaseList
+      :icon="passkeyIcon"
+      :label="t('account.passkeys.title')"
+      :to="subTabRoute('passkeys')"
+    >
       <template v-if="passkeysStatus" #value>
         {{ passkeysStatus }}
       </template>
     </BaseList>
 
-    <BaseList :to="subTabRoute('two-factor')">
-      <template #icon>
-        <ShieldCheck :size="20" :stroke-width="1.8" />
-      </template>
-      <template #label>
-        {{ t('account.two_factor.title') }}
-      </template>
+    <BaseList
+      :icon="ShieldCheck"
+      :label="t('account.two_factor.title')"
+      :to="subTabRoute('two-factor')"
+    >
       <template #value>
         <span class="inline-flex items-center gap-2">
           <span
@@ -156,37 +147,32 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
       </template>
     </BaseList>
 
-    <BaseList :to="subTabRoute('connected-accounts')">
-      <template #icon>
-        <Link2 :size="20" :stroke-width="1.8" />
-      </template>
-      <template #label>
-        {{ t('account.connected_accounts.title') }}
-      </template>
+    <BaseList
+      :icon="Link2"
+      :label="t('account.connected_accounts.title')"
+      :to="subTabRoute('connected-accounts')"
+    >
       <template v-if="linkedAccountsStatus" #value>
         {{ linkedAccountsStatus }}
       </template>
     </BaseList>
 
-    <BaseList :to="subTabRoute('ai-assistants')">
-      <template #icon>
-        <Blocks :size="20" :stroke-width="1.8" />
-      </template>
-      <template #label>
-        {{ t('account.ai_assistants.title') }}
-      </template>
+    <BaseList
+      :icon="Blocks"
+      :label="t('account.ai_assistants.title')"
+      :to="subTabRoute('ai-assistants')"
+    >
       <template v-if="assistantsStatus" #value>
         {{ assistantsStatus }}
       </template>
     </BaseList>
 
-    <BaseList :separator="false" :to="subTabRoute('sessions')">
-      <template #icon>
-        <MonitorSmartphone :size="20" :stroke-width="1.8" />
-      </template>
-      <template #label>
-        {{ t('account.sessions.title') }}
-      </template>
+    <BaseList
+      :icon="MonitorSmartphone"
+      :label="t('account.sessions.title')"
+      :separator="false"
+      :to="subTabRoute('sessions')"
+    >
       <template v-if="sessionsStatus" #value>
         {{ sessionsStatus }}
       </template>
@@ -203,7 +189,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
     v-else-if="subTab === 'connected-accounts'"
     class="flex flex-col gap-2"
   >
-    <p class="text-sm/relaxed text-on-ghost-muted m-0">
+    <p class="type-prose">
       {{ t('account.connected_accounts.description') }}
     </p>
     <AccountSettingsSecurityConnections />

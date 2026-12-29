@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { NotebookText } from '@lucide/vue';
-import { collapseHeight } from '@/common/utils/collapse';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import NoteRow from '@/modules/notes/components/NoteRow.vue';
 import {
@@ -96,7 +95,7 @@ const SKELETON_ROWS = 5;
         height="20px"
       />
     </div>
-    <ol v-else class="-mx-4 my-0 flex list-none flex-col p-0 md:-mx-3">
+    <ol v-else class="row-bleed my-0 list-none p-0">
       <li
         v-for="{ key, lesson, name, items, namesSubject } in blocks"
         :key="key"
@@ -105,7 +104,7 @@ const SKELETON_ROWS = 5;
         <RouterLink
           v-if="lesson"
           :to="scheduleLessonRoute(groupId, day.date, lesson.lessons[0]!.id)"
-          class="flex min-w-0 items-baseline rounded-none px-4 pt-2 text-base text-on-ghost-muted transition-hover md:rounded-xl md:px-3 [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press"
+          class="flex min-w-0 items-baseline row-link pt-2 text-base text-on-ghost-muted"
           :class="hasItems(items) ? 'pb-1' : 'pb-2'"
         >
           <span class="w-8 shrink-0 text-sm whitespace-nowrap tabular-nums">
@@ -149,10 +148,7 @@ const SKELETON_ROWS = 5;
           />
         </div>
 
-        <TransitionGroup
-          :css="false"
-          @leave="(el, done) => collapseHeight(el as HTMLElement, done)"
-        >
+        <BaseCollapseList>
           <RecapTask
             v-for="entry in items.tasks"
             :key="entry.task.id"
@@ -160,21 +156,18 @@ const SKELETON_ROWS = 5;
             :hide-subject="namesSubject"
             @archive="emit('archiveTask', entry.task.id)"
           />
-        </TransitionGroup>
+        </BaseCollapseList>
 
         <p
           v-if="lesson?.homework === 'missing'"
-          class="m-0 px-4 pb-2 pl-12 text-pretty text-on-ghost-muted md:px-3 md:pl-11"
+          class="px-4 pb-2 pl-12 text-pretty md:px-3 md:pl-11"
         >
           {{ t('recap.lesson.homework_missing') }}
         </p>
       </li>
     </ol>
 
-    <p
-      v-if="isEmpty && !loading"
-      class="m-0 pt-2 text-pretty text-on-ghost-muted"
-    >
+    <p v-if="isEmpty && !loading" class="pt-2 text-pretty">
       {{ t('recap.empty') }}
     </p>
   </section>

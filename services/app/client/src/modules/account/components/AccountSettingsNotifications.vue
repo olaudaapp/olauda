@@ -12,44 +12,34 @@ const { setGroupNotifications } = useGroupNotifications();
 
 <template>
   <div class="flex flex-col gap-8">
-    <section class="flex flex-col -mx-6">
+    <section class="list-bleed">
       <BaseList
+        :label="t('account.settings.notifications.schedule_changes.label')"
+        :desc="t('account.settings.notifications.schedule_changes.description')"
         toggle
         :checked="settings.scheduleChanges"
         @update:checked="void updateSetting('scheduleChanges', $event)"
-      >
-        <template #label>
-          {{ t('account.settings.notifications.schedule_changes.label') }}
-        </template>
-        <template #desc>
-          {{ t('account.settings.notifications.schedule_changes.description') }}
-        </template>
-      </BaseList>
+      />
       <BaseList
+        :label="t('account.settings.notifications.announcements.label')"
+        :desc="t('account.settings.notifications.announcements.description')"
         toggle
         :separator="false"
         :checked="settings.announcements"
         @update:checked="void updateSetting('announcements', $event)"
-      >
-        <template #label>
-          {{ t('account.settings.notifications.announcements.label') }}
-        </template>
-        <template #desc>
-          {{ t('account.settings.notifications.announcements.description') }}
-        </template>
-      </BaseList>
+      />
     </section>
 
-    <section v-if="userGroups.length > 0" class="flex flex-col gap-2">
-      <h3>{{ t('account.settings.notifications.groups.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted m-0">
-        {{ t('account.settings.notifications.groups.description') }}
-      </p>
-
-      <div class="flex flex-col -mx-6">
+    <BaseSection
+      v-if="userGroups.length > 0"
+      :title="t('account.settings.notifications.groups.title')"
+      :description="t('account.settings.notifications.groups.description')"
+    >
+      <div class="list-bleed">
         <BaseList
           v-for="(group, index) in userGroups"
           :key="group.id"
+          :label="group.name"
           toggle
           :icon-width="8"
           :separator="index !== userGroups.length - 1"
@@ -63,11 +53,8 @@ const { setGroupNotifications } = useGroupNotifications();
               :size="8"
             />
           </template>
-          <template #label>
-            {{ group.name }}
-          </template>
         </BaseList>
       </div>
-    </section>
+    </BaseSection>
   </div>
 </template>

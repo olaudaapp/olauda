@@ -2,7 +2,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useShareLink } from '@/common/composables/useShareLink';
 import { useToast } from '@/common/composables/useToast';
@@ -99,7 +99,7 @@ export function useSharing(groupId: string) {
       // Nobody has the link, so it expires unused if this fails.
       if (!failure) await withdraw(token).catch(() => undefined);
     } else if (failure) {
-      toast.error(apiErrorMessage(failure.error, t('shares.errors.share')));
+      toastError(failure.error, t('shares.errors.share'));
     }
     void queryClient.invalidateQueries({
       queryKey: shareKeys.endable(groupId),
@@ -118,7 +118,7 @@ export function useSharing(groupId: string) {
       await ending.mutateAsync(target);
       toast(t('shares.success.stop_sharing'));
     } catch (error) {
-      toast.error(apiErrorMessage(error, t('shares.errors.stop_sharing')));
+      toastError(error, t('shares.errors.stop_sharing'));
     }
   }
 

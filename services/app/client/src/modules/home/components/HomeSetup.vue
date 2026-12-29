@@ -72,7 +72,7 @@ const openSetup = () => void router.push(groupScheduleSetupRoute(groupId));
         <h2 class="min-w-0 text-balance">{{ texts.title }}</h2>
         <BaseStepCount :current="stepNumber" :total="steps.length" />
       </div>
-      <p class="m-0 mt-1 text-pretty text-on-ghost-muted">
+      <p class="mt-1 text-pretty">
         {{ texts.description }}
       </p>
     </div>

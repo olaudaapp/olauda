@@ -83,7 +83,7 @@ async function submit() {
       v-if="isEditing"
       stack-on-mobile
       justify="end"
-      class="w-full max-w-120 gap-2 mt-6"
+      class="w-full max-w-form gap-2 mt-6"
     >
       <BaseButton form variant="ghost" @click="stopEditing">
         {{ t('common.actions.cancel') }}

@@ -10,7 +10,7 @@ const { t, n } = useI18n();
 </script>
 
 <template>
-  <p v-if="!accounts.length" class="m-0 text-sm text-on-ghost-muted">
+  <p v-if="!accounts.length" class="type-secondary">
     {{ t('admin.security.accounts.empty') }}
   </p>
   <BaseTableWrapper v-else>

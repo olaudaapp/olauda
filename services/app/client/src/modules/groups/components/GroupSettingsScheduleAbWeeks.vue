@@ -47,21 +47,21 @@ function setWeek(monday: string, week: string) {
     {{ t('schedule.errors.load') }}
   </BaseLoadError>
 
-  <div v-else-if="loaded" class="flex w-full max-w-120 flex-1 flex-col">
+  <div v-else-if="loaded" class="flex w-full max-w-form flex-1 flex-col">
     <GroupAbWeeksField v-if="canEdit" v-model="abWeeks" :school-days="days" />
-    <p v-if="!abWeeks" class="mt-2 mb-0 text-sm/relaxed text-on-ghost-muted">
+    <p v-if="!abWeeks" class="mt-2 type-prose">
       {{ t('schedule.ab_weeks.description') }}
     </p>
 
-    <section
+    <BaseSection
       v-else-if="abWeeks.length && weeks.length"
-      class="flex flex-col not-first:mt-8"
+      :title="t('schedule.ab_weeks.coming.title')"
+      class="not-first:mt-8"
+      :description="
+        canEdit ? t('schedule.ab_weeks.coming.description') : undefined
+      "
     >
-      <h3 class="mb-2">{{ t('schedule.ab_weeks.coming.title') }}</h3>
-      <p v-if="canEdit" class="mt-0 text-sm/relaxed text-on-ghost-muted">
-        {{ t('schedule.ab_weeks.coming.description') }}
-      </p>
-      <div class="flex flex-col -mx-6">
+      <div class="list-bleed">
         <template
           v-for="({ monday, label, holiday }, index) in weeks"
           :key="monday"
@@ -69,26 +69,21 @@ function setWeek(monday: string, week: string) {
           <!-- A week off can be counted or not, so it is neither. -->
           <BaseList
             v-if="holiday"
+            :label="label"
+            :value="localizedName(holiday.name, locale)"
             readonly
             :separator="index !== weeks.length - 1"
-          >
-            <template #label>{{ label }}</template>
-            <template #value>{{
-              localizedName(holiday.name, locale)
-            }}</template>
-          </BaseList>
+          />
           <BaseList
             v-else
+            :label="label"
             select
             :readonly="!canEdit"
             :options="options"
             :model-value="abWeekOf(abWeeks, monday)"
-            :title="label"
             :separator="index !== weeks.length - 1"
             @update:model-value="(week) => setWeek(monday, week)"
-          >
-            <template #label>{{ label }}</template>
-          </BaseList>
+          />
         </template>
       </div>
       <BaseButton
@@ -99,6 +94,6 @@ function setWeek(monday: string, week: string) {
       >
         {{ t('common.actions.load_more') }}
       </BaseButton>
-    </section>
+    </BaseSection>
   </div>
 </template>

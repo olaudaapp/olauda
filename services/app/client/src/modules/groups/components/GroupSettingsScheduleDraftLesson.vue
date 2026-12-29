@@ -28,7 +28,7 @@ useHeaderOverlay(() => ({ title: t(title), back: () => emit('done') }));
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-120 flex-1 flex-col">
+  <div class="form-column">
     <GroupSettingsScheduleLessonForm
       :target="target"
       :draft="draft"

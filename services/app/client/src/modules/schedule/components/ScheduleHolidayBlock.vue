@@ -23,7 +23,7 @@ const { t } = useI18n();
     <span class="text-2xl font-bold text-balance text-on-ghost">
       {{ name }}
     </span>
-    <span class="text-sm text-on-ghost-muted">{{ detail }}</span>
+    <span class="type-secondary">{{ detail }}</span>
     <BaseButton
       v-if="manageRoute"
       class="mt-4"

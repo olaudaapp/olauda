@@ -16,9 +16,7 @@ import {
   lessonSubjectId,
 } from '@/modules/schedule/utils/lesson';
 import type { Lesson } from '@/modules/schedule/types';
-import { useCardEntrance } from '@/common/composables/useCardEntrance';
-import { collapseHeight } from '@/common/utils/collapse';
-import TaskCard from '@/modules/tasks/components/TaskCard.vue';
+import TaskCardList from '@/modules/tasks/components/TaskCardList.vue';
 import TaskDialogs from '@/modules/tasks/components/TaskDialogs.vue';
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
 
@@ -47,20 +45,8 @@ const {
   reloadList,
   showOldEntries,
   filteredItems,
-  openMenuId,
-  onMenuAction,
-  archiveItem,
   dismissedItems,
-  useListTransitions,
   canCreate,
-  canStopSharing,
-  canDelete,
-  canAttachFiles,
-  isChecked,
-  toggleCheck,
-  completedByOthers,
-  isPinned,
-  triggerFileDrop,
 } = provideTasks({
   tab: 'all',
   type: '',
@@ -156,34 +142,19 @@ const showSkeleton = computed(
     (checkingHomework.value && lessonTasks.value.length === 0),
 );
 
-// Stays in the flow while it folds away, so the rows below follow it up.
-function collapseLeavingRow(el: Element, done: () => void) {
-  if (!useListTransitions.value) done();
-  else collapseHeight(el as HTMLElement, done);
-}
-
 // As tall as one card and as the line saying there is none, the usual results.
 const SKELETON_COUNT = 1;
-
-const {
-  isEntering: isCardEntering,
-  handleEntranceEnd: handleCardAnimationEnd,
-} = useCardEntrance(
-  computed(() => lessonTasks.value.map((task) => task.id)),
-  showSkeleton,
-);
 </script>
 
 <template>
-  <section class="flex flex-col">
-    <div class="flex items-center justify-between gap-2 mb-2">
-      <h3>
-        {{
-          lesson.isDalton
-            ? t('schedule.lesson.dalton_tasks')
-            : t('schedule.lesson.tasks')
-        }}
-      </h3>
+  <BaseSection
+    :title="
+      lesson.isDalton
+        ? t('schedule.lesson.dalton_tasks')
+        : t('schedule.lesson.tasks')
+    "
+  >
+    <template #action>
       <BaseButton
         v-if="canCreate"
         variant="ghost"
@@ -192,8 +163,7 @@ const {
       >
         {{ t('schedule.actions.add_task') }}
       </BaseButton>
-    </div>
-
+    </template>
     <div class="relative flex flex-col">
       <TaskSkeleton
         v-if="showSkeleton"
@@ -202,45 +172,13 @@ const {
       />
 
       <template v-else>
-        <TransitionGroup
-          :css="useListTransitions"
-          name="task-list"
-          tag="div"
-          class="relative isolate -mx-4 flex flex-col md:-mx-3"
-          @leave="collapseLeavingRow"
-        >
-          <!-- The fragment key prefixes both children's keys, so a separator
-               folds away with the card below it and the next one takes over. -->
-          <template v-for="(task, index) in lessonTasks" :key="task.id">
-            <div
-              v-if="index > 0"
-              class="separator ml-12 mr-4 md:ml-11 md:mr-3"
-              :class="{ 'animate-enter': isCardEntering(task.id) }"
-            ></div>
-            <TaskCard
-              :class="{ 'animate-enter': isCardEntering(task.id) }"
-              :item="task"
-              :show-category="!lesson.isDalton"
-              :show-type="!lesson.isDalton"
-              :is-archive-view="showOldEntries"
-              :is-checked="isChecked(task.id)"
-              :completed-by-others="completedByOthers(task.id)"
-              :is-pinned="isPinned(task.id)"
-              :is-menu-open="openMenuId === task.id"
-              :can-check="!!user"
-              :can-attach-files="canAttachFiles"
-              :can-stop-sharing="canStopSharing(task)"
-              :can-delete="canDelete(task)"
-              @toggle-check="toggleCheck(task)"
-              @swipe="archiveItem(task)"
-              @menu-action="(action) => onMenuAction(action, task)"
-              @open-menu="openMenuId = task.id"
-              @close-menu="openMenuId = null"
-              @file-drop="(files) => triggerFileDrop(task, files)"
-              @animationend="handleCardAnimationEnd($event, task.id)"
-            />
-          </template>
-        </TransitionGroup>
+        <TaskCardList
+          :tasks="lessonTasks"
+          :loading="showSkeleton"
+          :show-category="!lesson.isDalton"
+          :show-type="!lesson.isDalton"
+          :is-archive="showOldEntries"
+        />
 
         <BaseLoadError
           v-if="!loading && listLoadError && lessonTasks.length === 0"
@@ -255,7 +193,7 @@ const {
           :role="isAsked ? 'group' : undefined"
           :aria-labelledby="isAsked ? emptyTextId : undefined"
         >
-          <p :id="emptyTextId" class="m-0 text-pretty text-on-ghost-muted">
+          <p :id="emptyTextId" class="text-pretty">
             {{ emptyText }}
           </p>
           <div v-if="isAsked" class="flex gap-2">
@@ -278,15 +216,5 @@ const {
     </div>
 
     <TaskDialogs />
-  </section>
+  </BaseSection>
 </template>
-
-<style scoped>
-.task-list-leave-active {
-  animation: none !important;
-}
-
-.task-list-move {
-  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-}
-</style>

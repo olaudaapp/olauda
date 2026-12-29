@@ -582,13 +582,16 @@ onMounted(() => {
 
 <template>
   <BaseModal
+    :submit-text="
+      initial ? t('common.actions.save') : t('common.actions.create')
+    "
     :open="open"
     :submit="submit"
     :requirement="!filesUploading"
     :error="submitError"
     :loading="submitting"
     header-actions
-    class="outline-2 transition-[outline-color] duration-(--duration-focus) ease-(--ease-focus)"
+    class="outline-2 transition-[outline-color] duration-focus ease-focus"
     :class="isDragging ? 'outline-accent' : 'outline-transparent'"
     v-on="dropHandlers"
     @cancel="requestCancel"
@@ -608,11 +611,7 @@ onMounted(() => {
 
     <template #content>
       <!-- Positioned against the dialog, so it lines the whole card. -->
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 z-40 rounded-2xl inset-shadow-drop-target transition-opacity duration-(--duration-focus) ease-(--ease-focus)"
-        :class="isDragging ? 'opacity-100' : 'opacity-0'"
-      />
+      <BaseDropOverlay :active="isDragging" class="z-40 rounded-2xl" />
 
       <TaskFormFiles
         :editing="!!initial"
@@ -627,71 +626,67 @@ onMounted(() => {
         @remove="removeFile"
       />
 
-      <BaseFormGroup id="noteTitle" :error="titleError">
-        <BaseLabel for="noteTitle" required>{{
-          t('notes.fields.title.label')
-        }}</BaseLabel>
+      <BaseFormGroup
+        id="noteTitle"
+        :label="t('notes.fields.title.label')"
+        required
+        :error="titleError"
+      >
         <BaseInput
           id="noteTitle"
           ref="titleInputRef"
           v-model="title"
           :maxlength="NOTE_TITLE_MAX_LENGTH"
           :placeholder="t('notes.fields.title.placeholder')"
-          :aria-describedby="titleError ? 'noteTitle-error' : undefined"
         />
       </BaseFormGroup>
 
-      <BaseFormGroup id="noteSubject" :error="subjectError">
-        <BaseLabel for="noteSubject" required>{{
-          t('tasks.fields.subject')
-        }}</BaseLabel>
+      <BaseFormGroup
+        id="noteSubject"
+        :label="t('tasks.fields.subject')"
+        required
+        :error="subjectError"
+      >
         <BaseSelect
           id="noteSubject"
           v-model="subjectSel"
           :options="subjectOptions"
-          :aria-describedby="subjectError ? 'noteSubject-error' : undefined"
         />
       </BaseFormGroup>
 
       <BaseFormGroup
         v-if="selectedSubjectHasCourses"
         id="noteCourse"
+        :label="t('tasks.fields.course')"
+        required
         :error="courseError"
       >
-        <BaseLabel for="noteCourse" required>{{
-          t('tasks.fields.course')
-        }}</BaseLabel>
         <BaseSelect
           id="noteCourse"
           v-model="courseSel"
           :options="courseOptions"
-          :aria-describedby="courseError ? 'noteCourse-error' : undefined"
         />
       </BaseFormGroup>
 
       <BaseFormGroup
         v-if="subjectSel === OTHER_SUBJECT"
         id="noteSubjectOther"
+        :label="t('tasks.fields.custom_subject')"
+        required
         :error="subjectOtherError"
       >
-        <BaseLabel for="noteSubjectOther" required>{{
-          t('tasks.fields.custom_subject')
-        }}</BaseLabel>
         <BaseInput
           id="noteSubjectOther"
           v-model="subjectOther"
           :maxlength="CUSTOM_SUBJECT_MAX_LENGTH"
-          :aria-describedby="
-            subjectOtherError ? 'noteSubjectOther-error' : undefined
-          "
         />
       </BaseFormGroup>
 
       <BaseFormGroup
         v-if="subjectSel && subjectSel !== OTHER_SUBJECT"
         id="noteLesson"
+        :label="t('notes.fields.lesson')"
       >
-        <BaseLabel for="noteLesson">{{ t('notes.fields.lesson') }}</BaseLabel>
         <BaseSelect
           id="noteLesson"
           :model-value="lessonSel"
@@ -700,16 +695,16 @@ onMounted(() => {
         />
       </BaseFormGroup>
 
-      <BaseFormGroup id="noteTopic" :error="topicError">
-        <BaseLabel for="noteTopic">{{
-          t('notes.fields.topic.label')
-        }}</BaseLabel>
+      <BaseFormGroup
+        id="noteTopic"
+        :label="t('notes.fields.topic.label')"
+        :error="topicError"
+      >
         <BaseInput
           id="noteTopic"
           v-model="topic"
           :maxlength="NOTE_TOPIC_MAX_LENGTH"
           :placeholder="t('notes.fields.topic.placeholder')"
-          :aria-describedby="topicError ? 'noteTopic-error' : undefined"
         />
         <!-- The shelf's topics, so notes of one unit end up together. -->
         <div
@@ -721,11 +716,8 @@ onMounted(() => {
           <BaseButton
             v-for="suggestion in topicSuggestions"
             :key="suggestion"
-            type="button"
             size="sm"
-            :variant="isTopicChosen(suggestion) ? 'action' : 'ghost'"
-            :surface="!isTopicChosen(suggestion)"
-            :aria-pressed="isTopicChosen(suggestion)"
+            :pressed="isTopicChosen(suggestion)"
             @click="chooseTopic(suggestion)"
           >
             {{ suggestion }}
@@ -733,23 +725,19 @@ onMounted(() => {
         </div>
       </BaseFormGroup>
 
-      <BaseFormGroup id="noteContent" :error="contentError">
-        <BaseLabel for="noteContent">{{
-          t('notes.fields.content.label')
-        }}</BaseLabel>
+      <BaseFormGroup
+        id="noteContent"
+        :label="t('notes.fields.content.label')"
+        :error="contentError"
+      >
         <BaseMarkdownTextarea
           id="noteContent"
           v-model="content"
           rows="6"
           max-rows="14"
           :placeholder="t('notes.fields.content.placeholder')"
-          :aria-describedby="contentError ? 'noteContent-error' : undefined"
-        ></BaseMarkdownTextarea>
+        />
       </BaseFormGroup>
-    </template>
-
-    <template #action-text>
-      {{ initial ? t('common.actions.save') : t('common.actions.create') }}
     </template>
   </BaseModal>
 </template>

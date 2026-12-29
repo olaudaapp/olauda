@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import {
@@ -62,9 +63,7 @@ export function useActiveInvites(groupId: string, mayManage: () => boolean) {
     // Also after an error, which may have left only some of them deleted.
     onSettled: reload,
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(error, t('groups.errors.delete_invite_link')),
-      ),
+      toastError(error, t('groups.errors.delete_invite_link')),
   });
 
   async function createGroupLink() {

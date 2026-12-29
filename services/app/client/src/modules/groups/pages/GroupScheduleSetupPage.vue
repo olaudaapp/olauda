@@ -264,10 +264,10 @@ async function save() {
     <div
       v-if="step"
       v-show="isOnTop"
-      class="absolute inset-x-0 top-0 z-(--z-docked) mx-auto w-full px-6 pt-4 md:pt-8"
+      class="absolute inset-x-0 top-0 z-docked mx-auto w-full px-6 pt-4 md:pt-8"
       :class="step === 'lessons' ? 'max-w-350' : 'max-w-132'"
     >
-      <BaseProgressBar :value="progress" class="max-w-120" />
+      <BaseProgressBar :value="progress" class="max-w-form" />
     </div>
 
     <BasePaneTransition :pane-key="step ?? ''" :direction="direction">
@@ -286,12 +286,10 @@ async function save() {
             {{ t('schedule.errors.load') }}
           </BaseLoadError>
         </div>
-        <div v-else-if="!step" class="flex justify-center p-8">
-          <BaseSpinner />
-        </div>
+        <BaseLoading v-else-if="!step" />
 
         <template v-else-if="step === 'method'">
-          <p class="m-0 mb-5 text-on-ghost-muted">
+          <p class="mb-5">
             {{
               isNewGroup
                 ? t('schedule.setup.description_new_group')
@@ -315,7 +313,7 @@ async function save() {
 
         <template v-else-if="step === 'times'">
           <h2>{{ t('schedule.config.title') }}</h2>
-          <p class="m-0 mt-1 mb-6 text-on-ghost-muted">
+          <p class="mt-1 mb-6">
             {{ t('schedule.setup.times') }}
           </p>
           <span class="mb-3 text-sm font-medium text-on-ghost">{{
@@ -376,7 +374,7 @@ async function save() {
                     : t('schedule.setup.lessons.title')
                 }}
               </h2>
-              <p class="m-0 mt-1 mb-6 max-w-160 text-on-ghost-muted">
+              <p class="mt-1 mb-6 max-w-160">
                 {{
                   imported
                     ? t('schedule.setup.review.description')
@@ -385,7 +383,7 @@ async function save() {
               </p>
               <p
                 v-if="imported && unmatchedSubjects"
-                class="m-0 -mt-3 mb-6 flex items-center gap-2 text-sm text-on-ghost"
+                class="-mt-3 mb-6 flex items-center gap-2 text-sm text-on-ghost"
               >
                 <AlertCircle
                   :size="16"

@@ -53,7 +53,7 @@ const contextMenuStyles = useMenuPosition(virtualElement, menuRef);
       :ref="bindMenu"
       :open="visible"
       elevated
-      class="fixed! z-(--z-over-viewer)! min-w-45"
+      class="fixed! z-over-viewer! min-w-45"
       :style="contextMenuStyles"
       @close="emit('cancel')"
     >

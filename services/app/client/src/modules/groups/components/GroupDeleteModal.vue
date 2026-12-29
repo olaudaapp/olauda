@@ -47,6 +47,8 @@ function submit() {
 
 <template>
   <BaseModal
+    :title="t('groups.delete.title')"
+    :submit-text="t('common.actions.delete')"
     :open="open"
     :submit="submit"
     :loading="loading"
@@ -55,17 +57,13 @@ function submit() {
     :requirement="nameMatches"
     @cancel="cancel"
   >
-    <template #title>
-      {{ t('groups.delete.title') }}
-    </template>
-
     <template #content>
-      <i18n-t keypath="groups.delete.description" tag="p" class="m-0">
+      <i18n-t keypath="groups.delete.description" tag="p">
         <template #name>
           <strong class="select-all">{{ groupName }}</strong>
         </template>
       </i18n-t>
-      <p v-if="hasCounts" class="m-0">
+      <p v-if="hasCounts">
         {{
           t('groups.delete.affected', {
             members: t('groups.members.count', memberCount ?? 0),
@@ -74,10 +72,10 @@ function submit() {
         }}
       </p>
 
-      <BaseFormGroup id="delete-group-confirm">
-        <BaseLabel for="delete-group-confirm">
-          {{ t('groups.delete.confirm_name') }}
-        </BaseLabel>
+      <BaseFormGroup
+        id="delete-group-confirm"
+        :label="t('groups.delete.confirm_name')"
+      >
         <BaseInput
           id="delete-group-confirm"
           v-model="confirmationInput"
@@ -88,10 +86,6 @@ function submit() {
           :placeholder="groupName"
         />
       </BaseFormGroup>
-    </template>
-
-    <template #action-text>
-      {{ t('common.actions.delete') }}
     </template>
   </BaseModal>
 </template>

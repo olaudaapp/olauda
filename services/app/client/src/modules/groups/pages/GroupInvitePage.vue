@@ -159,12 +159,7 @@ function handleLater() {
     </template>
 
     <template v-if="invite" #secondary-actions>
-      <BaseButton
-        type="button"
-        surface
-        variant="ghost"
-        class="w-full"
-        @click="handleLater"
+      <BaseButton surface variant="ghost" class="w-full" @click="handleLater"
         >{{ t('groups.actions.later') }}
       </BaseButton>
     </template>

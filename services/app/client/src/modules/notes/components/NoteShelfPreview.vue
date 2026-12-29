@@ -31,11 +31,11 @@ const shown = computed(() => view.value?.notes.slice(0, props.limit) ?? []);
 
 <!-- What the class wrote down for the course, such as what an exam covers. -->
 <template>
-  <section v-if="view && shown.length" class="flex flex-col">
-    <div class="mb-2 flex items-center justify-between gap-2">
-      <h3>
-        {{ t('notes.course_notes.title', { course: shelfName(view) }) }}
-      </h3>
+  <BaseSection
+    v-if="view && shown.length"
+    :title="t('notes.course_notes.title', { course: shelfName(view) })"
+  >
+    <template #action>
       <BaseLink
         v-if="view.notes.length > shown.length"
         :to="noteShelfRoute(groupId, view)"
@@ -43,12 +43,12 @@ const shown = computed(() => view.value?.notes.slice(0, props.limit) ?? []);
       >
         {{ t('notes.actions.show_all_count', view.notes.length) }}
       </BaseLink>
-    </div>
-    <div class="-mx-4 flex flex-col md:-mx-3">
+    </template>
+    <div class="row-bleed">
       <template v-for="(note, index) in shown" :key="note.id">
-        <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
+        <div v-if="index > 0" class="separator-row"></div>
         <NoteRow :note="note" :group-id="groupId" show-day />
       </template>
     </div>
-  </section>
+  </BaseSection>
 </template>

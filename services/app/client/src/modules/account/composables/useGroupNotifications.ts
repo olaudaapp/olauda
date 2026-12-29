@@ -1,8 +1,7 @@
 import { useI18n } from 'vue-i18n';
 import { useMutation } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 
 interface GroupNotificationsChange {
@@ -13,7 +12,6 @@ interface GroupNotificationsChange {
 /** Whether the member gets a group's notifications, shown changed at once. */
 export function useGroupNotifications() {
   const { t } = useI18n();
-  const toast = useToast();
   const { findGroup, setNotifications } = useGroups();
 
   const save = useMutation({
@@ -33,7 +31,7 @@ export function useGroupNotifications() {
       if (context?.previous !== undefined) {
         setNotifications(groupId, context.previous);
       }
-      toast.error(apiErrorMessage(err, t('account.errors.save_setting')));
+      toastError(err, t('account.errors.save_setting'));
     },
   });
 

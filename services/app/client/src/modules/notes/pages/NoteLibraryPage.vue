@@ -68,7 +68,7 @@ onActivated(() => {
 
 <template>
   <div class="flex flex-1 flex-col p-4">
-    <div class="mx-auto flex w-full max-w-192 flex-1 flex-col">
+    <div class="page-column">
       <CoursePersonalizedViewNotice
         :show="showPersonalizedNotice"
         :class="{ 'mb-6': showPersonalizedNotice }"
@@ -91,36 +91,34 @@ onActivated(() => {
 
       <BaseEmptyState
         v-else-if="loadError"
+        :message="t('common.errors.check_connection')"
+        :primary-label="t('common.actions.retry')"
         class="flex-1"
         :primary-action="() => void library.reload()"
       >
         {{ t('notes.errors.load') }}
-        <template #message>{{ t('common.errors.check_connection') }}</template>
-        <template #primary-action-label>{{
-          t('common.actions.retry')
-        }}</template>
       </BaseEmptyState>
 
       <BaseEmptyState
         v-else-if="isEmpty"
+        :message="
+          canCreate
+            ? t('notes.empty.description')
+            : t('notes.empty.description_read_only')
+        "
+        :primary-label="t('notes.actions.create')"
         class="flex-1"
         :icon="NotebookText"
         :primary-action="canCreate ? openCreateForm : undefined"
       >
         {{ t('notes.empty.title') }}
-        <template #message>{{
-          canCreate
-            ? t('notes.empty.description')
-            : t('notes.empty.description_read_only')
-        }}</template>
-        <template #primary-action-label>{{
-          t('notes.actions.create')
-        }}</template>
       </BaseEmptyState>
 
       <div v-else class="flex flex-col gap-8">
-        <section v-if="ownShelves.length" class="flex flex-col">
-          <h3 class="pb-3">{{ t('notes.library.own_courses') }}</h3>
+        <BaseSection
+          v-if="ownShelves.length"
+          :title="t('notes.library.own_courses')"
+        >
           <div
             class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:grid-cols-3"
           >
@@ -132,16 +130,16 @@ onActivated(() => {
               :study-exam="shelf.key === studyShelfKey ? studyExam : undefined"
             />
           </div>
-        </section>
+        </BaseSection>
 
-        <section v-if="otherShelves.length" class="flex flex-col">
-          <h3 class="pb-3">
-            {{
-              ownShelves.length
-                ? t('notes.library.other_courses')
-                : t('notes.library.all_courses')
-            }}
-          </h3>
+        <BaseSection
+          v-if="otherShelves.length"
+          :title="
+            ownShelves.length
+              ? t('notes.library.other_courses')
+              : t('notes.library.all_courses')
+          "
+        >
           <div
             class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:grid-cols-3"
           >
@@ -153,7 +151,7 @@ onActivated(() => {
               :study-exam="shelf.key === studyShelfKey ? studyExam : undefined"
             />
           </div>
-        </section>
+        </BaseSection>
       </div>
     </div>
   </div>

@@ -19,7 +19,7 @@ function toggle() {
     type="button"
     role="switch"
     :aria-checked="model"
-    class="relative group flex items-center justify-between w-full h-10 cursor-pointer touch-target after:min-h-12"
+    class="relative group flex items-center justify-between w-full h-10 touch-target"
     @click="toggle"
   >
     <span class="text-base font-normal">{{ label }}</span>

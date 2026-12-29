@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import { useToast } from '@/common/composables/useToast';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -78,7 +78,6 @@ function roleOptions(lowestRole: PermissionRole) {
   }));
 }
 
-const toast = useToast();
 const queryClient = useQueryClient();
 const { checkAuthStatus } = useSession();
 const { activeGroupPermissions } = useGroups();
@@ -127,7 +126,7 @@ const save = useMutation({
         context.previous,
       );
     }
-    toast.error(apiErrorMessage(error, t('groups.errors.save_permission')));
+    toastError(error, t('groups.errors.save_permission'));
   },
   onSettled: () =>
     queryClient.invalidateQueries({
@@ -144,7 +143,7 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
 
 <template>
   <div>
-    <p class="mt-0 mb-6">
+    <p class="mb-6">
       {{
         canManage
           ? t('groups.permissions.description')
@@ -152,46 +151,27 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
       }}
     </p>
 
-    <div v-if="loading" class="flex flex-col justify-center items-center py-10">
-      <BaseSpinner size="32px" />
-      <span class="text-sm text-on-ghost-muted mt-2">{{
-        t('common.states.loading')
-      }}</span>
-    </div>
+    <BaseLoading v-if="loading" />
 
-    <div v-else-if="permissions" class="flex flex-col gap-4 relative">
-      <div
-        v-if="saving"
-        class="absolute inset-0 bg-canvas/30 rounded-xl flex items-center justify-center z-10"
-      >
-        <BaseSpinner size="24px" />
-      </div>
-
-      <section
+    <div v-else-if="permissions" class="flex flex-col gap-4">
+      <BaseSection
         v-for="section in PERMISSION_SECTIONS"
         :key="section.category"
-        class="flex flex-col gap-2"
+        :title="t(`groups.permissions.categories.${section.category}`)"
       >
-        <h3>
-          {{ t(`groups.permissions.categories.${section.category}`) }}
-        </h3>
-
-        <div class="flex flex-col -mx-6">
+        <div class="list-bleed">
           <BaseList
             v-for="({ key, lowestRole }, index) in section.permissions"
             :key="key"
+            :label="t(`groups.permissions.items.${key}.label`)"
             select
             :separator="index !== section.permissions.length - 1"
             :model-value="permissions[key]"
             :options="roleOptions(lowestRole)"
-            :title="t(`groups.permissions.items.${key}.label`)"
             :readonly="!canManage"
             :disabled="saving"
             @update:model-value="savePermission(key, $event as PermissionRole)"
           >
-            <template #label>
-              {{ t(`groups.permissions.items.${key}.label`) }}
-            </template>
             <template
               v-if="i18n.te(`groups.permissions.items.${key}.description`)"
               #desc
@@ -200,7 +180,7 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
             </template>
           </BaseList>
         </div>
-      </section>
+      </BaseSection>
     </div>
   </div>
 </template>

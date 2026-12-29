@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorCode, apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useToast } from '@/common/composables/useToast';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
@@ -61,9 +62,7 @@ export function useNetworkBlocks() {
       ),
     onSuccess: invalidate,
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(error, t('admin.network_blocks.errors.unblock')),
-      ),
+      toastError(error, t('admin.network_blocks.errors.unblock')),
   });
 
   /** Resolves whether the network is blocked now. */

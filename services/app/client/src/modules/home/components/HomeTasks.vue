@@ -13,7 +13,7 @@ import {
   type HomeTaskSelection,
 } from '@/modules/home/utils/homeTasks';
 import HomeSection from './HomeSection.vue';
-import HomeTaskList from './HomeTaskList.vue';
+import TaskCardList from '@/modules/tasks/components/TaskCardList.vue';
 
 const props = defineProps<{
   now: Date;
@@ -134,12 +134,9 @@ const emptyDescription = computed(() => {
       query: { category: 'all' },
     }"
   >
-    <HomeTaskList :tasks="shown.tasks" :hide-due-date="hidesDueDates" />
+    <TaskCardList :tasks="shown.tasks" :hide-due-date="hidesDueDates" />
 
-    <p
-      v-if="finishedDays"
-      class="m-0 flex items-center gap-3 text-on-ghost-muted"
-    >
+    <p v-if="finishedDays" class="flex items-center gap-3">
       <CheckCircle2 :size="20" class="shrink-0" aria-hidden="true" />
       {{ t('home.tasks.finished') }}
     </p>
@@ -151,6 +148,8 @@ const emptyDescription = computed(() => {
 
       <BaseEmptyState
         v-else
+        :message="emptyDescription"
+        :primary-label="t('tasks.actions.create')"
         class="py-4!"
         :icon="hasAnyItems ? CheckCircle2 : ListTodo"
         :primary-action="canCreate ? openCreateForm : undefined"
@@ -160,12 +159,6 @@ const emptyDescription = computed(() => {
             ? t('home.tasks.empty.title')
             : t('home.tasks.empty_group.title')
         }}
-        <template v-if="emptyDescription" #message>
-          {{ emptyDescription }}
-        </template>
-        <template #primary-action-label>{{
-          t('tasks.actions.create')
-        }}</template>
       </BaseEmptyState>
     </template>
   </HomeSection>

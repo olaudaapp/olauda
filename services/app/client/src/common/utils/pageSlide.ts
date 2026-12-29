@@ -8,7 +8,7 @@ export interface PageSlideClasses {
 }
 
 const MOTION_CLASSES =
-  'motion-safe:transition-[translate] duration-(--duration-page-push) ease-(--ease-settle)';
+  'motion-safe:transition-[translate] duration-page-push ease-settle';
 
 export interface PageSlideContext {
   isMobileViewport: boolean;
@@ -43,7 +43,7 @@ export function pageSlideClasses(
 ): PageSlideClasses {
   if (direction === 'forward') {
     return {
-      enterActive: `z-(--z-base) bg-canvas ${MOTION_CLASSES}`,
+      enterActive: `z-base bg-canvas ${MOTION_CLASSES}`,
       enterFrom: 'motion-safe:translate-x-full',
       // `absolute!` overrides a page root's own `relative` (e.g. a file-drop target).
       leaveActive: `absolute! inset-x-0 isolate ${MOTION_CLASSES}`,
@@ -55,7 +55,7 @@ export function pageSlideClasses(
     enterFrom: 'motion-safe:translate-x-(--page-push-shift)',
     // Taken out of flex flow while leaving, a short page would otherwise expose
     // the returning page below it; keeping at least viewport height covers it.
-    leaveActive: `absolute! inset-x-0 z-(--z-base) min-h-[calc(100dvh-var(--header-height))] bg-canvas ${MOTION_CLASSES}`,
+    leaveActive: `absolute! inset-x-0 z-base min-h-[calc(100dvh-var(--header-height))] bg-canvas ${MOTION_CLASSES}`,
     leaveTo: 'motion-safe:translate-x-full',
   };
 }

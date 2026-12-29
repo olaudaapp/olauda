@@ -102,50 +102,39 @@ function usageOf(passkey: Passkey): string[] {
 
 <template>
   <div class="flex flex-col gap-4">
-    <p class="text-sm/relaxed text-on-ghost-muted m-0">
+    <p class="type-prose">
       {{ t('account.passkeys.description') }}
     </p>
 
-    <div v-if="loadFailed" class="flex justify-center">
-      <BaseButton variant="ghost" @click="fetchPasskeys">
-        {{ t('common.actions.retry') }}
-      </BaseButton>
-    </div>
+    <BaseLoadError v-if="loadFailed" @retry="fetchPasskeys">
+      {{ t('account.errors.load_passkeys') }}
+    </BaseLoadError>
 
-    <div v-else-if="loading" class="flex flex-col">
-      <template v-for="i in 2" :key="i">
-        <div v-if="i > 1" class="separator ml-13"></div>
-        <div class="flex gap-3 items-center py-3">
-          <BaseSkeleton width="10" height="10" class="shrink-0" />
-          <div class="flex flex-col gap-2 flex-1">
-            <BaseSkeleton height="4" class="max-w-32" />
-            <BaseSkeleton height="3" class="max-w-48" />
-          </div>
-        </div>
-      </template>
-    </div>
+    <BaseListSkeleton v-else-if="loading" :rows="2" />
 
     <template v-else>
-      <p
-        v-if="passkeys.length === 0"
-        class="text-sm text-on-ghost-muted text-center m-0 py-2"
-      >
+      <p v-if="passkeys.length === 0" class="type-secondary text-center py-2">
         {{ t('account.passkeys.empty') }}
       </p>
 
-      <div v-else class="flex flex-col">
-        <template v-for="(passkey, index) in passkeys" :key="passkey.id">
-          <div v-if="index > 0" class="separator ml-13"></div>
-          <div class="flex gap-3 items-center py-3">
-            <div
-              class="flex items-center justify-center size-10 text-on-ghost-muted shrink-0"
-              aria-hidden="true"
-            >
-              <component :is="passkeyIcon" :size="24" />
-            </div>
+      <div v-else class="list-bleed">
+        <BaseList
+          v-for="(passkey, index) in passkeys"
+          :key="passkey.id"
+          readonly
+          :icon-width="10"
+          :separator="index < passkeys.length - 1"
+        >
+          <template #icon>
+            <component
+              :is="passkeyIcon"
+              :size="24"
+              class="text-on-ghost-muted"
+            />
+          </template>
 
+          <template v-if="editingId === passkey.id" #label>
             <form
-              v-if="editingId === passkey.id"
               class="flex flex-1 min-w-0 items-center gap-2"
               @submit.prevent="saveRename(passkey)"
             >
@@ -158,71 +147,42 @@ function usageOf(passkey: Passkey): string[] {
                 required
                 @keydown.esc.prevent="cancelRename"
               />
-              <BaseTooltip
-                :content="t('common.actions.save')"
-                placement="bottom"
-              >
-                <BaseButton
-                  type="submit"
-                  variant="ghost"
-                  :icon="Check"
-                  :loading="saving"
-                  :aria-label="t('common.actions.save')"
-                />
-              </BaseTooltip>
-              <BaseTooltip
-                :content="t('common.actions.cancel')"
-                placement="bottom"
-              >
-                <BaseButton
-                  variant="ghost"
-                  :icon="X"
-                  :aria-label="t('common.actions.cancel')"
-                  @click="cancelRename"
-                />
-              </BaseTooltip>
+              <BaseIconButton
+                :label="t('common.actions.save')"
+                type="submit"
+                :icon="Check"
+                :loading="saving"
+              />
+              <BaseIconButton
+                :label="t('common.actions.cancel')"
+                :icon="X"
+                @click="cancelRename"
+              />
             </form>
+          </template>
+          <template v-else #label>{{ passkey.name }}</template>
+          <template v-if="editingId !== passkey.id" #desc>
+            <span class="flex flex-wrap gap-x-3">
+              <span v-for="usage in usageOf(passkey)" :key="usage">
+                {{ usage }}
+              </span>
+            </span>
+          </template>
 
-            <template v-else>
-              <div class="flex flex-col flex-1 min-w-0">
-                <span class="text-base font-semibold text-on-ghost truncate">
-                  {{ passkey.name }}
-                </span>
-                <span
-                  class="flex flex-wrap gap-x-3 text-sm text-on-ghost-muted"
-                >
-                  <span v-for="usage in usageOf(passkey)" :key="usage">
-                    {{ usage }}
-                  </span>
-                </span>
-              </div>
-
-              <BaseTooltip
-                :content="t('common.actions.rename')"
-                placement="bottom"
-              >
-                <BaseButton
-                  variant="ghost"
-                  :icon="Pencil"
-                  :aria-label="t('common.actions.rename')"
-                  @click="startRename(passkey)"
-                />
-              </BaseTooltip>
-              <BaseTooltip
-                :content="t('common.actions.remove')"
-                placement="bottom"
-              >
-                <BaseButton
-                  variant="ghost"
-                  :icon="Trash2"
-                  :loading="removingId === passkey.id"
-                  :aria-label="t('common.actions.remove')"
-                  @click="handleRemove(passkey)"
-                />
-              </BaseTooltip>
-            </template>
-          </div>
-        </template>
+          <template v-if="editingId !== passkey.id">
+            <BaseIconButton
+              :label="t('common.actions.rename')"
+              :icon="Pencil"
+              @click="startRename(passkey)"
+            />
+            <BaseIconButton
+              :label="t('common.actions.remove')"
+              :icon="Trash2"
+              :loading="removingId === passkey.id"
+              @click="handleRemove(passkey)"
+            />
+          </template>
+        </BaseList>
       </div>
 
       <BaseButton

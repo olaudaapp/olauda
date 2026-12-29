@@ -20,16 +20,16 @@ function remove() {
 
 <template>
   <BaseModal
+    :title="t('groups.members.confirm_remove.title')"
+    :submit-text="t('common.actions.remove')"
     :open="open"
     danger
     :close-button="false"
     :submit="remove"
     @cancel="emit('cancel')"
   >
-    <template #title>{{ t('groups.members.confirm_remove.title') }}</template>
-
     <template #content>
-      <i18n-t keypath="groups.members.remove_hint" tag="p" class="m-0">
+      <i18n-t keypath="groups.members.remove_hint" tag="p">
         <template #name>
           <strong>{{ name }}</strong>
         </template>
@@ -37,18 +37,9 @@ function remove() {
     </template>
 
     <template #alternative-action>
-      <BaseButton
-        type="button"
-        variant="danger"
-        form
-        @click="emit('confirm', true)"
-      >
+      <BaseButton variant="danger" form @click="emit('confirm', true)">
         {{ t('groups.actions.remove_and_ban') }}
       </BaseButton>
-    </template>
-
-    <template #action-text>
-      {{ t('common.actions.remove') }}
     </template>
   </BaseModal>
 </template>

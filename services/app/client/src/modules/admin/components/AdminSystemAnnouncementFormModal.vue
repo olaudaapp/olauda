@@ -33,45 +33,45 @@ async function save() {
 
 <template>
   <BaseModal
+    :title="
+      t(
+        announcement
+          ? 'admin.announcements.form.edit'
+          : 'admin.announcements.form.new',
+      )
+    "
+    :submit-text="
+      announcement
+        ? t('common.actions.save')
+        : t(
+            draft.scheduled
+              ? 'admin.announcements.actions.schedule'
+              : 'admin.announcements.actions.publish',
+          )
+    "
     :open="open"
     :submit="save"
     :loading="submitting"
     header-actions
     @cancel="emit('cancel')"
   >
-    <template #title>
-      {{
-        t(
-          announcement
-            ? 'admin.announcements.form.edit'
-            : 'admin.announcements.form.new',
-        )
-      }}
-    </template>
-
     <template #content>
       <BaseFormContent :error="submitError">
-        <p class="text-sm text-on-ghost-muted m-0">
+        <p class="type-secondary">
           {{ t('admin.announcements.form.audience') }}
         </p>
 
         <BaseFormGroup
-          id="system-announcement-content"
+          id="system-announcement-content-input"
+          :label="t('announcements.form.text.label')"
+          required
           :error="fieldErrors.content"
         >
-          <BaseLabel for="system-announcement-content-input" required>{{
-            t('announcements.form.text.label')
-          }}</BaseLabel>
           <BaseInput
             id="system-announcement-content-input"
             ref="contentInput"
             v-model="draft.content"
             :maxlength="ANNOUNCEMENT_MAX_CHARS"
-            :aria-describedby="
-              fieldErrors.content
-                ? 'system-announcement-content-error'
-                : undefined
-            "
           />
         </BaseFormGroup>
 
@@ -86,12 +86,10 @@ async function save() {
         />
         <BaseFormGroup
           v-if="draft.scheduled"
-          id="system-announcement-start"
+          id="system-announcement-start-date"
+          :label="t('admin.announcements.form.start')"
           :error="fieldErrors.start"
         >
-          <BaseLabel for="system-announcement-start-date">{{
-            t('admin.announcements.form.start')
-          }}</BaseLabel>
           <div class="flex flex-col gap-2 sm:flex-row">
             <div class="flex-1 min-w-0">
               <BaseDatePicker
@@ -117,12 +115,10 @@ async function save() {
         />
         <BaseFormGroup
           v-if="draft.expires"
-          id="system-announcement-end"
+          id="system-announcement-end-date"
+          :label="t('admin.announcements.form.end')"
           :error="fieldErrors.end"
         >
-          <BaseLabel for="system-announcement-end-date">{{
-            t('admin.announcements.form.end')
-          }}</BaseLabel>
           <div class="flex flex-col gap-2 sm:flex-row">
             <div class="flex-1 min-w-0">
               <BaseDatePicker
@@ -142,18 +138,6 @@ async function save() {
           </div>
         </BaseFormGroup>
       </BaseFormContent>
-    </template>
-
-    <template #action-text>
-      {{
-        announcement
-          ? t('common.actions.save')
-          : t(
-              draft.scheduled
-                ? 'admin.announcements.actions.schedule'
-                : 'admin.announcements.actions.publish',
-            )
-      }}
     </template>
   </BaseModal>
 </template>

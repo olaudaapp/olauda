@@ -37,7 +37,7 @@ async function submit(...args: Parameters<typeof block>) {
 <template>
   <BasePageHeader>{{ t('admin.network_blocks.title') }}</BasePageHeader>
   <div class="flex flex-col gap-4">
-    <p class="m-0 text-sm text-on-ghost-muted">
+    <p class="type-secondary">
       {{ t('admin.network_blocks.description') }}
     </p>
     <AdminNetworkBlockForm
@@ -46,14 +46,10 @@ async function submit(...args: Parameters<typeof block>) {
       :submit="submit"
     />
 
-    <div v-if="loading" class="flex justify-center p-4">
-      <BaseSpinner on="ghost" size="20px" />
-    </div>
-    <div v-else-if="failed" class="flex justify-center p-4">
-      <BaseButton variant="ghost" @click="load">
-        {{ t('common.actions.retry') }}
-      </BaseButton>
-    </div>
+    <BaseLoading v-if="loading" />
+    <BaseLoadError v-else-if="failed" @retry="load">
+      {{ t('admin.network_blocks.errors.load') }}
+    </BaseLoadError>
     <BaseEmptyState v-else-if="!blocks.length" :icon="ShieldBan">
       {{ t('admin.network_blocks.empty') }}
     </BaseEmptyState>
@@ -83,19 +79,13 @@ async function submit(...args: Parameters<typeof block>) {
               {{ item.createdByEmail ?? t('common.unknown') }}
             </td>
             <td class="py-0! px-2! min-w-0!">
-              <BaseTooltip
-                :content="t('admin.network_blocks.actions.unblock')"
-                placement="bottom"
-              >
-                <BaseButton
-                  variant="ghost"
-                  size="sm"
-                  :icon="Trash2"
-                  :loading="unblockingId === item.id"
-                  :aria-label="t('admin.network_blocks.actions.unblock')"
-                  @click="unblock(item)"
-                />
-              </BaseTooltip>
+              <BaseIconButton
+                :label="t('admin.network_blocks.actions.unblock')"
+                size="sm"
+                :icon="Trash2"
+                :loading="unblockingId === item.id"
+                @click="unblock(item)"
+              />
             </td>
           </tr>
         </tbody>

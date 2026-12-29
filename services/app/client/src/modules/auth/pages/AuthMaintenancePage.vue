@@ -22,15 +22,13 @@ function navigateToLogin() {
 <template>
   <div class="w-full max-w-105" role="status" aria-live="polite">
     <BaseEmptyState
+      :message="t('auth.maintenance.description')"
+      :primary-label="t('auth.actions.go_to_sign_in')"
       :icon="CloudOff"
       full-page
       :primary-action="navigateToLogin"
     >
       {{ t('auth.maintenance.title') }}
-      <template #message>{{ t('auth.maintenance.description') }}</template>
-      <template #primary-action-label>{{
-        t('auth.actions.go_to_sign_in')
-      }}</template>
     </BaseEmptyState>
   </div>
 </template>

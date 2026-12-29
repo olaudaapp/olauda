@@ -74,6 +74,7 @@ const newRoom = computed(() => {
 
 <template>
   <BaseList
+    :value="periodLabel(lesson)"
     :to="editable ? undefined : lessonRoute"
     :separator="separator"
     @click="editable && emit('edit')"
@@ -96,8 +97,6 @@ const newRoom = computed(() => {
         </span>
       </span>
     </template>
-
-    <template #value>{{ periodLabel(lesson) }}</template>
 
     <ChevronRight
       v-if="editable"

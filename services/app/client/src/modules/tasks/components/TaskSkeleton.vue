@@ -19,15 +19,13 @@ const TITLE_WIDTHS = ['60%', '75%', '50%', '68%'];
         <span class="size-5 shrink-0"></span>
         <div class="flex flex-col gap-1 flex-1 min-w-0">
           <div class="flex items-center h-6 -my-[3px]">
-            <div
-              class="h-4 rounded-full bg-ghost-hover animate-pulse"
-              :style="{ width: TITLE_WIDTHS[(n - 1) % TITLE_WIDTHS.length] }"
-            ></div>
+            <BaseSkeleton
+              height="16px"
+              :width="TITLE_WIDTHS[(n - 1) % TITLE_WIDTHS.length]"
+            />
           </div>
           <div class="flex items-center h-6">
-            <div
-              class="h-3.5 w-2/5 rounded-full bg-ghost-hover animate-pulse"
-            ></div>
+            <BaseSkeleton height="14px" width="40%" />
           </div>
         </div>
       </div>

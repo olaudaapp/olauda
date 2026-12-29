@@ -32,7 +32,7 @@ defineExpose({ focus });
 
 <template>
   <div
-    class="search-dialog fixed inset-0 z-(--z-modal) grid justify-items-center p-6 overflow-hidden overscroll-none"
+    class="search-dialog fixed inset-0 z-modal grid justify-items-center p-6 overflow-hidden overscroll-none"
     role="dialog"
     aria-modal="true"
     :aria-label="label"
@@ -46,7 +46,7 @@ defineExpose({ focus });
       <div v-for="layer in 4" :key="layer" class="search-blur"></div>
     </div>
     <div
-      class="relative col-start-1 row-start-2 w-full max-w-144 h-full flex flex-col pointer-events-none"
+      class="relative col-start-1 row-start-2 size-full max-w-144 flex flex-col pointer-events-none"
     >
       <div
         class="search-field relative isolate shrink-0 flex items-center h-13 pl-4 pr-3 gap-3 cursor-text pointer-events-auto"
@@ -67,12 +67,7 @@ defineExpose({ focus });
           @mousedown.prevent
           @click="$emit('back')"
         />
-        <Search
-          v-else
-          :size="22"
-          :stroke-width="1.8"
-          class="text-on-ghost-muted shrink-0 w-6"
-        />
+        <Search v-else :size="22" class="text-on-ghost-muted shrink-0 w-6" />
         <input
           ref="input"
           v-model="query"
@@ -82,7 +77,7 @@ defineExpose({ focus });
           :placeholder="placeholder"
           autocomplete="off"
           spellcheck="false"
-          class="flex-1 min-w-0 h-full bg-transparent border-none outline-none shadow-none text-lg tracking-tight text-on-ghost placeholder:text-on-ghost-muted"
+          class="flex-1 min-w-0 h-full bg-transparent border-none outline-none shadow-none text-lg text-on-ghost placeholder:text-on-ghost-muted"
         />
         <BaseButton
           class="search-clear"
@@ -196,7 +191,7 @@ defineExpose({ focus });
   --search-cap: 4;
   --spread: 3rem;
   --fade: 5rem;
-  background-color: color-mix(in oklab, var(--color-canvas) 58%, transparent);
+  background-color: var(--color-frost);
 }
 
 /* Tinting with the canvas would leave a dark patch on every lighter surface.

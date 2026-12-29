@@ -125,12 +125,7 @@ async function editImportedImage() {
           </span>
 
           <template #action>
-            <Transition
-              enter-from-class="opacity-0"
-              leave-to-class="opacity-0"
-              enter-active-class="transition-opacity duration-200"
-              leave-active-class="transition-opacity duration-200"
-            >
+            <Transition name="fade">
               <div v-if="!isEditing" class="flex items-center gap-2">
                 <BaseButton
                   v-if="canImportImage"
@@ -154,12 +149,7 @@ async function editImportedImage() {
       </template>
 
       <template #footer>
-        <Transition
-          enter-from-class="opacity-0"
-          leave-to-class="opacity-0"
-          enter-active-class="transition-opacity duration-300"
-          leave-active-class="transition-opacity duration-200"
-        >
+        <Transition name="fade">
           <BaseStickyActions v-if="isEditing">
             <BaseButton form surface :disabled="saving" @click="cancelEditing">
               {{ t('common.actions.cancel') }}

@@ -22,22 +22,22 @@ withDefaults(
 <template>
   <span
     data-day-circle
-    class="relative isolate flex size-10 items-center justify-center rounded-full text-lg tabular-nums transition-[scale] duration-150 ease-out group-active:scale-90 group-focus-visible:focus-outline group-has-focus-visible:focus-outline motion-reduce:transition-none"
+    class="relative isolate flex size-10 items-center justify-center rounded-full text-lg tabular-nums transition-[scale] duration-150 ease-out group-active:scale-90 group-focus-visible:focus-outline group-has-focus-visible:focus-outline"
   >
     <!-- Grows in on a settling curve but shrinks away quickly, so a tap answers at once without the outgoing circle lingering. -->
     <span
-      class="absolute inset-0 -z-1 rounded-full transition-[scale,opacity] motion-reduce:transition-none"
+      class="absolute inset-0 -z-1 rounded-full transition-[scale,opacity]"
       :class="[
         isToday ? 'bg-accent' : 'bg-action',
         'forced-colors:bg-[Highlight]',
         isFilled
-          ? 'scale-100 opacity-100 duration-400 ease-(--ease-settle)'
+          ? 'scale-100 opacity-100 duration-400 ease-settle'
           : 'scale-0 opacity-0 duration-200 ease-out',
       ]"
       aria-hidden="true"
     />
     <span
-      class="transition-colors motion-reduce:transition-none"
+      class="transition-colors"
       :class="
         isFilled
           ? [

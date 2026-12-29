@@ -36,8 +36,7 @@ const canResetMfa = computed(
 
 const status = computed(() => {
   if (!user.value) return null;
-  if (user.value.isSuperadmin)
-    return { key: 'admin', class: 'text-indigo-500' };
+  if (user.value.isSuperadmin) return { key: 'admin', class: 'text-accent' };
   if (user.value.isBanned) return { key: 'banned', class: 'text-danger' };
   return { key: 'active', class: 'text-success' };
 });
@@ -82,7 +81,7 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="flex min-h-full max-w-3xl flex-col">
+  <div class="flex min-h-full max-w-page flex-col">
     <BaseButton
       variant="ghost"
       :icon="ChevronLeft"
@@ -92,9 +91,7 @@ watchEffect(() => {
       {{ t('admin.users.title') }}
     </BaseButton>
 
-    <div v-if="state === 'loading' && !user" class="flex justify-center p-10">
-      <BaseSpinner on="ghost" size="24px" />
-    </div>
+    <BaseLoading v-if="state === 'loading' && !user" />
     <BaseEmptyState v-else-if="state === 'not-found'" class="flex-1">
       {{ t('admin.users.details.not_found') }}
     </BaseEmptyState>
@@ -126,25 +123,22 @@ watchEffect(() => {
         </div>
       </header>
 
-      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 m-0">
-        <div v-for="fact in facts" :key="fact.key" class="min-w-0">
-          <dt class="text-sm text-on-ghost-muted">
-            {{ t(`admin.users.details.facts.${fact.key}`) }}
-          </dt>
-          <dd class="m-0 font-semibold tabular-nums">{{ fact.value }}</dd>
-        </div>
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3">
+        <BaseFact
+          v-for="fact in facts"
+          :key="fact.key"
+          :label="t(`admin.users.details.facts.${fact.key}`)"
+          >{{ fact.value }}</BaseFact
+        >
       </dl>
 
-      <section class="flex flex-col -mx-6">
+      <section class="list-bleed">
         <BaseList
+          :icon="ScrollText"
+          :label="t('admin.log.title')"
           :to="{ name: 'admin-log', query: { userId: user.id } }"
           :separator="false"
-        >
-          <template #icon>
-            <ScrollText :size="20" :stroke-width="1.8" />
-          </template>
-          <template #label>{{ t('admin.log.title') }}</template>
-        </BaseList>
+        />
       </section>
 
       <section class="flex flex-col gap-2">
@@ -200,25 +194,23 @@ watchEffect(() => {
           >
             {{ t('admin.users.actions.delete') }}
           </BaseButton>
-          <p v-if="ownsGroup" class="m-0 text-sm text-on-ghost-muted">
+          <p v-if="ownsGroup" class="type-secondary">
             {{ t('admin.users.details.owns_group') }}
           </p>
         </div>
       </section>
 
-      <section class="flex flex-col gap-3">
-        <h3>{{ t('admin.users.details.groups') }}</h3>
+      <BaseSection :title="t('admin.users.details.groups')">
         <AdminUserMemberships
           :memberships="memberships"
           :changing-group-id="changingGroupId"
           @change-role="changeRole"
         />
-      </section>
+      </BaseSection>
 
-      <section class="flex flex-col gap-3">
-        <h3>{{ t('admin.users.sessions.title') }}</h3>
+      <BaseSection :title="t('admin.users.sessions.title')">
         <AdminUserSessions :user="user" />
-      </section>
+      </BaseSection>
     </div>
   </div>
 </template>

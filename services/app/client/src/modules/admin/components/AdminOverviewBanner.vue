@@ -24,11 +24,11 @@ const banner = computed(() => {
     v-if="banner"
     :to="{ name: 'admin-access' }"
     role="alert"
-    class="flex items-center gap-4 rounded-2xl px-5 py-3 text-danger transition-hover hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press"
+    class="flex items-center gap-4 rounded-2xl px-5 py-3 text-danger hover-fill"
   >
     <component :is="banner.icon" class="shrink-0" :size="32" />
     <span class="flex flex-col gap-1 min-w-0">
-      <span class="font-display text-2xl font-bold leading-tight">{{
+      <span class="font-display text-2xl font-bold">{{
         t(`admin.overview.banner.${banner.key}.title`)
       }}</span>
       <span class="text-base text-on-ghost">{{

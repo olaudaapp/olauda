@@ -19,8 +19,7 @@ import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCou
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { useToast } from '@/common/composables/useToast';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useTaskFileUpload } from './useTaskFileUpload';
 import { useTaskPermissions } from './useTaskPermissions';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
@@ -55,7 +54,6 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   const { findGroup } = useGroups();
   const fileUpload = useTaskFileUpload(groupId);
   const permissions = useTaskPermissions(groupId);
-  const toast = useToast();
   const queryClient = useQueryClient();
   const i18n = useI18n();
   const t = i18n.t.bind(i18n);
@@ -180,7 +178,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   }
 
   const statusNotSaved = (error: unknown) =>
-    toast.error(apiErrorMessage(error, t('tasks.errors.save_status')));
+    toastError(error, t('tasks.errors.save_status'));
 
   marks.onCheckReverted(({ task, checked, error }) => {
     dismissals.followRevertedCheck(task, checked);

@@ -7,6 +7,7 @@ import AccountAssistantIcon from './AccountAssistantIcon.vue';
 import api, { API_BASE_URL, unwrap } from '@/api/client';
 import type { ConnectedAgentDto } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { formatDate } from '@/common/utils/formatDate';
 import { useToast } from '@/common/composables/useToast';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
@@ -48,8 +49,7 @@ const disconnect = useMutation({
         params: { path: { client_id: agent.clientId } },
       }),
     ),
-  onError: (err) =>
-    toast.error(apiErrorMessage(err, t('account.errors.disconnect_assistant'))),
+  onError: (err) => toastError(err, t('account.errors.disconnect_assistant')),
   onSettled: () =>
     queryClient.invalidateQueries({ queryKey: accountKeys.agents() }),
 });
@@ -95,7 +95,7 @@ async function copyConnectorUrl() {
 
 <template>
   <div class="flex flex-col gap-4">
-    <p class="text-sm/relaxed text-on-ghost-muted m-0">
+    <p class="type-prose">
       {{ t('account.ai_assistants.description') }}
     </p>
 
@@ -123,75 +123,49 @@ async function copyConnectorUrl() {
       >
         {{ connectorUrl }}
       </code>
-      <BaseTooltip :content="t('common.actions.copy_link')" placement="bottom">
-        <BaseButton
-          variant="ghost"
-          :icon="Copy"
-          :aria-label="t('common.actions.copy_link')"
-          @click="copyConnectorUrl"
-        />
-      </BaseTooltip>
+      <BaseIconButton
+        :label="t('common.actions.copy_link')"
+        :icon="Copy"
+        @click="copyConnectorUrl"
+      />
     </div>
 
-    <div v-if="loadFailed" class="flex justify-center">
-      <BaseButton variant="ghost" @click="fetchAgents()">
-        {{ t('common.actions.retry') }}
-      </BaseButton>
-    </div>
+    <BaseLoadError v-if="loadFailed" @retry="fetchAgents()">
+      {{ t('account.errors.load_assistants') }}
+    </BaseLoadError>
 
-    <div v-else-if="loading" class="flex flex-col">
-      <div class="flex gap-3 items-center py-3">
-        <BaseSkeleton width="10" height="10" class="shrink-0" />
-        <div class="flex flex-col gap-2 flex-1">
-          <BaseSkeleton height="4" class="max-w-32" />
-          <BaseSkeleton height="3" class="max-w-48" />
-        </div>
-      </div>
-    </div>
+    <BaseListSkeleton v-else-if="loading" :rows="1" />
 
-    <p
-      v-else-if="agents.length === 0"
-      class="text-sm text-on-ghost-muted text-center m-0 py-2"
-    >
+    <p v-else-if="agents.length === 0" class="py-2 text-center type-secondary">
       {{ t('account.ai_assistants.empty') }}
     </p>
 
-    <div v-else class="flex flex-col">
-      <template v-for="(agent, index) in agents" :key="agent.clientId">
-        <div v-if="index > 0" class="separator ml-13"></div>
-        <div class="flex gap-3 items-center py-3">
-          <div
-            class="flex items-center justify-center size-10 shrink-0 self-start"
-            aria-hidden="true"
-          >
-            <AccountAssistantIcon :agent="agent" :size="24" />
-          </div>
-
-          <div class="flex flex-col flex-1 min-w-0">
-            <span class="text-base font-semibold text-on-ghost truncate">
-              {{ agent.name }}
+    <div v-else class="list-bleed">
+      <BaseList
+        v-for="(agent, index) in agents"
+        :key="agent.clientId"
+        readonly
+        :label="agent.name"
+        :separator="index < agents.length - 1"
+      >
+        <template #icon>
+          <AccountAssistantIcon :agent="agent" :size="24" />
+        </template>
+        <template #desc>
+          <span class="flex flex-wrap gap-x-3">
+            <span v-for="detail in detailsOf(agent)" :key="detail">
+              {{ detail }}
             </span>
-            <span class="flex flex-wrap gap-x-3 text-sm text-on-ghost-muted">
-              <span v-for="detail in detailsOf(agent)" :key="detail">
-                {{ detail }}
-              </span>
-            </span>
-          </div>
+          </span>
+        </template>
 
-          <BaseTooltip
-            :content="t('account.actions.disconnect_assistant')"
-            placement="bottom"
-          >
-            <BaseButton
-              variant="ghost"
-              :icon="Unplug"
-              :loading="disconnectingId === agent.clientId"
-              :aria-label="t('account.actions.disconnect_assistant')"
-              @click="confirmDisconnect(agent)"
-            />
-          </BaseTooltip>
-        </div>
-      </template>
+        <BaseIconButton
+          :label="t('account.actions.disconnect_assistant')"
+          :icon="Unplug"
+          :loading="disconnectingId === agent.clientId"
+          @click="confirmDisconnect(agent)"
+        />
+      </BaseList>
     </div>
   </div>
 </template>

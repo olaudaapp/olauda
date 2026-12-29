@@ -26,13 +26,13 @@ const STEP_TIMING = { duration: 350, easing: SETTLE_EASING };
 /** Keeps a taller step off the buttons as the dialog grows, and nothing else. */
 const CLIP_BELOW = 'inset(-100vh -100vw 0)';
 const SHOWN_STEP_CLASS =
-  'transition-[opacity,translate] delay-75 duration-300 ease-(--ease-settle) motion-reduce:transition-none';
+  'transition-[opacity,translate] delay-75 duration-300 ease-settle';
 /**
  * Gone before the other step fades in. Out of the flow, so it neither takes up
  * room nor makes the dialog scroll.
  */
 const AWAY_STEP_CLASS =
-  'absolute inset-0 overflow-y-clip opacity-0 transition-[opacity,translate] duration-100 ease-out motion-reduce:transition-none';
+  'absolute inset-0 overflow-y-clip opacity-0 transition-[opacity,translate] duration-100 ease-out';
 
 /** The picture's color comes from the name, so it waits for a pause in typing. */
 const AVATAR_NAME_DELAY_MS = 300;
@@ -218,6 +218,14 @@ async function handleSubmit() {
 
 <template>
   <BaseModal
+    :cancel-text="
+      step === 'profile' ? t('common.actions.cancel') : t('common.actions.back')
+    "
+    :submit-text="
+      step === 'profile'
+        ? t('common.actions.continue')
+        : t('common.actions.create')
+    "
     :open="open"
     :submit="handleSubmit"
     :loading="submitting"
@@ -268,10 +276,11 @@ async function handleSubmit() {
                 </template>
               </BaseAvatarPicker>
             </div>
-            <BaseFormGroup id="group-name" class="min-w-0">
-              <BaseLabel for="group-name">{{
-                t('groups.fields.name.label')
-              }}</BaseLabel>
+            <BaseFormGroup
+              id="group-name"
+              :label="t('groups.fields.name.label')"
+              class="min-w-0"
+            >
               <BaseInput
                 id="group-name"
                 ref="groupNameInputRef"
@@ -298,14 +307,14 @@ async function handleSubmit() {
           :inert="step !== 'school'"
         >
           <div class="flex flex-col gap-2">
-            <div class="flex flex-col gap-4 *:min-w-0 sm:flex-row sm:gap-3">
+            <div class="field-row">
               <GroupHolidayRegionPicker
                 :model-value="holidayRegion"
                 :disabled="submitting"
                 @update:model-value="updateHolidayRegion"
               />
             </div>
-            <p class="m-0 text-sm text-on-ghost-muted">
+            <p class="type-secondary">
               {{ t('groups.create.region_step.description') }}
               <template v-if="regionAutoDetected">
                 {{ t('groups.create.region_step.detected') }}
@@ -320,27 +329,12 @@ async function handleSubmit() {
               :disabled="submitting"
               :aria-describedby="daltonHintId"
             />
-            <p :id="daltonHintId" class="m-0 text-sm text-on-ghost-muted">
+            <p :id="daltonHintId" class="type-secondary">
               {{ t('groups.settings.dalton.description') }}
             </p>
           </div>
         </div>
       </div>
-    </template>
-
-    <template #cancel-text>
-      {{
-        step === 'profile'
-          ? t('common.actions.cancel')
-          : t('common.actions.back')
-      }}
-    </template>
-    <template #action-text>
-      {{
-        step === 'profile'
-          ? t('common.actions.continue')
-          : t('common.actions.create')
-      }}
     </template>
   </BaseModal>
 </template>

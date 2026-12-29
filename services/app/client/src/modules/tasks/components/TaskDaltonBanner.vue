@@ -32,72 +32,41 @@ const message = computed(() => {
 </script>
 
 <template>
-  <Transition name="banner-reveal">
-    <div v-if="show" class="banner-reveal" role="status">
-      <div class="min-h-0">
-        <section class="rounded-2xl bg-ghost-hover p-2">
-          <div class="flex justify-between max-md:items-start">
-            <div class="flex flex-col min-w-0 grow m-2 mt-1 md:mb-1">
-              <h4>{{ t('tasks.dalton_lesson.title') }}</h4>
-              <span class="text-base">{{ message }}</span>
-            </div>
+  <BaseReveal :show="show" role="status">
+    <section class="rounded-2xl bg-ghost-hover p-2">
+      <div class="flex justify-between max-md:items-start">
+        <div class="flex flex-col min-w-0 grow m-2 mt-1 md:mb-1">
+          <h4>{{ t('tasks.dalton_lesson.title') }}</h4>
+          <span class="text-base">{{ message }}</span>
+        </div>
 
-            <BaseRow>
-              <BaseButton
-                variant="action"
-                size="md"
-                class="max-md:hidden"
-                @click="emit('showTasks')"
-              >
-                {{ t('tasks.actions.show_dalton') }}
-              </BaseButton>
-
-              <BaseButton
-                size="sm"
-                :icon="X"
-                :aria-label="t('common.actions.hide_notice')"
-                :title="t('common.actions.hide_notice')"
-                @click="emit('dismiss')"
-              />
-            </BaseRow>
-          </div>
+        <BaseRow>
           <BaseButton
             variant="action"
-            size="sm"
-            class="md:hidden"
+            size="md"
+            class="max-md:hidden"
             @click="emit('showTasks')"
           >
             {{ t('tasks.actions.show_dalton') }}
           </BaseButton>
-        </section>
+
+          <BaseButton
+            size="sm"
+            :icon="X"
+            :aria-label="t('common.actions.hide_notice')"
+            :title="t('common.actions.hide_notice')"
+            @click="emit('dismiss')"
+          />
+        </BaseRow>
       </div>
-    </div>
-  </Transition>
+      <BaseButton
+        variant="action"
+        size="sm"
+        class="md:hidden"
+        @click="emit('showTasks')"
+      >
+        {{ t('tasks.actions.show_dalton') }}
+      </BaseButton>
+    </section>
+  </BaseReveal>
 </template>
-
-<style scoped>
-/* Opens from zero like BaseNotice, so the list below eases down. */
-.banner-reveal {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-
-.banner-reveal-enter-active,
-.banner-reveal-leave-active {
-  transition:
-    grid-template-rows 500ms var(--ease-settle),
-    margin 500ms var(--ease-settle),
-    opacity 150ms linear;
-}
-
-.banner-reveal-enter-active > div {
-  overflow: hidden;
-}
-
-.banner-reveal-enter-from,
-.banner-reveal-leave-to {
-  grid-template-rows: 0fr;
-  margin-block: 0;
-  opacity: 0;
-}
-</style>

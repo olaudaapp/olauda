@@ -2,9 +2,8 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useKeyedSync } from '@/common/composables/useKeyedSync';
-import { useToast } from '@/common/composables/useToast';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 import type { AbWeeks } from '@/modules/schedule/types';
 import { useGroupPageId } from './useGroupPageId';
@@ -19,7 +18,6 @@ const SAVE_DELAY_MS = 800;
  */
 export function useAbWeeksSetting() {
   const { t } = useI18n();
-  const toast = useToast();
   const queryClient = useQueryClient();
   const groupId = useGroupPageId();
   const {
@@ -48,7 +46,7 @@ export function useAbWeeksSetting() {
     send: (_, abWeeks) => save.mutateAsync(abWeeks),
     delay: SAVE_DELAY_MS,
     onFailed: (_, __, error) =>
-      toast.error(apiErrorMessage(error, t('schedule.errors.save_ab_weeks'))),
+      toastError(error, t('schedule.errors.save_ab_weeks')),
   });
 
   const isAsking = ref(false);

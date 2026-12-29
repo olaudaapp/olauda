@@ -93,7 +93,7 @@ function openUser(user: AdminUser, event: MouseEvent) {
     </AdminListToolbar>
 
     <div class="flex items-center justify-between gap-3">
-      <span class="text-sm text-on-ghost-muted tabular-nums" aria-live="polite">
+      <span class="type-secondary tabular-nums" aria-live="polite">
         <template v-if="state === 'ready'">
           {{ t('admin.users.count', { count: n(total) }, total) }}
         </template>
@@ -103,9 +103,7 @@ function openUser(user: AdminUser, event: MouseEvent) {
       </BaseButton>
     </div>
 
-    <div v-if="state === 'loading'" class="flex justify-center p-10">
-      <BaseSpinner on="ghost" size="24px" />
-    </div>
+    <BaseLoading v-if="state === 'loading'" />
     <BaseLoadError v-else-if="state === 'failed'" @retry="refresh">
       {{ t('admin.users.errors.load') }}
     </BaseLoadError>
@@ -180,7 +178,7 @@ function openUser(user: AdminUser, event: MouseEvent) {
               </td>
               <td class="truncate">{{ user.username }}</td>
               <td class="whitespace-nowrap">
-                <span v-if="user.isSuperadmin" class="badge text-indigo-500">{{
+                <span v-if="user.isSuperadmin" class="badge text-accent">{{
                   t('admin.users.status.admin')
                 }}</span>
                 <span v-else-if="user.isBanned" class="badge text-danger">{{

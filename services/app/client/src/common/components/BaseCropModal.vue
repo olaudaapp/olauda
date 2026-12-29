@@ -30,18 +30,16 @@ async function confirm() {
 <!-- Cuts a round picture, such as an avatar, out of one the user chose. -->
 <template>
   <BaseModal
+    :title="t('common.picture.crop.title')"
+    :submit-text="t('common.actions.save')"
     :open="open"
     :submit="confirm"
     :error="errorText"
-    class="max-w-md!"
+    narrow
     @cancel="emit('cancel')"
   >
-    <template #title>{{ t('common.picture.crop.title') }}</template>
-
     <template #content>
       <BaseCropper v-if="picture" ref="cropper" :picture="picture" />
     </template>
-
-    <template #action-text>{{ t('common.actions.save') }}</template>
   </BaseModal>
 </template>

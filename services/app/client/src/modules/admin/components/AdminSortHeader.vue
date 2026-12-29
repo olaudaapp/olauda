@@ -29,7 +29,7 @@ const ariaSort = computed(() => {
   <th :aria-sort="ariaSort">
     <button
       type="button"
-      class="inline-flex items-center gap-1 whitespace-nowrap cursor-pointer hover:text-on-ghost"
+      class="inline-flex items-center gap-1 whitespace-nowrap hover:text-on-ghost"
       :class="{ 'text-on-ghost': active }"
       @click="emit('sort', props.field)"
     >

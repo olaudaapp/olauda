@@ -35,9 +35,6 @@ watchEffect(() => {
 });
 
 const isCurrent = (section: AdminSection) => route.name === section.name;
-
-const countClass = (section: AdminSection) =>
-  section.urgent ? 'bg-danger text-on-danger' : 'bg-ghost-border text-on-ghost';
 </script>
 
 <template>
@@ -46,11 +43,7 @@ const countClass = (section: AdminSection) =>
   >
     <nav v-if="isWide" :aria-label="label" class="flex flex-col gap-5">
       <div v-for="group in groups" :key="group.id" class="flex flex-col gap-1">
-        <p
-          v-if="group.label"
-          :id="labelId(group)"
-          class="m-0 px-3 text-sm font-medium text-on-ghost-muted"
-        >
+        <p v-if="group.label" :id="labelId(group)" class="px-3 type-group">
           {{ group.label }}
         </p>
         <ul class="flex flex-col gap-0.5" :aria-labelledby="labelId(group)">
@@ -58,7 +51,7 @@ const countClass = (section: AdminSection) =>
             <RouterLink
               :to="{ name: section.name }"
               :aria-current="isCurrent(section) ? 'page' : undefined"
-              class="flex h-9 items-center gap-3 rounded-full px-3 text-sm text-on-ghost-muted transition-hover hover:bg-ghost-hover hover:text-on-ghost aria-[current=page]:bg-ghost-hover aria-[current=page]:font-medium aria-[current=page]:text-on-ghost"
+              class="flex h-9 items-center gap-3 rounded-full px-3 text-sm hover-brighten hover:bg-ghost-hover aria-[current=page]:bg-ghost-hover aria-[current=page]:font-medium aria-[current=page]:text-on-ghost"
             >
               <component
                 :is="section.icon"
@@ -67,11 +60,10 @@ const countClass = (section: AdminSection) =>
                 aria-hidden="true"
               />
               <span class="min-w-0 flex-1 truncate">{{ section.label }}</span>
-              <span
+              <BaseBadge
                 v-if="section.count"
-                class="shrink-0 rounded-full px-2 text-xs/5 font-semibold tabular-nums"
-                :class="countClass(section)"
-                >{{ section.count }}</span
+                :tone="section.urgent ? 'danger' : 'neutral'"
+                >{{ section.count }}</BaseBadge
               >
             </RouterLink>
           </li>
@@ -83,33 +75,27 @@ const countClass = (section: AdminSection) =>
       <BasePageHeader>{{ label }}</BasePageHeader>
       <div class="flex flex-col gap-6">
         <div v-for="group in groups" :key="group.id" class="flex flex-col">
-          <p
-            v-if="group.label"
-            :id="labelId(group)"
-            class="mt-0 mb-1 text-sm font-medium text-on-ghost-muted"
-          >
+          <p v-if="group.label" :id="labelId(group)" class="mb-1 type-group">
             {{ group.label }}
           </p>
           <div
             role="group"
             :aria-labelledby="labelId(group)"
-            class="-mx-6 flex flex-col"
+            class="list-bleed"
           >
             <BaseList
               v-for="(section, index) in group.sections"
               :key="section.name"
+              :icon="section.icon"
+              :label="section.label"
               :to="{ name: section.name }"
               :separator="index < group.sections.length - 1"
             >
-              <template #icon>
-                <component :is="section.icon" :size="20" :stroke-width="1.8" />
-              </template>
-              <template #label>{{ section.label }}</template>
               <template v-if="section.count" #value>
-                <span
-                  class="rounded-full px-2 text-sm font-semibold tabular-nums"
-                  :class="countClass(section)"
-                  >{{ section.count }}</span
+                <BaseBadge
+                  :tone="section.urgent ? 'danger' : 'neutral'"
+                  size="sm"
+                  >{{ section.count }}</BaseBadge
                 >
               </template>
             </BaseList>

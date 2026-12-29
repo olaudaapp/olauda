@@ -163,7 +163,7 @@ const hasDetails = computed(
     @keydown.enter.space.self="onKeyActivate"
   >
     <div
-      class="flex items-center gap-2 text-base/6"
+      class="flex items-center gap-2 text-base"
       :class="[
         { '@3xs:text-lg/6': !isStacked },
         isMuted ? 'font-medium' : 'font-semibold',
@@ -203,7 +203,7 @@ const hasDetails = computed(
         class="text-sm shrink-0 px-2.5 py-0.5 rounded-full max-w-full"
         :class="[
           isInverted
-            ? 'text-on-action-muted bg-on-action/10'
+            ? 'text-on-action-muted bg-action-hover'
             : 'bg-ghost-hover text-on-ghost-muted',
           { 'ml-auto': !hasNotes },
         ]"
@@ -233,8 +233,8 @@ const hasDetails = computed(
 
     <div
       v-if="hasDetails"
-      class="flex items-center gap-3 text-sm/5"
-      :class="[mutedText, { '@3xs:text-base/5.5': !isStacked }]"
+      class="flex items-center gap-3 text-sm"
+      :class="[mutedText, { '@3xs:text-base/5': !isStacked }]"
     >
       <template v-if="lesson.cancelled">
         <span

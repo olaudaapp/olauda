@@ -13,7 +13,6 @@ import { useI18n } from 'vue-i18n';
 import { useMutation } from '@tanstack/vue-query';
 import { useTimeoutFn } from '@vueuse/core';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
-import { collapseHeight } from '@/common/utils/collapse';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { saveRecapDays } from '@/modules/home/utils/suggestionQueries';
 import RecapDay from '@/modules/recap/components/RecapDay.vue';
@@ -160,13 +159,13 @@ const SKELETON_ROWS = 6;
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col px-4 pt-0 pb-4">
-    <div class="mx-auto flex w-full max-w-192 flex-1 flex-col">
+  <div class="page-body">
+    <div class="page-column">
       <BaseDetailHeader @back="leave" />
 
       <header class="mb-4 flex flex-col gap-1">
         <h1>{{ t('recap.title') }}</h1>
-        <p :id="questionId" class="m-0 text-on-ghost-muted">
+        <p :id="questionId">
           {{ t('recap.days_missed') }}
         </p>
       </header>
@@ -198,13 +197,7 @@ const SKELETON_ROWS = 6;
           height="20px"
         />
       </div>
-      <TransitionGroup
-        v-else
-        tag="div"
-        :css="false"
-        class="flex flex-col"
-        @leave="(el, done) => collapseHeight(el as HTMLElement, done)"
-      >
+      <BaseCollapseList v-else tag="div" class="flex flex-col">
         <RecapDay
           v-for="day in recap"
           :key="day.date"
@@ -214,7 +207,7 @@ const SKELETON_ROWS = 6;
           @archive-task="(id) => archivedHere.add(id)"
           @animationend="handleEntranceEnd($event, day.date)"
         />
-      </TransitionGroup>
+      </BaseCollapseList>
     </div>
 
     <TaskDialogs />

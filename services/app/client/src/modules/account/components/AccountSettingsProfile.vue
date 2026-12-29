@@ -38,6 +38,6 @@ async function confirmDeletePicture() {
     :save-picture="savePicture"
     :remove-picture="confirmDeletePicture"
   >
-    <p class="m-0 truncate text-on-ghost-muted">{{ user.email }}</p>
+    <p class="truncate">{{ user.email }}</p>
   </BaseProfileHeader>
 </template>

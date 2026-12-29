@@ -14,7 +14,7 @@ const OPEN_HOLIDAYS_URL = 'https://www.openholidaysapi.org';
     scope="global"
     keypath="groups.holiday_source"
     tag="span"
-    class="text-xs/relaxed text-on-ghost-muted m-0"
+    class="type-caption"
   >
     <template #source>
       <BaseLink :to="OPEN_HOLIDAYS_URL" inline>OpenHolidays</BaseLink>

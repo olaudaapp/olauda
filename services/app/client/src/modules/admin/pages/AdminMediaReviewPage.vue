@@ -26,9 +26,7 @@ const queue = computed(() =>
   <div class="flex flex-col gap-6">
     <AdminReportStatusTabs :status="status" @change="setStatus" />
 
-    <div v-if="loadingReports" class="flex justify-center p-10">
-      <BaseSpinner on="ghost" size="24px" />
-    </div>
+    <BaseLoading v-if="loadingReports" />
     <template v-else-if="status === 'open'">
       <AdminReportGrid v-if="queue.length">
         <AdminMediaReviewCard

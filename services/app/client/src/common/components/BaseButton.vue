@@ -18,6 +18,8 @@ export interface Props {
   disabled?: boolean;
   surface?: boolean;
   highlighted?: boolean;
+  /** Set for a choice that is on or off: a filled button or a grey one. */
+  pressed?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -34,7 +36,18 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   surface: false,
   highlighted: false,
+  // Not `false`, which would make every button a toggle that is off.
+  pressed: undefined,
 });
+
+const variant = computed(() =>
+  props.pressed === undefined
+    ? props.variant
+    : props.pressed
+      ? 'action'
+      : 'ghost',
+);
+const hasSurface = computed(() => props.surface || props.pressed === false);
 
 const buttonEl = ref<HTMLButtonElement | null>(null);
 
@@ -48,12 +61,13 @@ const iconSize = computed(
 /** Filled at rest, so a floating bar's backing goes behind it (solid-buttons-on-canvas). */
 const isSolid = computed(
   () =>
-    props.variant !== 'glass' && (props.variant !== 'ghost' || props.surface),
+    variant.value !== 'glass' &&
+    (variant.value !== 'ghost' || hasSurface.value),
 );
 
 const classes = computed(() => {
   const variantClasses: Record<NonNullable<Props['variant']>, string> = {
-    ghost: props.surface
+    ghost: hasSurface.value
       ? 'bg-(--button-backing) bg-linear-to-r from-ghost-hover to-ghost-hover hover-overlay disabled:before:hidden text-on-ghost'
       : 'bg-transparent text-on-ghost enabled:hover:bg-ghost-hover enabled:active:bg-ghost-hover press:bg-ghost-press',
     input: [
@@ -81,7 +95,7 @@ const classes = computed(() => {
     ].join(' '),
   };
 
-  return variantClasses[props.variant ?? 'ghost'];
+  return variantClasses[variant.value];
 });
 
 defineExpose({
@@ -129,21 +143,22 @@ defineExpose({
       loading
         ? 'cursor-default'
         : [
-            'cursor-pointer disabled:cursor-not-allowed',
+            'disabled:cursor-not-allowed',
             isSolid
               ? 'disabled:opacity-(--button-disabled-opacity,50%)'
               : 'disabled:opacity-50',
           ],
     ]"
-    class="relative inline-flex items-center justify-center gap-2 rounded-full select-none whitespace-nowrap transition-hover touch-target after:min-w-12 after:min-h-12"
+    class="relative inline-flex items-center justify-center gap-2 rounded-full select-none whitespace-nowrap transition-hover touch-target"
     :aria-busy="loading"
     :aria-disabled="disabled"
+    :aria-pressed="pressed"
     :data-sf-symbol="sfSymbol"
     :data-highlighted="highlighted || undefined"
   >
     <BaseGlass v-if="variant === 'glass'" class="-z-2" />
     <Transition
-      enter-active-class="transition-[scale,opacity] duration-500 ease-(--ease-spring)"
+      enter-active-class="transition-[scale,opacity] duration-500 ease-spring"
       leave-active-class="transition-[scale,opacity] duration-200 ease-out"
       enter-from-class="scale-50 opacity-0"
       leave-to-class="scale-50 opacity-0"

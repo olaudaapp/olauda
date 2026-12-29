@@ -44,11 +44,11 @@ const lines = computed(() =>
       </span>
     </div>
 
-    <div class="col-start-2 relative h-24 border-b border-ghost-border">
+    <div class="col-start-2 relative h-24 border-b border-chart-grid">
       <template v-for="line in lines" :key="line.value">
         <div
           v-if="line.value"
-          class="absolute inset-x-0 border-t border-ghost-border"
+          class="absolute inset-x-0 border-t border-chart-grid"
           :style="{ top: line.top }"
         />
       </template>

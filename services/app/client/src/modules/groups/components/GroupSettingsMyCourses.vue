@@ -10,14 +10,12 @@ import { useCourseSelection } from '@/modules/courses/composables/useCourseSelec
 import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { useToast } from '@/common/composables/useToast';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import type { UnitOption } from '@/common/components/BaseSelect.vue';
 
 const { t } = useI18n();
 const router = useRouter();
 const groupId = useGroupPageId();
-const toast = useToast();
 const subjectStore = useSubjectStore();
 const userStore = useUserStore();
 const confirmModal = useConfirmModal();
@@ -90,7 +88,7 @@ async function selectCourse(subjectId: string, courseId: string) {
     await saveCourses(selectedCourses.value);
   } catch (e: unknown) {
     showSavedCourses();
-    toast.error(apiErrorMessage(e, t('courses.errors.save')));
+    toastError(e, t('courses.errors.save'));
   } finally {
     saving.value = false;
   }
@@ -119,7 +117,7 @@ async function confirmResetCourses() {
   try {
     await resetCourses();
   } catch (e: unknown) {
-    toast.error(apiErrorMessage(e, t('courses.errors.save')));
+    toastError(e, t('courses.errors.save'));
   } finally {
     resetting.value = false;
   }
@@ -128,9 +126,7 @@ async function confirmResetCourses() {
 
 <template>
   <div class="flex flex-1 flex-col">
-    <div v-if="subjectStore.loading" class="flex justify-center">
-      <BaseSpinner />
-    </div>
+    <BaseLoading v-if="subjectStore.loading" />
 
     <BaseEmptyState
       v-else-if="courseSubjects.length === 0"
@@ -142,24 +138,20 @@ async function confirmResetCourses() {
 
     <BaseEmptyState
       v-else-if="!hasSelectedCourses"
+      :message="t('courses.my_courses.empty.description')"
+      :primary-label="t('courses.actions.set_up_courses')"
       class="flex-1"
       :icon="GraduationCap"
       :primary-action="openSetup"
     >
       {{ t('courses.my_courses.empty.title') }}
-      <template #message>
-        {{ t('courses.my_courses.empty.description') }}
-      </template>
-      <template #primary-action-label>
-        {{ t('courses.actions.set_up_courses') }}
-      </template>
     </BaseEmptyState>
 
     <div v-else class="flex w-full flex-col gap-8">
       <div
         class="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between"
       >
-        <p class="text-base/relaxed text-on-ghost-muted m-0">
+        <p class="type-prose">
           {{ t('courses.my_courses.description') }}
         </p>
         <BaseButton
@@ -173,45 +165,33 @@ async function confirmResetCourses() {
         </BaseButton>
       </div>
 
-      <div class="flex flex-col -mx-6">
+      <div class="list-bleed">
         <BaseList
+          :label="t('account.settings.personalization.label')"
+          :desc="t('account.settings.personalization.description')"
           select
           :separator="false"
           :model-value="personalizationValue"
           :options="personalizationOptions"
-          :title="t('account.settings.personalization.label')"
           @update:model-value="updatePersonalization"
-        >
-          <template #label>
-            {{ t('account.settings.personalization.label') }}
-          </template>
-          <template #desc>
-            {{ t('account.settings.personalization.description') }}
-          </template>
-        </BaseList>
+        />
       </div>
 
-      <section class="flex flex-col gap-2">
-        <h3>{{ t('courses.subject.courses') }}</h3>
-
-        <div class="flex flex-col -mx-6">
+      <BaseSection :title="t('courses.subject.courses')">
+        <div class="list-bleed">
           <BaseList
             v-for="({ subject, optional }, index) in courseSubjects"
             :key="subject.id"
+            :label="translatedName(subject.name)"
             select
             :separator="index !== courseSubjects.length - 1"
             :model-value="selections[subject.id] ?? ''"
             :options="optionsForSubject(subject, optional)"
-            :title="translatedName(subject.name)"
             :disabled="saving || resetting"
             @update:model-value="selectCourse(subject.id, $event)"
-          >
-            <template #label>
-              {{ translatedName(subject.name) }}
-            </template>
-          </BaseList>
+          />
         </div>
-      </section>
+      </BaseSection>
 
       <div>
         <BaseButton

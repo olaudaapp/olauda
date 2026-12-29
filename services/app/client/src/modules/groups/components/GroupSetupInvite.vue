@@ -47,7 +47,7 @@ whenever(isDone, () => emit('complete'), { immediate: true });
 <!-- The last step of setting up a group: one link for everyone else. -->
 <template>
   <h2>{{ t(`groups.setup.invite.titles.${groupType}`) }}</h2>
-  <p class="m-0 mt-1 text-pretty text-on-ghost-muted">
+  <p class="mt-1 text-pretty">
     {{ t('groups.setup.invite.description') }}
   </p>
 

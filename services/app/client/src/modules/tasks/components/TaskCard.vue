@@ -92,13 +92,13 @@ watch(
 );
 
 /** Controls that answer a press themselves, so the card's hold may not. */
-const IGNORED_REGIONS = ['button', 'input', '.checkbox', '[role=menu]'].join(
+const IGNORED_REGIONS = ['button', 'input', '.js-checkbox', '[role=menu]'].join(
   ', ',
 );
 
 const { handlers: longPressHandlers } = useLongPress(openMenuAt, {
   ignore: IGNORED_REGIONS,
-  grow: '.item-card',
+  grow: '.js-item-card',
 });
 
 const { isDragOver, handlers: dropHandlers } = useFileDrop(
@@ -178,7 +178,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
 
     <div
       ref="card"
-      class="item-card group/task relative bg-canvas p-1 cursor-default touch-pan-y outline-2 transition-[outline-color,background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:has-[.item-card-link:hover]:bg-ghost-hover has-[.item-card-link:active]:bg-ghost-hover has-[.item-card-link:focus-visible]:focus-outline press:has-[.item-card-link:active]:bg-ghost-press! press:has-[.item-card-link:active]:duration-0"
+      class="js-item-card group/task relative bg-canvas p-1 cursor-default touch-pan-y outline-2 transition-[outline-color,background-color] duration-hover ease-hover [@media(hover:hover)]:has-[.item-card-link:hover]:bg-ghost-hover has-[.item-card-link:active]:bg-ghost-hover has-[.item-card-link:focus-visible]:focus-outline press:has-[.item-card-link:active]:bg-ghost-press! press:has-[.item-card-link:active]:duration-0"
       :class="[
         { 'bg-ghost-hover!': selected },
         isDragOver ? 'outline-accent' : 'outline-transparent',
@@ -201,10 +201,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
           />
           <div class="flex flex-col gap-1 flex-1 min-w-0">
             <div class="flex items-center gap-2">
-              <h3
-                class="flex-1 min-w-0 text-lg/6 overflow-hidden text-ellipsis whitespace-nowrap -my-0.75"
-                :title="item.title"
-              >
+              <h3 class="flex-1 min-w-0 type-card -my-0.75" :title="item.title">
                 <RouterLink
                   :to="to"
                   :aria-current="selected ? 'true' : undefined"
@@ -271,12 +268,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
         />
       </div>
 
-      <!-- An inset shadow on the card itself would paint beneath its content. -->
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 z-10 rounded-[inherit] inset-shadow-drop-target transition-opacity duration-(--duration-focus) ease-(--ease-focus)"
-        :class="isDragOver ? 'opacity-100' : 'opacity-0'"
-      />
+      <BaseDropOverlay :active="isDragOver" class="z-10 rounded-[inherit]" />
     </div>
   </div>
 </template>

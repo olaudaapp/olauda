@@ -50,9 +50,7 @@ watch(
 </script>
 
 <template>
-  <div
-    class="note-section px-3 py-2 bg-ghost-hover rounded-xl flex justify-between gap-3"
-  >
+  <div class="px-3 py-2 bg-ghost-hover rounded-xl flex justify-between gap-3">
     <div class="w-full">
       <div class="text-on-ghost text-base font-bold">
         {{ t('tasks.remark.title') }}
@@ -98,29 +96,20 @@ watch(
     </div>
 
     <div v-if="!editing && canEdit" class="flex gap-1 items-start -mr-2 -my-1">
-      <BaseTooltip :content="t('common.actions.edit')" placement="bottom">
-        <BaseButton
-          variant="ghost"
-          :icon="Pencil"
-          size="sm"
-          :aria-label="t('common.actions.edit')"
-          @click.stop="$emit('edit-start')"
-        />
-      </BaseTooltip>
+      <BaseIconButton
+        :label="t('common.actions.edit')"
+        :icon="Pencil"
+        size="sm"
+        @click.stop="$emit('edit-start')"
+      />
 
-      <BaseTooltip
+      <BaseIconButton
         v-if="note"
-        :content="t('common.actions.delete')"
-        placement="bottom"
-      >
-        <BaseButton
-          variant="ghost"
-          :icon="Trash2"
-          size="sm"
-          :aria-label="t('common.actions.delete')"
-          @click.stop="$emit('delete')"
-        />
-      </BaseTooltip>
+        :label="t('common.actions.delete')"
+        :icon="Trash2"
+        size="sm"
+        @click.stop="$emit('delete')"
+      />
     </div>
   </div>
 </template>

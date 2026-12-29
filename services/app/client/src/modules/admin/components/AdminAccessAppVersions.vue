@@ -88,26 +88,19 @@ async function onSubmit() {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3">
-    <div class="flex flex-col gap-1">
-      <h2 class="m-0 text-base font-semibold">
-        {{ t('admin.access.app_versions.title') }}
-      </h2>
-      <p class="m-0 text-sm text-on-ghost-muted">
-        {{ t('admin.access.app_versions.description') }}
-      </p>
-    </div>
+  <BaseSection
+    :title="t('admin.access.app_versions.title')"
+    :description="t('admin.access.app_versions.description')"
+  >
     <form class="flex flex-col gap-3" novalidate @submit.prevent="onSubmit">
       <div class="grid gap-3 sm:grid-cols-2">
         <BaseFormGroup
           v-for="platform in PLATFORMS"
           :id="`app-version-${platform}`"
           :key="platform"
+          :label="t(`admin.charts.platforms_${platform}`)"
           :error="errorOf(platform)"
         >
-          <BaseLabel :for="`app-version-${platform}`">{{
-            t(`admin.charts.platforms_${platform}`)
-          }}</BaseLabel>
           <BaseInput
             :id="`app-version-${platform}`"
             v-model="draft[platform]"
@@ -117,15 +110,11 @@ async function onSubmit() {
             autocapitalize="off"
             spellcheck="false"
             :placeholder="t('admin.access.app_versions.placeholder')"
-            :aria-invalid="errorOf(platform) ? true : undefined"
-            :aria-describedby="
-              errorOf(platform) ? `app-version-${platform}-error` : undefined
-            "
           />
         </BaseFormGroup>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <p v-if="newest" class="m-0 text-sm text-on-ghost-muted">
+        <p v-if="newest" class="type-secondary">
           {{ t('admin.access.app_versions.hint', { version: newest }) }}
         </p>
         <BaseButton type="submit" class="ml-auto" :loading="saving">
@@ -133,5 +122,5 @@ async function onSubmit() {
         </BaseButton>
       </div>
     </form>
-  </section>
+  </BaseSection>
 </template>

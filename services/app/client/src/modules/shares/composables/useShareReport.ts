@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useMutation } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type { ReportCategory, ReportShareDto } from '@/api/schema';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useToast } from '@/common/composables/useToast';
 import { haptic } from '@/common/utils/haptics';
 import type { ShareTarget } from '@/modules/shares/types';
@@ -65,7 +65,7 @@ export function useShareReport(token: () => string) {
       toast(t(isTask ? 'tasks.success.report' : 'notes.success.report'));
     } catch (error) {
       const fallback = isTask ? 'tasks.errors.report' : 'notes.errors.report';
-      toast.error(apiErrorMessage(error, t(fallback)));
+      toastError(error, t(fallback));
     }
   }
 

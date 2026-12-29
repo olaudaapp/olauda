@@ -60,20 +60,18 @@ const fields = computed(() => [
 </script>
 
 <template>
-  <div v-if="list" class="flex flex-col -mx-6">
+  <div v-if="list" class="list-bleed">
     <BaseList
       v-for="(field, index) in fields"
       :key="field.key"
+      :label="field.label"
       select
       :separator="index !== fields.length - 1"
       :model-value="field.value"
       :options="field.options"
-      :title="field.label"
       :disabled="disabled || field.loading"
       @update:model-value="field.pick"
-    >
-      <template #label>{{ field.label }}</template>
-    </BaseList>
+    />
   </div>
 
   <template v-else>
@@ -81,8 +79,8 @@ const fields = computed(() => [
       v-for="field in fields"
       :id="`${id}-${field.key}`"
       :key="field.key"
+      :label="field.label"
     >
-      <BaseLabel :for="`${id}-${field.key}`">{{ field.label }}</BaseLabel>
       <BaseSelect
         :id="`${id}-${field.key}`"
         :model-value="field.value"

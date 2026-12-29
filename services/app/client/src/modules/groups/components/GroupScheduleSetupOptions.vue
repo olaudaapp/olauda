@@ -66,8 +66,18 @@ async function onDrop(event: DragEvent) {
 
 <template>
   <div class="flex flex-col">
-    <div class="flex flex-col gap-1 -mx-6">
+    <div class="list-bleed gap-1">
       <BaseList
+        :label="
+          importing
+            ? t('schedule.setup.analyzing.title')
+            : t('schedule.setup.photo.title')
+        "
+        :desc="
+          importing
+            ? t('schedule.setup.analyzing.description')
+            : t('schedule.setup.photo.description')
+        "
         :separator="false"
         :aria-busy="importing"
         :class="{
@@ -81,24 +91,8 @@ async function onDrop(event: DragEvent) {
       >
         <template #icon>
           <BaseSpinner v-if="importing" size="24" class="mr-auto" />
-          <ImageUp
-            v-else
-            :size="24"
-            :stroke-width="1.8"
-            class="mr-auto"
-            aria-hidden="true"
-          />
+          <ImageUp v-else :size="24" class="mr-auto" aria-hidden="true" />
         </template>
-        <template #label>{{
-          importing
-            ? t('schedule.setup.analyzing.title')
-            : t('schedule.setup.photo.title')
-        }}</template>
-        <template #desc>{{
-          importing
-            ? t('schedule.setup.analyzing.description')
-            : t('schedule.setup.photo.description')
-        }}</template>
         <ChevronRight
           v-if="!importing"
           :size="20"
@@ -108,20 +102,15 @@ async function onDrop(event: DragEvent) {
       </BaseList>
 
       <BaseList
+        :label="t('schedule.setup.manual.title')"
+        :desc="t('schedule.setup.manual.description')"
         :separator="false"
         :disabled="importing"
         @click="emit('manual')"
       >
         <template #icon>
-          <CalendarDays
-            :size="24"
-            :stroke-width="1.8"
-            class="mr-auto"
-            aria-hidden="true"
-          />
+          <CalendarDays :size="24" class="mr-auto" aria-hidden="true" />
         </template>
-        <template #label>{{ t('schedule.setup.manual.title') }}</template>
-        <template #desc>{{ t('schedule.setup.manual.description') }}</template>
         <ChevronRight
           :size="20"
           class="shrink-0 text-on-ghost-muted"
@@ -130,7 +119,7 @@ async function onDrop(event: DragEvent) {
       </BaseList>
     </div>
 
-    <p v-if="importError" role="alert" class="m-0 mt-3 text-sm text-danger">
+    <p v-if="importError" role="alert" class="mt-3 text-sm text-danger">
       {{ importError }}
     </p>
   </div>

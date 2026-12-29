@@ -53,10 +53,10 @@ const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
     :to="noteRoute(groupId, note.id)"
     :aria-current="selected ? 'true' : undefined"
     :class="{ 'bg-ghost-hover': selected }"
-    class="grid grid-flow-col grid-cols-[minmax(0,1fr)] auto-cols-auto items-start gap-3 rounded-none md:rounded-xl px-4 md:px-3 py-3 md:pt-2 text-on-ghost transition-hover [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press"
+    class="grid grid-flow-col grid-cols-[minmax(0,1fr)] auto-cols-auto items-start gap-3 row-link py-3 md:pt-2 text-on-ghost"
   >
     <div class="flex min-w-0 flex-col">
-      <h3 class="truncate text-lg/6" :title="note.title">{{ note.title }}</h3>
+      <h3 class="type-card" :title="note.title">{{ note.title }}</h3>
       <div
         v-if="day || courseTag || note.topic"
         class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-on-ghost-muted"

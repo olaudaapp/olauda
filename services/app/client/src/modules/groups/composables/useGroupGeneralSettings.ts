@@ -2,7 +2,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import type { GroupTopic, UpdateGroupSettingsDto } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import { useGroupPageId } from './useGroupPageId';
@@ -86,7 +86,7 @@ export function useGroupGeneralSettings() {
       await saves[field].mutateAsync({ [field]: value });
       return true;
     } catch (e) {
-      toast.error(apiErrorMessage(e, errorText));
+      toastError(e, errorText);
       return false;
     }
   }
@@ -148,7 +148,7 @@ export function useGroupGeneralSettings() {
       toast(t('groups.success.delete'));
       return true;
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('groups.errors.delete')));
+      toastError(e, t('groups.errors.delete'));
       return false;
     }
   }

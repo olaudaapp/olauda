@@ -16,13 +16,13 @@ const links = computed(() => [
 <template>
   <nav
     :aria-label="t('shell.legal.label')"
-    class="flex flex-wrap justify-center gap-x-6 gap-y-2"
+    class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm"
   >
     <BaseLink
       v-for="link in links"
       :key="link.url"
       :to="link.url"
-      class="text-sm text-on-ghost-muted"
+      class="text-on-ghost-muted"
     >
       {{ link.label }}
     </BaseLink>

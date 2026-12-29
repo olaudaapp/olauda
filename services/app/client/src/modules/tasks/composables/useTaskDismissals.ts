@@ -5,7 +5,7 @@ import { COLLAPSE_MS } from '@/common/utils/collapse';
 
 /** A checked task stays in place this long, so its tick registers before it leaves. */
 const CHECK_DISMISS_DELAY_MS = 400;
-/** Matches `.task-list-move` on the pages that list tasks. */
+/** Matches `.collapse-list-move`. */
 const LIST_MOVE_MS = 500;
 /** A dismissal waits out its delay, folds away, then the rows below move up. */
 const LIST_TRANSITION_WINDOW_MS =

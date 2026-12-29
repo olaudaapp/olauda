@@ -20,6 +20,6 @@ const { t } = useI18n();
     }"
   >
     <span class="text-base font-bold">{{ t('schedule.free') }}</span>
-    <span class="text-xs tabular-nums text-on-ghost-muted">{{ detail }}</span>
+    <span class="type-caption tabular-nums">{{ detail }}</span>
   </div>
 </template>

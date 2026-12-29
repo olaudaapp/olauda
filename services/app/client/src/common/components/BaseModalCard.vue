@@ -14,6 +14,7 @@ defineProps<{
   elevated?: boolean;
   /** Rounder corners for cards without a close button in the corner. */
   round?: boolean;
+  narrow?: boolean;
 }>();
 
 defineEmits<{
@@ -27,9 +28,7 @@ defineExpose({ dialogEl });
 
 <template>
   <BaseBackdrop
-    blur-size="md"
-    opacity="heavy"
-    :class="elevated ? 'z-(--z-over-viewer-backdrop)!' : ''"
+    :class="elevated ? 'z-over-viewer-backdrop!' : ''"
     @cancel="$emit('cancel')"
   >
     <!-- Focusable, so it can hold focus when it opens with no field of its
@@ -38,8 +37,8 @@ defineExpose({ dialogEl });
       ref="dialogEl"
       v-bind="$attrs"
       tabindex="-1"
-      class="bg-canvas rounded-(--card-radius) w-[calc(100%-2rem)] max-h-[min(56rem,calc(100dvh-5rem))] flex flex-col fixed text-left z-(--z-modal) outline-none"
-      :class="['max-w-160', elevated ? 'z-(--z-over-viewer)!' : '']"
+      class="bg-canvas rounded-(--card-radius) w-[calc(100%-2rem)] max-h-[min(56rem,calc(100dvh-5rem))] flex flex-col fixed text-left z-modal outline-none"
+      :class="[narrow ? 'max-w-md' : 'max-w-160', elevated && 'z-over-viewer!']"
       :style="{
         '--card-radius': round ? 'var(--radius-3xl)' : 'var(--radius-2xl)',
       }"

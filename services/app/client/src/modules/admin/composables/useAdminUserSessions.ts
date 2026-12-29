@@ -3,8 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type { SessionInfo } from '@/api/schema';
-import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { AdminUser } from '@/modules/admin/types';
 import {
@@ -15,7 +14,6 @@ import { sessionDevice } from '@/modules/account/utils/sessions';
 
 /** The devices an account is signed in on, each one signed out on request. */
 export function useAdminUserSessions(user: MaybeRefOrGetter<AdminUser>) {
-  const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
   const { t } = useI18n();
@@ -40,9 +38,7 @@ export function useAdminUserSessions(user: MaybeRefOrGetter<AdminUser>) {
         }),
       ),
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(error, t('admin.users.errors.sign_out_device')),
-      ),
+      toastError(error, t('admin.users.errors.sign_out_device')),
     onSettled: (_, __, { userId }) =>
       queryClient.invalidateQueries({
         queryKey: adminKeys.userSessions(userId),

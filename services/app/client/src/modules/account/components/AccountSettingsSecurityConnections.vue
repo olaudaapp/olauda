@@ -65,40 +65,31 @@ async function handleUnlink(provider: LinkableProvider) {
 
 <template>
   <div class="flex flex-col gap-3">
-    <div v-if="loadFailed" class="flex justify-center">
-      <BaseButton variant="ghost" @click="fetchProviders()">{{
-        t('common.actions.retry')
-      }}</BaseButton>
-    </div>
+    <BaseLoadError v-if="loadFailed" @retry="fetchProviders()">
+      {{ t('account.errors.load_connected_accounts') }}
+    </BaseLoadError>
 
-    <div v-else-if="loading" class="flex justify-center p-4">
-      <BaseSpinner on="ghost" size="20" />
-    </div>
+    <BaseLoading v-else-if="loading" />
 
-    <template v-else>
-      <div
-        v-for="{ provider, name, icon } in PROVIDERS"
+    <!-- On a phone an email has no room beside the button, which goes below. -->
+    <div v-else class="list-bleed max-sm:[&_.separator]:hidden">
+      <BaseList
+        v-for="({ provider, name, icon }, index) in PROVIDERS"
         :key="provider"
-        class="flex max-sm:flex-col items-center justify-between gap-4 py-3"
+        readonly
+        class="max-sm:flex-wrap"
+        :icon-width="10"
+        :desc="linkedEmail(provider)"
+        :separator="index < PROVIDERS.length - 1"
       >
-        <div class="flex items-center max-sm:w-full gap-2">
-          <div
-            class="size-10 flex items-center justify-center flex-shrink-0 text-on-ghost"
-            aria-hidden="true"
+        <template #icon><component :is="icon" :size="24" /></template>
+        <template #label>
+          <span
+            class="block max-sm:font-semibold"
+            :class="linkedEmail(provider) === undefined && 'max-sm:py-2.5'"
+            >{{ name }}</span
           >
-            <component :is="icon" :size="24" />
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-base/5 font-semibold text-on-ghost">{{
-              name
-            }}</span>
-            <span
-              v-if="linkedEmail(provider) !== undefined"
-              class="text-sm/4 text-on-ghost-muted"
-              >{{ linkedEmail(provider) }}</span
-            >
-          </div>
-        </div>
+        </template>
 
         <BaseButton
           v-if="linkedEmail(provider) !== undefined"
@@ -121,7 +112,7 @@ async function handleUnlink(provider: LinkableProvider) {
         >
           {{ t('account.actions.link') }}
         </BaseButton>
-      </div>
-    </template>
+      </BaseList>
+    </div>
   </div>
 </template>

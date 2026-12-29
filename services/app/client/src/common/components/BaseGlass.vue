@@ -7,16 +7,22 @@ withDefaults(
      */
     clouded?: boolean;
     refraction?: boolean;
-    rounded?: string;
+    /** Its parent's corners, unless that has none of its own. */
+    corners?: 'full' | 'inherit';
   }>(),
-  { clouded: false, refraction: true, rounded: 'full' },
+  { clouded: false, refraction: true, corners: 'full' },
 );
+
+const CORNERS = {
+  full: 'rounded-full',
+  inherit: 'rounded-[inherit]',
+} as const;
 </script>
 
 <template>
   <div
     class="pointer-events-none absolute inset-0"
-    :class="'rounded-' + rounded"
+    :class="CORNERS[corners]"
     data-glass
     aria-hidden="true"
   >
@@ -29,10 +35,8 @@ withDefaults(
       data-glass-surface
       class="absolute inset-0 shadow-menu inset-shadow-rim backdrop-saturate-150"
       :class="[
-        'rounded-' + rounded,
-        clouded
-          ? 'bg-frost backdrop-blur-[4px]'
-          : 'bg-glass backdrop-blur-[2px]',
+        CORNERS[corners],
+        clouded ? 'bg-frost backdrop-blur-xs' : 'bg-glass backdrop-blur-[2px]',
       ]"
     ></div>
   </div>

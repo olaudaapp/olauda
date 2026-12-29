@@ -5,6 +5,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { useSwipePager } from '@/common/composables/useSwipePager';
+import { useFieldDescription } from '@/common/composables/useFormField';
 import { labelTextFor } from '@/common/utils/labelText';
 
 /** Value format matches `<input type="date">`: `YYYY-MM-DD`. */
@@ -31,6 +32,7 @@ const props = defineProps<{
 }>();
 
 const { t, locale } = useI18n();
+const describedBy = useFieldDescription(() => props.id);
 
 const toKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -241,7 +243,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
       :disabled="disabled"
       variant="input"
       class="transition-focus"
-      :class="isOpen ? 'border-focus! shadow-focus-ring!' : ''"
+      :class="{ 'field-focused!': isOpen }"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
       :aria-label="name && (model ? `${name}: ${displayLabel}` : name)"
@@ -251,6 +253,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
       :icon="CalendarDays"
       icon-placement="trailing"
       icon-classes="ml-auto shrink-0 text-on-ghost-muted"
+      :aria-describedby="describedBy"
       v-bind="$attrs"
       @pointerdown.stop
       @click="toggle"
@@ -326,7 +329,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
               <span
                 v-for="(w, i) in weekdays"
                 :key="i"
-                class="pb-1 text-xs font-medium text-on-ghost-muted"
+                class="pb-1 type-caption font-medium"
                 >{{ w }}</span
               >
             </div>
@@ -367,7 +370,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
                         :aria-label="d.name"
                         :aria-selected="d.key === model"
                         :aria-current="d.key === todayKey ? 'date' : undefined"
-                        class="group grid size-full place-items-center cursor-pointer outline-none disabled:cursor-not-allowed"
+                        class="group grid size-full place-items-center outline-none disabled:cursor-not-allowed"
                         @click="select(d.key)"
                       >
                         <span

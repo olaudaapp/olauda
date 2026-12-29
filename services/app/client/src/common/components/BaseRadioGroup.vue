@@ -35,7 +35,7 @@ function select(value: T) {
 
 <template>
   <fieldset class="flex flex-col w-full" :disabled="disabled">
-    <legend class="block text-on-ghost-muted text-sm mb-1.5">
+    <legend class="block type-secondary mb-1.5">
       {{ label }}
     </legend>
     <div class="@container">
@@ -43,7 +43,7 @@ function select(value: T) {
         <label
           v-for="option in options"
           :key="option.value"
-          class="relative flex h-9 items-center justify-center rounded-full px-4 text-sm font-medium select-none transition-hover touch-target after:min-h-12 after:min-w-12 has-focus-visible:focus-outline @md:min-w-14"
+          class="relative flex h-9 items-center justify-center rounded-full px-4 text-sm font-medium select-none transition-hover touch-target has-focus-visible:focus-outline @md:min-w-14"
           :class="[
             modelValue === option.value
               ? ['bg-action text-on-action', !disabled && 'cursor-default']

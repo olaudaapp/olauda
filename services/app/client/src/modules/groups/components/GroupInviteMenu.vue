@@ -32,7 +32,6 @@ function remove() {
 <template>
   <div ref="triggerRef" class="shrink-0">
     <BaseButton
-      type="button"
       :icon="Ellipsis"
       :aria-label="t('common.actions.more')"
       :aria-expanded="isOpen"
@@ -44,8 +43,7 @@ function remove() {
         ref="menuComponentRef"
         :open="isOpen"
         :title="title"
-        :class="!isMobile ? 'fixed! min-w-45' : ''"
-        :style="!isMobile ? menuStyles : undefined"
+        :style="menuStyles"
         @close="close"
       >
         <BaseMenuButton v-if="otherLinks" :icon="Link2" @click="showOtherLinks">

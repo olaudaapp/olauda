@@ -926,39 +926,31 @@ const isEmptyScheduleDay = (day: number, week: number) =>
 
 <template>
   <BaseSplitView :detail-key="detailKey" narrow-pane="detail">
-    <div class="flex flex-1 flex-col px-4 pb-4">
+    <div class="page-body">
       <!-- The root fills the screen down to its bottom, which a swipe pages from,
          and starts right below the header on phones. Kept as the sole root
          node (no comments beside it) so BasePageStack's transition animates it
          when opening a lesson. -->
 
       <AppPageActions v-slot="{ size, docked }">
-        <BaseTooltip
+        <BaseIconButton
           v-if="!showsMonths"
-          :content="t('schedule.actions.show_months')"
+          :label="t('schedule.actions.show_months')"
           placement="top"
-        >
-          <BaseButton
-            variant="glass"
-            :size="size"
-            :aria-label="t('schedule.actions.show_months')"
-            :icon="CalendarRange"
-            @click="openMonths"
-          />
-        </BaseTooltip>
-        <BaseTooltip
+          variant="glass"
+          :size="size"
+          :icon="CalendarRange"
+          @click="openMonths"
+        />
+        <BaseIconButton
           v-if="showsMonths && daysOffRoute"
-          :content="t('schedule.days_off.title')"
+          :label="t('schedule.days_off.title')"
           placement="top"
-        >
-          <BaseButton
-            variant="glass"
-            :size="size"
-            :aria-label="t('schedule.days_off.title')"
-            :icon="CalendarOff"
-            @click="router.push(daysOffRoute)"
-          />
-        </BaseTooltip>
+          variant="glass"
+          :size="size"
+          :icon="CalendarOff"
+          @click="router.push(daysOffRoute)"
+        />
         <!-- Beside the tab bar, there is no room for its name. -->
         <BaseTooltip
           v-if="showsMonths"
@@ -1017,7 +1009,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
         ref="dayView"
         class="flex flex-1 flex-col"
         :class="{
-          'isolate bg-canvas shadow-[0_0_0_--spacing(4)_var(--color-canvas)] **:data-day-picker:invisible':
+          'isolate bg-canvas ring-16 ring-canvas **:data-day-picker:invisible':
             isZooming,
         }"
       >

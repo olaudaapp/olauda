@@ -79,68 +79,53 @@ async function confirmDeleteGroup() {
       v-if="!canEditConfiguration"
       class="text-center text-base text-on-ghost-muted"
     >
-      <p class="m-0">{{ t('groups.settings.no_permission') }}</p>
+      <p>{{ t('groups.settings.no_permission') }}</p>
     </div>
 
-    <div class="flex flex-col -mx-6">
+    <div class="list-bleed">
       <BaseList
+        :icon="GraduationCap"
+        :label="t('groups.settings.type.title')"
+        :value="t(`groups.settings.type.options.${activeGroupType}.value`)"
         :to="{
           name: 'group-admin',
           params: { groupId, tab: 'general', subTab: 'type' },
         }"
-      >
-        <template #icon>
-          <GraduationCap :size="20" :stroke-width="1.8" />
-        </template>
-        <template #label>{{ t('groups.settings.type.title') }}</template>
-        <template #value>{{
-          t(`groups.settings.type.options.${activeGroupType}.value`)
-        }}</template>
-      </BaseList>
+      />
 
       <BaseList
+        :icon="Globe"
+        :label="t('groups.settings.region.title')"
+        :value="regionName"
         :separator="false"
         :to="{
           name: 'group-admin',
           params: { groupId, tab: 'general', subTab: 'region' },
         }"
-      >
-        <template #icon>
-          <Globe :size="20" :stroke-width="1.8" />
-        </template>
-        <template #label>{{ t('groups.settings.region.title') }}</template>
-        <template #value>{{ regionName }}</template>
-      </BaseList>
+      />
     </div>
 
-    <section class="flex flex-col">
-      <h3 class="mb-2">{{ t('account.ai_processing.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted mt-0">
-        {{ t('groups.settings.ai_processing.description') }}
-      </p>
-      <div class="flex flex-col -mx-6">
+    <BaseSection
+      :title="t('account.ai_processing.title')"
+      :description="t('groups.settings.ai_processing.description')"
+    >
+      <div class="list-bleed">
         <BaseList
+          :label="t('account.ai_processing.label')"
           toggle
           :separator="false"
           :checked="usesAiProcessing(groupId)"
           :disabled="!canEditConfiguration || savingAiProcessing"
           @update:checked="void saveAiProcessing($event)"
-        >
-          <template #label>
-            {{ t('account.ai_processing.label') }}
-          </template>
-        </BaseList>
+        />
       </div>
-    </section>
+    </BaseSection>
 
-    <div v-if="hasOwnerRights">
-      <h3 class="mb-2">
-        {{ t('common.danger_zone') }}
-      </h3>
-      <p class="text-sm/relaxed mt-0">
-        {{ t('groups.settings.danger_zone') }}
-      </p>
-
+    <BaseSection
+      v-if="hasOwnerRights"
+      :title="t('common.danger_zone')"
+      :description="t('groups.settings.danger_zone')"
+    >
       <BaseButton form variant="danger" @click="deleteModalOpen = true">
         {{ t('groups.actions.delete') }}
       </BaseButton>
@@ -152,6 +137,6 @@ async function confirmDeleteGroup() {
         @cancel="deleteModalOpen = false"
         @confirm="confirmDeleteGroup"
       />
-    </div>
+    </BaseSection>
   </div>
 </template>

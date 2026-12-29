@@ -156,7 +156,7 @@ function onDayClick(day: number, event: MouseEvent) {
       <ScheduleDayHeader
         :key="page"
         :class="{
-          'sticky top-(--schedule-sticky-top) z-(--z-docked)': stickyHeader,
+          'sticky top-(--schedule-sticky-top) z-docked': stickyHeader,
           'bg-canvas': stickyHeader && !isScrolled,
         }"
         :grid-column="2"

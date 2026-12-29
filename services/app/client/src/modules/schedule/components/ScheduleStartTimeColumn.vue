@@ -40,7 +40,7 @@ const { t } = useI18n();
     :type="clickable ? 'button' : undefined"
     :tabindex="clickable ? -1 : undefined"
     :title="clickable ? t('schedule.actions.edit_times') : undefined"
-    class="flex flex-col justify-center items-center bg-transparent text-sm text-on-ghost-muted h-full whitespace-nowrap [grid-column:1]"
+    class="flex flex-col justify-center items-center bg-transparent type-secondary h-full whitespace-nowrap [grid-column:1]"
     :class="{
       'min-h-14.5': row.kind === 'lesson',
       '-mt-4': row.kind === 'lesson' && row.joinsPrevious,
@@ -65,7 +65,7 @@ const { t } = useI18n();
       v-else-if="row.gridRow === nowLabel?.gridRow && nowLabel.toggleable"
       type="button"
       :aria-label="`${nowLabel.text ?? row.startTime}, ${t('schedule.actions.toggle_time_display')}`"
-      class="min-w-11 text-center text-xs font-medium tabular-nums text-accent transition-colors duration-300 cursor-pointer touch-target after:min-w-11 after:min-h-11"
+      class="min-w-11 text-center text-xs font-medium tabular-nums text-accent transition-colors duration-300 touch-target after:min-w-11 after:min-h-11"
       @click="emit('toggle-now-time')"
     >
       {{ nowLabel.text ?? row.startTime }}

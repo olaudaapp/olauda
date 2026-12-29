@@ -44,7 +44,7 @@ const { t, locale } = useI18n();
 
 // The second series is dashed as well, so the two never rely on colour alone.
 const SERIES_STYLES = [
-  { color: 'text-accent', dashed: false },
+  { color: 'text-chart', dashed: false },
   { color: 'text-chart-strong', dashed: true },
 ] as const;
 const styleOf = (index: number) => SERIES_STYLES[index % SERIES_STYLES.length]!;
@@ -104,7 +104,7 @@ function segmentsOf(points: readonly MetricPoint[]) {
 const coordinates = (run: [number, number][]) =>
   run.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L');
 
-// Drawn in reverse so the first series, the one in the accent colour, stays on top.
+// Drawn in reverse so the first series, the one in the main colour, stays on top.
 const paths = computed(() =>
   props.series
     .map(({ points }, i) => {
@@ -317,10 +317,11 @@ function anchorOf(index: number) {
             preserveAspectRatio="none"
           >
             <g v-for="path in paths" :key="path.color" :class="path.color">
-              <path :d="path.area" class="fill-current/10" />
+              <path :d="path.area" class="fill-chart-area" />
               <path
                 :d="path.line"
-                class="fill-none stroke-current stroke-[1.5]"
+                class="fill-none stroke-current"
+                stroke-width="1.5"
                 :stroke-dasharray="path.dashed ? '4 3' : undefined"
                 stroke-linejoin="round"
                 vector-effect="non-scaling-stroke"
@@ -330,7 +331,7 @@ function anchorOf(index: number) {
 
           <template v-if="activeLeft !== null">
             <div
-              class="absolute inset-y-0 w-px bg-ghost-border"
+              class="absolute inset-y-0 w-px bg-chart-grid"
               :style="{ left: activeLeft }"
             />
             <template v-for="sample in activeSamples" :key="sample.label">
@@ -345,7 +346,7 @@ function anchorOf(index: number) {
         </div>
 
         <template #axis>
-          <div class="relative h-4 text-xs text-on-ghost-muted">
+          <div class="relative h-4 type-caption">
             <span
               v-for="tick in ticks"
               :key="tick.timestamp"

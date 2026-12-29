@@ -73,7 +73,7 @@ const tooltipStyles = computed<CSSProperties>(() =>
     ? {
         ...floatingStyles.value,
         transition:
-          'opacity 100ms ease-out, transform var(--duration-tooltip-trail) var(--ease-tooltip-trail)',
+          'opacity 100ms ease-out, transform var(--transition-duration-tooltip-trail) var(--ease-split-list)',
       }
     : floatingStyles.value,
 );
@@ -83,16 +83,11 @@ const tooltipStyles = computed<CSSProperties>(() =>
      assistive technology rather than read twice. -->
 <template>
   <Teleport to="body">
-    <Transition
-      enter-active-class="transition-opacity duration-100 ease-out motion-reduce:transition-none"
-      leave-active-class="transition-opacity duration-100 ease-in motion-reduce:transition-none"
-      enter-from-class="opacity-0"
-      leave-to-class="opacity-0"
-    >
+    <Transition name="fade">
       <div
         v-if="anchor"
         ref="tooltip"
-        class="z-(--z-tooltip) pointer-events-none rounded-lg border border-ghost-border bg-surface px-2.5 py-1.5 text-xs shadow-menu tabular-nums whitespace-nowrap"
+        class="z-tooltip pointer-events-none rounded-lg surface-floating px-2.5 py-1.5 text-xs tabular-nums whitespace-nowrap"
         :class="{ invisible: !isPositioned }"
         :style="tooltipStyles"
         aria-hidden="true"

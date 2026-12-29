@@ -39,7 +39,7 @@ const bars: (HTMLElement | null)[] = [];
 const stacked = computed(() =>
   props.series.map((s) => ({
     ...s,
-    color: s.color ?? 'bg-accent',
+    color: s.color ?? 'bg-chart',
     total: s.values.reduce((sum, value) => sum + value, 0),
   })),
 );
@@ -138,7 +138,7 @@ function anchorOf(index: number) {
               class="w-full flex flex-col-reverse"
               :class="
                 dayTotals[i]
-                  ? 'rounded-t overflow-hidden min-h-1'
+                  ? 'rounded-t-sm overflow-hidden min-h-1'
                   : ['h-px', stacked.at(-1)?.color]
               "
               :style="
@@ -160,7 +160,7 @@ function anchorOf(index: number) {
         </div>
 
         <template #axis>
-          <div class="flex justify-between text-xs text-on-ghost-muted">
+          <div class="flex justify-between type-caption">
             <span>{{ days.length ? formatDay(days[0]!) : '' }}</span>
             <span>{{ days.length ? formatDay(days.at(-1)!) : '' }}</span>
           </div>

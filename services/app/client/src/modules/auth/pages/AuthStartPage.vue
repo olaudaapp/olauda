@@ -24,7 +24,7 @@ async function open(choice: 'sign-in' | 'sign-up'): Promise<void> {
   <div v-if="isNativeApp" class="flex w-full max-w-105 flex-col gap-2">
     <div class="text-center mb-8">
       <h1 class="text-center">{{ t('auth.sign_in.title') }}</h1>
-      <p class="text-sm text-on-ghost-muted mt-2">
+      <p class="type-secondary mt-2">
         {{ t('auth.sign_in.description') }}
       </p>
     </div>
@@ -32,7 +32,6 @@ async function open(choice: 'sign-in' | 'sign-up'): Promise<void> {
     <!-- TODO: Sign in with Apple, which App Store review requires next to
          Google, comes later and goes here. -->
     <BaseButton
-      type="button"
       variant="action"
       class="w-full justify-center"
       :loading="opening === 'sign-in'"
@@ -41,7 +40,6 @@ async function open(choice: 'sign-in' | 'sign-up'): Promise<void> {
       {{ t('auth.actions.sign_in') }}
     </BaseButton>
     <BaseButton
-      type="button"
       surface
       variant="ghost"
       class="w-full justify-center"
@@ -52,5 +50,5 @@ async function open(choice: 'sign-in' | 'sign-up'): Promise<void> {
     </BaseButton>
   </div>
 
-  <BaseSpinner v-else on="ghost" size="40px" />
+  <BaseSpinner v-else size="40px" />
 </template>

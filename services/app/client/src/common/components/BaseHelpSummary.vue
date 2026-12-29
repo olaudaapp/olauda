@@ -15,7 +15,7 @@ const isModalOpen = ref(false);
 </script>
 
 <template>
-  <p class="text-on-ghost-muted">
+  <p>
     {{ description }}
     <BaseLink inline @click="isModalOpen = true">
       {{ t('common.actions.learn_more') }}

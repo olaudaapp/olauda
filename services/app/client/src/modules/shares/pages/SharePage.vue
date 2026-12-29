@@ -183,22 +183,25 @@ function leave() {
 <!-- What someone outside the group sees of a task or note that was shared with
      them, and how they get in. -->
 <template>
-  <BaseEmptyState v-if="share === null" :primary-action="leave">
+  <BaseEmptyState
+    v-if="share === null"
+    :message="t('shares.closed.description')"
+    :primary-label="leaveLabel"
+    :primary-action="leave"
+  >
     {{ t('shares.closed.title') }}
-    <template #message>{{ t('shares.closed.description') }}</template>
-    <template #primary-action-label>{{ leaveLabel }}</template>
   </BaseEmptyState>
 
   <div
     v-else
-    class="flex w-full max-w-120 flex-col max-md:self-stretch"
+    class="flex w-full max-w-form flex-col max-md:self-stretch"
     :aria-busy="isLoading"
   >
     <div v-if="share && !isLoading" class="flex flex-1 flex-col gap-12">
       <div class="flex flex-col gap-6 animate-enter max-md:flex-1">
         <ShareTask v-if="share.content.kind === 'task'" :task="share.content" />
         <ShareNote v-else :note="share.content" />
-        <p v-if="share.content.fileCount" class="m-0 flex items-center gap-2">
+        <p v-if="share.content.fileCount" class="flex items-center gap-2">
           <Paperclip :size="18" class="shrink-0" />
           {{ t('shares.files', share.content.fileCount) }}
         </p>
@@ -226,10 +229,10 @@ function leave() {
           :size="10"
         />
         <div class="min-w-0" aria-live="polite">
-          <div class="truncate text-base/5 font-semibold text-on-ghost">
+          <div class="truncate type-item">
             {{ share.groupName }}
           </div>
-          <div class="text-sm text-pretty text-on-ghost-muted">
+          <div class="type-secondary text-pretty">
             <template v-if="joining === 'waiting'">{{
               t('groups.join_request.waiting.description')
             }}</template>

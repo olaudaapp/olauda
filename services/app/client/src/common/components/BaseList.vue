@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, useSlots, watch, type CSSProperties } from 'vue';
+import { computed, nextTick, useSlots, watch, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
 import { ChevronRight, ChevronsUpDown } from '@lucide/vue';
@@ -17,6 +17,11 @@ const { t } = useI18n();
  */
 const props = withDefaults(
   defineProps<{
+    /** What a slot of the same name can also hold in richer form. */
+    icon?: Component;
+    label?: string;
+    desc?: string;
+    value?: string;
     disabled?: boolean;
     readonly?: boolean;
     separator?: boolean;
@@ -26,7 +31,7 @@ const props = withDefaults(
     /** Only used with `select`. */
     options?: UnitOption[];
     modelValue?: string | null;
-    /** Mobile sheet title of the select menu. */
+    /** Mobile sheet title of the select menu; defaults to the label. */
     title?: string;
     /** Only used with `toggle`. */
     checked?: boolean;
@@ -37,6 +42,10 @@ const props = withDefaults(
     iconWidth?: number;
   }>(),
   {
+    icon: undefined,
+    label: undefined,
+    desc: undefined,
+    value: undefined,
     disabled: false,
     readonly: false,
     separator: true,
@@ -45,15 +54,19 @@ const props = withDefaults(
     toggle: false,
     options: () => [],
     modelValue: null,
+    title: undefined,
     checked: false,
     iconWidth: undefined,
   },
 );
 
 const slots = useSlots();
-/** Called while rendering, as slots are not reactive. */
+// Called while rendering, as slots are not reactive.
+const hasIcon = () => !!(props.icon || slots.icon);
+const hasDesc = () => !!(props.desc || slots.desc);
+const hasValue = () => !!(props.value || slots.value);
 const iconWidthStyle = () => ({
-  '--icon-width': `calc(var(--spacing) * ${props.iconWidth ?? (slots.desc ? 10 : 5)})`,
+  '--icon-width': `calc(var(--spacing) * ${props.iconWidth ?? (hasDesc() ? 10 : 5)})`,
 });
 
 const emit = defineEmits<{
@@ -69,10 +82,6 @@ const {
   toggle: toggleMenu,
   close,
 } = useFloatingMenu({ placement: 'bottom-end', offset: 4 });
-
-const selectMenuStyles = computed<CSSProperties>(() => ({
-  ...menuStyles.value,
-}));
 
 const selectedOption = computed(() =>
   props.options.find(({ value }) => value === props.modelValue),
@@ -120,10 +129,8 @@ function selectOption(value: string) {
     :style="iconWidthStyle()"
     class="relative group flex items-center w-full px-[var(--list-inset,--spacing(6))] py-3 md:py-3.5 md:rounded-2xl bg-transparent text-left"
     :class="[
-      readonly
-        ? ''
-        : 'cursor-pointer transition-hover hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press disabled:opacity-50',
-      $slots.icon ? 'gap-4' : 'gap-2',
+      readonly ? '' : 'cursor-pointer hover-fill disabled:opacity-50',
+      hasIcon() ? 'gap-4' : 'gap-2',
       { 'bg-ghost-hover': select && !readonly && isOpen },
     ]"
     :disabled="readonly || to ? undefined : disabled"
@@ -135,25 +142,25 @@ function selectOption(value: string) {
     @click="handleClick"
   >
     <span
-      v-if="$slots.icon"
-      class="flex shrink-0 items-center justify-center w-(--icon-width)"
-      :class="$slots.desc ? 'h-(--icon-width)' : 'h-5'"
+      v-if="hasIcon()"
+      class="flex w-(--icon-width) shrink-0 items-center justify-center"
+      :class="hasDesc() ? 'h-(--icon-width)' : 'h-5'"
     >
-      <slot name="icon"></slot>
+      <slot name="icon"><component :is="icon" :size="20" /></slot>
     </span>
 
     <span class="flex flex-col flex-1 gap-1 min-w-0">
       <span
         class="text-on-ghost text-base/5 wrap-break-word"
-        :class="$slots.desc ? 'font-semibold' : 'font-normal'"
+        :class="hasDesc() ? 'font-semibold' : 'font-normal'"
       >
-        <slot name="label"></slot>
+        <slot name="label">{{ label }}</slot>
       </span>
       <span
-        v-if="$slots.desc"
-        class="text-on-ghost-muted text-sm/4 font-normal"
+        v-if="hasDesc()"
+        class="text-sm/4 wrap-anywhere text-on-ghost-muted"
       >
-        <slot name="desc"></slot>
+        <slot name="desc">{{ desc }}</slot>
       </span>
     </span>
 
@@ -167,10 +174,10 @@ function selectOption(value: string) {
     </span>
 
     <span
-      v-else-if="$slots.value"
+      v-else-if="hasValue()"
       class="flex items-center gap-1 shrink-0 text-on-ghost-muted text-base/5"
     >
-      <slot name="value"></slot>
+      <slot name="value">{{ value }}</slot>
       <ChevronRight v-if="to && !readonly" :size="20" />
     </span>
 
@@ -195,7 +202,7 @@ function selectOption(value: string) {
     :style="iconWidthStyle()"
     class="separator mr-[var(--list-inset,--spacing(6))]"
     :class="
-      $slots.icon
+      hasIcon()
         ? 'ml-[calc(var(--list-inset,--spacing(6))+var(--icon-width)+--spacing(4))]'
         : 'ml-[var(--list-inset,--spacing(6))]'
     "
@@ -205,8 +212,8 @@ function selectOption(value: string) {
     <BaseMenu
       ref="menuComponentRef"
       :open="isOpen"
-      :title="title"
-      :style="selectMenuStyles"
+      :title="title ?? label"
+      :style="menuStyles"
       @close="close"
     >
       <BaseMenuButton

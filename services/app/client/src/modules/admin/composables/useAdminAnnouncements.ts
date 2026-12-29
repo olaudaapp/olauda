@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { AdminSystemAnnouncement } from '@/modules/admin/types';
@@ -13,7 +13,6 @@ import {
 } from '@/modules/admin/utils/adminQueries';
 
 export function useAdminAnnouncements() {
-  const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
   const { t } = useI18n();
@@ -42,9 +41,7 @@ export function useAdminAnnouncements() {
       ),
     onSuccess: () => invalidateSystemAnnouncements(queryClient),
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(error, t('admin.announcements.errors.delete')),
-      ),
+      toastError(error, t('admin.announcements.errors.delete')),
   });
 
   async function remove(announcement: AdminSystemAnnouncement) {

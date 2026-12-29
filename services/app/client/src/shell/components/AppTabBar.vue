@@ -1394,7 +1394,7 @@ useTabBarHeight(navRef);
   <div
     v-show="!isKeyboardOpen && (shownTab || hasActions || isBarLeaving)"
     ref="nav"
-    class="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-tab-bar) flex justify-center pt-2 pr-(--tab-bar-inset-right) pb-[max(--spacing(2),min(var(--tab-bar-margin),env(safe-area-inset-bottom)))] pl-(--tab-bar-inset-left) lg:hidden print:hidden"
+    class="pointer-events-none fixed inset-x-0 bottom-0 z-tab-bar flex justify-center pt-2 pr-(--tab-bar-inset-right) pb-[max(--spacing(2),min(var(--tab-bar-margin),env(safe-area-inset-bottom)))] pl-(--tab-bar-inset-left) lg:hidden print:hidden"
   >
     <div
       ref="dock"
@@ -1407,8 +1407,8 @@ useTabBarHeight(navRef);
     >
       <Transition
         :css="!growsFromAction && !actionToShrinkInto"
-        enter-active-class="transition-[translate,scale] duration-600 ease-(--ease-spring)"
-        leave-active-class="transition-[translate,scale] duration-250 ease-[cubic-bezier(0.5,0,1,1)]"
+        enter-active-class="transition-[translate,scale] duration-600 ease-spring"
+        leave-active-class="transition-[translate,scale] duration-250 ease-exit"
         enter-from-class="translate-y-[calc(100%+--spacing(6))] scale-90"
         leave-to-class="translate-y-[calc(100%+--spacing(6))] scale-90"
         @before-leave="isBarLeaving = true"
@@ -1473,7 +1473,7 @@ useTabBarHeight(navRef);
               v-for="tab in tabs"
               :key="tab.id"
               type="button"
-              class="relative h-full w-12 cursor-pointer touch-pan-y rounded-full text-on-ghost touch-target after:min-h-12 after:min-w-12"
+              class="relative h-full w-12 touch-pan-y rounded-full text-on-ghost touch-target"
               :aria-label="tab.label"
               :aria-current="tab.id === activeTab ? 'page' : undefined"
               @click="selectIcon(tab.id, $event)"
@@ -1490,7 +1490,6 @@ useTabBarHeight(navRef);
                   <component
                     :is="tabIcon(tab.icon)"
                     :size="24"
-                    :stroke-width="1.8"
                     aria-hidden="true"
                   />
                   <span
@@ -1507,7 +1506,7 @@ useTabBarHeight(navRef);
           <button
             ref="toggle"
             type="button"
-            class="absolute bottom-0 left-0 size-12 cursor-pointer touch-pan-y rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12"
+            class="absolute bottom-0 left-0 size-12 touch-pan-y rounded-full text-on-ghost hover-overlay touch-target"
             :class="
               isCollapsed && !collapsesToIcons
                 ? 'pointer-events-auto'
@@ -1529,7 +1528,6 @@ useTabBarHeight(navRef);
                 :is="tabIcon(activeIcon)"
                 v-else-if="activeIcon"
                 :size="24"
-                :stroke-width="1.8"
                 aria-hidden="true"
               />
             </span>

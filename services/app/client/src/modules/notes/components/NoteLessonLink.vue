@@ -32,7 +32,7 @@ const day = computed(() => formatDay(lessonDay(props), 'long'));
       scope="global"
       keypath="notes.lesson.from"
       tag="span"
-      class="truncate font-medium text-base/snug"
+      class="truncate font-medium text-base"
     >
       <template #day>
         <span class="font-semibold">{{ day }}</span>

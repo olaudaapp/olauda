@@ -30,7 +30,7 @@ defineEmits<{
         :key="item.id"
         role="option"
         :aria-selected="activeItem === item"
-        class="launcher-item flex-1 min-w-max flex flex-col items-center px-1.5 text-center text-on-ghost/80 cursor-pointer select-none"
+        class="launcher-item flex-1 min-w-max flex flex-col items-center px-1.5 text-center text-on-ghost select-none"
         @click="$emit('select', item)"
         @pointermove="
           $event.pointerType === 'mouse' &&
@@ -41,11 +41,9 @@ defineEmits<{
         <span
           class="launcher-icon size-11 rounded-full flex items-center justify-center"
         >
-          <component :is="item.icon" :size="22" :stroke-width="1.8" />
+          <component :is="item.icon" :size="22" />
         </span>
-        <span class="text-[0.8125rem]/5 tracking-tight font-medium">{{
-          item.label
-        }}</span>
+        <span class="mt-0.5 text-xs font-medium">{{ item.label }}</span>
       </div>
     </div>
   </div>
@@ -68,9 +66,6 @@ defineEmits<{
   transition:
     transform 310ms var(--ease-settle),
     background-color 100ms;
-}
-.launcher-item[aria-selected='true'] {
-  color: var(--color-on-ghost);
 }
 .launcher-item[aria-selected='true'] .launcher-icon {
   transform: translateY(-0.1875rem) scale(1.05);

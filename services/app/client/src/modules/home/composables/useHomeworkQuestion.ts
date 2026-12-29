@@ -15,8 +15,7 @@ import type {
   HomeworkQuestionDto,
   SuggestionsDto,
 } from '@/api/schema';
-import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { recapRoute } from '@/modules/recap/utils/routes';
@@ -50,7 +49,6 @@ export function useHomeworkQuestion(
   const router = useRouter();
   const userStore = useUserStore();
   const queryClient = useQueryClient();
-  const toast = useToast();
   const { t } = useI18n();
   const { canCreate } = useTaskPermissions(groupId);
   const taskFormModal = useTaskFormModal();
@@ -113,9 +111,7 @@ export function useHomeworkQuestion(
       if (context?.previous) {
         queryClient.setQueryData(queryKey, context.previous);
       }
-      toast.error(
-        apiErrorMessage(error, t('home.errors.answer_homework_question')),
-      );
+      toastError(error, t('home.errors.answer_homework_question'));
     },
     // The member may have had another lesson to ask about, and the answer
     // tells what is due in the next one.

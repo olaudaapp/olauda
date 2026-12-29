@@ -270,41 +270,41 @@ defineExpose({
   <div ref="rootEl" class="flex flex-col gap-4">
     <div>
       <h3>{{ place }}</h3>
-      <p class="m-0 text-sm text-on-ghost-muted">
-        <BaseNumericText :value="time" />
-      </p>
+      <BaseNumericText :value="time" class="type-secondary" />
     </div>
 
-    <BaseEmptyState v-if="subjectOptions.length === 0" :icon="Library">
+    <BaseEmptyState
+      v-if="subjectOptions.length === 0"
+      :message="t('schedule.editor.no_subjects.description')"
+      :icon="Library"
+    >
       {{ t('schedule.editor.no_subjects.title') }}
-      <template #message>{{
-        t('schedule.editor.no_subjects.description')
-      }}</template>
     </BaseEmptyState>
 
     <template v-else>
-      <BaseFormGroup id="lesson-subject">
-        <BaseLabel for="lesson-subject-select" required>{{
-          t('schedule.editor.fields.subject.label')
-        }}</BaseLabel>
+      <BaseFormGroup
+        id="lesson-subject-select"
+        :label="t('schedule.editor.fields.subject.label')"
+        :hint="
+          newSubjectName && !selectedSubject
+            ? t('schedule.editor.fields.subject.hint')
+            : undefined
+        "
+        required
+      >
         <BaseSelect
           id="lesson-subject-select"
           v-model="subjectOption"
           :options="subjectOptions"
-          classes="w-full"
         />
-        <p
-          v-if="newSubjectName && !selectedSubject"
-          class="m-0 mt-1 text-xs text-on-ghost-muted"
-        >
-          {{ t('schedule.editor.fields.subject.hint') }}
-        </p>
       </BaseFormGroup>
 
-      <BaseFormGroup v-if="isCustomSubject" id="lesson-custom-subject">
-        <BaseLabel for="lesson-custom-subject-input" required>{{
-          t('courses.subject.custom_name')
-        }}</BaseLabel>
+      <BaseFormGroup
+        v-if="isCustomSubject"
+        id="lesson-custom-subject-input"
+        :label="t('courses.subject.custom_name')"
+        required
+      >
         <BaseInput
           id="lesson-custom-subject-input"
           v-model="newSubject.customName.value"
@@ -312,25 +312,23 @@ defineExpose({
         />
       </BaseFormGroup>
 
-      <BaseFormGroup v-if="showsCourse" id="lesson-course">
-        <BaseLabel for="lesson-course-select">{{
-          t('schedule.editor.fields.course.label')
-        }}</BaseLabel>
+      <BaseFormGroup
+        v-if="showsCourse"
+        id="lesson-course-select"
+        :label="t('schedule.editor.fields.course.label')"
+        :hint="t('schedule.editor.fields.course.hint')"
+      >
         <BaseSelect
           id="lesson-course-select"
           v-model="courseId"
           :options="courseOptions"
-          classes="w-full"
         />
-        <span class="text-xs text-on-ghost-muted mt-1">
-          {{ t('schedule.editor.fields.course.hint') }}
-        </span>
       </BaseFormGroup>
 
-      <BaseFormGroup id="lesson-room">
-        <BaseLabel for="lesson-room-input">{{
-          t('schedule.editor.fields.room.label')
-        }}</BaseLabel>
+      <BaseFormGroup
+        id="lesson-room-input"
+        :label="t('schedule.editor.fields.room.label')"
+      >
         <BaseInput
           id="lesson-room-input"
           v-model="room"
@@ -346,7 +344,7 @@ defineExpose({
       />
 
       <div class="flex items-center justify-between gap-3">
-        <span class="text-sm text-on-ghost-muted">{{
+        <span class="type-secondary">{{
           t('schedule.editor.fields.duration')
         }}</span>
         <span class="flex items-center gap-3">

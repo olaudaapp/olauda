@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
@@ -67,7 +67,7 @@ export function useGroupMenuActions() {
       await router.push({ name: 'groups' });
       queryClient.removeQueries({ queryKey: groupKeys.group(group.id) });
     } catch (err) {
-      toast.error(apiErrorMessage(err, t('groups.errors.leave')));
+      toastError(err, t('groups.errors.leave'));
     } finally {
       pending.value = false;
     }

@@ -78,17 +78,10 @@ const charts = computed<MetricChart[]>(() => {
       @change="onRangeChange"
     />
 
-    <div
-      v-if="failed"
-      class="flex justify-center rounded-xl border border-ghost-border bg-surface p-6"
-    >
-      <BaseButton variant="ghost" @click="load">
-        {{ t('common.actions.retry') }}
-      </BaseButton>
-    </div>
-    <div v-else-if="!metrics" class="flex justify-center p-10">
-      <BaseSpinner on="ghost" size="24px" />
-    </div>
+    <BaseLoadError v-if="failed" @retry="load">
+      {{ t('admin.errors.load_stats') }}
+    </BaseLoadError>
+    <BaseLoading v-else-if="!metrics" />
     <div
       v-else
       class="flex flex-col gap-3 transition-opacity"

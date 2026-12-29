@@ -54,7 +54,7 @@ describe('shouldAnimatePageSlide', () => {
 describe('pageSlideClasses', () => {
   it('slides the entering page in over the leaving page when going forward', () => {
     const classes = pageSlideClasses('forward');
-    expect(classes.enterActive).toContain('z-(--z-base)');
+    expect(classes.enterActive).toContain('z-base ');
     expect(classes.enterActive).toContain('bg-canvas');
     expect(classes.enterFrom).toContain('translate-x-full');
     expect(classes.leaveActive).toContain('absolute!');
@@ -67,7 +67,7 @@ describe('pageSlideClasses', () => {
     expect(classes.enterActive).toContain('isolate');
     expect(classes.enterFrom).toContain('translate-x-(--page-push-shift)');
     expect(classes.leaveActive).toContain('absolute!');
-    expect(classes.leaveActive).toContain('z-(--z-base)');
+    expect(classes.leaveActive).toContain('z-base ');
     expect(classes.leaveActive).toContain('bg-canvas');
     expect(classes.leaveTo).toContain('translate-x-full');
   });

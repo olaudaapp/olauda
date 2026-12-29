@@ -1,7 +1,7 @@
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useToast } from '@/common/composables/useToast';
 import { everyGroupsSuggestions } from '@/modules/home/utils/suggestionQueries';
 
@@ -17,8 +17,7 @@ export function useSuggestionsReset() {
   const reset = useMutation({
     mutationFn: () => unwrap(api.DELETE('/user/suggestions')),
     onSuccess: () => toast(t('account.success.reset_suggestions')),
-    onError: (err) =>
-      toast.error(apiErrorMessage(err, t('account.errors.reset_suggestions'))),
+    onError: (err) => toastError(err, t('account.errors.reset_suggestions')),
     onSettled: () => queryClient.invalidateQueries(everyGroupsSuggestions),
   });
 

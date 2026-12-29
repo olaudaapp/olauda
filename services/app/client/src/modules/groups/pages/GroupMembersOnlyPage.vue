@@ -16,14 +16,12 @@ function goHome() {
 <!-- Shown for every page of a group the visitor is not in. -->
 <template>
   <BaseEmptyState
+    :message="t('groups.members_only.description')"
+    :primary-label="t('groups.actions.go_to_groups')"
     :icon="UsersRound"
     class="flex-1 px-4"
     :primary-action="goHome"
   >
     {{ t('groups.members_only.title') }}
-    <template #message>{{ t('groups.members_only.description') }}</template>
-    <template #primary-action-label>{{
-      t('groups.actions.go_to_groups')
-    }}</template>
   </BaseEmptyState>
 </template>

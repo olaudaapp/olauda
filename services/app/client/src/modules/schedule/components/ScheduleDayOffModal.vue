@@ -70,21 +70,20 @@ function submit() {
 
 <template>
   <BaseModal
+    :title="dayOff ? t('schedule.days_off.edit') : t('schedule.days_off.new')"
+    :submit-text="dayOff ? t('common.actions.save') : t('common.actions.add')"
     :open="open"
     :submit="submit"
     :loading="saving"
     :requirement="!!entered"
     @cancel="emit('cancel')"
   >
-    <template #title>
-      {{ dayOff ? t('schedule.days_off.edit') : t('schedule.days_off.new') }}
-    </template>
-
     <template #content>
-      <BaseFormGroup id="day-off-name">
-        <BaseLabel for="day-off-name" required>{{
-          t('schedule.days_off.fields.name.label')
-        }}</BaseLabel>
+      <BaseFormGroup
+        id="day-off-name"
+        :label="t('schedule.days_off.fields.name.label')"
+        required
+      >
         <BaseInput
           id="day-off-name"
           v-model="name"
@@ -93,11 +92,12 @@ function submit() {
         />
       </BaseFormGroup>
 
-      <div class="flex flex-col gap-4 sm:flex-row sm:gap-3">
-        <BaseFormGroup id="day-off-first" class="min-w-0">
-          <BaseLabel for="day-off-first" required>{{
-            t('schedule.days_off.fields.first_day')
-          }}</BaseLabel>
+      <div class="field-row">
+        <BaseFormGroup
+          id="day-off-first"
+          :label="t('schedule.days_off.fields.first_day')"
+          required
+        >
           <BaseDatePicker
             id="day-off-first"
             v-model="firstDay"
@@ -105,10 +105,11 @@ function submit() {
             :max="latestDay"
           />
         </BaseFormGroup>
-        <BaseFormGroup id="day-off-last" class="min-w-0">
-          <BaseLabel for="day-off-last" required>{{
-            t('schedule.days_off.fields.last_day')
-          }}</BaseLabel>
+        <BaseFormGroup
+          id="day-off-last"
+          :label="t('schedule.days_off.fields.last_day')"
+          required
+        >
           <BaseDatePicker
             id="day-off-last"
             v-model="lastDay"
@@ -129,10 +130,6 @@ function submit() {
       >
         {{ t('common.actions.delete') }}
       </BaseButton>
-    </template>
-
-    <template #action-text>
-      {{ dayOff ? t('common.actions.save') : t('common.actions.add') }}
     </template>
   </BaseModal>
 </template>

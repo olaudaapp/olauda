@@ -22,23 +22,17 @@ const localeOptions: UnitOption[] = [
 
 <template>
   <div class="flex flex-col gap-8">
-    <section class="flex flex-col gap-2">
-      <h3>{{ t('account.settings.language') }}</h3>
-
-      <div class="flex flex-col -mx-6">
+    <BaseSection :title="t('account.settings.language')">
+      <div class="list-bleed">
         <BaseList
+          :label="t('account.settings.language')"
           select
           :separator="false"
           :model-value="currentLanguage"
           :options="localeOptions"
-          :title="t('account.settings.language')"
           @update:model-value="changeLanguage"
-        >
-          <template #label>
-            {{ t('account.settings.language') }}
-          </template>
-        </BaseList>
+        />
       </div>
-    </section>
+    </BaseSection>
   </div>
 </template>

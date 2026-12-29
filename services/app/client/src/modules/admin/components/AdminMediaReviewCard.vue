@@ -30,7 +30,7 @@ const file = computed(() => props.report.itemAttachments[0]);
       :href="downloadUrl(file)"
       target="_blank"
       rel="noopener noreferrer"
-      class="block aspect-square overflow-hidden rounded-xl bg-black/[0.12]"
+      class="block aspect-square overflow-hidden rounded-xl bg-ghost-hover"
     >
       <img
         v-if="file.kind === 'image'"
@@ -43,7 +43,7 @@ const file = computed(() => props.report.itemAttachments[0]);
     </a>
     <p
       v-else
-      class="flex aspect-square items-center justify-center rounded-xl bg-black/[0.12] p-4 text-center text-sm text-on-ghost-muted"
+      class="flex aspect-square items-center justify-center rounded-xl bg-ghost-hover p-4 text-center type-secondary"
     >
       {{ t('admin.media_review.file_gone') }}
     </p>
@@ -60,7 +60,7 @@ const file = computed(() => props.report.itemAttachments[0]);
       <footer
         class="flex flex-col gap-2 pt-2 mt-2 border-t border-ghost-border text-base"
       >
-        <div class="text-sm text-on-ghost-muted">
+        <div class="type-secondary">
           {{
             t('admin.reports.automatic_from', {
               date: fmtDate(report.reportedAt),

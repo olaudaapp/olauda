@@ -69,8 +69,6 @@ async function onSubmit() {
         spellcheck="false"
         :placeholder="t('admin.network_blocks.fields.network.placeholder')"
         :aria-label="t('admin.network_blocks.fields.network.label')"
-        :aria-invalid="error ? true : undefined"
-        :aria-describedby="error ? 'network-block-input-error' : undefined"
       />
     </BaseFormGroup>
     <div class="sm:w-44">

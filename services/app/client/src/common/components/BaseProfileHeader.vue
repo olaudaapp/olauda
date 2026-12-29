@@ -83,7 +83,7 @@ async function save() {
          and scale shrink along one curve, so the receding picture never
          overlaps the name sliding after it. -->
     <div
-      class="relative flex-shrink-0 w-24 mr-6 origin-left transition-[width,margin,scale,opacity,filter] duration-(--duration-inline-edit) ease-(--ease-settle)"
+      class="relative shrink-0 w-24 mr-6 origin-left transition-[width,margin,scale,opacity,filter] duration-inline-edit ease-settle"
       :class="{
         'max-md:w-0 max-md:mr-0 max-md:scale-0 max-md:opacity-0 max-md:blur-xl':
           editing,
@@ -106,7 +106,7 @@ async function save() {
          their own beside it, or on phones a row below it that opens smoothly,
          so they never push anything after they appear. -->
     <div
-      class="relative flex-1 min-w-0 grid md:grid-cols-[minmax(0,1fr)_auto] items-start md:gap-x-2 max-md:transition-[grid-template-rows] max-md:duration-(--duration-inline-edit) max-md:ease-(--ease-settle)"
+      class="relative flex-1 min-w-0 grid md:grid-cols-[minmax(0,1fr)_auto] items-start md:gap-x-2 max-md:transition-[grid-template-rows] max-md:duration-inline-edit max-md:ease-settle"
       :class="
         editing ? 'max-md:grid-rows-[auto_1fr]' : 'max-md:grid-rows-[auto_0fr]'
       "
@@ -138,9 +138,9 @@ async function save() {
               @keydown.esc.stop="cancelEditing"
             />
             <Transition
-              enter-active-class="transition-[scale] duration-(--duration-inline-edit) ease-(--ease-settle)"
+              enter-active-class="transition-[scale] duration-inline-edit ease-settle"
               enter-from-class="scale-x-0"
-              leave-active-class="transition-[opacity] duration-(--duration-focus) ease-(--ease-focus)"
+              leave-active-class="transition-[opacity] duration-focus ease-focus"
               leave-to-class="opacity-0"
             >
               <span
@@ -149,7 +149,7 @@ async function save() {
                 aria-hidden="true"
               >
                 <span
-                  class="block size-full rounded-full bg-ghost-border transition-colors duration-(--duration-focus) ease-(--ease-focus) group-focus-within/name:bg-focus"
+                  class="block size-full rounded-full bg-ghost-border transition-colors duration-focus ease-focus group-focus-within/name:bg-focus"
                 />
               </span>
             </Transition>
@@ -157,9 +157,9 @@ async function save() {
 
           <Transition
             v-if="editable"
-            enter-active-class="transition-[opacity,scale,filter] duration-(--duration-inline-edit) ease-(--ease-spring)"
+            enter-active-class="transition-[opacity,scale,filter] duration-inline-edit ease-spring"
             enter-from-class="opacity-0 scale-75 blur-xs"
-            leave-active-class="pointer-events-none transition-[opacity,scale,filter] duration-(--duration-focus) ease-(--ease-focus)"
+            leave-active-class="pointer-events-none transition-[opacity,scale,filter] duration-focus ease-focus"
             leave-to-class="opacity-0 scale-75 blur-xs"
           >
             <BaseTooltip v-if="!editing" :content="t('common.actions.edit')">
@@ -181,9 +181,9 @@ async function save() {
            twice. Below it, their row closes as they fade. -->
       <Transition
         v-if="editable"
-        enter-active-class="transition-[opacity,scale,filter] duration-(--duration-inline-edit) ease-(--ease-spring)"
+        enter-active-class="transition-[opacity,scale,filter] duration-inline-edit ease-spring"
         enter-from-class="opacity-0 scale-90 blur-xs"
-        leave-active-class="pointer-events-none md:absolute md:top-0 md:right-0 transition-[opacity,scale,filter] duration-(--duration-focus) ease-(--ease-focus)"
+        leave-active-class="pointer-events-none md:absolute md:top-0 md:right-0 transition-[opacity,scale,filter] duration-focus ease-focus"
         leave-to-class="opacity-0 scale-90 blur-xs"
       >
         <!-- The spacing sits inside, so the closed row is truly empty. -->

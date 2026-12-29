@@ -38,7 +38,7 @@ import {
   isValidTaskType,
   typesForCategory,
 } from '@/modules/tasks/utils/taskTypes';
-import { collapseHeight, collapseTransition } from '@/common/utils/collapse';
+import { collapseTransition } from '@/common/utils/collapse';
 
 const TaskDetailPage = defineAsyncComponent(
   () => import('./TaskDetailPage.vue'),
@@ -228,12 +228,6 @@ const showFilterAction = computed(
 // of view.
 const SKELETON_COUNT = 30;
 
-// Stays in the flow while it folds away, so the rows below follow it up.
-function collapseLeavingRow(el: Element, done: () => void) {
-  if (!useListTransitions.value) done();
-  else collapseHeight(el as HTMLElement, done);
-}
-
 // A heading that becomes the first sheds its spacing in step with the section
 // collapsing above it, so the rows below move up along one curve. Off while
 // the list swaps wholesale, as between tabs, where nothing collapses.
@@ -285,24 +279,21 @@ onDeactivated(settleCardEntrance);
         <!-- Docked there is no room for the label, and a tooltip never opens on
            a touch device, so the active state has to read from the button
            itself: an action-coloured pill fills it while a filter is on. -->
-        <BaseTooltip
+        <BaseIconButton
           v-if="showFilterAction"
-          :content="t('tasks.filters.title')"
+          :label="t('tasks.filters.title')"
+          :state-label="
+            hasActiveFilters
+              ? t('tasks.filters.title_active')
+              : t('tasks.filters.title')
+          "
           placement="top"
-        >
-          <BaseButton
-            variant="glass"
-            :highlighted="hasActiveFilters"
-            :size="size"
-            :aria-label="
-              hasActiveFilters
-                ? t('tasks.filters.title_active')
-                : t('tasks.filters.title')
-            "
-            :icon="ListFilter"
-            @click="showFilterModal = true"
-          />
-        </BaseTooltip>
+          variant="glass"
+          :highlighted="hasActiveFilters"
+          :size="size"
+          :icon="ListFilter"
+          @click="showFilterModal = true"
+        />
         <!-- Whoever looks through what is over may have missed it. -->
         <BaseButton
           v-if="showOldEntries"
@@ -316,7 +307,7 @@ onDeactivated(settleCardEntrance);
 
       <div
         v-if="showFilterControls"
-        class="mx-auto mb-4 flex w-full max-w-192 items-start gap-1"
+        class="mx-auto mb-4 flex w-full max-w-page items-start gap-1"
       >
         <TaskQuickFilters
           v-model:category="selectedCategory"
@@ -356,21 +347,21 @@ onDeactivated(settleCardEntrance);
       <TaskDaltonBanner
         :show="showDaltonBanner"
         :time="daltonTime"
-        class="w-full max-w-192 mx-auto"
+        class="w-full max-w-page mx-auto"
         @dismiss="dismissDaltonBanner"
         @show-tasks="showDaltonTasks"
       />
 
       <CoursePersonalizedViewNotice
         :show="showPersonalizedNotice"
-        class="w-full max-w-192 mx-auto"
+        class="w-full max-w-page mx-auto"
         :class="{ 'mt-3': showDaltonBanner }"
         @dismiss="personalizedNotice.dismiss"
       />
 
       <!-- Opens up and tightens in step with the banners above it. -->
       <div
-        class="relative flex w-full max-w-192 flex-1 flex-col gap-3 mx-auto transition-[margin-top] duration-500 ease-(--ease-settle)"
+        class="relative page-column gap-3 transition-[margin-top] duration-500 ease-settle"
         :class="listSpacing"
       >
         <!-- Fills the space left below the header without making the page
@@ -382,13 +373,11 @@ onDeactivated(settleCardEntrance);
           class="grow basis-0 flex-wrap overflow-hidden"
         />
 
-        <TransitionGroup
+        <BaseCollapseList
           v-if="!showSkeleton && !listLoadError"
-          :css="useListTransitions"
-          name="task-list"
+          :animated="useListTransitions"
           tag="div"
-          class="flex flex-col relative max-md:-mx-4"
-          @leave="collapseLeavingRow"
+          class="relative flex flex-col max-md:-mx-4"
         >
           <!-- A heading or separator is its own row with its own key, so it
              folds away on its own when its task leaves or moves into another
@@ -408,7 +397,7 @@ onDeactivated(settleCardEntrance);
             </h3>
             <div
               v-else-if="row.kind === 'separator'"
-              class="separator ml-12 mr-4 md:ml-11 md:mr-3"
+              class="separator-task"
               :class="{ 'animate-enter': isCardEntering(row.taskId) }"
             ></div>
             <TaskCard
@@ -438,37 +427,29 @@ onDeactivated(settleCardEntrance);
               @animationend="handleCardAnimationEnd($event, row.task.id)"
             />
           </template>
-        </TransitionGroup>
+        </BaseCollapseList>
 
         <BaseEmptyState
           v-if="!loading && listLoadError"
+          :message="t('common.errors.check_connection')"
+          :primary-label="t('common.actions.retry')"
           class="flex-1"
           :primary-action="() => void reloadList()"
         >
           {{ t('tasks.errors.load') }}
-          <template #message>{{
-            t('common.errors.check_connection')
-          }}</template>
-          <template #primary-action-label>{{
-            t('common.actions.retry')
-          }}</template>
         </BaseEmptyState>
 
         <BaseEmptyState
           v-else-if="!loading && !visibleItems.length"
+          :message="emptyListMessage"
+          :primary-label="t('tasks.actions.create')"
+          :secondary-label="t('tasks.actions.reset_filters')"
           class="flex-1"
           :icon="ListTodo"
           :primary-action="canCreate ? openCreateForm : undefined"
           :secondary-action="hasActiveFilters ? resetFilters : undefined"
         >
           {{ t('tasks.empty.title') }}
-          <template #message>{{ emptyListMessage }}</template>
-          <template #primary-action-label>{{
-            t('tasks.actions.create')
-          }}</template>
-          <template #secondary-action-label>{{
-            t('tasks.actions.reset_filters')
-          }}</template>
         </BaseEmptyState>
 
         <!-- Replaced with every page: an observer only reports changes, and the
@@ -484,68 +465,47 @@ onDeactivated(settleCardEntrance);
       </div>
 
       <BaseModal
+        :title="t('tasks.filters.title')"
         :open="showFilterModal"
         sheet
         @cancel="showFilterModal = false"
       >
-        <template #title>
-          {{ t('tasks.filters.title') }}
-        </template>
-
         <template #content>
-          <div class="-mx-4 flex flex-col [--list-inset:--spacing(4)]">
+          <div class="list-bleed [--list-inset:--spacing(4)]">
             <BaseList
               v-model="selectedCategory"
+              :label="t('tasks.fields.category')"
               select
               :options="categoryOptions"
-              :title="t('tasks.fields.category')"
-            >
-              <template #label>
-                {{ t('tasks.fields.category') }}
-              </template>
-            </BaseList>
+            />
 
             <BaseList
               v-model="selectedType"
+              :label="t('tasks.fields.type')"
               select
               :options="typeOptions"
-              :title="t('tasks.fields.type')"
-            >
-              <template #label>
-                {{ t('tasks.fields.type') }}
-              </template>
-            </BaseList>
+            />
 
             <BaseList
               v-model="subjectFilter"
+              :label="t('tasks.fields.subject')"
               select
               :options="subjectOptions"
-              :title="t('tasks.fields.subject')"
-            >
-              <template #label>
-                {{ t('tasks.fields.subject') }}
-              </template>
-            </BaseList>
+            />
 
             <BaseList
               v-if="personalizationEnabled"
               v-model:checked="allCourses"
+              :label="t('tasks.filters.all_courses')"
               toggle
-            >
-              <template #label>
-                {{ t('tasks.filters.all_courses') }}
-              </template>
-            </BaseList>
+            />
 
             <BaseList
               v-model:checked="showOldEntries"
+              :label="t('tasks.filters.archive')"
               toggle
               :separator="false"
-            >
-              <template #label>
-                {{ t('tasks.filters.archive') }}
-              </template>
-            </BaseList>
+            />
           </div>
         </template>
       </BaseModal>
@@ -554,12 +514,4 @@ onDeactivated(settleCardEntrance);
   </BaseSplitView>
 </template>
 
-<style scoped>
-.task-list-leave-active {
-  animation: none !important;
-}
-
-.task-list-move {
-  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-}
-</style>
+<style scoped></style>

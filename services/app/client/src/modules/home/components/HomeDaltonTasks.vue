@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useOpenTasks } from '@/modules/home/composables/useOpenTasks';
 import HomeSection from './HomeSection.vue';
-import HomeTaskList from './HomeTaskList.vue';
+import TaskCardList from '@/modules/tasks/components/TaskCardList.vue';
 
 const TASK_COUNT = 5;
 
@@ -26,11 +26,11 @@ const daltonTasks = computed(() =>
       query: { category: 'assignment', type: 'dalton' },
     }"
   >
-    <HomeTaskList
+    <TaskCardList
       v-if="daltonTasks.length > 0"
       :tasks="daltonTasks.slice(0, TASK_COUNT)"
     />
-    <p v-else class="m-0 text-on-ghost-muted">
+    <p v-else>
       {{ t('schedule.lesson.no_dalton_tasks') }}
     </p>
   </HomeSection>

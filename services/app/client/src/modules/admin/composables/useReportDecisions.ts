@@ -2,8 +2,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { adminKeys } from '@/modules/admin/utils/adminQueries';
 import type { AdminReport, ReportAction } from '@/modules/admin/types';
@@ -27,7 +26,6 @@ const ERROR_KEYS: Record<ReportAction, string> = {
  */
 export function useReportDecisions() {
   const { t } = useI18n();
-  const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
   const deciding = ref(new Set<string>());
@@ -50,8 +48,7 @@ export function useReportDecisions() {
         action === 'banAuthor' &&
           queryClient.invalidateQueries({ queryKey: adminKeys.users() }),
       ]),
-    onError: (error, { action }) =>
-      toast.error(apiErrorMessage(error, t(ERROR_KEYS[action]))),
+    onError: (error, { action }) => toastError(error, t(ERROR_KEYS[action])),
     onSettled: (_, __, { report }) => {
       const next = new Set(deciding.value);
       next.delete(report.id);

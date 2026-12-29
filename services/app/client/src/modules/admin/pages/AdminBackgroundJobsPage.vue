@@ -43,14 +43,10 @@ const overdueJobCount = computed(() => countOverdueJobs(jobs.value));
   </BasePageHeader>
 
   <div>
-    <div v-if="loading" class="flex justify-center p-4">
-      <BaseSpinner on="ghost" size="20px" />
-    </div>
-    <div v-else-if="failed" class="flex justify-center p-4">
-      <BaseButton variant="ghost" @click="loadJobs">
-        {{ t('common.actions.retry') }}
-      </BaseButton>
-    </div>
+    <BaseLoading v-if="loading" />
+    <BaseLoadError v-else-if="failed" @retry="loadJobs">
+      {{ t('admin.jobs.errors.load') }}
+    </BaseLoadError>
     <template v-else>
       <!-- A grid rather than CSS columns keeps both halves' rows aligned
              when a rule wraps onto a second line. -->

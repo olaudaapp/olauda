@@ -96,7 +96,7 @@ watch(
         :aria-label="t('common.actions.back')"
         @click="emit('back')"
       />
-      <span class="text-sm text-on-ghost-muted font-medium">{{ title }}</span>
+      <span class="type-group">{{ title }}</span>
     </BaseRow>
 
     <div
@@ -133,7 +133,7 @@ watch(
             v-if="section.title && touch"
             :id="`${sectionIdPrefix}-${sectionIndex}`"
             role="presentation"
-            class="px-4 py-1.5 text-sm text-on-ghost-muted font-medium"
+            class="px-4 py-1.5 type-group"
           >
             {{ section.title }}
           </div>
@@ -170,13 +170,13 @@ watch(
     </div>
     <BaseEmptyState
       v-else-if="!sections.length && query.trim()"
+      :message="t('common.search.empty.description')"
       :icon="touch ? Search : undefined"
       class="px-4 wrap-anywhere"
       :class="{ 'pb-8!': !touch }"
       role="status"
     >
       {{ t('common.search.empty.title', { query: query.trim() }) }}
-      <template #message>{{ t('common.search.empty.description') }}</template>
     </BaseEmptyState>
 
     <div v-if="touch" class="h-2" aria-hidden="true"></div>

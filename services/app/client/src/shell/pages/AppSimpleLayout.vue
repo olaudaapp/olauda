@@ -45,16 +45,14 @@ provide(SCROLL_LAYOUT_TO_TOP, () => {
         <BaseScrollFade v-show="isScrolled" class="inset-0 -bottom-4" />
         <!-- Tracked like AppHeader's. -->
         <div
-          class="flex items-center justify-center gap-3 font-logo text-2xl font-bold not-supports-[font:-apple-system-body]:tracking-[-0.02em]"
+          class="flex items-center justify-center gap-3 font-logo text-2xl font-bold not-supports-[font:-apple-system-body]:tracking-tight"
         >
           <AppLogo class="shrink-0" aria-hidden="true" />
           Olauda
           <!-- TODO: implement theme and language switch -->
         </div>
       </header>
-      <main
-        class="flex flex-1 justify-center items-center p-6 main-content box-border outline-none"
-      >
+      <main class="flex flex-1 justify-center items-center p-6 outline-none">
         <router-view />
       </main>
     </div>

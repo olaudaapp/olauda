@@ -2,7 +2,7 @@ import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { AdminUser } from '@/modules/admin/types';
@@ -85,7 +85,7 @@ export function useAdminUserActions(user: Readonly<Ref<AdminUser | null>>) {
       await moderation.mutateAsync({ action, target });
       return true;
     } catch (error) {
-      toast.error(apiErrorMessage(error, t(options.errorKey)));
+      toastError(error, t(options.errorKey));
       return false;
     }
   }

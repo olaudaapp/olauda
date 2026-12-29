@@ -15,13 +15,13 @@ const props = defineProps<{
   rhythm: WeeklyRhythm;
 }>();
 
-// One hue from light to dark; the first shade marks slots without anyone.
+// The first shade marks slots without anyone.
 const SHADES = [
-  'bg-ghost-hover',
-  'bg-accent/25',
-  'bg-accent/50',
-  'bg-accent/75',
-  'bg-accent',
+  'bg-chart-empty',
+  'bg-chart-faint',
+  'bg-chart-soft',
+  'bg-chart',
+  'bg-chart-strong',
 ] as const;
 // Each label spans the six hour columns after it (`col-span-6`).
 const AXIS_HOURS = [0, 6, 12, 18] as const;
@@ -119,7 +119,7 @@ const shadeOf = (value: number) =>
         aria-hidden="true"
       >
         <template v-for="(hours, weekday) in rhythm.activeUsers" :key="weekday">
-          <span class="pr-2 text-xs text-on-ghost-muted">
+          <span class="pr-2 type-caption">
             {{ weekdays[weekday]?.short }}
           </span>
           <div
@@ -130,7 +130,7 @@ const shadeOf = (value: number) =>
                 (cells[weekday * HOURS_PER_DAY + hour] =
                   el as HTMLElement | null)
             "
-            class="h-4 md:h-6 rounded-xs md:rounded-sm"
+            class="h-4 md:h-6 rounded-sm"
             :class="[
               shadeOf(value),
               activeIndex === weekday * HOURS_PER_DAY + hour
@@ -145,7 +145,7 @@ const shadeOf = (value: number) =>
         <span
           v-for="hour in AXIS_HOURS"
           :key="hour"
-          class="col-span-6 pt-1 text-xs text-on-ghost-muted"
+          class="col-span-6 pt-1 type-caption"
         >
           {{ formatHour(hour) }}
         </span>
@@ -162,7 +162,7 @@ const shadeOf = (value: number) =>
     </AdminChartPlot>
 
     <div
-      class="flex items-center justify-end gap-1 mt-2 text-xs text-on-ghost-muted"
+      class="flex items-center justify-end gap-1 mt-2 type-caption"
       aria-hidden="true"
     >
       <span class="mr-1">{{ t('admin.analytics.weekly_rhythm.less') }}</span>

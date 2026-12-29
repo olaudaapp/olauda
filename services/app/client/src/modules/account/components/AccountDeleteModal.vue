@@ -32,6 +32,8 @@ watch(
 
 <template>
   <BaseModal
+    :title="t('account.delete.title')"
+    :submit-text="t('common.actions.delete')"
     :open="open"
     :submit="confirmDelete"
     :loading="submitting"
@@ -41,12 +43,8 @@ watch(
     :error="errorMsg"
     @cancel="$emit('cancel')"
   >
-    <template #title>
-      {{ t('account.delete.title') }}
-    </template>
-
     <template #content>
-      <i18n-t keypath="account.delete.description" tag="p" class="m-0">
+      <i18n-t keypath="account.delete.description" tag="p">
         <template #email>
           <strong>{{ email }}</strong>
         </template>
@@ -55,10 +53,6 @@ watch(
       <BaseCheckbox v-model="understoodChecked">
         {{ t('account.delete.confirm') }}
       </BaseCheckbox>
-    </template>
-
-    <template #action-text>
-      {{ t('common.actions.delete') }}
     </template>
   </BaseModal>
 </template>

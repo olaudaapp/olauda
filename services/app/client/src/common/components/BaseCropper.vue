@@ -102,13 +102,12 @@ defineExpose({ crop });
         class="min-w-0 flex-1"
       />
       <ZoomIn :size="20" class="shrink-0 text-on-ghost-muted" aria-hidden />
-      <BaseTooltip :content="t('common.actions.rotate')" placement="top">
-        <BaseButton
-          :icon="RotateCwSquare"
-          :aria-label="t('common.actions.rotate')"
-          @click="turn"
-        />
-      </BaseTooltip>
+      <BaseIconButton
+        :label="t('common.actions.rotate')"
+        placement="top"
+        :icon="RotateCwSquare"
+        @click="turn"
+      />
     </div>
   </div>
 </template>

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useNow } from '@vueuse/core';
+import AdminFigure from '@/modules/admin/components/AdminFigure.vue';
 import AdminDatabaseQueries from '@/modules/admin/components/AdminDatabaseQueries.vue';
 import AdminDatabaseTables from '@/modules/admin/components/AdminDatabaseTables.vue';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
@@ -107,37 +108,23 @@ const figures = computed(() => {
       @change="onDatabaseChange"
     />
 
-    <div v-if="loading" class="flex justify-center p-4">
-      <BaseSpinner on="ghost" size="20px" />
-    </div>
-    <div v-else-if="failed" class="flex justify-center p-4">
-      <BaseButton variant="ghost" @click="load">
-        {{ t('common.actions.retry') }}
-      </BaseButton>
-    </div>
+    <BaseLoading v-if="loading" />
+    <BaseLoadError v-else-if="failed" @retry="load">
+      {{ t('admin.databases.errors.load') }}
+    </BaseLoadError>
     <template v-else-if="stats">
-      <dl class="grid grid-cols-2 gap-4 m-0 md:grid-cols-3">
-        <div
+      <dl class="grid grid-cols-2 gap-4 md:grid-cols-3">
+        <AdminFigure
           v-for="figure in figures"
           :key="figure.key"
-          class="flex flex-col gap-1 rounded-xl border border-ghost-border bg-surface px-4 py-3 last:col-span-2 md:last:col-span-1"
-        >
-          <dt class="text-sm text-on-ghost-muted">
-            {{ t(`admin.databases.figures.${figure.key}`) }}
-          </dt>
-          <dd class="m-0 text-2xl font-bold tabular-nums">
-            {{ figure.value }}
-          </dd>
-          <dd
-            v-if="figure.detail"
-            class="m-0 text-sm text-on-ghost-muted tabular-nums"
-          >
-            {{ figure.detail }}
-          </dd>
-        </div>
+          :label="t(`admin.databases.figures.${figure.key}`)"
+          :value="figure.value"
+          :detail="figure.detail"
+          class="last:col-span-2 md:last:col-span-1"
+        />
       </dl>
 
-      <ul v-if="notices.length" class="flex flex-col gap-1 m-0 p-0 list-none">
+      <ul v-if="notices.length" class="flex flex-col gap-1 p-0 list-none">
         <li
           v-for="notice in notices"
           :key="notice.kind"
@@ -147,25 +134,16 @@ const figures = computed(() => {
         </li>
       </ul>
 
-      <section class="flex flex-col gap-2">
-        <h2 class="m-0 text-base font-semibold">
-          {{ t('admin.databases.tables.title') }}
-        </h2>
+      <BaseSection :title="t('admin.databases.tables.title')">
         <AdminDatabaseTables :tables="stats.tables" />
-      </section>
+      </BaseSection>
 
-      <section class="flex flex-col gap-2">
-        <h2 class="m-0 text-base font-semibold">
-          {{ t('admin.databases.queries.title') }}
-        </h2>
-        <p
-          v-if="stats.slowQueries == null"
-          class="m-0 text-sm text-on-ghost-muted"
-        >
+      <BaseSection :title="t('admin.databases.queries.title')">
+        <p v-if="stats.slowQueries == null" class="type-secondary">
           {{ t('admin.databases.queries.unavailable') }}
         </p>
         <AdminDatabaseQueries v-else :queries="stats.slowQueries" />
-      </section>
+      </BaseSection>
     </template>
   </div>
 </template>

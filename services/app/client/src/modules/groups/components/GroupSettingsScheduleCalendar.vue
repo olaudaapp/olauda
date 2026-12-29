@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChevronRight, Link, Plus } from '@lucide/vue';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useQrCode } from '@/common/composables/useQrCode';
 import { useToast } from '@/common/composables/useToast';
@@ -55,7 +55,7 @@ async function ensureFeedUrl(): Promise<string | null> {
   try {
     return (await create.mutateAsync()).url ?? null;
   } catch (err) {
-    toast.error(apiErrorMessage(err, t('schedule.errors.connect_calendar')));
+    toastError(err, t('schedule.errors.connect_calendar'));
     return null;
   }
 }
@@ -109,22 +109,18 @@ async function disconnect() {
   if (!isConfirmed) return;
   remove.mutate(undefined, {
     onError: (err) =>
-      toast.error(
-        apiErrorMessage(err, t('schedule.errors.disconnect_calendars')),
-      ),
+      toastError(err, t('schedule.errors.disconnect_calendars')),
   });
 }
 </script>
 
 <template>
   <div class="flex w-full flex-col gap-4">
-    <p class="m-0 text-base/relaxed text-on-ghost-muted">
+    <p class="type-prose">
       {{ t('schedule.calendar_feed.description') }}
     </p>
 
-    <div v-if="query.isPending.value" class="flex justify-center p-8">
-      <BaseSpinner />
-    </div>
+    <BaseLoading v-if="query.isPending.value" />
 
     <BaseLoadError
       v-else-if="query.isLoadingError.value"
@@ -134,16 +130,14 @@ async function disconnect() {
     </BaseLoadError>
 
     <template v-else>
-      <div class="flex flex-col -mx-6">
+      <div class="list-bleed">
         <BaseList
+          :label="t('schedule.calendar_feed.apps.apple')"
           :icon-width="6"
           :disabled="isChanging"
           @click="addToAppleCalendar"
         >
           <template #icon><AuthAppleIcon :size="24" /></template>
-          <template #label>{{
-            t('schedule.calendar_feed.apps.apple')
-          }}</template>
           <component
             :is="hasAppleCalendar ? Plus : ChevronRight"
             :size="20"
@@ -151,14 +145,12 @@ async function disconnect() {
           />
         </BaseList>
         <BaseList
+          :label="t('schedule.calendar_feed.apps.google')"
           :icon-width="6"
           :disabled="isChanging"
           @click="addToGoogleCalendar"
         >
           <template #icon><AuthGoogleIcon :size="22" /></template>
-          <template #label>{{
-            t('schedule.calendar_feed.apps.google')
-          }}</template>
           <component
             :is="needsComputerForGoogle ? ChevronRight : Plus"
             :size="20"
@@ -166,15 +158,13 @@ async function disconnect() {
           />
         </BaseList>
         <BaseList
+          :icon="Link"
+          :label="t('schedule.calendar_feed.apps.other')"
           :icon-width="6"
           :separator="false"
           :disabled="isChanging"
           @click="addToOtherApp"
         >
-          <template #icon><Link :size="20" :stroke-width="1.8" /></template>
-          <template #label>{{
-            t('schedule.calendar_feed.apps.other')
-          }}</template>
           <ChevronRight :size="20" class="shrink-0 text-on-ghost-muted" />
         </BaseList>
       </div>
@@ -192,13 +182,13 @@ async function disconnect() {
     </template>
 
     <BaseModal
+      :title="t('schedule.calendar_feed.apps.apple')"
       :open="shownSteps === 'apple'"
-      class="max-w-md!"
+      narrow
       @cancel="shownSteps = null"
     >
-      <template #title>{{ t('schedule.calendar_feed.apps.apple') }}</template>
       <template #content>
-        <p class="m-0 text-pretty text-on-ghost-muted">
+        <p class="text-pretty">
           {{ t('schedule.calendar_feed.apple_setup.description', { site }) }}
         </p>
         <div class="mx-auto mt-6 mb-2 grid size-50 place-items-center">
@@ -214,16 +204,16 @@ async function disconnect() {
     </BaseModal>
 
     <BaseModal
+      :title="t('schedule.calendar_feed.apps.google')"
       :open="shownSteps === 'google'"
-      class="max-w-md!"
+      narrow
       @cancel="shownSteps = null"
     >
-      <template #title>{{ t('schedule.calendar_feed.apps.google') }}</template>
       <template #content>
-        <p class="mt-0 mb-4 text-on-ghost-muted">
+        <p class="mb-4">
           {{ t('schedule.calendar_feed.google_steps.description') }}
         </p>
-        <ol class="m-0 flex list-decimal flex-col gap-3 pl-5">
+        <ol class="flex list-decimal flex-col gap-3 pl-5">
           <li>
             {{ t('schedule.calendar_feed.google_steps.open', { site }) }}
           </li>
@@ -234,17 +224,16 @@ async function disconnect() {
     </BaseModal>
 
     <BaseModal
+      :title="t('schedule.calendar_feed.apps.other')"
       :open="shownSteps === 'other'"
-      class="max-w-md!"
+      narrow
       @cancel="shownSteps = null"
     >
-      <template #title>{{ t('schedule.calendar_feed.apps.other') }}</template>
       <template #content>
-        <p class="mt-0 mb-6 text-on-ghost-muted">
+        <p class="mb-6">
           {{ t('schedule.calendar_feed.other_app') }}
         </p>
         <BaseButton
-          type="button"
           form
           variant="action"
           :loading="!feedUrl"

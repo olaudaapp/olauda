@@ -65,9 +65,8 @@ function addNote() {
 
 <!-- What the class wrote down in this lesson. -->
 <template>
-  <section class="flex flex-col">
-    <div class="mb-2 flex items-center justify-between gap-2">
-      <h3>{{ t('schedule.lesson.notes') }}</h3>
+  <BaseSection :title="t('schedule.lesson.notes')">
+    <template #action>
       <BaseButton
         v-if="canCreate && subjectId && !lesson.cancelled"
         variant="ghost"
@@ -76,8 +75,7 @@ function addNote() {
       >
         {{ t('schedule.actions.add_note') }}
       </BaseButton>
-    </div>
-
+    </template>
     <div
       v-if="library.loading.value"
       class="flex flex-col gap-2"
@@ -92,14 +90,14 @@ function addNote() {
     </BaseLoadError>
 
     <template v-else>
-      <div v-if="lessonNotes.length" class="-mx-4 flex flex-col md:-mx-3">
+      <div v-if="lessonNotes.length" class="row-bleed">
         <template v-for="(note, index) in lessonNotes" :key="note.id">
-          <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
+          <div v-if="index > 0" class="separator-row"></div>
           <NoteRow :note="note" :group-id="groupId" />
         </template>
       </div>
 
-      <p v-else class="m-0 py-6 text-center text-on-ghost-muted">
+      <p v-else class="py-6 text-center">
         {{ t('schedule.lesson.no_notes') }}
       </p>
 
@@ -115,5 +113,5 @@ function addNote() {
         }}
       </BaseLink>
     </template>
-  </section>
+  </BaseSection>
 </template>

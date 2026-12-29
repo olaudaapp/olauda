@@ -36,10 +36,7 @@ function openNatively(event: MouseEvent, file: StoredFile) {
 <template>
   <article class="flex flex-col cursor-default">
     <header class="flex flex-col gap-1 mb-3">
-      <h3
-        class="min-w-0 text-lg/6 overflow-hidden text-ellipsis whitespace-nowrap -my-0.75"
-        :title="title"
-      >
+      <h3 class="min-w-0 type-card -my-0.75" :title="title">
         {{ title }}
       </h3>
       <slot name="meta" />
@@ -51,7 +48,7 @@ function openNatively(event: MouseEvent, file: StoredFile) {
     >
       <div class="font-bold">{{ t('tasks.remark.title') }}</div>
       <!-- prettier-ignore -->
-      <div class="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{{ note }}</div>
+      <div class="whitespace-pre-wrap wrap-anywhere">{{ note }}</div>
     </section>
 
     <TaskDescription
@@ -72,13 +69,13 @@ function openNatively(event: MouseEvent, file: StoredFile) {
           :href="downloadUrl(file)"
           target="_blank"
           rel="noopener noreferrer"
-          class="block aspect-square overflow-hidden rounded-sm bg-black/[0.12]"
+          class="block aspect-square overflow-hidden rounded-sm bg-ghost-hover"
           @click="openNatively($event, file)"
         >
           <img
             v-if="file.kind === 'image'"
             :src="file.url"
-            class="block h-full w-full object-cover"
+            class="block size-full object-cover"
             loading="lazy"
             :alt="file.name ?? t('common.preview')"
           />

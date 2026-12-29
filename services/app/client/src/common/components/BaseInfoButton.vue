@@ -20,7 +20,7 @@ const isModalOpen = ref(false);
   <div class="flex items-center">
     <button
       type="button"
-      class="relative shrink-0 rounded-full cursor-pointer text-on-ghost-muted hover:text-on-ghost transition-hover touch-target after:min-w-12 after:min-h-12"
+      class="relative shrink-0 rounded-full hover-brighten touch-target"
       :aria-label="props.title"
       :title="props.title"
       aria-haspopup="dialog"

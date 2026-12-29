@@ -218,14 +218,14 @@ onActivated(() => {
     expandable
   >
     <NoteDetailPage v-if="linkedId && !linkedShelf" :key="linkedId" />
-    <div v-else class="flex flex-1 flex-col px-4 pt-0 pb-4">
-      <div class="mx-auto flex w-full max-w-192 flex-1 flex-col">
+    <div v-else class="page-body">
+      <div class="page-column">
         <BaseDetailHeader @back="leave" />
 
         <template v-if="view">
           <header class="mb-4 flex flex-col gap-1 md:px-3">
             <div class="flex flex-wrap items-baseline gap-x-3">
-              <h1 class="min-w-0 break-words [overflow-wrap:anywhere]">
+              <h1 class="min-w-0 wrap-anywhere">
                 {{ shelfTitle(view.shelf) }} {{ shelfLevel(view.shelf) }}
               </h1>
               <NoteShelfCourseMenu
@@ -237,7 +237,7 @@ onActivated(() => {
                 {{ shelfCourseName(view.course) }}
               </span>
             </div>
-            <p class="m-0 text-on-ghost-muted">
+            <p>
               {{ t('notes.count', view.notes.length) }}
             </p>
           </header>
@@ -252,9 +252,7 @@ onActivated(() => {
             <BaseButton
               size="sm"
               class="shrink-0"
-              :variant="topicFilter === null ? 'action' : 'ghost'"
-              :surface="topicFilter !== null"
-              :aria-pressed="topicFilter === null"
+              :pressed="topicFilter === null"
               @click="chooseTopic(null)"
             >
               {{ t('notes.topics.all') }}
@@ -264,9 +262,7 @@ onActivated(() => {
               :key="topic"
               size="sm"
               class="shrink-0"
-              :variant="topicFilter === topic ? 'action' : 'ghost'"
-              :surface="topicFilter !== topic"
-              :aria-pressed="topicFilter === topic"
+              :pressed="topicFilter === topic"
               @click="chooseTopic(topic)"
             >
               {{ topic }}
@@ -284,7 +280,7 @@ onActivated(() => {
               </h3>
               <div class="flex flex-col max-md:-mx-4">
                 <template v-for="(note, index) in month.notes" :key="note.id">
-                  <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
+                  <div v-if="index > 0" class="separator-row"></div>
                   <NoteRow
                     :selected="detailKey === note.id"
                     :note="note"
@@ -299,6 +295,9 @@ onActivated(() => {
 
           <BaseEmptyState
             v-else
+            :message="t('notes.empty.description_shelf')"
+            :primary-label="t('notes.actions.create')"
+            :secondary-label="t('notes.actions.show_all_courses')"
             class="flex-1"
             :primary-action="canCreate ? openCreateForm : undefined"
             :secondary-action="
@@ -306,15 +305,6 @@ onActivated(() => {
             "
           >
             {{ t('notes.empty.title') }}
-            <template #message>{{
-              t('notes.empty.description_shelf')
-            }}</template>
-            <template #primary-action-label>{{
-              t('notes.actions.create')
-            }}</template>
-            <template #secondary-action-label>{{
-              t('notes.actions.show_all_courses')
-            }}</template>
           </BaseEmptyState>
         </template>
 
@@ -331,26 +321,22 @@ onActivated(() => {
 
         <BaseEmptyState
           v-else-if="library.loadError.value"
+          :message="t('common.errors.check_connection')"
+          :primary-label="t('common.actions.retry')"
           class="flex-1"
           :primary-action="() => void library.reload()"
         >
           {{ t('notes.errors.load') }}
-          <template #message>{{
-            t('common.errors.check_connection')
-          }}</template>
-          <template #primary-action-label>{{
-            t('common.actions.retry')
-          }}</template>
         </BaseEmptyState>
 
-        <BaseEmptyState v-else class="flex-1" :primary-action="goToLibrary">
+        <BaseEmptyState
+          v-else
+          :message="t('notes.shelf.not_found.description')"
+          :primary-label="t('notes.actions.show_all')"
+          class="flex-1"
+          :primary-action="goToLibrary"
+        >
           {{ t('notes.shelf.not_found.title') }}
-          <template #message>{{
-            t('notes.shelf.not_found.description')
-          }}</template>
-          <template #primary-action-label>{{
-            t('notes.actions.show_all')
-          }}</template>
         </BaseEmptyState>
       </div>
     </div>

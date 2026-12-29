@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useGroupPageId } from './useGroupPageId';
 import { useGroups } from './useGroups';
@@ -14,7 +14,6 @@ import { groupBansQuery, groupKeys } from '@/modules/groups/utils/groupQueries';
 export function useGroupBans() {
   const groupId = useGroupPageId();
   const { t } = useI18n();
-  const toast = useToast();
   const queryClient = useQueryClient();
   const { checkPermission } = useGroups();
 
@@ -38,8 +37,7 @@ export function useGroupBans() {
           params: { path: { group_id: groupId, user_id: userId } },
         }),
       ),
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, t('groups.errors.unban'))),
+    onError: (error) => toastError(error, t('groups.errors.unban')),
     onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: groupKeys.topic(groupId, 'members'),

@@ -3,8 +3,8 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import type { ScheduleConfigDto, ScheduleLessonDto } from '@/api/schema';
-import { useToast } from '@/common/composables/useToast';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useGroupPageId } from './useGroupPageId';
 import { useSession } from '@/modules/auth/composables/useSession';
@@ -53,7 +53,6 @@ const abWeeksPayload = (abWeeks: AbWeeks | null) => abWeeks && [...abWeeks];
 export function useGroupScheduleAdmin() {
   const groupId = useGroupPageId();
   const { t } = useI18n();
-  const toast = useToast();
   const queryClient = useQueryClient();
   const { checkAuthStatus } = useSession();
 
@@ -130,7 +129,7 @@ export function useGroupScheduleAdmin() {
       await save.mutateAsync(schedule);
       return true;
     } catch (error) {
-      toast.error(apiErrorMessage(error, t('schedule.errors.save')));
+      toastError(error, t('schedule.errors.save'));
       return false;
     }
   }

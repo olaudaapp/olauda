@@ -56,17 +56,16 @@ const {
       {{ t('schedule.day.empty') }}
     </BaseEmptyState>
     <template v-else>
-      <section v-if="tasks.length || taskError">
-        <h3 class="mb-2">{{ t('tasks.list.title') }}</h3>
+      <BaseSection
+        v-if="tasks.length || taskError"
+        :title="t('tasks.list.title')"
+      >
         <BaseLoadError v-if="taskError" @retry="$emit('retryTasks')">{{
           t('tasks.errors.load')
         }}</BaseLoadError>
-        <div class="relative isolate -mx-4 flex flex-col md:-mx-3">
+        <div class="relative isolate row-bleed">
           <template v-for="({ task, archived }, index) in tasks" :key="task.id">
-            <div
-              v-if="index"
-              class="separator ml-12 mr-4 md:ml-11 md:mr-3"
-            ></div>
+            <div v-if="index" class="separator-task"></div>
             <TaskCard
               :item="task"
               show-category
@@ -90,19 +89,21 @@ const {
             />
           </template>
         </div>
-      </section>
-      <section v-if="notes.length || noteError">
-        <h3 class="mb-2">{{ t('notes.library.title') }}</h3>
+      </BaseSection>
+      <BaseSection
+        v-if="notes.length || noteError"
+        :title="t('notes.library.title')"
+      >
         <BaseLoadError v-if="noteError" @retry="$emit('retryNotes')">{{
           t('notes.errors.load')
         }}</BaseLoadError>
-        <div class="-mx-4 flex flex-col md:-mx-3">
+        <div class="row-bleed">
           <template v-for="(note, index) in notes" :key="note.id">
-            <div v-if="index" class="separator mx-4 md:mx-3"></div>
+            <div v-if="index" class="separator-row"></div>
             <NoteRow :note="note" :group-id="groupId" show-subject />
           </template>
         </div>
-      </section>
+      </BaseSection>
     </template>
     <TaskDialogs />
   </div>

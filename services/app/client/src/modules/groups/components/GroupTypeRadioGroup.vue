@@ -25,7 +25,7 @@ const typeTabs = computed<NavItem[]>(() =>
     class="w-full min-w-0 transition-opacity disabled:pointer-events-none disabled:opacity-60"
     :disabled="disabled"
   >
-    <legend class="block text-on-ghost-muted text-sm mb-1.5">
+    <legend class="block type-secondary mb-1.5">
       {{ t('groups.settings.type.label') }}
     </legend>
     <BaseTabs
@@ -39,7 +39,7 @@ const typeTabs = computed<NavItem[]>(() =>
       <p
         v-for="type in GROUP_TYPES"
         :key="type"
-        class="col-start-1 row-start-1 m-0 text-sm text-on-ghost-muted transition-opacity duration-200 ease-out"
+        class="col-start-1 row-start-1 type-secondary transition-opacity duration-200 ease-out"
         :class="{ 'opacity-0': type !== groupType }"
         :aria-hidden="type !== groupType"
       >

@@ -2,8 +2,8 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage, apiErrorStatus } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { apiErrorStatus } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { MemberRole, AdminMembership } from '@/modules/admin/types';
 import {
@@ -22,7 +22,6 @@ export type UserDetailsState = 'loading' | 'ready' | 'not-found' | 'failed';
  * own queries.
  */
 export function useAdminUser(userId: MaybeRefOrGetter<string>) {
-  const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
   const { t } = useI18n();
@@ -73,8 +72,7 @@ export function useAdminUser(userId: MaybeRefOrGetter<string>) {
         queryClient.invalidateQueries({ queryKey: adminKeys.userDetails() }),
         queryClient.invalidateQueries({ queryKey: adminKeys.groups() }),
       ]),
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, t('admin.users.errors.change_role'))),
+    onError: (error) => toastError(error, t('admin.users.errors.change_role')),
   });
 
   const changingGroupId = computed(() =>

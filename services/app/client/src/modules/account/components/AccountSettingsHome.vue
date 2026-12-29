@@ -8,19 +8,13 @@ const { resetSuggestions, resetting } = useSuggestionsReset();
 
 <template>
   <div class="flex flex-col gap-8">
-    <section class="flex flex-col gap-2">
-      <h3>{{ t('account.settings.home.suggestions.title') }}</h3>
-
-      <div class="flex flex-col gap-3 max-w-160">
-        <p class="text-sm/relaxed text-on-ghost-muted m-0">
-          {{ t('account.settings.home.suggestions.reset.description') }}
-        </p>
-        <div>
-          <BaseButton surface :loading="resetting" @click="resetSuggestions">
-            {{ t('account.actions.reset_suggestions') }}
-          </BaseButton>
-        </div>
-      </div>
-    </section>
+    <BaseSection
+      :title="t('account.settings.home.suggestions.title')"
+      :description="t('account.settings.home.suggestions.reset.description')"
+    >
+      <BaseButton surface :loading="resetting" @click="resetSuggestions">
+        {{ t('account.actions.reset_suggestions') }}
+      </BaseButton>
+    </BaseSection>
   </div>
 </template>

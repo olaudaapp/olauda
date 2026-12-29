@@ -124,12 +124,12 @@ function collapse(el: Element, done: () => void) {
 
 <template>
   <div
-    class="pointer-events-none absolute inset-x-0 top-full z-(--z-header) flex justify-center px-2"
+    class="pointer-events-none absolute inset-x-0 top-full z-header flex justify-center px-2"
     role="status"
     aria-live="polite"
   >
     <Transition
-      enter-active-class="transition-[opacity,translate,scale] duration-400 ease-(--ease-spring)"
+      enter-active-class="transition-[opacity,translate,scale] duration-400 ease-spring"
       enter-from-class="opacity-0 -translate-y-2 scale-95"
       @leave="collapse"
     >
@@ -137,9 +137,9 @@ function collapse(el: Element, done: () => void) {
         v-if="current"
         ref="card"
         :style="swipeStyle"
-        class="pointer-events-auto relative flex touch-none w-full max-w-xl flex-wrap items-center gap-4 p-4"
+        class="pointer-events-auto relative flex w-full max-w-xl touch-none flex-wrap items-center gap-4 rounded-3xl p-4"
       >
-        <BaseGlass clouded rounded="3xl" class="-z-10" />
+        <BaseGlass clouded corners="inherit" class="-z-10" />
         <!-- A card swiped away comes back with the next one already in it.
              Not out-in then: Vue cannot re-render from a leave that ends
              synchronously. -->
@@ -177,16 +177,14 @@ function collapse(el: Element, done: () => void) {
                 <Info v-if="current.scope === 'system'" :size="20" />
                 <Megaphone v-else :size="20" />
               </span>
-              <span
-                v-if="hasMore"
-                class="text-on-ghost-muted text-sm font-semibold"
+              <span v-if="hasMore" class="type-secondary font-semibold"
                 >+{{ unread.length - 1 }}</span
               >
             </div>
             <span ref="text" class="min-w-0 text-sm text-on-ghost break-words">
               <span
                 v-if="current.scope === 'system'"
-                class="block text-xs font-semibold text-on-ghost-muted"
+                class="block type-caption font-semibold"
                 >{{ t('announcements.from_olauda') }}</span
               >
               {{ current.content }}

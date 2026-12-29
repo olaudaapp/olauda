@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import {
+  useFieldDescription,
+  useFieldInvalid,
+} from '@/common/composables/useFormField';
+import {
   BULLET_MARKER,
   bulletListEdit,
   type BulletListKey,
@@ -23,6 +27,8 @@ defineOptions({
 });
 
 const model = defineModel<string>();
+const isInvalid = useFieldInvalid(() => props.id);
+const describedBy = useFieldDescription(() => props.id);
 const textareaRef = ref<HTMLTextAreaElement | null>(null);
 const backdropRef = ref<HTMLDivElement | null>(null);
 
@@ -88,9 +94,7 @@ defineExpose({
 </script>
 
 <template>
-  <div
-    class="relative w-full rounded-lg bg-surface border border-ghost-border shadow-input transition-focus focus-within:border-focus focus-within:shadow-focus-ring"
-  >
+  <div class="relative w-full field-surface focus-within:field-focused">
     <!-- Backdrop rendering the text with bullets (placed behind the transparent textarea) -->
     <div
       ref="backdropRef"
@@ -107,10 +111,12 @@ defineExpose({
       :id="props.id"
       ref="textareaRef"
       v-model="model"
-      class="custom-textarea resize-vertical block! w-full bg-transparent outline-none shadow-none"
+      class="custom-textarea resize-y block! w-full bg-transparent outline-none shadow-none"
       :class="{ 'auto-grow': props.maxRows }"
       :style="props.maxRows ? { '--max-rows': props.maxRows } : undefined"
       :rows="props.rows"
+      :aria-invalid="isInvalid"
+      :aria-describedby="describedBy"
       v-bind="$attrs"
       @scroll="handleScroll"
       @keydown="handleListKeys"

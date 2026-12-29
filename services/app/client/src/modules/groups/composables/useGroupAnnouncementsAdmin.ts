@@ -2,8 +2,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useGroupPageId } from './useGroupPageId';
 import type { Announcement } from '@/modules/announcements/types';
 import { groupAnnouncementsQuery } from '@/modules/announcements/utils/announcementQueries';
@@ -14,7 +13,6 @@ import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 export function useGroupAnnouncementsAdmin() {
   const groupId = useGroupPageId();
   const { t } = useI18n();
-  const toast = useToast();
   const queryClient = useQueryClient();
   const confirmModal = useConfirmModal();
 
@@ -35,8 +33,7 @@ export function useGroupAnnouncementsAdmin() {
           params: { path: { group_id: groupId, id } },
         }),
       ),
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, t('announcements.errors.delete'))),
+    onError: (error) => toastError(error, t('announcements.errors.delete')),
     onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: groupKeys.topic(groupId, 'announcements'),

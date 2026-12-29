@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { queryClient } from '@/api/queryClient';
 import type { AccountAction } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
@@ -49,9 +49,7 @@ export function useAccountAction() {
         await accountActionFinished(action);
       }
     } catch (err: unknown) {
-      toast.error(
-        apiErrorMessage(err, i18n.global.t('account.errors.start_change')),
-      );
+      toastError(err, i18n.global.t('account.errors.start_change'));
     } finally {
       running.value = null;
     }

@@ -3,7 +3,6 @@ import {
   pieArcs,
   pieLabels,
   pointOnCircle,
-  rampShare,
   roundedPercents,
   sectorPath,
   type PieLabel,
@@ -47,16 +46,6 @@ describe('roundedPercents', () => {
 
   it('keeps every share at 0 without anything to divide', () => {
     expect(roundedPercents([0, 0])).toEqual([0, 0]);
-  });
-});
-
-describe('rampShare', () => {
-  it('spreads the slices over the whole ramp', () => {
-    expect([0, 1, 2].map((i) => rampShare(i, 3))).toEqual([100, 50, 0]);
-  });
-
-  it('gives a lone slice the strongest colour', () => {
-    expect(rampShare(0, 1)).toBe(100);
   });
 });
 

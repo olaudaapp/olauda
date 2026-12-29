@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './fonts.css';
+@import './utilities.css';
 
 /* For Firefox rendering bugs only; feature queries cover everything else. */
 @custom-variant firefox (@supports (-moz-appearance: none));
@@ -24,7 +25,29 @@
   }
 }
 
+/*
+ * Everything the app may look like. Tailwind's own colors, shapes and motion are
+ * switched off, so a class that names anything not listed here does nothing, and
+ * style.test.ts says so. Add a value only for a job none of these does.
+ */
 @theme {
+  --color-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --text-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --perspective-*: initial;
+  --aspect-*: initial;
+
   --color-black: oklch(0 0 0);
   --color-vapor: oklch(0 0 0 / 7%);
   --color-smoke: oklch(0 0 0 / 13%);
@@ -41,7 +64,13 @@
   --color-haze: oklch(1 0 0 / 17%);
   --color-white: oklch(1 0 0);
   --color-cobalt: oklch(0.57 0.235 262.881);
+  --color-cobalt-highlight: oklch(0.76 0.12 250);
+  --color-cobalt-shade: oklch(0.4 0.19 265);
+  --color-cobalt-vapor: oklch(0.57 0.235 262.881 / 10%);
   --color-sapphire: oklch(0.623 0.214 259.815);
+  --color-sapphire-highlight: oklch(0.88 0.07 245);
+  --color-sapphire-shade: oklch(0.52 0.2 262);
+  --color-sapphire-mist: oklch(0.623 0.214 259.815 / 10%);
   --color-cinnabar: oklch(0.64 0.23 25.33);
   --color-cinnabar-highlight: oklch(0.675 0.21 25.33);
   --color-cinnabar-shade: oklch(0.585 0.215 25.33);
@@ -52,6 +81,16 @@
   --color-basil-shade: oklch(0.7 0.21 145);
   --color-pistachio: oklch(0.82 0.22 145);
   --color-pistachio-shade: oklch(0.765 0.205 145);
+
+  /* Documents without a preview, in the colors people know their programs by. */
+  --color-docx: oklch(0.707 0.165 254.624);
+  --color-docx-shade: oklch(0.398 0.195 277.366);
+  --color-pptx: oklch(0.75 0.183 55.934);
+  --color-pptx-shade: oklch(0.514 0.222 16.935);
+  --color-xlsx: oklch(0.841 0.238 128.85);
+  --color-xlsx-shade: oklch(0.448 0.119 151.328);
+  --color-document: oklch(0.551 0.027 264.364);
+  --color-document-shade: oklch(0.373 0.034 259.733);
 
   --color-canvas: var(--color-white);
 
@@ -80,30 +119,27 @@
   --color-accent: var(--color-cobalt);
   --color-on-accent: var(--color-white);
 
-  /* The ends of the ramp chart parts share, from the one that stands out most
-     to the one that stands out least. Checked for monotone lightness, visible
-     steps and contrast with the surface in each theme. */
-  --color-chart-strong: oklch(0.4 0.19 265);
-  --color-chart-soft: oklch(0.76 0.12 250);
-
   --color-danger: var(--color-cinnabar);
   --color-on-danger: var(--color-white);
   --color-danger-highlight: var(--color-cinnabar-highlight);
   --color-danger-shade: var(--color-cinnabar-shade);
-  --color-danger-hover: color-mix(
-    in oklab,
-    var(--color-danger) 12%,
-    transparent
-  );
-  --color-danger-press: color-mix(
-    in oklab,
-    var(--color-danger) 20%,
-    transparent
-  );
 
   --color-success: var(--color-basil);
   --color-on-success: var(--color-onyx);
   --color-success-shade: var(--color-basil-shade);
+
+  /* All a chart draws with, apart from its labels. The values run from the one
+     that stands out least to the one that stands out most, checked for even
+     lightness and visible steps on a card in each theme. The area lets the grid
+     show through. */
+  --color-chart-empty: var(--color-ghost-hover);
+  --color-chart-faint: var(--color-ghost-press);
+  --color-chart-soft: var(--color-cobalt-highlight);
+  --color-chart: var(--color-accent);
+  --color-chart-strong: var(--color-cobalt-shade);
+  --color-chart-area: var(--color-cobalt-vapor);
+  --color-chart-danger: var(--color-danger);
+  --color-chart-grid: var(--color-ghost-border);
 
   --color-focus: var(--color-accent);
   --color-depth: oklch(0 0 0 / 25%);
@@ -112,9 +148,37 @@
   --font-display: 'Satoshi', sans-serif;
   /* Holds only the wordmark's letters, so it loads before the app does. */
   --font-logo: 'Satoshi Logo', 'Satoshi', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* The sizes behind the text styles (type-*) and what is drawn to measure,
+     such as controls and the schedule. */
   --text-2xs: 0.625rem;
   --text-2xs--line-height: calc(0.75 / 0.625);
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-8xl: 6rem;
+  --text-8xl--line-height: 1;
+
+  --leading-relaxed: 1.625;
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0em;
 
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -138,25 +202,49 @@
     color-mix(in oklab, var(--color-accent) 45%, transparent);
   --shadow-focus-ring: 0 0 0 4px
     color-mix(in oklab, var(--color-accent) 25%, transparent);
+  --drop-shadow-glyph: 0 3px 3px oklch(0 0 0 / 12%);
 
-  --duration-hover: 100ms;
+  --blur-xs: 4px;
+  --blur-sm: 8px;
+  --blur-md: 12px;
+  --blur-lg: 16px;
+  --blur-xl: 24px;
+
+  /* What moves on its own, by the job of the curve. In: `out` for plain fades,
+     `settle` for what arrives, `spring` where it may overshoot a little and
+     `bounce` a lot, `glide` for what follows the finger. Out: `exit`. A blur looks even only on curves of
+     its own, as the eye takes its first pixels for most of it. */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: var(--ease-settle);
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-exit: cubic-bezier(0.5, 0, 1, 1);
+  --ease-blur-in: cubic-bezier(0.25, 0.5, 0.75, 1);
+  --ease-blur-out: cubic-bezier(0.25, 0, 0.3, 1);
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-sheet-up: sheet-up 400ms var(--ease-split-list);
+  --animate-sheet-down: sheet-down 150ms cubic-bezier(0.32, 0, 0.67, 1) forwards;
+
+  --transition-duration-hover: 100ms;
   --ease-hover: ease;
 
-  --duration-focus: 200ms;
+  --transition-duration-focus: 200ms;
   --ease-focus: ease;
 
   /* A title turning into its own text field: the underline drawing in and
-     the actions arriving. Leaving takes --duration-focus. */
-  --duration-inline-edit: 400ms;
+     the actions arriving. Leaving takes the time of a focus. */
+  --transition-duration-inline-edit: 400ms;
 
   /* A split view's list sliding away for the detail and back, both ways alike. */
-  --duration-split-list: 400ms;
+  --transition-duration-split-list: 400ms;
   --ease-split-list: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --duration-page-push: 400ms;
+  --transition-duration-page-push: 400ms;
 
-  --duration-tooltip-trail: 700ms;
-  --ease-tooltip-trail: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-duration-tooltip-trail: 700ms;
   --page-push-shift: -20%;
 
   /* Includes the status bar the native apps draw under (viewport-fit=cover),
@@ -165,29 +253,35 @@
     var(--header-row-height) + env(safe-area-inset-top, 0px)
   );
 
-  --z-base: 1;
-  --z-docked: 10;
+  --z-index-base: 1;
+  --z-index-docked: 10;
 
-  --z-header: 300;
-  --z-tab-bar: 300;
+  --z-index-header: 300;
+  --z-index-tab-bar: 300;
 
-  --z-modal-overlay: 1000;
-  --z-modal: 1100;
-  --z-menu-overlay: 1200;
-  --z-menu: 1300;
+  --z-index-modal-overlay: 1000;
+  --z-index-modal: 1100;
+  --z-index-menu-overlay: 1200;
+  --z-index-menu: 1300;
 
   /* The file viewer covers regular dialogs and menus; what it opens
      (a menu, a sheet, a dialog with its backdrop) goes above it. */
-  --z-viewer: 2000;
-  --z-over-viewer-backdrop: 2100;
-  --z-over-viewer: 2200;
+  --z-index-viewer: 2000;
+  --z-index-over-viewer-backdrop: 2100;
+  --z-index-over-viewer: 2200;
 
-  --z-toast: 3000;
-  --z-tooltip: 4000;
-  --z-loading: 5000;
+  --z-index-toast: 3000;
+  --z-index-tooltip: 4000;
+  --z-index-loading: 5000;
 
   /* 512px, kept in step with PHONE_BREAKPOINT in useViewport.ts. */
   --breakpoint-xs: 32rem;
+
+  /* How wide content gets: one column to read, settings with their rows, and
+     fields or steps, which look lost any wider. */
+  --container-page: 48rem;
+  --container-settings: 50rem;
+  --container-form: 30rem;
 }
 
 /* Only WebKit understands the -apple-system-body font keyword, so this
@@ -201,8 +295,6 @@
 }
 
 :root {
-  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-
   /* Space the fixed mobile tab bar covers at the bottom; AppTabBar measures it. */
   --tab-bar-height: 0px;
   /* How far from the screen's edges its rounded corner is centred, where the
@@ -248,9 +340,7 @@
       max(calc(var(--spacing) * 2), env(safe-area-inset-right))
   );
 
-  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: var(--ease-settle);
-  --ease-checkbox-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-checkbox-spring: var(--ease-bounce);
 }
 
 /* Beside the sidebar, the row is as tall as the sidebar's first with the same
@@ -356,28 +446,19 @@
     --color-accent: var(--color-sapphire);
     --color-on-accent: var(--color-white);
 
-    /* On a dark surface the lightest blue stands out most, so the ramp turns round. */
-    --color-chart-strong: oklch(0.88 0.07 245);
-    --color-chart-soft: oklch(0.52 0.2 262);
-
     --color-danger: var(--color-coral);
     --color-on-danger: var(--color-white);
     --color-danger-highlight: var(--color-coral-highlight);
     --color-danger-shade: var(--color-coral-shade);
-    --color-danger-hover: color-mix(
-      in oklab,
-      var(--color-danger) 15%,
-      transparent
-    );
-    --color-danger-press: color-mix(
-      in oklab,
-      var(--color-danger) 24%,
-      transparent
-    );
 
     --color-success: var(--color-pistachio);
     --color-on-success: var(--color-onyx);
     --color-success-shade: var(--color-pistachio-shade);
+
+    /* On a dark card the lightest blue stands out most. */
+    --color-chart-soft: var(--color-sapphire-shade);
+    --color-chart-strong: var(--color-sapphire-highlight);
+    --color-chart-area: var(--color-sapphire-mist);
 
     --color-depth: oklch(0 0 0 / 70%);
 
@@ -465,6 +546,11 @@
 .reorder-item {
   --reorder-shadow: oklch(0 0 0);
 
+  background-color: color-mix(
+    in oklab,
+    var(--color-surface) calc(var(--lift, 0) * 100%),
+    var(--color-canvas)
+  );
   opacity: calc(1 - var(--recede, 0) * 0.38);
 }
 
@@ -635,7 +721,13 @@ button {
   p {
     color: var(--color-on-ghost-muted);
     font-size: var(--text-base);
-    margin: 1em 0;
+  }
+
+  /* Tailwind leaves them the arrow. One that is out of reach sets its own. */
+  button:not(:disabled),
+  label:has(input:not(:disabled)),
+  [role='option'] {
+    cursor: pointer;
   }
 }
 
@@ -692,18 +784,18 @@ button {
      lies (useMenuPosition). */
   .fade-dropdown-enter-active {
     transition:
-      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 250ms var(--ease-settle),
       opacity 0.25s linear,
-      filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
-      -webkit-filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
+      filter 250ms var(--ease-blur-in),
+      -webkit-filter 250ms var(--ease-blur-in);
     opacity: 1;
   }
   .fade-dropdown-leave-active {
     transition:
-      transform 150ms cubic-bezier(0.5, 0, 1, 1),
+      transform 150ms var(--ease-exit),
       opacity 0.15s linear,
-      filter 150ms cubic-bezier(0.25, 0, 0.3, 1),
-      -webkit-filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+      filter 150ms var(--ease-blur-out),
+      -webkit-filter 150ms var(--ease-blur-out);
     opacity: 1;
   }
   .fade-dropdown-enter-from,
@@ -754,9 +846,9 @@ button {
   .swap-wheel-down-enter-active,
   .swap-wheel-down-leave-active {
     transition:
-      transform 450ms cubic-bezier(0.32, 0.72, 0, 1),
-      opacity 300ms cubic-bezier(0.32, 0.72, 0, 1),
-      filter 300ms cubic-bezier(0.32, 0.72, 0, 1);
+      transform 450ms var(--ease-glide),
+      opacity 300ms var(--ease-glide),
+      filter 300ms var(--ease-glide);
   }
   .swap-wheel-down-enter-from,
   .swap-wheel-up-leave-to {
@@ -774,14 +866,14 @@ button {
   .swap-icon-enter-active {
     transition:
       transform 450ms cubic-bezier(0.34, 1.4, 0.64, 1),
-      opacity 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
-      filter 300ms cubic-bezier(0.25, 0.5, 0.75, 1);
+      opacity 250ms var(--ease-blur-in),
+      filter 300ms var(--ease-blur-in);
   }
   .swap-icon-leave-active {
     transition:
-      transform 200ms cubic-bezier(0.5, 0, 1, 1),
+      transform 200ms var(--ease-exit),
       opacity 150ms linear,
-      filter 200ms cubic-bezier(0.25, 0, 0.3, 1);
+      filter 200ms var(--ease-blur-out);
   }
   .swap-icon-enter-from,
   .swap-icon-leave-to {
@@ -796,12 +888,12 @@ button {
   .dissolve-enter-active {
     transition:
       opacity 250ms linear,
-      filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
+      filter 250ms var(--ease-blur-in);
   }
   .dissolve-leave-active {
     transition:
       opacity 150ms linear,
-      filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+      filter 150ms var(--ease-blur-out);
   }
   .dissolve-enter-from,
   .dissolve-leave-to {
@@ -821,10 +913,10 @@ button {
     overflow-y: clip;
   }
   .form-error-enter-active {
-    transition: grid-template-rows 350ms cubic-bezier(0.32, 0.72, 0, 1);
+    transition: grid-template-rows 350ms var(--ease-glide);
   }
   .form-error-leave-active {
-    transition: grid-template-rows 250ms cubic-bezier(0.32, 0.72, 0, 1) 50ms;
+    transition: grid-template-rows 250ms var(--ease-glide) 50ms;
   }
   .form-error-enter-from,
   .form-error-leave-to {
@@ -837,14 +929,14 @@ button {
   .form-error-enter-active > * {
     transition:
       opacity 250ms linear 50ms,
-      transform 300ms cubic-bezier(0.16, 1, 0.3, 1) 50ms,
-      filter 300ms cubic-bezier(0.25, 0.5, 0.75, 1) 50ms;
+      transform 300ms var(--ease-settle) 50ms,
+      filter 300ms var(--ease-blur-in) 50ms;
   }
   .form-error-leave-active > * {
     transition:
       opacity 150ms linear,
-      transform 150ms cubic-bezier(0.5, 0, 1, 1),
-      filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+      transform 150ms var(--ease-exit),
+      filter 150ms var(--ease-blur-out);
   }
   .form-error-enter-from > *,
   .form-error-leave-to > * {
@@ -865,13 +957,13 @@ button {
   .form-error-swap-enter-active {
     transition:
       opacity 250ms linear,
-      transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
-      filter 300ms cubic-bezier(0.25, 0.5, 0.75, 1);
+      transform 300ms var(--ease-settle),
+      filter 300ms var(--ease-blur-in);
   }
   .form-error-swap-leave-active {
     transition:
       opacity 150ms linear,
-      filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+      filter 150ms var(--ease-blur-out);
   }
   .form-error-swap-enter-from {
     opacity: 0;
@@ -882,6 +974,27 @@ button {
     opacity: 0;
     filter: blur(2px);
   }
+}
+
+/* A plain fade, for what comes and goes without moving. */
+.fade-enter-active {
+  transition: opacity 200ms ease-out;
+}
+.fade-leave-active {
+  transition: opacity 150ms ease-out;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* The rows of a BaseCollapseList. One that leaves still carries the animation
+   it entered with; the others make up for what the folding leaves open. */
+.collapse-list-leave-active {
+  animation: none !important;
+}
+.collapse-list-move {
+  transition: transform 500ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 /* Unlayered so blur(0) and transparent always beat BaseBackdrop's utility
@@ -916,9 +1029,9 @@ button {
   -webkit-filter: blur(0);
   transition:
     opacity 250ms ease-out,
-    transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
-    -webkit-filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
+    transform 250ms var(--ease-settle),
+    filter 250ms var(--ease-blur-in),
+    -webkit-filter 250ms var(--ease-blur-in);
 }
 .fade-scale-leave-active [role='dialog'] {
   opacity: 1;
@@ -926,9 +1039,9 @@ button {
   -webkit-filter: blur(0);
   transition:
     opacity 150ms ease-out,
-    transform 150ms cubic-bezier(0.5, 0, 1, 1),
-    filter 150ms cubic-bezier(0.25, 0, 0.3, 1),
-    -webkit-filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+    transform 150ms var(--ease-exit),
+    filter 150ms var(--ease-blur-out),
+    -webkit-filter 150ms var(--ease-blur-out);
 }
 .fade-scale-enter-from [role='dialog'],
 .fade-scale-leave-to [role='dialog'] {
@@ -938,14 +1051,6 @@ button {
   -webkit-filter: blur(12px);
 }
 
-/* The one keyboard focus mark. Focusable elements get it by themselves; what
-   stands in for a visually hidden or stretched control applies it through a
-   variant such as `peer-focus-visible:`. */
-@utility focus-outline {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
 /* Text fields mark focus with their border's color and a ring of shadow. Forced
    colors keep neither, so there they get the outline of everything else. */
 @media (forced-colors: active) {
@@ -953,18 +1058,6 @@ button {
   textarea:focus {
     outline: 2px solid Highlight;
     outline-offset: 2px;
-  }
-}
-
-@utility touch-target {
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%;
-    height: 100%;
   }
 }
 
@@ -1018,19 +1111,6 @@ html.is-long-pressing {
   }
 }
 
-/* A press shows at once and fades on release, so a quick click still shows. */
-@utility transition-hover {
-  transition:
-    color var(--duration-hover) var(--ease-hover),
-    background-color var(--duration-hover) var(--ease-hover),
-    border-color var(--duration-hover) var(--ease-hover),
-    box-shadow var(--duration-hover) var(--ease-hover);
-
-  @variant press {
-    transition-duration: 0s;
-  }
-}
-
 /* For a bar floating over scrolling content: BaseButton's filled variants get
    the canvas behind them, so neither a translucent fill nor the disabled state
    lets that content through. Everywhere else both blend with whatever is
@@ -1038,57 +1118,6 @@ html.is-long-pressing {
 @utility solid-buttons-on-canvas {
   --button-backing: var(--color-canvas);
   --button-disabled-opacity: 100%;
-}
-
-/* The hover tint is translucent, so it is layered over the element's own
-   background instead of replacing it: beneath the content, above the fill. */
-@utility hover-overlay {
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background-color: var(--color-ghost-hover);
-    opacity: 0;
-    transition:
-      opacity var(--duration-hover) var(--ease-hover),
-      background-color var(--duration-hover) var(--ease-hover);
-    pointer-events: none;
-  }
-
-  @media (hover: hover) {
-    &:hover::before {
-      opacity: 1;
-    }
-  }
-
-  &:active::before {
-    opacity: 1;
-  }
-
-  @variant press {
-    &::before {
-      background-color: var(--color-ghost-press);
-      opacity: 1;
-      transition-duration: 0s;
-    }
-  }
-}
-
-/* A swiped task card turns into the tinted strip behind it, which the
-   separators beside it would cut into, so they fade with it. The one left
-   behind by a dismissed card returns once the card is gone. */
-@utility separator {
-  @apply border-b border-ghost-border;
-  transition: border-color var(--duration-focus) var(--ease-focus);
-
-  &:has(+ [data-revealed]),
-  [data-revealed] + & {
-    border-color: transparent;
-  }
 }
 
 /*
@@ -1147,14 +1176,6 @@ html.is-long-pressing {
       )
     );
   }
-}
-
-@utility transition-focus {
-  transition:
-    color var(--duration-focus) var(--ease-focus),
-    background-color var(--duration-focus) var(--ease-focus),
-    border-color var(--duration-focus) var(--ease-focus),
-    box-shadow var(--duration-focus) var(--ease-focus);
 }
 
 @layer components {

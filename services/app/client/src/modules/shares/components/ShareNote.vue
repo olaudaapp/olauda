@@ -15,10 +15,10 @@ const te = i18n.te.bind(i18n);
 <template>
   <article class="flex flex-col gap-6">
     <header>
-      <h1 class="mb-1 break-words [overflow-wrap:anywhere]">
+      <h1 class="mb-1 wrap-anywhere">
         {{ note.title }}
       </h1>
-      <p class="m-0">{{ subjectLabel(note.subjectName, t, te) }}</p>
+      <p>{{ subjectLabel(note.subjectName, t, te) }}</p>
     </header>
 
     <TaskDescription

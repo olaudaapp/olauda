@@ -65,8 +65,10 @@ const charts = computed(() => {
 </script>
 
 <template>
-  <section v-if="charts.length" class="flex flex-col gap-3">
-    <h3>{{ t('admin.analytics.accounts.title') }}</h3>
+  <BaseSection
+    v-if="charts.length"
+    :title="t('admin.analytics.accounts.title')"
+  >
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
       <AdminPieChart
         v-for="chart in charts"
@@ -75,5 +77,5 @@ const charts = computed(() => {
         :slices="chart.slices"
       />
     </div>
-  </section>
+  </BaseSection>
 </template>

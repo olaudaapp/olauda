@@ -74,8 +74,8 @@ if (props.expandable) {
     <Transition
       enter-from-class="w-0! max-w-0!"
       leave-to-class="w-0! max-w-0!"
-      enter-active-class="transition-[width,max-width] duration-(--duration-split-list) ease-(--ease-split-list) motion-reduce:transition-none"
-      leave-active-class="transition-[width,max-width] duration-(--duration-split-list) ease-(--ease-split-list) motion-reduce:transition-none"
+      enter-active-class="transition-[width,max-width] duration-split-list ease-split-list"
+      leave-active-class="transition-[width,max-width] duration-split-list ease-split-list"
       @before-enter="isListGone = false"
       @after-leave="isListGone = true"
     >

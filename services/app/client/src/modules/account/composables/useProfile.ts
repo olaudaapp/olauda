@@ -1,9 +1,8 @@
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { uploadUserAvatar, type AvatarUpload } from '@/api/files';
-import { useToast } from '@/common/composables/useToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
@@ -19,7 +18,6 @@ interface ProfileChanges {
 /** The name and picture every group shows the user with. */
 export function useProfile() {
   const { t } = useI18n();
-  const toast = useToast();
   const queryClient = useQueryClient();
   const userStore = useUserStore();
 
@@ -52,7 +50,7 @@ export function useProfile() {
       await profileSave.mutateAsync(changes);
       return true;
     } catch (error) {
-      toast.error(apiErrorMessage(error, errorText));
+      toastError(error, errorText);
       return false;
     }
   }

@@ -69,28 +69,26 @@ const goBack = () => {
   <div class="w-full p-4 md:my-10">
     <div class="flex flex-col items-center text-center py-5 max-xs:py-2.5">
       <div
-        class="font-display text-[96px] font-bold text-on-ghost leading-none mb-4 tracking-[-0.02em] max-md:text-[72px] max-xs:text-[64px]"
+        class="mb-4 font-display text-8xl font-bold tracking-tight text-on-ghost"
       >
         404
       </div>
-      <h1
-        class="font-display text-[32px] font-semibold text-on-ghost m-0 mb-3 max-md:text-[24px]"
-      >
+      <h1 class="mb-3 max-md:text-2xl">
         {{ t('shell.not_found.title') }}
       </h1>
-      <p
-        class="text-base text-on-ghost-muted m-0 mb-12 max-w-125 max-md:text-sm max-md:mb-8"
-      >
+      <p class="mb-12 max-w-125 max-md:mb-8">
         {{ t('shell.not_found.description') }}
       </p>
 
       <nav
         v-if="contextGroupId"
-        class="mb-8 w-full max-w-120 max-md:-mx-4 max-md:w-auto max-md:self-stretch"
+        class="mb-8 w-full max-w-form max-md:-mx-4 max-md:w-auto max-md:self-stretch"
       >
         <BaseList
           v-for="(link, index) in groupLinks"
           :key="link.key"
+          :label="link.title"
+          :desc="link.description"
           :to="link.to"
           :separator="index < groupLinks.length - 1"
         >
@@ -102,8 +100,6 @@ const goBack = () => {
               aria-hidden="true"
             />
           </template>
-          <template #label>{{ link.title }}</template>
-          <template #desc>{{ link.description }}</template>
         </BaseList>
       </nav>
 

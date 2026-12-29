@@ -220,7 +220,7 @@ watch(selectedPage, (page) => (shownDay.value = props.days[page]));
       <TransitionGroup
         enter-from-class="opacity-0"
         leave-to-class="opacity-0"
-        enter-active-class="duration-(--duration-split-list)!"
+        enter-active-class="duration-split-list!"
         leave-active-class="duration-200! pointer-events-none"
       >
         <button
@@ -233,19 +233,15 @@ watch(selectedPage, (page) => (shownDay.value = props.days[page]));
               slot: row.slot,
             })
           "
-          class="min-h-13.5 border border-dashed hover:border-action/50 hover:bg-action/5 rounded-xl transition-all flex items-center justify-center group cursor-pointer"
+          class="group flex min-h-13.5 items-center justify-center transition-opacity add-slot"
           :class="
-            isActiveField(day, row.slot)
-              ? 'border-action bg-action/10'
-              : 'border-ghost-border'
+            isActiveField(day, row.slot) &&
+            'border-transparent bg-ghost-press hover:bg-ghost-press'
           "
           :style="{ gridColumn: column, gridRow: row.gridRow }"
           @click.stop="emit('add-lesson', { day, slot: row.slot })"
         >
-          <Plus
-            class="text-on-ghost-muted group-hover:text-action transition-transform group-hover:scale-110"
-            :size="20"
-          />
+          <Plus class="transition-transform group-hover:scale-110" :size="20" />
         </button>
       </TransitionGroup>
     </template>

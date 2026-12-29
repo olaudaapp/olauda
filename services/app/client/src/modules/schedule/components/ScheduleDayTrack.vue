@@ -214,7 +214,7 @@ const panels = computed(() => {
       class="overflow-x-clip"
       :class="[
         bleedClass,
-        sticky ? 'sticky top-(--schedule-picker-top) z-(--z-docked)' : 'pb-4',
+        sticky ? 'sticky top-(--schedule-picker-top) z-docked' : 'pb-4',
       ]"
     >
       <div :ref="bindWeekTrack" class="touch-pan-y">
@@ -226,7 +226,7 @@ const panels = computed(() => {
           <span
             v-for="day in days"
             :key="day"
-            class="text-center text-xs font-medium text-on-ghost-muted"
+            class="text-center type-caption font-medium"
           >
             {{ tabCaption(day) }}
           </span>

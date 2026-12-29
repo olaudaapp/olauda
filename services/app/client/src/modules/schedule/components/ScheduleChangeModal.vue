@@ -51,6 +51,8 @@ async function submit() {
 
 <template>
   <BaseModal
+    :title="t('schedule.changes.form.title')"
+    :submit-text="t('common.actions.save')"
     :open="!!lesson"
     :submit="submit"
     :loading="saving"
@@ -58,10 +60,6 @@ async function submit() {
     header-actions
     @cancel="emit('close')"
   >
-    <template #title>
-      {{ t('schedule.changes.form.title') }}
-    </template>
-
     <template #content>
       <i18n-t
         :keypath="
@@ -88,15 +86,15 @@ async function submit() {
         :label="t('schedule.changes.fields.cancelled')"
       />
 
-      <BaseFormGroup v-if="courseOptions.length > 1" id="change-course">
-        <BaseLabel for="change-course-select">{{
-          t('schedule.changes.fields.course')
-        }}</BaseLabel>
+      <BaseFormGroup
+        v-if="courseOptions.length > 1"
+        id="change-course-select"
+        :label="t('schedule.changes.fields.course')"
+      >
         <BaseSelect
           id="change-course-select"
           v-model="form.courseId"
           :options="courseOptions"
-          classes="w-full"
         />
       </BaseFormGroup>
 
@@ -116,25 +114,26 @@ async function submit() {
       >
         <div class="overflow-hidden min-h-0 -mx-1">
           <div class="flex flex-col gap-4 px-1 pt-4 pb-1">
-            <BaseFormGroup v-if="canRescheduleLessons" id="change-subject">
-              <BaseLabel for="change-subject-input">{{
-                t('schedule.changes.fields.subject')
-              }}</BaseLabel>
+            <BaseFormGroup
+              v-if="canRescheduleLessons"
+              id="change-subject-input"
+              :label="t('schedule.changes.fields.subject')"
+            >
               <BaseInput id="change-subject-input" v-model="form.subject" />
             </BaseFormGroup>
 
-            <BaseFormGroup id="change-room">
-              <BaseLabel for="change-room-input">{{
-                t('schedule.changes.fields.room')
-              }}</BaseLabel>
+            <BaseFormGroup
+              id="change-room-input"
+              :label="t('schedule.changes.fields.room')"
+            >
               <BaseInput id="change-room-input" v-model="form.room" />
             </BaseFormGroup>
 
             <template v-if="canRescheduleLessons">
-              <BaseFormGroup id="change-slot">
-                <BaseLabel for="change-slot-input">{{
-                  t('schedule.changes.fields.slot')
-                }}</BaseLabel>
+              <BaseFormGroup
+                id="change-slot-input"
+                :label="t('schedule.changes.fields.slot')"
+              >
                 <BaseInput
                   id="change-slot-input"
                   v-model.number="form.slot"
@@ -144,10 +143,10 @@ async function submit() {
                 />
               </BaseFormGroup>
 
-              <BaseFormGroup id="change-duration">
-                <BaseLabel for="change-duration-input">{{
-                  t('schedule.changes.fields.duration')
-                }}</BaseLabel>
+              <BaseFormGroup
+                id="change-duration-input"
+                :label="t('schedule.changes.fields.duration')"
+              >
                 <BaseInput
                   id="change-duration-input"
                   v-model.number="form.duration"
@@ -157,15 +156,14 @@ async function submit() {
                 />
               </BaseFormGroup>
 
-              <BaseFormGroup id="change-day">
-                <BaseLabel for="change-day-select">{{
-                  t('schedule.changes.fields.day')
-                }}</BaseLabel>
+              <BaseFormGroup
+                id="change-day-select"
+                :label="t('schedule.changes.fields.day')"
+              >
                 <BaseSelect
                   id="change-day-select"
                   v-model="day"
                   :options="dayOptions"
-                  classes="w-full"
                 />
               </BaseFormGroup>
             </template>
@@ -184,10 +182,6 @@ async function submit() {
       >
         {{ t('common.actions.delete') }}
       </BaseButton>
-    </template>
-
-    <template #action-text>
-      {{ t('common.actions.save') }}
     </template>
   </BaseModal>
 </template>

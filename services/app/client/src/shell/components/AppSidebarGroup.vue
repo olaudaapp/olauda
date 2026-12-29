@@ -59,7 +59,7 @@ defineExpose({ trigger: triggerRef });
       type="button"
       aria-haspopup="menu"
       :aria-expanded="isOpen"
-      class="sidebar-group flex h-10 cursor-pointer overflow-hidden rounded-full text-left text-on-ghost transition-hover hover:bg-ghost-hover press:bg-ghost-press"
+      class="sidebar-group flex h-10 overflow-hidden rounded-full text-left text-on-ghost hover-fill"
       v-on="menuTrigger"
     >
       <span class="swap-stack shrink-0">
@@ -81,7 +81,7 @@ defineExpose({ trigger: triggerRef });
             <ChevronDown
               :size="16"
               aria-hidden="true"
-              class="sidebar-label ml-1.5 shrink-0 text-on-ghost-muted transition-[rotate] duration-250 ease-(--ease-settle)"
+              class="sidebar-label ml-1.5 shrink-0 text-on-ghost-muted transition-[rotate] duration-250 ease-settle"
               :class="{ 'rotate-180': isOpen }"
             />
           </span>

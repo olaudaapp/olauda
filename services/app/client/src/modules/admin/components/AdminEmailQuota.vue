@@ -24,7 +24,7 @@ const share = computed(() => emailQuotaShare(props.quota));
       {{ t('admin.email.quota.title') }}
     </div>
     <div class="flex items-baseline gap-1.5 mt-1 tabular-nums">
-      <span class="text-3xl font-bold leading-none">{{ n(quota.used) }}</span>
+      <span class="type-figure">{{ n(quota.used) }}</span>
       <span class="text-base text-on-ghost-muted">
         {{
           quota.limit == null
@@ -34,22 +34,13 @@ const share = computed(() => emailQuotaShare(props.quota));
       </span>
     </div>
 
-    <div
+    <BaseProgressBar
       v-if="share !== null"
-      class="h-1.5 mt-4 rounded-full bg-ghost-border overflow-hidden"
-      role="progressbar"
-      :aria-label="t('admin.email.quota.title')"
-      :aria-valuenow="quota.used"
-      aria-valuemin="0"
-      :aria-valuemax="quota.limit ?? undefined"
-    >
-      <div
-        class="h-full rounded-full"
-        :class="share >= EMAIL_QUOTA_WARNING_SHARE ? 'bg-danger' : 'bg-accent'"
-        :style="{ width: `${share * 100}%` }"
-      />
-    </div>
-    <div class="mt-1.5 text-sm text-on-ghost-muted">
+      class="mt-4"
+      :value="share"
+      :tone="share >= EMAIL_QUOTA_WARNING_SHARE ? 'danger' : 'accent'"
+    />
+    <div class="mt-1.5 type-secondary">
       {{ t('admin.email.quota.resets', { date: fmtDate(quota.resetsAt) }) }}
     </div>
   </div>

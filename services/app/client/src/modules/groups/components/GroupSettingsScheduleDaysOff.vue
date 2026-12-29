@@ -72,37 +72,31 @@ async function remove() {
 
 <template>
   <div class="flex w-full flex-1 flex-col gap-8">
-    <div v-if="loading" class="flex justify-center p-8">
-      <BaseSpinner />
-    </div>
+    <BaseLoading v-if="loading" />
     <BaseLoadError v-else-if="loadFailed" @retry="reload">
       {{ t('schedule.errors.load_days_off') }}
     </BaseLoadError>
 
     <template v-else>
-      <section class="flex flex-col">
-        <div class="mb-2 flex min-h-10 items-center justify-between gap-2">
-          <h3>{{ t('schedule.days_off.added.title') }}</h3>
+      <BaseSection :title="t('schedule.days_off.added.title')">
+        <template #action>
           <BaseButton v-if="canManage" :icon="Plus" @click="openForm(null)">
             {{ t('common.actions.add') }}
           </BaseButton>
-        </div>
-        <p
-          v-if="added.length === 0"
-          class="m-0 text-sm/relaxed text-on-ghost-muted"
-        >
+        </template>
+        <p v-if="added.length === 0" class="type-prose">
           {{ t('schedule.days_off.added.empty') }}
         </p>
-        <div v-else class="flex flex-col -mx-6">
+        <div v-else class="list-bleed">
           <BaseList
             v-for="(dayOff, index) in added"
             :key="dayOff.id"
+            :label="dayOff.name"
+            :desc="formatDays(dayOff)"
             :readonly="!canManage"
             :separator="index !== added.length - 1"
             @click="canManage && openForm(dayOff)"
           >
-            <template #label>{{ dayOff.name }}</template>
-            <template #desc>{{ formatDays(dayOff) }}</template>
             <Pencil
               v-if="canManage"
               :size="18"
@@ -111,51 +105,46 @@ async function remove() {
             />
           </BaseList>
         </div>
-      </section>
+      </BaseSection>
 
-      <section class="flex flex-col">
-        <h3 class="mb-2">{{ t('schedule.days_off.holidays.title') }}</h3>
+      <BaseSection
+        :title="t('schedule.days_off.holidays.title')"
+        :description="
+          activeHolidayRegion
+            ? t('schedule.days_off.holidays.description')
+            : t('schedule.days_off.holidays.empty')
+        "
+      >
         <template v-if="activeHolidayRegion">
-          <p class="mt-0 text-sm/relaxed text-on-ghost-muted">
-            {{ t('schedule.days_off.holidays.description') }}
-          </p>
-          <div class="flex flex-col -mx-6">
+          <div class="list-bleed">
             <BaseList
               v-for="(holiday, index) in holidays"
               :key="holiday.key"
+              :label="localizedName(holiday.name, locale)"
+              :desc="formatDays(holiday)"
               toggle
               :checked="holiday.applies"
               :disabled="!canManage"
               :separator="index !== holidays.length - 1"
               @update:checked="toggleHoliday(holiday)"
-            >
-              <template #label>{{
-                localizedName(holiday.name, locale)
-              }}</template>
-              <template #desc>{{ formatDays(holiday) }}</template>
-            </BaseList>
+            />
           </div>
-          <GroupHolidaySource class="mt-4" />
+          <GroupHolidaySource />
         </template>
-        <template v-else>
-          <p class="m-0 text-sm/relaxed text-on-ghost-muted">
-            {{ t('schedule.days_off.holidays.empty') }}
-          </p>
-          <BaseButton
-            v-if="canSetRegion"
-            surface
-            class="mt-4 self-start"
-            @click="
-              $router.push({
-                name: 'group-admin',
-                params: { groupId, tab: 'general', subTab: 'region' },
-              })
-            "
-          >
-            {{ t('schedule.actions.set_region') }}
-          </BaseButton>
-        </template>
-      </section>
+        <BaseButton
+          v-else-if="canSetRegion"
+          surface
+          class="self-start"
+          @click="
+            $router.push({
+              name: 'group-admin',
+              params: { groupId, tab: 'general', subTab: 'region' },
+            })
+          "
+        >
+          {{ t('schedule.actions.set_region') }}
+        </BaseButton>
+      </BaseSection>
     </template>
 
     <ScheduleDayOffModal

@@ -81,8 +81,8 @@ function anchorOf(index: number) {
             <!-- Like the daily bars: a flat stub for nothing, at least the radius otherwise. -->
             <div
               :ref="(el) => (barRefs[i] = el as HTMLElement | null)"
-              class="w-full max-w-16 bg-accent"
-              :class="bar.value ? 'rounded-t min-h-1' : 'h-px'"
+              class="w-full max-w-16 bg-chart"
+              :class="bar.value ? 'rounded-t-sm min-h-1' : 'h-px'"
               :style="
                 bar.value
                   ? { height: `${(bar.value / scale.top) * 100}%` }
@@ -93,11 +93,11 @@ function anchorOf(index: number) {
         </div>
 
         <template #axis>
-          <div class="flex gap-4 text-xs text-on-ghost-muted">
+          <div class="flex gap-4 type-caption">
             <span
               v-for="bar in bars"
               :key="bar.key"
-              class="flex-1 min-w-0 text-center leading-tight break-words"
+              class="flex-1 min-w-0 text-center break-words"
             >
               {{ bar.label }}
             </span>

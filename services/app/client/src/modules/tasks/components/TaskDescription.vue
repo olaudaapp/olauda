@@ -13,5 +13,5 @@ const displayText = computed(() =>
 
 <template>
   <!-- prettier-ignore -->
-  <div class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-on-ghost">{{ displayText }}</div>
+  <div class="whitespace-pre-wrap wrap-anywhere text-on-ghost">{{ displayText }}</div>
 </template>

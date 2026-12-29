@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n';
 import { labelTextFor } from '@/common/utils/labelText';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { useFieldDescription } from '@/common/composables/useFormField';
 
 // `class` and `style` place the select; everything else, such as its id,
 // belongs to the button people operate.
@@ -64,6 +65,7 @@ const selectStyles = computed(() => ({
 }));
 
 const attrs = useAttrs();
+const describedBy = useFieldDescription(() => attrs.id as string | undefined);
 const sheetTitle = ref<string>();
 
 async function toggleMenu() {
@@ -126,8 +128,7 @@ onClickOutside(
       :disabled="disabled"
       :class="[
         form
-          ? 'transition-focus ' +
-            (isOpen ? 'border-focus! shadow-focus-ring!' : '')
+          ? 'transition-focus ' + (isOpen ? 'field-focused!' : '')
           : isOpen
             ? 'bg-ghost-hover! text-on-ghost!'
             : '',
@@ -141,6 +142,7 @@ onClickOutside(
           ? `${$attrs.id}-label ${$attrs.id}-value`
           : undefined
       "
+      :aria-describedby="describedBy"
       v-bind="{ ...$attrs, class: undefined, style: undefined }"
       :variant="form ? 'input' : 'ghost'"
       :icon="ChevronDown"

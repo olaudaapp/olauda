@@ -6,6 +6,7 @@ import { useMfaSettings } from '@/modules/auth/composables/useMfaSettings';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
+import AccountSecurityStatus from '@/modules/account/components/AccountSecurityStatus.vue';
 
 /** Below this many unused codes, the user is nudged to create new ones. */
 const LOW_RECOVERY_CODES = 3;
@@ -63,11 +64,9 @@ async function deactivate() {
 
 <template>
   <BaseFormContent>
-    <div v-if="statusLoadFailed" class="flex justify-center">
-      <BaseButton variant="ghost" @click="reloadStatus">
-        {{ t('common.actions.retry') }}
-      </BaseButton>
-    </div>
+    <BaseLoadError v-if="statusLoadFailed" @retry="reloadStatus">
+      {{ t('account.errors.load_two_factor') }}
+    </BaseLoadError>
 
     <div v-else-if="!statusLoaded" class="flex items-center gap-2 p-3 mx-auto">
       <BaseSkeleton width="11" height="11" class="shrink-0" />
@@ -78,30 +77,13 @@ async function deactivate() {
     </div>
 
     <template v-else>
-      <div class="flex items-center gap-2 p-3 mx-auto">
-        <div
-          class="flex items-center justify-center size-11"
-          :class="mfaEnabled ? 'text-success' : 'text-on-ghost-muted'"
-        >
-          <component :is="mfaEnabled ? ShieldCheck : ShieldOff" :size="32" />
-        </div>
-        <div class="flex flex-col">
-          <span class="text-sm text-on-ghost-muted">{{
-            t('account.two_factor.title')
-          }}</span>
-          <span
-            class="text-base font-bold"
-            :class="mfaEnabled ? 'text-on-ghost' : 'text-on-ghost-muted'"
-          >
-            {{
-              mfaEnabled
-                ? t('account.two_factor.on')
-                : t('account.two_factor.off')
-            }}
-          </span>
-        </div>
-      </div>
-      <p class="text-sm/relaxed text-on-ghost-muted m-0 font-sans">
+      <AccountSecurityStatus
+        :icon="mfaEnabled ? ShieldCheck : ShieldOff"
+        :label="t('account.two_factor.title')"
+        :value="t(`account.two_factor.${mfaEnabled ? 'on' : 'off'}`)"
+        :protected="mfaEnabled"
+      />
+      <p class="type-prose">
         {{ t('account.two_factor.description') }}
       </p>
 
@@ -126,7 +108,7 @@ async function deactivate() {
             :size="20"
             class="shrink-0"
           />
-          <p class="m-0 text-sm/[1.4] text-on-ghost">
+          <p class="text-sm text-on-ghost">
             {{
               t(
                 'account.recovery_codes.remaining',

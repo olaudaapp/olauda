@@ -73,7 +73,7 @@ const decidedLine = computed(() => {
         </div>
       </div>
 
-      <div class="text-sm text-on-ghost-muted">
+      <div class="type-secondary">
         <template v-if="report.automatic">
           {{
             t('admin.reports.automatic_from', {
@@ -102,7 +102,7 @@ const decidedLine = computed(() => {
           }}
         </template>
       </div>
-      <div v-if="decidedLine" class="text-sm text-on-ghost-muted">
+      <div v-if="decidedLine" class="type-secondary">
         {{ decidedLine }}
       </div>
 

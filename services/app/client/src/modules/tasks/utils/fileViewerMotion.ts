@@ -19,12 +19,9 @@ export const TRANSITION_SLACK_MS = 40;
 // viewer frame is rounded-xl.
 const THUMB_RADIUS = 4;
 export const FRAME_RADIUS = 16;
-// BaseBackdrop defaults: bg-black/40 with backdrop-blur-md.
-export const VIEWER_BACKDROP: BackdropSpec = {
-  blurSize: 'md',
-  opacity: 'heavy',
-};
-export const DIM_ALPHA = BACKDROP_SHADE_ALPHA.heavy;
+// As TaskFileViewer sets its BaseBackdrop.
+export const VIEWER_BACKDROP: BackdropSpec = { blurSize: 'md', tint: 'shade' };
+export const DIM_ALPHA = BACKDROP_SHADE_ALPHA;
 // Steps used to sample the counter scale of the image inside the frame.
 const ZOOM_SAMPLES = 24;
 // Where the thumbnail hands over to the image, in animation progress. Early,

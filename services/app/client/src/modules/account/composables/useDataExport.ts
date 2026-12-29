@@ -1,8 +1,8 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage, isReauthDeclined } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { isReauthDeclined } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { opensFilesNatively, shareBlob } from '@/common/utils/nativeFiles';
 
 // Mirrors the server's name; Content-Disposition is not exposed cross-origin.
@@ -36,7 +36,6 @@ export async function downloadDataExportArchive(): Promise<void> {
 /** Downloads everything stored about the user (Art. 15 and 20 GDPR). */
 export function useDataExport() {
   const { t } = useI18n();
-  const toast = useToast();
   const exporting = ref(false);
 
   async function downloadDataExport() {
@@ -46,7 +45,7 @@ export function useDataExport() {
       await downloadDataExportArchive();
     } catch (e: unknown) {
       if (isReauthDeclined(e)) return;
-      toast.error(apiErrorMessage(e, t('account.errors.export_data')));
+      toastError(e, t('account.errors.export_data'));
     } finally {
       exporting.value = false;
     }

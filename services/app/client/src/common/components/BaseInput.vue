@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useFieldInvalid } from '@/common/composables/useFormField';
+import {
+  useFieldDescription,
+  useFieldInvalid,
+} from '@/common/composables/useFormField';
 
 const props = withDefaults(
   defineProps<{
@@ -22,10 +25,11 @@ defineOptions({
 
 const model = defineModel<string | number | null>();
 const isInvalid = useFieldInvalid(() => props.id);
+const describedBy = useFieldDescription(() => props.id);
 const inputRef = ref<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
 const baseClasses =
-  'relative w-full px-3 py-2 min-h-10 touch-target after:min-w-12 after:min-h-12 rounded-lg bg-surface text-on-ghost border border-ghost-border text-base/5 outline-none shadow-input transition-focus focus:border-focus focus:shadow-focus-ring placeholder:text-on-ghost-subtle';
+  'min-h-10 w-full px-3 py-2 text-base/5 text-on-ghost outline-none field-surface placeholder:text-on-ghost-subtle focus:field-focused';
 
 defineExpose({
   focus: () => inputRef.value?.focus(),
@@ -40,10 +44,11 @@ defineExpose({
     :id="props.id"
     ref="inputRef"
     v-model="model"
-    class="resize-vertical block!"
+    class="resize-y block!"
     :class="baseClasses"
     :aria-required="props.required"
     :aria-invalid="isInvalid"
+    :aria-describedby="describedBy"
     v-bind="$attrs"
   ></textarea>
 
@@ -56,6 +61,7 @@ defineExpose({
       :class="baseClasses"
       :aria-required="props.required"
       :aria-invalid="isInvalid"
+      :aria-describedby="describedBy"
       v-bind="$attrs"
     />
   </div>

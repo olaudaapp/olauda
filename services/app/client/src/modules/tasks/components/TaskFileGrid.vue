@@ -54,14 +54,14 @@ const { handlers: longPressHandlers } = useLongPress(
         v-for="(file, idx) in files"
         :key="file.id"
         :data-file-index="idx"
-        class="long-press-target relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-sm border-none bg-black/[0.12] select-none"
+        class="long-press-target relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-sm border-none bg-ghost-hover select-none"
         :class="{ 'animate-enter': isEntering(file.id) }"
         @animationend="handleEntranceEnd($event, file.id)"
       >
         <button
           type="button"
           :aria-label="file.name ?? undefined"
-          class="w-full h-full cursor-pointer bg-transparent block touch-target"
+          class="size-full bg-transparent block touch-target"
           @click.stop="$emit('open-viewer', idx)"
         >
           <TaskFileThumbnail :file="file" />

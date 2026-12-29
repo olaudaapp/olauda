@@ -119,7 +119,7 @@ function handleLabelClick(event: MouseEvent) {
       @blur="onInputBlur"
     />
     <span
-      class="checkbox-box relative shrink-0 touch-target after:min-w-12 after:min-h-12 rounded-full border-on-ghost-muted inline-flex items-center justify-center bg-transparent group-hover:border-action peer-checked:border-action peer-focus-visible:focus-outline"
+      class="checkbox-box relative shrink-0 touch-target rounded-full border-on-ghost-muted inline-flex items-center justify-center bg-transparent group-hover:border-action peer-checked:border-action peer-focus-visible:focus-outline"
       :class="sizeClasses[size].box"
       aria-hidden="true"
     >
@@ -136,7 +136,7 @@ function handleLabelClick(event: MouseEvent) {
     </span>
     <span
       v-if="$slots.default"
-      class="text-sm/5 flex-1"
+      class="text-sm flex-1"
       @click="handleLabelClick"
     >
       <slot></slot>

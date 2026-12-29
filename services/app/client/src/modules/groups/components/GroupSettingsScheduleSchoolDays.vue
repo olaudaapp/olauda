@@ -12,15 +12,14 @@ const { schoolDays } = useSchoolDaysSetting();
 </script>
 
 <template>
-  <section class="flex flex-col">
-    <h3 class="mb-2">{{ t('schedule.school_days.title') }}</h3>
-    <p class="mt-0 text-sm/relaxed text-on-ghost-muted">
-      {{ t('schedule.school_days.description') }}
-    </p>
+  <BaseSection
+    :title="t('schedule.school_days.title')"
+    :description="t('schedule.school_days.description')"
+  >
     <GroupSchoolDaysPicker
       v-model="schoolDays"
       :label="t('schedule.school_days.title')"
       :disabled="!canEdit"
     />
-  </section>
+  </BaseSection>
 </template>

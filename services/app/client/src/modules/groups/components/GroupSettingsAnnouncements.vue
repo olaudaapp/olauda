@@ -31,19 +31,14 @@ const canManageAnnouncements = computed(() =>
   <div class="flex flex-1 flex-col">
     <BasePageHeader>
       <template #action>
-        <BaseTooltip
+        <BaseIconButton
           v-if="canManageAnnouncements"
-          :content="t('announcements.actions.create')"
-          placement="bottom"
-        >
-          <BaseButton
-            variant="action"
-            :icon="Plus"
-            :icon-classes="PLUS_ICON_CLASSES.md"
-            :aria-label="t('announcements.actions.create')"
-            @click="announcementFormModal.openFor(groupId, { local: true })"
-          />
-        </BaseTooltip>
+          :label="t('announcements.actions.create')"
+          variant="action"
+          :icon="Plus"
+          :icon-classes="PLUS_ICON_CLASSES.md"
+          @click="announcementFormModal.openFor(groupId, { local: true })"
+        />
       </template>
     </BasePageHeader>
 
@@ -55,19 +50,13 @@ const canManageAnnouncements = computed(() =>
       @retry="reload"
     >
       <template #actions="{ announcement }">
-        <BaseTooltip
+        <BaseIconButton
           v-if="canManageAnnouncements"
-          :content="t('common.actions.delete')"
-          placement="bottom"
-        >
-          <BaseButton
-            variant="ghost"
-            size="sm"
-            :icon="Trash2"
-            :aria-label="t('common.actions.delete')"
-            @click="deleteAnnouncement(announcement.id)"
-          />
-        </BaseTooltip>
+          :label="t('common.actions.delete')"
+          size="sm"
+          :icon="Trash2"
+          @click="deleteAnnouncement(announcement.id)"
+        />
       </template>
     </AnnouncementList>
   </div>

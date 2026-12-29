@@ -50,8 +50,8 @@ const LONG_GREETING_LENGTH = 40;
 const VERY_LONG_GREETING_LENGTH = 64;
 const sizeClass = computed(() => {
   const { length } = graphemes.value;
-  if (length > VERY_LONG_GREETING_LENGTH) return 'text-xl/7';
-  return length > LONG_GREETING_LENGTH ? 'text-2xl/8' : 'text-3xl/9';
+  if (length > VERY_LONG_GREETING_LENGTH) return 'text-xl';
+  return length > LONG_GREETING_LENGTH ? 'text-2xl' : 'text-3xl';
 });
 
 const REVEAL_STAGGER_MS = 6;
@@ -76,7 +76,7 @@ onScopeDispose(() => clearTimeout(revealTimer));
 
 <template>
   <div class="flex flex-col gap-1">
-    <p class="m-0 flex flex-wrap gap-x-3 text-base text-on-ghost-muted">
+    <p class="flex flex-wrap gap-x-3 text-base">
       <span>{{ date }}</span>
       <span v-if="holidaysLeft">{{ holidaysLeft }}</span>
     </p>
@@ -93,7 +93,7 @@ onScopeDispose(() => clearTimeout(revealTimer));
           v-for="(char, index) in graphemes"
           :key="index"
           class="transition-[opacity,filter] duration-250"
-          :class="isRevealed ? 'opacity-100 blur-none' : 'opacity-0 blur-[3px]'"
+          :class="isRevealed ? 'opacity-100 blur-none' : 'opacity-0 blur-xs'"
           :style="{ transitionDelay: `${index * REVEAL_STAGGER_MS}ms` }"
           >{{ char }}</span
         >

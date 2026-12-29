@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
-
-const { t } = useI18n();
-
 defineEmits<{
   confirm: [];
   cancel: [];
@@ -24,20 +20,16 @@ defineProps<{
 <template>
   <BaseModal
     :open="open"
+    :title="title"
+    :submit-text="submitText"
     :elevated="elevated"
     :submit="() => $emit('confirm')"
     :danger="danger"
     :close-button="false"
     @cancel="$emit('cancel')"
   >
-    <template #title>{{ title }}</template>
-
     <template #content>
-      <p class="m-0"><slot></slot></p>
+      <p><slot></slot></p>
     </template>
-
-    <template #action-text>{{
-      submitText ?? t('common.actions.confirm')
-    }}</template>
   </BaseModal>
 </template>

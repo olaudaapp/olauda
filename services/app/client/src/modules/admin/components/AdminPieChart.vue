@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, ref, useId, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   pieArcs,
   pieLabels,
   pointOnCircle,
-  rampShare,
   roundedPercents,
   sectorPath,
 } from '@/modules/admin/utils/pieChart';
@@ -38,8 +37,16 @@ const LABEL_GEOMETRY = {
 const LABEL_CHAR_WIDTH = 7;
 /** How far from the centre a tooltip points into its slice. */
 const ANCHOR_RADIUS = LABEL_GEOMETRY.radius * 0.6;
+/** From the largest slice down; any beyond these share the last. */
+const SLICE_COLORS = [
+  'text-chart-strong',
+  'text-chart',
+  'text-chart-soft',
+  'text-chart-faint',
+] as const;
 
 const svgRef = useTemplateRef('svg');
+const lineMaskId = useId();
 const activeIndex = ref<number | null>(null);
 
 const percentFormat = computed(
@@ -50,8 +57,8 @@ const percentFormat = computed(
     }),
 );
 
-// Largest first from 12 o'clock, clockwise down to the smallest. The blues
-// follow the same order, so pie, colours and legend all read alike.
+// Largest first from 12 o'clock, clockwise down to the smallest. The colours
+// follow the same order, so pie and legend read alike.
 const shares = computed(() => {
   const sorted = props.slices.toSorted((a, b) => b.value - a.value);
   const arcs = pieArcs(sorted.map((slice) => slice.value));
@@ -69,7 +76,7 @@ const shares = computed(() => {
         percent || !arc.fraction
           ? format.format(percent / 100)
           : `<${format.format(0.01)}`,
-      color: `color-mix(in oklch, var(--color-chart-strong) ${rampShare(i, sorted.length)}%, var(--color-chart-soft))`,
+      color: SLICE_COLORS[Math.min(i, SLICE_COLORS.length - 1)]!,
     };
   });
 });
@@ -160,42 +167,62 @@ function anchorOf(index: number) {
               :key="slice.key"
               :d="slice.path"
               stroke-linejoin="round"
-              :style="{ fill: slice.color, stroke: slice.color }"
+              class="fill-current stroke-current"
+              :class="slice.color"
               @pointerenter="activeIndex = i"
             />
-            <line
-              v-for="(label, i) in layout.labels"
-              :key="drawn[i]!.key"
-              :x1="label.line[0].x"
-              :y1="label.line[0].y"
-              :x2="label.line[1].x"
-              :y2="label.line[1].y"
-              class="stroke-on-ghost-subtle"
-            />
             <!-- Labels of neighbouring thin slices sit one behind the other on
-                 lines that all point at the centre; a backing in the surface
-                 colour keeps a line from crossing the label in front. -->
-            <g v-for="(label, i) in layout.labels" :key="drawn[i]!.key">
+                 lines that all point at the centre; left out where a label is,
+                 no line crosses the one in front. -->
+            <mask
+              :id="lineMaskId"
+              maskUnits="userSpaceOnUse"
+              :x="-view.halfWidth"
+              :y="-view.halfHeight"
+              :width="view.width"
+              :height="view.height"
+            >
               <rect
+                :x="-view.halfWidth"
+                :y="-view.halfHeight"
+                :width="view.width"
+                :height="view.height"
+                fill="white"
+              />
+              <rect
+                v-for="(label, i) in layout.labels"
+                :key="drawn[i]!.key"
                 :x="label.center.x - drawn[i]!.labelWidth / 2"
                 :y="label.center.y - LABEL_GEOMETRY.labelHeight / 2"
                 :width="drawn[i]!.labelWidth"
                 :height="LABEL_GEOMETRY.labelHeight"
-                class="fill-surface"
+                fill="black"
               />
-              <text
-                :x="label.center.x"
-                :y="label.center.y"
-                text-anchor="middle"
-                dominant-baseline="central"
-                class="fill-on-ghost text-xs font-medium tabular-nums"
-              >
-                {{ drawn[i]!.percent }}
-              </text>
+            </mask>
+            <g :mask="`url(#${lineMaskId})`" class="stroke-on-ghost-subtle">
+              <line
+                v-for="(label, i) in layout.labels"
+                :key="drawn[i]!.key"
+                :x1="label.line[0].x"
+                :y1="label.line[0].y"
+                :x2="label.line[1].x"
+                :y2="label.line[1].y"
+              />
             </g>
+            <text
+              v-for="(label, i) in layout.labels"
+              :key="drawn[i]!.key"
+              :x="label.center.x"
+              :y="label.center.y"
+              text-anchor="middle"
+              dominant-baseline="central"
+              class="fill-on-ghost text-xs font-medium tabular-nums"
+            >
+              {{ drawn[i]!.percent }}
+            </text>
           </template>
           <template v-else>
-            <circle :r="LABEL_GEOMETRY.radius" class="fill-ghost-border" />
+            <circle :r="LABEL_GEOMETRY.radius" class="fill-chart-empty" />
             <text
               text-anchor="middle"
               dominant-baseline="central"
@@ -207,7 +234,7 @@ function anchorOf(index: number) {
         </svg>
 
         <ul
-          class="flex min-w-0 flex-wrap justify-center gap-x-4 gap-y-1.5 m-0 p-0 list-none text-sm @sm:flex-col"
+          class="flex min-w-0 flex-wrap justify-center gap-x-4 gap-y-1.5 p-0 list-none text-sm @sm:flex-col"
         >
           <li
             v-for="share in shares"
@@ -220,7 +247,7 @@ function anchorOf(index: number) {
             }"
             @pointerenter="pointAt(share.key)"
           >
-            <AdminChartSwatch :style="{ background: share.color }" />
+            <AdminChartSwatch class="bg-current" :class="share.color" />
             <span class="text-on-ghost-muted">{{ share.label }}</span>
           </li>
         </ul>
@@ -228,7 +255,7 @@ function anchorOf(index: number) {
 
       <template #tooltip="{ index }">
         <div class="flex items-center gap-2">
-          <AdminChartSwatch :style="{ background: drawn[index]!.color }" />
+          <AdminChartSwatch class="bg-current" :class="drawn[index]!.color" />
           <span class="font-semibold text-on-ghost">
             {{ drawn[index]!.percent }}
           </span>

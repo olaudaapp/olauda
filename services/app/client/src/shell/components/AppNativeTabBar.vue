@@ -216,7 +216,7 @@ useTabBarHeight(dock);
   <div
     v-show="!isKeyboardOpen && (hasBarBelow || hasActions)"
     ref="dock"
-    class="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-tab-bar) flex justify-end pr-(--tab-bar-inset-right) pl-(--tab-bar-inset-left) print:hidden"
+    class="pointer-events-none fixed inset-x-0 bottom-0 z-tab-bar flex justify-end pr-(--tab-bar-inset-right) pl-(--tab-bar-inset-left) print:hidden"
     :class="
       hasBarBelow
         ? 'pb-[calc(var(--native-tab-bar-footprint)+--spacing(2))]'

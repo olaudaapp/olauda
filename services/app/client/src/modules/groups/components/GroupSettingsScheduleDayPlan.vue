@@ -132,16 +132,13 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
 </script>
 
 <template>
-  <ol ref="listRef" class="relative m-0 p-0 list-none">
+  <ol ref="listRef" class="relative p-0 list-none">
     <li
       v-for="(row, index) in rows"
       :key="row.key"
       v-bind="{ [REORDER_ITEM_ATTR]: '' }"
       class="reorder-item relative not-last:after:absolute not-last:after:inset-x-0 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-ghost-border after:opacity-[calc(1-var(--lift,0))]"
-      :class="
-        row.kind === 'break' &&
-        '-mx-3 px-3 after:inset-x-3! rounded-xl bg-[color-mix(in_oklab,var(--color-surface)_calc(var(--lift,0)*100%),var(--color-canvas))]'
-      "
+      :class="row.kind === 'break' && '-mx-3 px-3 after:inset-x-3! rounded-xl'"
     >
       <div
         v-if="row.kind === 'lesson'"
@@ -150,10 +147,7 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
         <span class="shrink-0 text-lg font-bold text-on-ghost tabular-nums">
           {{ t('schedule.period', { slot: row.slot }) }}
         </span>
-        <BaseNumericText
-          :value="row.time"
-          class="text-sm text-on-ghost-muted"
-        />
+        <BaseNumericText :value="row.time" class="type-secondary" />
       </div>
 
       <div
@@ -162,27 +156,20 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
       >
         <span class="flex items-center gap-2">
           <BaseInlineReveal :show="editable" from="left">
-            <BaseTooltip
-              :content="t('schedule.actions.remove_break')"
+            <BaseIconButton
+              :label="t('schedule.actions.remove_break')"
               placement="top"
-            >
-              <BaseButton
-                size="sm"
-                variant="danger"
-                :icon="Trash2"
-                :aria-label="t('schedule.actions.remove_break')"
-                @click="emit('remove', row.afterSlot)"
-              />
-            </BaseTooltip>
+              size="sm"
+              variant="danger"
+              :icon="Trash2"
+              @click="emit('remove', row.afterSlot)"
+            />
           </BaseInlineReveal>
           <span class="flex flex-col justify-center">
             <span class="text-lg font-bold text-on-ghost">{{
               t('schedule.config.break')
             }}</span>
-            <BaseNumericText
-              :value="row.time"
-              class="text-sm text-on-ghost-muted"
-            />
+            <BaseNumericText :value="row.time" class="type-secondary" />
           </span>
         </span>
 

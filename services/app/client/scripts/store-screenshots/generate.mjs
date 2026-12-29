@@ -55,7 +55,7 @@ const GROUP_PICTURE = new URL('./groupPicture.jpg', import.meta.url);
 // sides, so its corners share their centre with the screen's (see
 // `--tab-bar-margin`). A browser has no such safe area, so it is set here.
 const DEVICE_SAFE_AREA_CSS =
-  '[class*="z-(--z-tab-bar)"] { padding-bottom: var(--tab-bar-margin) !important; }';
+  '.z-tab-bar { padding-bottom: var(--tab-bar-margin) !important; }';
 
 // Lets every request settle and every entrance animation finish.
 const SETTLE_MS = 1200;
@@ -91,7 +91,7 @@ async function answerApi(route, locale) {
  */
 async function screenGeometry(page) {
   const measured = await page.evaluate(() => {
-    const wrapper = document.querySelector('[class*="z-(--z-tab-bar)"]');
+    const wrapper = document.querySelector('.z-tab-bar');
     const capsule = [...wrapper.querySelectorAll('.rounded-full')]
       .map((element) => element.getBoundingClientRect())
       .reduce((widest, rect) => (rect.width > widest.width ? rect : widest));
@@ -181,7 +181,7 @@ async function captureApp(browser, baseUrl, locale, device, framePage) {
       await page.waitForTimeout(SETTLE_MS);
     }
     await page.waitForFunction(() => {
-      const bar = document.querySelector('[class*="z-(--z-loading)"]');
+      const bar = document.querySelector('.z-loading');
       return !bar || getComputedStyle(bar).opacity === '0';
     });
     const capture = {

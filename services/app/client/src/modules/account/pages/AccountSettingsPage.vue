@@ -164,23 +164,18 @@ useHeaderOverlay(() =>
   <BasePaneTransition :pane-key="paneKey" :direction="transitionDirection">
     <template v-if="!activeTab">
       <div class="flex-1 px-6 py-4">
-        <div class="mx-auto flex max-w-200 flex-col">
+        <div class="mx-auto flex max-w-settings flex-col">
           <AccountSettingsProfile class="pb-6" />
 
-          <div class="-mx-6 flex flex-col">
+          <div class="list-bleed">
             <BaseList
               v-for="(item, index) in navItems"
               :key="item.id"
+              :icon="item.icon"
+              :label="item.label"
               :separator="index !== navItems.length - 1"
               :to="{ name: 'account-settings', params: { tab: item.id } }"
-            >
-              <template #icon>
-                <component :is="item.icon" :size="20" :stroke-width="1.8" />
-              </template>
-              <template #label>
-                {{ item.label }}
-              </template>
-            </BaseList>
+            />
           </div>
 
           <AppLegalLinks class="mt-8 mb-4" />
@@ -190,7 +185,7 @@ useHeaderOverlay(() =>
 
     <template v-else>
       <div class="flex-1 p-6 pt-4 md:py-8">
-        <div class="w-full max-w-200 mx-auto">
+        <div class="w-full max-w-settings mx-auto">
           <AccountSettingsSecurity v-if="activeTab === 'security'" />
 
           <AccountSettingsAccount

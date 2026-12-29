@@ -17,7 +17,7 @@ defineProps<{
     "
     :plural="others"
     tag="p"
-    class="m-0 text-on-ghost-muted"
+    class="text-on-ghost-muted"
   >
     <template #count><BaseNumericText :value="others" /></template>
   </i18n-t>

@@ -42,16 +42,14 @@ function toggleCategory(option: ReportCategory) {
 
 <template>
   <BaseModal
+    :title="title ?? t('tasks.report.title')"
+    :submit-text="actionText ?? t('tasks.actions.report_task')"
     :open="open"
     :submit="() => emit('confirm')"
     :loading="loading"
     danger
     @cancel="emit('cancel')"
   >
-    <template #title>
-      {{ title ?? t('tasks.report.title') }}
-    </template>
-
     <template #title-infopop>
       <BaseInfoButton
         :title="t('tasks.report.help.title')"
@@ -60,10 +58,10 @@ function toggleCategory(option: ReportCategory) {
     </template>
 
     <template #content>
-      <BaseFormGroup id="reportCategory">
-        <BaseLabel for="reportCategory">
-          {{ t('tasks.report.category.label') }}
-        </BaseLabel>
+      <BaseFormGroup
+        id="reportCategory"
+        :label="t('tasks.report.category.label')"
+      >
         <div
           id="reportCategory"
           class="flex flex-wrap gap-2"
@@ -73,11 +71,8 @@ function toggleCategory(option: ReportCategory) {
           <BaseButton
             v-for="option in CATEGORIES"
             :key="option"
-            type="button"
             size="sm"
-            :variant="category === option ? 'action' : 'ghost'"
-            :surface="category !== option"
-            :aria-pressed="category === option"
+            :pressed="category === option"
             @click="toggleCategory(option)"
           >
             {{ t(`tasks.report.category.options.${option}`) }}
@@ -85,24 +80,26 @@ function toggleCategory(option: ReportCategory) {
         </div>
       </BaseFormGroup>
 
-      <BaseFormGroup id="reportDescription">
-        <BaseLabel for="reportDescription">
-          {{ t('tasks.report.details.label') }}
-        </BaseLabel>
+      <BaseFormGroup
+        id="reportDescription"
+        :label="t('tasks.report.details.label')"
+      >
         <BaseInput
           id="reportDescription"
           v-model="reason"
           as="textarea"
-          class="w-full min-h-30 resize-vertical"
+          class="w-full min-h-30 resize-y"
           :placeholder="t('tasks.report.details.placeholder')"
           :maxlength="MAX_LENGTH"
-        ></BaseInput>
+        />
       </BaseFormGroup>
 
-      <BaseFormGroup v-if="asksForEmail" id="reportEmail" :error="emailError">
-        <BaseLabel for="reportEmail">
-          {{ t('tasks.report.email.label') }}
-        </BaseLabel>
+      <BaseFormGroup
+        v-if="asksForEmail"
+        id="reportEmail"
+        :label="t('tasks.report.email.label')"
+        :error="emailError"
+      >
         <BaseInput
           id="reportEmail"
           v-model="email"
@@ -114,9 +111,5 @@ function toggleCategory(option: ReportCategory) {
         />
       </BaseFormGroup>
     </template>
-
-    <template #action-text>{{
-      actionText ?? t('tasks.actions.report_task')
-    }}</template>
   </BaseModal>
 </template>

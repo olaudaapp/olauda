@@ -121,7 +121,7 @@ onBeforeUnmount(close);
           v-if="isOpen"
           ref="tooltipRef"
           role="tooltip"
-          class="pointer-events-none z-(--z-tooltip) w-max max-w-80 rounded-[14px] border border-ghost-border bg-surface px-2.75 py-1.25 text-xs/4 font-medium break-words shadow-menu"
+          class="pointer-events-none z-tooltip w-max max-w-80 rounded-[14px] surface-floating px-2.75 py-1.25 text-xs font-medium break-words"
           :style="tooltipStyles"
         >
           {{ content }}

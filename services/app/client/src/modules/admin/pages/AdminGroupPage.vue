@@ -61,7 +61,7 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="flex min-h-full max-w-3xl flex-col">
+  <div class="flex min-h-full max-w-page flex-col">
     <BaseButton
       variant="ghost"
       :icon="ChevronLeft"
@@ -71,9 +71,7 @@ watchEffect(() => {
       {{ t('admin.groups.title') }}
     </BaseButton>
 
-    <div v-if="state === 'loading' && !group" class="flex justify-center p-10">
-      <BaseSpinner on="ghost" size="24px" />
-    </div>
+    <BaseLoading v-if="state === 'loading' && !group" />
     <BaseEmptyState v-else-if="state === 'not-found'" class="flex-1">
       {{ t('admin.groups.details.not_found') }}
     </BaseEmptyState>
@@ -116,39 +114,31 @@ watchEffect(() => {
         </div>
       </header>
 
-      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 m-0">
-        <div v-for="fact in facts" :key="fact.key" class="min-w-0">
-          <dt class="text-sm text-on-ghost-muted">
-            {{ t(`admin.groups.details.facts.${fact.key}`) }}
-          </dt>
-          <dd class="m-0 font-semibold tabular-nums">{{ fact.value }}</dd>
-        </div>
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3">
+        <BaseFact
+          v-for="fact in facts"
+          :key="fact.key"
+          :label="t(`admin.groups.details.facts.${fact.key}`)"
+          >{{ fact.value }}</BaseFact
+        >
       </dl>
 
-      <section class="flex flex-col -mx-6">
+      <section class="list-bleed">
         <BaseList
+          :icon="ArrowUpRight"
+          :label="t('admin.groups.actions.open')"
           :to="{
             name: 'group-home',
             params: { groupId: props.groupId },
           }"
-        >
-          <template #icon>
-            <ArrowUpRight :size="20" :stroke-width="1.8" />
-          </template>
-          <template #label>
-            {{ t('admin.groups.actions.open') }}
-          </template>
-        </BaseList>
+        />
 
         <BaseList
+          :icon="ScrollText"
+          :label="t('admin.log.title')"
           :to="{ name: 'admin-log', query: { groupId: group.id } }"
           :separator="false"
-        >
-          <template #icon>
-            <ScrollText :size="20" :stroke-width="1.8" />
-          </template>
-          <template #label>{{ t('admin.log.title') }}</template>
-        </BaseList>
+        />
       </section>
 
       <section class="flex flex-col gap-2">

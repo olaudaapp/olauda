@@ -2,9 +2,8 @@ import { ref, computed, watch, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import type { ScheduleSubDto } from '@/api/schema';
-import { useToast } from '@/common/composables/useToast';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useScheduleDisplay } from './useScheduleDisplay';
 import type { Lesson, Substitution } from '@/modules/schedule/types';
@@ -33,7 +32,6 @@ export function useScheduleChangeForm(
   const i18n = useI18n();
   const { t } = i18n;
   const te = i18n.te.bind(i18n);
-  const toast = useToast();
   const queryClient = useQueryClient();
   const groupId = useGroupPageId();
   const subjectsResult = useQuery(subjectsQuery(groupId));
@@ -162,8 +160,7 @@ export function useScheduleChangeForm(
           body,
         }),
       ),
-    onError: (err) =>
-      toast.error(apiErrorMessage(err, t('schedule.errors.save_change'))),
+    onError: (err) => toastError(err, t('schedule.errors.save_change')),
     onSuccess: reloadSchedule,
   });
 
@@ -174,8 +171,7 @@ export function useScheduleChangeForm(
           params: { path: { group_id: groupId, id: change.id } },
         }),
       ),
-    onError: (err) =>
-      toast.error(apiErrorMessage(err, t('schedule.errors.delete_change'))),
+    onError: (err) => toastError(err, t('schedule.errors.delete_change')),
     onSuccess: reloadSchedule,
   });
 

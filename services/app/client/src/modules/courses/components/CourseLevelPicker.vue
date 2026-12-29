@@ -91,16 +91,14 @@ function sectionTitle(category: SubjectCategory) {
 
 <template>
   <div class="flex flex-col gap-8">
-    <section
+    <BaseSection
       v-for="section in sections"
       :key="section.category"
       :aria-labelledby="`level-section-${section.category}`"
+      :title="sectionTitle(section.category)"
+      :title-id="`level-section-${section.category}`"
     >
-      <h3 :id="`level-section-${section.category}`">
-        {{ sectionTitle(section.category) }}
-      </h3>
-
-      <ul class="flex flex-col m-0 p-0 list-none divide-y divide-ghost-border">
+      <ul class="flex flex-col p-0 list-none divide-y divide-ghost-border">
         <li
           v-for="subject in section.subjects"
           :key="subject.id"
@@ -128,7 +126,7 @@ function sectionTitle(category: SubjectCategory) {
               <button
                 v-if="cell"
                 type="button"
-                class="relative flex h-9 items-center justify-center rounded-full text-sm font-medium transition-hover touch-target after:min-h-12 after:min-w-12"
+                class="relative flex h-9 items-center justify-center rounded-full text-sm font-medium transition-hover touch-target"
                 :class="[
                   cell.kind === 'toggle' && 'col-span-2',
                   levels[subject.id] === cell.level
@@ -136,7 +134,7 @@ function sectionTitle(category: SubjectCategory) {
                         'bg-action text-on-action',
                         !canDrop(subject.id) && 'cursor-default',
                       ]
-                    : 'cursor-pointer bg-ghost-hover text-on-ghost-muted hover:text-on-ghost',
+                    : 'bg-ghost-hover hover-brighten',
                 ]"
                 :aria-labelledby="
                   cell.kind === 'toggle' ? `level-${subject.id}` : undefined
@@ -175,6 +173,6 @@ function sectionTitle(category: SubjectCategory) {
           </div>
         </li>
       </ul>
-    </section>
+    </BaseSection>
   </div>
 </template>

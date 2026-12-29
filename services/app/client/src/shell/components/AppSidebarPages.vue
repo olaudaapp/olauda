@@ -19,7 +19,7 @@ const headingId = useId();
       <div class="min-h-0">
         <h2
           :id="headingId"
-          class="px-2.5 pt-6 pb-1.5 font-sans text-xs font-semibold tracking-normal text-on-ghost-muted"
+          class="px-2.5 pt-6 pb-1.5 font-sans type-caption font-semibold tracking-normal"
         >
           {{ label }}
         </h2>

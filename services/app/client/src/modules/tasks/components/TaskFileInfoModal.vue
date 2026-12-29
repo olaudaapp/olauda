@@ -27,46 +27,36 @@ function openMember() {
 <template>
   <!-- Elevated so it opens above the fullscreen file viewer when triggered
        from the viewer's menu. -->
-  <BaseModal :open="open" sheet elevated @cancel="emit('cancel')">
-    <template #title>
-      {{ t('tasks.files.info.title') }}
-    </template>
-
+  <BaseModal
+    :title="t('tasks.files.info.title')"
+    :open="open"
+    sheet
+    elevated
+    @cancel="emit('cancel')"
+  >
     <template #content>
       <dl class="flex flex-col gap-4">
-        <div>
-          <dt class="text-sm text-on-ghost-muted font-normal">
-            {{ t('tasks.files.info.uploaded') }}
-          </dt>
-          <dd class="text-base text-on-ghost font-medium">
-            {{
-              file?.createdAt ? formatDate(file.createdAt) : t('common.unknown')
-            }}
-          </dd>
-        </div>
+        <BaseFact :label="t('tasks.files.info.uploaded')">{{
+          file?.createdAt ? formatDate(file.createdAt) : t('common.unknown')
+        }}</BaseFact>
 
-        <div>
-          <dt class="text-sm text-on-ghost-muted font-normal">
-            {{ t('tasks.files.info.uploaded_by') }}
-          </dt>
-          <dd class="text-base text-on-ghost font-medium">
-            <BaseLink
-              v-if="file?.createdBy && file.createdByName"
-              :to="groupMemberRoute(groupId, file.createdBy)"
-              @click="openMember"
-              >{{ file.createdByName }}</BaseLink
-            >
-            <template v-else>{{
-              file?.createdByName || t('common.unknown')
-            }}</template>
-            <span
-              v-if="isSuperAdmin && file?.createdByEmail"
-              class="text-on-ghost-muted text-sm ml-0.5"
-            >
-              ({{ file?.createdByEmail }})
-            </span>
-          </dd>
-        </div>
+        <BaseFact :label="t('tasks.files.info.uploaded_by')"
+          ><BaseLink
+            v-if="file?.createdBy && file.createdByName"
+            :to="groupMemberRoute(groupId, file.createdBy)"
+            @click="openMember"
+            >{{ file.createdByName }}</BaseLink
+          >
+          <template v-else>{{
+            file?.createdByName || t('common.unknown')
+          }}</template>
+          <span
+            v-if="isSuperAdmin && file?.createdByEmail"
+            class="type-secondary ml-0.5"
+          >
+            ({{ file?.createdByEmail }})
+          </span></BaseFact
+        >
       </dl>
     </template>
   </BaseModal>

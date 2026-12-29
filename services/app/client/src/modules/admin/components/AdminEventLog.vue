@@ -109,7 +109,7 @@ watch(params, () => {
     />
 
     <div class="flex items-center justify-between gap-3">
-      <span class="text-sm text-on-ghost-muted tabular-nums" aria-live="polite">
+      <span class="type-secondary tabular-nums" aria-live="polite">
         <template v-if="total !== null">
           {{ t('admin.log.entries', { count: n(total) }, total) }}
         </template>
@@ -119,19 +119,11 @@ watch(params, () => {
       </BaseButton>
     </div>
 
-    <div
-      v-if="state === 'loading' && !entries.length"
-      class="flex justify-center p-10"
-    >
-      <BaseSpinner on="ghost" size="24px" />
-    </div>
+    <BaseLoading v-if="state === 'loading' && !entries.length" />
     <BaseLoadError v-else-if="state === 'failed'" @retry="reload">
       {{ t('admin.log.errors.load') }}
     </BaseLoadError>
-    <p
-      v-else-if="!entries.length"
-      class="text-center text-on-ghost-muted p-10 m-0"
-    >
+    <p v-else-if="!entries.length" class="text-center p-10">
       {{ t(`admin.log.${hasFilters ? 'empty_filtered' : 'empty'}`) }}
     </p>
     <div
@@ -143,7 +135,7 @@ watch(params, () => {
       :aria-busy="state === 'loading'"
     >
       <ol
-        class="absolute inset-x-0 top-0 m-0 p-0 list-none"
+        class="absolute inset-x-0 top-0 p-0 list-none"
         :style="{ transform: `translateY(${offsetTop}px)` }"
       >
         <li
@@ -182,7 +174,7 @@ watch(params, () => {
             >
               {{ t('common.actions.load_more') }}
             </BaseButton>
-            <BaseSpinner v-else on="ghost" size="20px" />
+            <BaseSpinner v-else size="20px" />
           </div>
         </li>
       </ol>

@@ -256,7 +256,6 @@ watch(
 
     <template v-if="view?.secondary" #secondary-actions>
       <BaseButton
-        type="button"
         surface
         variant="ghost"
         class="w-full"

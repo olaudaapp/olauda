@@ -18,7 +18,7 @@ const { loading, open } = useNativeFile();
   <button
     v-if="opensFilesNatively"
     type="button"
-    class="relative flex cursor-pointer items-center gap-2 rounded-full border-0 px-4 py-2 text-sm font-semibold"
+    class="relative flex items-center gap-2 rounded-full border-0 px-4 py-2 text-sm font-semibold"
     :aria-busy="loading"
     @click.stop="open(file)"
   >

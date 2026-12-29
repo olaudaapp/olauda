@@ -154,7 +154,7 @@ function toggle(date: string) {
           <span
             v-for="day in schoolDays"
             :key="day"
-            class="text-center text-xs font-medium text-on-ghost-muted"
+            class="text-center type-caption font-medium"
           >
             {{ formatDayInitials(day) }}
           </span>

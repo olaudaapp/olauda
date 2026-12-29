@@ -1,7 +1,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { savePreferences } from '@/modules/account/composables/usePreferences';
 import {
   useUserStore,
@@ -28,7 +27,6 @@ const DEFAULT_PAGE_SETTINGS: PageSettings = {
 /** A page's settings as the member chose them, the defaults filling the rest. */
 export function usePageSettings<P extends SettingsPage>(page: P) {
   const userStore = useUserStore();
-  const toast = useToast();
   const { t } = useI18n();
 
   const settings = computed<PageSettings[P]>(() => ({
@@ -48,7 +46,7 @@ export function usePageSettings<P extends SettingsPage>(page: P) {
       await savePreferences({ [page]: { [key]: value } });
     } catch (err: unknown) {
       userStore.updateUser({ preferences: previous });
-      toast.error(apiErrorMessage(err, t('account.errors.save_setting')));
+      toastError(err, t('account.errors.save_setting'));
     }
   }
 

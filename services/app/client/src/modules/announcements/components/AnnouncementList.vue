@@ -24,12 +24,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div
-    v-if="props.loading && announcements.length === 0"
-    class="flex justify-center p-8"
-  >
-    <BaseSpinner />
-  </div>
+  <BaseLoading v-if="props.loading && announcements.length === 0" />
   <BaseLoadError
     v-else-if="props.loadFailed && announcements.length === 0"
     @retry="$emit('retry')"

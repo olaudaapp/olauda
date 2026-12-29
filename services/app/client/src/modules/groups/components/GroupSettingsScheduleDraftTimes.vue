@@ -41,7 +41,7 @@ useHeaderOverlay(() => ({
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-120 flex-1 flex-col">
+  <div class="form-column">
     <span class="mb-3 text-sm font-medium text-on-ghost">{{
       t('schedule.school_days.title')
     }}</span>

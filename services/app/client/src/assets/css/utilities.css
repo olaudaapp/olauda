@@ -1,0 +1,234 @@
+/*
+ * The classes of this app, on top of Tailwind's. Whatever has a name here is
+ * only ever written by that name: style.test.ts fails on a class list that
+ * spells one of them out, so a look has one place and stays the same everywhere.
+ * What comes with markup is a Base* component instead.
+ */
+
+/*
+ * Text. Headings are styled by their element; everything else is one of these.
+ * Weight and color may be set beside them, size and leading may not.
+ */
+
+/* Under or beside a title: whose it is, when, how many. */
+@utility type-secondary {
+  @apply text-sm text-on-ghost-muted;
+}
+
+/* Explains a setting or a step in whole sentences. */
+@utility type-prose {
+  @apply text-sm/relaxed text-on-ghost-muted;
+}
+
+/* The smallest: labels an axis, a weekday or what a field expects. */
+@utility type-caption {
+  @apply text-xs text-on-ghost-muted;
+}
+
+/* Heads a group of rows without being a heading to look at. */
+@utility type-group {
+  @apply font-sans text-sm font-medium tracking-normal text-on-ghost-muted;
+}
+
+/* Names a row of settings, on one line. */
+@utility type-item {
+  @apply text-base/5 font-semibold text-on-ghost;
+}
+
+/* Names a row of content, such as a task or a note, on one line. */
+@utility type-card {
+  @apply truncate text-lg/6;
+}
+
+/* A number that is all its tile is about. */
+@utility type-figure {
+  @apply text-3xl leading-none font-bold tabular-nums;
+}
+
+/*
+ * Pointer and focus.
+ */
+
+/* A press shows at once and fades on release, so a quick click still shows. */
+@utility transition-hover {
+  transition:
+    color var(--transition-duration-hover) var(--ease-hover),
+    background-color var(--transition-duration-hover) var(--ease-hover),
+    border-color var(--transition-duration-hover) var(--ease-hover),
+    box-shadow var(--transition-duration-hover) var(--ease-hover);
+
+  @variant press {
+    transition-duration: 0s;
+  }
+}
+
+@utility transition-focus {
+  transition:
+    color var(--transition-duration-focus) var(--ease-focus),
+    background-color var(--transition-duration-focus) var(--ease-focus),
+    border-color var(--transition-duration-focus) var(--ease-focus),
+    box-shadow var(--transition-duration-focus) var(--ease-focus);
+}
+
+/* The grey under the pointer, for a row, a tile or a round icon that has no
+   background of its own. One that has takes `hover-overlay`. */
+@utility hover-fill {
+  @apply transition-hover hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press;
+}
+
+/* The hover tint is translucent, so it is layered over the element's own
+   background instead of replacing it: beneath the content, above the fill. */
+@utility hover-overlay {
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--color-ghost-hover);
+    opacity: 0;
+    transition:
+      opacity var(--transition-duration-hover) var(--ease-hover),
+      background-color var(--transition-duration-hover) var(--ease-hover);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 1;
+    }
+  }
+
+  &:active::before {
+    opacity: 1;
+  }
+
+  @variant press {
+    &::before {
+      background-color: var(--color-ghost-press);
+      opacity: 1;
+      transition-duration: 0s;
+    }
+  }
+}
+
+/* Muted text or a muted icon that brightens under the pointer. */
+@utility hover-brighten {
+  @apply text-on-ghost-muted transition-hover hover:text-on-ghost;
+}
+
+/* At least 48px to hit, however small it looks. Needs a positioned element. */
+@utility touch-target {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    min-width: --spacing(12);
+    min-height: --spacing(12);
+  }
+}
+
+/* The one keyboard focus mark. Focusable elements get it by themselves; what
+   stands in for a visually hidden or stretched control applies it through a
+   variant such as `peer-focus-visible:`. */
+@utility focus-outline {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/*
+ * Surfaces. A plain fill needs no name: `rounded-xl bg-ghost-hover`.
+ */
+
+/* A text field, and what opens like one, such as a select. */
+@utility field-surface {
+  @apply rounded-lg border border-ghost-border bg-surface shadow-input transition-focus;
+}
+
+/* A field in use: through `focus:` or `focus-within:`, or while its menu is open. */
+@utility field-focused {
+  @apply border-focus shadow-focus-ring;
+}
+
+/* A place in a grid that is still free and adds something there. */
+@utility add-slot {
+  @apply rounded-xl border border-dashed border-ghost-border hover-fill hover-brighten;
+}
+
+/* What floats over the page: a menu, a tooltip. Its size decides the corners. */
+@utility surface-floating {
+  @apply border border-ghost-border bg-surface shadow-menu;
+}
+
+/*
+ * Pages. Full width on a phone, with what there is to read in one column.
+ */
+
+@utility page-body {
+  @apply flex flex-1 flex-col px-4 pb-4;
+}
+
+@utility page-column {
+  @apply mx-auto flex w-full max-w-page flex-1 flex-col;
+}
+
+/* One step or one form, which looks lost any wider. */
+@utility form-column {
+  @apply mx-auto flex w-full max-w-form flex-1 flex-col;
+}
+
+/* Two or three fields that belong together: beside each other where they fit. */
+@utility field-row {
+  @apply flex flex-col gap-4 *:min-w-0 sm:flex-row sm:gap-3;
+}
+
+/*
+ * Lists. A row fills its list from edge to edge and sets its content in, and
+ * the list reaches out of the text around it by as much. So the words line up,
+ * and only the grey under the pointer sticks out.
+ */
+
+/* Around BaseList. Another `--list-inset` moves both. */
+@utility list-bleed {
+  display: flex;
+  flex-direction: column;
+  margin-inline: calc(-1 * var(--list-inset, --spacing(6)));
+}
+
+/* Around `row-link` and task cards: to the edges of a phone, rounded from md. */
+@utility row-bleed {
+  @apply -mx-4 flex flex-col md:-mx-3;
+}
+
+@utility row-link {
+  @apply rounded-none px-4 hover-fill md:rounded-xl md:px-3;
+}
+
+/* A swiped task card turns into the tinted strip behind it, which the
+   separators beside it would cut into, so they fade with it. The one left
+   behind by a dismissed card returns once the card is gone. */
+@utility separator {
+  @apply border-b border-ghost-border;
+  transition: border-color var(--transition-duration-focus) var(--ease-focus);
+
+  &:has(+ [data-revealed]),
+  [data-revealed] + & {
+    border-color: transparent;
+  }
+}
+
+/* Between two `row-link`. */
+@utility separator-row {
+  @apply separator mx-4 md:mx-3;
+}
+
+/* Between two tasks, from where their titles start. */
+@utility separator-task {
+  @apply separator mr-4 ml-12 md:mr-3 md:ml-11;
+}

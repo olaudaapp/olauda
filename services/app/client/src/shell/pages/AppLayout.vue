@@ -79,7 +79,7 @@ const topBarStyle = computed(() => ({
          router, which would take it for a page. -->
     <a
       href="#"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-(--z-toast) focus:rounded-full focus:bg-action focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-action"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-toast focus:rounded-full focus:bg-action focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-action"
       @click.prevent="focusMainContent"
     >
       {{ t('shell.actions.skip_to_content') }}
@@ -93,10 +93,7 @@ const topBarStyle = computed(() => ({
            it deems off-screen, which makes a sticky header vanish outright.
            Only fixed layers are exempt. The slot keeps the bar's place in the
            flow and follows the sidebar's width. -->
-      <div
-        class="fixed top-0 z-(--z-header) flex flex-col"
-        :style="topBarStyle"
-      >
+      <div class="fixed top-0 z-header flex flex-col" :style="topBarStyle">
         <AppHeader ref="header" :title="headerTitle" :overlay="headerOverlay" />
         <AnnouncementBanner
           v-if="user"
@@ -115,7 +112,7 @@ const topBarStyle = computed(() => ({
         <div
           key="content"
           :class="{
-            'max-w-200 mx-auto p-0 bg-canvas': !$route.meta.fullWidth,
+            'max-w-settings mx-auto p-0 bg-canvas': !$route.meta.fullWidth,
           }"
           class="flex w-full flex-1 flex-col"
         >

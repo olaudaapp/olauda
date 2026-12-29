@@ -9,31 +9,25 @@ const { controls, loading, saving, load, setSwitch } = useAccessControls();
 
 <template>
   <BasePageHeader>{{ t('admin.access.platform') }}</BasePageHeader>
-  <div class="-mx-6">
-    <div v-if="loading && !controls" class="flex justify-center p-4">
-      <BaseSpinner on="ghost" size="20px" />
-    </div>
-    <div v-else-if="!controls" class="flex justify-center p-4">
-      <BaseButton variant="ghost" @click="load">
-        {{ t('common.actions.retry') }}
-      </BaseButton>
-    </div>
-    <template v-else>
+  <BaseLoading v-if="loading && !controls" />
+  <BaseLoadError v-else-if="!controls" @retry="load">
+    {{ t('admin.access.errors.load') }}
+  </BaseLoadError>
+  <template v-else>
+    <div class="list-bleed">
       <!-- Shutdown closes sign-ups without flipping the stored switch, so it
            shows as on and locked while the stored setting waits for its end. -->
       <BaseList
+        :label="t('admin.access.registration.label')"
+        :desc="t('admin.access.registration.description')"
         toggle
         :checked="controls.registrationPaused || controls.shutdown"
         :disabled="controls.shutdown || saving !== null"
         @update:checked="(on: boolean) => setSwitch('registrationPaused', on)"
-      >
-        <template #label>{{ t('admin.access.registration.label') }}</template>
-        <template #desc>{{
-          t('admin.access.registration.description')
-        }}</template>
-      </BaseList>
+      />
 
       <BaseList
+        :desc="t('admin.access.shutdown.description')"
         toggle
         :checked="controls.shutdown"
         :disabled="saving !== null"
@@ -45,9 +39,8 @@ const { controls, loading, saving, load, setSwitch } = useAccessControls();
             t('admin.access.shutdown.label')
           }}</span>
         </template>
-        <template #desc>{{ t('admin.access.shutdown.description') }}</template>
       </BaseList>
-    </template>
-  </div>
-  <AdminAccessAppVersions v-if="controls" :controls="controls" class="mt-6" />
+    </div>
+    <AdminAccessAppVersions :controls="controls" class="mt-6" />
+  </template>
 </template>

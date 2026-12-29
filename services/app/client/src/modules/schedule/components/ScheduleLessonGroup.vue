@@ -103,12 +103,12 @@ const periodLabel = (lesson: Lesson) => {
 
 <template>
   <div
-    class="@container z-[2] flex flex-col gap-0.5 rounded-xl"
+    class="@container z-2 flex flex-col gap-0.5 rounded-xl"
     :class="{ 'outline-2 outline-offset-2 outline-accent': isNow }"
   >
     <span
       v-if="time"
-      class="flex items-center gap-1 px-2 max-xs:px-2.5 pt-1 text-xs font-medium tabular-nums text-on-ghost-muted"
+      class="flex items-center gap-1 px-2 max-xs:px-2.5 pt-1 type-caption font-medium tabular-nums"
     >
       <Clock :size="12" aria-hidden="true" />
       {{ time }}
@@ -142,7 +142,7 @@ const periodLabel = (lesson: Lesson) => {
       v-if="canAddLesson"
       type="button"
       :aria-label="t('schedule.actions.add_parallel_lesson')"
-      class="flex items-center justify-center gap-1 py-1 rounded-xl border border-dashed border-ghost-border text-on-ghost-muted hover:text-action hover:bg-action/5 transition-colors cursor-pointer"
+      class="flex items-center justify-center py-1 add-slot"
       @click.stop="emit('add-lesson')"
     >
       <Plus :size="16" />

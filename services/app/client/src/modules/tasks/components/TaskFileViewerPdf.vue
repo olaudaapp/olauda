@@ -29,7 +29,7 @@ const pageAspect = computed(() =>
      on its own, so the viewer's swipes stay outside of it. -->
 <template>
   <div
-    class="h-full w-full max-w-3xl overflow-y-auto overscroll-contain"
+    class="size-full max-w-page overflow-y-auto overscroll-contain"
     @click.stop="emit('tap')"
     @touchstart.stop
     @touchmove.stop
@@ -59,8 +59,10 @@ const pageAspect = computed(() =>
 
       <TaskFileDownload
         :file="file"
-        class="bg-black/60 text-white backdrop-blur-xs transition-hover hover:bg-black/40 active:bg-black/40 press:bg-black/75"
-      />
+        class="bg-transparent text-on-ghost hover-overlay"
+      >
+        <BaseGlass class="-z-2" />
+      </TaskFileDownload>
     </div>
   </div>
 </template>

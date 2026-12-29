@@ -279,7 +279,7 @@ useEventListener('click', ({ target }: MouseEvent) => {
       <slot name="header" />
 
       <div
-        class="grid transition-[grid-template-rows,opacity] duration-(--duration-split-list) ease-(--ease-split-list) motion-reduce:transition-none"
+        class="grid transition-[grid-template-rows,opacity] duration-split-list ease-split-list"
         :class="
           editing ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         "
@@ -290,44 +290,29 @@ useEventListener('click', ({ target }: MouseEvent) => {
             class="flex flex-wrap items-center justify-between gap-2 mb-4 sm:p-1 sm:rounded-2xl sm:border border-ghost-border sm:bg-surface sm:shadow-input"
           >
             <div class="flex items-center gap-2">
-              <BaseTooltip
-                :content="t('schedule.actions.undo')"
+              <BaseIconButton
+                :label="t('schedule.actions.undo')"
                 :shortcut="['ctrl', 'z']"
-                placement="bottom"
-              >
-                <BaseButton
-                  :icon="Undo2"
-                  :aria-label="t('schedule.actions.undo')"
-                  :disabled="!canUndo"
-                  @click="undo"
-                />
-              </BaseTooltip>
+                :icon="Undo2"
+                :disabled="!canUndo"
+                @click="undo"
+              />
 
-              <BaseTooltip
-                :content="t('schedule.actions.redo')"
+              <BaseIconButton
+                :label="t('schedule.actions.redo')"
                 :shortcut="['ctrl', 'y']"
-                placement="bottom"
-              >
-                <BaseButton
-                  :icon="Redo2"
-                  :aria-label="t('schedule.actions.redo')"
-                  :disabled="!canRedo"
-                  @click="redo"
-                />
-              </BaseTooltip>
+                :icon="Redo2"
+                :disabled="!canRedo"
+                @click="redo"
+              />
 
-              <BaseTooltip
+              <BaseIconButton
                 v-if="canImportImage"
-                :content="t('schedule.actions.import_image')"
-                placement="bottom"
-              >
-                <BaseButton
-                  :icon="ImageUp"
-                  :aria-label="t('schedule.actions.import_image')"
-                  :disabled="importing"
-                  @click="importFromImage"
-                />
-              </BaseTooltip>
+                :label="t('schedule.actions.import_image')"
+                :icon="ImageUp"
+                :disabled="importing"
+                @click="importFromImage"
+              />
 
               <BaseButton :icon="Clock" @click="emit('editTimes')">
                 {{ t('schedule.config.title') }}
@@ -354,11 +339,11 @@ useEventListener('click', ({ target }: MouseEvent) => {
         v-if="showsAbWeeks"
         :model-value="abWeeks"
         :school-days="schoolDays"
-        class="mb-6 w-full max-w-120"
+        class="mb-6 w-full max-w-form"
         @update:model-value="setAbWeeks"
       />
 
-      <p v-if="loading" class="m-0 p-8 text-center text-on-ghost-muted">
+      <p v-if="loading" class="p-8 text-center">
         {{ t('common.states.loading') }}
       </p>
       <GroupSettingsScheduleEditor
@@ -389,8 +374,8 @@ useEventListener('click', ({ target }: MouseEvent) => {
     <Transition
       enter-from-class="w-0! opacity-0"
       leave-to-class="w-0! opacity-0"
-      enter-active-class="transition-[width,opacity] duration-(--duration-split-list) ease-(--ease-split-list) motion-reduce:transition-none"
-      leave-active-class="transition-[width,opacity] duration-(--duration-split-list) ease-(--ease-split-list) motion-reduce:transition-none"
+      enter-active-class="transition-[width,opacity] duration-split-list ease-split-list"
+      leave-active-class="transition-[width,opacity] duration-split-list ease-split-list"
     >
       <div v-if="hasPanel && editing" class="w-78 shrink-0 xl:w-86">
         <section
@@ -423,7 +408,7 @@ useEventListener('click', ({ target }: MouseEvent) => {
               {{ t('schedule.actions.delete_lessons') }}
             </BaseButton>
           </template>
-          <p v-else class="m-0 text-sm text-on-ghost-muted">
+          <p v-else class="type-secondary">
             {{ t('schedule.editor.no_selection') }}
           </p>
         </section>

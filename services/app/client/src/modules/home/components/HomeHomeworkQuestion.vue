@@ -99,83 +99,51 @@ const isCourseScoped = computed(() => {
 </script>
 
 <template>
-  <Transition name="banner-reveal">
-    <div v-if="visible" class="banner-reveal">
-      <div class="min-h-0">
-        <section
-          class="flex flex-col gap-3 rounded-3xl bg-ghost-hover p-4 md:flex-row md:items-center md:justify-between md:gap-4 md:rounded-2xl md:px-5 md:py-3.5"
-          :aria-labelledby="titleId"
-        >
-          <div class="flex min-w-0 flex-col">
-            <h4 :id="titleId">{{ title }}</h4>
-            <span class="text-sm text-on-ghost-muted">{{ description }}</span>
-          </div>
-
-          <div
-            v-if="shownStep === 'add'"
-            class="flex flex-wrap items-center gap-2 shrink-0"
-          >
-            <BaseButton variant="action" @click="addHomework">
-              {{ t('home.suggestions.homework.actions.new_homework') }}
-            </BaseButton>
-            <BaseButton variant="ghost" @click="dismissAddPrompt">
-              {{ t('home.suggestions.homework.actions.not_now') }}
-            </BaseButton>
-          </div>
-
-          <div
-            v-else-if="shownStep === 'recap'"
-            class="flex flex-wrap items-center gap-2 shrink-0"
-          >
-            <BaseButton variant="action" @click="openRecap">
-              {{ t('home.suggestions.recap.actions.view_recap') }}
-            </BaseButton>
-            <BaseButton variant="ghost" @click="dismissRecapOffer">
-              {{ t('home.suggestions.homework.actions.not_now') }}
-            </BaseButton>
-          </div>
-
-          <div v-else class="flex flex-wrap items-center gap-2 shrink-0">
-            <BaseButton surface @click="answer('yes')">
-              {{ t('home.suggestions.homework.actions.yes') }}
-            </BaseButton>
-            <BaseButton surface @click="answer('no')">
-              {{ t('home.suggestions.homework.actions.no') }}
-            </BaseButton>
-            <BaseButton variant="ghost" @click="answer('dismissed')">
-              {{ t('home.suggestions.homework.actions.not_sure') }}
-            </BaseButton>
-          </div>
-        </section>
+  <BaseReveal :show="visible">
+    <section
+      class="flex flex-col gap-3 rounded-3xl bg-ghost-hover p-4 md:flex-row md:items-center md:justify-between md:gap-4 md:rounded-2xl md:px-5 md:py-3.5"
+      :aria-labelledby="titleId"
+    >
+      <div class="flex min-w-0 flex-col">
+        <h4 :id="titleId">{{ title }}</h4>
+        <span class="type-secondary">{{ description }}</span>
       </div>
-    </div>
-  </Transition>
+
+      <div
+        v-if="shownStep === 'add'"
+        class="flex flex-wrap items-center gap-2 shrink-0"
+      >
+        <BaseButton variant="action" @click="addHomework">
+          {{ t('home.suggestions.homework.actions.new_homework') }}
+        </BaseButton>
+        <BaseButton variant="ghost" @click="dismissAddPrompt">
+          {{ t('home.suggestions.homework.actions.not_now') }}
+        </BaseButton>
+      </div>
+
+      <div
+        v-else-if="shownStep === 'recap'"
+        class="flex flex-wrap items-center gap-2 shrink-0"
+      >
+        <BaseButton variant="action" @click="openRecap">
+          {{ t('home.suggestions.recap.actions.view_recap') }}
+        </BaseButton>
+        <BaseButton variant="ghost" @click="dismissRecapOffer">
+          {{ t('home.suggestions.homework.actions.not_now') }}
+        </BaseButton>
+      </div>
+
+      <div v-else class="flex flex-wrap items-center gap-2 shrink-0">
+        <BaseButton surface @click="answer('yes')">
+          {{ t('home.suggestions.homework.actions.yes') }}
+        </BaseButton>
+        <BaseButton surface @click="answer('no')">
+          {{ t('home.suggestions.homework.actions.no') }}
+        </BaseButton>
+        <BaseButton variant="ghost" @click="answer('dismissed')">
+          {{ t('home.suggestions.homework.actions.not_sure') }}
+        </BaseButton>
+      </div>
+    </section>
+  </BaseReveal>
 </template>
-
-<style scoped>
-/* Opens from zero like BaseNotice, so the page below eases down. */
-.banner-reveal {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-
-.banner-reveal-enter-active,
-.banner-reveal-leave-active {
-  transition:
-    grid-template-rows 500ms var(--ease-settle),
-    margin 500ms var(--ease-settle),
-    opacity 150ms linear;
-}
-
-.banner-reveal-enter-active > div,
-.banner-reveal-leave-active > div {
-  overflow: hidden;
-}
-
-.banner-reveal-enter-from,
-.banner-reveal-leave-to {
-  grid-template-rows: 0fr;
-  margin-block: 0;
-  opacity: 0;
-}
-</style>

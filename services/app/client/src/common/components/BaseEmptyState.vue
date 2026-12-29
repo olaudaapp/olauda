@@ -2,9 +2,12 @@
 import { computed, type Component } from 'vue';
 
 const props = defineProps<{
-  primaryAction?: () => void;
-  secondaryAction?: () => void;
   icon?: Component;
+  message?: string;
+  primaryAction?: () => void;
+  primaryLabel?: string;
+  secondaryAction?: () => void;
+  secondaryLabel?: string;
   fullPage?: boolean;
 }>();
 
@@ -26,9 +29,7 @@ const actionButtonClass = computed(() =>
     <h3 v-if="$slots.default">
       <slot></slot>
     </h3>
-    <p v-if="$slots.message" class="mt-1 mb-0 max-w-96">
-      <slot name="message"></slot>
-    </p>
+    <p v-if="message" class="mt-1 max-w-96">{{ message }}</p>
     <!-- flex-1 buttons share a line until their labels no longer fit; wrap-reverse
          then stacks the primary action on top, matching the full page layout. -->
     <BaseRow
@@ -48,7 +49,7 @@ const actionButtonClass = computed(() =>
         :class="actionButtonClass"
         @click="secondaryAction()"
       >
-        <slot name="secondary-action-label"></slot>
+        {{ secondaryLabel }}
       </BaseButton>
       <BaseButton
         v-if="primaryAction"
@@ -57,7 +58,7 @@ const actionButtonClass = computed(() =>
         :class="actionButtonClass"
         @click="primaryAction()"
       >
-        <slot name="primary-action-label"></slot>
+        {{ primaryLabel }}
       </BaseButton>
     </BaseRow>
   </div>

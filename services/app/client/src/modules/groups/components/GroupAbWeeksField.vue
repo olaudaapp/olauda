@@ -60,10 +60,7 @@ function choose(monday: string, chosen: AbWeek) {
         :label="week.label"
         @update:model-value="(chosen) => week && choose(week.monday, chosen)"
       />
-      <p
-        v-if="!abWeeks?.length"
-        class="mt-2 mb-0 text-sm/relaxed text-on-ghost-muted"
-      >
+      <p v-if="!abWeeks?.length" class="mt-2 type-prose">
         {{ t('schedule.ab_weeks.unknown') }}
       </p>
     </template>

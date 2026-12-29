@@ -35,7 +35,7 @@ function isDeleting({ inviteIds }: InviteCreator): boolean {
 
 <template>
   <div>
-    <p class="mt-0 mb-3 text-pretty text-on-ghost-muted">
+    <p class="mb-3 text-pretty">
       {{
         creators.length
           ? t('groups.invites.active.description')
@@ -55,15 +55,14 @@ function isDeleting({ inviteIds }: InviteCreator): boolean {
           :size="10"
         />
         <div class="min-w-0 flex-1">
-          <div class="truncate text-base/5 font-semibold">
+          <div class="truncate type-item">
             {{ label(creator) }}
           </div>
-          <div class="text-sm text-on-ghost-muted">
+          <div class="type-secondary">
             {{ t('groups.invites.active.count', creator.inviteIds.length) }}
           </div>
         </div>
         <BaseButton
-          type="button"
           surface
           :loading="isDeleting(creator)"
           @click="$emit('delete', creator.inviteIds)"
@@ -73,13 +72,7 @@ function isDeleting({ inviteIds }: InviteCreator): boolean {
       </li>
     </ul>
 
-    <BaseButton
-      type="button"
-      form
-      surface
-      class="mt-4 w-full"
-      @click="$emit('back')"
-    >
+    <BaseButton form surface class="mt-4 w-full" @click="$emit('back')">
       {{ t('common.actions.back') }}
     </BaseButton>
   </div>

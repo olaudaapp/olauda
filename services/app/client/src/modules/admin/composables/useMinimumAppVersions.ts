@@ -2,9 +2,8 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import type { UpdateAccessControlsDto } from '@/api/schema';
-import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { AccessControls, AppPlatform } from '@/modules/admin/types';
 import { adminKeys } from '@/modules/admin/utils/adminQueries';
@@ -25,7 +24,6 @@ const FIELDS = {
  */
 export function useMinimumAppVersions() {
   const { t } = useI18n();
-  const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
 
@@ -35,8 +33,7 @@ export function useMinimumAppVersions() {
     onSuccess: (saved) => {
       queryClient.setQueryData(adminKeys.accessControls(), saved);
     },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, t('admin.access.errors.save'))),
+    onError: (error) => toastError(error, t('admin.access.errors.save')),
   });
 
   const saving = computed(() => mutation.isPending.value);

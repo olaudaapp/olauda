@@ -12,7 +12,7 @@ defineProps<{
   <div
     role="option"
     :aria-selected="active"
-    class="flex items-center min-h-12 gap-3 px-3 py-1.5 rounded-xl search-match cursor-pointer press:bg-ghost-press"
+    class="flex items-center min-h-12 gap-3 px-3 py-1.5 rounded-xl search-match press:bg-ghost-press"
     :class="active ? 'bg-ghost-hover' : ''"
   >
     <span class="shrink-0 flex items-center justify-center size-8">
@@ -22,24 +22,19 @@ defineProps<{
         :picture="item.avatar.picture"
         :size="8"
       />
-      <component :is="item.icon" v-else :size="22" :stroke-width="1.8" />
+      <component :is="item.icon" v-else :size="22" />
     </span>
     <div class="flex-1 min-w-0">
-      <div class="truncate text-base/6 font-medium tracking-tight">
+      <div class="truncate font-medium">
         {{ item.label }}
       </div>
-      <div
-        v-if="item.description"
-        class="text-sm/5 text-on-ghost-muted truncate"
-      >
+      <div v-if="item.description" class="type-secondary truncate">
         {{ item.description }}
       </div>
     </div>
-    <span
-      v-if="item.parent"
-      class="max-w-1/3 truncate text-sm text-on-ghost-muted"
-      >{{ item.parent }}</span
-    >
+    <span v-if="item.parent" class="max-w-1/3 truncate type-secondary">{{
+      item.parent
+    }}</span>
     <Check v-if="item.checked" :size="18" class="shrink-0" />
     <BaseKbdGroup
       v-else-if="active && item.shortcut"

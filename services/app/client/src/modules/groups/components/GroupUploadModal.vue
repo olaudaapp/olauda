@@ -50,8 +50,12 @@ function choose(kind: FileDraftKind) {
 </script>
 
 <template>
-  <BaseModal :open="review.isOpen" sheet @cancel="review.close">
-    <template #title>{{ t('groups.upload.title') }}</template>
+  <BaseModal
+    :title="t('groups.upload.title')"
+    :open="review.isOpen"
+    sheet
+    @cancel="review.close"
+  >
     <template #content>
       <div class="flex flex-col gap-4">
         <div class="flex gap-2 overflow-x-auto">

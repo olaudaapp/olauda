@@ -160,25 +160,17 @@ const tiles = computed(() => [
     >
       <BaseNumericText
         :value="tile.value ?? '–'"
-        class="text-3xl font-bold leading-none"
+        class="type-figure"
         :class="
           tile.value === null ? 'text-on-ghost-muted' : TONE_CLASSES[tile.tone]
         "
       />
-      <span
+      <BaseProgressBar
         v-if="tile.share != null"
-        class="h-1.5 rounded-full bg-ghost-border overflow-hidden"
-        aria-hidden="true"
-      >
-        <span
-          class="block h-full rounded-full"
-          :class="tile.tone === 'danger' ? 'bg-danger' : 'bg-accent'"
-          :style="{ width: `${tile.share * 100}%` }"
-        />
-      </span>
-      <span v-if="tile.hint" class="text-sm text-on-ghost-muted">{{
-        tile.hint
-      }}</span>
+        :value="tile.share"
+        :tone="tile.tone === 'danger' ? 'danger' : 'accent'"
+      />
+      <span v-if="tile.hint" class="type-secondary">{{ tile.hint }}</span>
     </AdminOverviewTile>
   </div>
 </template>

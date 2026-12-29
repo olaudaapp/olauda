@@ -67,7 +67,7 @@ const lineCharts = computed(() =>
 const signInSeries = computed(() => [
   {
     label: t('admin.charts.sign_ins_failed'),
-    color: 'bg-danger',
+    color: 'bg-chart-danger',
     values: dailyActivity.value.map((d) => d.failedSignIns),
   },
   {
@@ -106,17 +106,12 @@ const platformBars = computed(() =>
 <template>
   <BasePageHeader>{{ t('admin.analytics.title') }}</BasePageHeader>
 
-  <div v-if="loadingStats" class="flex justify-center p-10">
-    <BaseSpinner on="ghost" size="24px" />
-  </div>
-  <div v-else-if="statsFailed" class="flex justify-center p-10">
-    <BaseButton variant="ghost" @click="reloadStats()">{{
-      t('common.actions.retry')
-    }}</BaseButton>
-  </div>
+  <BaseLoading v-if="loadingStats" />
+  <BaseLoadError v-else-if="statsFailed" @retry="reloadStats()">
+    {{ t('admin.errors.load_stats') }}
+  </BaseLoadError>
   <div v-else class="flex flex-col gap-7">
-    <section class="flex flex-col gap-3">
-      <h3>{{ t('admin.charts.last_28_days') }}</h3>
+    <BaseSection :title="t('admin.charts.last_28_days')">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <AdminTimeSeriesChart
           v-for="chart in lineCharts"
@@ -151,24 +146,20 @@ const platformBars = computed(() =>
           />
         </template>
       </div>
-    </section>
+    </BaseSection>
 
-    <section v-if="weeklyRhythm" class="flex flex-col gap-3">
-      <div>
-        <h3>{{ t('admin.analytics.weekly_rhythm.title') }}</h3>
-        <p class="text-sm text-on-ghost-muted">
-          {{
-            t('admin.analytics.weekly_rhythm.hint', {
-              weeks: weeklyRhythm.weeks,
-            })
-          }}
-        </p>
-      </div>
+    <BaseSection
+      v-if="weeklyRhythm"
+      :title="t('admin.analytics.weekly_rhythm.title')"
+      :description="
+        t('admin.analytics.weekly_rhythm.hint', { weeks: weeklyRhythm.weeks })
+      "
+    >
       <AdminWeeklyRhythmHeatmap
         :title="t('admin.analytics.weekly_rhythm.chart')"
         :rhythm="weeklyRhythm"
       />
-    </section>
+    </BaseSection>
 
     <AdminAccounts />
   </div>

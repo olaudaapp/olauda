@@ -13,7 +13,11 @@ defineEmits<{
 const props = withDefaults(
   defineProps<{
     submit: () => void | Promise<void>;
+    /** Defaults to "Confirm". */
+    submitText?: string;
     cancel?: () => void;
+    /** Defaults to "Cancel". */
+    cancelText?: string;
     danger?: boolean;
     error?: string;
     loading?: boolean;
@@ -74,9 +78,7 @@ async function onSubmit() {
           :disabled="loading || !requirement"
           form
         >
-          <slot name="action-text">
-            {{ t('common.actions.confirm') }}
-          </slot>
+          {{ submitText ?? t('common.actions.confirm') }}
         </BaseButton>
 
         <BaseButton
@@ -87,9 +89,7 @@ async function onSubmit() {
           form
           @click="cancel"
         >
-          <slot name="cancel-text">
-            {{ t('common.actions.cancel') }}
-          </slot>
+          {{ cancelText ?? t('common.actions.cancel') }}
         </BaseButton>
       </template>
     </div>

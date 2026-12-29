@@ -82,7 +82,6 @@ defineExpose({ focus });
   <div data-search-overlay role="dialog" aria-modal="true" :aria-label="label">
     <BaseBackdrop
       tint="frost"
-      opacity="heavy"
       blur-size="lg"
       class="search-backdrop touch-none"
       @cancel="$emit('cancel')"
@@ -93,7 +92,7 @@ defineExpose({ focus });
          They start where the bar does. -->
     <div
       ref="results"
-      class="search-results fixed inset-x-0 top-0 z-(--z-modal) lg:max-w-180 mx-auto pt-[calc(var(--header-height)+0.5rem)] lg:pt-[calc(var(--header-height)+2rem)] pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[calc(env(safe-area-inset-left,0px)+var(--header-start)-(--spacing(4)))] overflow-y-auto overscroll-contain scroll-pt-[calc(var(--header-height)+0.5rem)] lg:scroll-pt-[calc(var(--header-height)+2rem)]"
+      class="search-results fixed inset-x-0 top-0 z-modal lg:max-w-180 mx-auto pt-[calc(var(--header-height)+0.5rem)] lg:pt-[calc(var(--header-height)+2rem)] pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[calc(env(safe-area-inset-left,0px)+var(--header-start)-(--spacing(4)))] overflow-y-auto overscroll-contain scroll-pt-[calc(var(--header-height)+0.5rem)] lg:scroll-pt-[calc(var(--header-height)+2rem)]"
       :style="{ maxHeight: `${visibleHeight}px` }"
     >
       <slot></slot>
@@ -102,14 +101,14 @@ defineExpose({ focus });
     <!-- Laid out like AppHeader's row, so the bar ends where the search
          button sits and the cancel button takes the account button's place. -->
     <div
-      class="search-row fixed top-0 lg:top-6 inset-x-0 lg:max-w-180 mx-auto z-(--z-modal) h-(--header-height) flex justify-center pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+      class="search-row fixed top-0 lg:top-6 inset-x-0 lg:max-w-180 mx-auto z-modal h-(--header-height) flex justify-center pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
     >
       <BaseScrollFade
         v-show="resultsScrollY > 0"
         class="search-scroll-fade inset-0 -bottom-4"
       />
       <div
-        class="h-full w-full max-w-325 pr-4 pl-(--header-start) flex items-center gap-2"
+        class="size-full max-w-325 pr-4 pl-(--header-start) flex items-center gap-2"
       >
         <div ref="barSlot" class="relative flex-1 min-w-0 h-10">
           <label
@@ -132,7 +131,7 @@ defineExpose({ focus });
                 :placeholder="placeholder"
                 autocomplete="off"
                 spellcheck="false"
-                class="flex-1 min-w-0 h-full p-0 rounded-none bg-transparent border-none outline-none shadow-none text-on-ghost text-base/4 placeholder:text-on-ghost-subtle"
+                class="flex-1 min-w-0 h-full p-0 rounded-none bg-transparent border-none outline-none shadow-none text-on-ghost text-base/5 placeholder:text-on-ghost-subtle"
                 :class="query ? 'mr-1' : 'mr-4'"
               />
               <BaseButton

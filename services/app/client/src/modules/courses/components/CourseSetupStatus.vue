@@ -8,7 +8,7 @@ const props = defineProps<{
 }>();
 
 const ROW_CLASSES =
-  'flex items-center gap-2 pl-2.5 pr-3 py-2 text-sm/4.5 font-medium';
+  'flex items-center gap-2 pl-2.5 pr-3 py-2 text-sm/4 font-medium';
 
 const { t, locale } = useI18n();
 

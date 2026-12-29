@@ -2,7 +2,7 @@ import { computed, ref, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
@@ -38,7 +38,7 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: adminKeys.groups() }),
     onError: (error, { action }) =>
-      toast.error(apiErrorMessage(error, t(`admin.groups.errors.${action}`))),
+      toastError(error, t(`admin.groups.errors.${action}`)),
   });
 
   async function toggleBan() {
@@ -100,7 +100,7 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
       toast(t('admin.groups.success.delete'));
       return true;
     } catch (error) {
-      toast.error(apiErrorMessage(error, t('groups.errors.delete')));
+      toastError(error, t('groups.errors.delete'));
       return false;
     }
   }

@@ -20,7 +20,7 @@ defineExpose({ menuEl });
       v-if="open"
       ref="menuEl"
       v-bind="$attrs"
-      class="absolute flex flex-col items-stretch bg-surface border border-ghost-border rounded-xl min-w-45 shadow-menu overflow-hidden gap-0 z-(--z-menu) outline-none"
+      class="absolute z-menu flex min-w-45 flex-col items-stretch overflow-hidden rounded-xl surface-floating outline-none"
     >
       <slot></slot>
     </div>

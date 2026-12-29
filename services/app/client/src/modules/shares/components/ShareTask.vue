@@ -11,7 +11,7 @@ defineProps<{ task: SharedTaskDto }>();
 <template>
   <article class="flex flex-col gap-6">
     <header>
-      <h1 class="mb-1 break-words [overflow-wrap:anywhere]">
+      <h1 class="mb-1 wrap-anywhere">
         {{ task.title }}
       </h1>
       <TaskMeta

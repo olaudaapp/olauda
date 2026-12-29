@@ -59,7 +59,7 @@ const charts = computed(() =>
       <h3>{{ t('admin.charts.last_28_days') }}</h3>
       <RouterLink
         :to="{ name: 'admin-analytics' }"
-        class="flex items-center gap-0.5 text-sm font-semibold text-on-ghost-muted transition-hover hover:text-on-ghost"
+        class="flex items-center gap-0.5 text-sm font-semibold hover-brighten"
       >
         {{ t('admin.analytics.title') }}
         <ChevronRight :size="16" aria-hidden="true" />

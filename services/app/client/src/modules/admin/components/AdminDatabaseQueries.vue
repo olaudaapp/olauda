@@ -11,7 +11,7 @@ const { t, n, locale } = useI18n();
 </script>
 
 <template>
-  <p v-if="!queries.length" class="m-0 text-sm text-on-ghost-muted">
+  <p v-if="!queries.length" class="type-secondary">
     {{ t('admin.databases.queries.empty') }}
   </p>
   <BaseTableWrapper v-else>

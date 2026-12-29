@@ -123,27 +123,22 @@ watch(
 </script>
 
 <template>
-  <div v-if="hasSchedule === undefined" class="flex justify-center p-8">
-    <BaseSpinner />
-  </div>
+  <BaseLoading v-if="hasSchedule === undefined" />
 
   <ScheduleEmptyState v-else-if="!hasSchedule" class="flex-1" />
 
   <component :is="shownPage.content" v-else-if="shownPage" />
 
   <div v-else class="flex w-full flex-col">
-    <div class="flex flex-col -mx-6">
+    <div class="list-bleed">
       <BaseList
         v-for="(page, index) in pages"
         :key="page.id"
+        :icon="page.icon"
+        :label="page.label"
         :separator="index !== pages.length - 1"
         :to="groupScheduleSettingsRoute(groupId, page.id)"
-      >
-        <template #icon>
-          <component :is="page.icon" :size="20" :stroke-width="1.8" />
-        </template>
-        <template #label>{{ page.label }}</template>
-      </BaseList>
+      />
     </div>
 
     <GroupSettingsScheduleSchoolDays class="mt-8" />

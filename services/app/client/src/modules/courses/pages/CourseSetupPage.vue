@@ -200,23 +200,21 @@ function goBack() {
   <form
     novalidate
     class="flex flex-col w-full max-md:self-stretch"
-    :class="isLessonStep ? 'max-w-5xl' : 'max-w-120'"
+    :class="isLessonStep ? 'max-w-5xl' : 'max-w-form'"
     @submit.prevent="submit"
   >
-    <div class="w-full max-w-120 mx-auto mb-8">
+    <div class="w-full max-w-form mx-auto mb-8">
       <h1 class="mb-2 text-center">
         {{ t('courses.setup.title') }}
       </h1>
       <!-- Keyed, so the next step's description enters like the page did. -->
-      <p :key="description" class="text-center m-0">
+      <p :key="description" class="text-center">
         {{ description }}
       </p>
     </div>
 
     <BaseFormContent class="flex-1" fill :error="error">
-      <div v-if="loading" class="flex justify-center">
-        <BaseSpinner />
-      </div>
+      <BaseLoading v-if="loading" />
 
       <BaseLoadError
         v-else-if="subjectStore.loadFailed"
@@ -253,10 +251,8 @@ function goBack() {
             v-for="subject in subjectStore.requiredCourseSubjects"
             :id="subject.id"
             :key="subject.id"
+            :label="translatedName(subject.name)"
           >
-            <BaseLabel :for="subject.id">{{
-              translatedName(subject.name)
-            }}</BaseLabel>
             <BaseSelect
               :id="subject.id"
               :model-value="selections[subject.id] ?? ''"
@@ -269,10 +265,8 @@ function goBack() {
             v-for="subject in subjectStore.optionalCourseSubjects"
             :id="subject.id"
             :key="subject.id"
+            :label="translatedName(subject.name)"
           >
-            <BaseLabel :for="subject.id">{{
-              translatedName(subject.name)
-            }}</BaseLabel>
             <BaseSelect
               :id="subject.id"
               :model-value="selections[subject.id] ?? ''"
@@ -284,7 +278,7 @@ function goBack() {
       </div>
     </BaseFormContent>
 
-    <BasePageActions class="max-w-120 mx-auto mt-12">
+    <BasePageActions class="max-w-form mx-auto mt-12">
       <BaseButton
         type="submit"
         variant="action"
@@ -300,7 +294,6 @@ function goBack() {
       <template #secondary>
         <BaseButton
           v-if="isLessonStep && hasLevelChoices"
-          type="button"
           surface
           variant="ghost"
           class="w-full"
@@ -312,7 +305,6 @@ function goBack() {
 
         <BaseButton
           v-if="isEditingExisting"
-          type="button"
           surface
           variant="ghost"
           class="w-full"
@@ -324,7 +316,6 @@ function goBack() {
 
         <BaseButton
           v-else
-          type="button"
           surface
           variant="ghost"
           class="w-full"

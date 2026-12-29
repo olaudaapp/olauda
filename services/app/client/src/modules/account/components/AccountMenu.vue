@@ -64,12 +64,8 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
         :aria-label="iconOnly ? t('account.menu.label') : undefined"
         aria-haspopup="menu"
         :aria-expanded="open"
-        class="relative flex items-center rounded-full w-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover cursor-pointer text-left"
-        :class="
-          iconOnly
-            ? 'touch-target p-1 after:min-w-12 after:min-h-12'
-            : 'overflow-hidden p-1.5'
-        "
+        class="relative flex items-center rounded-full w-full bg-transparent hover-fill text-left"
+        :class="iconOnly ? 'touch-target p-1' : 'overflow-hidden p-1.5'"
         v-on="menuTrigger"
       >
         <BaseAvatar
@@ -83,7 +79,7 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
 
         <span
           v-if="!iconOnly"
-          class="sidebar-label ml-2 w-48 shrink-0 truncate text-sm/5 font-medium text-on-ghost"
+          class="sidebar-label ml-2 w-48 shrink-0 truncate text-sm font-medium text-on-ghost"
           >{{ userData?.username || email }}</span
         >
       </button>
@@ -104,7 +100,7 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
       >
         <!-- Desktop only: the sheet shows the email as BaseMenu's sticky title. -->
         <div
-          class="hidden md:flex px-3 py-1.5 font-semibold text-sm text-on-ghost overflow-hidden text-ellipsis whitespace-nowrap"
+          class="hidden md:flex px-3 py-1.5 font-semibold text-sm text-on-ghost truncate"
           :title="email"
         >
           {{ email }}

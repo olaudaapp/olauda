@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { I18nT, useI18n } from 'vue-i18n';
-import { Ellipsis, Paperclip, Share, Upload } from '@lucide/vue';
+import { Ellipsis, Paperclip, Share } from '@lucide/vue';
 import { storeToRefs } from 'pinia';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { formatDate } from '@/common/utils/formatDate';
@@ -162,8 +162,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="view" class="relative flex flex-1 flex-col px-4 pt-0 pb-4">
-    <div class="mx-auto flex w-full max-w-192 flex-1 flex-col">
+  <div ref="view" class="relative page-body">
+    <div class="page-column">
       <BaseDetailHeader
         :embedded="!!embeddedId"
         :hide-back="!!embeddedId"
@@ -174,39 +174,30 @@ onMounted(() => {
             {{ t('common.actions.edit') }}
           </BaseButton>
 
-          <BaseTooltip
+          <BaseIconButton
             v-else-if="canAttachFiles"
-            :content="t('tasks.actions.add_files')"
-            placement="bottom"
-          >
-            <BaseButton
-              variant="glass"
-              :aria-label="t('tasks.actions.add_files')"
-              :icon="Paperclip"
-              @click="files.pickFiles(note)"
-            />
-          </BaseTooltip>
+            :label="t('tasks.actions.add_files')"
+            variant="glass"
+            :icon="Paperclip"
+            @click="files.pickFiles(note)"
+          />
 
-          <BaseTooltip :content="t('tasks.actions.share')" placement="bottom">
-            <BaseButton
-              variant="glass"
-              :aria-label="t('tasks.actions.share')"
-              :icon="Share"
-              @click="shareNote(note.id)"
-            />
-          </BaseTooltip>
+          <BaseIconButton
+            :label="t('tasks.actions.share')"
+            variant="glass"
+            :icon="Share"
+            @click="shareNote(note.id)"
+          />
 
-          <BaseTooltip :content="t('common.actions.more')" placement="bottom">
-            <BaseButton
-              variant="glass"
-              :aria-label="t('common.actions.more')"
-              aria-haspopup="menu"
-              :aria-expanded="menuPosition !== null"
-              :icon="Ellipsis"
-              @pointerdown="menuTrigger.pointerdown"
-              @click.stop="menuTrigger.click"
-            />
-          </BaseTooltip>
+          <BaseIconButton
+            :label="t('common.actions.more')"
+            variant="glass"
+            aria-haspopup="menu"
+            :aria-expanded="menuPosition !== null"
+            :icon="Ellipsis"
+            @pointerdown="menuTrigger.pointerdown"
+            @click.stop="menuTrigger.click"
+          />
 
           <NoteMenu
             :open="menuPosition !== null"
@@ -226,15 +217,15 @@ onMounted(() => {
           <RouterLink
             v-if="shelf"
             :to="noteShelfRoute(groupId, shelf)"
-            class="self-start rounded-md text-on-ghost-muted hover:text-on-ghost"
+            class="self-start rounded-md hover-brighten"
           >
             {{ shelfName(shelf) }}
           </RouterLink>
-          <h2 class="min-w-0 break-words [overflow-wrap:anywhere]">
+          <h2 class="min-w-0 wrap-anywhere">
             {{ note.title }}
           </h2>
           <div
-            class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-ghost-muted"
+            class="flex flex-wrap items-center gap-x-2 gap-y-1 type-secondary"
           >
             <span
               v-if="note.topic"
@@ -282,6 +273,13 @@ onMounted(() => {
 
       <BaseEmptyState
         v-else-if="error"
+        :message="
+          error === 'not-found'
+            ? t('notes.not_found.description')
+            : t('common.errors.check_connection')
+        "
+        :primary-label="t('notes.actions.show_all')"
+        :secondary-label="t('common.actions.refresh')"
         class="flex-1"
         :primary-action="goToLibrary"
         :secondary-action="error === 'failed' ? retry : undefined"
@@ -291,17 +289,6 @@ onMounted(() => {
             ? t('notes.not_found.title')
             : t('notes.errors.load_note')
         }}
-        <template #message>{{
-          error === 'not-found'
-            ? t('notes.not_found.description')
-            : t('common.errors.check_connection')
-        }}</template>
-        <template #primary-action-label>{{
-          t('notes.actions.show_all')
-        }}</template>
-        <template #secondary-action-label>{{
-          t('common.actions.refresh')
-        }}</template>
       </BaseEmptyState>
 
       <div v-else class="flex flex-col gap-3" aria-busy="true">
@@ -314,26 +301,10 @@ onMounted(() => {
       </div>
     </div>
 
-    <Transition
-      enter-active-class="transition-[opacity,inset] duration-(--duration-focus) ease-(--ease-focus)"
-      leave-active-class="transition-[opacity,inset] duration-(--duration-focus) ease-(--ease-focus)"
-      enter-from-class="opacity-0 inset-0!"
-      leave-to-class="opacity-0 inset-0!"
-    >
-      <!-- Grows in from the view's edges to keep clear of them. -->
-      <div
-        v-if="isDroppingFiles && note"
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-1 z-(--z-docked) flex flex-col items-center justify-end rounded-xl outline-2 -outline-offset-2 outline-accent inset-shadow-drop-target"
-      >
-        <div
-          class="sticky bottom-[calc(var(--tab-bar-height)+--spacing(8))] mb-8 flex items-center gap-2 rounded-full bg-action px-4 py-2 font-semibold text-on-action shadow-input"
-        >
-          <Upload :size="18" />
-          {{ t('tasks.drop_files') }}
-        </div>
-      </div>
-    </Transition>
+    <BaseDropOverlay
+      :active="isDroppingFiles && !!note"
+      :label="t('tasks.drop_files')"
+    />
 
     <TaskFileMenu
       :visible="files.fileMenu.visible"

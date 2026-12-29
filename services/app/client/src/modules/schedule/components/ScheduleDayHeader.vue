@@ -34,7 +34,7 @@ const slots = defineSlots<{
     {{ label }}
     <span
       v-if="sublines.length || slots.link"
-      class="flex flex-wrap justify-center gap-x-3 text-sm font-normal text-on-ghost-muted"
+      class="flex flex-wrap justify-center gap-x-3 type-secondary font-normal"
     >
       <span v-for="subline in sublines" :key="subline">{{ subline }}</span>
       <slot name="link"></slot>

@@ -182,11 +182,11 @@ function onLayerReset(el: Element) {
   <div v-if="solution || canGenerate" ref="host" class="w-full">
     <div
       ref="shell"
-      class="solution-shell relative bg-ghost-hover"
+      class="relative bg-ghost-hover"
       :class="
         isIdle
           ? 'max-md:w-full md:w-fit min-h-10 rounded-full hover-overlay'
-          : 'solution-shell--card w-full rounded-xl'
+          : 'w-full rounded-xl'
       "
     >
       <Transition
@@ -198,7 +198,7 @@ function onLayerReset(el: Element) {
         <button
           v-if="isIdle"
           type="button"
-          class="relative flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[inherit] px-5 py-2 text-sm/4 font-medium text-on-ghost whitespace-nowrap select-none touch-target after:min-w-12 after:min-h-12"
+          class="relative flex min-h-10 w-full items-center justify-center gap-2 rounded-[inherit] px-5 py-2 text-sm/4 font-medium text-on-ghost whitespace-nowrap select-none touch-target"
           @click="open"
         >
           {{ t('tasks.actions.show_solution') }}
@@ -224,7 +224,7 @@ function onLayerReset(el: Element) {
               class="solution-stage-enter flex items-center px-4 py-3.5"
               aria-busy="true"
             >
-              <span class="solution-shimmer-text w-fit text-sm/5 font-medium">
+              <span class="solution-shimmer-text w-fit text-sm font-medium">
                 {{ t('tasks.solution.generating') }}
               </span>
             </section>
@@ -300,12 +300,12 @@ function onLayerReset(el: Element) {
 
                   <ul
                     v-else-if="block.type === 'list' && !block.ordered"
-                    class="m-0 flex list-disc flex-col gap-1 pl-5"
+                    class="flex list-disc flex-col gap-1 pl-5"
                   >
                     <li
                       v-for="(item, itemIndex) in block.items"
                       :key="itemIndex"
-                      class="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+                      class="whitespace-pre-wrap wrap-anywhere"
                       :class="revealClass()"
                       :style="{
                         animationDelay: revealDelay(order + itemIndex),
@@ -338,12 +338,12 @@ function onLayerReset(el: Element) {
 
                   <ol
                     v-else-if="block.type === 'list' && block.ordered"
-                    class="m-0 flex list-decimal flex-col gap-1 pl-5"
+                    class="flex list-decimal flex-col gap-1 pl-5"
                   >
                     <li
                       v-for="(item, itemIndex) in block.items"
                       :key="itemIndex"
-                      class="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+                      class="whitespace-pre-wrap wrap-anywhere"
                       :class="revealClass()"
                       :style="{
                         animationDelay: revealDelay(order + itemIndex),
@@ -408,7 +408,7 @@ function onLayerReset(el: Element) {
 
                   <div
                     v-else-if="block.type === 'paragraph'"
-                    class="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+                    class="whitespace-pre-wrap wrap-anywhere"
                     :class="revealClass()"
                     :style="{ animationDelay: revealDelay(order) }"
                   >
@@ -440,7 +440,7 @@ function onLayerReset(el: Element) {
 
               <p
                 v-if="phase === 'revealed'"
-                class="solution-reveal-item m-0 text-xs text-on-ghost-subtle"
+                class="solution-reveal-item text-xs text-on-ghost-subtle"
                 :style="{
                   animationDelay: revealDelay(renderedLayout.noticeOrder),
                 }"

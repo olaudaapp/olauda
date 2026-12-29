@@ -49,56 +49,40 @@ const solutionLengthOptions = computed<UnitOption[]>(() =>
       :sections="tm('tasks.help.sections') as HelpSection[]"
     />
 
-    <section class="flex flex-col gap-2">
-      <h3>{{ t('account.settings.tasks.archive') }}</h3>
-
-      <div class="flex flex-col -mx-6">
+    <BaseSection :title="t('account.settings.tasks.archive')">
+      <div class="list-bleed">
         <BaseList
+          :label="t('account.settings.tasks.archive_checked.label')"
+          :desc="t('account.settings.tasks.archive_checked.description')"
           select
           :separator="false"
           :model-value="settings.archiveChecked"
           :options="archiveCheckedOptions"
-          :title="t('account.settings.tasks.archive_checked.label')"
           @update:model-value="
             updateSetting('archiveChecked', $event as ArchiveCheckedTasks)
           "
-        >
-          <template #label>
-            {{ t('account.settings.tasks.archive_checked.label') }}
-          </template>
-          <template #desc>
-            {{ t('account.settings.tasks.archive_checked.description') }}
-          </template>
-        </BaseList>
+        />
       </div>
-    </section>
+    </BaseSection>
 
-    <section class="flex flex-col gap-2">
-      <h3>{{ t('account.settings.tasks.solutions') }}</h3>
-
-      <div class="flex flex-col -mx-6">
+    <BaseSection :title="t('account.settings.tasks.solutions')">
+      <div class="list-bleed">
         <BaseList
+          :label="t('account.settings.tasks.solution_length.label')"
+          :desc="
+            t(
+              `account.settings.tasks.solution_length.descriptions.${settings.solutionLength}`,
+            )
+          "
           select
           :separator="false"
           :model-value="settings.solutionLength"
           :options="solutionLengthOptions"
-          :title="t('account.settings.tasks.solution_length.label')"
           @update:model-value="
             updateSetting('solutionLength', $event as SolutionLength)
           "
-        >
-          <template #label>
-            {{ t('account.settings.tasks.solution_length.label') }}
-          </template>
-          <template #desc>
-            {{
-              t(
-                `account.settings.tasks.solution_length.descriptions.${settings.solutionLength}`,
-              )
-            }}
-          </template>
-        </BaseList>
+        />
       </div>
-    </section>
+    </BaseSection>
   </div>
 </template>

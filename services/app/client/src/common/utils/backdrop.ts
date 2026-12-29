@@ -1,7 +1,7 @@
 /**
- * Matches BaseBackdrop's Tailwind utilities (`backdrop-blur-{sm,md,lg}` and
- * `bg-black/{25,40}`), so JS-driven drags and Web Animations stay in step with
- * the resting CSS and hand back to it without a jump.
+ * Matches the blur and the colours of BaseBackdrop, so JS-driven drags and Web
+ * Animations stay in step with the resting CSS and hand back to it without a
+ * jump.
  */
 const BACKDROP_BLUR_PX = {
   sm: 8,
@@ -9,17 +9,19 @@ const BACKDROP_BLUR_PX = {
   lg: 16,
 } as const;
 
-export const BACKDROP_SHADE_ALPHA = {
-  light: 0.25,
-  heavy: 0.4,
-} as const;
+export const BACKDROP_SHADE_ALPHA = 0.4;
 
-export type BackdropBlurSize = keyof typeof BACKDROP_BLUR_PX;
-export type BackdropOpacity = keyof typeof BACKDROP_SHADE_ALPHA;
+const BACKDROP_COLOR = {
+  // How deep it is depends on the theme, which only the CSS knows.
+  depth: (strength: number) =>
+    `color-mix(in srgb, var(--color-depth) ${strength * 100}%, transparent)`,
+  shade: (strength: number) =>
+    `rgba(0, 0, 0, ${BACKDROP_SHADE_ALPHA * strength})`,
+};
 
 export interface BackdropSpec {
-  blurSize: BackdropBlurSize;
-  opacity: BackdropOpacity;
+  blurSize: keyof typeof BACKDROP_BLUR_PX;
+  tint: keyof typeof BACKDROP_COLOR;
 }
 
 /**
@@ -29,11 +31,11 @@ export interface BackdropSpec {
  */
 export function backdropDimAt(
   strength: number,
-  { blurSize, opacity }: BackdropSpec,
+  { blurSize, tint }: BackdropSpec,
 ) {
   const blur = `blur(${BACKDROP_BLUR_PX[blurSize] * strength}px)`;
   return {
-    backgroundColor: `rgba(0, 0, 0, ${BACKDROP_SHADE_ALPHA[opacity] * strength})`,
+    backgroundColor: BACKDROP_COLOR[tint](strength),
     backdropFilter: blur,
     webkitBackdropFilter: blur,
   };

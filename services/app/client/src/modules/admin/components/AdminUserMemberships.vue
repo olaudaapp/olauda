@@ -31,10 +31,10 @@ function roleOptions(current: MemberRole, assignable: MemberRole[]) {
 </script>
 
 <template>
-  <p v-if="!memberships.length" class="text-sm text-on-ghost-muted m-0">
+  <p v-if="!memberships.length" class="type-secondary">
     {{ t('admin.users.details.no_groups') }}
   </p>
-  <ul v-else class="m-0 p-0 list-none divide-y divide-ghost-border">
+  <ul v-else class="p-0 list-none divide-y divide-ghost-border">
     <li
       v-for="m in memberships"
       :key="m.groupId"
@@ -46,7 +46,7 @@ function roleOptions(current: MemberRole, assignable: MemberRole[]) {
           class="block font-semibold truncate hover:underline"
           >{{ m.groupName }}</RouterLink
         >
-        <div class="flex flex-wrap gap-x-3 text-sm text-on-ghost-muted">
+        <div class="flex flex-wrap gap-x-3 type-secondary">
           <span>{{
             t('admin.users.details.joined', { date: fmtDate(m.joinedAt) })
           }}</span>

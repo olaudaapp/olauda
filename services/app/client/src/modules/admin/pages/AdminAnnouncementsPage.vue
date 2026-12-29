@@ -60,34 +60,26 @@ function onSaved() {
   <BasePageHeader>
     {{ t('admin.announcements.title') }}
     <template #action>
-      <BaseTooltip
-        :content="t('admin.announcements.actions.create')"
-        placement="bottom"
-      >
-        <BaseButton
-          variant="action"
-          :icon="Plus"
-          :icon-classes="PLUS_ICON_CLASSES.md"
-          :aria-label="t('admin.announcements.actions.create')"
-          @click="openForm(null)"
-        />
-      </BaseTooltip>
+      <BaseIconButton
+        :label="t('admin.announcements.actions.create')"
+        variant="action"
+        :icon="Plus"
+        :icon-classes="PLUS_ICON_CLASSES.md"
+        @click="openForm(null)"
+      />
     </template>
   </BasePageHeader>
 
-  <div v-if="loading && isEmpty" class="flex justify-center p-4">
-    <BaseSpinner on="ghost" size="20px" />
-  </div>
+  <BaseLoading v-if="loading && isEmpty" />
   <div v-else-if="isEmpty" class="text-on-ghost-muted py-2">
     {{ t('admin.announcements.empty') }}
   </div>
   <div v-else class="flex flex-col gap-6">
-    <section
+    <BaseSection
       v-for="section in sections"
       :key="section.status"
-      class="flex flex-col gap-1"
+      :title="t(`admin.announcements.sections.${section.status}`)"
     >
-      <h3>{{ t(`admin.announcements.sections.${section.status}`) }}</h3>
       <ul class="flex flex-col divide-y divide-ghost-border">
         <li
           v-for="a in section.announcements"
@@ -98,7 +90,7 @@ function onSaved() {
             <div class="text-base text-on-ghost break-words">
               {{ a.content }}
             </div>
-            <div class="flex flex-wrap gap-x-3 text-sm text-on-ghost-muted">
+            <div class="flex flex-wrap gap-x-3 type-secondary">
               <span v-if="a.important" class="font-bold text-danger">{{
                 t('announcements.important')
               }}</span>
@@ -111,33 +103,23 @@ function onSaved() {
             </div>
           </div>
           <BaseRow class="shrink-0">
-            <BaseTooltip
+            <BaseIconButton
               v-if="a.status === 'scheduled'"
-              :content="t('common.actions.edit')"
-              placement="bottom"
-            >
-              <BaseButton
-                size="sm"
-                :icon="Pencil"
-                :aria-label="t('common.actions.edit')"
-                @click="openForm(a)"
-              />
-            </BaseTooltip>
-            <BaseTooltip
-              :content="t('common.actions.delete')"
-              placement="bottom"
-            >
-              <BaseButton
-                size="sm"
-                :icon="Trash2"
-                :aria-label="t('common.actions.delete')"
-                @click="remove(a)"
-              />
-            </BaseTooltip>
+              :label="t('common.actions.edit')"
+              size="sm"
+              :icon="Pencil"
+              @click="openForm(a)"
+            />
+            <BaseIconButton
+              :label="t('common.actions.delete')"
+              size="sm"
+              :icon="Trash2"
+              @click="remove(a)"
+            />
           </BaseRow>
         </li>
       </ul>
-    </section>
+    </BaseSection>
   </div>
 
   <AdminSystemAnnouncementFormModal

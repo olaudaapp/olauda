@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useGroupPageId } from './useGroupPageId';
 import { useSession } from '@/modules/auth/composables/useSession';
@@ -24,7 +24,6 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 export function useGroupMembers() {
   const groupId = useGroupPageId();
   const { t } = useI18n();
-  const toast = useToast();
   const queryClient = useQueryClient();
   const confirmModal = useConfirmModal();
   const userStore = useUserStore();
@@ -60,8 +59,7 @@ export function useGroupMembers() {
       ),
     onSuccess: (_, { userId }) =>
       userId === userStore.user?.id ? checkAuthStatus() : undefined,
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, t('groups.errors.change_role'))),
+    onError: (error) => toastError(error, t('groups.errors.change_role')),
     onSettled: membersChanged,
   });
 
@@ -75,8 +73,7 @@ export function useGroupMembers() {
           },
         }),
       ),
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, t('groups.errors.remove_member'))),
+    onError: (error) => toastError(error, t('groups.errors.remove_member')),
     onSuccess: membersChanged,
   });
 
@@ -106,9 +103,7 @@ export function useGroupMembers() {
       if (context?.previous) {
         queryClient.setQueryData(groupKeys.members(groupId), context.previous);
       }
-      toast.error(
-        apiErrorMessage(error, t(`groups.errors.${muted ? 'mute' : 'unmute'}`)),
-      );
+      toastError(error, t(`groups.errors.${muted ? 'mute' : 'unmute'}`));
     },
     onSettled: membersChanged,
   });
@@ -122,8 +117,7 @@ export function useGroupMembers() {
         }),
       ),
     onSuccess: () => Promise.all([checkAuthStatus(), membersChanged()]),
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, t('groups.errors.transfer'))),
+    onError: (error) => toastError(error, t('groups.errors.transfer')),
   });
 
   async function changeRole(userId: string, role: AssignableMemberRole) {

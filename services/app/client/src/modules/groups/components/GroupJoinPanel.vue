@@ -40,7 +40,7 @@ const DETAIL_SUBTITLE_ENTRANCE_ORDER = 2;
 <template>
   <form
     novalidate
-    class="flex flex-col w-full max-w-120 max-md:self-stretch md:max-h-[min(56rem,calc(100dvh-5rem))]"
+    class="flex flex-col w-full max-w-form max-md:self-stretch md:max-h-[min(56rem,calc(100dvh-5rem))]"
     @submit.prevent="emit('submit')"
   >
     <div class="flex flex-col flex-1 justify-center gap-12">
@@ -49,7 +49,7 @@ const DETAIL_SUBTITLE_ENTRANCE_ORDER = 2;
           {{ title }}
         </h1>
         <p
-          class="text-center text-balance m-0 animate-enter"
+          class="text-center text-balance animate-enter"
           :style="{
             '--enter-delay': entranceDelay(DESCRIPTION_ENTRANCE_ORDER),
           }"
@@ -66,7 +66,7 @@ const DETAIL_SUBTITLE_ENTRANCE_ORDER = 2;
           <div
             v-if="loading"
             role="status"
-            class="loading-reveal flex flex-col items-center gap-3 text-sm font-medium text-on-ghost-muted"
+            class="loading-reveal flex flex-col items-center gap-3 type-secondary font-medium"
           >
             <BaseSpinner size="32px" aria-hidden="true" />
             {{ t('common.states.loading') }}
@@ -116,7 +116,7 @@ const DETAIL_SUBTITLE_ENTRANCE_ORDER = 2;
           {{ title }}
         </h1>
         <p
-          class="mt-2 mb-0 max-w-sm text-balance animate-enter"
+          class="mt-2 max-w-sm text-balance animate-enter"
           :style="{
             '--enter-delay': entranceDelay(DETAIL_SUBTITLE_ENTRANCE_ORDER),
           }"

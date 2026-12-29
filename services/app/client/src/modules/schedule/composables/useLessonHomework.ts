@@ -2,8 +2,7 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import type { HomeworkQuestionDto, LessonHomeworkDto } from '@/api/schema';
-import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import {
   lessonHomeworkQuery,
@@ -24,7 +23,6 @@ export function useLessonHomework(
 ) {
   const groupId = useGroupPageId();
   const queryClient = useQueryClient();
-  const toast = useToast();
   const { t } = useI18n();
 
   const query = useQuery(
@@ -65,9 +63,7 @@ export function useLessonHomework(
     },
     onError: (error, _answer, context) => {
       if (context) queryClient.setQueryData(context.queryKey, context.previous);
-      toast.error(
-        apiErrorMessage(error, t('home.errors.answer_homework_question')),
-      );
+      toastError(error, t('home.errors.answer_homework_question'));
     },
     // Home may ask about the same lesson.
     onSettled: () =>

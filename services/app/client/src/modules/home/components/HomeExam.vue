@@ -17,7 +17,7 @@ import { taskRoute } from '@/modules/tasks/utils/routes';
 import { useOpenTasks } from '@/modules/home/composables/useOpenTasks';
 import { useRelativeDay } from '@/modules/home/composables/useRelativeDay';
 import HomeSection from './HomeSection.vue';
-import HomeTaskList from './HomeTaskList.vue';
+import TaskCardList from '@/modules/tasks/components/TaskCardList.vue';
 
 const props = defineProps<{
   examId: string;
@@ -83,13 +83,16 @@ const notes = computed(() =>
     :detail="date && formatRelativeDay(date, today)"
     :to="taskRoute(groupId, exam.id)"
   >
-    <HomeTaskList :tasks="[exam]" :hide-due-date="isTodayOrTomorrow" />
+    <TaskCardList :tasks="[exam]" :hide-due-date="isTodayOrTomorrow" />
 
-    <div v-if="shelf && notes.length > 0" class="mt-4 flex flex-col">
-      <h3 class="mb-1">{{ t('home.exam.notes.title') }}</h3>
-      <div class="-mx-4 flex flex-col md:-mx-3">
+    <BaseSection
+      v-if="shelf && notes.length > 0"
+      :title="t('home.exam.notes.title')"
+      class="mt-4"
+    >
+      <div class="row-bleed">
         <template v-for="(note, index) in notes" :key="note.id">
-          <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
+          <div v-if="index > 0" class="separator-row"></div>
           <NoteRow :note="note" :group-id="groupId" show-day />
         </template>
       </div>
@@ -100,6 +103,6 @@ const notes = computed(() =>
       >
         {{ t('notes.actions.show_course_notes', { course: shelfName(shelf) }) }}
       </BaseLink>
-    </div>
+    </BaseSection>
   </HomeSection>
 </template>

@@ -67,7 +67,7 @@ const isDraggingDismiss = ref(false);
 const DISMISS_THRESHOLD = 100;
 /** Firmer than the image viewer's: a sheet holds a form that is easy to lose. */
 const VELOCITY_THRESHOLD = 0.5;
-const SHEET_BACKDROP: BackdropSpec = { blurSize: 'sm', opacity: 'light' };
+const SHEET_BACKDROP: BackdropSpec = { blurSize: 'sm', tint: 'depth' };
 
 function getBackdropEl(): HTMLElement | null {
   return backdropComponent.value?.$el || null;
@@ -261,12 +261,11 @@ defineExpose({ sheetEl, scrollEl });
         v-if="open"
         ref="backdropComponent"
         blur-size="sm"
-        opacity="light"
         :class="
           elevated
-            ? 'z-(--z-over-viewer-backdrop)!'
+            ? 'z-over-viewer-backdrop!'
             : layer === 'menu'
-              ? 'z-(--z-menu-overlay)!'
+              ? 'z-menu-overlay!'
               : ''
         "
         @cancel="onBackdropClick"
@@ -275,14 +274,8 @@ defineExpose({ sheetEl, scrollEl });
 
     <Transition
       appear
-      :enter-active-class="
-        origin ? '' : 'animate-[sheet-up_400ms_cubic-bezier(0.22,1,0.36,1)]'
-      "
-      :leave-active-class="
-        isDraggingDismiss
-          ? ''
-          : 'animate-[sheet-down_150ms_cubic-bezier(0.32,0,0.67,1)_forwards]'
-      "
+      :enter-active-class="origin ? '' : 'animate-sheet-up'"
+      :leave-active-class="isDraggingDismiss ? '' : 'animate-sheet-down'"
       @enter="onSheetEnter"
       @after-leave="emit('after-leave')"
     >
@@ -297,11 +290,7 @@ defineExpose({ sheetEl, scrollEl });
         v-bind="$attrs"
         class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh] outline-none after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-25 after:bg-surface"
         :class="
-          elevated
-            ? 'z-(--z-over-viewer)'
-            : layer === 'menu'
-              ? 'z-(--z-menu)'
-              : 'z-(--z-modal)'
+          elevated ? 'z-over-viewer' : layer === 'menu' ? 'z-menu' : 'z-modal'
         "
         @click.stop
         @touchstart="onTouchStart"

@@ -44,9 +44,9 @@ defineProps<{
       :type="to ? undefined : 'button'"
       :to="to"
       :aria-current="active ? 'page' : undefined"
-      class="sidebar-row relative flex h-10 shrink-0 cursor-pointer items-center overflow-hidden rounded-full text-left text-on-ghost"
+      class="sidebar-row relative flex h-10 shrink-0 items-center overflow-hidden rounded-full text-left text-on-ghost"
       :class="{
-        'transition-hover hover:bg-ghost-hover press:bg-ghost-press': !tab,
+        'hover-fill': !tab,
       }"
     >
       <span class="flex w-60 shrink-0 items-center gap-3 pr-3 pl-2.5">
@@ -59,13 +59,13 @@ defineProps<{
           </slot>
         </span>
         <span
-          class="min-w-0 flex-1 truncate text-sm/5 font-medium"
+          class="min-w-0 flex-1 truncate text-sm font-medium"
           :class="{ 'sidebar-label': !grouped }"
           >{{ label }}</span
         >
         <span
           v-if="$slots.trailing"
-          class="sidebar-label shrink-0 text-[0.8125rem]/5 text-on-ghost-muted tabular-nums"
+          class="sidebar-label shrink-0 type-secondary tabular-nums"
         >
           <slot name="trailing"></slot>
         </span>

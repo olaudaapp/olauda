@@ -6,8 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { invalidatePersonalizedViews } from '@/modules/courses/utils/personalization';
 
@@ -21,7 +20,6 @@ interface PersonalizationChange {
 /** Whether a group's views show only the member's own courses. */
 export function usePersonalization() {
   const { t } = useI18n();
-  const toast = useToast();
   const { findGroup, setPersonalized } = useGroups();
   const queryClient = useQueryClient();
 
@@ -47,7 +45,7 @@ export function usePersonalization() {
       if (context?.previous !== undefined) {
         setPersonalized(groupId, context.previous);
       }
-      toast.error(apiErrorMessage(err, t('account.errors.save_setting')));
+      toastError(err, t('account.errors.save_setting'));
     },
     onSuccess: (_, { groupId }) =>
       invalidatePersonalizedViews(queryClient, groupId),

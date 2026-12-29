@@ -70,19 +70,15 @@ const { handlers: longPressHandlers } = useLongPress(
   <div class="flex flex-1 flex-col md:p-4">
     <section v-if="userGroups.length > 0" class="max-md:pt-4 mb-9">
       <AppPageActions v-slot="{ docked, size }">
-        <BaseTooltip
-          :content="t('groups.actions.create')"
+        <BaseIconButton
+          :label="t('groups.actions.create')"
           :placement="docked ? 'top' : 'bottom'"
-        >
-          <BaseButton
-            :variant="docked ? 'glass' : 'action'"
-            :size="size"
-            :aria-label="t('groups.actions.create')"
-            :icon="Plus"
-            :icon-classes="PLUS_ICON_CLASSES[size]"
-            @click="createGroupModal.open()"
-          />
-        </BaseTooltip>
+          :variant="docked ? 'glass' : 'action'"
+          :size="size"
+          :icon="Plus"
+          :icon-classes="PLUS_ICON_CLASSES[size]"
+          @click="createGroupModal.open()"
+        />
       </AppPageActions>
 
       <div
@@ -96,6 +92,8 @@ const { handlers: longPressHandlers } = useLongPress(
           class="long-press-target"
         >
           <BaseList
+            :label="group.name"
+            :desc="roleLabel(group.role)"
             :separator="index !== userGroups.length - 1"
             :disabled="navigatingGroupId === group.id"
             @click="navigateToGroup(group.id)"
@@ -107,10 +105,6 @@ const { handlers: longPressHandlers } = useLongPress(
                 :size="10"
               />
             </template>
-
-            <template #label>{{ group.name }}</template>
-
-            <template #desc>{{ roleLabel(group.role) }}</template>
 
             <BaseContextMenuArea />
           </BaseList>
@@ -130,15 +124,13 @@ const { handlers: longPressHandlers } = useLongPress(
       class="flex flex-1 flex-col max-md:p-4"
     >
       <BaseEmptyState
+        :message="t('groups.list.empty.description')"
+        :primary-label="t('groups.actions.create')"
         class="flex-1"
         :icon="UsersRound"
         :primary-action="() => createGroupModal.open()"
       >
         {{ t('groups.list.empty.title') }}
-        <template #message>{{ t('groups.list.empty.description') }}</template>
-        <template #primary-action-label>{{
-          t('groups.actions.create')
-        }}</template>
       </BaseEmptyState>
     </section>
   </div>

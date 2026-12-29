@@ -38,7 +38,7 @@ watch(hasActivePage, (active) => {
         <ChevronDown
           :size="18"
           aria-hidden="true"
-          class="transition-[rotate] duration-300 ease-(--ease-settle)"
+          class="transition-[rotate] duration-300 ease-settle"
           :class="{ '-rotate-90': !open }"
         />
       </template>

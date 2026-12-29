@@ -48,14 +48,14 @@ const days = computed(() =>
       query: { category: 'all' },
     }"
   >
-    <dl class="m-0 flex flex-col gap-3">
+    <dl class="flex flex-col gap-3">
       <div
         v-for="{ date, name, tasks } in days"
         :key="date"
         class="flex items-baseline gap-4"
       >
         <dt class="w-28 shrink-0 text-on-ghost-muted">{{ name }}</dt>
-        <dd class="m-0 flex min-w-0 flex-1 flex-col gap-1">
+        <dd class="flex min-w-0 flex-1 flex-col gap-1">
           <RouterLink
             v-for="task in tasks"
             :key="task.id"

@@ -2,8 +2,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
-import { useToast } from '@/common/composables/useToast';
+import { toastError } from '@/api/toastError';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { Task } from '@/modules/tasks/types';
 import { updateCachedTask } from '@/modules/tasks/utils/taskQueries';
@@ -11,7 +10,6 @@ import { updateCachedTask } from '@/modules/tasks/utils/taskQueries';
 /** The editor's note on a task, edited in place on the task's own page. */
 export function useTaskNotes(groupId: string) {
   const { t } = useI18n();
-  const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
 
@@ -56,7 +54,7 @@ export function useTaskNotes(groupId: string) {
       });
       cancelEditNote();
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('tasks.errors.save_remark')));
+      toastError(e, t('tasks.errors.save_remark'));
     }
   }
 
@@ -72,7 +70,7 @@ export function useTaskNotes(groupId: string) {
     try {
       await noteWrite.mutateAsync({ taskId, editorNote: '' });
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('tasks.errors.delete_remark')));
+      toastError(e, t('tasks.errors.delete_remark'));
     }
   }
 

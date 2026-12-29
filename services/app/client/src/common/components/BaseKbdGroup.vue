@@ -16,7 +16,7 @@ const labels = computed(() => keyLabels(props.keys));
       <BaseKbd>{{ label }}</BaseKbd>
       <span
         v-if="!isMac && index < labels.length - 1"
-        class="text-sm select-none font-sans text-on-ghost-muted"
+        class="type-secondary select-none font-sans"
       >
         +
       </span>

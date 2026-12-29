@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type { ReportCategory, ReportItemDto } from '@/api/schema';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useToast } from '@/common/composables/useToast';
 import { haptic } from '@/common/utils/haptics';
 import { useSharing } from '@/modules/shares/composables/useSharing';
@@ -63,7 +63,7 @@ export function useTaskActions(groupId: string) {
       await deletion.mutateAsync(taskId);
       return true;
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('tasks.errors.delete')));
+      toastError(e, t('tasks.errors.delete'));
       return false;
     }
   }
@@ -94,7 +94,7 @@ export function useTaskActions(groupId: string) {
       haptic('success');
       toast(t('tasks.success.report'));
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('tasks.errors.report')));
+      toastError(e, t('tasks.errors.report'));
     }
   }
 

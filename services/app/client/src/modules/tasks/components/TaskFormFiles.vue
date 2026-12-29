@@ -67,14 +67,14 @@ function openFile(index: number) {
          keyboard and screen readers, so the area itself takes no focus. -->
     <div
       v-if="!editing && !formFiles.length && canAttachFiles"
-      class="flex w-full min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-accent/40 bg-accent/5 p-4 transition-colors hover:bg-accent/10"
+      class="flex w-full min-h-32 flex-col items-center justify-center gap-3 rounded-xl bg-ghost-hover p-4 transition-hover hover:bg-ghost-press active:bg-ghost-press"
       :class="filesUploading ? 'pointer-events-none' : 'cursor-pointer'"
       @click="add('pick')"
     >
       <button
         type="button"
         :disabled="filesUploading"
-        class="flex flex-col items-center gap-1 cursor-pointer"
+        class="flex flex-col items-center gap-1"
         @click.stop="add('pick')"
       >
         <BaseSpinner
@@ -82,7 +82,7 @@ function openFile(index: number) {
           size="24"
           class="mb-1"
         />
-        <FileUp v-else class="text-accent mb-1" :size="26" />
+        <FileUp v-else class="mb-1" :size="26" />
         <span class="font-semibold">{{
           filesUploading && source === 'pick'
             ? t('tasks.files.uploading')
@@ -114,7 +114,7 @@ function openFile(index: number) {
           <button
             type="button"
             :aria-label="file.name ?? undefined"
-            class="block w-full h-full cursor-pointer bg-transparent"
+            class="block size-full bg-transparent"
             @click="openFile(idx)"
           >
             <TaskFileThumbnail :file="file" />
@@ -122,7 +122,6 @@ function openFile(index: number) {
 
           <div v-if="canRemoveFile(file)" class="absolute top-1 right-1">
             <BaseButton
-              type="button"
               variant="danger"
               :icon="X"
               size="xs"
@@ -143,7 +142,7 @@ function openFile(index: number) {
             type="button"
             :disabled="filesUploading"
             :aria-label="t('tasks.actions.add_files')"
-            class="relative flex justify-center items-center size-32 rounded-xl cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press touch-target"
+            class="relative flex justify-center items-center size-32 rounded-xl hover-fill touch-target"
             @click="add('pick')"
           >
             <BaseSpinner v-if="filesUploading && source === 'pick'" size="32" />
@@ -151,7 +150,6 @@ function openFile(index: number) {
           </button>
           <BaseButton
             v-else
-            type="button"
             :disabled="filesUploading"
             variant="ghost"
             :loading="filesUploading && source === 'pick'"
@@ -166,7 +164,7 @@ function openFile(index: number) {
             type="button"
             :disabled="filesUploading"
             :aria-label="t('tasks.actions.scan_documents')"
-            class="relative flex justify-center items-center size-32 rounded-xl cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press touch-target"
+            class="relative flex justify-center items-center size-32 rounded-xl hover-fill touch-target"
             @click="add('scan')"
           >
             <BaseSpinner v-if="filesUploading && source === 'scan'" size="32" />
@@ -174,7 +172,6 @@ function openFile(index: number) {
           </button>
           <BaseButton
             v-else
-            type="button"
             :disabled="filesUploading"
             variant="ghost"
             :loading="filesUploading && source === 'scan'"

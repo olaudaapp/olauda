@@ -20,21 +20,21 @@ const DOCUMENT_BADGES = {
   docx: {
     label: 'DOCX',
     icon: FileText,
-    background: 'from-blue-400 to-indigo-800',
+    background: 'from-docx to-docx-shade',
   },
   pptx: {
     label: 'PPTX',
     icon: PieChart,
-    background: 'from-orange-400 to-rose-700',
+    background: 'from-pptx to-pptx-shade',
   },
   xlsx: {
     label: 'XLSX',
     icon: Table,
-    background: 'from-lime-400 to-green-800',
+    background: 'from-xlsx to-xlsx-shade',
   },
 } as const;
 const PDF_BADGE = { label: 'PDF', icon: FileText } as const;
-const FALLBACK_BACKGROUND = 'from-gray-500 to-gray-700';
+const FALLBACK_BACKGROUND = 'from-document to-document-shade';
 
 const preview = computed(() => props.file.previewUrl ?? null);
 const documentBadge = computed(() =>
@@ -46,24 +46,24 @@ const fileBadge = computed(() =>
 </script>
 
 <template>
-  <span class="relative block h-full w-full select-none">
+  <span class="relative block size-full select-none">
     <img
       v-if="preview"
       :src="preview"
-      class="block h-full w-full object-cover [pointer-events:none]"
+      class="block size-full object-cover [pointer-events:none]"
       loading="lazy"
       draggable="false"
       :alt="t('common.preview')"
     />
     <span
       v-else
-      class="flex flex-col items-center justify-center w-full h-full text-white p-3 text-center bg-gradient-to-br"
+      class="flex flex-col items-center justify-center size-full text-white p-3 text-center bg-linear-to-br"
       :class="documentBadge?.background ?? FALLBACK_BACKGROUND"
     >
       <component
         :is="fileBadge?.icon ?? FileText"
         :size="32"
-        class="mb-1.5 drop-shadow-md opacity-90"
+        class="mb-1.5 drop-shadow-glyph opacity-90"
       />
       <span v-if="fileBadge" class="text-sm font-bold">{{
         fileBadge.label

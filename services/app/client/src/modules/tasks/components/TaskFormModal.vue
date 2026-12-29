@@ -809,13 +809,16 @@ const lengthValue = computed({
 
 <template>
   <BaseModal
+    :submit-text="
+      initial ? t('common.actions.save') : t('common.actions.create')
+    "
     :open="open"
     :submit="submit"
     :requirement="!filesUploading"
     :error="submitError"
     :loading="submitting"
     header-actions
-    class="outline-2 transition-[outline-color] duration-(--duration-focus) ease-(--ease-focus)"
+    class="outline-2 transition-[outline-color] duration-focus ease-focus"
     :class="isDragging ? 'outline-accent' : 'outline-transparent'"
     v-on="dropHandlers"
     @cancel="requestCancel"
@@ -834,13 +837,8 @@ const lengthValue = computed({
     </template>
 
     <template #content>
-      <!-- Positioned against the dialog, so it lines the whole card. The
-           dialog's opaque scroller would hide an inset shadow of its own. -->
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 z-40 rounded-2xl inset-shadow-drop-target transition-opacity duration-(--duration-focus) ease-(--ease-focus)"
-        :class="isDragging ? 'opacity-100' : 'opacity-0'"
-      />
+      <!-- Positioned against the dialog, so it lines the whole card. -->
+      <BaseDropOverlay :active="isDragging" class="z-40 rounded-2xl" />
 
       <BaseFormGroup v-if="!initial" id="category">
         <BaseTabs
@@ -864,8 +862,7 @@ const lengthValue = computed({
         @remove="removeFile"
       />
 
-      <BaseFormGroup id="type">
-        <BaseLabel for="type">{{ t('tasks.fields.type') }}</BaseLabel>
+      <BaseFormGroup id="type" :label="t('tasks.fields.type')">
         <div
           id="type"
           class="flex flex-wrap gap-2"
@@ -875,11 +872,8 @@ const lengthValue = computed({
           <BaseButton
             v-for="type in availableTypes"
             :key="type"
-            type="button"
             size="sm"
-            :variant="selectedType === type ? 'action' : 'ghost'"
-            :surface="selectedType !== type"
-            :aria-pressed="selectedType === type"
+            :pressed="selectedType === type"
             @click="toggleType(type)"
           >
             {{ t(`tasks.types.${type}`) }}
@@ -887,61 +881,53 @@ const lengthValue = computed({
         </div>
       </BaseFormGroup>
 
-      <BaseFormGroup id="title" :error="titleError">
-        <BaseLabel for="title" required>{{
-          t('tasks.fields.title')
-        }}</BaseLabel>
-        <BaseInput
-          id="title"
-          ref="titleInputRef"
-          v-model="title"
-          :aria-describedby="titleError ? 'title-error' : undefined"
-        />
+      <BaseFormGroup
+        id="title"
+        :label="t('tasks.fields.title')"
+        required
+        :error="titleError"
+      >
+        <BaseInput id="title" ref="titleInputRef" v-model="title" />
       </BaseFormGroup>
 
-      <BaseFormGroup id="subject" :error="subjectError">
-        <BaseLabel for="subject" required>{{
-          t('tasks.fields.subject')
-        }}</BaseLabel>
+      <BaseFormGroup
+        id="subject"
+        :label="t('tasks.fields.subject')"
+        required
+        :error="subjectError"
+      >
         <BaseSelect
           id="subject"
           v-model="subjectSel"
           :options="subjectOptions"
-          :aria-describedby="subjectError ? 'subject-error' : undefined"
         />
       </BaseFormGroup>
 
       <BaseFormGroup
         v-if="selectedSubjectHasCourses"
         id="courseSel"
+        :label="t('tasks.fields.course')"
+        required
         :error="courseError"
       >
-        <BaseLabel for="courseSel" required>{{
-          t('tasks.fields.course')
-        }}</BaseLabel>
         <BaseSelect
           id="courseSel"
           v-model="courseSel"
           :options="courseOptions"
-          :aria-describedby="courseError ? 'courseSel-error' : undefined"
         />
       </BaseFormGroup>
 
       <BaseFormGroup
         v-if="subjectSel === OTHER_SUBJECT"
         id="subjectOther"
+        :label="t('tasks.fields.custom_subject')"
+        required
         :error="subjectOtherError"
       >
-        <BaseLabel for="subjectOther" required>{{
-          t('tasks.fields.custom_subject')
-        }}</BaseLabel>
         <BaseInput
           id="subjectOther"
           v-model="subjectOther"
           :maxlength="CUSTOM_SUBJECT_MAX_LENGTH"
-          :aria-describedby="
-            subjectOtherError ? 'subjectOther-error' : undefined
-          "
         />
       </BaseFormGroup>
 
@@ -957,40 +943,39 @@ const lengthValue = computed({
         />
       </template>
 
-      <div class="flex flex-col gap-4 sm:flex-row sm:gap-3">
-        <BaseFormGroup id="dueDate" :error="dueDateError" class="min-w-0">
-          <BaseLabel for="dueDate" required>{{ dateLabel }}</BaseLabel>
+      <div class="field-row">
+        <BaseFormGroup
+          id="dueDate"
+          :label="dateLabel"
+          required
+          :error="dueDateError"
+        >
           <BaseDatePicker
             id="dueDate"
             v-model="date"
             :min="minDateKey"
             :max="maxDateKey"
             shortcuts
-            :aria-describedby="dueDateError ? 'dueDate-error' : undefined"
           />
         </BaseFormGroup>
 
         <BaseFormGroup
           v-if="hasIndividualDates"
           id="latestDate"
+          :label="t('tasks.fields.latest_date')"
+          required
           :error="latestDateError"
-          class="min-w-0"
         >
-          <BaseLabel for="latestDate" required>{{
-            t('tasks.fields.latest_date')
-          }}</BaseLabel>
           <BaseDatePicker
             id="latestDate"
             v-model="latestDate"
             :min="date ?? minDateKey"
             :max="maxDateKey"
             shortcuts
-            :aria-describedby="latestDateError ? 'latestDate-error' : undefined"
           />
         </BaseFormGroup>
 
-        <BaseFormGroup v-else id="dueTime" class="min-w-0">
-          <BaseLabel for="dueTime">{{ t('tasks.fields.time') }}</BaseLabel>
+        <BaseFormGroup v-else id="dueTime" :label="t('tasks.fields.time')">
           <TaskDueTimeSelect
             id="dueTime"
             v-model="timeChoice"
@@ -1001,8 +986,11 @@ const lengthValue = computed({
         </BaseFormGroup>
       </div>
 
-      <BaseFormGroup v-if="isExam" id="examLength">
-        <BaseLabel for="examLength">{{ t('tasks.fields.length') }}</BaseLabel>
+      <BaseFormGroup
+        v-if="isExam"
+        id="examLength"
+        :label="t('tasks.fields.length')"
+      >
         <BaseSelect
           id="examLength"
           v-model="lengthValue"
@@ -1010,26 +998,29 @@ const lengthValue = computed({
         />
       </BaseFormGroup>
 
-      <BaseFormGroup id="description" :error="descriptionError">
-        <BaseLabel for="description">{{
-          t('tasks.fields.description')
-        }}</BaseLabel>
+      <BaseFormGroup
+        id="description"
+        :label="t('tasks.fields.description')"
+        :error="descriptionError"
+      >
         <BaseMarkdownTextarea
           id="description"
           v-model="description"
           rows="4"
           max-rows="8"
-          :aria-describedby="descriptionError ? 'description-error' : undefined"
-        ></BaseMarkdownTextarea>
+        />
       </BaseFormGroup>
-    </template>
-
-    <template #action-text>
-      {{ initial ? t('common.actions.save') : t('common.actions.create') }}
     </template>
   </BaseModal>
 
   <BaseModal
+    :title="
+      examConflictShown
+        ? t('tasks.confirm_exam_conflict.title')
+        : t('tasks.confirm_duplicate.title')
+    "
+    :submit-text="t('tasks.actions.view_existing')"
+    :cancel-text="t('tasks.actions.create_anyway')"
     :open="showDoubleTaskConfirm"
     sheet
     :submit="viewExisting"
@@ -1037,16 +1028,8 @@ const lengthValue = computed({
     :loading="submitting"
     @cancel="showDoubleTaskConfirm = false"
   >
-    <template #title>
-      {{
-        examConflictShown
-          ? t('tasks.confirm_exam_conflict.title')
-          : t('tasks.confirm_duplicate.title')
-      }}
-    </template>
-
     <template #content>
-      <p class="mt-0 mb-4">
+      <p class="mb-4">
         {{ doubleTaskConfirmMessage }}
       </p>
 
@@ -1066,14 +1049,6 @@ const lengthValue = computed({
           />
         </template>
       </TaskPreview>
-    </template>
-
-    <template #action-text>
-      {{ t('tasks.actions.view_existing') }}
-    </template>
-
-    <template #cancel-text>
-      {{ t('tasks.actions.create_anyway') }}
     </template>
   </BaseModal>
 </template>

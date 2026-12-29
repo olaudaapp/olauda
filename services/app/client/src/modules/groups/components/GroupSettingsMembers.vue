@@ -61,43 +61,28 @@ const groupId = useGroupPageId();
 <template>
   <div class="flex flex-1 flex-col">
     <!-- What concerns all members, above the list of them -->
-    <div
-      v-if="canInviteMembers || canModerateMembers"
-      class="-mx-6 mb-6 flex flex-col"
-    >
+    <div v-if="canInviteMembers || canModerateMembers" class="list-bleed mb-6">
       <BaseList
         v-if="canInviteMembers"
+        :icon="UserRoundPlus"
+        :label="t('groups.actions.invite')"
         :separator="canModerateMembers"
         @click="inviteMembers(groupId)"
-      >
-        <template #icon>
-          <UserRoundPlus :size="20" :stroke-width="1.8" />
-        </template>
-        <template #label>
-          {{ t('groups.actions.invite') }}
-        </template>
-      </BaseList>
+      />
 
       <BaseList
         v-if="canModerateMembers"
+        :icon="Ban"
+        :label="t('groups.members.banned.title')"
         :separator="false"
         :to="{
           name: 'group-admin',
           params: { groupId, tab: 'members', subTab: 'banned' },
         }"
-      >
-        <template #icon>
-          <Ban :size="20" :stroke-width="1.8" />
-        </template>
-        <template #label>
-          {{ t('groups.members.banned.title') }}
-        </template>
-      </BaseList>
+      />
     </div>
 
-    <div v-if="loading && members.length === 0" class="flex justify-center p-8">
-      <BaseSpinner />
-    </div>
+    <BaseLoading v-if="loading && members.length === 0" />
     <BaseLoadError v-else-if="membersLoadFailed" @retry="loadMembers">
       {{ t('groups.errors.load_members') }}
     </BaseLoadError>
@@ -112,7 +97,7 @@ const groupId = useGroupPageId();
       </div>
 
       <div class="flex items-center gap-1.5 mb-2">
-        <p class="text-on-ghost-muted text-sm m-0">{{ memberCountLabel }}</p>
+        <p class="type-secondary">{{ memberCountLabel }}</p>
         <BaseInfoButton
           :icon-size="16"
           :title="t('groups.members.help.title')"
@@ -122,17 +107,19 @@ const groupId = useGroupPageId();
 
       <BaseEmptyState
         v-if="filteredMembers.length === 0"
+        :message="t('common.search.empty.description')"
         class="flex-1"
         :icon="Search"
       >
         {{ t('common.search.empty.title', { query: searchQuery.trim() }) }}
-        <template #message>{{ t('common.search.empty.description') }}</template>
       </BaseEmptyState>
 
-      <div class="flex flex-col -mx-6">
+      <div class="list-bleed">
         <BaseList
           v-for="(member, index) in filteredMembers"
           :key="member.userId"
+          :desc="joinedAgo(member.joinedAt)"
+          :value="roleLabels[member.role]"
           :separator="index < filteredMembers.length - 1"
           :to="groupMemberRoute(groupId, member.userId)"
         >
@@ -146,11 +133,9 @@ const groupId = useGroupPageId();
           <template #label>
             <span class="flex min-w-0 items-center gap-2">
               <span class="truncate">{{ member.name }}</span>
-              <span
-                v-if="isSelf(member)"
-                class="shrink-0 rounded-full bg-action px-2 text-xs/5 font-semibold text-on-action"
-                >{{ t('groups.members.you') }}</span
-              >
+              <BaseBadge v-if="isSelf(member)" tone="action">{{
+                t('groups.members.you')
+              }}</BaseBadge>
               <span
                 v-if="member.muted"
                 class="flex shrink-0 text-on-ghost-muted"
@@ -161,10 +146,6 @@ const groupId = useGroupPageId();
               </span>
             </span>
           </template>
-          <template #desc>
-            {{ joinedAgo(member.joinedAt) }}
-          </template>
-          <template #value>{{ roleLabels[member.role] }}</template>
         </BaseList>
       </div>
     </div>

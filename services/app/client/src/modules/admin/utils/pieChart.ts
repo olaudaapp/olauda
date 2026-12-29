@@ -49,15 +49,6 @@ export function roundedPercents(fractions: readonly number[]): number[] {
   return percents;
 }
 
-/**
- * How far along the ramp from the strongest to the softest colour the slice at
- * `index` of `count` sits, in percent of the strong end. The slices spread
- * evenly over the whole ramp, so few slices stay far apart.
- */
-export function rampShare(index: number, count: number): number {
-  return count > 1 ? 100 - (index / (count - 1)) * 100 : 100;
-}
-
 /** The point at `turn` of the way round a circle, clockwise from the top. */
 export function pointOnCircle(radius: number, turn: number): Point {
   const angle = turn * 2 * Math.PI - Math.PI / 2;

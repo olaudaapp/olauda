@@ -125,7 +125,7 @@ useResizeObserver(wholeMessage, measure);
     >
       <!-- No refraction: its map would be repainted for every frame of a
            message opening. -->
-      <BaseGlass clouded rounded="[20px]" :refraction="false" class="-z-10" />
+      <BaseGlass clouded corners="inherit" :refraction="false" class="-z-10" />
 
       <div class="toast-content flex items-start gap-2 p-1 text-base/none">
         <span
@@ -146,7 +146,7 @@ useResizeObserver(wholeMessage, measure);
           :aria-valuenow="toast.progress.current"
         >
           <span
-            class="h-1.5 flex-1 min-w-0 rounded-full bg-current/15 overflow-hidden"
+            class="h-1.5 flex-1 min-w-0 rounded-full bg-ghost-press overflow-hidden"
           >
             <!-- Slid in from the left rather than widened, so progress costs
                  no layout. -->

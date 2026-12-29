@@ -42,7 +42,7 @@ const besideTitle = computed(() =>
     :class="{ 'col-span-full': studyExam }"
   >
     <span class="flex items-baseline gap-1.5">
-      <span class="truncate text-lg/6 font-semibold">
+      <span class="type-card font-semibold">
         {{ shelfTitle(shelf) }}
       </span>
       <span

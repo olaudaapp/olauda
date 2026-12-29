@@ -1,8 +1,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import { useKeyedSync } from '@/common/composables/useKeyedSync';
-import { useToast } from '@/common/composables/useToast';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useGroupGeneralSettings } from './useGroupGeneralSettings';
 import { useGroupPageId } from './useGroupPageId';
@@ -13,7 +12,6 @@ const SAVE_DELAY_MS = 500;
 /** The weekdays the group has school on, saved right after they change. */
 export function useSchoolDaysSetting() {
   const { t } = useI18n();
-  const toast = useToast();
   const groupId = useGroupPageId();
   const { days: savedDays } = useScheduleDisplay();
   const { saveSchoolDays } = useGroupGeneralSettings();
@@ -23,7 +21,7 @@ export function useSchoolDaysSetting() {
     send: (_, days) => saveSchoolDays([...days]),
     delay: SAVE_DELAY_MS,
     onFailed: (_, __, error) =>
-      toast.error(apiErrorMessage(error, t('groups.errors.save_school_days'))),
+      toastError(error, t('groups.errors.save_school_days')),
   });
 
   const schoolDays = computed<readonly number[]>({

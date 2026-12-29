@@ -33,11 +33,13 @@ function createAnnouncement() {
 </script>
 
 <template>
-  <BaseModal :open="open" :origin="origin" sheet @cancel="$emit('cancel')">
-    <template #title>
-      {{ t('announcements.title') }}
-    </template>
-
+  <BaseModal
+    :title="t('announcements.title')"
+    :open="open"
+    :origin="origin"
+    sheet
+    @cancel="$emit('cancel')"
+  >
     <template #content>
       <BaseButton
         v-if="checkPermission('manage_announcements')"

@@ -197,16 +197,16 @@ watch(
 <template>
   <div class="@container">
     <dl
-      class="flex flex-col @lg:flex-row @lg:justify-between gap-x-8 gap-y-4 max-w-120 mt-4 mb-8"
+      class="flex flex-col @lg:flex-row @lg:justify-between gap-x-8 gap-y-4 max-w-form mt-4 mb-8"
     >
       <div
         v-for="{ label, value, stepper, set } in fields"
         :key="label"
         class="flex flex-col"
       >
-        <dt class="text-sm text-on-ghost-muted">{{ label }}</dt>
+        <dt class="type-secondary">{{ label }}</dt>
         <dd
-          class="m-0 flex items-center justify-between h-8.5 gap-2 whitespace-nowrap text-lg font-semibold tabular-nums text-on-ghost"
+          class="flex items-center justify-between h-8.5 gap-2 whitespace-nowrap text-lg font-semibold tabular-nums text-on-ghost"
         >
           <BaseNumericText
             :value="value"
@@ -224,7 +224,7 @@ watch(
     </dl>
 
     <!-- One plan for both modes, so its controls come and go with editing. -->
-    <section class="flex flex-col gap-3 max-w-120" :aria-label="planTitle">
+    <section class="flex flex-col gap-3 max-w-form" :aria-label="planTitle">
       <span class="text-sm font-medium text-on-ghost">{{ planTitle }}</span>
 
       <template v-if="editable">
@@ -236,7 +236,7 @@ watch(
         />
 
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-8">
-          <p class="m-0 flex-1 min-w-48 text-sm text-on-ghost-muted">
+          <p class="flex-1 min-w-48 type-secondary">
             {{ editHint }}
           </p>
           <BaseButton
@@ -263,7 +263,7 @@ watch(
           :label="planTitle"
           @change="(id) => (savedShownDayChoice = dayOfTab(id))"
         />
-        <p class="m-0 text-sm text-on-ghost-muted">
+        <p class="type-secondary">
           {{ breaksHint(scheduleConfig, savedShownDay) }}
         </p>
       </template>

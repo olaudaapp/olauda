@@ -67,7 +67,7 @@ const device = computed(() =>
       />
       <button
         type="button"
-        class="font-semibold text-left cursor-pointer hover:underline"
+        class="font-semibold text-left hover:underline"
         :title="t('admin.log.entry.filter_type')"
         @click="pivot('type')"
       >
@@ -82,7 +82,7 @@ const device = computed(() =>
     </span>
     <time
       :datetime="entry.createdAt"
-      class="shrink-0 text-xs text-on-ghost-muted tabular-nums"
+      class="shrink-0 type-caption tabular-nums"
       >{{ time(entry.createdAt) }}</time
     >
   </div>
@@ -92,7 +92,7 @@ const device = computed(() =>
       <dt class="text-on-ghost-muted">
         {{ t(`admin.log.entry.${account.role}`) }}
       </dt>
-      <dd class="m-0 min-w-0 break-words">
+      <dd class="min-w-0 break-words">
         <RouterLink
           v-if="account.email"
           :to="{ name: 'admin-user', params: { userId: account.id } }"
@@ -111,10 +111,10 @@ const device = computed(() =>
     </template>
     <template v-if="entry.groupId">
       <dt class="text-on-ghost-muted">{{ t('admin.log.entry.group') }}</dt>
-      <dd class="m-0 min-w-0">
+      <dd class="min-w-0">
         <button
           type="button"
-          class="text-left break-words cursor-pointer hover:underline"
+          class="text-left break-words hover:underline"
           :class="{ 'font-mono text-xs/5': !entry.groupName }"
           :title="t('admin.log.entry.filter_group')"
           @click="pivot('groupId')"
@@ -125,10 +125,10 @@ const device = computed(() =>
     </template>
     <template v-if="entry.ipAddress">
       <dt class="text-on-ghost-muted">{{ t('admin.log.entry.ip') }}</dt>
-      <dd class="m-0">
+      <dd>
         <button
           type="button"
-          class="font-mono text-xs/5 cursor-pointer hover:underline"
+          class="font-mono text-xs/5 hover:underline"
           :title="t('admin.log.entry.filter_ip')"
           @click="pivot('ip')"
         >
@@ -138,7 +138,7 @@ const device = computed(() =>
     </template>
     <template v-if="device">
       <dt class="text-on-ghost-muted">{{ t('admin.log.entry.device') }}</dt>
-      <dd class="m-0 break-words" :title="device.raw">{{ device.name }}</dd>
+      <dd class="break-words" :title="device.raw">{{ device.name }}</dd>
     </template>
   </AdminEventLogFields>
 </template>

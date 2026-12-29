@@ -2,6 +2,7 @@ import { ref, toValue, type MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery } from '@tanstack/vue-query';
 import { apiErrorCode, apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
 import {
   revertUploadRotation,
   uploadTaskFile,
@@ -145,7 +146,7 @@ export function useAttachmentUpload(
         target.onFileUpdated?.(reverted);
       }
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('tasks.errors.revert_rotation')));
+      toastError(e, t('tasks.errors.revert_rotation'));
     }
   }
 
@@ -415,7 +416,7 @@ export function useAttachmentUpload(
       await attachmentRemoval.mutateAsync({ ownerId, attachmentId });
       return true;
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('tasks.errors.delete_file')));
+      toastError(e, t('tasks.errors.delete_file'));
       return false;
     } finally {
       removingId.value = null;

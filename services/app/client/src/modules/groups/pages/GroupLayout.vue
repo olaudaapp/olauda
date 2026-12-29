@@ -36,9 +36,13 @@ const isOnTab = computed(() => {
 </script>
 
 <template>
-  <BaseEmptyState v-if="isLockedOut" :icon="Ban" class="flex-1">
+  <BaseEmptyState
+    v-if="isLockedOut"
+    :message="t('groups.banned.description')"
+    :icon="Ban"
+    class="flex-1"
+  >
     {{ t('groups.banned.title') }}
-    <template #message>{{ t('groups.banned.description') }}</template>
   </BaseEmptyState>
   <template v-else>
     <GroupCreateMenu v-if="isOnTab" :group-id="groupId" />

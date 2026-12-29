@@ -128,9 +128,7 @@ function showGroupLink() {
 </script>
 
 <template>
-  <BaseModal :open="open" class="max-w-md!" @cancel="$emit('cancel')">
-    <template #title>{{ title }}</template>
-
+  <BaseModal :title="title" :open="open" narrow @cancel="$emit('cancel')">
     <template #corner>
       <GroupInviteMenu
         v-if="!showsOtherLinks && (otherLinks.length || shownGroupLink)"
@@ -152,7 +150,7 @@ function showGroupLink() {
       />
 
       <template v-else>
-        <p class="m-0 text-pretty text-on-ghost-muted">
+        <p class="text-pretty">
           {{
             showsGroupLink
               ? t('groups.invites.group_link.description')
@@ -173,7 +171,6 @@ function showGroupLink() {
         >
           <BaseButton
             v-if="!showsGroupLink"
-            type="button"
             size="sm"
             :icon="RotateCw"
             :disabled="!url"
@@ -191,7 +188,6 @@ function showGroupLink() {
           <template v-if="mayManage">
             <BaseButton
               v-if="showsGroupLink"
-              type="button"
               form
               full
               surface
@@ -201,7 +197,6 @@ function showGroupLink() {
             </BaseButton>
             <BaseButton
               v-else
-              type="button"
               form
               full
               surface
@@ -216,7 +211,6 @@ function showGroupLink() {
             </BaseButton>
           </template>
           <BaseButton
-            type="button"
             form
             full
             variant="action"

@@ -15,7 +15,7 @@ const { t, n } = useI18n();
 </script>
 
 <template>
-  <p v-if="!networks.length" class="m-0 text-sm text-on-ghost-muted">
+  <p v-if="!networks.length" class="type-secondary">
     {{ t('admin.security.networks.empty') }}
   </p>
   <BaseTableWrapper v-else>
@@ -34,16 +34,10 @@ const { t, n } = useI18n();
             <span class="block font-mono select-all">{{
               network.network
             }}</span>
-            <span
-              v-if="network.country"
-              class="block text-sm text-on-ghost-muted"
-            >
+            <span v-if="network.country" class="block type-secondary">
               {{ network.country }}
             </span>
-            <span
-              v-if="network.successes > 0"
-              class="block text-sm text-on-ghost-muted"
-            >
+            <span v-if="network.successes > 0" class="block type-secondary">
               {{
                 t(
                   'admin.security.networks.shared_connection',
@@ -64,19 +58,13 @@ const { t, n } = useI18n();
             >
               {{ t('admin.security.networks.blocked') }}
             </span>
-            <BaseTooltip
+            <BaseIconButton
               v-else
-              :content="t('admin.network_blocks.actions.block')"
-              placement="bottom"
-            >
-              <BaseButton
-                variant="ghost"
-                size="sm"
-                :icon="Ban"
-                :aria-label="t('admin.network_blocks.actions.block')"
-                @click="emit('block', network.network)"
-              />
-            </BaseTooltip>
+              :label="t('admin.network_blocks.actions.block')"
+              size="sm"
+              :icon="Ban"
+              @click="emit('block', network.network)"
+            />
           </td>
         </tr>
       </tbody>
