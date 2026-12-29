@@ -25,7 +25,7 @@ const { t } = i18n;
 const te = i18n.te.bind(i18n);
 const groupId = useGroupPageId();
 const subjectAdmin = useSubjectAdmin();
-const { subjects, canEditSubjects, loading } = subjectAdmin;
+const { subjects, canEditSubjects, loading, loadFailed, retry } = subjectAdmin;
 const { checkPermission, activeGroupDaltonEnabled } = useGroups();
 const canEditDalton = computed(() =>
   checkPermission('edit_group_configuration'),
@@ -98,6 +98,9 @@ function openCreateModal() {
     </div>
 
     <BaseLoading v-if="loading && subjects.length === 0" />
+    <BaseLoadError v-else-if="loadFailed" @retry="retry">
+      {{ t('courses.errors.load_subjects') }}
+    </BaseLoadError>
     <BaseEmptyState
       v-else-if="subjects.length === 0"
       :primary-label="t('courses.subject.new')"

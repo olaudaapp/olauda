@@ -23,6 +23,7 @@ export function useGroupSubjects(groupId: MaybeRefOrGetter<string | null>) {
 
   const subjects = computed<Subject[]>(() => query.data.value ?? []);
   const loading = computed(() => query.isLoading.value);
+  const loaded = computed(() => query.isSuccess.value);
   const loadFailed = computed(() => query.isLoadingError.value);
   const retry = () => void query.refetch();
 
@@ -53,6 +54,7 @@ export function useGroupSubjects(groupId: MaybeRefOrGetter<string | null>) {
   return {
     subjects,
     loading,
+    loaded,
     loadFailed,
     retry,
     daltonSubjects,

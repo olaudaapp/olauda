@@ -12,10 +12,11 @@ interface AttachmentHolder {
 interface AttachmentsOptions<T> {
   canAttachFiles: Readonly<Ref<boolean>>;
   uploadFiles: (files: File[], holder: T) => Promise<unknown>;
+  /** Resolves true once the file is gone. */
   removeAttachment: (
     holderId: string,
     attachmentId: string,
-  ) => Promise<unknown>;
+  ) => Promise<boolean>;
 }
 
 /** Adding files to a task or note, showing and deleting them, and the menu a file opens. */
@@ -69,7 +70,21 @@ export function useAttachments<T extends AttachmentHolder>({
     const { holder, file } = fileMenu;
     if (!holder || !file) return;
     closeFileMenu();
-    await removeAttachment(holder.id, file.id);
+    if (await removeAttachment(holder.id, file.id)) {
+      dropFromViewer(holder, file.id);
+    }
+  }
+
+  /** The viewer was handed the files as they were, so it gets what is left. */
+  function dropFromViewer(holder: T, fileId: string) {
+    const index =
+      fileViewerModal.payload?.files.findIndex(({ id }) => id === fileId) ?? -1;
+    if (!fileViewerModal.isOpen || index < 0) return;
+
+    const attachments = holder.attachments.filter(({ id }) => id !== fileId);
+    // Closed with its files still in it, so there is something to fade out.
+    if (!attachments.length) fileViewerModal.close();
+    else openFile({ ...holder, attachments }, index);
   }
 
   // The viewer grows out of the tile it was opened from and shrinks back into

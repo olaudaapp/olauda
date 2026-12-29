@@ -34,6 +34,32 @@ export function useSubjectForm() {
     isDalton.value = subject.isDalton;
   }
 
+  /**
+   * Takes over what was saved since the subject was loaded, and keeps what was
+   * edited here. Another subject replaces everything.
+   */
+  function refresh(subject: AdminSubject) {
+    const before = edited.value;
+    if (before?.id !== subject.id) {
+      load(subject);
+      return;
+    }
+    edited.value = subject;
+    if (
+      subject.name !== before.name &&
+      namePicker.storedName.value === before.name
+    ) {
+      namePicker.load(subject.name);
+    }
+    if (
+      category.value ===
+      normalizeSubjectCategory(before.category, activeGroupType.value)
+    ) {
+      setCategory(subject.category);
+    }
+    if (isDalton.value === before.isDalton) isDalton.value = subject.isDalton;
+  }
+
   function reset() {
     edited.value = null;
     namePicker.reset();
@@ -41,7 +67,7 @@ export function useSubjectForm() {
     isDalton.value = false;
   }
 
-  return { namePicker, category, setCategory, isDalton, load, reset };
+  return { namePicker, category, setCategory, isDalton, load, refresh, reset };
 }
 
 export type SubjectForm = ReturnType<typeof useSubjectForm>;

@@ -38,7 +38,8 @@ const scrollLayoutToTop = inject(SCROLL_LAYOUT_TO_TOP, () =>
 
 const {
   selections,
-  resetSelections,
+  pickCourse,
+  refreshSelections,
   translatedName,
   optionsForSubject,
   hasRequiredSelections,
@@ -103,7 +104,8 @@ const loading = computed(
   () => loadingSubjects.value || (isLessonStep.value && loadingLessons.value),
 );
 
-watch(courseSubjects, () => resetSelections(userStore.user?.courses ?? []), {
+// The group's admins can change subjects while the member picks.
+watch(courseSubjects, () => refreshSelections(userStore.user?.courses ?? []), {
   immediate: true,
 });
 
@@ -247,7 +249,7 @@ function goBack() {
               :id="subject.id"
               :model-value="selections[subject.id] ?? ''"
               :options="optionsForSubject(subject)"
-              @update:model-value="(v) => (selections[subject.id] = v)"
+              @update:model-value="(v) => pickCourse(subject.id, v)"
             />
           </BaseFormGroup>
         </div>

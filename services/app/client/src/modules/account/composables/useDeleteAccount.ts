@@ -7,7 +7,6 @@ import { useToast } from '@/common/composables/useToast';
 export function useDeleteAccount(emit: {
   (e: 'cancel'): void;
   (e: 'deleted'): void;
-  (e: 'error', msg: string): void;
 }) {
   const { t } = useI18n();
   const toast = useToast();
@@ -23,9 +22,7 @@ export function useDeleteAccount(emit: {
       toast(t('account.success.delete'));
       emit('deleted');
     } catch (e: unknown) {
-      const msg = authErrorMessage(e, t('account.errors.delete'));
-      errorMsg.value = msg;
-      if (msg) emit('error', msg);
+      errorMsg.value = authErrorMessage(e, t('account.errors.delete'));
     } finally {
       submitting.value = false;
     }

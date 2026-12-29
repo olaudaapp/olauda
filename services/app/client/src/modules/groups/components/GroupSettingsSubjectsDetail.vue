@@ -37,6 +37,8 @@ const {
   subjects,
   canEditSubjects,
   loading,
+  loadFailed,
+  retry,
   saving,
   updateSubject,
   deleteSubject,
@@ -53,7 +55,10 @@ const { storedName } = form.namePicker;
 function showSaved() {
   if (subject.value) form.load(subject.value);
 }
-watch(subject, showSaved, { immediate: true });
+// The subject also changes with its courses and with other admins' edits.
+watch(subject, (current) => current && form.refresh(current), {
+  immediate: true,
+});
 
 const isChanged = computed(
   () =>
@@ -75,11 +80,15 @@ const categoryHint = computed(() =>
 
 async function save() {
   if (!storedName.value) return;
-  await updateSubject(props.subjectId, {
+  const before = subject.value;
+  const saved = await updateSubject(props.subjectId, {
     name: storedName.value,
     category: form.category.value,
     isDalton: form.isDalton.value,
   });
+  // What was stored can differ from what was typed. An unchanged object means
+  // the reload failed, so the typed values are the closer ones.
+  if (saved && subject.value !== before) showSaved();
 }
 
 async function remove() {
@@ -107,6 +116,9 @@ function openCourseModal(course: AdminCourse | null) {
 
 <template>
   <BaseLoading v-if="loading && subjects.length === 0" />
+  <BaseLoadError v-else-if="loadFailed" @retry="retry">
+    {{ t('courses.errors.load_subjects') }}
+  </BaseLoadError>
   <BaseEmptyState v-else-if="!subject" class="flex-1">
     {{ t('courses.errors.load_subjects') }}
   </BaseEmptyState>

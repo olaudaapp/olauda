@@ -13,7 +13,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'cancel'): void;
   (e: 'deleted'): void;
-  (e: 'error', msg: string): void;
 }>();
 
 const { understoodChecked, submitting, errorMsg, confirmDelete } =

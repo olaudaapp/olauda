@@ -142,10 +142,6 @@ async function onAccountDeleted() {
   await logout();
   deleteAccount.close();
 }
-
-function onAccountDeleteError(msg: string) {
-  toast.error(msg);
-}
 </script>
 
 <template>
@@ -222,7 +218,6 @@ function onAccountDeleteError(msg: string) {
     :email="user?.email || ''"
     @cancel="deleteAccount.close()"
     @deleted="onAccountDeleted"
-    @error="onAccountDeleteError"
   />
 
   <GroupCreateModal

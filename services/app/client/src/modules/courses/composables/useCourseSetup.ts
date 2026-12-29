@@ -1,4 +1,4 @@
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -13,6 +13,7 @@ import {
   courseLevelsOf,
   coursesAtLevel,
   initialCourseLevels,
+  withPickedLevels,
   type CourseLevel,
 } from '@/modules/courses/utils/courseLevels';
 import {
@@ -33,7 +34,8 @@ export function useCourseSetup(groupId: string) {
   const userStore = useUserStore();
   const { findGroup } = useGroups();
 
-  const { courseSubjects: subjects } = useGroupSubjects(groupId);
+  const { courseSubjects: subjects, loaded: subjectsLoaded } =
+    useGroupSubjects(groupId);
 
   const levelOptions = computed(
     () =>
@@ -42,18 +44,31 @@ export function useCourseSetup(groupId: string) {
       ),
   );
 
-  const levels = ref<Record<string, CourseLevel | null>>({});
+  const pickedLevels = shallowRef<Record<string, CourseLevel | null>>({});
 
-  function resetLevels() {
-    levels.value = initialCourseLevels(
-      subjects.value,
-      levelOptions.value,
-      userStore.user?.courses ?? [],
-      findGroup(groupId)?.courseSetup === 'done',
-    );
-  }
-
-  watch(levelOptions, resetLevels, { immediate: true });
+  /** What the member chose, over what is saved or goes without saying. */
+  const levels = computed<Record<string, CourseLevel | null>>({
+    get: () =>
+      withPickedLevels(
+        initialCourseLevels(
+          subjects.value,
+          levelOptions.value,
+          userStore.user?.courses ?? [],
+          findGroup(groupId)?.courseSetup === 'done',
+        ),
+        levelOptions.value,
+        pickedLevels.value,
+      ),
+    set: (next) => {
+      const changed = Object.entries(next).filter(
+        ([subjectId, level]) => level !== levels.value[subjectId],
+      );
+      pickedLevels.value = {
+        ...pickedLevels.value,
+        ...Object.fromEntries(changed),
+      };
+    },
+  });
 
   /** A subject offering a single level has it settled without asking. */
   const levelChoiceSubjects = computed(() =>
@@ -122,8 +137,9 @@ export function useCourseSetup(groupId: string) {
   const picks = shallowRef<CoursePicks>(new Map());
   let picksInitialized = false;
 
+  // Saved courses are matched against both, so neither may be missing.
   watch(
-    [() => timetable.isSuccess.value, resolver],
+    [() => timetable.isSuccess.value && subjectsLoaded.value, resolver],
     ([loaded, currentResolver]) => {
       if (!loaded) return;
       if (!picksInitialized) {

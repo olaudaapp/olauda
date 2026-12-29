@@ -9,6 +9,10 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { invalidatePersonalizedViews } from '@/modules/courses/utils/personalization';
 import {
+  courseSelections,
+  NO_COURSE,
+} from '@/modules/courses/utils/courseSelections';
+import {
   courseLabel,
   courseTypeHint,
   subjectLabel,
@@ -16,8 +20,6 @@ import {
 import type { UnitOption } from '@/common/components/BaseSelect.vue';
 
 export type Enrollment = CourseSelectionDto;
-
-const NO_COURSE = 'NONE';
 
 /**
  * The member's course per subject of `groupId`, shared by the course setup
@@ -27,37 +29,36 @@ export function useCourseSelection(groupId: string) {
   const i18n = useI18n();
   const t = i18n.t.bind(i18n);
   const te = i18n.te.bind(i18n);
-  const {
-    subjects,
-    courseSubjects,
-    requiredCourseSubjects,
-    optionalCourseSubjects,
-  } = useGroupSubjects(groupId);
+  const { subjects, courseSubjects, requiredCourseSubjects } =
+    useGroupSubjects(groupId);
   const userStore = useUserStore();
   const queryClient = useQueryClient();
   const { setCourseSetup } = useGroups();
 
   const selections = reactive<Record<string, string>>({});
+  const picked: Record<string, string> = {};
 
-  function resetSelections(enrolled: Enrollment[]) {
+  function pickCourse(subjectId: string, courseId: string) {
+    picked[subjectId] = courseId;
+    selections[subjectId] = courseId;
+  }
+
+  function showSelections(enrolled: Enrollment[], kept = {}) {
     for (const key of Object.keys(selections)) {
       delete selections[key];
     }
-
-    for (const subject of requiredCourseSubjects.value) {
-      selections[subject.id] = '';
-    }
-    for (const subject of optionalCourseSubjects.value) {
-      selections[subject.id] = NO_COURSE;
-    }
-
-    for (const { subjectId, courseId } of enrolled) {
-      const subject = courseSubjects.value.find((s) => s.id === subjectId);
-      if (subject?.courses.some((course) => course.id === courseId)) {
-        selections[subjectId] = courseId;
-      }
-    }
+    Object.assign(
+      selections,
+      courseSelections(courseSubjects.value, enrolled, kept),
+    );
   }
+
+  /** Shows the saved courses in place of everything chosen here. */
+  const resetSelections = (enrolled: Enrollment[]) => showSelections(enrolled);
+
+  /** Follows changed subjects without undoing what was picked with pickCourse. */
+  const refreshSelections = (enrolled: Enrollment[]) =>
+    showSelections(enrolled, picked);
 
   function translatedName(name: string): string {
     return subjectLabel(name, t, te);
@@ -133,7 +134,9 @@ export function useCourseSelection(groupId: string) {
 
   return {
     selections,
+    pickCourse,
     resetSelections,
+    refreshSelections,
     translatedName,
     optionsForSubject,
     hasRequiredSelections,

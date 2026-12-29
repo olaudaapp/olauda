@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
@@ -30,6 +30,7 @@ import {
   type NoteLesson,
   type NotePrefill,
 } from '@/modules/notes/types';
+import { hasUnsavedNoteChoice } from '@/modules/notes/utils/noteFormChoices';
 import {
   isSameLesson,
   type LessonOccurrence,
@@ -98,6 +99,14 @@ const lessonSubject = computed(() =>
 );
 const lessonOptions = useNoteLessonOptions(groupId, lessonSubject);
 
+// What the form holds without the member's doing, so closing loses none of it.
+const filledIn = reactive({
+  subject: subject.opened.subject,
+  course: subject.opened.course,
+  topic: topic.value,
+  lesson: lessonSel.value,
+});
+
 /**
  * A note started without a subject is most likely about the lesson that is
  * on, or just was: it fills in its subject and course. Settled once the
@@ -109,6 +118,8 @@ function takeSubjectOfCurrentLesson(current: LessonOccurrence | null) {
   const { subjectId, courseId } = current.lesson;
   subjectSel.value = subjectId ?? '';
   if (courseId) courseSel.value = courseId;
+  filledIn.subject = subjectSel.value;
+  filledIn.course = courseSel.value;
   return true;
 }
 
@@ -137,6 +148,7 @@ watch(
   (followed) => {
     if (lessonChosen.value) return;
     lessonSel.value = followed ? lessonOptionValue(followed) : NO_LESSON;
+    filledIn.lesson = lessonSel.value;
   },
   { immediate: true },
 );
@@ -369,12 +381,22 @@ async function submit() {
   }
 }
 
-/** What would be lost on closing: typed text, and a new note's files. */
+/** What would be lost on closing: text, choices, and a new note's files. */
 const hasUnsavedInput = computed(
   () =>
     title.value !== (initial?.title ?? '') ||
     content.value !== (initial?.content ?? '') ||
     subjectOther.value !== subject.opened.name ||
+    hasUnsavedNoteChoice(
+      {
+        subject: subjectSel.value,
+        course: courseSel.value,
+        topic: topic.value,
+        lesson: lessonSel.value,
+      },
+      filledIn,
+      { isNew: !initial, ownCourse: subject.ownCourseId.value },
+    ) ||
     (!initial && (formFiles.value.length > 0 || filesUploading.value)),
 );
 

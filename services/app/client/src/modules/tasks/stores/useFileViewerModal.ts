@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia';
-import type { StoredFile } from '@/api/files';
 import { useModalState } from '@/common/composables/useModalState';
+import type { TaskFile } from '@/modules/tasks/types';
 
 interface FileViewerPayload {
-  files: StoredFile[];
+  files: TaskFile[];
   initialIndex: number;
   /**
    * Resolves the grid tile a file was opened from, so the viewer can grow
@@ -22,7 +22,7 @@ export const useFileViewerModal = defineStore('file-viewer-modal', () => {
   const modal = useModalState<FileViewerPayload>();
 
   function show(
-    files: StoredFile[],
+    files: TaskFile[],
     initialIndex = 0,
     origin: FileViewerPayload['origin'] = null,
     menu: FileViewerPayload['menu'] = null,

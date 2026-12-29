@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Subject } from '@/modules/courses/types';
-import { courseLevelsOf, initialCourseLevels } from './courseLevels';
+import {
+  courseLevelsOf,
+  initialCourseLevels,
+  withPickedLevels,
+} from './courseLevels';
 import {
   createCourseResolver,
   initialCoursePicks,
@@ -63,6 +67,17 @@ describe('course setup prefill', () => {
       bio: 'no',
       hist: 'yes',
     });
+  });
+
+  it('keeps a chosen level while the subject offers it', () => {
+    const levels = { math: 'gk', bio: 'no' } as const;
+
+    expect(
+      withPickedLevels(levels, levelOptions, { math: 'lk', gone: 'lk' }),
+    ).toEqual({ math: 'lk', bio: 'no' });
+    expect(withPickedLevels(levels, levelOptions, { math: 'no' })).toEqual(
+      levels,
+    );
   });
 
   it('seeds non-conflicting schedule picks and prunes stale ones when levels change', () => {

@@ -15,7 +15,8 @@ import { toastError } from '@/api/toastError';
 const { t } = useI18n();
 const router = useRouter();
 const groupId = useGroupPageId();
-const { courseSubjects, loading } = useGroupSubjects(groupId);
+const { courseSubjects, loading, loadFailed, retry } =
+  useGroupSubjects(groupId);
 const userStore = useUserStore();
 const confirmModal = useConfirmModal();
 const { findGroup } = useGroups();
@@ -94,6 +95,10 @@ async function confirmResetCourses() {
 <template>
   <div class="flex flex-1 flex-col">
     <BaseLoading v-if="loading" />
+
+    <BaseLoadError v-else-if="loadFailed" @retry="retry">
+      {{ t('courses.errors.load_subjects') }}
+    </BaseLoadError>
 
     <BaseEmptyState
       v-else-if="courseSubjects.length === 0"

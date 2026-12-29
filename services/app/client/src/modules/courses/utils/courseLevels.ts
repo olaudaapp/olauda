@@ -62,6 +62,23 @@ function defaultCourseLevel(
   return levels[0] ?? null;
 }
 
+/** A level the member chose stays while its subject still offers it. */
+export function withPickedLevels(
+  levels: Readonly<Record<string, CourseLevel | null>>,
+  levelOptions: ReadonlyMap<string, readonly CourseLevel[]>,
+  picked: Readonly<Record<string, CourseLevel | null>>,
+): Record<string, CourseLevel | null> {
+  return Object.fromEntries(
+    Object.entries(levels).map(([subjectId, level]) => {
+      const own = picked[subjectId];
+      return [
+        subjectId,
+        own && levelOptions.get(subjectId)?.includes(own) ? own : level,
+      ];
+    }),
+  );
+}
+
 /** The level an enrolled course belongs to, when the subject still offers it. */
 function levelOfEnrolledCourse(
   subject: Subject,

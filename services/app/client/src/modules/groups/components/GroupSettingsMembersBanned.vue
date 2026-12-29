@@ -6,7 +6,13 @@ import { useGroupBans } from '@/modules/groups/composables/useGroupBans';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { Ban } from '@lucide/vue';
 
-const { bannedUsers, loadingBannedUsers: loading, revertBan } = useGroupBans();
+const {
+  bannedUsers,
+  loadingBannedUsers: loading,
+  bansLoadFailed: loadFailed,
+  loadBans,
+  revertBan,
+} = useGroupBans();
 
 const { t, locale } = useI18n();
 const isMobile = useIsMobileViewport();
@@ -23,6 +29,9 @@ function bannedOnLabel(bannedAt: string): string {
 <template>
   <div class="flex flex-1 flex-col">
     <BaseLoading v-if="loading && bannedUsers.length === 0" />
+    <BaseLoadError v-else-if="loadFailed" @retry="loadBans">
+      {{ t('groups.errors.load_banned') }}
+    </BaseLoadError>
     <BaseEmptyState
       v-else-if="bannedUsers.length === 0"
       class="flex-1"

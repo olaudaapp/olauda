@@ -16,6 +16,7 @@ import { opensFilesNatively } from '@/common/utils/nativeFiles';
 import TaskFileDownload from '@/modules/tasks/components/TaskFileDownload.vue';
 import TaskFileThumbnail from '@/modules/tasks/components/TaskFileThumbnail.vue';
 import TaskFileViewerPdf from '@/modules/tasks/components/TaskFileViewerPdf.vue';
+import type { TaskFile } from '@/modules/tasks/types';
 import { isZoomable, readablePdf } from '@/modules/tasks/utils/taskFiles';
 import { useNativeFile } from '@/modules/tasks/composables/useNativeFile';
 import { useFileViewerControls } from '@/modules/tasks/composables/useFileViewerControls';
@@ -27,7 +28,7 @@ import { useFileViewerZoom } from '@/modules/tasks/composables/useFileViewerZoom
 
 const props = defineProps<{
   visible: boolean;
-  files: StoredFile[];
+  files: TaskFile[];
   initialIndex: number;
   // Resolves the grid tile an image was opened from, so the viewer can grow
   // out of it and shrink back into it.
@@ -260,6 +261,22 @@ function onFullLoad(event: Event, index: number) {
     measuredSizes.value[index] = loaded;
   }
 }
+
+// Deleting a file moves the later ones into its place, so what was loaded and
+// measured there no longer holds.
+watch(
+  () => props.files,
+  (files, before) => {
+    before.forEach((file, index) => {
+      if (files[index]?.id === file.id) return;
+      delete loadedSlides.value[index];
+      delete measuredSizes.value[index];
+    });
+    zoom.reset();
+    // The question about deleting took the focus, and the arrow keys with it.
+    void nextTick(focusOverlay);
+  },
+);
 
 // Keep the active index valid if the currently viewed file is deleted while open.
 watch(

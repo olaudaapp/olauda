@@ -96,6 +96,9 @@ const {
   loadErrors,
 } = useRecap(days, schedule, isPutAway);
 const loading = computed(() => loadingCalendar.value || loadingRecap.value);
+const isComplete = computed(
+  () => !loading.value && !days.value.some(isDayLoading),
+);
 
 /** Long enough that a day tapped by mistake doesn't count. */
 const CAUGHT_UP_AFTER_MS = 2_000;
@@ -107,8 +110,12 @@ const { start: startCatchingUp, stop: stopCatchingUp } = useTimeoutFn(
   CAUGHT_UP_AFTER_MS,
   { immediate: false },
 );
+// Only days whose recap is all on screen count.
+const shownDays = computed(() =>
+  isComplete.value && !loadErrors.value.length ? days.value : [],
+);
 watch(
-  days,
+  shownDays,
   (current) => {
     if (current.length > 0) startCatchingUp();
     else stopCatchingUp();
@@ -129,9 +136,6 @@ const leave = useStepBack(() => ({
 const address = window.history.state as { scroll?: { top: number } } | null;
 const { restore: restoreScroll } = useKeptScroll(address?.scroll?.top);
 
-const isComplete = computed(
-  () => !loading.value && !days.value.some(isDayLoading),
-);
 // Until then, the page may be too short to be scrolled that far.
 if (!isComplete.value) {
   watch(isComplete, () => nextTick(restoreScroll), { once: true });

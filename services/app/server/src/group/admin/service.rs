@@ -28,6 +28,7 @@ use crate::{
     },
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
+    user::service::drop_courses,
 };
 use serde::Serialize;
 use serde_json::json;
@@ -382,6 +383,7 @@ impl GroupAdminService {
         )
         .execute(&mut *tx)
         .await?;
+        drop_courses(&mut tx, target, tenant_id).await?;
 
         if ban {
             sqlx::query!(

@@ -49,6 +49,8 @@ export function useGroupBans() {
     loadingBannedUsers: computed(
       () => canModerate.value && query.isPending.value,
     ),
+    bansLoadFailed: query.isLoadingError,
+    loadBans: () => void query.refetch(),
     revertBan: (userId: string) => unban.mutate(userId),
   };
 }

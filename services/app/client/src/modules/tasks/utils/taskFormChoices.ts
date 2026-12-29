@@ -9,6 +9,13 @@ export interface TaskFormChoices {
   course: string;
 }
 
+/** Whether closing would lose this pick. Clearing one in a new form loses nothing. */
+export const isUnsavedPick = (
+  choice: string | null,
+  before: string | null,
+  isNew: boolean,
+) => choice !== before && !(isNew && !choice);
+
 /**
  * Whether closing the form would lose a choice made in it. The member's own
  * course is none, as the form fills it in by itself, and neither is clearing
@@ -19,14 +26,11 @@ export function hasUnsavedChoice(
   opened: TaskFormChoices,
   { isNew, ownCourse }: { isNew: boolean; ownCourse: string },
 ): boolean {
-  const isPicked = (choice: string | null, before: string | null) =>
-    choice !== before && !(isNew && !choice);
-
-  if (isPicked(current.type, opened.type)) return true;
+  if (isUnsavedPick(current.type, opened.type, isNew)) return true;
   // Another subject brings its own course along.
   if (current.subject !== opened.subject) {
-    return isPicked(current.subject, opened.subject);
+    return isUnsavedPick(current.subject, opened.subject, isNew);
   }
   const isFilledIn = !opened.course && current.course === ownCourse;
-  return isPicked(current.course, opened.course) && !isFilledIn;
+  return isUnsavedPick(current.course, opened.course, isNew) && !isFilledIn;
 }
