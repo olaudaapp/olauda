@@ -2,13 +2,13 @@
 import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
-import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import {
   useCourseSelection,
   type Enrollment,
 } from '@/modules/courses/composables/useCourseSelection';
 import { useCourseSetup } from '@/modules/courses/composables/useCourseSetup';
+import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
 import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -24,7 +24,12 @@ const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
 const { findGroup } = useGroups();
-const subjectStore = useSubjectStore();
+const {
+  courseSubjects,
+  loading: loadingSubjects,
+  loadFailed,
+  retry: retrySubjects,
+} = useGroupSubjects(groupId);
 const userStore = useUserStore();
 const { setPersonalization } = usePersonalization();
 const scrollLayoutToTop = inject(SCROLL_LAYOUT_TO_TOP, () =>
@@ -80,7 +85,7 @@ const isEditingExisting = computed(
   () => findGroup(groupId)?.courseSetup === 'done',
 );
 
-const isAbitur = computed(() => subjectStore.groupType === 'abitur');
+const isAbitur = computed(() => findGroup(groupId)?.groupType === 'abitur');
 const missingRequired = computed(() =>
   isAbitur.value ? !hasAllLevels.value : !hasRequiredSelections.value,
 );
@@ -95,16 +100,12 @@ const isLessonStep = computed(
   () => isAbitur.value && (step.value === 'lessons' || !hasLevelChoices.value),
 );
 const loading = computed(
-  () => subjectStore.loading || (isLessonStep.value && loadingLessons.value),
+  () => loadingSubjects.value || (isLessonStep.value && loadingLessons.value),
 );
 
-void subjectStore.loadSubjects(groupId);
-
-watch(
-  () => subjectStore.courseSubjects,
-  () => resetSelections(userStore.user?.courses ?? []),
-  { immediate: true },
-);
+watch(courseSubjects, () => resetSelections(userStore.user?.courses ?? []), {
+  immediate: true,
+});
 
 // Fetched while the member picks levels, so the timetable is there on Continue.
 watch(
@@ -208,10 +209,7 @@ function goBack() {
     <BaseFormContent class="flex-1" fill :error="error">
       <BaseLoading v-if="loading" />
 
-      <BaseLoadError
-        v-else-if="subjectStore.loadFailed"
-        @retry="subjectStore.loadSubjects(groupId)"
-      >
+      <BaseLoadError v-else-if="loadFailed" @retry="retrySubjects">
         {{ t('courses.errors.load_subjects') }}
       </BaseLoadError>
 
@@ -234,16 +232,13 @@ function goBack() {
           :options="levelOptions"
         />
 
-        <BaseEmptyState
-          v-else-if="!subjectStore.courseSubjects.length"
-          class="flex-1"
-        >
+        <BaseEmptyState v-else-if="!courseSubjects.length" class="flex-1">
           {{ t('courses.setup.none_offered') }}
         </BaseEmptyState>
 
         <div v-else class="flex flex-col gap-5">
           <BaseFormGroup
-            v-for="subject in subjectStore.courseSubjects"
+            v-for="subject in courseSubjects"
             :id="subject.id"
             :key="subject.id"
             :label="translatedName(subject.name)"
@@ -265,9 +260,7 @@ function goBack() {
         variant="action"
         class="w-full"
         :loading="saving"
-        :disabled="
-          saving || loading || subjectStore.loadFailed || hasOpenLessons
-        "
+        :disabled="saving || loading || loadFailed || hasOpenLessons"
       >
         {{ submitLabel }}
       </BaseButton>

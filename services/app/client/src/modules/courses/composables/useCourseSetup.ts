@@ -1,10 +1,9 @@
 import { computed, ref, shallowRef, watch } from 'vue';
-import { storeToRefs } from 'pinia';
 import { useQuery } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Enrollment } from './useCourseSelection';
+import { useGroupSubjects } from './useGroupSubjects';
 import { wholeScheduleQuery } from '@/modules/schedule/utils/scheduleQueries';
 import {
   lessonsUnder,
@@ -32,10 +31,9 @@ import { inScheduleOrder } from '@/modules/courses/utils/scheduleOrder';
  */
 export function useCourseSetup(groupId: string) {
   const userStore = useUserStore();
-  const subjectStore = useSubjectStore();
   const { findGroup } = useGroups();
 
-  const { courseSubjects: subjects } = storeToRefs(subjectStore);
+  const { courseSubjects: subjects } = useGroupSubjects(groupId);
 
   const levelOptions = computed(
     () =>

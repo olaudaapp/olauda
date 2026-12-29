@@ -10,6 +10,7 @@ import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupSche
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { isoDate } from '@/common/utils/isoDate';
 import { courseLabel } from '@/modules/courses/utils/subjectLabels';
+import { provideImpliedCourses } from '@/modules/courses/composables/useImpliedCourse';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { useQuery } from '@tanstack/vue-query';
 import { rankByQuery } from '@/common/utils/searchRank';
@@ -38,7 +39,9 @@ const {
 const { schedule, loadingLessons, lessonsLoadFailed, loadLessons } =
   useGroupScheduleAdmin();
 const { checkPermission } = useGroups();
-const { data: subjects } = useQuery(subjectsQuery(useGroupPageId()));
+const groupId = useGroupPageId();
+const { data: subjects } = useQuery(subjectsQuery(groupId));
+provideImpliedCourses(groupId);
 const { getDisplayName } = useScheduleDisplay();
 const canManage = computed(() => checkPermission('manage_schedule_changes'));
 const now = useNow({ interval: 60_000 });

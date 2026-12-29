@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { courseSelectionFor } from '@/modules/courses/types';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import { useHomeworkQuestion } from '@/modules/home/composables/useHomeworkQuestion';
+import { useTasks } from '@/modules/tasks/composables/useTasks';
 
 const props = defineProps<{
   /** YYYY-MM-DD */
@@ -17,7 +17,7 @@ const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const te = i18n.te.bind(i18n);
 const titleId = useId();
-const subjectStore = useSubjectStore();
+const { subjects } = useTasks();
 
 const {
   question,
@@ -86,7 +86,7 @@ const subject = computed(() => {
 const isCourseScoped = computed(() => {
   const asked = shownPrompt.value;
   if (!asked) return false;
-  const matched = subjectStore.subjects.find((s) => s.id === asked.subjectId);
+  const matched = subjects.value.find((s) => s.id === asked.subjectId);
   if (!matched) return Boolean(asked.courseId);
   if (matched.courses.length === 0) return false;
   const selection = courseSelectionFor(matched.category);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Subject } from '@/modules/courses/stores/useSubjectStore';
+import type { Subject } from '@/modules/courses/types';
 import { courseLevelsOf, initialCourseLevels } from './courseLevels';
 import {
   createCourseResolver,

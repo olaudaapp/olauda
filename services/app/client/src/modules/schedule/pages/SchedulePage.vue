@@ -18,7 +18,7 @@ import { useScheduleDayAgenda } from '@/modules/schedule/composables/useSchedule
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useScheduleLessonMenu } from '@/modules/schedule/composables/useScheduleLessonMenu';
-import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
+import { provideImpliedCourses } from '@/modules/courses/composables/useImpliedCourse';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupScheduleSettingsRoute } from '@/modules/groups/utils/routes';
 import { useRecapCalendar } from '@/modules/recap/composables/useRecapCalendar';
@@ -170,8 +170,7 @@ const { inputMode } = useInputMode();
 const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
-// Tells the lessons which course goes without saying.
-void useSubjectStore().loadSubjects(groupId);
+provideImpliedCourses(groupId);
 
 /*
  * Above the days lie the months, one page running on through the

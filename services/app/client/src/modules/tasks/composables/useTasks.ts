@@ -1,12 +1,4 @@
-import {
-  ref,
-  computed,
-  watch,
-  onMounted,
-  provide,
-  inject,
-  type InjectionKey,
-} from 'vue';
+import { ref, computed, watch, provide, inject, type InjectionKey } from 'vue';
 import { useSplitView } from '@/common/composables/useViewport';
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
@@ -14,8 +6,9 @@ import { useI18n } from 'vue-i18n';
 import { useEventListener } from '@vueuse/core';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCourses';
+import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
+import { provideImpliedCourses } from '@/modules/courses/composables/useImpliedCourse';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -46,12 +39,14 @@ const MENU_CLOSE_MS = 200;
 
 function createTasks(fixedFilters: Partial<TaskFilters>) {
   const route = useRoute();
-  const subjectStore = useSubjectStore();
-  const { userSubjectsFirst } = useEnrolledCourses(() => subjectStore.subjects);
   const taskFormModal = useTaskFormModal();
   const { user, isLoggedIn } = storeToRefs(useUserStore());
   const groupId = useGroupPageId();
   const { findGroup } = useGroups();
+  const { subjects } = useGroupSubjects(groupId);
+  const { userSubjectsFirst } = useEnrolledCourses(subjects);
+  // For the task cards below.
+  provideImpliedCourses(groupId);
   const fileUpload = useTaskFileUpload(groupId);
   const permissions = useTaskPermissions(groupId);
   const queryClient = useQueryClient();
@@ -281,7 +276,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
 
   const subjectOptions = computed(() => [
     { label: t('tasks.filters.all_subjects'), value: '' },
-    ...userSubjectsFirst(subjectStore.subjects).map((s) => ({
+    ...userSubjectsFirst(subjects.value).map((s) => ({
       label: subjectLabel(s.name, t, te),
       value: s.id,
     })),
@@ -300,12 +295,9 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     void taskItems.reloadList();
   });
 
-  onMounted(() => {
-    void subjectStore.loadSubjects(groupId);
-  });
-
   return {
     user,
+    subjects,
     loading,
     initialLoad,
     marksLoading: marks.loading,

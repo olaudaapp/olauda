@@ -10,6 +10,7 @@ import {
 import { useI18n } from 'vue-i18n';
 import { useNow } from '@vueuse/core';
 import { useStepBack } from '@/common/composables/useStepBack';
+import { provideImpliedCourses } from '@/modules/courses/composables/useImpliedCourse';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -34,6 +35,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
+provideImpliedCourses(groupId);
 
 // Followed only while the page is shown, not as it leaves for another route.
 const date = ref(String(route.params.date));

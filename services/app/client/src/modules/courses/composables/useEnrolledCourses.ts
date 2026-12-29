@@ -1,5 +1,5 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
-import type { Course, Subject } from '@/modules/courses/stores/useSubjectStore';
+import type { Course, Subject } from '@/modules/courses/types';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { takenSubjectsFirst } from '@/modules/courses/utils/subjectOrder';
 

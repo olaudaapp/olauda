@@ -3,11 +3,8 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type { CourseSelectionDto, CourseSetup } from '@/api/schema';
-import {
-  useSubjectStore,
-  type Subject,
-} from '@/modules/courses/stores/useSubjectStore';
-import { courseSelectionFor } from '@/modules/courses/types';
+import { courseSelectionFor, type Subject } from '@/modules/courses/types';
+import { useGroupSubjects } from './useGroupSubjects';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { invalidatePersonalizedViews } from '@/modules/courses/utils/personalization';
@@ -30,7 +27,12 @@ export function useCourseSelection(groupId: string) {
   const i18n = useI18n();
   const t = i18n.t.bind(i18n);
   const te = i18n.te.bind(i18n);
-  const subjectStore = useSubjectStore();
+  const {
+    subjects,
+    courseSubjects,
+    requiredCourseSubjects,
+    optionalCourseSubjects,
+  } = useGroupSubjects(groupId);
   const userStore = useUserStore();
   const queryClient = useQueryClient();
   const { setCourseSetup } = useGroups();
@@ -42,17 +44,15 @@ export function useCourseSelection(groupId: string) {
       delete selections[key];
     }
 
-    for (const subject of subjectStore.requiredCourseSubjects) {
+    for (const subject of requiredCourseSubjects.value) {
       selections[subject.id] = '';
     }
-    for (const subject of subjectStore.optionalCourseSubjects) {
+    for (const subject of optionalCourseSubjects.value) {
       selections[subject.id] = NO_COURSE;
     }
 
     for (const { subjectId, courseId } of enrolled) {
-      const subject = subjectStore.courseSubjects.find(
-        (s) => s.id === subjectId,
-      );
+      const subject = courseSubjects.value.find((s) => s.id === subjectId);
       if (subject?.courses.some((course) => course.id === courseId)) {
         selections[subjectId] = courseId;
       }
@@ -76,13 +76,11 @@ export function useCourseSelection(groupId: string) {
   }
 
   const hasRequiredSelections = computed(() =>
-    subjectStore.requiredCourseSubjects.every(
-      (subject) => !!selections[subject.id],
-    ),
+    requiredCourseSubjects.value.every((subject) => !!selections[subject.id]),
   );
 
   const selectedCourses = computed<Enrollment[]>(() =>
-    subjectStore.courseSubjects.flatMap((subject) => {
+    courseSubjects.value.flatMap((subject) => {
       const courseId = selections[subject.id];
       return courseId &&
         courseId !== NO_COURSE &&
@@ -93,7 +91,7 @@ export function useCourseSelection(groupId: string) {
   );
 
   function replaceGroupCourses(courses: Enrollment[], setup: CourseSetup) {
-    const groupSubjectIds = new Set(subjectStore.subjects.map((s) => s.id));
+    const groupSubjectIds = new Set(subjects.value.map((s) => s.id));
     const otherGroupsCourses = (userStore.user?.courses ?? []).filter(
       (c) => !groupSubjectIds.has(c.subjectId),
     );

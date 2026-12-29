@@ -1,8 +1,9 @@
-import type { Course, Subject } from '@/modules/courses/stores/useSubjectStore';
 import {
   normalizeSubjectCategory,
   resolveCourseType,
+  type Course,
   type CourseType,
+  type Subject,
 } from '@/modules/courses/types';
 
 /**

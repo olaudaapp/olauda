@@ -11,6 +11,7 @@ import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import { focusWithKeyboard } from '@/common/utils/nativeKeyboard';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import CourseSubjectFields from '@/modules/courses/components/CourseSubjectFields.vue';
+import { provideImpliedCourses } from '@/modules/courses/composables/useImpliedCourse';
 import { useSubjectChoice } from '@/modules/courses/composables/useSubjectChoice';
 import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
 import { useFileDraft } from '@/modules/groups/composables/useFileDraft';
@@ -71,6 +72,8 @@ const router = useRouter();
 const { findGroup, timeZoneOf, userGroups } = useGroups();
 const userStore = useUserStore();
 const groupId = ref(props.groupId);
+// For the task a duplicate check shows, of the form's group.
+provideImpliedCourses(groupId);
 const daltonEnabled = computed(
   () => findGroup(groupId.value)?.daltonEnabled === true,
 );

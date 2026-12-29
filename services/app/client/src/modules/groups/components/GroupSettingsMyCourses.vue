@@ -3,10 +3,10 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { GraduationCap, Pencil, RotateCcw } from '@lucide/vue';
-import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useCourseSelection } from '@/modules/courses/composables/useCourseSelection';
+import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
 import { usePersonalizedChoice } from '@/modules/courses/composables/usePersonalizedChoice';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -15,7 +15,7 @@ import { toastError } from '@/api/toastError';
 const { t } = useI18n();
 const router = useRouter();
 const groupId = useGroupPageId();
-const subjectStore = useSubjectStore();
+const { courseSubjects, loading } = useGroupSubjects(groupId);
 const userStore = useUserStore();
 const confirmModal = useConfirmModal();
 const { findGroup } = useGroups();
@@ -44,13 +44,9 @@ function showSavedCourses() {
 }
 
 // Saved courses can change outside this form, so they replace what is shown.
-watch(
-  () => [subjectStore.courseSubjects, userStore.user?.courses],
-  showSavedCourses,
-  { immediate: true },
-);
-
-void subjectStore.loadSubjects(groupId);
+watch(() => [courseSubjects.value, userStore.user?.courses], showSavedCourses, {
+  immediate: true,
+});
 
 async function selectCourse(subjectId: string, courseId: string) {
   selections[subjectId] = courseId;
@@ -97,10 +93,10 @@ async function confirmResetCourses() {
 
 <template>
   <div class="flex flex-1 flex-col">
-    <BaseLoading v-if="subjectStore.loading" />
+    <BaseLoading v-if="loading" />
 
     <BaseEmptyState
-      v-else-if="subjectStore.courseSubjects.length === 0"
+      v-else-if="courseSubjects.length === 0"
       class="flex-1"
       :icon="GraduationCap"
     >
@@ -151,11 +147,11 @@ async function confirmResetCourses() {
       <BaseSection :title="t('courses.subject.courses')">
         <div class="list-bleed">
           <BaseList
-            v-for="(subject, index) in subjectStore.courseSubjects"
+            v-for="(subject, index) in courseSubjects"
             :key="subject.id"
             :label="translatedName(subject.name)"
             select
-            :separator="index !== subjectStore.courseSubjects.length - 1"
+            :separator="index !== courseSubjects.length - 1"
             :model-value="selections[subject.id] ?? ''"
             :options="optionsForSubject(subject)"
             :disabled="saving || resetting"

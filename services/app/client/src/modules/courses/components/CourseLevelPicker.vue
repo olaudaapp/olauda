@@ -2,11 +2,11 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Check, Plus } from '@lucide/vue';
-import type { Subject } from '@/modules/courses/stores/useSubjectStore';
 import type { CourseLevel } from '@/modules/courses/utils/courseLevels';
 import {
   normalizeSubjectCategory,
   SUBJECT_CATEGORIES,
+  type Subject,
   type SubjectCategory,
 } from '@/modules/courses/types';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';

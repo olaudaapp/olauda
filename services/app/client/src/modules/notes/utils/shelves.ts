@@ -1,9 +1,9 @@
-import type { Subject } from '@/modules/courses/stores/useSubjectStore';
 import {
   courseSelectionFor,
   subjectNeedsCourseChoice,
   usesCourseTypes,
   type CourseType,
+  type Subject,
 } from '@/modules/courses/types';
 import type { GroupType } from '@/modules/groups/types';
 import type { NotePrefill, NoteSummary } from '@/modules/notes/types';

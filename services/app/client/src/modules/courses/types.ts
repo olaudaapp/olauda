@@ -1,5 +1,13 @@
-import type { CourseType, SubjectCategory } from '@/api/schema';
+import type {
+  CourseDto,
+  CourseType,
+  SubjectCategory,
+  SubjectDto,
+} from '@/api/schema';
 import type { GroupType } from '@/modules/groups/types';
+
+export type Course = CourseDto;
+export type Subject = SubjectDto;
 
 export const SUBJECT_CATEGORIES: Record<GroupType, readonly SubjectCategory[]> =
   {
