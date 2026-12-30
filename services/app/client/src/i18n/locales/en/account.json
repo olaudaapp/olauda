@@ -116,8 +116,8 @@
   "last_used": "Last used {date}",
   "passkeys": {
     "title": "Passkeys",
-    "description": "Sign in with your fingerprint, face, or device PIN instead of a password. Passkeys can’t be phished and need no extra two-factor code.",
-    "empty": "No passkeys yet.",
+    "description": "Sign in with your fingerprint, face, or device PIN instead of a password.",
+    "empty": "No passkeys yet",
     "added": "Added {date}",
     "never_used": "Never used",
     "name": "Passkey Name",
@@ -151,13 +151,18 @@
   },
   "ai_assistants": {
     "title": "AI Assistants",
-    "description": "Assistants such as Claude can read your groups, tasks, notes, schedules, and announcements, and, if you allow it, add and edit tasks and notes, check off tasks, and add schedule changes. To connect one, add Olauda in the assistant as a connector with this link.",
-    "connector_link": "Connector Link",
-    "access": {
-      "read": "Can read",
-      "write": "Can read and change"
+    "description": "Ask an assistant such as Claude what’s due this week, or have it add tasks for you.",
+    "setup": "In your assistant’s settings, add Olauda as a connector with this link.",
+    "fields": {
+      "last_used": "Last Used",
+      "changes": "Can Change"
     },
-    "empty": "No assistants connected.",
+    "access": {
+      "read": "Your groups, schedules, tasks, notes, and announcements",
+      "write": "Tasks, notes, schedule changes, and your courses",
+      "write_none": "Nothing"
+    },
+    "empty": "No assistants connected",
     "confirm_disconnect": {
       "title": "Disconnect {name}?",
       "description": "{name} loses access to your groups right away. You can connect it again later."

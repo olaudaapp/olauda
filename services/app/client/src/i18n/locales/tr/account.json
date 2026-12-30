@@ -116,8 +116,8 @@
   "last_used": "Son kullanım: {date}",
   "passkeys": {
     "title": "Geçiş anahtarları",
-    "description": "Şifre yerine parmak izin, yüzün veya cihaz PIN’inle oturum aç. Geçiş anahtarları kimlik avıyla çalınamaz ve ek iki faktörlü kod gerektirmez.",
-    "empty": "Henüz geçiş anahtarı yok.",
+    "description": "Şifre yerine parmak izin, yüzün veya cihaz PIN’inle oturum aç.",
+    "empty": "Henüz geçiş anahtarı yok",
     "added": "Eklendi: {date}",
     "never_used": "Hiç kullanılmadı",
     "name": "Geçiş anahtarı adı",
@@ -151,13 +151,18 @@
   },
   "ai_assistants": {
     "title": "Yapay zeka asistanları",
-    "description": "Claude gibi asistanlar gruplarını, görevlerini, notlarını, ders programlarını ve duyurularını okuyabilir; izin verirsen görev ve not ekleyip düzenleyebilir, görevleri işaretleyebilir ve program değişikliği ekleyebilir. Bir asistan bağlamak için Olauda’yı asistanda bu bağlantıyla bağlayıcı olarak ekle.",
-    "connector_link": "Bağlayıcı adresi",
-    "access": {
-      "read": "Okuyabilir",
-      "write": "Okuyabilir ve değiştirebilir"
+    "description": "Claude gibi bir asistana bu hafta neleri teslim edeceğini sor veya senin için görev eklemesini iste.",
+    "setup": "Asistanının ayarlarında Olauda’yı bu bağlantıyla bağlayıcı olarak ekle.",
+    "fields": {
+      "last_used": "Son kullanım",
+      "changes": "Değiştirebilir"
     },
-    "empty": "Bağlı asistan yok.",
+    "access": {
+      "read": "Grupların, ders programların, görevlerin, notların ve duyuruların",
+      "write": "Görevler, notlar, program değişiklikleri ve kursların",
+      "write_none": "Hiçbir şey"
+    },
+    "empty": "Bağlı asistan yok",
     "confirm_disconnect": {
       "title": "{name} bağlantısı kesilsin mi?",
       "description": "{name} gruplarına erişimini hemen kaybeder. Daha sonra yeniden bağlayabilirsin."

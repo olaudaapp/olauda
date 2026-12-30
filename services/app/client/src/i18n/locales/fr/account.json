@@ -116,8 +116,8 @@
   "last_used": "Dernière utilisation {date}",
   "passkeys": {
     "title": "Clés d’accès",
-    "description": "Connecte-toi avec ton empreinte digitale, ton visage ou le code de ton appareil plutôt qu’avec un mot de passe. Les clés d’accès résistent à l’hameçonnage et ne nécessitent pas de code à deux facteurs supplémentaire.",
-    "empty": "Aucune clé d’accès pour le moment.",
+    "description": "Connecte-toi avec ton empreinte digitale, ton visage ou le code de ton appareil plutôt qu’avec un mot de passe.",
+    "empty": "Aucune clé d’accès pour le moment",
     "added": "Ajoutée {date}",
     "never_used": "Jamais utilisée",
     "name": "Nom de la clé d’accès",
@@ -151,13 +151,18 @@
   },
   "ai_assistants": {
     "title": "Assistants IA",
-    "description": "Les assistants comme Claude peuvent lire tes groupes, tâches, notes, emplois du temps et annonces et, si tu l’autorises, ajouter et modifier des tâches et des notes, cocher des tâches et ajouter des changements d’horaire. Pour en connecter un, ajoute Olauda dans l’assistant comme connecteur avec ce lien.",
-    "connector_link": "Lien du connecteur",
-    "access": {
-      "read": "Peut lire",
-      "write": "Peut lire et modifier"
+    "description": "Demande à un assistant comme Claude ce que tu as à faire cette semaine, ou laisse-le ajouter des tâches pour toi.",
+    "setup": "Dans les paramètres de ton assistant, ajoute Olauda comme connecteur avec ce lien.",
+    "fields": {
+      "last_used": "Dernière utilisation",
+      "changes": "Peut modifier"
     },
-    "empty": "Aucun assistant connecté.",
+    "access": {
+      "read": "Tes groupes, emplois du temps, tâches, notes et annonces",
+      "write": "Tâches, notes, changements d’horaire et tes cours",
+      "write_none": "Rien"
+    },
+    "empty": "Aucun assistant connecté",
     "confirm_disconnect": {
       "title": "Déconnecter {name} ?",
       "description": "{name} perd immédiatement l’accès à tes groupes. Tu peux le reconnecter plus tard."

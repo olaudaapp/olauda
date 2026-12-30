@@ -6,6 +6,7 @@ const props = defineProps<{
   message?: string;
   primaryAction?: () => void;
   primaryLabel?: string;
+  primaryLoading?: boolean;
   secondaryAction?: () => void;
   secondaryLabel?: string;
   fullPage?: boolean;
@@ -55,6 +56,7 @@ const actionButtonClass = computed(() =>
         v-if="primaryAction"
         form
         variant="action"
+        :loading="primaryLoading"
         :class="actionButtonClass"
         @click="primaryAction()"
       >

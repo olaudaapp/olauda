@@ -116,8 +116,8 @@
   "last_used": "Último uso: {date}",
   "passkeys": {
     "title": "Llaves de acceso",
-    "description": "Inicia sesión con tu huella, reconocimiento facial o PIN del dispositivo en lugar de una contraseña. Las llaves de acceso no se pueden suplantar y no necesitan un código adicional de dos factores.",
-    "empty": "Aún no hay llaves de acceso.",
+    "description": "Inicia sesión con tu huella, reconocimiento facial o PIN del dispositivo en lugar de una contraseña.",
+    "empty": "Aún no hay llaves de acceso",
     "added": "Agregada: {date}",
     "never_used": "Nunca usada",
     "name": "Nombre de la llave de acceso",
@@ -151,13 +151,18 @@
   },
   "ai_assistants": {
     "title": "Asistentes de IA",
-    "description": "Asistentes como Claude pueden leer tus grupos, tareas, apuntes, horarios y anuncios y, si lo permites, agregar y editar tareas y apuntes, marcar tareas como completadas y agregar cambios de horario. Para conectar uno, agrega Olauda en el asistente como conector con este enlace.",
-    "connector_link": "Enlace del conector",
-    "access": {
-      "read": "Puede leer",
-      "write": "Puede leer y modificar"
+    "description": "Pregúntale a un asistente como Claude qué tienes pendiente esta semana o pídele que agregue tareas por ti.",
+    "setup": "En la configuración de tu asistente, agrega Olauda como conector con este enlace.",
+    "fields": {
+      "last_used": "Último uso",
+      "changes": "Puede modificar"
     },
-    "empty": "No hay asistentes conectados.",
+    "access": {
+      "read": "Tus grupos, horarios, tareas, apuntes y anuncios",
+      "write": "Tareas, apuntes, cambios de horario y tus cursos",
+      "write_none": "Nada"
+    },
+    "empty": "No hay asistentes conectados",
     "confirm_disconnect": {
       "title": "¿Desconectar {name}?",
       "description": "{name} pierde de inmediato el acceso a tus grupos. Puedes volver a conectarlo más adelante."

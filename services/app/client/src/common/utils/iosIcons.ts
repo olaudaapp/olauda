@@ -166,7 +166,6 @@ export const SunMoon = symbol('circle.lefthalf.filled');
 export const Table = symbol('tablecells');
 export const Trash2 = symbol('trash');
 export const Undo2 = symbol('arrow.uturn.backward');
-export const Unplug = symbol('cable.connector.slash');
 export const Upload = symbol('arrow.up.to.line');
 export const UserRound = symbol('person');
 export const UserRoundCog = symbol('person.crop.circle');

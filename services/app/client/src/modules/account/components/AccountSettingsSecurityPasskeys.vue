@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Check, Pencil, Plus, Trash2, X } from '@lucide/vue';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 import { usePasskeys } from '@/modules/account/composables/usePasskeys';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import type { PasskeySummary as Passkey } from '@/api/schema';
+import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useToast } from '@/common/composables/useToast';
 import { formatDate } from '@/common/utils/formatDate';
@@ -26,6 +27,10 @@ const {
   removePasskey,
 } = usePasskeys();
 const { running, run } = useAccountAction();
+
+const isEmpty = computed(
+  () => !loading.value && !loadFailed.value && passkeys.value.length === 0,
+);
 
 const editingId = ref<string | null>(null);
 const draftName = ref('');
@@ -102,9 +107,20 @@ function usageOf(passkey: Passkey): string[] {
 
 <template>
   <div class="flex flex-col gap-4">
-    <p class="type-prose">
-      {{ t('account.passkeys.description') }}
-    </p>
+    <div class="flex items-center justify-between gap-4">
+      <p class="type-prose">
+        {{ t('account.passkeys.description') }}
+      </p>
+      <BaseIconButton
+        v-if="!isEmpty"
+        :label="t('account.actions.add_passkey')"
+        variant="action"
+        :icon="Plus"
+        :icon-classes="PLUS_ICON_CLASSES.md"
+        :loading="!!running"
+        @click="run('passkey')"
+      />
+    </div>
 
     <BaseLoadError v-if="loadFailed" @retry="fetchPasskeys">
       {{ t('account.errors.load_passkeys') }}
@@ -112,89 +128,78 @@ function usageOf(passkey: Passkey): string[] {
 
     <BaseListSkeleton v-else-if="loading" :rows="2" />
 
-    <template v-else>
-      <p v-if="passkeys.length === 0" class="type-secondary text-center py-2">
-        {{ t('account.passkeys.empty') }}
-      </p>
+    <BaseEmptyState
+      v-else-if="isEmpty"
+      :icon="passkeyIcon"
+      :primary-label="t('account.actions.add_passkey')"
+      :primary-action="() => run('passkey')"
+      :primary-loading="!!running"
+    >
+      {{ t('account.passkeys.empty') }}
+    </BaseEmptyState>
 
-      <div v-else class="list-bleed">
-        <BaseList
-          v-for="(passkey, index) in passkeys"
-          :key="passkey.id"
-          readonly
-          :icon-width="10"
-          :separator="index < passkeys.length - 1"
-        >
-          <template #icon>
-            <component
-              :is="passkeyIcon"
-              :size="24"
-              class="text-on-ghost-muted"
-            />
-          </template>
-
-          <template v-if="editingId === passkey.id" #label>
-            <form
-              class="flex flex-1 min-w-0 items-center gap-2"
-              @submit.prevent="saveRename(passkey)"
-            >
-              <BaseInput
-                :id="`passkey-name-${passkey.id}`"
-                :ref="setRenameInput"
-                v-model="draftName"
-                :maxlength="NAME_MAX_LENGTH"
-                :aria-label="t('account.passkeys.name')"
-                required
-                @keydown.esc.prevent="cancelRename"
-              />
-              <BaseIconButton
-                :label="t('common.actions.save')"
-                type="submit"
-                :icon="Check"
-                :loading="saving"
-              />
-              <BaseIconButton
-                :label="t('common.actions.cancel')"
-                :icon="X"
-                @click="cancelRename"
-              />
-            </form>
-          </template>
-          <template v-else #label>{{ passkey.name }}</template>
-          <template v-if="editingId !== passkey.id" #desc>
-            <span class="flex flex-wrap gap-x-3">
-              <span v-for="usage in usageOf(passkey)" :key="usage">
-                {{ usage }}
-              </span>
-            </span>
-          </template>
-
-          <template v-if="editingId !== passkey.id">
-            <BaseIconButton
-              :label="t('common.actions.rename')"
-              :icon="Pencil"
-              @click="startRename(passkey)"
-            />
-            <BaseIconButton
-              :label="t('common.actions.remove')"
-              :icon="Trash2"
-              :loading="removingId === passkey.id"
-              @click="handleRemove(passkey)"
-            />
-          </template>
-        </BaseList>
-      </div>
-
-      <BaseButton
-        variant="action"
-        full
-        :icon="Plus"
-        :loading="!!running"
-        :disabled="!!running"
-        @click="run('passkey')"
+    <div v-else class="list-bleed">
+      <BaseList
+        v-for="(passkey, index) in passkeys"
+        :key="passkey.id"
+        readonly
+        :icon-width="10"
+        :separator="index < passkeys.length - 1"
       >
-        {{ t('account.actions.add_passkey') }}
-      </BaseButton>
-    </template>
+        <template #icon>
+          <component :is="passkeyIcon" :size="24" class="text-on-ghost-muted" />
+        </template>
+
+        <template v-if="editingId === passkey.id" #label>
+          <form
+            class="flex flex-1 min-w-0 items-center gap-2"
+            @submit.prevent="saveRename(passkey)"
+          >
+            <BaseInput
+              :id="`passkey-name-${passkey.id}`"
+              :ref="setRenameInput"
+              v-model="draftName"
+              :maxlength="NAME_MAX_LENGTH"
+              :aria-label="t('account.passkeys.name')"
+              required
+              @keydown.esc.prevent="cancelRename"
+            />
+            <BaseIconButton
+              :label="t('common.actions.save')"
+              type="submit"
+              :icon="Check"
+              :loading="saving"
+            />
+            <BaseIconButton
+              :label="t('common.actions.cancel')"
+              :icon="X"
+              @click="cancelRename"
+            />
+          </form>
+        </template>
+        <template v-else #label>{{ passkey.name }}</template>
+        <template v-if="editingId !== passkey.id" #desc>
+          <span class="flex flex-wrap gap-x-3">
+            <span v-for="usage in usageOf(passkey)" :key="usage">
+              {{ usage }}
+            </span>
+          </span>
+        </template>
+
+        <template v-if="editingId !== passkey.id">
+          <BaseIconButton
+            :label="t('common.actions.rename')"
+            :icon="Pencil"
+            @click="startRename(passkey)"
+          />
+          <BaseIconButton
+            :label="t('common.actions.remove')"
+            :icon="Trash2"
+            :loading="removingId === passkey.id"
+            @click="handleRemove(passkey)"
+          />
+        </template>
+      </BaseList>
+    </div>
   </div>
 </template>
