@@ -11,6 +11,8 @@ const props = withDefaults(
     title: string;
     description?: string;
     sections?: HelpSection[];
+    /** Needed where the help opens from a modal that is itself `elevated`. */
+    elevated?: boolean;
   }>(),
   { description: undefined, sections: () => [] },
 );
@@ -41,7 +43,12 @@ const { webOpen } = useNativePresentation(
 
 <template>
   <Teleport to="body">
-    <BaseModal :open="webOpen" sheet @cancel="emit('close')">
+    <BaseModal
+      :open="webOpen"
+      sheet
+      :elevated="elevated"
+      @cancel="emit('close')"
+    >
       <template #title>{{ title }}</template>
       <template #content>
         <div class="leading-relaxed [&_b]:text-inherit [&_strong]:text-inherit">

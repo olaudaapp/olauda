@@ -57,6 +57,7 @@ function toggleCategory(option: ReportCategory) {
       <BaseInfoButton
         :title="t('tasks.report.help.title')"
         :description="t('tasks.report.help.description')"
+        :elevated="elevated"
       />
     </template>
 

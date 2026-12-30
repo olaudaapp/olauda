@@ -9,6 +9,8 @@ const props = withDefaults(
     description?: string;
     sections?: HelpSection[];
     iconSize?: number;
+    /** Needed inside a modal that is itself `elevated`. */
+    elevated?: boolean;
   }>(),
   { iconSize: 20, description: undefined, sections: () => [] },
 );
@@ -35,6 +37,7 @@ const isModalOpen = ref(false);
     :title="props.title"
     :description="props.description"
     :sections="props.sections"
+    :elevated="props.elevated"
     @close="isModalOpen = false"
   >
     <!-- Passed on only when given, as help with content of its own keeps
