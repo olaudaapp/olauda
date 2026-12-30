@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { GraduationCap, Pencil, RotateCcw } from '@lucide/vue';
+import { GraduationCap } from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useCourseSelection } from '@/modules/courses/composables/useCourseSelection';
@@ -129,7 +129,6 @@ async function confirmResetCourses() {
         <BaseButton
           form
           surface
-          :icon="Pencil"
           :disabled="resetting || saving"
           @click="openSetup"
         >
@@ -169,7 +168,6 @@ async function confirmResetCourses() {
         <BaseButton
           form
           surface
-          :icon="RotateCcw"
           :loading="resetting"
           :disabled="resetting || saving"
           @click="confirmResetCourses"

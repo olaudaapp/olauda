@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 import { whenever } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { RotateCw } from '@lucide/vue';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useShareLink } from '@/common/composables/useShareLink';
 import { useToast } from '@/common/composables/useToast';
@@ -172,7 +171,7 @@ function showGroupLink() {
           <BaseButton
             v-if="!showsGroupLink"
             size="sm"
-            :icon="RotateCw"
+            surface
             :disabled="!url"
             @click="replacePersonalLink"
           >
