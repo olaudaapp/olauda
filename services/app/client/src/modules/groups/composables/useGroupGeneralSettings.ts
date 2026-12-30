@@ -12,8 +12,8 @@ import type { GroupType, HolidayRegion } from '@/modules/groups/types';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
 /**
- * The group's name, picture, type, Dalton and AI processing settings, state,
- * school days and how long it keeps tasks, and deleting it.
+ * The group's name, picture, type, Dalton, exam limit and AI processing
+ * settings, state, school days and how long it keeps tasks, and deleting it.
  */
 export function useGroupGeneralSettings() {
   const groupId = useGroupPageId();
@@ -68,6 +68,7 @@ export function useGroupGeneralSettings() {
     groupType: settingsSave(),
     daltonEnabled: settingsSave(),
     aiProcessing: settingsSave(),
+    limitsExams: settingsSave(),
     keptDays: settingsSave(),
     schoolDays: settingsSave(),
     holidayRegion: settingsSave(),
@@ -75,6 +76,7 @@ export function useGroupGeneralSettings() {
   const savingGroupType = saves.groupType.isPending;
   const savingDaltonEnabled = saves.daltonEnabled.isPending;
   const savingAiProcessing = saves.aiProcessing.isPending;
+  const savingExamLimit = saves.limitsExams.isPending;
   const savingKeptDays = saves.keptDays.isPending;
   const savingHolidayRegion = saves.holidayRegion.isPending;
 
@@ -109,7 +111,15 @@ export function useGroupGeneralSettings() {
   }
 
   function saveGroupType(groupType: GroupType): Promise<boolean> {
-    return saveSettings('groupType', groupType, t('groups.errors.save_type'));
+    return saveSettings('groupType', groupType, t('groups.errors.save_abitur'));
+  }
+
+  function saveExamLimit(limitsExams: boolean): Promise<boolean> {
+    return saveSettings(
+      'limitsExams',
+      limitsExams,
+      t('groups.errors.save_exam_limit'),
+    );
   }
 
   function saveDaltonEnabled(daltonEnabled: boolean): Promise<boolean> {
@@ -173,6 +183,8 @@ export function useGroupGeneralSettings() {
     saveDaltonEnabled,
     savingAiProcessing,
     saveAiProcessing,
+    savingExamLimit,
+    saveExamLimit,
     savingKeptDays,
     saveKeptDays,
     savingHolidayRegion,

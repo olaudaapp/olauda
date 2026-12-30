@@ -21,7 +21,7 @@ import { useTaskFileUpload } from '@/modules/tasks/composables/useTaskFileUpload
 import { useTaskFormTiming } from '@/modules/tasks/composables/useTaskFormTiming';
 import { useTaskPermissions } from '@/modules/tasks/composables/useTaskPermissions';
 import type {
-  ExistingTask,
+  ExistingTasks,
   Task,
   TaskCategory,
   TaskPrefill,
@@ -384,8 +384,8 @@ const saveTask = useMutation({
 const submitting = ref(false);
 const submitError = ref('');
 
-/** The task the new one is held back for. */
-const existingTask = shallowRef<ExistingTask | null>(null);
+/** What the new task is held back for. */
+const existingTasks = shallowRef<ExistingTasks | null>(null);
 const showsExisting = ref(false);
 
 const UNCONFIRMED = { duplicate: false, examConflict: false };
@@ -443,9 +443,9 @@ async function submit() {
 
     emit('success');
   } catch (e: unknown) {
-    const existing = existingTaskOf(e);
+    const existing = existingTasksOf(e);
     if (existing) {
-      existingTask.value = existing;
+      existingTasks.value = existing;
       showsExisting.value = true;
       return;
     }
@@ -460,20 +460,24 @@ async function submit() {
   }
 }
 
-/** The task a refused create asks the user to look at before going on. */
-function existingTaskOf(e: unknown): ExistingTask | null {
+/** What a refused create asks the user to look at before going on. */
+function existingTasksOf(e: unknown): ExistingTasks | null {
   if (!(e instanceof ApiError)) return null;
   if (e.code === 'DUPLICATE_ITEM' && e.body?.duplicate) {
-    return { task: e.body.duplicate, isExamConflict: false };
+    return { tasks: [e.body.duplicate], isExamConflict: false };
   }
   if (e.code === 'EXAM_CONFLICT' && e.body?.conflict) {
-    return { task: e.body.conflict, isExamConflict: true };
+    const { conflict, otherConflicts } = e.body;
+    return {
+      tasks: [conflict, ...(otherConflicts ?? [])],
+      isExamConflict: true,
+    };
   }
   return null;
 }
 
 async function createAnyway() {
-  confirmed.value = existingTask.value?.isExamConflict
+  confirmed.value = existingTasks.value?.isExamConflict
     ? { ...confirmed.value, examConflict: true }
     : { ...confirmed.value, duplicate: true };
   showsExisting.value = false;
@@ -481,10 +485,11 @@ async function createAnyway() {
 }
 
 function viewExisting() {
-  if (!existingTask.value) return;
+  if (!existingTasks.value) return;
+  const [task] = existingTasks.value.tasks;
   showsExisting.value = false;
   emit('cancel');
-  void router.push(taskRoute(groupId.value, existingTask.value.task.id));
+  void router.push(taskRoute(groupId.value, task.id));
 }
 
 /** What would be lost on closing: text, choices, and a new task's files. */
@@ -691,7 +696,7 @@ const lengthValue = computed({
 
   <TaskFormDuplicateModal
     :open="showsExisting"
-    :existing="existingTask"
+    :existing="existingTasks"
     :time-zone="timeZoneOf(groupId)"
     :loading="submitting"
     @view="viewExisting"

@@ -7,7 +7,7 @@ import {
   courseTypeIsSelectable,
   DEFAULT_COURSE_TYPE,
   resolveCourseType,
-  type CourseType,
+  type CourseLevelType,
   type SubjectCategory,
 } from '@/modules/courses/types';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -30,7 +30,7 @@ const { activeGroupType } = useGroups();
 const { saving, createCourse, updateCourse } = props.subjectAdmin;
 
 const name = ref('');
-const pickedType = ref<CourseType>(DEFAULT_COURSE_TYPE);
+const pickedType = ref<CourseLevelType>(DEFAULT_COURSE_TYPE);
 const nameInput = useTemplateRef<{ focus: () => void; select: () => void }>(
   'nameInput',
 );

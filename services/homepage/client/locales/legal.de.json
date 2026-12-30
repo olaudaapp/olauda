@@ -119,7 +119,7 @@
             "Wird eine Aufgabe angelegt oder geändert, gehen Fach, Kurs, Art, Titel, Beschreibung, Notiz, die Namen der Anhänge und die angehängten Bilder und Dateien an Gemini, um festzustellen, ob sich die Aufgabe automatisch lösen lässt.",
             "Auf Wunsch eines Gruppenmitglieds erstellt Gemini aus diesen Angaben eine Lösung für die Aufgabe. Die Lösung wird mit der Aufgabe gespeichert und ist für alle Mitglieder der Gruppe sichtbar.",
             "Bei „Dateien hochladen“ erhält Gemini die ausgewählten Bilder, PDFs und Word-, PowerPoint- oder Excel-Dateien, ihre Namen, die Fächer und Kurse der Gruppe, die letzten Notizthemen und das aktuelle Datum. Gemini schlägt einen Auftrag, eine Prüfung oder eine Notiz vor und ergänzt Angaben wie Titel, Fach, Thema oder Abgabedatum. Beschreibung und Notiztext bleiben leer. Das Mitglied prüft den Entwurf, bevor es die Aufgabe oder Notiz erstellt.",
-            "Beim Schreiben einer Ankündigung geht der Entwurf an Gemini, um vorzuschlagen, sie als wichtig zu markieren oder als Stundenplanänderung einzutragen.",
+            "Beim Schreiben einer Ankündigung geht der Entwurf an Gemini, um vorzuschlagen, sie als wichtig zu markieren. Klingt er nach einer Änderung am Stundenplan, erhält Gemini auch den Stundenplan der Gruppe mit Kursen, Räumen, Änderungen und freien Tagen sowie die Kurse, die du belegst, und schlägt die passende Planänderung vor.",
             "Wer den Stundenplan einer Gruppe verwaltet, kann ein Foto des Stundenplans hochladen; Gemini liest daraus die Stunden aus."
           ],
           "outro": [

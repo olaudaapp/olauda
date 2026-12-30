@@ -71,6 +71,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Whether an announcement would do better as a change of the schedule or as an
+         *     important one, asked before it is published.
+         */
         post: operations["suggest_announcement"];
         delete?: never;
         options?: never;
@@ -377,8 +381,8 @@ export interface paths {
         head?: never;
         /**
          * The group's profile (name, picture), configuration (type, Dalton, AI
-         *     processing, region, how long tasks are kept) and school days need separate
-         *     permissions.
+         *     processing, region, exam limit, how long tasks are kept) and school days
+         *     need separate permissions.
          */
         patch: operations["update_group_settings"];
         trace?: never;
@@ -725,8 +729,8 @@ export interface paths {
          * Refused with `DUPLICATE_ITEM` while a matching task exists for the same
          *     subject and day (same type for assignments; any exam for exams), unless
          *     `confirmDuplicate` is set. A written exam is refused with `EXAM_CONFLICT`
-         *     while another one on that day could fall on the same students, unless
-         *     `confirmExamConflict` is set.
+         *     if it could give the same students more of them on that day than the group
+         *     allows, unless `confirmExamConflict` is set.
          */
         post: operations["create_item"];
         delete?: never;
@@ -2289,6 +2293,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/school-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the school law says in a region, which decides what a group there is
+         *     offered and starts out with.
+         */
+        get: operations["get_school_rules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/calendar/{file}": {
         parameters: {
             query?: never;
@@ -3373,12 +3397,19 @@ export interface components {
             createdAt: string;
             read: boolean;
         };
+        /**
+         * @description What could be done with an announcement before it is published. At most one
+         *     of the suggestions is made at a time.
+         */
         AnnouncementSuggestionDto: {
             /** @description Whether the announcement sounds urgent enough to mark as important. */
             suggestImportant: boolean;
+            scheduleChanges?: components["schemas"]["SuggestedScheduleChangesDto"] | null;
             /**
-             * @description Whether the announcement describes a weekday lesson cancellation or room
-             *     change that can be recorded in the schedule instead.
+             * @description Whether there are `scheduleChanges` that make the announcement
+             *     unnecessary. Native apps from before the changes themselves were
+             *     suggested open the schedule then; drop it once no served version
+             *     predates `scheduleChanges`.
              */
             suggestScheduleChange: boolean;
         };
@@ -3559,6 +3590,20 @@ export interface components {
             name: string;
             courseType?: components["schemas"]["CourseType"] | null;
         };
+        /**
+         * @description What the two levels of the courses that lead to the Abitur are called.
+         * @enum {string}
+         */
+        CourseLevels: "kurs" | "fach" | "anforderungsniveau";
+        /** @description What the kinds of courses are called that lead to the Abitur. */
+        CourseNames: {
+            levels: components["schemas"]["CourseLevels"];
+            /**
+             * @description Whether what is beside the two levels is a Zusatzkurs (ZK). Elsewhere
+             *     such courses have no name in common.
+             */
+            hasZusatzkurse: boolean;
+        };
         /** @description A course the user takes, with the subject it belongs to. */
         CourseSelectionDto: {
             /** Format: uuid */
@@ -3594,6 +3639,11 @@ export interface components {
             groupType?: components["schemas"]["GroupType"];
             daltonEnabled?: boolean;
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
+            /**
+             * @description Whether to limit how many written exams a student has on one day. Left
+             *     out, the school law of the group's region decides, now and later.
+             */
+            limitsExams?: boolean | null;
         };
         CreateItemDto: {
             category: components["schemas"]["ItemCategory"];
@@ -3612,8 +3662,8 @@ export interface components {
             /** @description Creates the task even though one for the same subject and day exists. */
             confirmDuplicate?: boolean;
             /**
-             * @description Creates the written exam even though another one on the same day could
-             *     fall on the same students.
+             * @description Creates the written exam even though the same students could then have
+             *     more of them on the day than the group allows.
              */
             confirmExamConflict?: boolean;
         };
@@ -3881,6 +3931,11 @@ export interface components {
             fields?: string[] | null;
             duplicate?: components["schemas"]["ItemDto"] | null;
             conflict?: components["schemas"]["ItemDto"] | null;
+            /**
+             * @description The written exams besides `conflict`, where the group allows several
+             *     a day.
+             */
+            otherConflicts?: components["schemas"]["ItemDto"][] | null;
         };
         /**
          * @description Every reason a client may tell apart and act on.
@@ -3966,6 +4021,22 @@ export interface components {
          * @enum {string}
          */
         EventSource: "security" | "activity";
+        /**
+         * @description The most written exams a student may write on one day; `None` where no law
+         *     limits them.
+         */
+        ExamsPerDay: {
+            /**
+             * Format: int16
+             * @description For a single class, whatever its grade.
+             */
+            regular?: number | null;
+            /**
+             * Format: int16
+             * @description For a year of the upper school that leads to the Abitur.
+             */
+            abitur?: number | null;
+        };
         FileContentDto: (components["schemas"]["ImageDto"] & {
             /** @enum {string} */
             kind: "image";
@@ -4152,6 +4223,14 @@ export interface components {
              *     it, files are stored as they are and no AI feature works in the group.
              */
             aiProcessing: boolean;
+            /** @description What the courses of an Abitur group are called where its school is. */
+            courseNames: components["schemas"]["CourseNames"];
+            /**
+             * Format: int16
+             * @description How many written exams a student has on one day at most, so that one
+             *     more is asked about; `null` if the group doesn't limit them.
+             */
+            examLimit?: number | null;
             /** @description For how long the group keeps its tasks and schedule changes. */
             keptDays: components["schemas"]["KeptDays"];
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
@@ -5229,6 +5308,16 @@ export interface components {
          *     always at least one.
          */
         SchoolDays: number[];
+        /** @description What the school law of a region says. */
+        SchoolRules: {
+            /**
+             * @description Whether the upper school leads to the Abitur, in courses that take the
+             *     place of the classes.
+             */
+            hasAbitur: boolean;
+            courseNames: components["schemas"]["CourseNames"];
+            examsPerDay: components["schemas"]["ExamsPerDay"];
+        };
         /** @description Authenticator app (TOTP) and passkeys, each on its own or both. */
         SecondFactorBreakdown: {
             /** Format: int64 */
@@ -5522,6 +5611,38 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        /** @description What an announcement changes about one lesson in one week. */
+        SuggestedLessonChangeDto: {
+            /**
+             * @description The lesson as scheduled, with the course the change is for if it is not
+             *     for all of them.
+             */
+            lesson: components["schemas"]["LessonDto"];
+            /**
+             * Format: date
+             * @description The day the lesson is on once it is changed.
+             */
+            date: string;
+            change?: components["schemas"]["ScheduleSubDto"] | null;
+            /**
+             * Format: uuid
+             * @description The change the lesson already has that week, which `change` replaces.
+             */
+            currentChangeId?: string | null;
+        };
+        /** @description Changes of the schedule, each ready to be saved as it is. */
+        SuggestedScheduleChangesDto: {
+            /** @description In the order the lessons take place. */
+            lessons: components["schemas"]["SuggestedLessonChangeDto"][];
+            daysOff: components["schemas"]["SaveDayOffDto"][];
+            shortDays: components["schemas"]["SaveShortDaysDto"][];
+            /**
+             * @description Whether they say all there is to know, so that the announcement is not
+             *     needed anymore. A changed lesson notifies those who have it; a day off
+             *     or a short day does not, so these never take its place.
+             */
+            replacesAnnouncement: boolean;
+        };
         /** @description What home suggests to the member just now. */
         SuggestionsDto: {
             homeworkQuestion?: components["schemas"]["HomeworkQuestionDto"] | null;
@@ -5747,6 +5868,11 @@ export interface components {
             groupType?: components["schemas"]["GroupType"] | null;
             daltonEnabled?: boolean | null;
             aiProcessing?: boolean | null;
+            /**
+             * @description Whether to limit how many written exams a student has on one day,
+             *     whatever the school law of the group's region says.
+             */
+            limitsExams?: boolean | null;
             keptDays?: components["schemas"]["KeptDays"] | null;
             schoolDays?: components["schemas"]["SchoolDays"] | null;
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
@@ -6056,6 +6182,8 @@ export type ConnectedAgentListDto = components['schemas']['ConnectedAgentListDto
 export type ConnectionPoolDto = components['schemas']['ConnectionPoolDto'];
 export type ConversionDto = components['schemas']['ConversionDto'];
 export type CourseDto = components['schemas']['CourseDto'];
+export type CourseLevels = components['schemas']['CourseLevels'];
+export type CourseNames = components['schemas']['CourseNames'];
 export type CourseSelectionDto = components['schemas']['CourseSelectionDto'];
 export type CourseSetup = components['schemas']['CourseSetup'];
 export type CourseType = components['schemas']['CourseType'];
@@ -6095,6 +6223,7 @@ export type Event = components['schemas']['Event'];
 export type EventLogEntryDto = components['schemas']['EventLogEntryDto'];
 export type EventLogPage = components['schemas']['EventLogPage'];
 export type EventSource = components['schemas']['EventSource'];
+export type ExamsPerDay = components['schemas']['ExamsPerDay'];
 export type FileContentDto = components['schemas']['FileContentDto'];
 export type FileDraftDto = components['schemas']['FileDraftDto'];
 export type FileDraftKind = components['schemas']['FileDraftKind'];
@@ -6208,6 +6337,7 @@ export type SchedulePreferencesDto = components['schemas']['SchedulePreferencesD
 export type ScheduleSubDto = components['schemas']['ScheduleSubDto'];
 export type ScheduleTimesDto = components['schemas']['ScheduleTimesDto'];
 export type SchoolDays = components['schemas']['SchoolDays'];
+export type SchoolRules = components['schemas']['SchoolRules'];
 export type SecondFactorBreakdown = components['schemas']['SecondFactorBreakdown'];
 export type SecurityAnomaliesDto = components['schemas']['SecurityAnomaliesDto'];
 export type ServerCapabilities = components['schemas']['ServerCapabilities'];
@@ -6233,6 +6363,8 @@ export type StatsDto = components['schemas']['StatsDto'];
 export type SubjectCategory = components['schemas']['SubjectCategory'];
 export type SubjectDto = components['schemas']['SubjectDto'];
 export type SubstitutionDto = components['schemas']['SubstitutionDto'];
+export type SuggestedLessonChangeDto = components['schemas']['SuggestedLessonChangeDto'];
+export type SuggestedScheduleChangesDto = components['schemas']['SuggestedScheduleChangesDto'];
 export type SuggestionsDto = components['schemas']['SuggestionsDto'];
 export type SuspiciousNetworkDto = components['schemas']['SuspiciousNetworkDto'];
 export type SystemAnnouncementDto = components['schemas']['SystemAnnouncementDto'];
@@ -11019,6 +11151,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DetectedHolidayRegionDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_school_rules: {
+        parameters: {
+            query?: {
+                country?: string;
+                subdivision?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolRules"];
                 };
             };
             /** @description The request failed */

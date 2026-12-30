@@ -96,25 +96,21 @@
     "general": {
       "title": "Général"
     },
-    "type": {
-      "title": "Type de groupe",
-      "label": "Type",
-      "description": "Détermine comment fonctionnent les matières et l’emploi du temps.",
-      "options": {
-        "regular": {
-          "value": "Standard",
-          "description": "Matières simples et emploi du temps pour une seule classe qui suit les cours ensemble"
-        },
-        "abitur": {
-          "value": "Abitur",
-          "description": "Lycée, cours et emplois du temps pour toute une promotion"
-        }
+    "abitur": {
+      "label": "Groupe Abitur",
+      "description": "Pour toute une promotion de lycée où chacun choisit ses propres cours.",
+      "confirm_turn_on": {
+        "title": "Activer le groupe Abitur ?",
+        "description": "Chaque matière fonctionne par cours, et chaque cours reçoit le type {basic} ou {advanced}. Les matières et heures de cours existantes restent telles quelles jusqu’à ce que tu les modifies."
       },
-      "confirm_change": {
-        "title": "Changer le type de groupe ?",
-        "description_regular": "Les heures de cours conservent leur cours, mais les nouvelles matières utilisent de nouveau les catégories obligatoire, à option et complémentaire, et les cours perdent leur type GK, LK ou ZK. Les matières existantes gardent leur catégorie jusqu’à ce que tu les modifies.",
-        "description_abitur": "Chaque matière fonctionne par cours, et chaque cours reçoit le type GK ou LK, ou ZK pour une matière complémentaire. Les matières et heures de cours existantes restent telles quelles jusqu’à ce que tu les modifies."
+      "confirm_turn_off": {
+        "title": "Désactiver le groupe Abitur ?",
+        "description": "Les heures de cours conservent leur cours, mais les nouvelles matières utilisent de nouveau les catégories obligatoire, à option et complémentaire, et les cours perdent leur type. Les matières existantes gardent leur catégorie jusqu’à ce que tu les modifies."
       }
+    },
+    "exam_limit": {
+      "label": "Un seul examen écrit par jour | Deux examens écrits par jour au maximum",
+      "description": "Demande confirmation avant d’ajouter un autre examen écrit le même jour."
     },
     "region": {
       "title": "Région",
@@ -381,7 +377,8 @@
     "leave": "Impossible de quitter le groupe.",
     "delete": "Impossible de supprimer le groupe.",
     "save_name": "Impossible d’enregistrer le nom du groupe.",
-    "save_type": "Impossible de changer le type de groupe.",
+    "save_abitur": "Impossible de modifier le paramètre Abitur.",
+    "save_exam_limit": "Impossible de modifier le paramètre des examens écrits.",
     "save_dalton": "Impossible de modifier le paramètre Dalton.",
     "save_ai_processing": "Impossible de modifier le paramètre de traitement par l’IA.",
     "save_kept_days": "Impossible de modifier le réglage des anciennes tâches.",

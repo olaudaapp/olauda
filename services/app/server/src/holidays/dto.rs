@@ -147,6 +147,15 @@ impl From<&HolidayRegion> for HolidayRegionDto {
     }
 }
 
+/// Where a group's school is, as in `HolidayRegionDto`. Without a country, it
+/// is taken to be where Olauda started.
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct SchoolRulesQuery {
+    pub country: Option<String>,
+    pub subdivision: Option<String>,
+}
+
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct HolidaysQuery {
@@ -205,7 +214,7 @@ pub struct RegionHolidayDto {
     pub applies: bool,
 }
 
-#[derive(Debug, Deserialize, ToSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveDayOffDto {
     pub name: String,

@@ -10,6 +10,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_countries))
         .routes(routes!(get_areas))
         .routes(routes!(detect_region))
+        .routes(routes!(get_school_rules))
 }
 
 /// Mounted under `/groups/{group_id}` behind the tenant middleware.

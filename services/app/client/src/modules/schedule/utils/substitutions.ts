@@ -1,5 +1,6 @@
 import type {
   Lesson,
+  LessonChange,
   Schedule,
   ScheduleSubject,
   Substitution,
@@ -12,7 +13,7 @@ const isSet = <T>(value: T | null | undefined | ''): value is T =>
   value !== null && value !== undefined && value !== '';
 
 /** The lesson as its change turns it out, keeping the original to compare. */
-function applySubstitution(original: Lesson, sub: Substitution): Lesson {
+export function changedLesson(original: Lesson, sub: LessonChange): Lesson {
   const merged: Lesson = { ...original, _original: original };
   if (isSet(sub.day)) merged.day = sub.day;
   if (isSet(sub.slot)) merged.slot = sub.slot;
@@ -32,7 +33,7 @@ export function changedGroupLesson(
   change: Substitution,
   subjects: readonly ScheduleSubject[],
 ): Lesson {
-  const changed = applySubstitution(original, change);
+  const changed = changedLesson(original, change);
   if (change.courseId && !original.courseId) {
     const subject = findLessonSubject(original, subjects);
     changed.courseId = change.courseId;
@@ -91,7 +92,7 @@ export function lessonsOfWeek(
       const applies =
         sub && (!sub.courseId || sub.courseId === original.courseId);
       return applies
-        ? applySubstitution(original, sub)
+        ? changedLesson(original, sub)
         : { ...original, _original: original };
     });
 }

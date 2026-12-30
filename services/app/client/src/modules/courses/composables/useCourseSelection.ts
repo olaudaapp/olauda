@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type { CourseSelectionDto, CourseSetup } from '@/api/schema';
 import { courseSelectionFor, type Subject } from '@/modules/courses/types';
+import { useCourseTypeNames } from './useCourseTypeNames';
 import { useGroupSubjects } from './useGroupSubjects';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -14,7 +15,6 @@ import {
 } from '@/modules/courses/utils/courseSelections';
 import {
   courseLabel,
-  courseTypeHint,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
 import type { UnitOption } from '@/common/components/BaseSelect.vue';
@@ -34,6 +34,7 @@ export function useCourseSelection(groupId: string) {
   const userStore = useUserStore();
   const queryClient = useQueryClient();
   const { setCourseSetup } = useGroups();
+  const { typeHint } = useCourseTypeNames(groupId);
 
   const selections = reactive<Record<string, string>>({});
   const picked: Record<string, string> = {};
@@ -68,7 +69,7 @@ export function useCourseSelection(groupId: string) {
     const options = subject.courses.map((course): UnitOption => ({
       label: courseLabel(course.name, t, te),
       value: course.id,
-      hint: courseTypeHint(course.courseType, t, te),
+      hint: typeHint(course.courseType),
     }));
     if (courseSelectionFor(subject.category) === 'optional') {
       options.unshift({ label: t('courses.course.none'), value: NO_COURSE });

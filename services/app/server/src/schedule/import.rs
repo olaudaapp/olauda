@@ -16,6 +16,7 @@ use crate::{
         gemini::{Gemini, InputContent},
         group_type::{CourseType, GroupType, SubjectCategory, resolve_course_type},
         names::{COURSE_NAME_MAX_CHARS, DisplayName, SUBJECT_NAME_MAX_CHARS},
+        school_rules::CourseLevels,
         school_week::{AbWeek, is_weekday},
     },
     error::{AppError, AppResult},
@@ -94,6 +95,21 @@ Every student puts their own timetable together from courses, so every line of a
 - category `mandatory`: only what every single student has to take, which is german, math and pe. Nobody can finish choosing courses without one course of every mandatory subject.
 - category `optional`: every other subject, also if many take it.
 - category `zk`: Zusatzkurse. They are a subject of their own, such as "Geschichte Zusatzkurs", since a subject of another category has no `zk` courses."#;
+
+/// For the states that call the levels something else than the rules above do.
+const fn level_names_rule(levels: CourseLevels) -> &'static str {
+    match levels {
+        CourseLevels::Kurs => "",
+        CourseLevels::Fach => {
+            r#"
+- This school calls the types differently: `lk` is a Leistungsfach (LF, L), `gk` a Basisfach (BF, B)."#
+        }
+        CourseLevels::Anforderungsniveau => {
+            r#"
+- This school calls the types differently: `lk` is erhöhtes Anforderungsniveau (eA, eAN), `gk` grundlegendes Anforderungsniveau (gA, gAN)."#
+        }
+    }
+}
 
 /// The model's answer. Periods, lessons and courses are lines with a `|`
 /// between their parts: as objects they took three times the tokens, and the
@@ -292,6 +308,7 @@ pub async fn extract_raw_from_image(
     gemini: &Gemini,
     image: &NormalizedImage,
     group_type: GroupType,
+    levels: CourseLevels,
     dalton_enabled: bool,
     subjects: &[SubjectDto],
 ) -> AppResult<RawScheduleImport> {
@@ -301,7 +318,7 @@ pub async fn extract_raw_from_image(
                 InputContent::image(&image.bytes, image.encoding.mime_type()),
                 InputContent::text(request_text(subjects)),
             ],
-            &system_instruction(group_type, dalton_enabled),
+            &system_instruction(group_type, levels, dalton_enabled),
             "low",
             response_schema(),
         )
@@ -312,13 +329,13 @@ pub async fn extract_raw_from_image(
         })
 }
 
-fn system_instruction(group_type: GroupType, dalton_enabled: bool) -> String {
-    let group_rules = match group_type {
-        GroupType::Regular => SCHOOL_CLASS_RULES,
-        GroupType::Abitur => YEAR_GROUP_RULES,
+fn system_instruction(group_type: GroupType, levels: CourseLevels, dalton_enabled: bool) -> String {
+    let (group_rules, level_names) = match group_type {
+        GroupType::Regular => (SCHOOL_CLASS_RULES, ""),
+        GroupType::Abitur => (YEAR_GROUP_RULES, level_names_rule(levels)),
     };
     let dalton_rule = if dalton_enabled { DALTON_RULE } else { "" };
-    format!("{READING_RULES}\n\n{ANSWER_RULES}{dalton_rule}\n\n{group_rules}")
+    format!("{READING_RULES}\n\n{ANSWER_RULES}{dalton_rule}\n\n{group_rules}{level_names}")
 }
 
 fn request_text(subjects: &[SubjectDto]) -> String {

@@ -49,8 +49,8 @@ pub struct CreateItemDto {
     /// Creates the task even though one for the same subject and day exists.
     #[serde(default)]
     pub confirm_duplicate: bool,
-    /// Creates the written exam even though another one on the same day could
-    /// fall on the same students.
+    /// Creates the written exam even though the same students could then have
+    /// more of them on the day than the group allows.
     #[serde(default)]
     pub confirm_exam_conflict: bool,
 }

@@ -119,7 +119,7 @@
             "When a task is created or changed, its subject, course, type, title, description, note, the names of its attachments and the attached images and files are sent to Gemini to determine whether the task can be solved automatically.",
             "At a group member's request, Gemini writes a solution to the task from these details. The solution is stored with the task and is visible to all members of the group.",
             "When a member uses Upload Files, Gemini receives the selected images, PDFs and Word, PowerPoint or Excel files, their names, the group’s subjects and courses, recent note topics and the current date. Gemini suggests an assignment, exam or note and fills in details such as the title, subject, topic or due date. It leaves the description and note text blank. The member reviews the draft before creating the task or note.",
-            "While an announcement is being written, the draft is sent to Gemini to suggest marking it as important or entering it as a schedule change.",
+            "While an announcement is being written, the draft is sent to Gemini to suggest marking it as important. If it sounds like a change to the schedule, Gemini also receives the group’s schedule with its courses, rooms, changes and days off, and the courses you take, and suggests the matching schedule change.",
             "Whoever manages a group's schedule can upload a photo of the timetable; Gemini reads the lessons from it."
           ],
           "outro": [

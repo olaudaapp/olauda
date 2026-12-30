@@ -119,7 +119,7 @@
             "Al crear o modificar una tarea se envían materia, curso, tipo, título, descripción, observación, nombres de adjuntos, imágenes y archivos adjuntos para determinar si puede resolverse automáticamente.",
             "A petición de un miembro, Gemini redacta una solución con estos datos. Se guarda junto a la tarea y todo el grupo puede verla.",
             "Al elegir “Subir archivos”, Gemini recibe las imágenes, los PDF y los archivos de Word, PowerPoint o Excel que selecciones, sus nombres, las materias y los cursos del grupo, los temas recientes de los apuntes y la fecha actual. Gemini sugiere un trabajo, un examen o un apunte y completa datos como el título, la materia, el tema o la fecha de entrega. La descripción y el texto del apunte quedan en blanco. Revisas el borrador antes de crear la tarea o el apunte.",
-            "Mientras redactas un anuncio, se envía el borrador a Gemini para que sugiera marcarlo como importante o registrarlo como cambio de horario.",
+            "Mientras redactas un anuncio, se envía el borrador a Gemini para que sugiera marcarlo como importante. Si parece un cambio en el horario, Gemini también recibe el horario del grupo con sus cursos, salones, cambios y días libres, además de los cursos que llevas, y sugiere el cambio de horario correspondiente.",
             "Quien administra el horario puede subir una foto para que Gemini lea las clases."
           ],
           "outro": [

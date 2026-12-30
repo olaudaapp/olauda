@@ -60,8 +60,6 @@ export type BannedMember = BannedMemberDto;
  */
 export type GroupType = ApiGroupType;
 
-export const GROUP_TYPES: readonly GroupType[] = ['regular', 'abitur'] as const;
-
 /**
  * Where a group's school is, as OpenHolidays names it. The schedule leaves out
  * the public and school holidays there.

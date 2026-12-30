@@ -36,7 +36,8 @@ const router = useRouter();
 const groupId = useGroupPageId();
 const library = useNoteLibrary(groupId);
 const { canCreate } = useNotePermissions(groupId);
-const { shelfTitle, shelfLevel, shelfCourseName, shelfName } = useShelfLabels();
+const { shelfTitle, shelfLevel, shelfCourseName, shelfName } =
+  useShelfLabels(groupId);
 const noteFormModal = useNoteFormModal();
 
 // Kept alive behind an opened note, the page follows the route only while

@@ -73,7 +73,7 @@ export function bestMatch(prompt) {
 }
 
 const SCHEDULE_CHANGE =
-  /\b(f[äa]llt aus|entf[äa]llt|ausfall|raum|raumwechsel|cancelled|room|annulé|salle|cancelad|aula)\b/i;
+  /(f[äa]llt|entf[äa]llt|ausfall|raum|\bfrei\b|kurzstunden|\d\. stunde|findet|cancel|room|no school|annulé|salle|aula)/i;
 const URGENT =
   /(!{2,}|\b(heute|morgen|sofort|wichtig|dringend|unbedingt|today|tomorrow|urgent|important)\b)/i;
 const NOT_WRITTEN =
@@ -100,7 +100,7 @@ function decide(id, { text, input, mode }) {
       return noul(match && match.score >= 0.6 ? 0.93 : 0.08);
     case 'sql_match_is_duplicate':
       return noul(match && match.score >= 0.3 ? 0.9 : 0.1);
-    case 'supported_schedule_change':
+    case 'changes_schedule':
       return noul(SCHEDULE_CHANGE.test(text) ? 0.95 : 0.04);
     case 'should_be_important':
       return noul(URGENT.test(text) ? 0.91 : 0.12);
@@ -112,6 +112,109 @@ function decide(id, { text, input, mode }) {
     default:
       return noul(0.5);
   }
+}
+
+/** Subjects whose German name does not start like their key. */
+const SUBJECT_KEYS = {
+  deutsch: 'german',
+  englisch: 'english',
+  sport: 'pe',
+  physik: 'physics',
+  chemie: 'chemistry',
+  geschichte: 'history',
+  kunst: 'art',
+};
+const WEEKDAYS = [
+  'sonntag',
+  'montag',
+  'dienstag',
+  'mittwoch',
+  'donnerstag',
+  'freitag',
+  'samstag',
+];
+
+/** The announcement, and the lessons and days of the schedule it comes with. */
+function parseAnnouncement(prompt) {
+  const subjects = new Map(
+    [...prompt.matchAll(/^(l\d+) \| [^|]* \| [^|]* \| ([^|]*) \|/gm)].map(
+      ([, key, subject]) => [key, subject.toLowerCase()],
+    ),
+  );
+  const days = [
+    ...prompt.matchAll(
+      /^(\d{4}-\d\d-\d\d) \w+(?:, (today|tomorrow))?.*?: (.*)$/gm,
+    ),
+  ].map(([, date, nearness, lessons]) => ({
+    date,
+    nearness,
+    lessons: [...lessons.matchAll(/\b(l\d+)( \(cancelled\))?/g)].map(
+      ([, key, cancelled]) => ({
+        key,
+        subject: subjects.get(key) ?? '',
+        isCancelled: !!cancelled,
+      }),
+    ),
+  }));
+  const text = JSON.parse(/^# Announcement\n(".*")$/m.exec(prompt)[1]);
+  return { text, days };
+}
+
+/**
+ * What an announcement changes about the schedule it comes with: a subject's
+ * lessons of one day, or the whole day.
+ */
+export function readAnnouncement(prompt) {
+  const { text, days } = parseAnnouncement(prompt);
+  const said = text.toLowerCase();
+  const spoken = said.split(/[^\p{L}]+/u);
+  const names = spoken
+    .map((word) => SUBJECT_KEYS[word] ?? word)
+    .filter((name) => name.length > 1);
+  const isAfterAll = /findet.*statt/.test(said);
+  const isWholeDay = /\bfrei\b|kurzstunden|\d\. stunde/.test(said);
+  const isMeant = ({ subject, isCancelled }) =>
+    isWholeDay ||
+    (isCancelled === isAfterAll &&
+      names.some((name) => subject.startsWith(name.slice(0, 4))));
+
+  const weekday = WEEKDAYS.findIndex((name) => spoken.includes(name));
+  const day = days
+    .filter(({ date, nearness }) => {
+      if (spoken.includes('heute')) return nearness === 'today';
+      if (spoken.includes('morgen')) return nearness === 'tomorrow';
+      return weekday < 0 || new Date(`${date}T12:00`).getDay() === weekday;
+    })
+    .find(({ lessons }) => lessons.some(isMeant));
+
+  const answer = {
+    lessons: [],
+    free_periods: [],
+    days_off: [],
+    says_more: /mitbring|bringt|denkt|treff/.test(said),
+  };
+  if (!day) return answer;
+
+  const { date } = day;
+  const wholeDay = { first_day: date, last_day: date };
+  if (/kurzstunden/.test(said)) return { ...answer, short_days: [wholeDay] };
+  const lastPeriod = /(\d+)\. stunde/.exec(said)?.[1];
+  if (lastPeriod) {
+    const from = Number(lastPeriod) + 1;
+    return { ...answer, free_periods: [{ date, from, until: null }] };
+  }
+  if (isWholeDay) {
+    return { ...answer, days_off: [{ ...wholeDay, name: 'Studientag' }] };
+  }
+  const room = /raum (\w+)/i.exec(text)?.[1] ?? null;
+  const change = room ? 'different' : 'cancelled';
+  const what = isAfterAll ? 'as_scheduled' : change;
+  return {
+    ...answer,
+    lessons: day.lessons
+      .filter(isMeant)
+      .map(({ key }) => ({ date, lesson: key, course: null, what, room })),
+  };
 }
 
 const SOLUTIONS = {
@@ -256,6 +359,14 @@ function draftFiles(prompt, input, properties) {
   };
 }
 
+function answerTo(text, body, properties, mode) {
+  if ('free_periods' in properties) return readAnnouncement(text);
+  if ('periods' in properties) {
+    return readTimetable(pickTimetable(body.system_instruction, mode));
+  }
+  return draftFiles(text, body.input, properties);
+}
+
 async function forward(request, response, url, path, key) {
   const upstream = await fetch(`${REAL}${path}${url.search}`, {
     method: request.method,
@@ -301,10 +412,7 @@ export async function handle({ request, response, url, path, mode, realKeys }) {
   // As long as the real one takes, so progress states can be seen.
   await sleep(2_500);
   const properties = body.response_format.schema.properties;
-  const answer =
-    'lessons' in properties
-      ? readTimetable(pickTimetable(body.system_instruction, mode))
-      : draftFiles(text, body.input, properties);
+  const answer = answerTo(text, body, properties, mode);
   return sendJson(response, 200, {
     steps: [
       {

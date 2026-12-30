@@ -19,8 +19,10 @@
     "acknowledge": "Anladım",
     "dismiss_all": "Tümünü gizle",
     "mark_important": "Önemli işaretle",
-    "open_schedule": "Programı aç",
-    "publish_anyway": "Yine de yayınla"
+    "add_changes": "Ekle",
+    "add_changes_and_publish": "Ekle ve yayınla",
+    "publish_anyway": "Yine de yayınla",
+    "publish_only": "Yalnızca yayınla"
   },
   "errors": {
     "text_missing": "Duyuruyu gir.",
@@ -29,12 +31,17 @@
     "load": "Duyurular yüklenemedi."
   },
   "success": {
-    "publish": "Duyuru yayınlandı."
+    "publish": "Duyuru yayınlandı.",
+    "add_changes": "Program değişikliği eklendi. | Program değişiklikleri eklendi."
   },
   "suggestions": {
-    "important_title": "Önemli olarak işaretlensin mi?",
-    "important": "Bu acil görünüyor. Kimsenin kaçırmaması için önemli olarak işaretle.",
-    "schedule_change_title": "Program değişikliği olarak eklensin mi?",
-    "schedule_change": "Bu bir ders iptali veya sınıf değişikliği gibi görünüyor. Bunun yerine program değişikliği olarak ekle."
+    "important": {
+      "title": "Önemli olarak işaretlensin mi?",
+      "description": "Bu acil görünüyor. Kimsenin kaçırmaması için önemli olarak işaretle."
+    },
+    "schedule_changes": {
+      "title_instead": "Bunun yerine program değişikliği olarak eklensin mi?",
+      "title_too": "Ders programına da eklensin mi?"
+    }
   }
 }

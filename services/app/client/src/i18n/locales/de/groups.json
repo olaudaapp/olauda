@@ -96,25 +96,21 @@
     "general": {
       "title": "Allgemein"
     },
-    "type": {
-      "title": "Gruppentyp",
-      "label": "Typ",
-      "description": "Bestimmt, wie Fächer und der Stundenplan funktionieren.",
-      "options": {
-        "regular": {
-          "value": "Standard",
-          "description": "Einfache Fächer und Stundenplan für eine Klasse mit gemeinsamem Unterricht"
-        },
-        "abitur": {
-          "value": "Abitur",
-          "description": "Oberstufe, Kurse und Stundenpläne für einen ganzen Jahrgang"
-        }
+    "abitur": {
+      "label": "Abiturgruppe",
+      "description": "Für einen ganzen Jahrgang der Oberstufe, in dem alle ihre eigenen Kurse wählen.",
+      "confirm_turn_on": {
+        "title": "Abiturgruppe einschalten?",
+        "description": "Jedes Fach wird kursbasiert, und jeder Kurs bekommt den Typ {basic} oder {advanced}. Bestehende Fächer und Stunden bleiben unverändert, bis du sie bearbeitest."
       },
-      "confirm_change": {
-        "title": "Gruppentyp ändern?",
-        "description_regular": "Stunden behalten ihren Kurs, aber neue Fächer nutzen wieder die Kategorien Pflicht-, Wahl- und Zusatzfach, und Kurse verlieren ihren Typ GK, LK oder ZK. Bestehende Fächer behalten ihre Kategorie, bis du sie bearbeitest.",
-        "description_abitur": "Jedes Fach wird kursbasiert, und jeder Kurs bekommt den Typ GK oder LK, unter einem Zusatzfach ZK. Bestehende Fächer und Stunden bleiben unverändert, bis du sie bearbeitest."
+      "confirm_turn_off": {
+        "title": "Abiturgruppe ausschalten?",
+        "description": "Stunden behalten ihren Kurs, aber neue Fächer nutzen wieder die Kategorien Pflicht-, Wahl- und Zusatzfach, und Kurse verlieren ihren Typ. Bestehende Fächer behalten ihre Kategorie, bis du sie bearbeitest."
       }
+    },
+    "exam_limit": {
+      "label": "Nur eine Klausur pro Tag | Höchstens zwei Klausuren pro Tag",
+      "description": "Fragt nach, bevor für denselben Tag eine weitere Klausur eingetragen wird."
     },
     "region": {
       "title": "Region",
@@ -381,7 +377,8 @@
     "leave": "Du konntest die Gruppe nicht verlassen.",
     "delete": "Die Gruppe konnte nicht gelöscht werden.",
     "save_name": "Der Gruppenname konnte nicht gespeichert werden.",
-    "save_type": "Der Gruppentyp konnte nicht geändert werden.",
+    "save_abitur": "Die Abitur-Einstellung konnte nicht geändert werden.",
+    "save_exam_limit": "Die Einstellung für Klausuren konnte nicht geändert werden.",
     "save_dalton": "Die Dalton-Einstellung konnte nicht geändert werden.",
     "save_ai_processing": "Die Einstellung zur KI-Verarbeitung konnte nicht geändert werden.",
     "save_kept_days": "Die Einstellung für ältere Aufgaben konnte nicht geändert werden.",

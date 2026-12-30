@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT g.id AS \"id!\", g.name AS \"name!\", g.owner_id AS \"owner_id!\",\n                      current.schedule_config AS \"schedule_config!\",\n                      school_days_from_today(g.id) AS \"school_days!\",\n                      kept_days_of(g.group_type, g.kept_days) AS \"kept_days!\",\n                      avatar.public_id AS \"avatar_public_id?\",\n                      g.permissions AS \"permissions!\",\n                      g.group_type AS \"group_type!: GroupType\", g.dalton_enabled AS \"dalton_enabled!\",\n                      g.ai_processing AS \"ai_processing!\", g.holiday_country, g.holiday_subdivision,\n                      g.holiday_group, g.time_zone AS \"time_zone!\",\n                      $3::integer AS \"role_id!\",\n                      COALESCE(ur.done_course_setup, false) AS \"done_course_setup!\",\n                      COALESCE(ur.personalized, true) AS \"personalized!\",\n                      COALESCE(ur.notifications, true) AS \"notifications!\",\n                      g.banned_at IS NOT NULL AS \"banned!\",\n                      EXISTS (SELECT 1 FROM group_mutes m\n                              WHERE m.tenant_id = g.id AND m.user_id = $2) AS \"muted!\",\n                      ur.user_id IS NOT NULL AND EXISTS (\n                          SELECT 1 FROM courses c\n                          JOIN subjects s ON s.id = c.subject_id\n                          WHERE s.tenant_id = g.id AND s.category <> 'core'\n                      ) AS \"offers_course_choice!\"\n               FROM groups g\n               JOIN timetables current\n                   ON current.id = timetable_on(g.id, (now() AT TIME ZONE g.time_zone)::date)\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               LEFT JOIN user_roles ur ON ur.tenant_id = g.id AND ur.user_id = $2\n               WHERE g.id = $1",
+  "query": "SELECT g.id AS \"id!\", g.name AS \"name!\", g.owner_id AS \"owner_id!\",\n                      current.schedule_config AS \"schedule_config!\",\n                      school_days_from_today(g.id) AS \"school_days!\",\n                      kept_days_of(g.group_type, g.kept_days) AS \"kept_days!\",\n                      avatar.public_id AS \"avatar_public_id?\",\n                      g.permissions AS \"permissions!\",\n                      g.group_type AS \"group_type!: GroupType\", g.dalton_enabled AS \"dalton_enabled!\",\n                      g.ai_processing AS \"ai_processing!\", g.limits_exams, g.holiday_country, g.holiday_subdivision,\n                      g.holiday_group, g.time_zone AS \"time_zone!\",\n                      $3::integer AS \"role_id!\",\n                      COALESCE(ur.done_course_setup, false) AS \"done_course_setup!\",\n                      COALESCE(ur.personalized, true) AS \"personalized!\",\n                      COALESCE(ur.notifications, true) AS \"notifications!\",\n                      g.banned_at IS NOT NULL AS \"banned!\",\n                      EXISTS (SELECT 1 FROM group_mutes m\n                              WHERE m.tenant_id = g.id AND m.user_id = $2) AS \"muted!\",\n                      ur.user_id IS NOT NULL AND EXISTS (\n                          SELECT 1 FROM courses c\n                          JOIN subjects s ON s.id = c.subject_id\n                          WHERE s.tenant_id = g.id AND s.category <> 'core'\n                      ) AS \"offers_course_choice!\"\n               FROM groups g\n               JOIN timetables current\n                   ON current.id = timetable_on(g.id, (now() AT TIME ZONE g.time_zone)::date)\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               LEFT JOIN user_roles ur ON ur.tenant_id = g.id AND ur.user_id = $2\n               WHERE g.id = $1",
   "describe": {
     "columns": [
       {
@@ -116,6 +116,17 @@
       },
       {
         "ordinal": 11,
+        "name": "limits_exams",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "limits_exams"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
         "name": "holiday_country",
         "type_info": "Text",
         "origin": {
@@ -126,7 +137,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "holiday_subdivision",
         "type_info": "Text",
         "origin": {
@@ -137,7 +148,7 @@
         }
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "holiday_group",
         "type_info": "Text",
         "origin": {
@@ -148,7 +159,7 @@
         }
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "time_zone!",
         "type_info": "Text",
         "origin": {
@@ -159,43 +170,43 @@
         }
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "role_id!",
         "type_info": "Int4",
         "origin": "Expression"
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "done_course_setup!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "personalized!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 18,
+        "ordinal": 19,
         "name": "notifications!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 19,
+        "ordinal": 20,
         "name": "banned!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 20,
+        "ordinal": 21,
         "name": "muted!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 21,
+        "ordinal": 22,
         "name": "offers_course_choice!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -223,6 +234,7 @@
       true,
       true,
       true,
+      true,
       false,
       null,
       null,
@@ -233,5 +245,5 @@
       null
     ]
   },
-  "hash": "c2df27b84f09fd5e30033b4a0a00c0fe56e2289aba308cff6655763e7b7184ad"
+  "hash": "b275cf34cfed361d4367e616e44a1c59930174c9a3b968fa74413a0720075ea5"
 }

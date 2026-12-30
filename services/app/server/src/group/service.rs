@@ -13,6 +13,7 @@ use crate::{
         open_holidays::HolidayRegion,
         permission::{GroupPermissions, Standing},
         role::{MemberRole, Role},
+        school_rules::SchoolRules,
         school_week::SchoolDays,
     },
     error::{AppError, AppResult},
@@ -149,6 +150,8 @@ pub struct CreateGroupParams<'a> {
     pub group_type: GroupType,
     pub dalton_enabled: bool,
     pub holiday_region: Option<HolidayRegion>,
+    /// `None` leaves it to the school law of the region.
+    pub limits_exams: Option<bool>,
     pub client: &'a ClientInfo,
 }
 
@@ -165,6 +168,7 @@ struct GroupRow {
     group_type: GroupType,
     dalton_enabled: bool,
     ai_processing: bool,
+    limits_exams: Option<bool>,
     holiday_country: Option<String>,
     holiday_subdivision: Option<String>,
     holiday_group: Option<String>,
@@ -272,6 +276,7 @@ impl GroupService {
             group_type,
             dalton_enabled,
             holiday_region,
+            limits_exams,
             client,
         } = params;
 
@@ -283,8 +288,9 @@ impl GroupService {
 
         let group_id = sqlx::query_scalar!(
             r#"INSERT INTO groups (name, avatar_id, owner_id, group_type, dalton_enabled,
-                                  holiday_country, holiday_subdivision, holiday_group)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id"#,
+                                  holiday_country, holiday_subdivision, holiday_group,
+                                  limits_exams)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id"#,
             group_name.as_str(),
             avatar_id,
             user_id,
@@ -292,7 +298,8 @@ impl GroupService {
             dalton_enabled,
             holiday_region.as_ref().map(HolidayRegion::country),
             holiday_region.as_ref().and_then(HolidayRegion::subdivision),
-            holiday_region.as_ref().and_then(HolidayRegion::group)
+            holiday_region.as_ref().and_then(HolidayRegion::group),
+            limits_exams
         )
         .fetch_one(&mut *tx)
         .await?;
@@ -322,6 +329,7 @@ impl GroupService {
                 "groupType": group_type,
                 "daltonEnabled": dalton_enabled,
                 "holidayRegion": holiday_region.as_ref().map(HolidayRegionDto::from),
+                "limitsExams": limits_exams,
             }))
             .record(&mut *tx)
             .await?;
@@ -370,6 +378,12 @@ impl GroupService {
         let standing = Standing::resolve(role, has_owner_rights, group.muted);
         let permissions = GroupPermissions::from_json_with_defaults(&group.permissions);
         let effective_permissions = permissions.effective_permissions(standing);
+        let holiday_region = HolidayRegion::from_stored(
+            group.holiday_country,
+            group.holiday_subdivision,
+            group.holiday_group,
+        );
+        let rules = SchoolRules::of(holiday_region.as_ref());
 
         Ok(GroupSummaryDto {
             id: group.id,
@@ -386,13 +400,9 @@ impl GroupService {
             group_type: group.group_type,
             dalton_enabled: group.dalton_enabled,
             ai_processing: group.ai_processing,
-            holiday_region: HolidayRegion::from_stored(
-                group.holiday_country,
-                group.holiday_subdivision,
-                group.holiday_group,
-            )
-            .as_ref()
-            .map(HolidayRegionDto::from),
+            course_names: rules.course_names,
+            exam_limit: rules.exam_limit(group.group_type, group.limits_exams),
+            holiday_region: holiday_region.as_ref().map(HolidayRegionDto::from),
             time_zone: group.time_zone,
             effective_permissions,
             course_setup: CourseSetup::of(group.done_course_setup, group.offers_course_choice),
@@ -411,7 +421,8 @@ impl GroupService {
                       kept_days_of(g.group_type, g.kept_days) AS "kept_days!",
                       avatar.public_id AS "avatar_public_id?",
                       g.permissions, g.group_type AS "group_type: GroupType", g.dalton_enabled,
-                      g.ai_processing, g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
+                      g.ai_processing, g.limits_exams, g.holiday_country, g.holiday_subdivision,
+                      g.holiday_group, g.time_zone,
                       ur.role_id, ur.done_course_setup, ur.personalized, ur.notifications,
                       g.banned_at IS NOT NULL AS "banned!",
                       EXISTS (SELECT 1 FROM group_mutes m
@@ -445,7 +456,7 @@ impl GroupService {
                       avatar.public_id AS "avatar_public_id?",
                       g.permissions AS "permissions!",
                       g.group_type AS "group_type!: GroupType", g.dalton_enabled AS "dalton_enabled!",
-                      g.ai_processing AS "ai_processing!", g.holiday_country, g.holiday_subdivision,
+                      g.ai_processing AS "ai_processing!", g.limits_exams, g.holiday_country, g.holiday_subdivision,
                       g.holiday_group, g.time_zone AS "time_zone!",
                       $3::integer AS "role_id!",
                       COALESCE(ur.done_course_setup, false) AS "done_course_setup!",

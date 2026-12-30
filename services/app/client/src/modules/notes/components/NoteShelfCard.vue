@@ -14,7 +14,9 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const { shelfTitle, shelfLevel, shelfCourseName } = useShelfLabels();
+const { shelfTitle, shelfLevel, shelfCourseName } = useShelfLabels(
+  () => props.groupId,
+);
 
 /** What the card opens, so it counts the notes the member finds there. */
 const view = computed(() => openShelf(props.shelf));

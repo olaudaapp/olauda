@@ -1,5 +1,6 @@
 import type {
   CourseDto,
+  CourseNames,
   CourseType,
   SubjectCategory,
   SubjectDto,
@@ -17,17 +18,21 @@ export const SUBJECT_CATEGORIES: Record<GroupType, readonly SubjectCategory[]> =
 
 /**
  * GK, LK and ZK describe a single course, not the subject above it: one subject
- * can offer an LK and two GK courses at the same time.
+ * can offer an LK and two GK courses at the same time. Many states call them
+ * something else, which `CourseNames` tells.
  */
-export type { CourseType, SubjectCategory };
+export type { CourseNames, CourseType, SubjectCategory };
+
+/** The two levels an editor and a member choose from. */
+export type CourseLevelType = Exclude<CourseType, 'zk'>;
 
 /** ZK is missing on purpose — it follows from the subject category. */
-export const SELECTABLE_COURSE_TYPES: readonly CourseType[] = [
+export const SELECTABLE_COURSE_TYPES: readonly CourseLevelType[] = [
   'gk',
   'lk',
 ] as const;
 
-export const DEFAULT_COURSE_TYPE: CourseType = 'gk';
+export const DEFAULT_COURSE_TYPE: CourseLevelType = 'gk';
 
 /** The category whose courses are all Zusatzkurse. */
 export const ZUSATZKURS_CATEGORY: SubjectCategory = 'zk';

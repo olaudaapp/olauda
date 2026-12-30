@@ -119,9 +119,12 @@ pub enum AppError {
     #[error("A task like this one already exists.")]
     DuplicateItem(Box<ItemDto>),
 
-    /// Another written exam on that day could fall on the same students.
-    #[error("A written exam for the same students already exists on this day.")]
-    ExamConflict(Box<ItemDto>),
+    /// The written exams that already are as many as the group allows the same
+    /// students on that day.
+    #[error(
+        "The same students already have as many written exams on this day as the group allows."
+    )]
+    ExamConflict(Vec<ItemDto>),
 
     #[error("{0}")]
     NameTaken(String),
@@ -204,9 +207,13 @@ pub struct ErrorBody {
     /// The task a new one would duplicate.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duplicate: Option<Box<ItemDto>>,
-    /// The written exam a new one would share a day with.
+    /// The written exam that leaves no room for a new one on its day.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub conflict: Option<Box<ItemDto>>,
+    /// The written exams besides `conflict`, where the group allows several
+    /// a day.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub other_conflicts: Option<Vec<ItemDto>>,
 }
 
 impl ErrorBody {
@@ -220,6 +227,7 @@ impl ErrorBody {
             fields: None,
             duplicate: None,
             conflict: None,
+            other_conflicts: None,
         }
     }
 
@@ -322,13 +330,17 @@ impl IntoResponse for AppError {
                     ..ErrorBody::with_code(message, ErrorCode::DuplicateItem)
                 },
             ),
-            AppError::ExamConflict(item) => (
-                StatusCode::CONFLICT,
-                ErrorBody {
-                    conflict: Some(item),
-                    ..ErrorBody::with_code(message, ErrorCode::ExamConflict)
-                },
-            ),
+            AppError::ExamConflict(exams) => {
+                let mut exams = exams.into_iter();
+                (
+                    StatusCode::CONFLICT,
+                    ErrorBody {
+                        conflict: exams.next().map(Box::new),
+                        other_conflicts: Some(exams.collect()),
+                        ..ErrorBody::with_code(message, ErrorCode::ExamConflict)
+                    },
+                )
+            }
             AppError::NameTaken(_) => coded(StatusCode::CONFLICT, ErrorCode::NameTaken),
             AppError::Upstream { code, .. } => coded(StatusCode::BAD_GATEWAY, code),
             AppError::Internal(e) => {

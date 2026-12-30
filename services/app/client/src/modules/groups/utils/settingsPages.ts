@@ -72,12 +72,6 @@ export const GROUP_SETTINGS_PAGES: readonly GroupSettingsPage[] = [
   { tab: 'general', label: 'groups.settings.general.title', icon: Cog },
   {
     tab: 'general',
-    subTab: 'type',
-    label: 'groups.settings.type.title',
-    icon: GraduationCap,
-  },
-  {
-    tab: 'general',
     subTab: 'region',
     label: 'groups.settings.region.title',
     icon: Globe,

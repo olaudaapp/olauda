@@ -104,6 +104,7 @@
     "empty_upcoming": "Yaklaşan değişiklik yok",
     "past": "Geçmiş değişiklikler",
     "instead_of": "{original} yerine",
+    "as_planned": "Planlandığı gibi yapılıyor",
     "form": {
       "title": "Program değişikliği",
       "summary": "{day} günkü {room} dersliğindeki {subject} ders saati için",

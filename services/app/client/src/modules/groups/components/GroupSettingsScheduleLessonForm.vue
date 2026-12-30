@@ -5,6 +5,7 @@ import { Library, Plus, Trash2 } from '@lucide/vue';
 import type { RadioOption } from '@/common/components/BaseRadioGroup.vue';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { clamp } from '@/common/utils/clamp';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { EditableScheduleDraft } from '@/modules/groups/composables/useScheduleDraft';
 import type { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
@@ -30,10 +31,8 @@ import {
   DALTON_SUBJECT_KEY,
   SUBJECT_NAME_MAX_LENGTH,
 } from '@/modules/courses/types';
-import {
-  courseOptionLabel,
-  subjectLabel,
-} from '@/modules/courses/utils/subjectLabels';
+import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
+import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 
 // Dalton has no subject row and a new subject none yet, so the form tells them
 // apart by values no subject id can take.
@@ -64,6 +63,7 @@ const i18n = useI18n();
 const { t, locale } = i18n;
 const isMobile = useIsMobileViewport();
 const te = i18n.te.bind(i18n);
+const { optionLabel } = useCourseTypeNames(useGroupPageId());
 
 const { activeGroupDaltonEnabled, activeGroupType } = useGroups();
 const { schedulesCoursesIndividually, formatDayName } = useScheduleDisplay();
@@ -198,7 +198,7 @@ const courses = computed(() => {
 const courseOptions = computed(() => [
   { label: t('schedule.editor.fields.course.none'), value: '' },
   ...courses.value.map((course) => ({
-    label: courseOptionLabel(course, t, te),
+    label: optionLabel(course),
     value: course.id,
   })),
 ]);

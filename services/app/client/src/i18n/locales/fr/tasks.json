@@ -157,8 +157,8 @@
     "description_exam": "Il existe déjà un examen en {subject} le {date}. S’agit-il de la même tâche ?"
   },
   "confirm_exam_conflict": {
-    "title": "Deux examens écrits le même jour ?",
-    "description": "Il existe déjà un examen écrit en {subject} le {date}. On ne passe qu’un examen écrit par jour, donc l’une des dates est peut-être fausse."
+    "title": "Deux examens écrits le même jour ? | Trois examens écrits le même jour ?",
+    "description": "Il existe déjà un examen écrit en {subject} le {date}. Normalement, on n’en passe qu’un par jour, donc l’une des dates est peut-être fausse. | Il existe déjà des examens écrits en {subject} le {date}. Normalement, on en passe deux par jour au maximum, donc l’une des dates est peut-être fausse."
   },
   "confirm_delete": {
     "title": "Supprimer la tâche ?",

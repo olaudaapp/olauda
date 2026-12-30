@@ -8,6 +8,7 @@ use super::{
 };
 use crate::{
     common::{
+        client::ClientInfo,
         extractors::{TenantContext, ValidatedJson},
         path_params::IdPath,
         permission::Permission,
@@ -82,6 +83,8 @@ pub async fn create_announcement(
     Ok((StatusCode::CREATED, Json(announcement)))
 }
 
+/// Whether an announcement would do better as a change of the schedule or as an
+/// important one, asked before it is published.
 #[utoipa::path(
     post,
     path = "/admin/announcements/suggestions",
@@ -92,6 +95,7 @@ pub async fn create_announcement(
 pub async fn suggest_announcement(
     State(s): State<AppState>,
     tc: TenantContext,
+    client: ClientInfo,
     Json(dto): Json<AnnouncementSuggestionRequestDto>,
 ) -> AppResult<Json<AnnouncementSuggestionDto>> {
     tc.require(Permission::ManageAnnouncements)?;
@@ -103,15 +107,9 @@ pub async fn suggest_announcement(
         return Ok(Json(AnnouncementSuggestionDto::default()));
     }
 
-    let suggestion = suggestions::evaluate(
-        &s.gemini,
-        trimmed,
-        dto.important,
-        tc.can(Permission::ManageScheduleChanges),
-    )
-    .await;
-
-    Ok(Json(suggestion))
+    Ok(Json(
+        suggestions::suggest(&s, &tc, client.ip, trimmed, dto.important).await,
+    ))
 }
 
 #[utoipa::path(

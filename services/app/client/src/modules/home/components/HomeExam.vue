@@ -32,7 +32,7 @@ const { timeZoneOf } = useGroups();
 const { formatRelativeDay } = useRelativeDay();
 const openTasks = useOpenTasks();
 const library = useNoteLibrary(groupId);
-const { shelfName } = useShelfLabels();
+const { shelfName } = useShelfLabels(groupId);
 
 const exam = computed(() =>
   openTasks.value.find(({ id }) => id === props.examId),

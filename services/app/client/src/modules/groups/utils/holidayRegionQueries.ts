@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
+import type { HolidayRegion } from '@/modules/groups/types';
 
 // What OpenHolidays knows changes about once a year.
 const PLACES_STALE_MS = 24 * 60 * 60 * 1000;
@@ -10,6 +11,8 @@ const holidayRegionKeys = {
   areas: (country: string) =>
     [...holidayRegionKeys.all, 'areas', country] as const,
   detected: () => [...holidayRegionKeys.all, 'detected'] as const,
+  rules: (place: string | null) =>
+    [...holidayRegionKeys.all, 'rules', place] as const,
 };
 
 export const holidayCountriesQuery = () =>
@@ -27,6 +30,30 @@ export const holidayAreasQuery = (country: string) =>
       unwrap(
         api.GET('/holidays/countries/{country}/areas', {
           params: { path: { country } },
+          signal,
+        }),
+      ),
+    staleTime: PLACES_STALE_MS,
+  });
+
+/**
+ * What the school law says in a region; the server answers for Berlin while
+ * a group has not said where it is.
+ */
+export const schoolRulesQuery = (region: HolidayRegion | null) =>
+  queryOptions({
+    queryKey: holidayRegionKeys.rules(
+      region?.subdivision ?? region?.country ?? null,
+    ),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/school-rules', {
+          params: {
+            query: {
+              country: region?.country,
+              subdivision: region?.subdivision ?? undefined,
+            },
+          },
           signal,
         }),
       ),

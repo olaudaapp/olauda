@@ -96,25 +96,21 @@
     "general": {
       "title": "Genel"
     },
-    "type": {
-      "title": "Grup türü",
-      "label": "Tür",
-      "description": "Derslerin ve ders programının nasıl çalışacağını belirler.",
-      "options": {
-        "regular": {
-          "value": "Standart",
-          "description": "Birlikte ders gören tek bir sınıf için sade dersler ve ders programı"
-        },
-        "abitur": {
-          "value": "Abitur",
-          "description": "Lise son sınıflar, tüm bir dönem için kurslar ve ders programları"
-        }
+    "abitur": {
+      "label": "Abitur grubu",
+      "description": "Herkesin kendi kurslarını seçtiği, lisenin son sınıflarındaki tüm bir dönem için.",
+      "confirm_turn_on": {
+        "title": "Abitur grubu açılsın mı?",
+        "description": "Her ders kurs tabanlı olur ve her kurs {basic} veya {advanced} türünü alır. Mevcut dersler ve ders saatleri sen düzenleyene kadar olduğu gibi kalır."
       },
-      "confirm_change": {
-        "title": "Grup türü değiştirilsin mi?",
-        "description_regular": "Ders saatleri kurslarını korur ancak yeni dersler yine zorunlu, seçmeli ve ek ders kategorilerini kullanır; kurslar GK, LK veya ZK türünü kaybeder. Mevcut dersler sen düzenleyene kadar kategorisini korur.",
-        "description_abitur": "Her ders kurs tabanlı olur ve her kurs GK veya LK, ek bir dersin altındaysa ZK türünü alır. Mevcut dersler ve ders saatleri sen düzenleyene kadar olduğu gibi kalır."
+      "confirm_turn_off": {
+        "title": "Abitur grubu kapatılsın mı?",
+        "description": "Ders saatleri kurslarını korur ancak yeni dersler yine zorunlu, seçmeli ve ek ders kategorilerini kullanır; kurslar türlerini kaybeder. Mevcut dersler sen düzenleyene kadar kategorisini korur."
       }
+    },
+    "exam_limit": {
+      "label": "Günde yalnızca bir yazılı sınav | Günde en fazla iki yazılı sınav",
+      "description": "Aynı güne bir yazılı sınav daha eklenmeden önce sorar."
     },
     "region": {
       "title": "Bölge",
@@ -381,7 +377,8 @@
     "leave": "Gruptan ayrılınamadı.",
     "delete": "Grup silinemedi.",
     "save_name": "Grup adı kaydedilemedi.",
-    "save_type": "Grup türü değiştirilemedi.",
+    "save_abitur": "Abitur ayarı değiştirilemedi.",
+    "save_exam_limit": "Yazılı sınav ayarı değiştirilemedi.",
     "save_dalton": "Dalton ayarı değiştirilemedi.",
     "save_ai_processing": "Yapay zeka ile işleme ayarı değiştirilemedi.",
     "save_kept_days": "Eski görevler ayarı değiştirilemedi.",

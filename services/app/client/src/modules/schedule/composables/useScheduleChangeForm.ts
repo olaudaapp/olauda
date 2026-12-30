@@ -21,7 +21,7 @@ import {
 } from '@/modules/schedule/utils/scheduleQueries';
 import { schoolDaysOfWeek } from '@/modules/schedule/utils/timetables';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
-import { courseOptionLabel } from '@/modules/courses/utils/subjectLabels';
+import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
 
 type ScheduleChange = Omit<ScheduleSubDto, 'lessonId' | 'weekStart'>;
 
@@ -36,11 +36,10 @@ export function useScheduleChangeForm(
   weekStart: Ref<string>,
   shownCourseId: Ref<string | null | undefined>,
 ) {
-  const i18n = useI18n();
-  const { t } = i18n;
-  const te = i18n.te.bind(i18n);
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const groupId = useGroupPageId();
+  const { optionLabel } = useCourseTypeNames(groupId);
   const subjectsResult = useQuery(subjectsQuery(groupId));
   const subjects = computed(() => subjectsResult.data.value ?? []);
   const { days, schedulesCoursesIndividually, formatDayName, getDisplayName } =
@@ -91,7 +90,7 @@ export function useScheduleChangeForm(
             value: '',
           },
           ...(lessonSubject.value?.courses ?? []).map((course) => ({
-            label: courseOptionLabel(course, t, te),
+            label: optionLabel(course),
             value: course.id,
           })),
         ],

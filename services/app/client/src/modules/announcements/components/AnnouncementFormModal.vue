@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, ref, onMounted, shallowRef, watch } from 'vue';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { useI18n } from 'vue-i18n';
 import { apiErrorMessage } from '@/api/errors';
 import type { CreateAnnouncementDto } from '@/api/schema';
+import { useToast } from '@/common/composables/useToast';
 import { haptic } from '@/common/utils/haptics';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
 import { ANNOUNCEMENT_MAX_CHARS } from '@/modules/announcements/types';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
+import type { SuggestedChanges } from '@/modules/schedule/types';
 import { useFormCancel } from '@/shell/composables/useFormCancel';
+import AnnouncementScheduleChangesModal from './AnnouncementScheduleChangesModal.vue';
 
 const SUGGESTION_MIN_CHARS = 8;
 
-type PendingSuggestion = 'schedule_change' | 'important' | null;
-
 const { t } = useI18n();
-const router = useRouter();
+const toast = useToast();
 
 const props = defineProps<{
   groupId: string;
@@ -59,7 +59,9 @@ const publish = useMutation({
 });
 
 const checkingSuggestion = ref(false);
-const pendingSuggestion = ref<PendingSuggestion>(null);
+/** What the announcement changes about the schedule, while that is asked. */
+const suggestedChanges = shallowRef<SuggestedChanges | null>(null);
+const suggestsImportant = ref(false);
 const submitting = computed(
   () => checkingSuggestion.value || publish.isPending.value,
 );
@@ -77,15 +79,6 @@ const requestCancel = useFormCancel(
   () => annContent.value.trim() !== '',
   () => emit('cancel'),
 );
-
-function openScheduleForChange() {
-  pendingSuggestion.value = null;
-  emit('cancel');
-  void router.push({
-    name: 'group-schedule',
-    params: { groupId: groupId.value },
-  });
-}
 
 onMounted(() => {
   contentInputRef.value?.focus();
@@ -125,12 +118,12 @@ async function submit() {
         }),
       );
 
-      if (result.suggestScheduleChange) {
-        pendingSuggestion.value = 'schedule_change';
+      if (result.scheduleChanges) {
+        suggestedChanges.value = result.scheduleChanges;
         return;
       }
       if (result.suggestImportant && !annImportant.value) {
-        pendingSuggestion.value = 'important';
+        suggestsImportant.value = true;
         return;
       }
     } catch {
@@ -143,18 +136,30 @@ async function submit() {
   await publishAnnouncement(annImportant.value);
 }
 
-async function acceptSuggestion() {
-  if (pendingSuggestion.value === 'schedule_change') {
-    openScheduleForChange();
+/** The changes say it all, or the announcement is still published beside them. */
+async function onChangesEntered({
+  lessons,
+  replacesAnnouncement,
+}: SuggestedChanges) {
+  suggestedChanges.value = null;
+  if (!replacesAnnouncement) {
+    await publishAnnouncement(annImportant.value);
     return;
   }
-  pendingSuggestion.value = null;
+  haptic('success');
+  toast(t('announcements.success.add_changes', lessons.length));
+  emit('cancel');
+}
+
+async function publishMarked() {
+  suggestsImportant.value = false;
   annImportant.value = true;
   await publishAnnouncement(true);
 }
 
 async function publishAnyway() {
-  pendingSuggestion.value = null;
+  suggestedChanges.value = null;
+  suggestsImportant.value = false;
   await publishAnnouncement(annImportant.value);
 }
 </script>
@@ -204,32 +209,29 @@ async function publishAnyway() {
     </template>
   </BaseModal>
 
+  <AnnouncementScheduleChangesModal
+    :group-id="groupId"
+    :changes="suggestedChanges"
+    :publishing="submitting"
+    @entered="onChangesEntered"
+    @publish="publishAnyway"
+    @cancel="suggestedChanges = null"
+  />
+
   <BaseModal
-    :title="
-      pendingSuggestion === 'schedule_change'
-        ? t('announcements.suggestions.schedule_change_title')
-        : t('announcements.suggestions.important_title')
-    "
-    :submit-text="
-      pendingSuggestion === 'schedule_change'
-        ? t('announcements.actions.open_schedule')
-        : t('announcements.actions.mark_important')
-    "
+    :title="t('announcements.suggestions.important.title')"
+    :submit-text="t('announcements.actions.mark_important')"
     :cancel-text="t('announcements.actions.publish_anyway')"
-    :open="pendingSuggestion !== null"
+    :open="suggestsImportant"
     sheet
-    :submit="acceptSuggestion"
+    :submit="publishMarked"
     :cancel="publishAnyway"
     :loading="submitting"
-    @cancel="pendingSuggestion = null"
+    @cancel="suggestsImportant = false"
   >
     <template #content>
       <p class="mb-2">
-        {{
-          pendingSuggestion === 'schedule_change'
-            ? t('announcements.suggestions.schedule_change')
-            : t('announcements.suggestions.important')
-        }}
+        {{ t('announcements.suggestions.important.description') }}
       </p>
     </template>
   </BaseModal>

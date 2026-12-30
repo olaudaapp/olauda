@@ -22,7 +22,7 @@ import { useShelfLabels } from './useShelfLabels';
 export function useNoteLibrary(groupId: MaybeRefOrGetter<string>) {
   const userStore = useUserStore();
   const { findGroup } = useGroups();
-  const { sortShelves } = useShelfLabels();
+  const { sortShelves } = useShelfLabels(groupId);
 
   const personalized = computed(
     () => findGroup(toValue(groupId))?.personalized ?? false,

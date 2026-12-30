@@ -388,6 +388,48 @@ export async function checkStack(config) {
       }
     },
   );
+  await check('a second written exam on a day is asked about', async () => {
+    const examsIn = async (holidayRegion, settings) => {
+      const { id } = await api(jonas, 'POST', '/groups', {
+        groupName: 'klausuren test',
+        holidayRegion,
+      });
+      const add = (customName) =>
+        request(config.appOrigin, 'POST', `/api/groups/${id}/items`, {
+          cookie: jonas,
+          body: {
+            category: 'exam',
+            type: 'written_exam',
+            title: `Klausur ${customName}`,
+            subject: { customName },
+            dueDate: new Date(Date.now() + 20 * 86_400_000).toISOString(),
+            confirmDuplicate: true,
+          },
+        });
+      try {
+        if (settings) {
+          await api(jonas, 'PATCH', `/groups/${id}/admin/settings`, settings);
+        }
+        expect((await add('Chemie')).status === 201, 'The first is refused');
+        const second = await add('Erdkunde');
+        return second.status === 201 ? 'added' : (await second.json()).code;
+      } finally {
+        await api(jonas, 'DELETE', `/groups/${id}`);
+      }
+    };
+    const berlin = { country: 'DE', subdivision: 'DE-BE' };
+    const answers = await Promise.all([
+      examsIn(berlin),
+      examsIn(berlin, { limitsExams: false }),
+      // No law limits them there, though a group may.
+      examsIn({ country: 'FR' }),
+      examsIn({ country: 'FR' }, { limitsExams: true }),
+    ]);
+    expect(
+      answers.join() === 'EXAM_CONFLICT,added,added,EXAM_CONFLICT',
+      answers.join(),
+    );
+  });
   await check('a lesson ahead asks about its homework only once', async () => {
     const ben = await signIn('ben');
     const { lessons } = await api(ben, 'GET', `/groups/${tenth.id}/schedule`);
@@ -424,6 +466,35 @@ export async function checkStack(config) {
       }
     }
     throw new Error('No lesson of the next seven days was asked about');
+  });
+  await check('an announcement becomes the change it tells of', async () => {
+    const group = `/groups/${tenth.id}/admin`;
+    const suggested = (content) =>
+      api(jonas, 'POST', `${group}/announcements/suggestions`, { content });
+
+    const { scheduleChanges: found } = await suggested('Mathe fällt aus');
+    const [{ lesson, change, date }] = found.lessons;
+    expect(
+      lesson.subjectName === 'math' &&
+        change.cancelled &&
+        date >= isoDate(new Date()),
+      `Found: ${JSON.stringify(found)}`,
+    );
+    expect(found.replacesAnnouncement, 'The announcement is still published');
+
+    const saved = await api(jonas, 'PUT', `${group}/schedule/subs`, change);
+    try {
+      const again = await suggested('Mathe fällt aus');
+      const isSame = again.scheduleChanges?.lessons.some(
+        (other) => other.lesson.id === lesson.id && other.date === date,
+      );
+      expect(!isSame, `Asked again: ${JSON.stringify(again)}`);
+    } finally {
+      await api(jonas, 'DELETE', `${group}/schedule/subs/${saved.id}`);
+    }
+
+    const nothing = await suggested('In welchem Raum treffen wir uns?');
+    expect(!nothing.scheduleChanges, JSON.stringify(nothing));
   });
   await check('nobody is asked about homework for an exam', async () => {
     const tarek = await signIn('tarek');

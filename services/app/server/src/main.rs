@@ -119,6 +119,7 @@ async fn serve() -> anyhow::Result<()> {
     state.schedule_import_limits.spawn_pruning();
     state.solution_limits.spawn_pruning();
     state.file_draft_limits.spawn_pruning();
+    state.schedule_suggestion_limits.spawn_pruning();
 
     let (api, _) = api::router(&state);
 

@@ -19,8 +19,10 @@
     "acknowledge": "Got It",
     "dismiss_all": "Dismiss All",
     "mark_important": "Mark Important",
-    "open_schedule": "Open Schedule",
-    "publish_anyway": "Publish Anyway"
+    "add_changes": "Add",
+    "add_changes_and_publish": "Add and Publish",
+    "publish_anyway": "Publish Anyway",
+    "publish_only": "Publish Only"
   },
   "errors": {
     "text_missing": "Enter the announcement.",
@@ -29,12 +31,17 @@
     "load": "Couldn’t load the announcements."
   },
   "success": {
-    "publish": "Announcement published."
+    "publish": "Announcement published.",
+    "add_changes": "Schedule change added. | Schedule changes added."
   },
   "suggestions": {
-    "important_title": "Mark as Important?",
-    "important": "This sounds urgent. Mark it as important so nobody misses it.",
-    "schedule_change_title": "Add as Schedule Change?",
-    "schedule_change": "This looks like a lesson cancellation or room change. Enter it as a schedule change instead."
+    "important": {
+      "title": "Mark as Important?",
+      "description": "This sounds urgent. Mark it as important so nobody misses it."
+    },
+    "schedule_changes": {
+      "title_instead": "Add as Schedule Change Instead?",
+      "title_too": "Add to Schedule Too?"
+    }
   }
 }

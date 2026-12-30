@@ -274,6 +274,11 @@ impl ScheduleService {
         ))
     }
 
+    /// The courses the member takes now; none for someone who isn't one.
+    pub async fn taken_courses(&self, tenant_id: Uuid, user_id: Uuid) -> AppResult<TakenCourses> {
+        Ok(self.choice_of(tenant_id, Some(user_id)).await?.courses)
+    }
+
     /// How the member picked their courses in the group. A caller who is not
     /// a member has picked none, and neither has the group as a whole.
     async fn choice_of(&self, tenant_id: Uuid, user_id: Option<Uuid>) -> AppResult<CourseChoice> {

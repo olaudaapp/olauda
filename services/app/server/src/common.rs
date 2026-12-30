@@ -32,6 +32,7 @@ pub mod path_params;
 pub mod permission;
 pub mod rate_limit;
 pub mod role;
+pub mod school_rules;
 pub mod school_week;
 pub mod sealed;
 pub mod search;

@@ -157,8 +157,8 @@
     "description_exam": "There’s already an exam for {subject} on {date}. Could this be the same task?"
   },
   "confirm_exam_conflict": {
-    "title": "Two Written Exams on One Day?",
-    "description": "There’s already a written exam for {subject} on {date}. Students write only one written exam a day, so one of the dates may be wrong."
+    "title": "Two Written Exams on One Day? | Three Written Exams on One Day?",
+    "description": "There’s already a written exam for {subject} on {date}. Students normally write only one a day, so one of the dates may be wrong. | There are already written exams for {subject} on {date}. Students normally write at most two a day, so one of the dates may be wrong."
   },
   "confirm_delete": {
     "title": "Delete Task?",

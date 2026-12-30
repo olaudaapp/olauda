@@ -162,6 +162,7 @@
         "tags": [
           "announcements"
         ],
+        "summary": "Whether an announcement would do better as a change of the schedule or as an\nimportant one, asked before it is published.",
         "operationId": "suggest_announcement",
         "requestBody": {
           "content": {
@@ -926,7 +927,7 @@
         "tags": [
           "groups"
         ],
-        "summary": "The group's profile (name, picture), configuration (type, Dalton, AI\nprocessing, region, how long tasks are kept) and school days need separate\npermissions.",
+        "summary": "The group's profile (name, picture), configuration (type, Dalton, AI\nprocessing, region, exam limit, how long tasks are kept) and school days\nneed separate permissions.",
         "operationId": "update_group_settings",
         "requestBody": {
           "content": {
@@ -2176,7 +2177,7 @@
         "tags": [
           "items"
         ],
-        "summary": "Refused with `DUPLICATE_ITEM` while a matching task exists for the same\nsubject and day (same type for assignments; any exam for exams), unless\n`confirmDuplicate` is set. A written exam is refused with `EXAM_CONFLICT`\nwhile another one on that day could fall on the same students, unless\n`confirmExamConflict` is set.",
+        "summary": "Refused with `DUPLICATE_ITEM` while a matching task exists for the same\nsubject and day (same type for assignments; any exam for exams), unless\n`confirmDuplicate` is set. A written exam is refused with `EXAM_CONFLICT`\nif it could give the same students more of them on that day than the group\nallows, unless `confirmExamConflict` is set.",
         "operationId": "create_item",
         "requestBody": {
           "content": {
@@ -6208,6 +6209,55 @@
         }
       }
     },
+    "/school-rules": {
+      "get": {
+        "tags": [
+          "holidays"
+        ],
+        "summary": "What the school law says in a region, which decides what a group there is\noffered and starts out with.",
+        "operationId": "get_school_rules",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subdivision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolRules"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/calendar/{file}": {
       "get": {
         "tags": [
@@ -9118,6 +9168,7 @@
       },
       "AnnouncementSuggestionDto": {
         "type": "object",
+        "description": "What could be done with an announcement before it is published. At most one\nof the suggestions is made at a time.",
         "required": [
           "suggestImportant",
           "suggestScheduleChange"
@@ -9127,9 +9178,20 @@
             "type": "boolean",
             "description": "Whether the announcement sounds urgent enough to mark as important."
           },
+          "scheduleChanges": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SuggestedScheduleChangesDto",
+                "description": "The changes of the schedule the announcement tells of, if the author\nmay enter them and they are not entered yet."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "suggestScheduleChange": {
             "type": "boolean",
-            "description": "Whether the announcement describes a weekday lesson cancellation or room\nchange that can be recorded in the schedule instead."
+            "description": "Whether there are `scheduleChanges` that make the announcement\nunnecessary. Native apps from before the changes themselves were\nsuggested open the schedule then; drop it once no served version\npredates `scheduleChanges`."
           }
         }
       },
@@ -9616,6 +9678,32 @@
           }
         }
       },
+      "CourseLevels": {
+        "type": "string",
+        "description": "What the two levels of the courses that lead to the Abitur are called.",
+        "enum": [
+          "kurs",
+          "fach",
+          "anforderungsniveau"
+        ]
+      },
+      "CourseNames": {
+        "type": "object",
+        "description": "What the kinds of courses are called that lead to the Abitur.",
+        "required": [
+          "levels",
+          "hasZusatzkurse"
+        ],
+        "properties": {
+          "levels": {
+            "$ref": "#/components/schemas/CourseLevels"
+          },
+          "hasZusatzkurse": {
+            "type": "boolean",
+            "description": "Whether what is beside the two levels is a Zusatzkurs (ZK). Elsewhere\nsuch courses have no name in common."
+          }
+        }
+      },
       "CourseSelectionDto": {
         "type": "object",
         "description": "A course the user takes, with the subject it belongs to.",
@@ -9719,6 +9807,13 @@
                 "type": "null"
               }
             ]
+          },
+          "limitsExams": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether to limit how many written exams a student has on one day. Left\nout, the school law of the group's region decides, now and later."
           }
         }
       },
@@ -9801,7 +9896,7 @@
           },
           "confirmExamConflict": {
             "type": "boolean",
-            "description": "Creates the written exam even though another one on the same day could\nfall on the same students."
+            "description": "Creates the written exam even though the same students could then have\nmore of them on the day than the group allows."
           }
         }
       },
@@ -10525,12 +10620,22 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ItemDto",
-                "description": "The written exam a new one would share a day with."
+                "description": "The written exam that leaves no room for a new one on its day."
               },
               {
                 "type": "null"
               }
             ]
+          },
+          "otherConflicts": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ItemDto"
+            },
+            "description": "The written exams besides `conflict`, where the group allows several\na day."
           }
         }
       },
@@ -10861,6 +10966,28 @@
           "security",
           "activity"
         ]
+      },
+      "ExamsPerDay": {
+        "type": "object",
+        "description": "The most written exams a student may write on one day; `None` where no law\nlimits them.",
+        "properties": {
+          "regular": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int16",
+            "description": "For a single class, whatever its grade."
+          },
+          "abitur": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int16",
+            "description": "For a year of the upper school that leads to the Abitur."
+          }
+        }
       },
       "FileContentDto": {
         "oneOf": [
@@ -11377,6 +11504,7 @@
           "groupType",
           "daltonEnabled",
           "aiProcessing",
+          "courseNames",
           "keptDays",
           "timeZone",
           "effectivePermissions",
@@ -11428,6 +11556,18 @@
           "aiProcessing": {
             "type": "boolean",
             "description": "Whether Google Gemini may process what members who allow it add. Without\nit, files are stored as they are and no AI feature works in the group."
+          },
+          "courseNames": {
+            "$ref": "#/components/schemas/CourseNames",
+            "description": "What the courses of an Abitur group are called where its school is."
+          },
+          "examLimit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int16",
+            "description": "How many written exams a student has on one day at most, so that one\nmore is asked about; `null` if the group doesn't limit them."
           },
           "keptDays": {
             "$ref": "#/components/schemas/KeptDays",
@@ -14377,6 +14517,27 @@
         },
         "description": "The weekdays a group has school on, each once and from Monday on. There is\nalways at least one."
       },
+      "SchoolRules": {
+        "type": "object",
+        "description": "What the school law of a region says.",
+        "required": [
+          "hasAbitur",
+          "courseNames",
+          "examsPerDay"
+        ],
+        "properties": {
+          "hasAbitur": {
+            "type": "boolean",
+            "description": "Whether the upper school leads to the Abitur, in courses that take the\nplace of the classes."
+          },
+          "courseNames": {
+            "$ref": "#/components/schemas/CourseNames"
+          },
+          "examsPerDay": {
+            "$ref": "#/components/schemas/ExamsPerDay"
+          }
+        }
+      },
       "SecondFactorBreakdown": {
         "type": "object",
         "description": "Authenticator app (TOTP) and passkeys, each on its own or both.",
@@ -15199,6 +15360,79 @@
           }
         }
       },
+      "SuggestedLessonChangeDto": {
+        "type": "object",
+        "description": "What an announcement changes about one lesson in one week.",
+        "required": [
+          "lesson",
+          "date"
+        ],
+        "properties": {
+          "lesson": {
+            "$ref": "#/components/schemas/LessonDto",
+            "description": "The lesson as scheduled, with the course the change is for if it is not\nfor all of them."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the lesson is on once it is changed."
+          },
+          "change": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleSubDto",
+                "description": "None if the lesson takes place as scheduled after all, which takes\n`currentChangeId` back."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currentChangeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The change the lesson already has that week, which `change` replaces."
+          }
+        }
+      },
+      "SuggestedScheduleChangesDto": {
+        "type": "object",
+        "description": "Changes of the schedule, each ready to be saved as it is.",
+        "required": [
+          "lessons",
+          "daysOff",
+          "shortDays",
+          "replacesAnnouncement"
+        ],
+        "properties": {
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedLessonChangeDto"
+            },
+            "description": "In the order the lessons take place."
+          },
+          "daysOff": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveDayOffDto"
+            }
+          },
+          "shortDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveShortDaysDto"
+            }
+          },
+          "replacesAnnouncement": {
+            "type": "boolean",
+            "description": "Whether they say all there is to know, so that the announcement is not\nneeded anymore. A changed lesson notifies those who have it; a day off\nor a short day does not, so these never take its place."
+          }
+        }
+      },
       "SuggestionsDto": {
         "type": "object",
         "description": "What home suggests to the member just now.",
@@ -15798,6 +16032,13 @@
               "boolean",
               "null"
             ]
+          },
+          "limitsExams": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether to limit how many written exams a student has on one day,\nwhatever the school law of the group's region says."
           },
           "keptDays": {
             "oneOf": [

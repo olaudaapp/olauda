@@ -17,7 +17,7 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const library = useNoteLibrary(() => props.groupId);
-const { shelfName } = useShelfLabels();
+const { shelfName } = useShelfLabels(() => props.groupId);
 
 const view = computed(() =>
   library.shelfFor({

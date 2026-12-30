@@ -1,26 +1,31 @@
-//! Whether two written exams (Klausuren) on the same day could fall on the
-//! same student. A student writes at most one per day, so two that could are
-//! most likely a mistake in one of them.
+//! Whether a new written exam (Klausur) would give some student more of them
+//! on one day than their group allows, which is most likely a mistake in one
+//! of the dates.
 //!
 //! A student takes one course per subject and attends every lesson of what
 //! they take, so two exams cannot meet in one student when every way of
 //! taking the one clashes in the weekly schedule with every way of taking the
 //! other, as courses of the same block do.
 
-use crate::{common::school_week::AbWeek, error::AppResult, items::subject::ResolvedSubject};
+use crate::{
+    common::{group_type::GroupType, school_rules::SchoolRules, school_week::AbWeek},
+    error::AppResult,
+    items::subject::ResolvedSubject,
+};
 use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use std::collections::HashMap;
 use uuid::Uuid;
 
-/// Another written exam on the day that some student could have to write as
-/// well. Exams of the very same subject are the duplicate check's.
-pub async fn find_conflict(
+/// The written exams that already fill the day for some student who could
+/// have to write the new one as well; none while there is room for it. Exams
+/// of the very same subject are the duplicate check's.
+pub async fn find_conflicts(
     db: &PgPool,
     tenant_id: Uuid,
     subject: &ResolvedSubject,
     due_date: DateTime<Utc>,
-) -> AppResult<Option<Uuid>> {
+) -> AppResult<Vec<Uuid>> {
     let same_day = sqlx::query!(
         r#"SELECT i.id, i.subject_id, i.course_id FROM items i
            JOIN groups g ON g.id = i.tenant_id
@@ -40,18 +45,37 @@ pub async fn find_conflict(
     .fetch_all(db)
     .await?;
     if same_day.is_empty() {
-        return Ok(None);
+        return Ok(Vec::new());
     }
+    let Some(limit) = exam_limit(db, tenant_id).await? else {
+        return Ok(Vec::new());
+    };
 
     let timetable = timetable_on(db, tenant_id, due_date).await?;
     let new_exam = ExamAudience::new(subject.subject_id(), subject.course_id());
-    Ok(same_day
+    let others: Vec<(Uuid, ExamAudience)> = same_day
         .into_iter()
-        .find(|other| {
-            let other = ExamAudience::new(other.subject_id, other.course_id);
-            timetable.can_share_a_student(new_exam, other)
-        })
-        .map(|other| other.id))
+        .map(|exam| (exam.id, ExamAudience::new(exam.subject_id, exam.course_id)))
+        .collect();
+    Ok(timetable
+        .exams_beside(&[new_exam], &others, limit)
+        .unwrap_or_default())
+}
+
+/// How many written exams the group allows a student on one day, if it limits
+/// them.
+async fn exam_limit(db: &PgPool, tenant_id: Uuid) -> AppResult<Option<usize>> {
+    let group = sqlx::query!(
+        r#"SELECT group_type AS "group_type: GroupType", limits_exams,
+                  COALESCE(holiday_subdivision, holiday_country) AS place
+           FROM groups WHERE id = $1"#,
+        tenant_id
+    )
+    .fetch_one(db)
+    .await?;
+    Ok(SchoolRules::at(group.place.as_deref())
+        .exam_limit(group.group_type, group.limits_exams)
+        .and_then(|limit| usize::try_from(limit).ok()))
 }
 
 async fn timetable_on(
@@ -157,15 +181,47 @@ impl GroupTimetable {
         }
     }
 
-    /// Whether some student could have to write both exams.
-    fn can_share_a_student(&self, a: ExamAudience, b: ExamAudience) -> bool {
-        let (Some(a_ways), Some(b_ways)) = (self.ways_of_taking(a), self.ways_of_taking(b)) else {
+    /// The first `count` of the others that some student could have to write
+    /// besides all of `exams`.
+    fn exams_beside(
+        &self,
+        exams: &[ExamAudience],
+        others: &[(Uuid, ExamAudience)],
+        count: usize,
+    ) -> Option<Vec<Uuid>> {
+        if count == 0 {
+            return Some(Vec::new());
+        }
+        others
+            .iter()
+            .enumerate()
+            .find_map(|(position, &(id, other))| {
+                let exams = [exams, &[other]].concat();
+                if !self.can_share_a_student(&exams) {
+                    return None;
+                }
+                let more = self.exams_beside(&exams, &others[position + 1..], count - 1)?;
+                Some([vec![id], more].concat())
+            })
+    }
+
+    /// Whether some student could have to write all of the exams.
+    fn can_share_a_student(&self, exams: &[ExamAudience]) -> bool {
+        self.can_be_taken_beside(&[], exams)
+    }
+
+    /// Whether a student enrolled in all of `taken` could have to write all of
+    /// the exams as well.
+    fn can_be_taken_beside(&self, taken: &[Enrollment], exams: &[ExamAudience]) -> bool {
+        let Some((exam, others)) = exams.split_first() else {
             return true;
         };
-        a_ways.iter().any(|a_way| {
-            b_ways
-                .iter()
-                .any(|b_way| self.can_take_both(*a_way, *b_way))
+        let Some(ways) = self.ways_of_taking(*exam) else {
+            return self.can_be_taken_beside(taken, others);
+        };
+        ways.into_iter().any(|way| {
+            taken.iter().all(|&own| self.can_take_both(own, way))
+                && self.can_be_taken_beside(&[taken, &[way]].concat(), others)
         })
     }
 
@@ -281,19 +337,19 @@ mod tests {
     #[test]
     fn courses_of_one_block_never_share_a_student() {
         let year = abitur_year();
-        assert!(!year.can_share_a_student(course(MATH, MATH_LK), course(PHYSICS, PHYSICS_GK)));
+        assert!(!year.can_share_a_student(&[course(MATH, MATH_LK), course(PHYSICS, PHYSICS_GK)]));
     }
 
     #[test]
     fn courses_at_different_times_can_share_a_student() {
         let year = abitur_year();
-        assert!(year.can_share_a_student(course(MATH, MATH_GK), course(BIOLOGY, BIOLOGY_GK)));
+        assert!(year.can_share_a_student(&[course(MATH, MATH_GK), course(BIOLOGY, BIOLOGY_GK)]));
     }
 
     #[test]
     fn two_courses_of_one_subject_never_share_a_student() {
         let year = abitur_year();
-        assert!(!year.can_share_a_student(course(MATH, MATH_LK), course(MATH, MATH_GK)));
+        assert!(!year.can_share_a_student(&[course(MATH, MATH_LK), course(MATH, MATH_GK)]));
     }
 
     #[test]
@@ -301,8 +357,8 @@ mod tests {
         let year = abitur_year();
         let math = ExamAudience::Subject { subject_id: MATH };
         // Math GK does not clash with Physics GK.
-        assert!(year.can_share_a_student(math, course(PHYSICS, PHYSICS_GK)));
-        assert!(year.can_share_a_student(math, course(MATH, MATH_LK)));
+        assert!(year.can_share_a_student(&[math, course(PHYSICS, PHYSICS_GK)]));
+        assert!(year.can_share_a_student(&[math, course(MATH, MATH_LK)]));
     }
 
     #[test]
@@ -319,7 +375,7 @@ mod tests {
         let physics = ExamAudience::Subject {
             subject_id: PHYSICS,
         };
-        assert!(!year.can_share_a_student(math, physics));
+        assert!(!year.can_share_a_student(&[math, physics]));
     }
 
     #[test]
@@ -334,7 +390,7 @@ mod tests {
         let biology = ExamAudience::Subject {
             subject_id: BIOLOGY,
         };
-        assert!(!class.can_share_a_student(physics, biology));
+        assert!(!class.can_share_a_student(&[physics, biology]));
     }
 
     #[test]
@@ -351,14 +407,14 @@ mod tests {
                 ],
                 [],
             )
-            .can_share_a_student(
+            .can_share_a_student(&[
                 ExamAudience::Subject {
                     subject_id: PHYSICS,
                 },
                 ExamAudience::Subject {
                     subject_id: BIOLOGY,
                 },
-            )
+            ])
         };
 
         assert!(share_a_student(Some(AbWeek::A), Some(AbWeek::B)));
@@ -375,12 +431,45 @@ mod tests {
         let biology = ExamAudience::Subject {
             subject_id: BIOLOGY,
         };
-        assert!(class.can_share_a_student(physics, biology));
+        assert!(class.can_share_a_student(&[physics, biology]));
     }
 
     #[test]
     fn a_typed_in_subject_can_share_a_student() {
         let year = abitur_year();
-        assert!(year.can_share_a_student(ExamAudience::Unknown, course(MATH, MATH_LK)));
+        assert!(year.can_share_a_student(&[ExamAudience::Unknown, course(MATH, MATH_LK)]));
+    }
+
+    /// Where two a day are allowed, three exams have to meet in one student.
+    #[test]
+    fn a_day_is_full_only_when_one_student_could_write_all_of_its_exams() {
+        const MATH_EXAM: Uuid = Uuid::from_u128(101);
+        const PHYSICS_EXAM: Uuid = Uuid::from_u128(102);
+        const BIOLOGY_EXAM: Uuid = Uuid::from_u128(103);
+
+        let year = abitur_year();
+        let math_lk = (MATH_EXAM, course(MATH, MATH_LK));
+        let math_gk = (MATH_EXAM, course(MATH, MATH_GK));
+        let physics = (PHYSICS_EXAM, course(PHYSICS, PHYSICS_GK));
+        let biology = [course(BIOLOGY, BIOLOGY_GK)];
+
+        assert_eq!(
+            year.exams_beside(&biology, &[math_lk, physics], 1),
+            Some(vec![MATH_EXAM])
+        );
+        // The Math LK is in the block of the Physics GK.
+        assert_eq!(year.exams_beside(&biology, &[math_lk, physics], 2), None);
+        assert_eq!(
+            year.exams_beside(&biology, &[math_gk, physics], 2),
+            Some(vec![MATH_EXAM, PHYSICS_EXAM])
+        );
+        assert_eq!(year.exams_beside(&biology, &[math_gk], 2), None);
+
+        // The first exam of the day may be the one that doesn't fit.
+        let biology_exam = (BIOLOGY_EXAM, biology[0]);
+        assert_eq!(
+            year.exams_beside(&[physics.1], &[math_lk, biology_exam], 1),
+            Some(vec![BIOLOGY_EXAM])
+        );
     }
 }

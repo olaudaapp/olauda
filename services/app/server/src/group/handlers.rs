@@ -276,6 +276,7 @@ pub async fn create_group(
             group_type: dto.group_type,
             dalton_enabled: dto.dalton_enabled,
             holiday_region,
+            limits_exams: dto.limits_exams,
             client: &client,
         })
         .await?;
@@ -526,8 +527,8 @@ pub async fn remove_member(
 }
 
 /// The group's profile (name, picture), configuration (type, Dalton, AI
-/// processing, region, how long tasks are kept) and school days need separate
-/// permissions.
+/// processing, region, exam limit, how long tasks are kept) and school days
+/// need separate permissions.
 #[utoipa::path(
     patch,
     path = "/admin/settings",
@@ -550,6 +551,7 @@ pub async fn update_group_settings(
     let edits_configuration = dto.group_type.is_some()
         || dto.dalton_enabled.is_some()
         || dto.ai_processing.is_some()
+        || dto.limits_exams.is_some()
         || dto.kept_days.is_some()
         || dto.holiday_region.is_some();
     let edits_schedule = dto.school_days.is_some();
@@ -585,6 +587,7 @@ pub async fn update_group_settings(
                 group_type: dto.group_type,
                 dalton_enabled: dto.dalton_enabled,
                 ai_processing: dto.ai_processing,
+                limits_exams: dto.limits_exams,
                 kept_days: dto.kept_days,
                 school_days: dto.school_days,
                 holiday_region,

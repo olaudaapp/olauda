@@ -1,5 +1,6 @@
 use crate::{
     agents::limits::AgentLimits,
+    announcements::limits::schedule_suggestion_limits,
     assets::draft_limits::file_draft_limits,
     common::{
         app_version::AppVersionGate, cloudinary::Cloudinary, email::EmailService, gemini::Gemini,
@@ -63,6 +64,8 @@ pub struct AppState {
     pub solution_limits: GenerationLimits,
     /// Rate limits for non-superadmin AI drafts from uploaded files.
     pub file_draft_limits: GenerationLimits,
+    /// Rate limits for finding schedule changes in announcements.
+    pub schedule_suggestion_limits: GenerationLimits,
     /// The oldest native app versions served, as superadmins set them.
     pub app_versions: AppVersionGate,
 }
@@ -134,6 +137,7 @@ impl AppState {
             schedule_import_limits: schedule_import_limits(),
             solution_limits: solution_limits(),
             file_draft_limits: file_draft_limits(),
+            schedule_suggestion_limits: schedule_suggestion_limits(),
             app_versions: AppVersionGate::default(),
         })
     }

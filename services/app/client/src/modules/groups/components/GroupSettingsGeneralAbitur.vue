@@ -1,22 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
 import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGeneralSettings';
-import { useConfirmModal } from '@/shell/stores/useConfirmModal';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { usePendingChoice } from '@/modules/groups/composables/usePendingChoice';
-import { keptDaysOptions } from '@/modules/groups/utils/keptDays';
-import GroupTypeRadioGroup from './GroupTypeRadioGroup.vue';
 import type { GroupType } from '@/modules/groups/types';
+import { keptDaysOptions } from '@/modules/groups/utils/keptDays';
+import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 
-const confirmModal = useConfirmModal();
+defineProps<{ separator?: boolean }>();
+
 const { t } = useI18n();
+const confirmModal = useConfirmModal();
 const { activeGroup, activeGroupType, checkPermission } = useGroups();
-const canEditConfiguration = computed(() =>
-  checkPermission('edit_group_configuration'),
-);
-
+const canEdit = computed(() => checkPermission('edit_group_configuration'));
 const { savingGroupType, saveGroupType } = useGroupGeneralSettings();
+const { typeHint } = useCourseTypeNames(useGroupPageId());
 
 const { shown: shownType, choose } = usePendingChoice(
   activeGroupType,
@@ -35,16 +36,16 @@ function deletedBy(target: GroupType): string[] {
     : [];
 }
 
-function pickGroupType(target: GroupType) {
-  if (target !== activeGroupType.value) void choose(target);
-}
-
 async function changeGroupType(target: GroupType): Promise<boolean> {
+  const change = target === 'abitur' ? 'confirm_turn_on' : 'confirm_turn_off';
   const deleted = deletedBy(target);
   const isConfirmed = await confirmModal.ask({
-    title: t('groups.settings.type.confirm_change.title'),
+    title: t(`groups.settings.abitur.${change}.title`),
     content: [
-      t(`groups.settings.type.confirm_change.description_${target}`),
+      t(`groups.settings.abitur.${change}.description`, {
+        basic: typeHint('gk'),
+        advanced: typeHint('lk'),
+      }),
       ...deleted,
     ].join(' '),
     submitText: t('common.actions.save'),
@@ -55,18 +56,13 @@ async function changeGroupType(target: GroupType): Promise<boolean> {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 max-w-form">
-    <p class="type-prose">
-      {{ t('groups.settings.type.description') }}
-    </p>
-    <p v-if="!canEditConfiguration" class="text-base">
-      {{ t('groups.settings.no_permission') }}
-    </p>
-
-    <GroupTypeRadioGroup
-      :model-value="shownType"
-      :disabled="!canEditConfiguration || savingGroupType"
-      @update:model-value="pickGroupType"
-    />
-  </div>
+  <BaseList
+    :label="t('groups.settings.abitur.label')"
+    :desc="t('groups.settings.abitur.description')"
+    toggle
+    :separator="separator"
+    :checked="shownType === 'abitur'"
+    :disabled="!canEdit || savingGroupType"
+    @update:checked="void choose($event ? 'abitur' : 'regular')"
+  />
 </template>

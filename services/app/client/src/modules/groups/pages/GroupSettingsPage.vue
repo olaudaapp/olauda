@@ -22,7 +22,6 @@ import GroupSettingsAnnouncements from '@/modules/groups/components/GroupSetting
 import GroupSettingsSubjects from '@/modules/groups/components/GroupSettingsSubjects.vue';
 import GroupSettingsSubjectsDetail from '@/modules/groups/components/GroupSettingsSubjectsDetail.vue';
 import GroupSettingsGeneral from '@/modules/groups/components/GroupSettingsGeneral.vue';
-import GroupSettingsGeneralType from '@/modules/groups/components/GroupSettingsGeneralType.vue';
 import GroupSettingsGeneralRegion from '@/modules/groups/components/GroupSettingsGeneralRegion.vue';
 import GroupSettingsAppearance from '@/modules/groups/components/GroupSettingsAppearance.vue';
 import GroupSettingsMyCourses from '@/modules/groups/components/GroupSettingsMyCourses.vue';
@@ -136,9 +135,6 @@ useHeaderOverlay(() =>
             :can-manage="hasOwnerRights"
           />
 
-          <GroupSettingsGeneralType
-            v-else-if="tab === 'general' && subTab === 'type'"
-          />
           <GroupSettingsGeneralRegion
             v-else-if="tab === 'general' && subTab === 'region'"
           />

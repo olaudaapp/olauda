@@ -28,7 +28,7 @@ const { t } = useI18n();
 const groupId = useGroupPageId();
 const library = useNoteLibrary(groupId);
 const { canCreate } = useNotePermissions(groupId);
-const { shelfName } = useShelfLabels();
+const { shelfName } = useShelfLabels(groupId);
 const noteFormModal = useNoteFormModal();
 
 /** Notes name the lesson as the weekly schedule holds it. */

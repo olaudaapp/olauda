@@ -104,6 +104,7 @@
     "empty_upcoming": "No Upcoming Changes",
     "past": "Past Changes",
     "instead_of": "Instead of {original}",
+    "as_planned": "Takes place as planned",
     "form": {
       "title": "Schedule Change",
       "summary": "For {subject} in room {room} on {day}",

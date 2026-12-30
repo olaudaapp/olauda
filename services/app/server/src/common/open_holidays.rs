@@ -90,6 +90,11 @@ impl HolidayRegion {
     pub fn group(&self) -> Option<&str> {
         self.group.as_deref()
     }
+
+    /// The code of the most exact place known, such as `DE-BE`.
+    pub fn place(&self) -> &str {
+        self.subdivision().unwrap_or(&self.country)
+    }
 }
 
 impl Areas {
@@ -202,8 +207,9 @@ impl Holiday {
     }
 }
 
-/// Subdivision codes extend their parent's: `CH-AG-ZZ` lies in `CH-AG`.
-fn is_within(code: &str, area: &str) -> bool {
+/// The codes of places extend those of what they lie in: `CH-AG-ZZ` is in
+/// `CH-AG`, and that in `CH`.
+pub fn is_within(code: &str, area: &str) -> bool {
     code.strip_prefix(area)
         .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
 }

@@ -19,11 +19,10 @@ import { grantsAny } from '@/modules/groups/utils/permissions';
 import type {
   CourseSetup,
   GroupType,
-  HolidayRegion,
   PermissionKey,
   UserGroup,
 } from '@/modules/groups/types';
-import type { GroupStatusDto } from '@/api/schema';
+import type { CreateGroupDto, GroupStatusDto } from '@/api/schema';
 
 export type { UserGroup };
 
@@ -208,25 +207,10 @@ export function useGroups() {
   }
 
   async function createGroup(
-    name: string,
-    /** An upload from `uploadGroupAvatar`. */
-    avatarId?: string,
-    groupType: GroupType = 'regular',
-    daltonEnabled = false,
-    holidayRegion: HolidayRegion | null = null,
+    group: CreateGroupDto,
   ): Promise<{ ok: true; groupId: string } | { ok: false; error: string }> {
     try {
-      const { id } = await unwrap(
-        api.POST('/groups', {
-          body: {
-            groupName: name,
-            avatarId,
-            groupType,
-            daltonEnabled,
-            holidayRegion,
-          },
-        }),
-      );
+      const { id } = await unwrap(api.POST('/groups', { body: group }));
       await useSession().checkAuthStatus();
       return { ok: true, groupId: id };
     } catch (error: unknown) {

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { ChevronDown } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 import { openShelf, type ShelfView } from '@/modules/notes/utils/shelves';
 
@@ -15,7 +16,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const { shelfCourseName } = useShelfLabels();
+const { shelfCourseName } = useShelfLabels(useGroupPageId());
 const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
   useFloatingMenu({ offset: 4 });
 const { handlers: menuTrigger } = useMenuTrigger(isOpen, toggle);

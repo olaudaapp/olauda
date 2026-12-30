@@ -96,25 +96,21 @@
     "general": {
       "title": "General"
     },
-    "type": {
-      "title": "Tipo de grupo",
-      "label": "Tipo",
-      "description": "Decide cómo funcionan las materias y el horario.",
-      "options": {
-        "regular": {
-          "value": "Estándar",
-          "description": "Materias y horario simples para una sola sección con clases en común"
-        },
-        "abitur": {
-          "value": "Abitur",
-          "description": "Bachillerato, cursos y horarios para toda una promoción"
-        }
+    "abitur": {
+      "label": "Grupo de Abitur",
+      "description": "Para toda una promoción de bachillerato en la que cada uno elige sus propios cursos.",
+      "confirm_turn_on": {
+        "title": "¿Activar grupo de Abitur?",
+        "description": "Cada materia pasa a funcionar por cursos, y cada curso recibe el tipo {basic} o {advanced}. Las materias y clases existentes se mantienen como están hasta que las edites."
       },
-      "confirm_change": {
-        "title": "¿Cambiar tipo de grupo?",
-        "description_regular": "Las clases conservan su curso, pero las nuevas materias vuelven a usar las categorías obligatoria, electiva y adicional, y los cursos pierden su tipo GK, LK o ZK. Las materias existentes conservan su categoría hasta que las edites.",
-        "description_abitur": "Cada materia pasa a funcionar por cursos, y cada curso recibe el tipo GK o LK, o ZK en una materia adicional. Las materias y clases existentes se mantienen como están hasta que las edites."
+      "confirm_turn_off": {
+        "title": "¿Desactivar grupo de Abitur?",
+        "description": "Las clases conservan su curso, pero las nuevas materias vuelven a usar las categorías obligatoria, electiva y adicional, y los cursos pierden su tipo. Las materias existentes conservan su categoría hasta que las edites."
       }
+    },
+    "exam_limit": {
+      "label": "Solo un examen escrito por día | Máximo dos exámenes escritos por día",
+      "description": "Pregunta antes de agregar otro examen escrito para el mismo día."
     },
     "region": {
       "title": "Región",
@@ -381,7 +377,8 @@
     "leave": "No pudiste salir del grupo.",
     "delete": "No se pudo eliminar el grupo.",
     "save_name": "No se pudo guardar el nombre del grupo.",
-    "save_type": "No se pudo cambiar el tipo de grupo.",
+    "save_abitur": "No se pudo cambiar la configuración de Abitur.",
+    "save_exam_limit": "No se pudo cambiar la configuración de exámenes escritos.",
     "save_dalton": "No se pudo cambiar la configuración de Dalton.",
     "save_ai_processing": "No se pudo cambiar la configuración del procesamiento con IA.",
     "save_kept_days": "No se pudo cambiar la configuración de las tareas anteriores.",

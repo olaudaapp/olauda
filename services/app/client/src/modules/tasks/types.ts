@@ -33,10 +33,10 @@ export interface TaskPrefill extends Pick<
   dueDate?: string;
 }
 
-/** The task a new one is held back for until the member has looked at it. */
-export interface ExistingTask {
-  task: Task;
-  /** It is another written exam on the day, not a duplicate. */
+/** What a new task is held back for until the member has looked at it. */
+export interface ExistingTasks {
+  /** The one the new task may duplicate, or the written exams on its day. */
+  tasks: readonly [Task, ...Task[]];
   isExamConflict: boolean;
 }
 

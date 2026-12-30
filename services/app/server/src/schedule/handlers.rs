@@ -11,7 +11,7 @@ use crate::{
     assets::{dto::UploadForm, image, service::ReceivedFile},
     common::{
         client::ClientInfo, extractors::TenantContext, group_type::GroupType, path_params::IdPath,
-        permission::Permission,
+        permission::Permission, school_rules::SchoolRules,
     },
     error::{AppError, AppResult},
     group::admin::service::GroupAdminService,
@@ -295,7 +295,8 @@ pub async fn import_schedule_image(
 
     let group = sqlx::query!(
         r#"SELECT group_type AS "group_type: GroupType", dalton_enabled,
-                  (now() AT TIME ZONE time_zone)::date AS "today!"
+                  (now() AT TIME ZONE time_zone)::date AS "today!",
+                  COALESCE(holiday_subdivision, holiday_country) AS place
            FROM groups WHERE id = $1"#,
         tc.tenant_id
     )
@@ -318,6 +319,7 @@ pub async fn import_schedule_image(
         &s.gemini,
         &normalized,
         group.group_type,
+        SchoolRules::at(group.place.as_deref()).course_names.levels,
         group.dalton_enabled,
         &existing_subjects,
     )

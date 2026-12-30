@@ -19,8 +19,10 @@
     "acknowledge": "Entendido",
     "dismiss_all": "Ocultar todos",
     "mark_important": "Marcar importante",
-    "open_schedule": "Ir al horario",
-    "publish_anyway": "Publicar de todas formas"
+    "add_changes": "Agregar",
+    "add_changes_and_publish": "Agregar y publicar",
+    "publish_anyway": "Publicar de todas formas",
+    "publish_only": "Solo publicar"
   },
   "errors": {
     "text_missing": "Ingresa el anuncio.",
@@ -29,12 +31,17 @@
     "load": "No se pudieron cargar los anuncios."
   },
   "success": {
-    "publish": "Anuncio publicado."
+    "publish": "Anuncio publicado.",
+    "add_changes": "Cambio de horario agregado. | Cambios de horario agregados."
   },
   "suggestions": {
-    "important_title": "¿Marcar como importante?",
-    "important": "Esto parece urgente. Márcalo como importante para que nadie se lo pierda.",
-    "schedule_change_title": "¿Agregar como cambio de horario?",
-    "schedule_change": "Esto parece una cancelación o cambio de aula. Agrégalo mejor como cambio de horario."
+    "important": {
+      "title": "¿Marcar como importante?",
+      "description": "Esto parece urgente. Márcalo como importante para que nadie se lo pierda."
+    },
+    "schedule_changes": {
+      "title_instead": "¿Agregar mejor como cambio de horario?",
+      "title_too": "¿Agregar también al horario?"
+    }
   }
 }

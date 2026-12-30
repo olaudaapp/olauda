@@ -2,18 +2,21 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Check, Plus } from '@lucide/vue';
+import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
 import type { CourseLevel } from '@/modules/courses/utils/courseLevels';
 import {
   normalizeSubjectCategory,
+  SELECTABLE_COURSE_TYPES,
   SUBJECT_CATEGORIES,
+  type CourseLevelType,
   type Subject,
   type SubjectCategory,
 } from '@/modules/courses/types';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { haptic } from '@/common/utils/haptics';
 
 type TakenLevel = Exclude<CourseLevel, 'no'>;
-type ColumnLevel = (typeof COLUMNS)[number];
 
 /**
  * A subject offering more than one level gets a chip per level. One with a
@@ -21,9 +24,8 @@ type ColumnLevel = (typeof COLUMNS)[number];
  * plain switch: naming the level would tell the member nothing.
  */
 type LevelCell =
-  { kind: 'level'; level: ColumnLevel } | { kind: 'toggle'; level: TakenLevel };
-
-const COLUMNS = ['gk', 'lk'] as const;
+  | { kind: 'level'; level: CourseLevelType }
+  | { kind: 'toggle'; level: TakenLevel };
 
 const props = defineProps<{
   subjects: Subject[];
@@ -38,10 +40,11 @@ const i18n = useI18n();
 const { t } = i18n;
 const te = i18n.te.bind(i18n);
 
-const LEVEL_LABEL_KEYS: Record<ColumnLevel, string> = {
-  gk: 'courses.type_abbreviations.gk',
-  lk: 'courses.type_abbreviations.lk',
-};
+const { courseNames, typeHint, typeName } =
+  useCourseTypeNames(useGroupPageId());
+
+/** Two words that a state does not abbreviate take more room than "GK". */
+const hasWords = computed(() => courseNames.value?.levels === 'fach');
 
 const sections = computed(() =>
   SUBJECT_CATEGORIES.abitur
@@ -56,14 +59,14 @@ const sections = computed(() =>
 );
 
 /**
- * GK and LK keep their own column on every row, so the eye can run down
+ * The two levels keep their own column on every row, so the eye can run down
  * either one; a switch takes both, keeping every row's controls one width.
  */
 function cellsOf(subjectId: string): (LevelCell | null)[] {
   const offered = props.options.get(subjectId) ?? [];
   const taken = offered.filter((level) => level !== 'no');
   if (taken.length === 1) return [{ kind: 'toggle', level: taken[0]! }];
-  return COLUMNS.map((level) =>
+  return SELECTABLE_COURSE_TYPES.map((level) =>
     offered.includes(level) ? { kind: 'level', level } : null,
   );
 }
@@ -104,7 +107,7 @@ function sectionTitle(category: SubjectCategory) {
           :key="subject.id"
           role="group"
           :aria-labelledby="`level-${subject.id}`"
-          class="flex items-center justify-between gap-4 py-2"
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2"
         >
           <span
             :id="`level-${subject.id}`"
@@ -117,7 +120,12 @@ function sectionTitle(category: SubjectCategory) {
           </span>
 
           <div
-            class="grid shrink-0 grid-cols-[repeat(2,--spacing(14))] gap-1.5"
+            class="ml-auto grid shrink-0 gap-1.5"
+            :class="
+              hasWords
+                ? 'grid-cols-[--spacing(22)_--spacing(28)]'
+                : 'grid-cols-[repeat(2,--spacing(14))]'
+            "
           >
             <template
               v-for="(cell, index) in cellsOf(subject.id)"
@@ -138,6 +146,9 @@ function sectionTitle(category: SubjectCategory) {
                 ]"
                 :aria-labelledby="
                   cell.kind === 'toggle' ? `level-${subject.id}` : undefined
+                "
+                :aria-label="
+                  cell.kind === 'level' ? typeName(cell.level) : undefined
                 "
                 :aria-pressed="levels[subject.id] === cell.level"
                 @click="toggle(subject.id, cell.level)"
@@ -164,9 +175,7 @@ function sectionTitle(category: SubjectCategory) {
                     "
                   />
                 </span>
-                <template v-else>{{
-                  t(LEVEL_LABEL_KEYS[cell.level])
-                }}</template>
+                <template v-else>{{ typeHint(cell.level) }}</template>
               </button>
               <span v-else aria-hidden="true"></span>
             </template>

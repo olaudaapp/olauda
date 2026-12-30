@@ -43,13 +43,32 @@
     "zk": "Materia adicional"
   },
   "types": {
-    "gk": "Curso básico (GK)",
-    "lk": "Curso avanzado (LK)",
-    "zk": "Curso adicional (ZK)"
+    "kurs": {
+      "gk": "Curso básico (GK)",
+      "lk": "Curso avanzado (LK)"
+    },
+    "fach": {
+      "gk": "Materia básica (Basisfach)",
+      "lk": "Materia avanzada (Leistungsfach)"
+    },
+    "anforderungsniveau": {
+      "gk": "Nivel básico (gA)",
+      "lk": "Nivel avanzado (eA)"
+    }
   },
   "type_abbreviations": {
-    "gk": "GK",
-    "lk": "LK",
+    "kurs": {
+      "gk": "GK",
+      "lk": "LK"
+    },
+    "fach": {
+      "gk": "Basisfach",
+      "lk": "Leistungsfach"
+    },
+    "anforderungsniveau": {
+      "gk": "gA",
+      "lk": "eA"
+    },
     "zk": "ZK"
   },
   "count": "Sin cursos | {count} curso | {count} cursos",
@@ -67,7 +86,7 @@
     "category": "Categoría",
     "appearance": "Apariencia",
     "dalton": "Materia Dalton",
-    "category_mismatch": "Esta materia sigue guardada como “{category}”, una categoría del otro tipo de grupo. Al guardar se cambia a la categoría seleccionada.",
+    "category_mismatch": "Esta materia sigue guardada como “{category}”, una categoría que este grupo ya no tiene. Al guardar se cambia a la categoría seleccionada.",
     "courses": "Cursos",
     "no_courses": "Sin cursos"
   },
@@ -87,7 +106,7 @@
     "sections": {
       "mandatory": "Materias obligatorias",
       "optional": "Materias electivas",
-      "zk": "Cursos adicionales"
+      "zk": "Materias adicionales"
     },
     "all_selected": "Todos los cursos seleccionados",
     "open_subjects": "Aún pendiente: {subjects}",

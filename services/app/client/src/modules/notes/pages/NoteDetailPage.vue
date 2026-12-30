@@ -70,7 +70,7 @@ const files = useAttachments<Note>({
   reportAttachment,
 });
 const library = useNoteLibrary(groupId);
-const { shelfName } = useShelfLabels();
+const { shelfName } = useShelfLabels(groupId);
 const noteFormModal = useNoteFormModal();
 
 const shelf = computed(() => note.value && library.shelfOf(note.value));

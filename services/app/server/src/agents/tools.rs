@@ -203,7 +203,7 @@ impl Tool {
                 "Finds tasks (the archive included), class notes and announcements by the words in them, in one group or all of the user's. Notes are searched in full. get_task and get_note have the whole of what was found. Leaves out courses the user doesn't take."
             }
             Self::CreateTask => {
-                "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a type that belongs to the category. Refused when a duplicate exists for the subject on that day (same type for assignments, any exam for exams), unless allowDuplicate is set. A written exam is also refused when another one on that day could fall on the same students, since a student writes at most one a day, unless allowExamConflict is set."
+                "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a type that belongs to the category. Refused when a duplicate exists for the subject on that day (same type for assignments, any exam for exams), unless allowDuplicate is set. A written exam is also refused when the same students could then have more of them on that day than the group allows, mostly one, unless allowExamConflict is set."
             }
             Self::UpdateTask => {
                 "Changes a task: its title, type, subject, description, date or timing. Only the fields given change."
@@ -337,9 +337,13 @@ impl ToolFailure {
                 "{error} It is \"{}\", taskId {}. Set allowDuplicate only if the user wants both.",
                 task.title, task.id
             ),
-            Self::Refused(error @ AppError::ExamConflict(exam)) => format!(
-                "{error} It is \"{}\", taskId {}. Set allowExamConflict only if the user wants both.",
-                exam.title, exam.id
+            Self::Refused(error @ AppError::ExamConflict(exams)) => format!(
+                "{error} There already is {}. Set allowExamConflict only if the user wants the new one as well.",
+                exams
+                    .iter()
+                    .map(|exam| format!("\"{}\", taskId {}", exam.title, exam.id))
+                    .collect::<Vec<_>>()
+                    .join(" and ")
             ),
             Self::Refused(error) => error.to_string(),
         }

@@ -104,6 +104,7 @@
     "empty_upcoming": "Sin cambios próximos",
     "past": "Cambios anteriores",
     "instead_of": "En lugar de {original}",
+    "as_planned": "Se dicta según lo previsto",
     "form": {
       "title": "Cambio de horario",
       "summary": "Para {subject} en el salón {room} el {day}",

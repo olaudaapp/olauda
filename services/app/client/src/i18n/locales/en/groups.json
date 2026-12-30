@@ -96,25 +96,21 @@
     "general": {
       "title": "General"
     },
-    "type": {
-      "title": "Group Type",
-      "label": "Type",
-      "description": "Decides how subjects and the schedule work.",
-      "options": {
-        "regular": {
-          "value": "Standard",
-          "description": "Simple subjects and schedule for a single class that shares its lessons"
-        },
-        "abitur": {
-          "value": "Abitur",
-          "description": "Upper school, courses and schedules for a whole grade"
-        }
+    "abitur": {
+      "label": "Abitur Group",
+      "description": "For a whole grade in the upper school where everyone chooses their own courses.",
+      "confirm_turn_on": {
+        "title": "Turn On Abitur Group?",
+        "description": "Every subject becomes course-based, and each course gets the type {basic} or {advanced}. Existing subjects and lessons stay as they are until you edit them."
       },
-      "confirm_change": {
-        "title": "Change Group Type?",
-        "description_regular": "Lessons keep their course, but new subjects use the core, elective, and extra categories again, and courses lose their GK, LK, or ZK type. Existing subjects keep their category until you edit them.",
-        "description_abitur": "Every subject becomes course-based, and each course gets the type GK or LK, or ZK under an additional subject. Existing subjects and lessons stay as they are until you edit them."
+      "confirm_turn_off": {
+        "title": "Turn Off Abitur Group?",
+        "description": "Lessons keep their course, but new subjects use the core, elective, and extra categories again, and courses lose their type. Existing subjects keep their category until you edit them."
       }
+    },
+    "exam_limit": {
+      "label": "Only One Written Exam per Day | At Most Two Written Exams per Day",
+      "description": "Asks before another written exam is added on the same day."
     },
     "region": {
       "title": "Region",
@@ -381,7 +377,8 @@
     "leave": "Couldn’t leave the group.",
     "delete": "Couldn’t delete the group.",
     "save_name": "Couldn’t save the group name.",
-    "save_type": "Couldn’t change the group type.",
+    "save_abitur": "Couldn’t change the Abitur setting.",
+    "save_exam_limit": "Couldn’t change the setting for written exams.",
     "save_dalton": "Couldn’t change the Dalton setting.",
     "save_ai_processing": "Couldn’t change the AI processing setting.",
     "save_kept_days": "Couldn’t change the setting for older tasks.",

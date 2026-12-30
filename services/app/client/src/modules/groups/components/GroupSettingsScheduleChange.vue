@@ -6,13 +6,13 @@ import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse
 import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
+import ScheduleChangeOutcome from '@/modules/schedule/components/ScheduleChangeOutcome.vue';
 import type { Lesson } from '@/modules/schedule/types';
 import {
   lessonsSlotRange,
   periodsLabel,
 } from '@/modules/schedule/utils/lesson';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
-import { replacedDetails } from '@/modules/schedule/utils/scheduleChanges';
 
 const props = defineProps<{
   /** The lesson as its change turns it out. */
@@ -31,7 +31,7 @@ const i18n = useI18n();
 const { t } = i18n;
 const te = i18n.te.bind(i18n);
 const groupId = useGroupPageId();
-const { formatDayName, getDisplayName } = useScheduleDisplay();
+const { getDisplayName } = useScheduleDisplay();
 
 const lessonRoute = computed(() => ({
   ...scheduleLessonRoute(groupId, props.date, props.original.id),
@@ -47,33 +47,11 @@ const course = computed(() => {
     ? courseLabel(courseName, t, te)
     : t('schedule.changes.specific_course');
 });
-
-const periodLabel = (lesson: Lesson) =>
-  periodsLabel(lessonsSlotRange([lesson]), t);
-
-/** The subject, day and periods the change took the place of. */
-const replaced = computed(() =>
-  replacedDetails(props.lesson, props.original, [
-    getDisplayName,
-    ({ day }) => formatDayName(day),
-    periodLabel,
-  ]),
-);
-
-/** The new room, with the old one where nothing else changed. */
-const newRoom = computed(() => {
-  const { room } = props.lesson;
-  const original = props.original.room;
-  if (!room || room === original) return null;
-  return original && !replaced.value
-    ? t('schedule.room_change', { room, original })
-    : `${t('schedule.editor.fields.room.label')} ${room}`;
-});
 </script>
 
 <template>
   <BaseList
-    :value="periodLabel(lesson)"
+    :value="periodsLabel(lessonsSlotRange([lesson]), t)"
     :to="editable ? undefined : lessonRoute"
     :separator="separator"
     @click="editable && emit('edit')"
@@ -85,16 +63,8 @@ const newRoom = computed(() => {
       </span>
     </template>
 
-    <template v-if="lesson.cancelled || newRoom || replaced" #desc>
-      <span v-if="lesson.cancelled" class="font-medium text-danger">
-        {{ t('schedule.cancelled') }}
-      </span>
-      <span v-else class="flex flex-wrap gap-x-3 gap-y-1">
-        <span v-if="newRoom">{{ newRoom }}</span>
-        <span v-if="replaced">
-          {{ t('schedule.changes.instead_of', { original: replaced }) }}
-        </span>
-      </span>
+    <template #desc>
+      <ScheduleChangeOutcome :lesson="lesson" :original="original" />
     </template>
 
     <ChevronRight

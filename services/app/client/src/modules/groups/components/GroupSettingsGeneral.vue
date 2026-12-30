@@ -8,6 +8,7 @@ import { useGroupSettingsAccess } from '@/modules/groups/composables/useGroupSet
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useSchoolRules } from '@/modules/groups/composables/useSchoolRules';
 import {
   holidayAreasQuery,
   holidayCountriesQuery,
@@ -15,8 +16,9 @@ import {
 import { holidayRegionName } from '@/modules/groups/utils/holidayRegions';
 import { localizedName } from '@/common/utils/localizedName';
 import GroupDeleteModal from './GroupDeleteModal.vue';
+import GroupSettingsGeneralAbitur from './GroupSettingsGeneralAbitur.vue';
+import GroupSettingsGeneralExamLimit from './GroupSettingsGeneralExamLimit.vue';
 import GroupSettingsGeneralKeptDays from './GroupSettingsGeneralKeptDays.vue';
-import { Globe, GraduationCap } from '@lucide/vue';
 
 const { t, locale } = useI18n();
 const {
@@ -58,6 +60,12 @@ const regionName = computed(() => {
   return name ? localizedName(name, locale.value) : region.country;
 });
 
+const { hasAbitur, examLimit } = useSchoolRules(activeHolidayRegion);
+/** A group that is one stays able to turn it off, wherever it is. */
+const offersAbitur = computed(
+  () => hasAbitur.value || activeGroupType.value === 'abitur',
+);
+
 const deleteModalOpen = ref(false);
 const deletingGroup = ref(false);
 
@@ -85,25 +93,15 @@ async function confirmDeleteGroup() {
 
     <div class="list-bleed">
       <BaseList
-        :icon="GraduationCap"
-        :label="t('groups.settings.type.title')"
-        :value="t(`groups.settings.type.options.${activeGroupType}.value`)"
-        :to="{
-          name: 'group-admin',
-          params: { groupId, tab: 'general', subTab: 'type' },
-        }"
-      />
-
-      <BaseList
-        :icon="Globe"
         :label="t('groups.settings.region.title')"
         :value="regionName"
-        :separator="false"
         :to="{
           name: 'group-admin',
           params: { groupId, tab: 'general', subTab: 'region' },
         }"
       />
+      <GroupSettingsGeneralAbitur v-if="offersAbitur" separator />
+      <GroupSettingsGeneralExamLimit :limit="examLimit(activeGroupType)" />
     </div>
 
     <GroupSettingsGeneralKeptDays />

@@ -43,13 +43,32 @@
     "zk": "Additional subject"
   },
   "types": {
-    "gk": "Basic course (GK)",
-    "lk": "Advanced course (LK)",
-    "zk": "Additional course (ZK)"
+    "kurs": {
+      "gk": "Basic course (GK)",
+      "lk": "Advanced course (LK)"
+    },
+    "fach": {
+      "gk": "Basic subject (Basisfach)",
+      "lk": "Advanced subject (Leistungsfach)"
+    },
+    "anforderungsniveau": {
+      "gk": "Basic level (gA)",
+      "lk": "Advanced level (eA)"
+    }
   },
   "type_abbreviations": {
-    "gk": "GK",
-    "lk": "LK",
+    "kurs": {
+      "gk": "GK",
+      "lk": "LK"
+    },
+    "fach": {
+      "gk": "Basisfach",
+      "lk": "Leistungsfach"
+    },
+    "anforderungsniveau": {
+      "gk": "gA",
+      "lk": "eA"
+    },
     "zk": "ZK"
   },
   "count": "No courses | {count} course | {count} courses",
@@ -67,7 +86,7 @@
     "category": "Category",
     "appearance": "Appearance",
     "dalton": "Dalton Subject",
-    "category_mismatch": "This subject is still saved as “{category}”, a category of the other group type. Saving moves it to the selected category.",
+    "category_mismatch": "This subject is still saved as “{category}”, a category this group no longer has. Saving moves it to the selected category.",
     "courses": "Courses",
     "no_courses": "No courses"
   },
@@ -87,7 +106,7 @@
     "sections": {
       "mandatory": "Core Subjects",
       "optional": "Elective Subjects",
-      "zk": "Additional Courses"
+      "zk": "Additional Subjects"
     },
     "all_selected": "All courses selected",
     "open_subjects": "Still open: {subjects}",

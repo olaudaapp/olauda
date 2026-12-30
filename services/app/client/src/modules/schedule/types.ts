@@ -5,8 +5,11 @@ import type {
   HolidayDto,
   LessonDto,
   PastCoursesDto,
+  ScheduleSubDto,
   ShortDaysDto,
   SubstitutionDto,
+  SuggestedLessonChangeDto,
+  SuggestedScheduleChangesDto,
   TimetableDto,
 } from '@/api/schema';
 
@@ -129,6 +132,16 @@ export interface ShortDayTimes {
 }
 
 export type Substitution = SubstitutionDto;
+
+/** What a change makes of its lesson, stored or yet to be. */
+export type LessonChange = Omit<
+  ScheduleSubDto,
+  'lessonId' | 'weekStart' | 'courseId'
+>;
+
+/** Changes someone told of, such as in an announcement, ready to be entered. */
+export type SuggestedChanges = SuggestedScheduleChangesDto;
+export type SuggestedLessonChange = SuggestedLessonChangeDto;
 
 export type ScheduleRow =
   | {

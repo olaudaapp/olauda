@@ -157,8 +157,8 @@
     "description_exam": "{date} tarihinde {subject} için zaten bir sınav var. Bu aynı görev olabilir mi?"
   },
   "confirm_exam_conflict": {
-    "title": "Aynı gün iki yazılı sınav mı?",
-    "description": "{date} tarihinde {subject} için zaten bir yazılı sınav var. Günde yalnızca bir yazılı sınava girilir, bu yüzden tarihlerden biri yanlış olabilir."
+    "title": "Aynı gün iki yazılı sınav mı? | Aynı gün üç yazılı sınav mı?",
+    "description": "{date} tarihinde {subject} için zaten bir yazılı sınav var. Normalde günde yalnızca bir yazılı sınava girilir, bu yüzden tarihlerden biri yanlış olabilir. | {date} tarihinde {subject} için zaten yazılı sınavlar var. Normalde günde en fazla iki yazılı sınava girilir, bu yüzden tarihlerden biri yanlış olabilir."
   },
   "confirm_delete": {
     "title": "Görev silinsin mi?",

@@ -28,7 +28,7 @@ use crate::{
 };
 use axum::response::Response;
 use chrono::{DateTime, NaiveDate, Utc};
-use futures_util::stream;
+use futures_util::{future::try_join_all, stream};
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use std::{collections::HashMap, net::IpAddr};
@@ -518,15 +518,18 @@ impl ItemsService {
             }
         }
 
-        if dto.r#type == Some(ItemType::WrittenExam)
-            && !dto.confirm_exam_conflict
-            && let Some(conflict_id) =
-                exam_conflicts::find_conflict(&self.db, tenant_id, &subject, due_date).await?
-        {
-            let conflict = self
-                .get_item_by_id(tenant_id, actor.user_id, conflict_id, false)
+        if dto.r#type == Some(ItemType::WrittenExam) && !dto.confirm_exam_conflict {
+            let exams =
+                exam_conflicts::find_conflicts(&self.db, tenant_id, &subject, due_date).await?;
+            if !exams.is_empty() {
+                let conflicts = try_join_all(
+                    exams
+                        .into_iter()
+                        .map(|id| self.get_item_by_id(tenant_id, actor.user_id, id, false)),
+                )
                 .await?;
-            return Err(AppError::ExamConflict(Box::new(conflict)));
+                return Err(AppError::ExamConflict(conflicts));
+            }
         }
 
         let (due_time_kind, due_slot, due_time_mins) = DueTimeDto::columns_of(dto.due_time);

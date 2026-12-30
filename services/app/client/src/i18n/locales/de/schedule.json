@@ -104,6 +104,7 @@
     "empty_upcoming": "Keine anstehenden Planänderungen",
     "past": "Vergangene Planänderungen",
     "instead_of": "Statt {original}",
+    "as_planned": "Findet wie geplant statt",
     "form": {
       "title": "Planänderung",
       "summary": "Für {subject} in Raum {room} am {day}",

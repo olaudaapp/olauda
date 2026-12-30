@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatSubjectDisplay } from '@/modules/courses/utils/subjectLabels';
-import type { ExistingTask } from '@/modules/tasks/types';
+import type { ExistingTasks } from '@/modules/tasks/types';
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import TaskMeta from './TaskMeta.vue';
 import TaskPreview from './TaskPreview.vue';
@@ -10,7 +10,7 @@ import TaskPreview from './TaskPreview.vue';
 const props = defineProps<{
   open: boolean;
   /** Stays while the dialog closes. */
-  existing: ExistingTask | null;
+  existing: ExistingTasks | null;
   timeZone: string;
   loading: boolean;
 }>();
@@ -23,7 +23,8 @@ const te = i18n.te.bind(i18n);
 
 const message = computed(() => {
   if (!props.existing) return '';
-  const { task, isExamConflict } = props.existing;
+  const { tasks, isExamConflict } = props.existing;
+  const [task] = tasks;
   const details = {
     date: formatDueDate(
       new Date(task.dueDate),
@@ -31,10 +32,14 @@ const message = computed(() => {
       'long',
       props.timeZone,
     ),
-    subject: formatSubjectDisplay(task.subjectName, task.courseName, t, te),
+    subject: new Intl.ListFormat(locale.value).format(
+      tasks.map(({ subjectName, courseName }) =>
+        formatSubjectDisplay(subjectName, courseName, t, te),
+      ),
+    ),
   };
   if (isExamConflict) {
-    return t('tasks.confirm_exam_conflict.description', details);
+    return t('tasks.confirm_exam_conflict.description', details, tasks.length);
   }
   if (task.category === 'exam') {
     return t('tasks.confirm_duplicate.description_exam', details);
@@ -52,7 +57,7 @@ const message = computed(() => {
   <BaseModal
     :title="
       existing?.isExamConflict
-        ? t('tasks.confirm_exam_conflict.title')
+        ? t('tasks.confirm_exam_conflict.title', existing.tasks.length)
         : t('tasks.confirm_duplicate.title')
     "
     :submit-text="t('tasks.actions.view_existing')"
@@ -65,26 +70,27 @@ const message = computed(() => {
     @cancel="emit('cancel')"
   >
     <template #content>
-      <p class="mb-4">
-        {{ message }}
-      </p>
+      <div class="flex flex-col gap-4">
+        <p>{{ message }}</p>
 
-      <TaskPreview
-        v-if="existing"
-        :title="existing.task.title"
-        :description="existing.task.description"
-        :note="existing.task.editorNote"
-        :attachments="existing.task.attachments"
-      >
-        <template #meta>
-          <TaskMeta
-            :item="existing.task"
-            :time-zone="timeZone"
-            show-category
-            exact-date
-          />
-        </template>
-      </TaskPreview>
+        <TaskPreview
+          v-for="task in existing?.tasks"
+          :key="task.id"
+          :title="task.title"
+          :description="task.description"
+          :note="task.editorNote"
+          :attachments="task.attachments"
+        >
+          <template #meta>
+            <TaskMeta
+              :item="task"
+              :time-zone="timeZone"
+              show-category
+              exact-date
+            />
+          </template>
+        </TaskPreview>
+      </div>
     </template>
   </BaseModal>
 </template>

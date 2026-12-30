@@ -16,6 +16,7 @@ use crate::common::{
     patch,
     permission::{GroupPermissions, Permission},
     role::{MemberRole, Role},
+    school_rules::CourseNames,
     school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart},
 };
 
@@ -30,6 +31,9 @@ pub struct CreateGroupDto {
     #[serde(default)]
     pub dalton_enabled: bool,
     pub holiday_region: Option<HolidayRegionDto>,
+    /// Whether to limit how many written exams a student has on one day. Left
+    /// out, the school law of the group's region decides, now and later.
+    pub limits_exams: Option<bool>,
 }
 
 /// A group as the client sees it, including what the caller may do in it, so
@@ -55,6 +59,11 @@ pub struct GroupSummaryDto {
     /// Whether Google Gemini may process what members who allow it add. Without
     /// it, files are stored as they are and no AI feature works in the group.
     pub ai_processing: bool,
+    /// What the courses of an Abitur group are called where its school is.
+    pub course_names: CourseNames,
+    /// How many written exams a student has on one day at most, so that one
+    /// more is asked about; `null` if the group doesn't limit them.
+    pub exam_limit: Option<i16>,
     /// For how long the group keeps its tasks and schedule changes.
     pub kept_days: KeptDays,
     /// Where the group's school is, which decides its holidays; unknown if unset.
@@ -285,6 +294,9 @@ pub struct UpdateGroupSettingsDto {
     pub group_type: Option<GroupType>,
     pub dalton_enabled: Option<bool>,
     pub ai_processing: Option<bool>,
+    /// Whether to limit how many written exams a student has on one day,
+    /// whatever the school law of the group's region says.
+    pub limits_exams: Option<bool>,
     /// Two years only for a group of the upper school. What is older is
     /// deleted within a day.
     pub kept_days: Option<KeptDays>,
@@ -448,7 +460,7 @@ impl ScheduleConfigDto {
 
 /// The one change a lesson carries in one week, replacing whatever change it
 /// had that week before.
-#[derive(Debug, Deserialize, ToSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ScheduleSubDto {
     pub lesson_id: Uuid,

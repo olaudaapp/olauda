@@ -1,7 +1,8 @@
+import type { MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
 import {
   courseLabel,
-  courseTypeHint,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
 import type { CourseType } from '@/modules/courses/types';
@@ -13,17 +14,17 @@ import type {
 
 const LEVEL_ORDER: readonly (CourseType | null)[] = [null, 'gk', 'lk', 'zk'];
 
-/** How shelves are named and ordered in the reader's language. */
-export function useShelfLabels() {
+/** How a group's shelves are named and ordered in the reader's language. */
+export function useShelfLabels(groupId: MaybeRefOrGetter<string>) {
   const i18n = useI18n();
   const t = i18n.t.bind(i18n);
   const te = i18n.te.bind(i18n);
+  const { typeHint } = useCourseTypeNames(groupId);
 
   const shelfTitle = (shelf: Pick<NoteShelf, 'subjectName'>) =>
     subjectLabel(shelf.subjectName, t, te);
 
-  const shelfLevel = (shelf: Pick<NoteShelf, 'level'>) =>
-    courseTypeHint(shelf.level, t, te);
+  const shelfLevel = (shelf: Pick<NoteShelf, 'level'>) => typeHint(shelf.level);
 
   const shelfCourseName = (course: Pick<ShelfCourse, 'name'>) =>
     courseLabel(course.name, t, te);

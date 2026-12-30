@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
 import {
   categoryBelongsTo,
   courseSelectionFor,
@@ -12,7 +13,6 @@ import {
 import {
   categoryLabel,
   courseLabel,
-  courseTypeHint,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -32,6 +32,7 @@ const te = i18n.te.bind(i18n);
 const router = useRouter();
 const groupId = useGroupPageId();
 const { activeGroupType, activeGroupDaltonEnabled } = useGroups();
+const { courseNames, typeHint } = useCourseTypeNames(groupId);
 const subjectAdmin = useSubjectAdmin();
 const {
   subjects,
@@ -101,6 +102,7 @@ async function remove() {
 
 const areCoursesForcedZk = computed(
   () =>
+    !!courseNames.value?.hasZusatzkurse &&
     usesCourseTypes(activeGroupType.value) &&
     form.category.value === ZUSATZKURS_CATEGORY,
 );
@@ -197,9 +199,11 @@ function openCourseModal(course: AdminCourse | null) {
         >
           <template #label>
             {{ courseLabel(course.name, t, te) }}
-            <span v-if="course.courseType" class="text-on-ghost-muted">{{
-              courseTypeHint(course.courseType, t, te)
-            }}</span>
+            <span
+              v-if="typeHint(course.courseType)"
+              class="text-on-ghost-muted"
+              >{{ typeHint(course.courseType) }}</span
+            >
           </template>
           <!-- Taller than the row's text, but not to be felt in its height. -->
           <div v-if="canEditSubjects" class="-my-2.5 flex gap-1">

@@ -43,13 +43,32 @@
     "zk": "Zusatzfach"
   },
   "types": {
-    "gk": "Grundkurs (GK)",
-    "lk": "Leistungskurs (LK)",
-    "zk": "Zusatzkurs (ZK)"
+    "kurs": {
+      "gk": "Grundkurs (GK)",
+      "lk": "Leistungskurs (LK)"
+    },
+    "fach": {
+      "gk": "Basisfach",
+      "lk": "Leistungsfach"
+    },
+    "anforderungsniveau": {
+      "gk": "Grundlegendes Anforderungsniveau (gA)",
+      "lk": "Erhöhtes Anforderungsniveau (eA)"
+    }
   },
   "type_abbreviations": {
-    "gk": "GK",
-    "lk": "LK",
+    "kurs": {
+      "gk": "GK",
+      "lk": "LK"
+    },
+    "fach": {
+      "gk": "Basisfach",
+      "lk": "Leistungsfach"
+    },
+    "anforderungsniveau": {
+      "gk": "gA",
+      "lk": "eA"
+    },
     "zk": "ZK"
   },
   "count": "Keine Kurse | {count} Kurs | {count} Kurse",
@@ -67,7 +86,7 @@
     "category": "Kategorie",
     "appearance": "Darstellung",
     "dalton": "Daltonfach",
-    "category_mismatch": "Dieses Fach ist noch als „{category}“ gespeichert, einer Kategorie des anderen Gruppentyps. Beim Speichern wird die ausgewählte Kategorie übernommen.",
+    "category_mismatch": "Dieses Fach ist noch als „{category}“ gespeichert, einer Kategorie, die es in dieser Gruppe nicht mehr gibt. Beim Speichern wird die ausgewählte Kategorie übernommen.",
     "courses": "Kurse",
     "no_courses": "Keine Kurse"
   },
@@ -87,7 +106,7 @@
     "sections": {
       "mandatory": "Pflichtfächer",
       "optional": "Wahlfächer",
-      "zk": "Zusatzkurse"
+      "zk": "Zusatzfächer"
     },
     "all_selected": "Alle Kurse ausgewählt",
     "open_subjects": "Noch offen: {subjects}",

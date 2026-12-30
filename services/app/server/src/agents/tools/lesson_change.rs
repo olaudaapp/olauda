@@ -14,9 +14,10 @@ use crate::{
         school_week::{SchoolDays, WeekStart},
     },
     error::{AppError, AppResult},
-    group::{admin::service::GroupAdminService, dto::ScheduleSubDto, service::GroupService},
+    group::{admin::service::GroupAdminService, service::GroupService},
     schedule::{
         dto::{CourseDto, LessonDto, SubstitutionDto},
+        lesson_change::{Change, Difference, changed_for},
         service::{GroupSchedule, ScheduleService},
         timetable::{monday_of, takes_place_in_week, weekday_of, weeks_between},
     },
@@ -56,50 +57,24 @@ pub struct ChangeLessonArgs {
     pub all_courses: bool,
 }
 
-/// What an assistant asks for: exactly one of these.
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum Wanted {
-    Cancelled,
-    AsScheduled,
-    Different {
-        weekday: Option<i32>,
-        period: Option<i32>,
-        room: Option<String>,
-    },
-}
-
-impl Wanted {
-    fn of(args: &ChangeLessonArgs, school_days: &SchoolDays) -> AppResult<Self> {
-        let different =
-            args.new_date.is_some() || args.new_period.is_some() || args.new_room.is_some();
-        match (args.cancelled, args.as_scheduled, different) {
-            (true, false, false) => Ok(Self::Cancelled),
-            (false, true, false) => Ok(Self::AsScheduled),
-            (false, false, true) => Ok(Self::Different {
-                weekday: args
-                    .new_date
-                    .map(|day| school_day_in_week_of(args.date, day, school_days))
-                    .transpose()?,
-                period: args.new_period,
-                room: args.new_room.as_deref().map(named_room).transpose()?,
-            }),
-            _ => Err(AppError::bad_request(
-                "Give either cancelled, asScheduled, or what is different: newDate, newPeriod, newRoom.",
-            )),
-        }
-    }
-
-    const fn moves(&self) -> bool {
-        matches!(
-            self,
-            Self::Different {
-                weekday: Some(_),
-                ..
-            } | Self::Different {
-                period: Some(_),
-                ..
-            }
-        )
+/// What an assistant asks for: exactly one of the three.
+fn wanted(args: &ChangeLessonArgs, school_days: &SchoolDays) -> AppResult<Change> {
+    let different = args.new_date.is_some() || args.new_period.is_some() || args.new_room.is_some();
+    match (args.cancelled, args.as_scheduled, different) {
+        (true, false, false) => Ok(Change::Cancelled),
+        (false, true, false) => Ok(Change::AsScheduled),
+        (false, false, true) => Ok(Change::Different(Difference {
+            weekday: args
+                .new_date
+                .map(|day| school_day_in_week_of(args.date, day, school_days))
+                .transpose()?,
+            period: args.new_period,
+            room: args.new_room.as_deref().map(named_room).transpose()?,
+            ..Difference::default()
+        })),
+        _ => Err(AppError::bad_request(
+            "Give either cancelled, asScheduled, or what is different: newDate, newPeriod, newRoom.",
+        )),
     }
 }
 
@@ -124,75 +99,16 @@ fn named_room(room: &str) -> AppResult<String> {
     }
 }
 
-/// What a lesson's change holds; what is `None` stays as scheduled.
-#[derive(Debug, Default, PartialEq, Eq)]
-struct Change {
-    cancelled: bool,
-    weekday: Option<i32>,
-    period: Option<i32>,
-    periods: Option<i32>,
-    subject: Option<String>,
-    room: Option<String>,
-}
-
-impl Change {
-    /// The lesson's change once the wanted one is added to the `current` one.
-    fn after(
-        lesson: &LessonDto,
-        current: Option<&SubstitutionDto>,
-        wanted: Wanted,
-    ) -> AppResult<Self> {
-        let (weekday, period, room) = match wanted {
-            Wanted::AsScheduled => return Ok(Self::default()),
-            // As in the app, a cancellation holds nothing else.
-            Wanted::Cancelled => {
-                return Ok(Self {
-                    cancelled: true,
-                    ..Self::default()
-                });
-            }
-            Wanted::Different {
-                weekday,
-                period,
-                room,
-            } => (weekday, period, room),
-        };
-        if current.is_some_and(|change| change.cancelled) {
-            return Err(AppError::bad_request(
-                "The lesson is cancelled that week. If it takes place after all, take that back with asScheduled first.",
-            ));
-        }
-
-        let current = current.cloned();
-        let (current_day, current_period, periods, subject, current_room) =
-            current.map_or_else(Default::default, |change| {
-                (
-                    change.day,
-                    change.slot,
-                    change.duration,
-                    change.subject,
-                    change.room,
-                )
-            });
-        Ok(Self {
-            cancelled: false,
-            weekday: weekday.or(current_day).filter(|day| *day != lesson.day),
-            period: period
-                .or(current_period)
-                .filter(|slot| *slot != lesson.slot),
-            periods,
-            subject,
-            room: room
-                .or(current_room)
-                .filter(|room| Some(room) != lesson.room.as_ref()),
-        })
+/// Refuses to move a cancelled lesson or give it another room, which would
+/// quietly let it take place again.
+fn ensure_takes_place(wanted: &Change, current: Option<&SubstitutionDto>) -> AppResult<()> {
+    let is_cancelled = current.is_some_and(|change| change.cancelled);
+    if is_cancelled && matches!(wanted, Change::Different(_)) {
+        return Err(AppError::bad_request(
+            "The lesson is cancelled that week. If it takes place after all, take that back with asScheduled first.",
+        ));
     }
-
-    /// The last period of the lesson with this change.
-    fn last_period(&self, lesson: &LessonDto) -> i32 {
-        let starts = self.period.unwrap_or(lesson.slot);
-        starts + self.periods.unwrap_or(lesson.duration).max(1) - 1
-    }
+    Ok(())
 }
 
 /// The lesson as it is in the week of `date`, on which it has to take place,
@@ -257,11 +173,11 @@ fn ensure_same_course(
     let Some(current) = current else {
         return Ok(());
     };
-    let changed_for = current.course_id.or(lesson.course_id);
-    if changed_for == course_id {
+    let others = changed_for(lesson, current);
+    if others == course_id {
         return Ok(());
     }
-    let whom = changed_for.map_or_else(
+    let whom = others.map_or_else(
         || "allCourses".to_owned(),
         |course_id| format!("courseId {course_id}"),
     );
@@ -284,12 +200,13 @@ impl Tools<'_> {
             schedules.get_subjects(group.tenant_id),
         )?;
         let timetable = schedule.timetables.on(args.date);
-        let wanted = Wanted::of(&args, &timetable.school_days)?;
+        let wanted = wanted(&args, &timetable.school_days)?;
         let current = subs.iter().find(|sub| sub.lesson_id == args.lesson_id);
         let lesson = lesson_on(args.date, args.lesson_id, &schedule, current)?.clone();
+        let moves = args.new_date.is_some() || args.new_period.is_some();
         // As in the app: such a group runs too many courses side by side for
         // one to move.
-        if wanted.moves() && summary.group_type == GroupType::Abitur {
+        if moves && summary.group_type == GroupType::Abitur {
             return Err(AppError::bad_request(
                 "Lessons of an Abitur group can be cancelled or change rooms, but not move.",
             ));
@@ -302,10 +219,12 @@ impl Tools<'_> {
         let course_id = course_meant(&lesson, subject_courses, &args)?;
         ensure_same_course(&lesson, current, course_id)?;
 
-        let moves = wanted.moves();
-        let change = Change::after(&lesson, current, wanted)?;
+        ensure_takes_place(&wanted, current)?;
+        let change = wanted.added_to(current, &lesson);
         let periods_per_day = timetable.config.total_slots;
-        if moves && change.last_period(&lesson) > periods_per_day {
+        let ends_too_late =
+            |difference: &Difference| difference.last_period(&lesson) > periods_per_day;
+        if moves && matches!(&change, Change::Different(new) if ends_too_late(new)) {
             return Err(AppError::bad_request(format!(
                 "The lesson would end after the day's last period, {periods_per_day}."
             )));
@@ -313,18 +232,8 @@ impl Tools<'_> {
 
         let admin = GroupAdminService::from_state(self.state);
         let user_id = self.user_id();
-        if change != Change::default() {
-            let dto = ScheduleSubDto {
-                lesson_id: lesson.id,
-                week_start: WeekStart::of(args.date),
-                course_id,
-                day: change.weekday,
-                slot: change.period,
-                duration: change.periods,
-                subject: change.subject,
-                room: change.room,
-                cancelled: Some(change.cancelled),
-            };
+        let week = WeekStart::of(args.date);
+        if let Some(dto) = change.into_dto(lesson.id, week, course_id) {
             admin
                 .save_schedule_sub(group.tenant_id, user_id, dto)
                 .await?;
@@ -391,20 +300,11 @@ mod tests {
         }
     }
 
-    fn room(name: &str) -> Wanted {
-        Wanted::Different {
-            weekday: None,
-            period: None,
-            room: Some(name.to_owned()),
-        }
-    }
-
-    fn moved_to(weekday: i32) -> Wanted {
-        Wanted::Different {
+    fn moved_to(weekday: i32) -> Change {
+        Change::Different(Difference {
             weekday: Some(weekday),
-            period: None,
-            room: None,
-        }
+            ..Difference::default()
+        })
     }
 
     fn courses() -> Vec<CourseDto> {
@@ -419,20 +319,20 @@ mod tests {
 
     #[test]
     fn one_kind_of_change_is_asked_for_at_a_time() {
-        assert!(Wanted::of(&args(), &SchoolDays::default()).is_err());
+        assert!(wanted(&args(), &SchoolDays::default()).is_err());
         let cancelled = ChangeLessonArgs {
             cancelled: true,
             ..args()
         };
         assert_eq!(
-            Wanted::of(&cancelled, &SchoolDays::default()).unwrap(),
-            Wanted::Cancelled
+            wanted(&cancelled, &SchoolDays::default()).unwrap(),
+            Change::Cancelled
         );
         let contradictory = ChangeLessonArgs {
             new_room: Some("B2".to_owned()),
             ..cancelled
         };
-        assert!(Wanted::of(&contradictory, &SchoolDays::default()).is_err());
+        assert!(wanted(&contradictory, &SchoolDays::default()).is_err());
     }
 
     #[test]
@@ -442,7 +342,7 @@ mod tests {
                 new_date: Some(day(new_date)),
                 ..args()
             };
-            Wanted::of(&args, school_days)
+            wanted(&args, school_days)
         };
         let monday_to_friday = SchoolDays::default();
         assert_eq!(to("2026-11-27", &monday_to_friday).unwrap(), moved_to(5));
@@ -455,39 +355,14 @@ mod tests {
     }
 
     #[test]
-    fn a_change_adds_to_the_one_there_is() {
-        let change = Change::after(&lesson(None), Some(&current(None)), room("B2")).unwrap();
-        assert_eq!(
-            change,
-            Change {
-                weekday: Some(3),
-                periods: Some(1),
-                room: Some("B2".to_owned()),
-                ..Change::default()
-            }
-        );
-        assert_eq!(change.last_period(&lesson(None)), 3);
-    }
-
-    #[test]
-    fn moving_a_lesson_back_leaves_no_change() {
-        let mut moved = current(None);
-        moved.duration = None;
-        let change = Change::after(&lesson(None), Some(&moved), moved_to(1)).unwrap();
-        assert_eq!(change, Change::default());
-        let same_room = Change::after(&lesson(None), None, room("A1")).unwrap();
-        assert_eq!(same_room, Change::default());
-    }
-
-    #[test]
     fn a_cancelled_lesson_stays_cancelled_until_that_is_taken_back() {
-        let mut cancelled = current(None);
-        cancelled.cancelled = true;
-        assert!(Change::after(&lesson(None), Some(&cancelled), room("B2")).is_err());
-        assert_eq!(
-            Change::after(&lesson(None), Some(&cancelled), Wanted::AsScheduled).unwrap(),
-            Change::default()
-        );
+        let cancelled = SubstitutionDto {
+            cancelled: true,
+            ..current(None)
+        };
+        assert!(ensure_takes_place(&moved_to(2), Some(&cancelled)).is_err());
+        assert!(ensure_takes_place(&Change::AsScheduled, Some(&cancelled)).is_ok());
+        assert!(ensure_takes_place(&moved_to(2), Some(&current(None))).is_ok());
     }
 
     #[test]

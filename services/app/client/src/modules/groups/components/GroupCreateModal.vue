@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { refDebounced } from '@vueuse/core';
@@ -11,14 +11,15 @@ import { haptic } from '@/common/utils/haptics';
 import { prefersReducedMotion, SETTLE_EASING } from '@/common/utils/motion';
 import { useDetectedHolidayRegion } from '@/modules/groups/composables/useDetectedHolidayRegion';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useSchoolRules } from '@/modules/groups/composables/useSchoolRules';
 import { groupScheduleSetupRoute } from '@/modules/groups/utils/routes';
 import {
   GROUP_NAME_MAX_LENGTH,
   type GroupType,
   type HolidayRegion,
 } from '@/modules/groups/types';
+import GroupCreateSwitch from './GroupCreateSwitch.vue';
 import GroupHolidayRegionPicker from './GroupHolidayRegionPicker.vue';
-import GroupTypeRadioGroup from './GroupTypeRadioGroup.vue';
 
 type CreationStep = 'profile' | 'school';
 
@@ -57,10 +58,11 @@ const step = ref<CreationStep>('profile');
 const groupNameInput = ref('');
 const groupName = computed(() => groupNameInput.value.trim());
 const avatarName = refDebounced(groupName, AVATAR_NAME_DELAY_MS);
-const groupType = ref<GroupType>('regular');
-const daltonEnabled = ref(false);
-const daltonHintId = useId();
 const holidayRegion = ref<HolidayRegion | null>(null);
+const wantsAbitur = ref(false);
+/** Null until someone decides, so the group goes by the law of its region. */
+const chosenExamLimit = ref<boolean | null>(null);
+const daltonEnabled = ref(false);
 
 const submitting = ref(false);
 const errorMsg = ref('');
@@ -75,6 +77,24 @@ const {
   markEdited: markRegionEdited,
   reset: resetRegionDetection,
 } = useDetectedHolidayRegion(holidayRegion, modalOpen);
+
+const {
+  loaded: rulesLoaded,
+  hasAbitur,
+  lawfulExamLimit,
+  examLimit,
+} = useSchoolRules(holidayRegion, modalOpen);
+
+/** The region may have changed to one without the Abitur since. */
+const groupType = computed<GroupType>(() =>
+  wantsAbitur.value && hasAbitur.value ? 'abitur' : 'regular',
+);
+const limitsExams = computed({
+  get: () => chosenExamLimit.value ?? lawfulExamLimit(groupType.value) !== null,
+  set: (limits) => {
+    chosenExamLimit.value = limits;
+  },
+});
 
 const avatarUpload = useMutation({
   mutationFn: (image: Blob) => uploadGroupAvatar(image),
@@ -108,9 +128,10 @@ function focusNameInput() {
 function resetFlow() {
   step.value = 'profile';
   groupNameInput.value = '';
-  groupType.value = 'regular';
-  daltonEnabled.value = false;
   holidayRegion.value = null;
+  wantsAbitur.value = false;
+  chosenExamLimit.value = null;
+  daltonEnabled.value = false;
   avatar.value = null;
   submitting.value = false;
   errorMsg.value = '';
@@ -190,13 +211,14 @@ async function handleSubmit() {
   clearError();
 
   try {
-    const res = await createGroup(
-      groupName.value,
-      avatar.value?.id,
-      groupType.value,
-      daltonEnabled.value,
-      holidayRegion.value,
-    );
+    const res = await createGroup({
+      groupName: groupName.value,
+      avatarId: avatar.value?.id,
+      holidayRegion: holidayRegion.value,
+      groupType: groupType.value,
+      limitsExams: chosenExamLimit.value,
+      daltonEnabled: daltonEnabled.value,
+    });
 
     if (res.ok) {
       haptic('success');
@@ -253,7 +275,7 @@ async function handleSubmit() {
            in on its own side. Only the one on screen takes up room. -->
       <div ref="stepsEl" class="relative pb-2">
         <div
-          class="flex flex-col gap-6"
+          class="flex items-center gap-5 md:gap-6"
           :class="
             step === 'profile'
               ? SHOWN_STEP_CLASS
@@ -261,44 +283,40 @@ async function handleSubmit() {
           "
           :inert="step !== 'profile'"
         >
-          <div class="flex items-center gap-5 md:gap-6">
-            <div ref="pickerEl" class="origin-top-left">
-              <BaseAvatarPicker
-                :name="avatarName"
-                :picture="avatarUrl"
-                :label="t('groups.actions.change_picture')"
-                :menu-title="t('groups.fields.picture.label')"
-                :save="uploadAvatar"
-                :remove="removeAvatar"
-              >
-                <template #placeholder>
-                  <UsersRound :size="40" :stroke-width="1.5" aria-hidden />
-                </template>
-              </BaseAvatarPicker>
-            </div>
-            <BaseFormGroup
-              id="group-name"
-              :label="t('groups.fields.name.label')"
-              class="min-w-0"
+          <div ref="pickerEl" class="origin-top-left">
+            <BaseAvatarPicker
+              :name="avatarName"
+              :picture="avatarUrl"
+              :label="t('groups.actions.change_picture')"
+              :menu-title="t('groups.fields.picture.label')"
+              :save="uploadAvatar"
+              :remove="removeAvatar"
             >
-              <BaseInput
-                id="group-name"
-                ref="groupNameInputRef"
-                v-model="groupNameInput"
-                required
-                :maxlength="GROUP_NAME_MAX_LENGTH"
-                :placeholder="t('groups.fields.name.placeholder')"
-                autocomplete="off"
-                @input="clearError"
-              />
-            </BaseFormGroup>
+              <template #placeholder>
+                <UsersRound :size="40" :stroke-width="1.5" aria-hidden />
+              </template>
+            </BaseAvatarPicker>
           </div>
-
-          <GroupTypeRadioGroup v-model="groupType" />
+          <BaseFormGroup
+            id="group-name"
+            :label="t('groups.fields.name.label')"
+            class="min-w-0"
+          >
+            <BaseInput
+              id="group-name"
+              ref="groupNameInputRef"
+              v-model="groupNameInput"
+              required
+              :maxlength="GROUP_NAME_MAX_LENGTH"
+              :placeholder="t('groups.fields.name.placeholder')"
+              autocomplete="off"
+              @input="clearError"
+            />
+          </BaseFormGroup>
         </div>
 
         <div
-          class="flex flex-col gap-6"
+          class="flex flex-col"
           :class="
             step === 'school'
               ? SHOWN_STEP_CLASS
@@ -322,17 +340,33 @@ async function handleSubmit() {
             </p>
           </div>
 
-          <div class="flex flex-col">
-            <BaseSwitchRow
-              v-model="daltonEnabled"
-              :label="t('groups.create.dalton')"
+          <BaseReveal :show="hasAbitur" class="mt-6">
+            <GroupCreateSwitch
+              v-model="wantsAbitur"
+              :label="t('groups.settings.abitur.label')"
+              :description="t('groups.settings.abitur.description')"
               :disabled="submitting"
-              :aria-describedby="daltonHintId"
             />
-            <p :id="daltonHintId" class="type-secondary">
-              {{ t('groups.settings.dalton.description') }}
-            </p>
-          </div>
+          </BaseReveal>
+
+          <BaseReveal :show="rulesLoaded" class="mt-6">
+            <GroupCreateSwitch
+              v-model="limitsExams"
+              :label="
+                t('groups.settings.exam_limit.label', examLimit(groupType))
+              "
+              :description="t('groups.settings.exam_limit.description')"
+              :disabled="submitting"
+            />
+          </BaseReveal>
+
+          <GroupCreateSwitch
+            v-model="daltonEnabled"
+            class="mt-6"
+            :label="t('groups.create.dalton')"
+            :description="t('groups.settings.dalton.description')"
+            :disabled="submitting"
+          />
         </div>
       </div>
     </template>

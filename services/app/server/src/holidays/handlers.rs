@@ -1,7 +1,7 @@
 use super::{
     dto::{
         DayOffDto, DaysOffDto, DetectedHolidayRegionDto, HolidayAreasDto, HolidayCountryDto,
-        HolidayDto, HolidaysQuery, SaveDayOffDto, SetHolidayDto,
+        HolidayDto, HolidaysQuery, SaveDayOffDto, SchoolRulesQuery, SetHolidayDto,
     },
     service::{HolidayService, is_near_year},
 };
@@ -11,6 +11,7 @@ use crate::{
         extractors::{AuthUser, TenantContext},
         path_params::IdPath,
         permission::Permission,
+        school_rules::SchoolRules,
     },
     error::{AppError, AppResult},
     state::AppState,
@@ -69,6 +70,23 @@ pub async fn detect_region(
             .detect_region(client.ip)
             .await,
     ))
+}
+
+/// What the school law says in a region, which decides what a group there is
+/// offered and starts out with.
+#[utoipa::path(
+    get,
+    path = "/school-rules",
+    tag = "holidays",
+    params(SchoolRulesQuery),
+    responses((status = 200, body = SchoolRules)),
+)]
+pub async fn get_school_rules(
+    _user: AuthUser,
+    Query(region): Query<SchoolRulesQuery>,
+) -> Json<SchoolRules> {
+    let place = region.subdivision.or(region.country);
+    Json(SchoolRules::at(place.as_deref()))
 }
 
 /// The group's days off: the public and school holidays where its school is,

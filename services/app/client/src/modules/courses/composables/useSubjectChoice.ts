@@ -16,9 +16,9 @@ import {
 import {
   builtInSubjectKey,
   courseLabel,
-  courseTypeHint,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
+import { useCourseTypeNames } from './useCourseTypeNames';
 import { useEnrolledCourses } from './useEnrolledCourses';
 import { useGroupSubjects } from './useGroupSubjects';
 
@@ -57,6 +57,7 @@ export function useSubjectChoice({
   const { subjects, daltonSubjects } = useGroupSubjects(groupId);
   const { enrolledCourseForSubjectId, userSubjectsFirst } =
     useEnrolledCourses(subjects);
+  const { typeHint } = useCourseTypeNames(groupId);
 
   const start = initial ?? {
     subjectId: prefill.subjectId,
@@ -147,7 +148,7 @@ export function useSubjectChoice({
     (selectedSubject.value?.courses ?? []).map((course) => ({
       label: courseLabel(course.name, t, te),
       value: course.id,
-      hint: courseTypeHint(course.courseType, t, te),
+      hint: typeHint(course.courseType),
     })),
   );
 

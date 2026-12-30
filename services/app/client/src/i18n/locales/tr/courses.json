@@ -43,13 +43,32 @@
     "zk": "Ek ders"
   },
   "types": {
-    "gk": "Temel kurs (GK)",
-    "lk": "İleri kurs (LK)",
-    "zk": "Ek kurs (ZK)"
+    "kurs": {
+      "gk": "Temel kurs (GK)",
+      "lk": "İleri kurs (LK)"
+    },
+    "fach": {
+      "gk": "Temel ders (Basisfach)",
+      "lk": "İleri ders (Leistungsfach)"
+    },
+    "anforderungsniveau": {
+      "gk": "Temel düzey (gA)",
+      "lk": "İleri düzey (eA)"
+    }
   },
   "type_abbreviations": {
-    "gk": "GK",
-    "lk": "LK",
+    "kurs": {
+      "gk": "GK",
+      "lk": "LK"
+    },
+    "fach": {
+      "gk": "Basisfach",
+      "lk": "Leistungsfach"
+    },
+    "anforderungsniveau": {
+      "gk": "gA",
+      "lk": "eA"
+    },
     "zk": "ZK"
   },
   "count": "Kurs yok | {count} kurs | {count} kurs",
@@ -67,7 +86,7 @@
     "category": "Kategori",
     "appearance": "Görünüm",
     "dalton": "Dalton dersi",
-    "category_mismatch": "Bu ders hâlâ diğer grup türüne ait “{category}” kategorisinde kayıtlı. Kaydetmek onu seçili kategoriye taşır.",
+    "category_mismatch": "Bu ders hâlâ bu grupta artık olmayan “{category}” kategorisinde kayıtlı. Kaydetmek onu seçili kategoriye taşır.",
     "courses": "Kurslar",
     "no_courses": "Kurs yok"
   },
@@ -87,7 +106,7 @@
     "sections": {
       "mandatory": "Zorunlu dersler",
       "optional": "Seçmeli dersler",
-      "zk": "Ek kurslar"
+      "zk": "Ek dersler"
     },
     "all_selected": "Tüm kurslar seçildi",
     "open_subjects": "Hâlâ eksik: {subjects}",

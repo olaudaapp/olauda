@@ -19,8 +19,10 @@
     "acknowledge": "Verstanden",
     "dismiss_all": "Alle ausblenden",
     "mark_important": "Als wichtig markieren",
-    "open_schedule": "Zum Stundenplan",
-    "publish_anyway": "Trotzdem veröffentlichen"
+    "add_changes": "Eintragen",
+    "add_changes_and_publish": "Eintragen und veröffentlichen",
+    "publish_anyway": "Trotzdem veröffentlichen",
+    "publish_only": "Nur veröffentlichen"
   },
   "errors": {
     "text_missing": "Gib die Ankündigung ein.",
@@ -29,12 +31,17 @@
     "load": "Die Ankündigungen konnten nicht geladen werden."
   },
   "success": {
-    "publish": "Ankündigung veröffentlicht."
+    "publish": "Ankündigung veröffentlicht.",
+    "add_changes": "Planänderung eingetragen. | Planänderungen eingetragen."
   },
   "suggestions": {
-    "important_title": "Als wichtig markieren?",
-    "important": "Das klingt dringend. Markiere die Ankündigung als wichtig, damit sie niemand übersieht.",
-    "schedule_change_title": "Als Planänderung eintragen?",
-    "schedule_change": "Das klingt nach Ausfall oder Raumänderung. Trag es besser als Planänderung ein."
+    "important": {
+      "title": "Als wichtig markieren?",
+      "description": "Das klingt dringend. Markiere die Ankündigung als wichtig, damit sie niemand übersieht."
+    },
+    "schedule_changes": {
+      "title_instead": "Stattdessen als Planänderung eintragen?",
+      "title_too": "Auch in den Stundenplan eintragen?"
+    }
   }
 }

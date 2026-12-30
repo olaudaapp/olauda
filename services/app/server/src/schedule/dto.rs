@@ -122,7 +122,7 @@ impl From<ShortDays> for ShortDaysDto {
     }
 }
 
-#[derive(Debug, Deserialize, ToSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveShortDaysDto {
     pub start_date: NaiveDate,

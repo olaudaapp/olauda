@@ -69,6 +69,7 @@ pub struct GroupSettingsChanges<'a> {
     pub group_type: Option<GroupType>,
     pub dalton_enabled: Option<bool>,
     pub ai_processing: Option<bool>,
+    pub limits_exams: Option<bool>,
     pub kept_days: Option<KeptDays>,
     pub school_days: Option<SchoolDays>,
     /// `Some(None)` forgets where the group is.
@@ -492,6 +493,7 @@ impl GroupAdminService {
             group_type,
             dalton_enabled,
             ai_processing,
+            limits_exams,
             kept_days,
             school_days,
             holiday_region,
@@ -518,7 +520,8 @@ impl GroupAdminService {
                    name = COALESCE($8, name),
                    avatar_id = CASE WHEN $9 THEN $10 ELSE avatar_id END,
                    ai_processing = COALESCE($11, ai_processing),
-                   kept_days = COALESCE($12, kept_days)
+                   kept_days = COALESCE($12, kept_days),
+                   limits_exams = COALESCE($13, limits_exams)
                WHERE id = $1
                RETURNING group_type AS "group_type: GroupType""#,
             tenant_id,
@@ -533,6 +536,7 @@ impl GroupAdminService {
             avatar_id.flatten(),
             ai_processing,
             kept_days.map(i32::from),
+            limits_exams,
         )
         .fetch_one(&mut *tx)
         .await?;
@@ -564,6 +568,7 @@ impl GroupAdminService {
                 "groupType": group_type,
                 "daltonEnabled": dalton_enabled,
                 "aiProcessing": ai_processing,
+                "limitsExams": limits_exams,
                 "keptDays": kept_days,
                 "schoolDays": school_days,
                 "holidayRegion": holiday_region

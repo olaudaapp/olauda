@@ -157,8 +157,8 @@
     "description_exam": "Ya hay un examen de {subject} para el {date}. ¿Podría ser la misma tarea?"
   },
   "confirm_exam_conflict": {
-    "title": "¿Dos exámenes escritos el mismo día?",
-    "description": "Ya hay un examen escrito de {subject} para el {date}. Solo se rinde un examen escrito por día, así que una de las fechas podría estar mal."
+    "title": "¿Dos exámenes escritos el mismo día? | ¿Tres exámenes escritos el mismo día?",
+    "description": "Ya hay un examen escrito de {subject} para el {date}. Normalmente solo se rinde uno por día, así que una de las fechas podría estar mal. | Ya hay exámenes escritos de {subject} para el {date}. Normalmente se rinden como máximo dos por día, así que una de las fechas podría estar mal."
   },
   "confirm_delete": {
     "title": "¿Eliminar tarea?",

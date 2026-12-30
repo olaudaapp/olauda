@@ -14,8 +14,8 @@ import { formatDate } from '@/common/utils/formatDate';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
 import { groupAnnouncementsQuery } from '@/modules/announcements/utils/announcementQueries';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
+import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
 import {
-  courseOptionLabel,
   ownSubjectDisplay,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
@@ -76,6 +76,7 @@ export function useContentSearchItems(
   const announcementListModal = useAnnouncementListModal();
 
   const groupId = computed(() => contextGroupId.value ?? '');
+  const { optionLabel } = useCourseTypeNames(groupId);
   const groupPersonalized = computed(
     () => findGroup(contextGroupId.value)?.personalized ?? false,
   );
@@ -253,7 +254,7 @@ export function useContentSearchItems(
         },
         ...subject.courses.map((course): SearchItem => ({
           id: `course-${course.id}`,
-          label: courseOptionLabel(course, t, te),
+          label: optionLabel(course),
           parent: name,
           kind: 'link',
           icon: GraduationCap,
