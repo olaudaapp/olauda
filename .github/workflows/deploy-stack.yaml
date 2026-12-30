@@ -4,7 +4,8 @@ name: Deploy Stack
 # sends the stack's directory and the image tags to set, and the server's
 # `olauda deploy` (deploy/host/olauda) pulls the images and starts the stack,
 # waiting until every service is healthy, so a failed deployment fails the
-# workflow. The server builds nothing.
+# workflow. The server builds nothing. What a newer commit already deployed is
+# left as it is (.github/scripts/plan-deployment.sh).
 #
 # Needs the repository variables DEPLOY_HOST and DEPLOY_SSH_KNOWN_HOSTS and,
 # in the deployment's environment, the secret DEPLOY_SSH_KEY (see
@@ -48,12 +49,32 @@ jobs:
     timeout-minutes: 20
 
     steps:
+      # With all commits, to tell which is newer, but only this one's files.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: tree:0
 
-      - name: Deploy over SSH
+      # What the previous deployment left on the server. The key starts with
+      # the stack, as `app` would otherwise find the record of `app-db`.
+      - uses: actions/cache/restore@v6
+        with:
+          path: .deployed
+          key: ${{ inputs.stack }}-deployed-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ inputs.stack }}-deployed-
+
+      - name: Leave out what a newer commit deployed
+        id: plan
         env:
           STACK: ${{ inputs.stack }}
           IMAGE_TAGS: ${{ inputs.image-tags }}
+        run: bash .github/scripts/plan-deployment.sh "$STACK" .deployed >> "$GITHUB_OUTPUT"
+
+      - name: Deploy over SSH
+        if: steps.plan.outputs.needed == 'true'
+        env:
+          STACK: ${{ inputs.stack }}
+          IMAGE_TAGS: ${{ steps.plan.outputs.image-tags }}
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           DEPLOY_SSH_KNOWN_HOSTS: ${{ vars.DEPLOY_SSH_KNOWN_HOSTS }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -70,11 +91,16 @@ jobs:
           chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-          # Blank lines are images the push left alone.
-          mapfile -t tags < <(grep -o '[^[:space:]]\+' <<< "$IMAGE_TAGS" || true)
+          read -ra tags <<< "$IMAGE_TAGS"
 
           # The server reads the registry login from the first line, then the
           # stack's directory.
           { printf '%s %s\n' "$REGISTRY_USER" "$REGISTRY_TOKEN"; tar --directory "deploy/$STACK" --create --gzip .; } \
             | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
                 -o ServerAliveInterval=30 "deploy@${DEPLOY_HOST}" deploy "$STACK" "${tags[@]}"
+
+      # Only after a success: a commit that failed must not hold back others.
+      - uses: actions/cache/save@v6
+        with:
+          path: .deployed
+          key: ${{ inputs.stack }}-deployed-${{ github.run_id }}-${{ github.run_attempt }}

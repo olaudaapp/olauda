@@ -16,7 +16,7 @@ Olauda runs on one server as Docker Compose stacks. GitHub Actions builds the im
 
 ## Deploying
 
-Push to `main`. The workflow of each changed stack runs the checks, builds the images and updates the server. It fails if a service doesn't become healthy. While a service restarts, Caddy holds requests for up to 30 seconds.
+Push to `main`. The workflow of each changed stack runs the checks, builds the images and updates the server. It fails if a service doesn't become healthy. While a service restarts, Caddy holds requests for up to 30 seconds. If a newer push went live first, an older one leaves out the images the newer one deployed.
 
 By hand: Actions → Deploy … Stack → Run workflow.
 
@@ -34,6 +34,8 @@ Each stack is in `/srv/olauda/<stack>/`. Edit only `.env`; the next deployment o
 ## Rolling back
 
 Set the tag in `/srv/olauda/<stack>/images.env` to an earlier `sha-<commit>` and run `olauda up <stack>`. Images older than a week first need `docker login ghcr.io`. This doesn't undo database migrations.
+
+Or open an earlier successful run of the stack's workflow and choose **Re-run all jobs**. It deploys the images that run built, even over newer ones. If its log says that an image was left out, set the tag by hand.
 
 ## Logs
 

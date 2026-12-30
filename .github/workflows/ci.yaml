@@ -10,6 +10,7 @@ on:
     paths:
       - '.github/workflows/ci.yaml'
       - '.github/actions/**'
+      - '.github/scripts/**'
       - 'deploy/**'
       - 'services/app/db/backup/**'
       - 'services/auth/db/backup/**'
@@ -66,7 +67,10 @@ jobs:
             caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
       - name: Shell scripts
-        run: shellcheck services/app/db/backup/backup.sh services/auth/db/backup/backup.sh services/analytics/db/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh services/app/client/nginx/render-app-links.sh services/app/client/nginx/render-security-headers.sh
+        run: shellcheck services/app/db/backup/backup.sh services/auth/db/backup/backup.sh services/analytics/db/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh services/app/client/nginx/render-app-links.sh services/app/client/nginx/render-security-headers.sh .github/scripts/*.sh
+
+      - name: An older commit never replaces a newer one
+        run: bash .github/scripts/plan-deployment.test.sh
 
   app-server:
     if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'app-server') }}
