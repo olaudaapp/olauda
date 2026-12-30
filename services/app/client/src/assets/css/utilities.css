@@ -146,9 +146,10 @@
  * Surfaces. A plain fill needs no name: `rounded-xl bg-ghost-hover`.
  */
 
-/* A text field, and what opens like one, such as a select. */
+/* A text field, and what opens like one, such as a select. The border shows only
+   in use, and in forced colors, which drop the fill. */
 @utility field-surface {
-  @apply rounded-lg border border-ghost-border bg-surface shadow-input transition-focus;
+  @apply rounded-lg border border-transparent bg-ghost-hover transition-focus;
 }
 
 /* A field in use: through `focus:` or `focus-within:`, or while its menu is open. */

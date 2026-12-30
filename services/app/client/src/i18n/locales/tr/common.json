@@ -50,6 +50,9 @@
   "unknown": "Bilinmiyor",
   "yes": "Evet",
   "no": "Hayır",
+  "units": {
+    "minutes": "dk."
+  },
   "just_now": "Az önce",
   "step_of_total": "Adım {current} / {total}",
   "count_of_total": "{current} / {total}",

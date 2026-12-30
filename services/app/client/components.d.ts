@@ -69,6 +69,7 @@ declare module 'vue' {
     BaseRadioList: typeof import('./src/common/components/BaseRadioList.vue')['default']
     BaseReveal: typeof import('./src/common/components/BaseReveal.vue')['default']
     BaseRow: typeof import('./src/common/components/BaseRow.vue')['default']
+    BaseRulerInput: typeof import('./src/common/components/BaseRulerInput.vue')['default']
     BaseScrollFade: typeof import('./src/common/components/BaseScrollFade.vue')['default']
     BaseSearchInput: typeof import('./src/common/components/BaseSearchInput.vue')['default']
     BaseSection: typeof import('./src/common/components/BaseSection.vue')['default']

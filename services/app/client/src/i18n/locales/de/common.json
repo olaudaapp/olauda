@@ -50,6 +50,9 @@
   "unknown": "Unbekannt",
   "yes": "Ja",
   "no": "Nein",
+  "units": {
+    "minutes": "Min."
+  },
   "just_now": "Gerade eben",
   "step_of_total": "Schritt {current} von {total}",
   "count_of_total": "{current} von {total}",

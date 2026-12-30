@@ -34,7 +34,8 @@ import {
 } from '@/modules/tasks/utils/taskFormChoices';
 import { taskKeys, uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 import {
-  EXAM_LENGTHS_MINS,
+  EXAM_LENGTH_MAX_MINS,
+  EXAM_LENGTH_STEP_MINS,
   timingPayload,
 } from '@/modules/tasks/utils/taskTiming';
 import {
@@ -518,24 +519,6 @@ const dateLabel = computed(() => {
   if (hasIndividualDates.value) return t('tasks.fields.earliest_date');
   return isExam.value ? t('tasks.fields.date') : t('tasks.fields.due_date');
 });
-
-/** The select's value for an exam without a length. */
-const NO_LENGTH = '';
-
-const lengthOptions = computed(() => [
-  { label: t('tasks.timing.options.no_length'), value: NO_LENGTH },
-  ...EXAM_LENGTHS_MINS.map((minutes) => ({
-    label: t('schedule.minutes', { minutes }),
-    value: String(minutes),
-  })),
-]);
-
-const lengthValue = computed({
-  get: () => (lengthMins.value === null ? NO_LENGTH : String(lengthMins.value)),
-  set: (value: string) => {
-    lengthMins.value = value === NO_LENGTH ? null : Number(value);
-  },
-});
 </script>
 
 <template>
@@ -672,10 +655,14 @@ const lengthValue = computed({
         id="examLength"
         :label="t('tasks.fields.length')"
       >
-        <BaseSelect
+        <BaseRulerInput
           id="examLength"
-          v-model="lengthValue"
-          :options="lengthOptions"
+          v-model="lengthMins"
+          :step="EXAM_LENGTH_STEP_MINS"
+          :max="EXAM_LENGTH_MAX_MINS"
+          :label-every="6"
+          :unit="t('common.units.minutes')"
+          :empty-text="t('tasks.timing.options.no_length')"
         />
       </BaseFormGroup>
 

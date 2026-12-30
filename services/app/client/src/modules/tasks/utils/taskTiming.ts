@@ -67,15 +67,11 @@ export const allowsIndividualDates = (type: TaskType | null): boolean =>
 export const defaultLatestDate = (earliest: string): string =>
   isoDate(addDays(parseIsoDate(earliest), 7));
 
-const EXAM_LENGTH_STEP_MINS = 5;
-/** Long enough for the longest final exams. */
-const EXAM_LENGTH_MAX_MINS = 360;
+/** The API takes no exam length in between. */
+export const EXAM_LENGTH_STEP_MINS = 5;
 
-/** Every length an exam can be given, shortest first. */
-export const EXAM_LENGTHS_MINS: readonly number[] = Array.from(
-  { length: EXAM_LENGTH_MAX_MINS / EXAM_LENGTH_STEP_MINS },
-  (_, index) => (index + 1) * EXAM_LENGTH_STEP_MINS,
-);
+/** Long enough for the longest final exams. */
+export const EXAM_LENGTH_MAX_MINS = 480;
 
 /**
  * The one day the API keeps for a task, until it learns the rest: the day

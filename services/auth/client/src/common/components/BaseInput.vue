@@ -40,8 +40,9 @@ const togglePassword = () => {
   isPasswordVisible.value = !isPasswordVisible.value;
 };
 
+// The border shows only in use, and in forced colors, which drop the fill.
 const baseClasses =
-  'relative w-full px-3 py-2 min-h-10 touch-target after:min-w-12 after:min-h-12 rounded-lg bg-surface text-on-ghost border border-ghost-border text-base/5 outline-none shadow-input transition-focus focus:border-focus focus:shadow-focus-ring placeholder:text-on-ghost-subtle';
+  'relative w-full px-3 py-2 min-h-10 touch-target after:min-w-12 after:min-h-12 rounded-lg bg-ghost-hover text-on-ghost border border-transparent text-base/5 outline-none transition-focus focus:border-focus focus:shadow-focus-ring placeholder:text-on-ghost-subtle';
 
 // Edge draws a reveal button of its own, beside ours.
 const passwordClasses = computed(() =>

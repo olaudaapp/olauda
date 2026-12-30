@@ -51,9 +51,10 @@ const classes = computed(() => {
       ? 'bg-ghost-hover hover-overlay text-on-ghost'
       : 'bg-transparent text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press',
     input: [
-      'bg-surface text-on-ghost border border-ghost-border',
-      'shadow-input rounded-lg! px-3! py-2! w-full',
-      'hover:bg-surface-highlight active:bg-surface-highlight press:bg-surface-press',
+      'bg-ghost-hover text-on-ghost border border-transparent',
+      'rounded-lg! px-3! py-2! w-full',
+      // Reaches under the border too, which has no color of its own at rest.
+      'hover-overlay before:-inset-px',
     ].join(' '),
     action: [
       'bg-action text-on-action',

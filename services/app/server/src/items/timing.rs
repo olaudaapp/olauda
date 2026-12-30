@@ -10,7 +10,7 @@ use utoipa::ToSchema;
 const MAX_SLOT: i16 = MAX_PERIODS as i16;
 pub const MAX_TIME_MINS: i16 = 24 * 60 - 1;
 pub const EXAM_LENGTH_STEP_MINS: i16 = 5;
-pub const EXAM_LENGTH_MAX_MINS: i16 = 360;
+pub const EXAM_LENGTH_MAX_MINS: i16 = 480;
 
 /// When on its day a task is due.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -154,7 +154,7 @@ pub fn validate_timing(
             || length % EXAM_LENGTH_STEP_MINS != 0
         {
             return Err(AppError::bad_request(
-                "Exam duration must be a multiple of 5 minutes between 5 and 360.",
+                "Exam duration must be a multiple of 5 minutes between 5 and 480.",
             ));
         }
     }
@@ -276,7 +276,7 @@ mod tests {
             .is_err()
         );
 
-        // Length is only for exams, in 5-minute steps up to 360.
+        // Length is only for exams, in 5-minute steps up to 480.
         assert!(
             validate_timing(
                 ItemCategory::Assignment,
@@ -289,7 +289,8 @@ mod tests {
             .is_err()
         );
         assert!(validate_timing(ItemCategory::Exam, None, None, None, None, Some(12)).is_err());
-        assert!(validate_timing(ItemCategory::Exam, None, None, None, None, Some(365)).is_err());
+        assert!(validate_timing(ItemCategory::Exam, None, None, None, None, Some(485)).is_err());
+        assert!(validate_timing(ItemCategory::Exam, None, None, None, None, Some(480)).is_ok());
         assert!(validate_timing(ItemCategory::Exam, None, None, None, None, Some(90)).is_ok());
     }
 }

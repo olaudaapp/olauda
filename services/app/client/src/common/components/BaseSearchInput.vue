@@ -38,7 +38,7 @@ defineExpose({
 <template>
   <label
     :for="id"
-    class="flex items-center h-10 w-full rounded-full bg-ghost-hover border border-transparent transition-focus cursor-text focus-within:border-focus focus-within:shadow-focus-ring"
+    class="flex items-center h-10 w-full rounded-full field-surface cursor-text focus-within:field-focused"
     v-bind="$attrs"
   >
     <span class="shrink-0 w-10 flex justify-center text-on-ghost-subtle">

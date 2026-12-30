@@ -80,7 +80,7 @@ pub struct CreateTaskArgs {
     #[schema(inline)]
     pub individual_dates: Option<IndividualDatesDto>,
     /// How long an exam lasts, in steps of 5.
-    #[schema(minimum = 5, maximum = 360)]
+    #[schema(minimum = 5, maximum = 480)]
     pub length_minutes: Option<i16>,
     #[serde(default)]
     pub allow_duplicate: bool,
@@ -123,7 +123,7 @@ pub struct UpdateTaskArgs {
     pub individual_dates: Option<Option<IndividualDatesDto>>,
     /// How long an exam lasts, in steps of 5; `null` clears it.
     #[serde(default, deserialize_with = "patch::nullable")]
-    #[schema(value_type = Option<i16>, minimum = 5, maximum = 360)]
+    #[schema(value_type = Option<i16>, minimum = 5, maximum = 480)]
     pub length_minutes: Option<Option<i16>>,
 }
 

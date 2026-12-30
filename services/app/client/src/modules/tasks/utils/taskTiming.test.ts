@@ -3,7 +3,6 @@ import {
   allowsIndividualDates,
   assignmentDeadlineMinutes,
   defaultLatestDate,
-  EXAM_LENGTHS_MINS,
   listedDueDate,
   resolveDueTime,
   timingPayload,
@@ -50,12 +49,6 @@ describe('task timing', () => {
 
   it('ends a range a week after it starts, across months', () => {
     expect(defaultLatestDate('2026-11-26')).toBe('2026-12-03');
-  });
-
-  it('offers exam lengths in five-minute steps', () => {
-    expect(EXAM_LENGTHS_MINS[0]).toBe(5);
-    expect(EXAM_LENGTHS_MINS[1]).toBe(10);
-    expect(EXAM_LENGTHS_MINS.every((mins) => mins % 5 === 0)).toBe(true);
   });
 
   it('serializes task timing for the API payload', () => {
