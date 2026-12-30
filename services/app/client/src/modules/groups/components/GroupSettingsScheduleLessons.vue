@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ImageUp } from '@lucide/vue';
+import { ScanText } from '@lucide/vue';
 import { useLeaveGuard } from '@/common/composables/useLeaveGuard';
+import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useConfirmDiscard } from '@/shell/composables/useConfirmDiscard';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -19,6 +20,7 @@ import GroupSettingsSchedulePeriod from './GroupSettingsSchedulePeriod.vue';
 import GroupSettingsScheduleStartModal from './GroupSettingsScheduleStartModal.vue';
 
 const { t } = useI18n();
+const isMobile = useIsMobileViewport();
 const groupId = useGroupPageId();
 const { checkPermission, usesAiProcessing } = useGroups();
 const { shownId, show } = useShownTimetable();
@@ -130,7 +132,6 @@ async function editImportedImage() {
       :subject-admin="subjectAdmin"
       :editing="isEditing"
       :loading="loadingLessons"
-      :timetable-id="timetable.id"
       @edit-times="editTimes"
       @edit-lesson="editLesson"
     >
@@ -150,14 +151,22 @@ async function editImportedImage() {
           <template #action>
             <Transition name="fade">
               <div v-if="!isEditing" class="flex items-center gap-2">
-                <BaseButton
-                  v-if="canImportImage"
-                  :icon="ImageUp"
-                  :disabled="importing"
-                  @click="editImportedImage"
-                >
-                  {{ t('schedule.actions.import_image') }}
-                </BaseButton>
+                <template v-if="canImportImage">
+                  <BaseIconButton
+                    v-if="isMobile"
+                    :label="t('schedule.actions.import_image')"
+                    :icon="ScanText"
+                    :disabled="importing"
+                    @click="editImportedImage"
+                  />
+                  <BaseButton
+                    v-else
+                    :disabled="importing"
+                    @click="editImportedImage"
+                  >
+                    {{ t('schedule.actions.import_image') }}
+                  </BaseButton>
+                </template>
                 <BaseButton
                   v-if="canEdit"
                   :disabled="importing"
@@ -177,31 +186,28 @@ async function editImportedImage() {
         />
       </template>
 
-      <template #footer>
-        <Transition name="fade">
-          <BaseStickyActions v-if="isEditing">
-            <BaseButton form surface :disabled="saving" @click="cancelEditing">
-              {{ t('common.actions.cancel') }}
-            </BaseButton>
-            <BaseButton
-              form
-              variant="action"
-              :loading="saving"
-              :disabled="!hasUnsavedDraft || draft.asksForAbWeek.value"
-              @click="save"
-            >
-              {{ t('schedule.actions.save_changes') }}
-            </BaseButton>
-          </BaseStickyActions>
-        </Transition>
-        <GroupSettingsScheduleStartModal
-          :timetable="changedTimetable"
-          :schedule="schedule"
-          :today="today"
-          @answer="timetableEdit.answer"
-          @cancel="timetableEdit.cancel"
-        />
+      <template #actions>
+        <BaseButton form surface :disabled="saving" @click="cancelEditing">
+          {{ t('common.actions.cancel') }}
+        </BaseButton>
+        <BaseButton
+          form
+          variant="action"
+          :loading="saving"
+          :disabled="!hasUnsavedDraft || draft.asksForAbWeek.value"
+          @click="save"
+        >
+          {{ t('common.actions.save') }}
+        </BaseButton>
       </template>
     </GroupSettingsScheduleDraft>
+
+    <GroupSettingsScheduleStartModal
+      :timetable="changedTimetable"
+      :schedule="schedule"
+      :today="today"
+      @answer="timetableEdit.answer"
+      @cancel="timetableEdit.cancel"
+    />
   </GroupSettingsScheduleDraftPages>
 </template>

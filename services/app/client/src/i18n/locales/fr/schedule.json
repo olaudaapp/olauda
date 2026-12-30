@@ -230,7 +230,6 @@
     "selected": "Sélection : {count}",
     "new_lesson": "Nouvelle heure de cours",
     "edit_lesson": "Modifier l’heure de cours",
-    "no_selection": "Sélectionne une case vide pour ajouter une heure de cours, ou une heure de cours pour la modifier.",
     "fields": {
       "subject": {
         "label": "Matière",
@@ -239,7 +238,6 @@
       },
       "course": {
         "label": "Cours",
-        "hint": "Sans cours, l’heure de cours s’applique à tout le groupe.",
         "none": "Aucun cours (tout le groupe)"
       },
       "room": {
@@ -342,9 +340,6 @@
     "set_up": "Configurer l’emploi du temps",
     "add_lesson": "Ajouter une heure de cours le {day}, heure {slot}",
     "add_parallel_lesson": "Ajouter une heure en parallèle",
-    "delete_lesson": "Supprimer l’heure de cours",
-    "delete_lessons": "Supprimer les heures de cours",
-    "save_changes": "Enregistrer les modifications",
     "change_timetable_start": "Modifier la date de début",
     "undo": "Annuler",
     "redo": "Rétablir",
@@ -359,7 +354,7 @@
     "later": "5 minutes plus tard",
     "fewer_periods": "Une heure en moins",
     "more_periods": "Une heure en plus",
-    "import_image": "Importer depuis une image",
+    "import_image": "Importer depuis une photo",
     "toggle_time_display": "Changer l’affichage du temps",
     "disconnect_calendars": "Déconnecter les calendriers"
   },

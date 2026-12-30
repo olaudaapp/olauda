@@ -230,7 +230,6 @@
     "selected": "{count} ausgewählt",
     "new_lesson": "Neue Stunde",
     "edit_lesson": "Stunde bearbeiten",
-    "no_selection": "Wähle ein leeres Feld aus, um eine Stunde hinzuzufügen, oder eine Stunde, um sie zu ändern.",
     "fields": {
       "subject": {
         "label": "Fach",
@@ -239,7 +238,6 @@
       },
       "course": {
         "label": "Kurs",
-        "hint": "Ohne Kurs gilt die Stunde für die ganze Gruppe.",
         "none": "Kein Kurs (ganze Gruppe)"
       },
       "room": {
@@ -342,9 +340,6 @@
     "set_up": "Stundenplan einrichten",
     "add_lesson": "{slot}. Stunde am {day} hinzufügen",
     "add_parallel_lesson": "Parallele Stunde hinzufügen",
-    "delete_lesson": "Stunde löschen",
-    "delete_lessons": "Stunden löschen",
-    "save_changes": "Änderungen speichern",
     "change_timetable_start": "Startdatum ändern",
     "undo": "Rückgängig",
     "redo": "Wiederholen",
@@ -359,7 +354,7 @@
     "later": "5 Minuten später",
     "fewer_periods": "Eine Stunde weniger",
     "more_periods": "Eine Stunde mehr",
-    "import_image": "Aus Bild importieren",
+    "import_image": "Aus Foto importieren",
     "toggle_time_display": "Zeitanzeige wechseln",
     "disconnect_calendars": "Kalender trennen"
   },

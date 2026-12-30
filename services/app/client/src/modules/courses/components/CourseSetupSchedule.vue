@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  useTemplateRef,
+  watch,
+} from 'vue';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import type { CourseState } from '@/modules/courses/utils/courseResolution';
 import { nextOpenDayIndex } from '@/modules/courses/utils/setupDays';
-import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
 import { useTimetableLayout } from '@/modules/schedule/composables/useTimetableLayout';
+import { useWeekFit } from '@/modules/schedule/composables/useWeekFit';
 import {
   dayOfPage,
   onlyWeek,
@@ -36,8 +42,9 @@ const SETTLED: ReadonlySet<CourseState> = new Set([
   'implied',
 ]);
 
-const isPhone = useIsPhoneViewport();
 const { days, getDisplayName } = useScheduleDisplay();
+const root = useTemplateRef('root');
+const showsWeek = useWeekFit(root, () => days.value.length);
 
 const { layout, dayLayoutOf, lessonGroupsOf } = useTimetableLayout({
   lessons: () => props.lessons,
@@ -63,7 +70,7 @@ const isToggleable = (lesson: Lesson) =>
 const isUnselectable = (lesson: Lesson) =>
   !isToggleable(lesson) && !isSettled(lesson);
 
-// The choice reads as a week, so a phone starts it whatever today is.
+// The choice reads as a week, so single days start with its first, whatever today is.
 const dayPager = useSchedulePager((page, direction) =>
   pageBeside(page, direction, onlyWeek(days.value)),
 );
@@ -85,7 +92,7 @@ async function toggle(lesson: Lesson) {
   cancelAutoAdvance();
   emit('toggle', lesson.courseId);
 
-  if (!isPhone.value) return;
+  if (showsWeek.value) return;
   await nextTick();
   const currentPage = dayPager.selectedPage.value;
   const nextIndex = nextOpenDayIndex(
@@ -108,22 +115,30 @@ async function toggle(lesson: Lesson) {
 </script>
 
 <template>
-  <ScheduleGrid :pager="dayPager" :layout="layout" :day-layout="dayLayoutOf">
-    <template #default="{ day, column, layout: dayLayout }">
-      <ScheduleLessonGroup
-        v-for="{ key, lessons: group } in lessonGroupsOf(day)"
-        :key="key"
-        :group="group"
-        :is-clickable="isToggleable"
-        :is-muted="isUnselectable"
-        :selected-lesson-ids="settledLessonIds"
-        single-select
-        is-timetable
-        :time="dayLayout.differingTimeOf(group)"
-        :get-display-name="getDisplayName"
-        :style="dayLayout.groupStyle(group, column)"
-        @select-lesson="toggle"
-      />
-    </template>
-  </ScheduleGrid>
+  <div ref="root" class="flex flex-col">
+    <ScheduleGrid
+      v-if="showsWeek !== null"
+      :pager="dayPager"
+      :single-day="!showsWeek"
+      :layout="layout"
+      :day-layout="dayLayoutOf"
+    >
+      <template #default="{ day, column, layout: dayLayout }">
+        <ScheduleLessonGroup
+          v-for="{ key, lessons: group } in lessonGroupsOf(day)"
+          :key="key"
+          :group="group"
+          :is-clickable="isToggleable"
+          :is-muted="isUnselectable"
+          :selected-lesson-ids="settledLessonIds"
+          single-select
+          is-timetable
+          :time="dayLayout.differingTimeOf(group)"
+          :get-display-name="getDisplayName"
+          :style="dayLayout.groupStyle(group, column)"
+          @select-lesson="toggle"
+        />
+      </template>
+    </ScheduleGrid>
+  </div>
 </template>

@@ -230,7 +230,6 @@
     "selected": "{count} seçili",
     "new_lesson": "Yeni ders saati",
     "edit_lesson": "Ders saatini düzenle",
-    "no_selection": "Ders saati eklemek için boş bir alan, değiştirmek için bir ders saati seç.",
     "fields": {
       "subject": {
         "label": "Ders",
@@ -239,7 +238,6 @@
       },
       "course": {
         "label": "Kurs",
-        "hint": "Kurs olmadan ders saati tüm grup için geçerli olur.",
         "none": "Kurs yok (tüm grup)"
       },
       "room": {
@@ -342,9 +340,6 @@
     "set_up": "Ders programını kur",
     "add_lesson": "{day} gününe {slot}. ders saatini ekle",
     "add_parallel_lesson": "Paralel ders saati ekle",
-    "delete_lesson": "Ders saatini sil",
-    "delete_lessons": "Ders saatlerini sil",
-    "save_changes": "Değişiklikleri kaydet",
     "change_timetable_start": "Başlangıç tarihini değiştir",
     "undo": "Geri al",
     "redo": "Yinele",
@@ -359,7 +354,7 @@
     "later": "5 dakika daha geç",
     "fewer_periods": "Bir ders saati daha az",
     "more_periods": "Bir ders saati daha fazla",
-    "import_image": "Görselden içe aktar",
+    "import_image": "Fotoğraftan içe aktar",
     "toggle_time_display": "Zaman görünümünü değiştir",
     "disconnect_calendars": "Takvimlerin bağlantısını kes"
   },

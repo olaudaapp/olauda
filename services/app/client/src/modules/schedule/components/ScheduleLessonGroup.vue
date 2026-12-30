@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { RouteLocationRaw } from 'vue-router';
-import { Clock, Plus } from '@lucide/vue';
+import { Clock } from '@lucide/vue';
 import ScheduleLessonItem from './ScheduleLessonItem.vue';
 import type { Lesson, LessonFreeTime } from '@/modules/schedule/types';
 import {
@@ -42,7 +42,6 @@ const props = withDefaults(
      * they take place in.
      */
     isTimetable?: boolean;
-    canAddLesson?: boolean;
     /** When the cell takes place, for a day whose times differ from the rows'. */
     time?: string | null;
     getDisplayName: (lesson: Lesson) => string;
@@ -58,7 +57,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'select-lesson', lesson: Lesson, event?: MouseEvent): void;
   (e: 'contextmenu-lesson', lesson: Lesson, event: MouseEvent): void;
-  (e: 'add-lesson'): void;
 }>();
 
 const { t } = useI18n();
@@ -115,6 +113,7 @@ const periodLabel = (lesson: Lesson) => {
     <ScheduleLessonItem
       v-for="(lesson, index) in group"
       :key="index"
+      :data-lesson-id="lesson.id"
       :lesson="lesson"
       :is-stacked="group.length > 1"
       :stands-apart="standsApart"
@@ -134,16 +133,5 @@ const periodLabel = (lesson: Lesson) => {
       @select="(l, ev) => emit('select-lesson', l, ev)"
       @contextmenu="(l, ev) => emit('contextmenu-lesson', l, ev)"
     />
-
-    <!-- Courses of a year run in parallel, so a taken slot still takes more. -->
-    <button
-      v-if="canAddLesson"
-      type="button"
-      :aria-label="t('schedule.actions.add_parallel_lesson')"
-      class="flex items-center justify-center py-1 add-slot"
-      @click.stop="emit('add-lesson')"
-    >
-      <Plus :size="16" />
-    </button>
   </div>
 </template>

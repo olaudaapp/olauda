@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Plus } from '@lucide/vue';
+import { Clock, Plus } from '@lucide/vue';
 import type {
   Lesson,
   ScheduleConfig,
   ScheduleLayout,
   ScheduleSubject,
 } from '@/modules/schedule/types';
+import type { LessonField } from '@/modules/groups/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
 import { useTimetableLayout } from '@/modules/schedule/composables/useTimetableLayout';
@@ -17,7 +18,6 @@ import {
   pageBeside,
   pageOf,
 } from '@/modules/schedule/utils/schedulePages';
-import { freeAbWeek } from '@/modules/schedule/utils/abWeeks';
 import { lessonRowsOf } from '@/modules/schedule/utils/layout';
 import { weekdayOf } from '@/modules/schedule/utils/weekday';
 import {
@@ -40,9 +40,9 @@ const props = defineProps<{
   config: ScheduleConfig;
   selectedLessonIds?: ReadonlySet<string>;
   /** The empty field a lesson is being added in. */
-  activeField?: { day: number; slot: number } | null;
-  /** The schedule shares the screen with a panel, so its days may get narrower. */
-  besidePanel?: boolean;
+  activeField?: LessonField | null;
+  /** One day at a time, where the week has no room. */
+  singleDay?: boolean;
   isEditable?: boolean;
   individualCourses?: boolean;
 }>();
@@ -54,8 +54,7 @@ const emit = defineEmits<{
   (e: 'select-lesson', lesson: Lesson, event?: MouseEvent): void;
   (e: 'select-day', day: number, event?: MouseEvent): void;
   (e: 'select-time'): void;
-  (e: 'add-lesson', payload: { day: number; slot: number }): void;
-  (e: 'contextmenu-lesson', lesson: Lesson, event: MouseEvent): void;
+  (e: 'add-lesson', field: LessonField): void;
 }>();
 
 const displayLessons = computed(() => {
@@ -138,19 +137,6 @@ const dayNames = computed(
   () => new Map(props.days.map((day) => [day, formatDayName(day)])),
 );
 
-/*
- * A taken slot still takes more where courses run in parallel, and where its
- * lessons leave one of A and B weeks free.
- */
-const canAddTo = (group: Lesson[]) =>
-  props.isEditable && (props.individualCourses || freeAbWeek(group) !== null);
-
-const onAddToGroup = (group: Lesson[]) => {
-  const [first] = group;
-  if (!first) return;
-  emit('add-lesson', { day: first.day, slot: first.slot });
-};
-
 const isActiveField = (day: number, slot: number) =>
   props.activeField?.day === day && props.activeField.slot === slot;
 
@@ -168,62 +154,71 @@ watch(selectedPage, (page) => (shownDay.value = dayOfPage(page)));
 <template>
   <ScheduleGrid
     :pager="dayPager"
+    :single-day="singleDay"
     :days="days"
     :layout="layout"
     :day-layout="dayLayoutOf"
     :clickable-days="isEditable"
     :clickable-times="isEditable"
-    :narrow-days="besidePanel"
     bleed-class="-mx-6 px-6"
     @select-day="(day, event) => emit('select-day', day, event)"
     @select-time="emit('select-time')"
   >
+    <template #corner>
+      <Transition name="fade">
+        <BaseIconButton
+          v-if="isEditable"
+          :label="t('schedule.config.title')"
+          :icon="Clock"
+          @click="emit('select-time')"
+        />
+      </Transition>
+    </template>
+
     <template #default="{ day, column, layout: dayLayout }">
       <ScheduleLessonGroup
         v-for="{ key, lessons: group } in lessonGroupsOf(day)"
         :key="key"
         :group="group"
         :is-clickable="isEditable"
-        :has-context-menu="isEditable"
         :selected-lesson-ids="selectedLessonIds"
         is-timetable
-        :can-add-lesson="canAddTo(group)"
         :time="dayLayout.differingTimeOf(group)"
         :get-display-name="getDisplayName"
         :style="dayLayout.groupStyle(group, column)"
         @select-lesson="(lesson, event) => emit('select-lesson', lesson, event)"
-        @contextmenu-lesson="
-          (lesson, event) => emit('contextmenu-lesson', lesson, event)
-        "
-        @add-lesson="onAddToGroup(group)"
       />
 
       <!-- The fields appear in place as editing starts, and go as it ends. -->
       <TransitionGroup
         enter-from-class="opacity-0"
         leave-to-class="opacity-0"
-        enter-active-class="duration-split-list!"
-        leave-active-class="duration-200! pointer-events-none"
+        enter-active-class="transition-opacity! duration-split-list!"
+        leave-active-class="transition-opacity! duration-200! pointer-events-none"
       >
         <button
           v-for="row in emptyRowsOf(day, dayLayout)"
           :key="`empty-${row.slot}`"
           type="button"
+          aria-haspopup="menu"
+          :aria-expanded="isActiveField(day, row.slot)"
+          :data-field="`${day}-${row.slot}`"
           :aria-label="
             t('schedule.actions.add_lesson', {
               day: dayNames.get(day),
               slot: row.slot,
             })
           "
-          class="group flex min-h-13.5 items-center justify-center transition-opacity add-slot"
+          class="flex min-h-13.5 items-center justify-center rounded-xl"
           :class="
-            isActiveField(day, row.slot) &&
-            'border-transparent bg-ghost-press hover:bg-ghost-press'
+            isActiveField(day, row.slot)
+              ? 'bg-action text-on-action'
+              : 'hover-fill hover-brighten'
           "
           :style="{ gridColumn: column, gridRow: row.gridRow }"
           @click.stop="emit('add-lesson', { day, slot: row.slot })"
         >
-          <Plus class="transition-transform group-hover:scale-110" :size="20" />
+          <Plus :size="20" />
         </button>
       </TransitionGroup>
     </template>

@@ -327,4 +327,10 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
   -webkit-mask-image: var(--menu-fade-mask, none);
   mask-image: var(--menu-fade-mask, none);
 }
+
+/* A mask would cut off the submenu, which opens out of the list. */
+.list-fade:has([aria-haspopup][aria-expanded='true']) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 </style>

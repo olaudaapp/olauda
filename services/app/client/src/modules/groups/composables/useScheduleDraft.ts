@@ -89,6 +89,14 @@ export function useScheduleDraft() {
     return id;
   }
 
+  /** Adds a lesson as a step of its own. Gives its id. */
+  function addLesson(lesson: Omit<Lesson, 'id'>): string {
+    finishEdit();
+    const id = editLesson(lesson);
+    finishEdit();
+    return id;
+  }
+
   function editConfig(changed: ScheduleConfig) {
     if (!sameTimes(changed, config.value)) edit({ config: changed });
   }
@@ -129,6 +137,7 @@ export function useScheduleDraft() {
     /** Replaces what is given in one step; the rest stays. */
     replace: (schedule: Partial<ScheduleDraft>) =>
       change(cloneFnJSON(schedule)),
+    addLesson,
     editLesson,
     editConfig,
     editSchoolDays,

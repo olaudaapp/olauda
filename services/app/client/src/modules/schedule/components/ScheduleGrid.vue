@@ -6,7 +6,6 @@ import type {
   ScheduleNowLabel,
 } from '@/modules/schedule/types';
 import type { SchedulePager } from '@/modules/schedule/composables/useSchedulePager';
-import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import {
   onlyWeek,
@@ -20,6 +19,7 @@ import ScheduleDayHeader from './ScheduleDayHeader.vue';
 const props = withDefaults(
   defineProps<{
     pager: SchedulePager;
+    /** Shows one day at a time, where the week has no room (`useWeekFit`). */
     singleDay?: boolean;
     /** The weekdays a weekly template shows; the group's school days by default. */
     days?: readonly number[];
@@ -53,16 +53,13 @@ const props = withDefaults(
     clickableDays?: boolean;
     /** Lets a time be selected, where the times themselves can be edited. */
     clickableTimes?: boolean;
-    /** Lets the week's days get narrower than usual, beside another pane. */
-    narrowDays?: boolean;
     bleedClass?: string;
     bottomBleedClass?: string;
-    /** Keeps the day headings or phone picker visible while the schedule scrolls. */
+    /** Keeps the day picker and a single day's heading visible while it scrolls. */
     stickyHeader?: boolean;
     /**
-     * Days the schedule has nothing for at all: they hide their period slots
-     * and render the `#empty` slot across their body instead. The week view
-     * does so once every day of its template week is empty.
+     * Single days the schedule has nothing for at all: they hide their period
+     * slots and render the `#empty` slot across their body instead.
      */
     empty?: (day: number, week: number) => boolean;
   }>(),
@@ -85,7 +82,9 @@ defineSlots<{
     column: number;
     layout: ScheduleLayout;
   }): unknown;
-  /** Shown across the body of a day or week that `empty` holds. */
+  /** Above the times. */
+  corner?(): unknown;
+  /** Shown across the body of a day that `empty` holds. */
   empty?(): unknown;
   /** Beside the labels below a phone's day heading, where the day leads to. */
   'day-link'?(slotProps: { day: number; week: number }): unknown;
@@ -96,22 +95,21 @@ const shownDays = computed(() => props.days ?? groupDays.value);
 const pagedDaysOf = computed(
   () => props.schoolDaysOf ?? onlyWeek(shownDays.value),
 );
-const isPhone = useIsPhoneViewport();
 const { y: scrollY } = useWindowScroll();
 const isScrolled = computed(() => scrollY.value > 0);
 
 const isEmpty = (day: number, week: number) =>
   props.empty?.(day, week) ?? false;
-const isWeekEmpty = computed(() =>
-  shownDays.value.every((day) => isEmpty(day, 0)),
-);
 
-/** The times, then a column per day, which gets no narrower than its lessons need. */
+/**
+ * The times, then a column per day (`fitsWeek` knows these measures), which a
+ * week of only a day or two does not stretch across the page.
+ */
 const weekGridStyle = computed(() => [
   {
-    gridTemplateColumns: `2.5rem repeat(${shownDays.value.length}, minmax(${props.narrowDays ? '6rem' : '9rem'}, 1fr))`,
+    gridTemplateColumns: `2.5rem repeat(${shownDays.value.length}, minmax(0, 20rem))`,
   },
-  isWeekEmpty.value ? undefined : props.layout.gridStyle,
+  props.layout.gridStyle,
 ]);
 
 const tabLabelOf = (day: number, week: number) =>
@@ -138,7 +136,7 @@ function onDayClick(day: number, event: MouseEvent) {
 
 <template>
   <ScheduleDayTrack
-    v-if="singleDay || isPhone"
+    v-if="singleDay"
     :pager="pager"
     :school-days-of="pagedDaysOf"
     :spans-weeks="!!schoolDaysOf"
@@ -161,6 +159,14 @@ function onDayClick(day: number, event: MouseEvent) {
         @toggle-now-time="emit('toggle-now-time')"
         @select="emit('select-time')"
       />
+
+      <!-- Over the heading, which reaches across the times. -->
+      <div
+        v-if="$slots.corner"
+        class="relative top-1 z-1 flex items-center justify-center [grid-column:1] [grid-row:1]"
+      >
+        <slot name="corner" />
+      </div>
 
       <ScheduleDayHeader
         :key="page"
@@ -204,47 +210,26 @@ function onDayClick(day: number, event: MouseEvent) {
     </template>
   </ScheduleDayTrack>
 
-  <div v-else class="flex min-w-0 flex-1 flex-col">
-    <!-- A horizontal scroller would trap sticky headings. A pinned week
-         switches to a single day before its columns stop fitting. -->
-    <BaseTableWrapper
-      :class="{ 'flex-1': !isWeekEmpty, 'overflow-visible!': stickyHeader }"
+  <div v-else class="grid w-full items-stretch gap-2" :style="weekGridStyle">
+    <ScheduleStartTimeColumn
+      :rows="layout.rows"
+      :clickable="clickableTimes"
+      @select="emit('select-time')"
+    />
+    <div
+      v-if="$slots.corner"
+      class="relative top-1 flex items-center justify-center [grid-column:1] [grid-row:1]"
     >
-      <div class="min-w-fit" :class="{ 'min-h-full': !isWeekEmpty }">
-        <div class="grid gap-2 items-stretch w-full" :style="weekGridStyle">
-          <ScheduleStartTimeColumn
-            v-if="!isWeekEmpty"
-            :rows="layout.rows"
-            :clickable="clickableTimes"
-            @select="emit('select-time')"
-          />
-          <div
-            v-if="stickyHeader"
-            aria-hidden="true"
-            class="sticky top-(--header-height) z-3 col-span-full row-start-1 bg-canvas"
-          />
-          <template v-for="(day, dayIndex) in shownDays" :key="day">
-            <ScheduleDayHeader
-              :class="{ 'sticky top-(--header-height) z-3': stickyHeader }"
-              :grid-column="dayIndex + 2"
-              :label="formatDayName(day)"
-              :is-clickable="clickableDays"
-              @click.stop="onDayClick(day, $event)"
-            />
-            <slot
-              v-if="!isWeekEmpty"
-              :day="day"
-              :week="0"
-              :column="dayIndex + 2"
-              :layout="layout"
-            />
-          </template>
-        </div>
-      </div>
-    </BaseTableWrapper>
-
-    <div v-if="isWeekEmpty" class="flex flex-1 items-center justify-center">
-      <slot name="empty" />
+      <slot name="corner" />
     </div>
+    <template v-for="(day, dayIndex) in shownDays" :key="day">
+      <ScheduleDayHeader
+        :grid-column="dayIndex + 2"
+        :label="formatDayName(day)"
+        :is-clickable="clickableDays"
+        @click.stop="onDayClick(day, $event)"
+      />
+      <slot :day="day" :week="0" :column="dayIndex + 2" :layout="layout" />
+    </template>
   </div>
 </template>

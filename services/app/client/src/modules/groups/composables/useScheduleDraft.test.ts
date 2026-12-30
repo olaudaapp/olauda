@@ -84,6 +84,24 @@ describe('useScheduleDraft', () => {
     expect(draft.lessons.value).toEqual([added]);
   });
 
+  it('adds a lesson in a step of its own, apart from what a form changes', () => {
+    const draft = useScheduleDraft();
+    draft.load({ lessons: [lesson('a', 1)], ...frame });
+    draft.editLesson({ ...lesson('a', 1), room: 'A101' }, 'a');
+    const id = draft.addLesson(lesson('ignored', 1));
+    draft.editLesson({ ...lesson('ignored', 1), room: 'B2' }, id);
+
+    draft.undo();
+    expect(draft.lessons.value.map(({ room }) => room)).toEqual([
+      'A101',
+      undefined,
+    ]);
+    draft.undo();
+    expect(draft.lessons.value.map(({ room }) => room)).toEqual(['A101']);
+    draft.undo();
+    expect(draft.lessons.value).toEqual([lesson('a', 1)]);
+  });
+
   it('undoes all a form changed in one step, even while it is open', () => {
     const draft = useScheduleDraft();
     draft.load({ lessons: [], ...frame });

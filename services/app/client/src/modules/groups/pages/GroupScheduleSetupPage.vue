@@ -390,24 +390,21 @@ async function save() {
               </p>
             </template>
 
-            <template #footer>
-              <BaseStickyActions>
-                <BaseButton form surface @click="goBack">
-                  {{ t('common.actions.back') }}
-                </BaseButton>
-                <BaseButton
-                  form
-                  variant="action"
-                  :loading="saving"
-                  :disabled="
-                    draft.lessons.value.length === 0 ||
-                    draft.asksForAbWeek.value
-                  "
-                  @click="save"
-                >
-                  {{ t('common.actions.save') }}
-                </BaseButton>
-              </BaseStickyActions>
+            <template #actions>
+              <BaseButton form surface @click="goBack">
+                {{ t('common.actions.back') }}
+              </BaseButton>
+              <BaseButton
+                form
+                variant="action"
+                :loading="saving"
+                :disabled="
+                  draft.lessons.value.length === 0 || draft.asksForAbWeek.value
+                "
+                @click="save"
+              >
+                {{ t('common.actions.save') }}
+              </BaseButton>
             </template>
           </GroupSettingsScheduleDraft>
         </GroupSettingsScheduleDraftPages>

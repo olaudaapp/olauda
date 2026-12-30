@@ -71,6 +71,9 @@ const isInverted = computed(
   () => props.isOpen || (props.isSelected && !props.singleSelect),
 );
 
+/** Marked with a check, as the one picked of those it runs parallel to. */
+const isPicked = computed(() => props.isSelected && props.singleSelect);
+
 const strongText = computed(() =>
   isInverted.value ? 'text-on-action' : 'text-on-ghost',
 );
@@ -120,12 +123,13 @@ const showsRoom = computed(
 
 const hasDetails = computed(
   () =>
+    !!shownCourse.value ||
     (props.lesson.cancelled &&
       (!marksCancelledInTitle.value || !!props.freeTime)) ||
     showsRoom.value ||
     !!props.innerBreak ||
     !!props.periodLabel ||
-    (props.isSelected && props.singleSelect),
+    isPicked.value,
 );
 </script>
 
@@ -153,14 +157,22 @@ const hasDetails = computed(
     @keydown.enter.space.self="onKeyActivate"
   >
     <div
-      class="flex items-center gap-2 text-base"
+      class="flex items-center gap-2 text-base @max-3xs:items-start"
       :class="[
         { '@3xs:text-lg/6': !isStacked },
         isMuted ? 'font-medium' : 'font-semibold',
         lesson.cancelled || isMuted ? mutedText : strongText,
       ]"
     >
-      <span class="min-w-0 truncate" data-now-clear>
+      <!-- In a narrow card of its own cell, the name may take a second line. -->
+      <span
+        class="min-w-0 truncate"
+        :class="
+          !isStacked &&
+          '@max-3xs:line-clamp-2 @max-3xs:hyphens-auto @max-3xs:whitespace-normal'
+        "
+        data-now-clear
+      >
         <span
           v-if="replaced.name"
           class="mr-1 font-normal line-through"
@@ -183,7 +195,13 @@ const hasDetails = computed(
         v-if="hasNotes"
         :size="20"
         class="ml-auto shrink-0"
-        :class="[mutedText, { '-mr-2': !shownCourse && !showsCourseCount }]"
+        :class="[
+          mutedText,
+          {
+            '-mr-2': !shownCourse && !showsCourseCount,
+            '@max-3xs:-mr-2': !showsCourseCount,
+          },
+        ]"
         role="img"
         :aria-label="t('schedule.lesson.has_notes')"
         data-now-clear
@@ -203,7 +221,7 @@ const hasDetails = computed(
       </span>
       <span
         v-else-if="shownCourse"
-        class="min-w-0 max-w-[55%] truncate font-normal"
+        class="min-w-0 max-w-[55%] truncate font-normal @max-3xs:hidden"
         :class="[mutedText, { 'ml-auto': !hasNotes }]"
         data-now-clear
       >
@@ -212,20 +230,39 @@ const hasDetails = computed(
       <span
         v-if="shownAbWeek"
         class="shrink-0"
-        :class="{ 'ml-auto': !hasNotes && !showsCourseCount && !shownCourse }"
+        :class="
+          !hasNotes &&
+          !showsCourseCount &&
+          (shownCourse ? '@max-3xs:ml-auto' : 'ml-auto')
+        "
       >
         <span aria-hidden="true">{{ shownAbWeek }}</span>
         <span class="sr-only">{{
           t(`schedule.ab_weeks.options.${shownAbWeek}`)
         }}</span>
       </span>
+      <Check
+        v-if="isPicked"
+        :size="20"
+        :stroke-width="3"
+        class="shrink-0 text-accent @3xs:hidden"
+        :class="{ 'ml-auto': !hasNotes && !showsCourseCount && !shownAbWeek }"
+      />
     </div>
 
     <div
       v-if="hasDetails"
-      class="flex items-center gap-3 text-sm"
+      class="flex items-center gap-x-3 text-sm @max-3xs:flex-wrap"
       :class="[mutedText, { '@3xs:text-base/5': !isStacked }]"
     >
+      <!-- A narrow card leaves its first line to the name alone. -->
+      <span
+        v-if="shownCourse"
+        class="min-w-0 truncate @3xs:hidden"
+        data-now-clear
+      >
+        {{ shownCourse }}
+      </span>
       <template v-if="lesson.cancelled">
         <span
           v-if="!marksCancelledInTitle"
@@ -257,10 +294,10 @@ const hasDetails = computed(
         {{ periodLabel }}
       </span>
       <Check
-        v-if="isSelected && singleSelect"
+        v-if="isPicked"
         :size="20"
         :stroke-width="3"
-        class="text-accent shrink-0"
+        class="shrink-0 text-accent @max-3xs:hidden"
         :class="{ 'ml-auto': !periodLabel }"
       />
     </div>

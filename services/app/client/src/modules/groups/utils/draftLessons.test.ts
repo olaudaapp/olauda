@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson } from '@/modules/schedule/types';
 import {
+  lessonsAt,
   missingSubjectNames,
   sameLesson,
   withSubjectIds,
@@ -29,6 +30,21 @@ describe('sameLesson', () => {
 
   it('tells a lesson of every week and one of only A weeks apart', () => {
     expect(sameLesson(lesson({ abWeek: 'A' }), lesson({}))).toBe(false);
+  });
+});
+
+describe('lessonsAt', () => {
+  it('finds every lesson that fills the period, also one that began before', () => {
+    const double = lesson({ id: 'double', slot: 2, duration: 2 });
+    const single = lesson({ id: 'single', slot: 3 });
+    const others = [
+      lesson({ id: 'before', slot: 1 }),
+      lesson({ id: 'after', slot: 4 }),
+      lesson({ id: 'other day', slot: 3, day: 2 }),
+    ];
+    expect(lessonsAt([double, single, ...others], { day: 1, slot: 3 })).toEqual(
+      [double, single],
+    );
   });
 });
 

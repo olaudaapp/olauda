@@ -9,7 +9,7 @@ import GroupSettingsScheduleDraftTimes from './GroupSettingsScheduleDraftTimes.v
 
 /**
  * The page a schedule is edited on, in the slot, and the full pages that open
- * over it: the times of the day, and a lesson where no panel has room for it.
+ * over it: the times of the day, and a lesson where no card has room beside it.
  */
 const props = defineProps<{
   draft: EditableScheduleDraft;
@@ -65,7 +65,7 @@ function removeLesson(id: string) {
         :subject-admin="subjectAdmin"
         @done="close"
         @remove="removeLesson"
-        @add-parallel="editLesson"
+        @open="editLesson"
       />
       <slot v-else :edit-times="editTimes" :edit-lesson="editLesson" />
     </div>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarDays, ChevronRight, ImageUp } from '@lucide/vue';
+import { CalendarDays, ChevronRight, ScanText } from '@lucide/vue';
 import type { ImportedScheduleDto } from '@/api/schema';
 import { useScheduleImageImport } from '@/modules/groups/composables/useScheduleImageImport';
 
@@ -91,7 +91,7 @@ async function onDrop(event: DragEvent) {
       >
         <template #icon>
           <BaseSpinner v-if="importing" size="24" class="mr-auto" />
-          <ImageUp v-else :size="24" class="mr-auto" aria-hidden="true" />
+          <ScanText v-else :size="24" class="mr-auto" aria-hidden="true" />
         </template>
         <ChevronRight
           v-if="!importing"

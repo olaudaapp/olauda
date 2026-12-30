@@ -230,7 +230,6 @@
     "selected": "{count} selected",
     "new_lesson": "New Lesson",
     "edit_lesson": "Edit Lesson",
-    "no_selection": "Select an empty field to add a lesson, or a lesson to change it.",
     "fields": {
       "subject": {
         "label": "Subject",
@@ -239,7 +238,6 @@
       },
       "course": {
         "label": "Course",
-        "hint": "Without a course, the lesson applies to the whole group.",
         "none": "No course (whole group)"
       },
       "room": {
@@ -342,9 +340,6 @@
     "set_up": "Set Up Schedule",
     "add_lesson": "Add Lesson on {day}, Period {slot}",
     "add_parallel_lesson": "Add Parallel Lesson",
-    "delete_lesson": "Delete Lesson",
-    "delete_lessons": "Delete Lessons",
-    "save_changes": "Save Changes",
     "change_timetable_start": "Change Start Date",
     "undo": "Undo",
     "redo": "Redo",
@@ -359,7 +354,7 @@
     "later": "5 Minutes Later",
     "fewer_periods": "One Period Fewer",
     "more_periods": "One Period More",
-    "import_image": "Import from Image",
+    "import_image": "Import from Photo",
     "toggle_time_display": "Switch Time Display",
     "disconnect_calendars": "Disconnect Calendars"
   },

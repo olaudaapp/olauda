@@ -41,8 +41,11 @@ export interface ScheduleDraft {
   abWeeks: AbWeeks | null;
 }
 
-/** The lesson of a draft being edited, or where a new one goes. */
-export type LessonFormTarget = Pick<Lesson, 'day' | 'slot'> & Partial<Lesson>;
+/** Where in the week a lesson starts, or where a new one goes. */
+export type LessonField = Pick<Lesson, 'day' | 'slot'>;
+
+/** The lesson of a draft being edited, or the field of one still to be named. */
+export type LessonFormTarget = LessonField & Partial<Lesson>;
 
 export type AdminCourse = CourseDto;
 

@@ -157,11 +157,6 @@
   @apply border-focus shadow-focus-ring;
 }
 
-/* A place in a grid that is still free and adds something there. */
-@utility add-slot {
-  @apply rounded-xl border border-dashed border-ghost-border hover-fill hover-brighten;
-}
-
 /* What floats over the page: a menu, a tooltip. Its size decides the corners. */
 @utility surface-floating {
   @apply border border-ghost-border bg-surface shadow-menu;

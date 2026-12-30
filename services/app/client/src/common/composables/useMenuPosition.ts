@@ -26,6 +26,10 @@ interface MenuPositionOptions {
   strategy?: Strategy;
   /** Where else the menu may go without room; by default the opposite side. */
   fallbackPlacements?: Placement[];
+  /** The part of the screen the menu keeps to; by default all but a small margin. */
+  area?: () => DOMRect;
+  /** Stays where it was placed as the page scrolls, so both move as one. */
+  scrollsAlong?: boolean;
 }
 
 /**
@@ -63,20 +67,34 @@ export function useMenuPosition(
     offset: gap = 4,
     strategy = 'fixed',
     fallbackPlacements,
+    area,
+    scrollsAlong = false,
   }: MenuPositionOptions = {},
 ): ComputedRef<CSSProperties> {
+  const edges = () =>
+    area ? { boundary: [], rootBoundary: area() } : undefined;
   const { floatingStyles, isPositioned, middlewareData } = useFloating(
     reference,
     menuEl,
     {
       strategy,
       placement,
-      whileElementsMounted: autoUpdate,
+      whileElementsMounted: (...args) =>
+        autoUpdate(
+          ...args,
+          scrollsAlong ? { ancestorScroll: false, layoutShift: false } : {},
+        ),
       transform: false,
       middleware: [
         offset(gap),
-        flip({ fallbackPlacements }),
-        shift({ padding: 8 }),
+        flip(({ placement: side }) => ({
+          fallbackPlacements,
+          // Beside its trigger, a menu only has to fit sideways: `shift` moves
+          // it along.
+          crossAxis: !/^(left|right)/.test(side),
+          ...edges(),
+        })),
+        shift(() => (area ? { ...edges(), crossAxis: true } : { padding: 8 })),
         growthOrigin,
       ],
     },

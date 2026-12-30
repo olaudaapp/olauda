@@ -230,7 +230,6 @@
     "selected": "Selección: {count}",
     "new_lesson": "Nueva clase",
     "edit_lesson": "Editar clase",
-    "no_selection": "Selecciona un espacio vacío para agregar una clase, o una clase para cambiarla.",
     "fields": {
       "subject": {
         "label": "Materia",
@@ -239,7 +238,6 @@
       },
       "course": {
         "label": "Curso",
-        "hint": "Sin curso, la clase se aplica a todo el grupo.",
         "none": "Sin curso (todo el grupo)"
       },
       "room": {
@@ -342,9 +340,6 @@
     "set_up": "Configurar horario",
     "add_lesson": "Agregar clase el {day}, hora {slot}",
     "add_parallel_lesson": "Agregar clase paralela",
-    "delete_lesson": "Eliminar clase",
-    "delete_lessons": "Eliminar clases",
-    "save_changes": "Guardar cambios",
     "change_timetable_start": "Cambiar fecha de inicio",
     "undo": "Deshacer",
     "redo": "Rehacer",
@@ -359,7 +354,7 @@
     "later": "5 minutos después",
     "fewer_periods": "Una hora menos",
     "more_periods": "Una hora más",
-    "import_image": "Importar desde imagen",
+    "import_image": "Importar desde foto",
     "toggle_time_display": "Cambiar visualización de tiempo",
     "disconnect_calendars": "Desconectar calendarios"
   },

@@ -16,7 +16,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   done: [];
   remove: [id: string];
-  addParallel: [field: LessonFormTarget];
+  /** Another lesson at the same time, which takes this one's place. */
+  open: [target: LessonFormTarget];
 }>();
 
 const { t } = useI18n();
@@ -34,7 +35,7 @@ useHeaderOverlay(() => ({ title: t(title), back: () => emit('done') }));
       :draft="draft"
       :subject-admin="subjectAdmin"
       @remove="(id) => emit('remove', id)"
-      @add-parallel="(field) => emit('addParallel', field)"
+      @open="(other) => emit('open', other)"
     />
 
     <BaseStickyActions>

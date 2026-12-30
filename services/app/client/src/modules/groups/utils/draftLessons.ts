@@ -1,4 +1,6 @@
+import type { LessonField } from '@/modules/groups/types';
 import type { Lesson, ScheduleSubject } from '@/modules/schedule/types';
+import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
 
 const COMPARED_FIELDS = [
   'day',
@@ -70,6 +72,18 @@ export function withSubjectIds(
     return subject ? { ...lesson, subjectId: subject.id } : lesson;
   });
 }
+
+/** The lessons that fill a period of a day, also those that began before it. */
+export const lessonsAt = (
+  lessons: readonly Lesson[],
+  { day, slot }: LessonField,
+): Lesson[] =>
+  lessons.filter(
+    (lesson) =>
+      lesson.day === day &&
+      lesson.slot <= slot &&
+      slot <= lessonLastSlot(lesson),
+  );
 
 /** The school days with every other weekday a lesson is on, in order. */
 export function withLessonDays(

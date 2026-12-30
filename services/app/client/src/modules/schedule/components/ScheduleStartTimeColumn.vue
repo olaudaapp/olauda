@@ -31,7 +31,7 @@ const { t } = useI18n();
   ends up shorter than two separate lessons.
 
   Clickable, the rows stay out of the tab order: a stop per time would only slow
-  the keyboard down, and the editor's toolbar opens the same dialog.
+  the keyboard down, and the button above them leads to the same page.
 -->
 <template>
   <component
