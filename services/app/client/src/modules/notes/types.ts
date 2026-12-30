@@ -21,6 +21,8 @@ export interface NotePrefill {
   title?: string;
   focusTitle?: boolean;
   subjectId?: string;
+  /** In place of `subjectId`, a subject typed in by hand. */
+  customSubject?: string;
   courseId?: string;
   topic?: string;
   content?: string;

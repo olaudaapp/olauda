@@ -30,9 +30,10 @@
   },
   {
     "id": "delete",
-    "title": "Supprimer un fichier",
+    "title": "Supprimer ou signaler un fichier",
     "blocks": [
-      "Fais un clic droit sur le fichier, ou maintiens le doigt dessus, et choisis **Supprimer**. Tu peux supprimer les fichiers que tu as ajoutés et tous ceux de tes propres tâches et notes. Les modérateurs peuvent tous les supprimer."
+      "Fais un clic droit sur le fichier, ou maintiens le doigt dessus, et choisis **Supprimer**. Tu peux supprimer les fichiers que tu as ajoutés et tous ceux de tes propres tâches et notes. Les modérateurs peuvent tous les supprimer.",
+      "Si un fichier n’a pas sa place dans ton groupe, choisis **Signaler** dans le même menu. Chaque signalement est examiné."
     ]
   }
 ]

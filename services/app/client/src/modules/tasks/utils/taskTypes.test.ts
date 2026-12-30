@@ -3,6 +3,7 @@ import {
   ASSIGNMENT_TYPES,
   EXAM_TYPES,
   categoryOfType,
+  isHomework,
   isValidTaskType,
   typeBelongsToCategory,
   typesForCategory,
@@ -32,5 +33,14 @@ describe('taskTypes', () => {
     }
     expect(isValidTaskType('unknown')).toBe(false);
     expect(isValidTaskType(undefined)).toBe(false);
+  });
+
+  it('takes what a lesson can have given for homework, also without a type', () => {
+    const homework = ASSIGNMENT_TYPES.filter((type) =>
+      isHomework({ category: 'assignment', type }),
+    );
+    expect(homework).toEqual(['homework', 'preparation']);
+    expect(isHomework({ category: 'assignment', type: null })).toBe(true);
+    expect(isHomework({ category: 'exam', type: null })).toBe(false);
   });
 });

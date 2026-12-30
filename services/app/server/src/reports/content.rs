@@ -5,6 +5,7 @@
 use super::dto::ReportType;
 use crate::{
     error::AppResult,
+    items::solution,
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice},
 };
 use sqlx::PgConnection;
@@ -55,6 +56,8 @@ async fn delete_note(conn: &mut PgConnection, note_id: Uuid) -> AppResult<Option
 /// picture it is. Marking it claimed keeps an upload that is still waiting for
 /// its task from being attached after all, and lets the sweep delete it.
 async fn remove_file(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Option<Vec<Notice>>> {
+    solution::discard_with_file(conn, asset_id).await?;
+
     let uses = sqlx::query!(
         r#"WITH item_uses AS (
                DELETE FROM item_attachments WHERE asset_id = $1 RETURNING item_id

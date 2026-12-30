@@ -30,9 +30,10 @@
   },
   {
     "id": "delete",
-    "title": "Datei löschen",
+    "title": "Datei löschen oder melden",
     "blocks": [
-      "Öffne das Menü der Datei mit der rechten Maustaste oder indem du sie gedrückt hältst, und wähle **Löschen**. Löschen kannst du deine eigenen Dateien und alle Dateien deiner eigenen Aufgaben und Notizen. Moderatoren können alle löschen."
+      "Öffne das Menü der Datei mit der rechten Maustaste oder indem du sie gedrückt hältst, und wähle **Löschen**. Löschen kannst du deine eigenen Dateien und alle Dateien deiner eigenen Aufgaben und Notizen. Moderatoren können alle löschen.",
+      "Gehört eine Datei nicht in deine Gruppe, wähle **Melden** im selben Menü. Jede Meldung wird geprüft."
     ]
   }
 ]

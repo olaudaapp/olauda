@@ -26,7 +26,7 @@
   "pinned": "Angeheftet",
   "completions": {
     "count": "Von {count} Person erledigt | Von {count} Personen erledigt",
-    "count_with_you": "Von dir und {count} anderen Person erledigt | Von dir und {count} anderen erledigt"
+    "count_with_you": "Von dir und noch {count} Person erledigt | Von dir und noch {count} Personen erledigt"
   },
   "sections": {
     "pinned": "Angeheftet",
@@ -144,6 +144,9 @@
       "uploaded": "Hochgeladen",
       "uploaded_by": "Hochgeladen von"
     },
+    "report": {
+      "title": "Datei melden?"
+    },
     "page": "Seite {page}",
     "pages_omitted": "Nur die erste Seite wird angezeigt. Der Rest steht in der Datei. | Nur die ersten {count} Seiten werden angezeigt. Der Rest steht in der Datei."
   },
@@ -217,6 +220,7 @@
     "info": "Info",
     "report": "Melden",
     "report_task": "Aufgabe melden",
+    "report_file": "Datei melden",
     "reset_filters": "Filter zurücksetzen",
     "show_all": "Alle Aufgaben anzeigen",
     "show_dalton": "Daltonaufgaben anzeigen",
@@ -242,6 +246,7 @@
     "save_status": "Der Status konnte nicht gespeichert werden.",
     "delete": "Die Aufgabe konnte nicht gelöscht werden.",
     "report": "Die Aufgabe konnte nicht gemeldet werden.",
+    "report_file": "Die Datei konnte nicht gemeldet werden.",
     "email_invalid": "Gib eine gültige E-Mail-Adresse ein.",
     "save_remark": "Die Anmerkung konnte nicht gespeichert werden.",
     "delete_remark": "Die Anmerkung konnte nicht gelöscht werden.",
@@ -275,7 +280,8 @@
   },
   "success": {
     "create": "Aufgabe hinzugefügt.",
-    "report": "Aufgabe gemeldet."
+    "report": "Aufgabe gemeldet.",
+    "report_file": "Datei gemeldet."
   },
   "notices": {
     "image_rotated": "Das Bild wurde automatisch gedreht.",

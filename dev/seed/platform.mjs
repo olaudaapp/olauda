@@ -252,9 +252,12 @@ export function addReports(app, group, people, admin, now) {
     decided_by: admin.id,
   });
 
-  const photo = app
+  const photos = app
     .get('assets')
-    .find((asset) => asset.purpose === 'attachment' && asset.format === 'webp');
+    .filter(
+      (asset) => asset.purpose === 'attachment' && asset.format === 'webp',
+    );
+  const [photo] = photos;
   const mediaReport = id('report', 'media');
   app.add('reports', {
     id: mediaReport,
@@ -275,6 +278,44 @@ export function addReports(app, group, people, admin, now) {
   app.add('report_attachments', {
     report_id: mediaReport,
     asset_id: photo.id,
+    position: 0,
+  });
+
+  // A single photo, reported without the rest of its task.
+  const attached = app
+    .get('item_attachments')
+    .find(
+      ({ item_id: itemId, asset_id: assetId }) =>
+        assetId !== photo.id &&
+        photos.some(({ id: photoId }) => photoId === assetId) &&
+        tasks.some(({ id: taskId }) => taskId === itemId),
+    );
+  const task = tasks.find(({ id: taskId }) => taskId === attached.item_id);
+  const reporter = members
+    .slice(5)
+    .find(({ id: memberId }) => memberId !== attached.created_by);
+  const fileReport = id('report', 'file');
+  app.add('reports', {
+    id: fileReport,
+    report_type: 'media',
+    category: 'personal_info',
+    reason: 'man sieht mich im hintergrund',
+    reporter_id: reporter.id,
+    reporter_email: reporter.email,
+    reported_at: ago(now, 8 * HOUR_MS),
+    created_at: ago(now, 8 * HOUR_MS),
+    author_id: attached.created_by,
+    details: {
+      itemId: attached.asset_id,
+      itemTitle: task.title,
+      itemSubject: task.custom_subject ?? subjectName(task.subject_id),
+      itemTenantId: group.id,
+      creatorEmail: emailOf(attached.created_by),
+    },
+  });
+  app.add('report_attachments', {
+    report_id: fileReport,
+    asset_id: attached.asset_id,
     position: 0,
   });
 }

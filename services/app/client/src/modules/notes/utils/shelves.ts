@@ -339,16 +339,30 @@ export function notesByMonth(notes: readonly NoteSummary[]): NoteMonth[] {
   return [...months.values()];
 }
 
+type SubjectPrefill = Pick<
+  NotePrefill,
+  'subjectId' | 'customSubject' | 'courseId'
+>;
+
+/** What a new note starts out with to land where the address leads. */
+export function subjectPrefill({
+  subjectId,
+  subjectName,
+  courseId,
+}: Pick<
+  ShelfAddress,
+  'subjectId' | 'subjectName' | 'courseId'
+>): SubjectPrefill {
+  return subjectId
+    ? { subjectId, courseId: courseId ?? undefined }
+    : { customSubject: subjectName };
+}
+
 /**
  * What a new note for the shelf starts out with: the course on screen, or the
  * member's own where all of them are.
  */
-export function shelfPrefill({
-  shelf,
-  course,
-}: ShelfView): Pick<NotePrefill, 'subjectId' | 'courseId'> {
-  return {
-    subjectId: shelf.subjectId ?? undefined,
-    courseId: (course ?? shelf.courses.find(({ isOwn }) => isOwn))?.id,
-  };
+export function shelfPrefill({ shelf, course }: ShelfView): SubjectPrefill {
+  const shown = course ?? shelf.courses.find(({ isOwn }) => isOwn);
+  return subjectPrefill({ ...shelf, courseId: shown?.id });
 }

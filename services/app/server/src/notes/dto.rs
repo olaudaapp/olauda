@@ -65,6 +65,9 @@ pub struct AddNoteAttachmentDto {
 #[serde(rename_all = "camelCase")]
 pub struct ReportNoteDto {
     pub note_id: Uuid,
+    /// Reports only this file of the note.
+    #[serde(default)]
+    pub attachment_id: Option<Uuid>,
     #[serde(default)]
     pub category: Option<ReportCategory>,
     pub reason: Option<String>,

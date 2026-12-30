@@ -218,7 +218,7 @@
       "files": {
         "title": "Ajouter des fichiers",
         "description": "Joins des fiches, des photos du tableau et des corrigés aux tâches et aux notes.",
-        "keywords": "importer envoyer photo pdf word powerpoint excel image pièce jointe taille limite scanner trop gros"
+        "keywords": "importer envoyer photo pdf word powerpoint excel image pièce jointe taille limite scanner trop gros supprimer signaler"
       },
       "announcements": {
         "title": "Publier des annonces",

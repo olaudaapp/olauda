@@ -210,15 +210,22 @@ impl SuggestionService {
         let occurrence = self
             .occurrence(tenant_id, &giving, given_on, Some(due))
             .await?;
-        let (evidence, own_answer, missed) = tokio::try_join!(
+        let (evidence, own_answer, missed, is_exam) = tokio::try_join!(
             self.evidence(occurrence.id),
             self.own_answer(occurrence.id, user_id),
             self.is_recap_day(tenant_id, user_id, given_on),
+            self.is_filled_by_exam(tenant_id, lesson, date),
         )?;
-        let homework =
-            estimate::known_homework(evidence.homework_added, &evidence.evidence(), own_answer);
+        let known = Evidence {
+            exam_due: evidence.exam_due || is_exam,
+            ..evidence.evidence()
+        };
+        let homework = estimate::known_homework(evidence.homework_added, &known, own_answer);
+        // Hardly anyone gives homework for a lesson with an exam, so nobody is
+        // asked, but what classmates know of is still said.
         let may_answer = member.role.is_some()
             && !missed
+            && !is_exam
             && tc.ensure_not_muted().is_ok()
             && own_answer.is_none();
 
@@ -568,6 +575,34 @@ impl SuggestionService {
             tenant_id,
             user_id,
             day
+        )
+        .fetch_one(&self.db)
+        .await?)
+    }
+
+    /// Whether an exam takes up the lesson on the day.
+    async fn is_filled_by_exam(
+        &self,
+        tenant_id: Uuid,
+        lesson: &HadLesson<'_>,
+        date: NaiveDate,
+    ) -> AppResult<bool> {
+        let lesson_filling_exams = LESSON_FILLING_EXAMS.map(ItemType::as_str);
+        Ok(sqlx::query_scalar!(
+            r#"SELECT EXISTS (
+                   SELECT 1 FROM items i
+                   JOIN groups g ON g.id = i.tenant_id
+                   WHERE i.tenant_id = $1
+                     AND i.type = ANY($2)
+                     AND i.subject_id = $3
+                     AND ($4::uuid IS NULL OR i.course_id IS NULL OR i.course_id = $4)
+                     AND (i.due_date AT TIME ZONE g.time_zone)::date = $5
+               ) AS "is_filled!""#,
+            tenant_id,
+            &lesson_filling_exams[..] as &[&str],
+            lesson.subject_id,
+            lesson.lesson.course_id,
+            date
         )
         .fetch_one(&self.db)
         .await?)

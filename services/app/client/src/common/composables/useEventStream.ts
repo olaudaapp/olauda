@@ -5,7 +5,7 @@ import {
   watch,
   type MaybeRefOrGetter,
 } from 'vue';
-import { useDocumentVisibility } from '@vueuse/core';
+import { useDocumentVisibility, useOnline } from '@vueuse/core';
 import { openEventStream, type EventStreamConnection } from '@/api/eventStream';
 import type { Event as LiveEvent } from '@/api/schema';
 
@@ -92,15 +92,18 @@ export function useEventStream(
     source = null;
   }
 
-  watch(
-    target,
-    (to) => {
-      retryDelay = RETRY_FIRST_DELAY_MS;
-      if (to) connect(to);
-      else disconnect();
-    },
-    { immediate: true },
-  );
+  function restart(): void {
+    retryDelay = RETRY_FIRST_DELAY_MS;
+    if (target.value) connect(target.value);
+    else disconnect();
+  }
+
+  watch(target, restart, { immediate: true });
+  // The delay has grown while there was no connection, and a stream from
+  // before can be dead without having noticed.
+  watch(useOnline(), (isOnline) => {
+    if (isOnline) restart();
+  });
   onScopeDispose(() => {
     isDisposed = true;
     disconnect();

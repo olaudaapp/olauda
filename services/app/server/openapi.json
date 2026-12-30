@@ -12539,7 +12539,7 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/HomeworkQuestionDto",
-                "description": "For a member who may tell and has not yet, while it is `unsure`."
+                "description": "For a member who may tell and has not yet, while it is `unsure`, unless\nan exam takes up the lesson."
               },
               {
                 "type": "null"
@@ -13656,6 +13656,14 @@
             "type": "string",
             "format": "uuid"
           },
+          "attachmentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Reports only this file of the task."
+          },
           "category": {
             "oneOf": [
               {
@@ -13683,6 +13691,14 @@
           "noteId": {
             "type": "string",
             "format": "uuid"
+          },
+          "attachmentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Reports only this file of the note."
           },
           "category": {
             "oneOf": [
@@ -13761,7 +13777,7 @@
       },
       "ReportType": {
         "type": "string",
-        "description": "What was reported: a task, a note, or a file automatic screening flagged.",
+        "description": "What was reported: a task, a note, or a single file, by a member or by\nautomatic screening.",
         "enum": [
           "task",
           "note",
@@ -13770,14 +13786,15 @@
       },
       "ReportedTaskDto": {
         "type": "object",
-        "description": "The reported task or note as it was when reported, so the report still\nshows it after it is gone. A note's text is in `item_description`. Snapshots taken by earlier versions lack some\nfields, which is why most of them may be missing. Its files are kept\napart, in `report_attachments`, until the report is decided.",
+        "description": "The reported task or note as it was when reported, so the report still\nshows it after it is gone. A note's text is in `item_description`. Of a\nfile a member reported, it has the title, subject and course of the task or\nnote the file was in; of one automatic screening flagged, which may be in\nnone yet, `item_title` is its own name. Snapshots taken by earlier versions\nlack some fields, which is why most of them may be missing. The files are\nkept apart, in `report_attachments`, until the report is decided.",
         "required": [
           "itemId"
         ],
         "properties": {
           "itemId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "The task, the note, or the file's asset."
           },
           "itemTitle": {
             "type": "string"

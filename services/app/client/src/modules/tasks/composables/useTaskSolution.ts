@@ -1,5 +1,5 @@
 import {
-  onBeforeUnmount,
+  onScopeDispose,
   ref,
   watch,
   type MaybeRefOrGetter,
@@ -169,16 +169,18 @@ export function useTaskSolution(options: {
     }
   }
 
+  watch(() => toValue(options.taskId), reset);
+
+  // A change to the task drops what was written for it, so what is on screen
+  // no longer answers the task.
   watch(
-    () => toValue(options.taskId),
-    () => {
-      reset();
+    () => toValue(options.solution),
+    (saved) => {
+      if (phase.value === 'revealed' && saved !== displayedText.value) reset();
     },
   );
 
-  onBeforeUnmount(() => {
-    reset();
-  });
+  onScopeDispose(reset);
 
   return {
     phase,

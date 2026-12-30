@@ -95,9 +95,11 @@ defineExpose({
 
 <template>
   <div class="relative w-full field-surface focus-within:field-focused">
-    <!-- Backdrop rendering the text with bullets (placed behind the transparent textarea) -->
+    <!-- Backdrop rendering the text with bullets (placed behind the transparent
+         textarea), which a screen reader already reads from the field -->
     <div
       ref="backdropRef"
+      aria-hidden="true"
       class="backdrop-div absolute inset-0 text-on-ghost pointer-events-none overflow-y-auto whitespace-pre-wrap break-words select-none scrollbar-hide"
     >
       <template v-for="(segment, index) in segments" :key="index">

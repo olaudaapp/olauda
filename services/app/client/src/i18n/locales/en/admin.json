@@ -466,7 +466,8 @@
         },
         "attachment": {
           "add": "Added a file",
-          "remove": "Removed a file"
+          "remove": "Removed a file",
+          "report": "Reported a file"
         }
       },
       "note": {
@@ -476,7 +477,8 @@
         "report": "Reported a note",
         "attachment": {
           "add": "Added a file to a note",
-          "remove": "Removed a file from a note"
+          "remove": "Removed a file from a note",
+          "report": "Reported a file in a note"
         }
       },
       "mfa": {

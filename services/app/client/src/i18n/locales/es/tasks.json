@@ -144,6 +144,9 @@
       "uploaded": "Subido",
       "uploaded_by": "Subido por"
     },
+    "report": {
+      "title": "¿Reportar archivo?"
+    },
     "page": "Página {page}",
     "pages_omitted": "Solo se muestra la primera página. El resto está en el archivo. | Solo se muestran las primeras {count} páginas. El resto está en el archivo."
   },
@@ -217,6 +220,7 @@
     "info": "Información",
     "report": "Reportar",
     "report_task": "Reportar tarea",
+    "report_file": "Reportar archivo",
     "reset_filters": "Restablecer filtros",
     "show_all": "Mostrar todas las tareas",
     "show_dalton": "Mostrar tareas Dalton",
@@ -242,6 +246,7 @@
     "save_status": "No se pudo guardar el estado.",
     "delete": "No se pudo eliminar la tarea.",
     "report": "No se pudo reportar la tarea.",
+    "report_file": "No se pudo reportar el archivo.",
     "email_invalid": "Ingresa una dirección de correo electrónico válida.",
     "save_remark": "No se pudo guardar la observación.",
     "delete_remark": "No se pudo eliminar la observación.",
@@ -275,7 +280,8 @@
   },
   "success": {
     "create": "Tarea agregada.",
-    "report": "Tarea reportada."
+    "report": "Tarea reportada.",
+    "report_file": "Archivo reportado."
   },
   "notices": {
     "image_rotated": "Se giró la imagen para ponerla derecha.",

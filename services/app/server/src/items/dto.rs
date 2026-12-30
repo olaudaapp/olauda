@@ -101,6 +101,9 @@ pub struct UpdateEditorNoteDto {
 #[serde(rename_all = "camelCase")]
 pub struct ReportItemDto {
     pub item_id: Uuid,
+    /// Reports only this file of the task.
+    #[serde(default)]
+    pub attachment_id: Option<Uuid>,
     #[serde(default)]
     pub category: Option<ReportCategory>,
     pub reason: Option<String>,

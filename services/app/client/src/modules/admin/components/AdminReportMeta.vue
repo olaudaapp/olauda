@@ -29,9 +29,12 @@ const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
     <span v-if="report.contentDeleted" class="text-danger font-bold">{{
       t('admin.reports.deleted')
     }}</span>
-    <span v-if="report.reportType === 'media'">{{
-      t('admin.reports.media')
-    }}</span>
+    <template v-if="report.reportType === 'media'">
+      <span>{{ t('admin.reports.media') }}</span>
+      <span v-if="report.itemSubject">{{
+        getSubjectName(report.itemSubject, report.itemCourse)
+      }}</span>
+    </template>
     <template v-else-if="report.reportType === 'note'">
       <span>{{ t('admin.reports.note') }}</span>
       <span>{{ getSubjectName(report.itemSubject, report.itemCourse) }}</span>

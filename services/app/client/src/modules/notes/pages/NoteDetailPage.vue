@@ -12,9 +12,8 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupMemberRoute } from '@/modules/groups/utils/routes';
 import TaskDescription from '@/modules/tasks/components/TaskDescription.vue';
+import TaskFileDialogs from '@/modules/tasks/components/TaskFileDialogs.vue';
 import TaskFileGrid from '@/modules/tasks/components/TaskFileGrid.vue';
-import TaskFileInfoModal from '@/modules/tasks/components/TaskFileInfoModal.vue';
-import TaskFileMenu from '@/modules/tasks/components/TaskFileMenu.vue';
 import TaskInfoModal from '@/modules/tasks/components/TaskInfoModal.vue';
 import TaskReportModal from '@/modules/tasks/components/TaskReportModal.vue';
 import { useAttachments } from '@/modules/tasks/composables/useAttachments';
@@ -48,10 +47,17 @@ onBeforeRouteUpdate((to) => {
 const { note, error, retry } = useOpenedNote(groupId, noteId);
 const { canAttachFiles, canEdit, canDelete, canDeleteFile } =
   useNotePermissions(groupId);
-const { deleteNote, canStopSharing, shareNote, stopSharingNote, reportDialog } =
-  useNoteActions(groupId);
+const {
+  deleteNote,
+  canStopSharing,
+  shareNote,
+  stopSharingNote,
+  reportDialog,
+  reportAttachment,
+} = useNoteActions(groupId);
 const {
   isOpen: isReporting,
+  isSending: isSendingReport,
   category: reportCategory,
   reason: reportReason,
 } = reportDialog;
@@ -61,8 +67,8 @@ const files = useAttachments<Note>({
   uploadFiles: (added, { id, attachments }) =>
     uploadFiles(added, { held: attachments, ownerId: id }),
   removeAttachment,
+  reportAttachment,
 });
-const { fileMenu, infoFile } = files;
 const library = useNoteLibrary(groupId);
 const { shelfName } = useShelfLabels();
 const noteFormModal = useNoteFormModal();
@@ -274,33 +280,17 @@ onMounted(() => {
       :label="t('tasks.drop_files')"
     />
 
-    <TaskFileMenu
-      :visible="fileMenu.visible"
-      :x="fileMenu.x"
-      :y="fileMenu.y"
-      :can-upload="canAttachFiles"
-      :can-delete="
-        !!fileMenu.holder &&
-        !!fileMenu.file &&
-        canDeleteFile(fileMenu.holder, fileMenu.file)
-      "
-      @upload="files.pickFiles()"
-      @info="files.openFileInfo"
-      @delete="files.deleteFile"
-      @cancel="files.closeFileMenu"
-    />
-
-    <TaskFileInfoModal
-      :open="!!infoFile"
-      :file="infoFile"
-      :is-super-admin="user?.role === 'superadmin'"
-      @cancel="infoFile = null"
+    <TaskFileDialogs
+      :files="files"
+      :can-attach-files="canAttachFiles"
+      :can-delete-file="canDeleteFile"
     />
 
     <TaskReportModal
       v-model:category="reportCategory"
       v-model:reason="reportReason"
       :open="isReporting"
+      :loading="isSendingReport"
       :title="t('notes.report.title')"
       :action-text="t('notes.actions.report_note')"
       @confirm="reportDialog.submit"

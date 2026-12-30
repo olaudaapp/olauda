@@ -17,7 +17,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use std::time::Duration;
 use tokio::{
     sync::{Semaphore, SemaphorePermit, mpsc},
@@ -190,7 +190,7 @@ async fn write_solution(
     tx: &mpsc::Sender<SolutionStreamEvent>,
 ) -> AppResult<String> {
     let started = Instant::now();
-    let task = load_task_context(db, target.tenant_id, target.item_id)
+    let task = load_task_context(&mut *db.acquire().await?, target.tenant_id, target.item_id)
         .await?
         .ok_or_else(|| AppError::not_found("Item not found."))?;
 
@@ -209,7 +209,7 @@ async fn write_solution(
 
     let on_first_delta = || timing.log_first_delta(target.item_id, started.elapsed());
     let text = forward_deltas(deltas, tx, on_first_delta).await?;
-    save(db, target, text.trim()).await
+    save(db, target, &task, text.trim()).await
 }
 
 /// When each step before a solution's first word finished, counted from the
@@ -292,16 +292,68 @@ async fn forward_deltas(
     Ok(solution)
 }
 
+/// Drops what was written for the tasks, which a change to what Gemini reads
+/// of them has outdated. Belongs in the transaction of every such change.
+pub async fn discard(conn: &mut PgConnection, item_ids: &[Uuid]) -> sqlx::Result<()> {
+    // A solution being saved holds this lock. Only a statement of its own
+    // finds what was saved while this one waited.
+    sqlx::query!(
+        r#"SELECT id FROM items WHERE id = ANY($1) ORDER BY id FOR UPDATE"#,
+        item_ids
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    sqlx::query!(
+        r#"DELETE FROM item_solutions WHERE item_id = ANY($1)"#,
+        item_ids
+    )
+    .execute(conn)
+    .await?;
+
+    Ok(())
+}
+
+/// [`discard`] for the tasks a file is attached to, before the file is removed
+/// from them or becomes readable.
+pub async fn discard_with_file(conn: &mut PgConnection, asset_id: Uuid) -> sqlx::Result<()> {
+    let item_ids = sqlx::query_scalar!(
+        r#"SELECT item_id FROM item_attachments WHERE asset_id = $1"#,
+        asset_id
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+
+    discard(conn, &item_ids).await
+}
+
 /// Saves the solution and gives the one the group keeps: another member may
-/// have finished the same length first, and then everybody keeps theirs.
-async fn save(db: &PgPool, target: SolutionTarget, solution: &str) -> AppResult<String> {
+/// have finished the same length first, and then everybody keeps theirs. One
+/// written for a task that has changed since is not saved.
+async fn save(
+    db: &PgPool,
+    target: SolutionTarget,
+    task: &TaskContext,
+    solution: &str,
+) -> AppResult<String> {
     let mut tx = db.begin().await?;
+
+    // Whoever changes the task locks it too: their change either shows here
+    // already or discards what is saved here.
+    sqlx::query!(
+        r#"SELECT id FROM items WHERE id = $1 FOR SHARE"#,
+        target.item_id
+    )
+    .fetch_optional(&mut *tx)
+    .await?;
+    let is_current = load_task_context(&mut tx, target.tenant_id, target.item_id)
+        .await?
+        .is_some_and(|now| now.reads_like(task));
 
     let stored = sqlx::query_scalar!(
         r#"WITH inserted AS (
                INSERT INTO item_solutions (item_id, length, solution)
                SELECT id, $3, $4 FROM items
-               WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'
+               WHERE id = $1 AND tenant_id = $2 AND category = 'assignment' AND $5
                ON CONFLICT (item_id, length) DO NOTHING
                RETURNING solution
            )
@@ -314,11 +366,12 @@ async fn save(db: &PgPool, target: SolutionTarget, solution: &str) -> AppResult<
         target.item_id,
         target.tenant_id,
         target.length as SolutionLength,
-        solution
+        solution,
+        is_current
     )
     .fetch_optional(&mut *tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Item not found."))?;
+    .ok_or_else(|| AppError::not_found("The task changed or was deleted meanwhile."))?;
 
     record_activity(
         &mut *tx,

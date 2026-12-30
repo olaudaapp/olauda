@@ -11,6 +11,7 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
 import { ANNOUNCEMENT_MAX_CHARS } from '@/modules/announcements/types';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
+import { useFormCancel } from '@/shell/composables/useFormCancel';
 
 const SUGGESTION_MIN_CHARS = 8;
 
@@ -71,6 +72,11 @@ const contentInputRef = ref<{ focus: () => void } | null>(null);
 watch(annContent, () => {
   contentError.value = '';
 });
+
+const requestCancel = useFormCancel(
+  () => annContent.value.trim() !== '',
+  () => emit('cancel'),
+);
 
 function openScheduleForChange() {
   pendingSuggestion.value = null;
@@ -160,7 +166,7 @@ async function publishAnyway() {
     :submit="submit"
     :loading="submitting"
     header-actions
-    @cancel="$emit('cancel')"
+    @cancel="requestCancel"
   >
     <template #title>
       <span class="flex items-center gap-2 min-w-0">

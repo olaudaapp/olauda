@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE items\n               SET title = COALESCE($2, title),\n                   subject_id = CASE WHEN $3 THEN $4 ELSE subject_id END,\n                   course_id = CASE WHEN $3 THEN $5 ELSE course_id END,\n                   custom_subject = CASE WHEN $3 THEN $6 ELSE custom_subject END,\n                   description = COALESCE($7, description),\n                   due_date = COALESCE($8, due_date),\n                   type = CASE WHEN $9 THEN $10 ELSE type END,\n                   due_time_kind = $11,\n                   due_slot = $12,\n                   due_time_mins = $13,\n                   due_latest_date = $14,\n                   individual_in_lessons = $15,\n                   length_mins = $16,\n                   updated_at = now()\n               WHERE id = $1\n               RETURNING\n                   (old.type, old.title, old.subject_id, old.course_id, old.custom_subject,\n                    COALESCE(old.description, ''))\n                   IS DISTINCT FROM\n                   (new.type, new.title, new.subject_id, new.course_id, new.custom_subject,\n                    COALESCE(new.description, ''))\n                   AS \"asks_something_else!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "asks_something_else!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Bool",
+        "Text",
+        "Text",
+        "Int2",
+        "Int2",
+        "Date",
+        "Bool",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6af25d2bf20aaf5a600b1496680d34902d32f8711404e53d899e31fa79747f10"
+}

@@ -14,7 +14,7 @@ use crate::{
         text::DisplayText,
     },
     error::AppResult,
-    reports::service::{REASON_MAX_CHARS, Reporter, ReportsService},
+    reports::service::{AttachedTo, REASON_MAX_CHARS, Reporter, ReportsService},
     state::AppState,
 };
 use axum::{
@@ -256,16 +256,34 @@ pub async fn report_item(
     Json(dto): Json<ReportItemDto>,
 ) -> AppResult<StatusCode> {
     let reason = DisplayText::parse_optional(dto.reason.as_deref(), REASON_MAX_CHARS, "reason")?;
+    let reports = ReportsService::from_state(&s);
+    let reporter = Reporter::from(&tc.user);
 
-    ReportsService::from_state(&s)
-        .report_task(
-            tc.tenant_id,
-            Reporter::from(&tc.user),
-            dto.item_id,
-            dto.category,
-            reason.as_ref(),
-        )
-        .await?;
+    match dto.attachment_id {
+        Some(attachment_id) => {
+            reports
+                .report_file(
+                    tc.tenant_id,
+                    reporter,
+                    AttachedTo::Task(dto.item_id),
+                    attachment_id,
+                    dto.category,
+                    reason.as_ref(),
+                )
+                .await?;
+        }
+        None => {
+            reports
+                .report_task(
+                    tc.tenant_id,
+                    reporter,
+                    dto.item_id,
+                    dto.category,
+                    reason.as_ref(),
+                )
+                .await?;
+        }
+    }
 
     Ok(StatusCode::NO_CONTENT)
 }

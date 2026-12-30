@@ -144,6 +144,9 @@
       "uploaded": "Yüklendi",
       "uploaded_by": "Yükleyen"
     },
+    "report": {
+      "title": "Dosya bildirilsin mi?"
+    },
     "page": "Sayfa {page}",
     "pages_omitted": "Yalnızca ilk sayfa gösteriliyor. Kalanı dosyada. | Yalnızca ilk {count} sayfa gösteriliyor. Kalanı dosyada."
   },
@@ -217,6 +220,7 @@
     "info": "Bilgi",
     "report": "Bildir",
     "report_task": "Görevi bildir",
+    "report_file": "Dosyayı bildir",
     "reset_filters": "Filtreleri sıfırla",
     "show_all": "Tüm görevleri göster",
     "show_dalton": "Dalton görevlerini göster",
@@ -242,6 +246,7 @@
     "save_status": "Durum kaydedilemedi.",
     "delete": "Görev silinemedi.",
     "report": "Görev bildirilemedi.",
+    "report_file": "Dosya bildirilemedi.",
     "email_invalid": "Geçerli bir e-posta adresi gir.",
     "save_remark": "Ek açıklama kaydedilemedi.",
     "delete_remark": "Ek açıklama silinemedi.",
@@ -275,7 +280,8 @@
   },
   "success": {
     "create": "Görev eklendi.",
-    "report": "Görev bildirildi."
+    "report": "Görev bildirildi.",
+    "report_file": "Dosya bildirildi."
   },
   "notices": {
     "image_rotated": "Görsel dik durması için döndürüldü.",

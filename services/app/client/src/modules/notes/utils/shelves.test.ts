@@ -13,6 +13,7 @@ import {
   shelfKeyOf,
   shelfPrefill,
   sortShelvesByRecency,
+  subjectPrefill,
   topicsOf,
   type ShelfContext,
 } from './shelves';
@@ -422,5 +423,38 @@ describe('shelfPrefill', () => {
   it('starts a note for the whole subject without a course', () => {
     const math = buildShelves([], regular()).find(({ key }) => key === 'math')!;
     expect(shelfPrefill(openShelf(math))).toEqual({ subjectId: 'math' });
+  });
+
+  it('starts a note for a subject typed in by hand with its name', () => {
+    const chess = note({ subjectId: null, subjectName: 'Schach' });
+    const shelf = buildShelves([chess], regular()).find(
+      ({ subjectId }) => !subjectId,
+    )!;
+    expect(shelfPrefill(openShelf(shelf))).toEqual({ customSubject: 'Schach' });
+  });
+});
+
+describe('subjectPrefill', () => {
+  it('continues a note in its subject and course', () => {
+    expect(
+      subjectPrefill({
+        subjectId: 'german',
+        subjectName: 'german',
+        courseId: 'gk1',
+      }),
+    ).toEqual({ subjectId: 'german', courseId: 'gk1' });
+    expect(
+      subjectPrefill({
+        subjectId: 'math',
+        subjectName: 'math',
+        courseId: null,
+      }),
+    ).toEqual({ subjectId: 'math' });
+  });
+
+  it('continues a note whose subject was typed in by hand', () => {
+    expect(subjectPrefill({ subjectId: null, subjectName: 'Schach' })).toEqual({
+      customSubject: 'Schach',
+    });
   });
 });

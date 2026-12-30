@@ -466,7 +466,8 @@
         },
         "attachment": {
           "add": "Agregó un archivo",
-          "remove": "Quitó un archivo"
+          "remove": "Quitó un archivo",
+          "report": "Reportó un archivo"
         }
       },
       "note": {
@@ -476,7 +477,8 @@
         "report": "Reportó un apunte",
         "attachment": {
           "add": "Agregó un archivo a un apunte",
-          "remove": "Quitó un archivo de un apunte"
+          "remove": "Quitó un archivo de un apunte",
+          "report": "Reportó un archivo de un apunte"
         }
       },
       "mfa": {

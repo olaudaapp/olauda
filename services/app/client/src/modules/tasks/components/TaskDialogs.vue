@@ -9,7 +9,14 @@ const TaskReportModal = defineAsyncComponent(
 const TaskInfoModal = defineAsyncComponent(() => import('./TaskInfoModal.vue'));
 
 const { user, infoItem, reportDialog } = useTasks();
-const { isOpen: isReporting, category, reason, submit, cancel } = reportDialog;
+const {
+  isOpen: isReporting,
+  isSending,
+  category,
+  reason,
+  submit,
+  cancel,
+} = reportDialog;
 
 const reportMounted = useMountedOnceOpened(() => isReporting.value);
 const infoMounted = useMountedOnceOpened(() => !!infoItem.value);
@@ -22,6 +29,7 @@ const infoMounted = useMountedOnceOpened(() => !!infoItem.value);
     v-model:category="category"
     v-model:reason="reason"
     :open="isReporting"
+    :loading="isSending"
     @confirm="submit"
     @cancel="cancel"
   />

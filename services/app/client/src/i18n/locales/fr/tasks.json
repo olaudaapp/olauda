@@ -144,6 +144,9 @@
       "uploaded": "Importé",
       "uploaded_by": "Importé par"
     },
+    "report": {
+      "title": "Signaler le fichier ?"
+    },
     "page": "Page {page}",
     "pages_omitted": "Seule la première page est affichée. La suite est dans le fichier. | Seules les {count} premières pages sont affichées. La suite est dans le fichier."
   },
@@ -217,6 +220,7 @@
     "info": "Infos",
     "report": "Signaler",
     "report_task": "Signaler la tâche",
+    "report_file": "Signaler le fichier",
     "reset_filters": "Réinitialiser les filtres",
     "show_all": "Afficher toutes les tâches",
     "show_dalton": "Afficher les tâches Dalton",
@@ -242,6 +246,7 @@
     "save_status": "Impossible d’enregistrer le statut.",
     "delete": "Impossible de supprimer la tâche.",
     "report": "Impossible de signaler la tâche.",
+    "report_file": "Impossible de signaler le fichier.",
     "email_invalid": "Entre une adresse e-mail valide.",
     "save_remark": "Impossible d’enregistrer la remarque.",
     "delete_remark": "Impossible de supprimer la remarque.",
@@ -275,7 +280,8 @@
   },
   "success": {
     "create": "Tâche ajoutée.",
-    "report": "Tâche signalée."
+    "report": "Tâche signalée.",
+    "report_file": "Fichier signalé."
   },
   "notices": {
     "image_rotated": "L’image a été pivotée pour la remettre droite.",

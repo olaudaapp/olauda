@@ -48,7 +48,8 @@ function lessonEnd(
 
 /**
  * The week's changed lessons that have not ended by `now`, earliest first,
- * so a change that is over no longer calls for attention.
+ * so a change that is over no longer calls for attention. Those of courses the
+ * member does not take never do.
  */
 export function upcomingChanges(
   lessons: readonly Lesson[],
@@ -60,6 +61,7 @@ export function upcomingChanges(
     .filter(
       (lesson) =>
         isChanged(lesson) &&
+        !lesson.outsideCourseSelection &&
         lessonEnd(lesson, timesOf(lesson.day), weekStart) > now,
     )
     .sort((a, b) => a.day - b.day || a.slot - b.slot);

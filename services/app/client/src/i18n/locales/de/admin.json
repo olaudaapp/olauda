@@ -466,7 +466,8 @@
         },
         "attachment": {
           "add": "Anhang hinzugefügt",
-          "remove": "Anhang entfernt"
+          "remove": "Anhang entfernt",
+          "report": "Anhang gemeldet"
         }
       },
       "note": {
@@ -476,7 +477,8 @@
         "report": "Notiz gemeldet",
         "attachment": {
           "add": "Datei zu einer Notiz hinzugefügt",
-          "remove": "Datei aus einer Notiz entfernt"
+          "remove": "Datei aus einer Notiz entfernt",
+          "report": "Datei in einer Notiz gemeldet"
         }
       },
       "mfa": {

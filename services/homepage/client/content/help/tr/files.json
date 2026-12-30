@@ -30,9 +30,10 @@
   },
   {
     "id": "delete",
-    "title": "Dosya sil",
+    "title": "Dosya sil veya bildir",
     "blocks": [
-      "Dosyaya sağ tıkla veya dokunup basılı tut ve **Sil** seçeneğini seç. Kendi eklediğin dosyaları ve kendi görev ve notlarındaki tüm dosyaları silebilirsin. Moderatörler hepsini silebilir."
+      "Dosyaya sağ tıkla veya dokunup basılı tut ve **Sil** seçeneğini seç. Kendi eklediğin dosyaları ve kendi görev ve notlarındaki tüm dosyaları silebilirsin. Moderatörler hepsini silebilir.",
+      "Bir dosya grubuna uygun değilse aynı menüde **Bildir** seçeneğini seç. Her bildirim incelenir."
     ]
   }
 ]

@@ -9,6 +9,7 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import { provideTasks } from '@/modules/tasks/composables/useTasks';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { isDueInLesson } from '@/modules/tasks/utils/dueLesson';
+import { isHomework } from '@/modules/tasks/utils/taskTypes';
 import { useLessonHomework } from '@/modules/schedule/composables/useLessonHomework';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import TaskCardList from '@/modules/tasks/components/TaskCardList.vue';
@@ -28,7 +29,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const emptyTextId = useId();
+const messageId = useId();
 const { user } = storeToRefs(useUserStore());
 const groupId = useGroupPageId();
 const { timeZoneOf } = useGroups();
@@ -97,12 +98,24 @@ const {
   isHomeworkOpen,
 );
 
+/**
+ * What is open about the homework due in the lesson. Homework among the tasks
+ * settles it, while any other task says nothing about it.
+ */
+const openHomework = computed(() => {
+  if (lessonTasks.value.some(isHomework)) return null;
+  if (homework.value === 'missing') return 'missing';
+  return isAsked.value ? 'asked' : null;
+});
+
 /** Without tasks, says there are none only where that is known. */
-const emptyText = computed(() => {
-  if (props.lesson.isDalton) return t('schedule.lesson.no_dalton_tasks');
-  if (homework.value === 'missing')
+const message = computed(() => {
+  if (openHomework.value === 'missing')
     return t('schedule.lesson.homework_missing');
-  if (isAsked.value) return t('schedule.lesson.homework_question');
+  if (openHomework.value === 'asked')
+    return t('schedule.lesson.homework_question');
+  if (lessonTasks.value.length > 0) return null;
+  if (props.lesson.isDalton) return t('schedule.lesson.no_dalton_tasks');
   return isHomeworkOpen.value && homework.value !== 'settled'
     ? t('schedule.lesson.no_tasks_yet')
     : t('schedule.lesson.no_tasks');
@@ -168,31 +181,32 @@ const SKELETON_COUNT = 1;
           {{ t('tasks.errors.load') }}
         </BaseLoadError>
 
-        <div
-          v-else-if="!loading && lessonTasks.length === 0"
-          class="flex flex-col items-center gap-3 py-6 text-center"
-          :role="isAsked ? 'group' : undefined"
-          :aria-labelledby="isAsked ? emptyTextId : undefined"
-        >
-          <p :id="emptyTextId" class="text-pretty">
-            {{ emptyText }}
-          </p>
-          <div v-if="isAsked" class="flex gap-2">
-            <BaseButton surface @click="answer(true)">
-              {{ t('common.yes') }}
-            </BaseButton>
-            <BaseButton surface @click="answer(false)">
-              {{ t('common.no') }}
+        <BaseReveal v-else :show="!loading && !!message">
+          <div
+            class="flex flex-col items-center gap-3 py-6 text-center"
+            :role="openHomework === 'asked' ? 'group' : undefined"
+            :aria-labelledby="openHomework === 'asked' ? messageId : undefined"
+          >
+            <p :id="messageId" class="text-pretty">
+              {{ message }}
+            </p>
+            <div v-if="openHomework === 'asked'" class="flex gap-2">
+              <BaseButton surface @click="answer(true)">
+                {{ t('common.yes') }}
+              </BaseButton>
+              <BaseButton surface @click="answer(false)">
+                {{ t('common.no') }}
+              </BaseButton>
+            </div>
+            <BaseButton
+              v-else-if="openHomework === 'missing' && canCreate"
+              surface
+              @click="addHomework"
+            >
+              {{ t('home.suggestions.homework.actions.new_homework') }}
             </BaseButton>
           </div>
-          <BaseButton
-            v-else-if="homework === 'missing' && canCreate"
-            surface
-            @click="addHomework"
-          >
-            {{ t('home.suggestions.homework.actions.new_homework') }}
-          </BaseButton>
-        </div>
+        </BaseReveal>
       </template>
     </div>
 

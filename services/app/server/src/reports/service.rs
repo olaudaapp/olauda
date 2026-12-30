@@ -20,7 +20,7 @@ use crate::{
     state::AppState,
     super_admin::service::SuperAdminService,
 };
-use serde_json::json;
+use serde_json::{Value, json};
 use sqlx::{PgConnection, PgPool, types::Json};
 use std::collections::HashMap;
 use uuid::Uuid;
@@ -68,6 +68,32 @@ impl<'a> From<&'a AuthUser> for Reporter<'a> {
             email: &user.email,
         }
     }
+}
+
+/// Where a reported file is attached.
+#[derive(Debug, Clone, Copy)]
+pub enum AttachedTo {
+    Task(Uuid),
+    Note(Uuid),
+}
+
+/// A file someone reported, and what it is attached to.
+struct ReportedFile {
+    asset_id: Uuid,
+    title: String,
+    subject_name: String,
+    course_name: Option<String>,
+    uploader_id: Option<Uuid>,
+    uploader_email: Option<String>,
+}
+
+/// The files a report keeps until it is decided, even if they are removed or
+/// what they belong to is deleted first.
+#[derive(Debug, Clone, Copy)]
+enum KeptFiles {
+    OfTask(Uuid),
+    OfNote(Uuid),
+    Single(Uuid),
 }
 
 /// A new report and the content it is about.
@@ -158,12 +184,6 @@ impl ReportsService {
         .await?
         .ok_or_else(|| AppError::not_found("Item not found."))?;
 
-        let mut tx = self.db.begin().await?;
-
-        if Self::already_reported(&mut tx, ReportType::Task, item.id, reporter).await? {
-            return Ok(());
-        }
-
         let details = ReportedTaskDto {
             item_id: item.id,
             item_title: item.title,
@@ -185,35 +205,14 @@ impl ReportsService {
             item.creator_id,
             details,
         );
-        let report_id = Self::insert(&mut tx, report).await?;
-
-        // The files stay until the report is decided, even if the task goes
-        // first.
-        sqlx::query!(
-            r#"INSERT INTO report_attachments (report_id, asset_id, position)
-               SELECT $1, asset_id,
-                      (row_number() OVER (ORDER BY created_at, id) - 1)::smallint
-               FROM item_attachments WHERE item_id = $2"#,
-            report_id,
-            item.id
+        self.file(
+            reporter,
+            report,
+            KeptFiles::OfTask(item.id),
+            "item:report",
+            json!({ "itemId": item.id }),
         )
-        .execute(&mut *tx)
-        .await?;
-
-        if let Some(reporter_id) = reporter.id() {
-            record_activity(
-                &mut *tx,
-                reporter_id,
-                "item:report",
-                json!({ "itemId": item.id }),
-            )
-            .await?;
-        }
-
-        publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
-        tx.commit().await?;
-
-        Ok(())
+        .await
     }
 
     /// A note's snapshot uses the task's fields: its text stands in the
@@ -242,12 +241,6 @@ impl ReportsService {
         .await?
         .ok_or_else(|| AppError::not_found("Note not found."))?;
 
-        let mut tx = self.db.begin().await?;
-
-        if Self::already_reported(&mut tx, ReportType::Note, note.id, reporter).await? {
-            return Ok(());
-        }
-
         let details = ReportedTaskDto {
             item_id: note.id,
             item_title: note.title,
@@ -269,29 +262,134 @@ impl ReportsService {
             note.creator_id,
             details,
         );
-        let report_id = Self::insert(&mut tx, report).await?;
-
-        // The files stay until the report is decided, even if the note goes
-        // first.
-        sqlx::query!(
-            r#"INSERT INTO report_attachments (report_id, asset_id, position)
-               SELECT $1, asset_id,
-                      (row_number() OVER (ORDER BY created_at, id) - 1)::smallint
-               FROM note_attachments WHERE note_id = $2"#,
-            report_id,
-            note.id
+        self.file(
+            reporter,
+            report,
+            KeptFiles::OfNote(note.id),
+            "note:report",
+            json!({ "noteId": note.id }),
         )
-        .execute(&mut *tx)
-        .await?;
+        .await
+    }
+
+    /// Reports one file of a task or note, so that deciding on it leaves the
+    /// rest alone. Its author is whoever uploaded it, not whoever wrote the
+    /// task or note.
+    pub async fn report_file(
+        &self,
+        tenant_id: Uuid,
+        reporter: Reporter<'_>,
+        attached_to: AttachedTo,
+        attachment_id: Uuid,
+        category: Option<ReportCategory>,
+        reason: Option<&DisplayText>,
+    ) -> AppResult<()> {
+        let file = match attached_to {
+            AttachedTo::Task(item_id) => {
+                sqlx::query_as!(
+                    ReportedFile,
+                    r#"SELECT at.asset_id, i.title,
+                              COALESCE(s.name, i.custom_subject) AS "subject_name!",
+                              c.name AS "course_name?",
+                              at.created_by AS uploader_id, u.email AS "uploader_email?: String"
+                       FROM item_attachments at
+                       JOIN items i ON i.id = at.item_id
+                       LEFT JOIN subjects s ON s.id = i.subject_id
+                       LEFT JOIN courses c ON c.id = i.course_id
+                       LEFT JOIN users u ON u.id = at.created_by
+                       WHERE at.id = $1 AND i.id = $2 AND i.tenant_id = $3"#,
+                    attachment_id,
+                    item_id,
+                    tenant_id
+                )
+                .fetch_optional(&self.db)
+                .await?
+            }
+            AttachedTo::Note(note_id) => {
+                sqlx::query_as!(
+                    ReportedFile,
+                    r#"SELECT at.asset_id, n.title,
+                              COALESCE(s.name, n.custom_subject) AS "subject_name!",
+                              c.name AS "course_name?",
+                              at.created_by AS uploader_id, u.email AS "uploader_email?: String"
+                       FROM note_attachments at
+                       JOIN notes n ON n.id = at.note_id
+                       LEFT JOIN subjects s ON s.id = n.subject_id
+                       LEFT JOIN courses c ON c.id = n.course_id
+                       LEFT JOIN users u ON u.id = at.created_by
+                       WHERE at.id = $1 AND n.id = $2 AND n.tenant_id = $3"#,
+                    attachment_id,
+                    note_id,
+                    tenant_id
+                )
+                .fetch_optional(&self.db)
+                .await?
+            }
+        }
+        .ok_or_else(|| AppError::not_found("Attachment not found."))?;
+
+        let details = ReportedTaskDto {
+            item_id: file.asset_id,
+            item_title: file.title,
+            item_category: None,
+            item_type: None,
+            item_subject: file.subject_name,
+            item_course: file.course_name,
+            item_description: String::new(),
+            item_due_date: None,
+            item_editor_note: String::new(),
+            item_tenant_id: Some(tenant_id),
+            creator_email: file.uploader_email,
+        };
+        let report = NewReport::filed_by(
+            reporter,
+            ReportType::Media,
+            category,
+            reason,
+            file.uploader_id,
+            details,
+        );
+        let (activity, logged) = match attached_to {
+            AttachedTo::Task(item_id) => (
+                "item:attachment:report",
+                json!({ "itemId": item_id, "attachmentId": attachment_id }),
+            ),
+            AttachedTo::Note(note_id) => (
+                "note:attachment:report",
+                json!({ "noteId": note_id, "attachmentId": attachment_id }),
+            ),
+        };
+        self.file(
+            reporter,
+            report,
+            KeptFiles::Single(file.asset_id),
+            activity,
+            logged,
+        )
+        .await
+    }
+
+    /// Files what a person reported. Someone with an open report about the same
+    /// content files nothing new.
+    async fn file(
+        &self,
+        reporter: Reporter<'_>,
+        report: NewReport<'_>,
+        kept_files: KeptFiles,
+        activity: &str,
+        logged: Value,
+    ) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
+
+        let content_id = report.details.item_id;
+        if Self::already_reported(&mut tx, report.report_type, content_id, reporter).await? {
+            return Ok(());
+        }
+        let report_id = Self::insert(&mut tx, report).await?;
+        Self::keep_files(&mut tx, report_id, kept_files).await?;
 
         if let Some(reporter_id) = reporter.id() {
-            record_activity(
-                &mut *tx,
-                reporter_id,
-                "note:report",
-                json!({ "noteId": note.id }),
-            )
-            .await?;
+            record_activity(&mut *tx, reporter_id, activity, logged).await?;
         }
 
         publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
@@ -349,15 +447,7 @@ impl ReportsService {
             },
         )
         .await?;
-
-        sqlx::query!(
-            r#"INSERT INTO report_attachments (report_id, asset_id, position)
-               VALUES ($1, $2, 0)"#,
-            report_id,
-            asset_id
-        )
-        .execute(&mut *tx)
-        .await?;
+        Self::keep_files(&mut tx, report_id, KeptFiles::Single(asset_id)).await?;
 
         publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
         tx.commit().await?;
@@ -701,6 +791,51 @@ impl ReportsService {
         .await?;
 
         Ok(exists)
+    }
+
+    async fn keep_files(
+        conn: &mut PgConnection,
+        report_id: Uuid,
+        files: KeptFiles,
+    ) -> AppResult<()> {
+        match files {
+            KeptFiles::OfTask(item_id) => {
+                sqlx::query!(
+                    r#"INSERT INTO report_attachments (report_id, asset_id, position)
+                       SELECT $1, asset_id,
+                              (row_number() OVER (ORDER BY created_at, id) - 1)::smallint
+                       FROM item_attachments WHERE item_id = $2"#,
+                    report_id,
+                    item_id
+                )
+                .execute(conn)
+                .await?
+            }
+            KeptFiles::OfNote(note_id) => {
+                sqlx::query!(
+                    r#"INSERT INTO report_attachments (report_id, asset_id, position)
+                       SELECT $1, asset_id,
+                              (row_number() OVER (ORDER BY created_at, id) - 1)::smallint
+                       FROM note_attachments WHERE note_id = $2"#,
+                    report_id,
+                    note_id
+                )
+                .execute(conn)
+                .await?
+            }
+            KeptFiles::Single(asset_id) => {
+                sqlx::query!(
+                    r#"INSERT INTO report_attachments (report_id, asset_id, position)
+                       VALUES ($1, $2, 0)"#,
+                    report_id,
+                    asset_id
+                )
+                .execute(conn)
+                .await?
+            }
+        };
+
+        Ok(())
     }
 
     async fn insert(conn: &mut PgConnection, report: NewReport<'_>) -> AppResult<Uuid> {

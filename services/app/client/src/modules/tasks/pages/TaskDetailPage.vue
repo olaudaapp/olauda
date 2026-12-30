@@ -14,10 +14,9 @@ import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useStepBack } from '@/common/composables/useStepBack';
 import type { TaskMenuAction } from '@/modules/tasks/types';
 
-import TaskFileInfoModal from '@/modules/tasks/components/TaskFileInfoModal.vue';
-import TaskFileMenu from '@/modules/tasks/components/TaskFileMenu.vue';
 import TaskCompletions from '@/modules/tasks/components/TaskCompletions.vue';
 import TaskDescription from '@/modules/tasks/components/TaskDescription.vue';
+import TaskFileDialogs from '@/modules/tasks/components/TaskFileDialogs.vue';
 import TaskFileGrid from '@/modules/tasks/components/TaskFileGrid.vue';
 import TaskMenu from '@/modules/tasks/components/TaskMenu.vue';
 import TaskMeta from '@/modules/tasks/components/TaskMeta.vue';
@@ -69,7 +68,6 @@ const {
   isInArchive,
   files,
 } = useTasks();
-const { fileMenu, infoFile } = files;
 
 // Checks and pins decide the controls, so the task waits for them rather
 // than flipping its checkbox a moment after it appeared. How many completed it
@@ -318,27 +316,10 @@ onMounted(() => {
       :label="t('tasks.drop_files')"
     />
 
-    <TaskFileMenu
-      :visible="fileMenu.visible"
-      :x="fileMenu.x"
-      :y="fileMenu.y"
-      :can-upload="canAttachFiles"
-      :can-delete="
-        !!fileMenu.holder &&
-        !!fileMenu.file &&
-        canDeleteFile(fileMenu.holder, fileMenu.file)
-      "
-      @upload="files.pickFiles()"
-      @info="files.openFileInfo"
-      @delete="files.deleteFile"
-      @cancel="files.closeFileMenu"
-    />
-
-    <TaskFileInfoModal
-      :open="!!infoFile"
-      :file="infoFile"
-      :is-super-admin="user?.role === 'superadmin'"
-      @cancel="infoFile = null"
+    <TaskFileDialogs
+      :files="files"
+      :can-attach-files="canAttachFiles"
+      :can-delete-file="canDeleteFile"
     />
   </div>
 </template>

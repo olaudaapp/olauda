@@ -466,7 +466,8 @@
         },
         "attachment": {
           "add": "A ajouté un fichier",
-          "remove": "A retiré un fichier"
+          "remove": "A retiré un fichier",
+          "report": "A signalé un fichier"
         }
       },
       "note": {
@@ -476,7 +477,8 @@
         "report": "A signalé une note",
         "attachment": {
           "add": "A ajouté un fichier à une note",
-          "remove": "A retiré un fichier d’une note"
+          "remove": "A retiré un fichier d’une note",
+          "report": "A signalé un fichier d’une note"
         }
       },
       "mfa": {

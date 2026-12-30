@@ -3,6 +3,7 @@ import { toRef } from 'vue';
 import { I18nT, useI18n } from 'vue-i18n';
 import type { Lesson, Substitution } from '@/modules/schedule/types';
 import { useScheduleChangeForm } from '@/modules/schedule/composables/useScheduleChangeForm';
+import { useFormCancel } from '@/shell/composables/useFormCancel';
 
 const props = defineProps<{
   /** The lesson as the weekly schedule holds it, before any change. */
@@ -47,6 +48,8 @@ const {
 async function submit() {
   if (await saveChange()) emit('saved');
 }
+
+const requestCancel = useFormCancel(canSave, () => emit('close'));
 </script>
 
 <template>
@@ -58,7 +61,7 @@ async function submit() {
     :loading="saving"
     :requirement="canSave"
     header-actions
-    @cancel="emit('close')"
+    @cancel="requestCancel"
   >
     <template #content>
       <i18n-t

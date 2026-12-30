@@ -36,7 +36,7 @@ interface SubjectChoiceOptions {
     courseId?: string | null;
   } | null;
   /** Only for something new. */
-  prefill?: { subjectId?: string; courseId?: string };
+  prefill?: { subjectId?: string; customSubject?: string; courseId?: string };
   /** Offers only the subjects a Dalton task can be for. */
   onlyDalton?: MaybeRefOrGetter<boolean>;
 }
@@ -58,14 +58,18 @@ export function useSubjectChoice({
   const { enrolledCourseForSubjectId, userSubjectsFirst } =
     useEnrolledCourses(subjects);
 
+  const start = initial ?? {
+    subjectId: prefill.subjectId,
+    subjectName: prefill.customSubject ?? '',
+    courseId: prefill.courseId,
+  };
+
   /** A subject's id, or {@link OTHER_SUBJECT}; '' while none is picked. */
   const subjectSel = ref(
-    initial ? (initial.subjectId ?? OTHER_SUBJECT) : (prefill.subjectId ?? ''),
+    start.subjectId ?? (start.subjectName ? OTHER_SUBJECT : ''),
   );
-  const subjectOther = ref(
-    initial && !initial.subjectId ? initial.subjectName : '',
-  );
-  const courseSel = ref(initial?.courseId ?? prefill.courseId ?? '');
+  const subjectOther = ref(start.subjectId ? '' : start.subjectName);
+  const courseSel = ref(start.courseId ?? '');
 
   /** What the form opened with, before the member's own course is filled in. */
   const opened = {

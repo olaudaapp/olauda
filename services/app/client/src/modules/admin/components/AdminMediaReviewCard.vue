@@ -2,9 +2,8 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Check, Trash2 } from '@lucide/vue';
-import TaskFileThumbnail from '@/modules/tasks/components/TaskFileThumbnail.vue';
 import TaskPreview from '@/modules/tasks/components/TaskPreview.vue';
-import { downloadUrl } from '@/modules/tasks/utils/taskFiles';
+import AdminReportFile from '@/modules/admin/components/AdminReportFile.vue';
 import AdminReportMeta from '@/modules/admin/components/AdminReportMeta.vue';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import type { AdminReport } from '@/modules/admin/types';
@@ -18,29 +17,12 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const { fmtDate } = useAdminFormat();
 
-// The flagged file is what the decision is about, so it leads the card at
-// full width instead of sitting among the item's attachments.
 const file = computed(() => props.report.itemAttachments[0]);
 </script>
 
 <template>
   <div class="flex flex-col gap-3">
-    <a
-      v-if="file"
-      :href="downloadUrl(file)"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="block aspect-square overflow-hidden rounded-xl bg-ghost-hover"
-    >
-      <img
-        v-if="file.kind === 'image'"
-        :src="file.url"
-        class="size-full object-contain"
-        loading="lazy"
-        :alt="file.name ?? t('common.preview')"
-      />
-      <TaskFileThumbnail v-else :file="file" />
-    </a>
+    <AdminReportFile v-if="file" :file="file" />
     <p
       v-else
       class="flex aspect-square items-center justify-center rounded-xl bg-ghost-hover p-4 text-center type-secondary"

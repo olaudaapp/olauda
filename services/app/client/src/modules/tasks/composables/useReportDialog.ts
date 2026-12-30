@@ -1,56 +1,68 @@
-import { computed, ref } from 'vue';
+import { ref, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ReportCategory } from '@/api/schema';
 import { toastError } from '@/api/toastError';
 import { useToast } from '@/common/composables/useToast';
 import { haptic } from '@/common/utils/haptics';
 
-interface Report {
+export interface Report {
   category: ReportCategory | null;
   reason: string;
 }
 
-interface ReportDialogOptions {
-  send: (id: string, report: Report) => Promise<unknown>;
+interface ReportDialogOptions<T> {
+  send: (reported: T, report: Report) => Promise<unknown>;
   /** Locale keys of what is said afterwards. */
   messages: { success: string; error: string };
 }
 
-/** The dialog that reports a task or note, both parts of a report optional. */
-export function useReportDialog({ send, messages }: ReportDialogOptions) {
+/**
+ * The dialog that reports a task, a note or a single file, both parts of a
+ * report optional.
+ */
+export function useReportDialog<T>({ send, messages }: ReportDialogOptions<T>) {
   const { t } = useI18n();
   const toast = useToast();
 
-  const reportedId = ref<string | null>(null);
+  const reported = shallowRef<T | null>(null);
+  const isOpen = ref(false);
+  const isSending = ref(false);
   const category = ref<ReportCategory | null>(null);
   const reason = ref('');
 
-  function reset(id: string | null) {
-    reportedId.value = id;
+  function open(target: T) {
+    reported.value = target;
     category.value = null;
     reason.value = '';
+    isOpen.value = true;
   }
 
-  const open = (id: string) => reset(id);
-  const cancel = () => reset(null);
+  function cancel() {
+    isOpen.value = false;
+  }
 
+  /** Stays open until it went through, so nothing has to be written twice. */
   async function submit() {
-    const id = reportedId.value;
-    if (!id) return;
-    const report = { category: category.value, reason: reason.value };
-    cancel();
+    const target = reported.value;
+    if (target === null || isSending.value) return;
 
+    isSending.value = true;
     try {
-      await send(id, report);
+      await send(target, { category: category.value, reason: reason.value });
+      // Closed while sending, it may be open for something else by now.
+      if (reported.value === target) cancel();
       haptic('success');
       toast(t(messages.success));
     } catch (e) {
       toastError(e, t(messages.error));
+    } finally {
+      isSending.value = false;
     }
   }
 
   return {
-    isOpen: computed(() => reportedId.value !== null),
+    isOpen,
+    isSending,
     category,
     reason,
     open,

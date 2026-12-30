@@ -425,6 +425,58 @@ export async function checkStack(config) {
     }
     throw new Error('No lesson of the next seven days was asked about');
   });
+  await check('nobody is asked about homework for an exam', async () => {
+    const tarek = await signIn('tarek');
+    const group = `/groups/${tenth.id}`;
+    const { lessons } = await api(tarek, 'GET', `${group}/schedule`);
+    for (let ahead = 1; ahead <= 7; ahead++) {
+      const day = new Date();
+      day.setDate(day.getDate() + ahead);
+      const date = isoDate(day);
+      const weekday = day.getDay() || 7;
+      for (const lesson of lessons.filter((other) => other.day === weekday)) {
+        const homework = () =>
+          api(
+            tarek,
+            'GET',
+            `${group}/suggestions/lesson-homework?lessonId=${lesson.id}&date=${date}`,
+          );
+        const { question } = await homework();
+        if (!question) continue;
+        const add = (type) =>
+          api(jonas, 'POST', `${group}/items`, {
+            category: 'exam',
+            type,
+            title: `${type} test`,
+            subject: {
+              subjectId: question.subjectId,
+              courseId: question.courseId,
+            },
+            dueDate: new Date(`${date}T00:00`).toISOString(),
+            confirmDuplicate: true,
+            confirmExamConflict: true,
+          });
+        const presentation = await add('presentation');
+        const exam = await add('written_exam');
+        try {
+          const during = await homework();
+          expect(!during.question, `Asked: ${JSON.stringify(during)}`);
+          await api(jonas, 'DELETE', `${group}/items/${exam.id}`);
+          expect((await homework()).question, 'A presentation is no exam');
+        } finally {
+          await request(
+            config.appOrigin,
+            'DELETE',
+            `/api${group}/items/${exam.id}`,
+            { cookie: jonas },
+          );
+          await api(jonas, 'DELETE', `${group}/items/${presentation.id}`);
+        }
+        return;
+      }
+    }
+    throw new Error('No lesson of the next seven days was asked about');
+  });
   await check('a day caught up on is asked about no more', async () => {
     const emily = await signIn('emily');
     const suggestions = `/groups/${tenth.id}/suggestions`;
@@ -817,6 +869,167 @@ export async function checkStack(config) {
     const text = await response.text();
     expect(response.ok && text.includes('Nullstellen'), text.slice(0, 300));
   });
+
+  const group = `/groups/${tenth.id}`;
+  const uploadPhoto = async (name) => {
+    const { ok, body, text } = await upload(
+      `${group}/items/uploads`,
+      png(),
+      name,
+    );
+    expect(ok, text);
+    return body.id;
+  };
+  const inThreeDays = () => {
+    const day = new Date();
+    day.setDate(day.getDate() + 3);
+    day.setHours(0, 0, 0, 0);
+    return day.toISOString();
+  };
+  await check('a solution goes once its task asks something else', async () => {
+    const { id } = await api(jonas, 'POST', `${group}/items`, {
+      category: 'assignment',
+      title: 'Lösung test',
+      subject: { customName: 'Test' },
+      description: 'Bestimme den Scheitelpunkt von f(x) = x² - 6x + 5.',
+      dueDate: inThreeDays(),
+      attachmentIds: [await uploadPhoto('ab.png')],
+      confirmDuplicate: true,
+    });
+    const task = `${group}/items/${id}`;
+    const read = () => api(jonas, 'GET', task);
+    const solve = async () => {
+      const response = await request(
+        config.appOrigin,
+        'POST',
+        `/api${task}/solution`,
+        { cookie: jonas },
+      );
+      return response.text();
+    };
+    try {
+      for (let attempt = 0; !(await read()).canGenerateSolution; attempt++) {
+        expect(attempt < 50, 'It never became solvable');
+        await sleep(200);
+      }
+      await solve();
+      expect((await read()).solution, 'Nothing was saved');
+
+      const { title, description } = await read();
+      await api(jonas, 'PATCH', task, {
+        title,
+        description,
+        dueDate: new Date(Date.parse(inThreeDays()) + 86_400_000).toISOString(),
+      });
+      expect((await read()).solution, 'Gone after only the day changed');
+
+      const [file] = (await read()).attachments;
+      const changes = {
+        description: () =>
+          api(jonas, 'PATCH', task, {
+            description: 'Bestimme die Nullstellen.',
+          }),
+        remark: () =>
+          api(jonas, 'PATCH', `${task}/note`, { editorNote: 'Nur a) und b)' }),
+        'added file': async () =>
+          api(jonas, 'POST', `${task}/attachments`, {
+            assetId: await uploadPhoto('ab 2.png'),
+          }),
+        'removed file': () =>
+          api(jonas, 'DELETE', `${task}/attachments/${file.id}`),
+      };
+      for (const [change, make] of Object.entries(changes)) {
+        await solve();
+        expect((await read()).solution, `Not solved before: ${change}`);
+        await make();
+        expect(!(await read()).solution, `Still there after: ${change}`);
+      }
+
+      // Nor is one kept that was being written while the task changed.
+      const written = solve();
+      await sleep(400);
+      await api(jonas, 'PATCH', task, { title: 'Lösung test 2' });
+      expect((await written).includes('"type":"error"'), 'No error');
+      expect(!(await read()).solution, 'An outdated one was saved');
+    } finally {
+      await api(jonas, 'DELETE', task);
+    }
+  });
+  for (const [kind, holder] of [
+    ['task', { path: 'items', key: 'itemId' }],
+    ['note', { path: 'notes', key: 'noteId' }],
+  ]) {
+    await check(
+      `a file of a ${kind} is reported without the rest`,
+      async () => {
+        const title = `Meldung test ${kind}`;
+        const { id } = await api(jonas, 'POST', `${group}/${holder.path}`, {
+          title,
+          subject: { customName: 'Test' },
+          attachmentIds: [
+            await uploadPhoto('tafel 1.png'),
+            await uploadPhoto('tafel 2.png'),
+          ],
+          ...(kind === 'task' && {
+            category: 'assignment',
+            dueDate: inThreeDays(),
+            confirmDuplicate: true,
+          }),
+        });
+        const content = `${group}/${holder.path}/${id}`;
+        try {
+          const [reported, other] = (await api(jonas, 'GET', content))
+            .attachments;
+          const ben = await signIn('ben');
+          const report = (attachmentId) =>
+            request(
+              config.appOrigin,
+              'POST',
+              `/api${group}/${holder.path}/reports`,
+              {
+                cookie: ben,
+                body: {
+                  [holder.key]: id,
+                  attachmentId,
+                  category: 'personal_info',
+                  reason: 'man sieht mich',
+                },
+              },
+            );
+          const missing = await report(id);
+          expect(missing.status === 404, `Unknown file: ${missing.status}`);
+          // Twice about the same file is still one report.
+          expect((await report(reported.id)).ok, 'The report is refused');
+          expect((await report(reported.id)).ok, 'The second is refused');
+
+          const { items } = await api(
+            admin,
+            'GET',
+            '/admin/reports?status=open&source=member',
+          );
+          const filed = items.filter(({ itemTitle }) => itemTitle === title);
+          expect(
+            filed.length === 1 &&
+              filed[0].reportType === 'media' &&
+              filed[0].itemAttachments.length === 1 &&
+              filed[0].itemAttachments[0].url === reported.url,
+            `Filed: ${JSON.stringify(filed)}`,
+          );
+
+          await api(admin, 'POST', `/admin/reports/${filed[0].id}/decision`, {
+            action: 'deleteContent',
+          });
+          const { attachments } = await api(jonas, 'GET', content);
+          expect(
+            attachments.length === 1 && attachments[0].id === other.id,
+            `Left: ${JSON.stringify(attachments)}`,
+          );
+        } finally {
+          await api(jonas, 'DELETE', content);
+        }
+      },
+    );
+  }
 
   const withMode = async (id, mode, work) => {
     const { mode: before } = (

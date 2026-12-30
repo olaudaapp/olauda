@@ -30,9 +30,10 @@
   },
   {
     "id": "delete",
-    "title": "Delete a file",
+    "title": "Delete or report a file",
     "blocks": [
-      "Right-click the file, or touch and hold it, and choose **Delete**. You can delete files you added and every file of your own tasks and notes. Moderators can delete all files."
+      "Right-click the file, or touch and hold it, and choose **Delete**. You can delete files you added and every file of your own tasks and notes. Moderators can delete all files.",
+      "If a file doesn’t belong in your group, choose **Report** in the same menu. Every report is reviewed."
     ]
   }
 ]

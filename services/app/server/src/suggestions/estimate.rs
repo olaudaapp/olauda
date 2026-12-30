@@ -12,8 +12,8 @@ pub const COURSE_RECORD_LESSONS: i64 = 12;
 /// How sure the estimate has to be for an answer to count as clear.
 const CLEAR_CERTAINTY: f64 = 0.9;
 
-/// A written or practical exam usually fills the lesson, so the odds of
-/// homework drop to this share.
+/// A written or practical exam usually fills the lesson, so the odds that it
+/// gave homework, or that any is due in it, drop to this share.
 const EXAM_ODDS_FACTOR: f64 = 0.15;
 
 /// How often an answer is taken to be right before its member has a record.
@@ -53,6 +53,7 @@ pub struct Answer {
 #[derive(Debug, Clone, Copy)]
 pub struct Evidence<'a> {
     pub course: CourseRecord,
+    /// In the lesson, or in the one its homework would be due in.
     pub exam_due: bool,
     pub answers: &'a [Answer],
 }
@@ -262,6 +263,27 @@ mod tests {
         // They can still add what they know of.
         assert_eq!(known(&[yes, no], true), KnownHomework::Missing);
         assert_eq!(known(&[yes, no, no, no, no], true), KnownHomework::Settled);
+    }
+
+    #[test]
+    fn homework_for_a_lesson_with_an_exam_takes_someone_who_knows_of_it() {
+        let always = CourseRecord {
+            homework: 12,
+            none: 0,
+        };
+        let known = |exam_due, answers: &[Answer], own_answer| {
+            let evidence = Evidence {
+                exam_due,
+                ..evidence(always, answers)
+            };
+            known_homework(false, &evidence, own_answer)
+        };
+        let yes = answer(true);
+
+        assert_eq!(known(false, &[], None), KnownHomework::Missing);
+        assert_eq!(known(true, &[], None), KnownHomework::Unsure);
+        assert_eq!(known(true, &[yes, yes], None), KnownHomework::Missing);
+        assert_eq!(known(true, &[yes], Some(true)), KnownHomework::Missing);
     }
 
     #[test]

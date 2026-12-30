@@ -144,6 +144,9 @@
       "uploaded": "Uploaded",
       "uploaded_by": "Uploaded By"
     },
+    "report": {
+      "title": "Report File?"
+    },
     "page": "Page {page}",
     "pages_omitted": "Only the first page is shown. The rest is in the file. | Only the first {count} pages are shown. The rest is in the file."
   },
@@ -217,6 +220,7 @@
     "info": "Info",
     "report": "Report",
     "report_task": "Report Task",
+    "report_file": "Report File",
     "reset_filters": "Reset Filters",
     "show_all": "Show All Tasks",
     "show_dalton": "Show Dalton Tasks",
@@ -242,6 +246,7 @@
     "save_status": "Couldn’t save the status.",
     "delete": "Couldn’t delete the task.",
     "report": "Couldn’t report the task.",
+    "report_file": "Couldn’t report the file.",
     "email_invalid": "Enter a valid email address.",
     "save_remark": "Couldn’t save the remark.",
     "delete_remark": "Couldn’t delete the remark.",
@@ -275,7 +280,8 @@
   },
   "success": {
     "create": "Task added.",
-    "report": "Task reported."
+    "report": "Task reported.",
+    "report_file": "File reported."
   },
   "notices": {
     "image_rotated": "The image was rotated to make it upright.",

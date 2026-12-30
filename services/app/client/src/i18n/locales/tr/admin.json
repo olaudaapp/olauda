@@ -466,7 +466,8 @@
         },
         "attachment": {
           "add": "Dosya eklendi",
-          "remove": "Dosya kaldırıldı"
+          "remove": "Dosya kaldırıldı",
+          "report": "Dosya bildirildi"
         }
       },
       "note": {
@@ -476,7 +477,8 @@
         "report": "Not bildirildi",
         "attachment": {
           "add": "Nota dosya eklendi",
-          "remove": "Nottan dosya kaldırıldı"
+          "remove": "Nottan dosya kaldırıldı",
+          "report": "Nottaki dosya bildirildi"
         }
       },
       "mfa": {

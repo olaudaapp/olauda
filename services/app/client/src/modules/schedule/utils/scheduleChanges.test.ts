@@ -52,6 +52,17 @@ describe('upcomingChanges', () => {
     ]);
   });
 
+  it('leaves out changes of courses the member does not take', () => {
+    const lessons = [
+      lesson('own', { cancelled: true }),
+      lesson('other', { cancelled: true, outsideCourseSelection: true }),
+    ];
+    const now = new Date(2024, 0, 1, 7);
+    expect(ids(upcomingChanges(lessons, everyDay, WEEK_START, now))).toEqual([
+      'own',
+    ]);
+  });
+
   it('leaves out changes of lessons that have ended', () => {
     const lessons = [
       lesson('monday', { day: 1, cancelled: true }),

@@ -20,6 +20,8 @@ defineProps<{
   /** For reporting something other than a task, such as a note. */
   title?: string;
   actionText?: string;
+  /** Opens it above the file viewer. */
+  elevated?: boolean;
   /** Asks for an email address, where there is no account to go by. */
   asksForEmail?: boolean;
   emailError?: string;
@@ -47,6 +49,7 @@ function toggleCategory(option: ReportCategory) {
     :open="open"
     :submit="() => emit('confirm')"
     :loading="loading"
+    :elevated="elevated"
     danger
     @cancel="emit('cancel')"
   >

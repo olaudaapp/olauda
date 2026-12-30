@@ -16,7 +16,7 @@ use crate::{
         gotenberg::{ConversionError, Gotenberg},
     },
     error::AppError,
-    items::solvable::SolvabilityChecks,
+    items::{solution, solvable::SolvabilityChecks},
     realtime::event::{GroupTopic, Notice, publish},
     state::AppState,
 };
@@ -207,10 +207,13 @@ impl Worker {
     /// Links the PDF to its document and tells the document's group, whose
     /// clients then reload the task to show it. A document removed from its
     /// task in the meantime takes the PDF along when the sweep deletes it.
+    /// What was written for its task without being able to read it is dropped.
     /// Returns the assignment to check for solvability, if its group and the
     /// member who attached the document still let Gemini process it.
     async fn link(&self, document: Uuid, rendition: Uuid) -> sqlx::Result<Option<(Uuid, Uuid)>> {
         let mut tx = self.db.begin().await?;
+
+        solution::discard_with_file(&mut tx, document).await?;
 
         sqlx::query!(
             r#"WITH rendition AS (

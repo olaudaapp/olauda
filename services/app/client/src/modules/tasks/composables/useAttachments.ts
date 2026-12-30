@@ -2,9 +2,10 @@ import { ref, shallowReactive, type Ref } from 'vue';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import type { Attachment } from '@/modules/tasks/types';
 import { chooseFiles } from '@/modules/tasks/utils/acceptedFiles';
+import { useReportDialog, type Report } from './useReportDialog';
 
 /** What files are attached to, such as a task or a note. */
-interface AttachmentHolder {
+export interface AttachmentHolder {
   id: string;
   attachments: Attachment[];
 }
@@ -17,13 +18,23 @@ interface AttachmentsOptions<T> {
     holderId: string,
     attachmentId: string,
   ) => Promise<boolean>;
+  /** Reports the file without the rest of the task or note. */
+  reportAttachment: (
+    holderId: string,
+    attachmentId: string,
+    report: Report,
+  ) => Promise<unknown>;
 }
 
-/** Adding files to a task or note, showing and deleting them, and the menu a file opens. */
+/**
+ * Adding files to a task or note, showing, reporting and deleting them, and
+ * the menu a file opens.
+ */
 export function useAttachments<T extends AttachmentHolder>({
   canAttachFiles,
   uploadFiles,
   removeAttachment,
+  reportAttachment,
 }: AttachmentsOptions<T>) {
   const fileViewerModal = useFileViewerModal();
 
@@ -36,6 +47,14 @@ export function useAttachments<T extends AttachmentHolder>({
     file: null as Attachment | null,
   });
   const infoFile = ref<Attachment | null>(null);
+  const reportDialog = useReportDialog<{ holder: T; file: Attachment }>({
+    send: ({ holder, file }, report) =>
+      reportAttachment(holder.id, file.id, report),
+    messages: {
+      success: 'tasks.success.report_file',
+      error: 'tasks.errors.report_file',
+    },
+  });
 
   function openFileMenu(event: MouseEvent, holder: T, file: Attachment) {
     fileMenu.holder = holder;
@@ -52,6 +71,13 @@ export function useAttachments<T extends AttachmentHolder>({
   function openFileInfo() {
     closeFileMenu();
     infoFile.value = fileMenu.file;
+  }
+
+  function reportFile() {
+    const { holder, file } = fileMenu;
+    if (!holder || !file) return;
+    closeFileMenu();
+    reportDialog.open({ holder, file });
   }
 
   function addFiles(holder: T, files: File[]) {
@@ -114,6 +140,8 @@ export function useAttachments<T extends AttachmentHolder>({
     closeFileMenu,
     infoFile,
     openFileInfo,
+    reportDialog,
+    reportFile,
     openFile,
     addFiles,
     pickFiles,

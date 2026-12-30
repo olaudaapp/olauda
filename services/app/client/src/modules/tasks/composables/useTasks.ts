@@ -161,6 +161,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
         ownerId: id,
       }),
     removeAttachment: fileUpload.removeAttachment,
+    reportAttachment: actions.reportAttachment,
   });
 
   const openMenuId = ref<string | null>(null);

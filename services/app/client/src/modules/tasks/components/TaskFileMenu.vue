@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { MenuRef } from '@/common/types';
-import { Info, Upload, Trash2 } from '@lucide/vue';
+import { Flag, Info, Upload, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
 
@@ -15,7 +15,7 @@ const props = defineProps<{
   canDelete: boolean;
 }>();
 
-const emit = defineEmits(['cancel', 'upload', 'info', 'delete']);
+const emit = defineEmits(['cancel', 'upload', 'info', 'report', 'delete']);
 
 const menuRef = ref<HTMLElement | null>(null);
 function bindMenu(el: unknown) {
@@ -67,7 +67,11 @@ const contextMenuStyles = useMenuPosition(virtualElement, menuRef);
         {{ t('tasks.actions.info') }}
       </BaseMenuButton>
 
-      <BaseMenuDivider v-if="canDelete" />
+      <BaseMenuDivider />
+
+      <BaseMenuButton :icon="Flag" @click="emit('report')">
+        {{ t('tasks.actions.report') }}
+      </BaseMenuButton>
 
       <BaseMenuButton
         v-if="canDelete"

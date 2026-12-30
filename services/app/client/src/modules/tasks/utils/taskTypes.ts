@@ -1,4 +1,5 @@
 import type {
+  Task,
   TaskCategory,
   TaskCategoryTab,
   TaskType,
@@ -40,6 +41,21 @@ export function typeBelongsToCategory(
 ): boolean {
   return categoryOfType(type) === category;
 }
+
+const HOMEWORK_TYPES: ReadonlySet<TaskType> = new Set([
+  'homework',
+  'preparation',
+]);
+
+/**
+ * Whether the task can be what a lesson gave as homework, as the server's
+ * `suggestions::service` counts it: one without a type can be too.
+ */
+export const isHomework = ({
+  category,
+  type,
+}: Pick<Task, 'category' | 'type'>) =>
+  category === 'assignment' && (!type || HOMEWORK_TYPES.has(type));
 
 /** Types selectable in a category (or all of them), respecting the group's Dalton setting. */
 export function typesForCategory(

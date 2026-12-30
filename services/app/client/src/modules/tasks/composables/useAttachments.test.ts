@@ -5,11 +5,17 @@ import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import type { Attachment } from '@/modules/tasks/types';
 import { useAttachments } from './useAttachments';
 
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock('@/common/composables/useToast', () => ({ useToast: () => vi.fn() }));
+vi.mock('@/common/utils/haptics', () => ({ haptic: vi.fn() }));
+vi.mock('@/api/toastError', () => ({ toastError: vi.fn() }));
+
 const file = (id: string) => ({ id, name: id }) as Attachment;
 const task = { id: 't', attachments: [file('a'), file('b'), file('c')] };
 const click = { clientX: 0, clientY: 0 } as MouseEvent;
 
 const removeAttachment = vi.fn();
+const reportAttachment = vi.fn();
 let viewer: ReturnType<typeof useFileViewerModal>;
 
 beforeEach(() => {
@@ -23,6 +29,7 @@ function open(index: number, holder = task) {
     canAttachFiles: ref(true),
     uploadFiles: vi.fn(),
     removeAttachment,
+    reportAttachment,
   });
   files.openFile(holder, index);
   return files;
@@ -74,5 +81,26 @@ describe('deleting a file the viewer shows', () => {
     await files.deleteFile();
 
     expect(viewer.isOpen).toBe(false);
+  });
+});
+
+describe('reporting a file the viewer shows', () => {
+  it('reports only that file and leaves the viewer as it is', async () => {
+    const files = open(1);
+
+    viewer.payload!.menu!(click, 1);
+    files.reportFile();
+    expect(files.fileMenu.visible).toBe(false);
+    expect(files.reportDialog.isOpen.value).toBe(true);
+
+    files.reportDialog.category.value = 'personal_info';
+    await files.reportDialog.submit();
+
+    expect(reportAttachment).toHaveBeenCalledExactlyOnceWith('t', 'b', {
+      category: 'personal_info',
+      reason: '',
+    });
+    expect(shown()).toEqual(['a', 'b', 'c']);
+    expect(viewer.isOpen).toBe(true);
   });
 });

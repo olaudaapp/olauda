@@ -5,6 +5,7 @@ import { formatStartDay } from '@/modules/groups/utils/timetableStart';
 import type { AddedDays, Schedule } from '@/modules/schedule/types';
 import { timetablesBetween } from '@/modules/schedule/utils/timetables';
 import { isoDate } from '@/common/utils/isoDate';
+import { useFormCancel } from '@/shell/composables/useFormCancel';
 
 /** Mirrors the server's limit in `common::names`. */
 const NAME_MAX_LENGTH = 60;
@@ -31,6 +32,10 @@ const name = ref('');
 const firstDay = ref<string | null>(null);
 const lastDay = ref<string | null>(null);
 
+const inputs = () =>
+  JSON.stringify([kind.value, name.value, firstDay.value, lastDay.value]);
+let openedInputs = inputs();
+
 // Only opening fills the form in: the list reloading meanwhile must not wipe
 // what is being typed, and closing keeps it on screen until it is gone.
 watch(
@@ -41,6 +46,7 @@ watch(
     name.value = props.days?.kind === 'off' ? props.days.name : '';
     firstDay.value = props.days?.startDate ?? null;
     lastDay.value = props.days?.endDate ?? null;
+    openedInputs = inputs();
   },
   { immediate: true },
 );
@@ -115,6 +121,11 @@ const entered = computed<AddedDays | null>(() => {
 function submit() {
   if (entered.value) emit('save', entered.value);
 }
+
+const requestCancel = useFormCancel(
+  () => inputs() !== openedInputs,
+  () => emit('cancel'),
+);
 </script>
 
 <template>
@@ -126,7 +137,7 @@ function submit() {
     :loading="saving"
     :error="shortTimesMissing"
     :requirement="!!entered && !shortTimesMissing"
-    @cancel="emit('cancel')"
+    @cancel="requestCancel"
   >
     <template #content>
       <BaseRadioGroup

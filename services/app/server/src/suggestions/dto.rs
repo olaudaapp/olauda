@@ -29,7 +29,8 @@ pub struct LessonHomeworkQuery {
 #[serde(rename_all = "camelCase")]
 pub struct LessonHomeworkDto {
     pub homework: KnownHomework,
-    /// For a member who may tell and has not yet, while it is `unsure`.
+    /// For a member who may tell and has not yet, while it is `unsure`, unless
+    /// an exam takes up the lesson.
     pub question: Option<HomeworkQuestionDto>,
 }
 

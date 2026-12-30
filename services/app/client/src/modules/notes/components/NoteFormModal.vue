@@ -124,11 +124,7 @@ function takeSubjectOfCurrentLesson(current: LessonOccurrence | null) {
 }
 
 // The schedule may still be loading, so the lesson can come later.
-if (
-  !initial &&
-  !prefill.subjectId &&
-  !takeSubjectOfCurrentLesson(lessonOptions.current.value)
-) {
+if (!initial && !takeSubjectOfCurrentLesson(lessonOptions.current.value)) {
   const stopFollowing = watch(
     () => lessonOptions.current.value,
     (current) => {

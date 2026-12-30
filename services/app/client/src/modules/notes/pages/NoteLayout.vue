@@ -8,7 +8,11 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { NotePrefill } from '@/modules/notes/types';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { shelfCourseOfRoute } from '@/modules/notes/utils/routes';
-import { openShelf, shelfPrefill } from '@/modules/notes/utils/shelves';
+import {
+  openShelf,
+  shelfPrefill,
+  subjectPrefill,
+} from '@/modules/notes/utils/shelves';
 
 const split = useSplitView();
 const route = useRoute();
@@ -31,12 +35,9 @@ const prefill = computed<NotePrefill>(() => {
     const note = library.notes.value.find(
       ({ id }) => id === route.params.noteId,
     );
-    if (!note?.subjectId) return {};
-    return {
-      subjectId: note.subjectId,
-      courseId: note.courseId ?? undefined,
-      topic: note.topic ?? undefined,
-    };
+    return note
+      ? { ...subjectPrefill(note), topic: note.topic ?? undefined }
+      : {};
   }
   return {};
 });

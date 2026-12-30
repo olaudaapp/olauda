@@ -4990,12 +4990,22 @@ export interface components {
         ReportItemDto: {
             /** Format: uuid */
             itemId: string;
+            /**
+             * Format: uuid
+             * @description Reports only this file of the task.
+             */
+            attachmentId?: string | null;
             category?: components["schemas"]["ReportCategory"] | null;
             reason?: string | null;
         };
         ReportNoteDto: {
             /** Format: uuid */
             noteId: string;
+            /**
+             * Format: uuid
+             * @description Reports only this file of the note.
+             */
+            attachmentId?: string | null;
             category?: components["schemas"]["ReportCategory"] | null;
             reason?: string | null;
         };
@@ -5024,18 +5034,25 @@ export interface components {
          */
         ReportStatus: "open" | "upheld" | "dismissed";
         /**
-         * @description What was reported: a task, a note, or a file automatic screening flagged.
+         * @description What was reported: a task, a note, or a single file, by a member or by
+         *     automatic screening.
          * @enum {string}
          */
         ReportType: "task" | "note" | "media";
         /**
          * @description The reported task or note as it was when reported, so the report still
-         *     shows it after it is gone. A note's text is in `item_description`. Snapshots taken by earlier versions lack some
-         *     fields, which is why most of them may be missing. Its files are kept
-         *     apart, in `report_attachments`, until the report is decided.
+         *     shows it after it is gone. A note's text is in `item_description`. Of a
+         *     file a member reported, it has the title, subject and course of the task or
+         *     note the file was in; of one automatic screening flagged, which may be in
+         *     none yet, `item_title` is its own name. Snapshots taken by earlier versions
+         *     lack some fields, which is why most of them may be missing. The files are
+         *     kept apart, in `report_attachments`, until the report is decided.
          */
         ReportedTaskDto: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description The task, the note, or the file's asset.
+             */
             itemId: string;
             itemTitle?: string;
             itemCategory?: components["schemas"]["ItemCategory"] | null;

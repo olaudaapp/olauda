@@ -10,7 +10,7 @@ use crate::{
     },
     realtime::event::{GroupTopic, Notice, publish},
 };
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use std::{
     collections::{BTreeMap, HashMap, hash_map::Entry},
     sync::{Arc, Mutex, MutexGuard, PoisonError},
@@ -33,6 +33,7 @@ static CHECK_SLOTS: Semaphore = Semaphore::const_new(1);
 
 #[derive(Debug, Clone)]
 pub struct TaskAttachment {
+    pub asset_id: Uuid,
     pub original_name: Option<String>,
     pub resource_type: ResourceType,
     pub format: String,
@@ -91,12 +92,27 @@ impl TaskContext {
             .iter()
             .any(|attachment| attachment.readable_media().is_some())
     }
+
+    /// Whether Gemini reads the same in both: the same text and the same
+    /// files. A picture that was only turned is still the same file.
+    pub fn reads_like(&self, other: &Self) -> bool {
+        let readable_files = |task: &Self| -> Vec<Uuid> {
+            task.attachments
+                .iter()
+                .filter(|attachment| attachment.readable_media().is_some())
+                .map(|attachment| attachment.asset_id)
+                .collect()
+        };
+        let files = readable_files(self);
+        files == readable_files(other)
+            && format_task_text(self, files.len()) == format_task_text(other, files.len())
+    }
 }
 
 /// Loads the task's text fields and attachment asset metadata for solvability
 /// scanning or solution generation.
 pub async fn load_task_context(
-    db: &PgPool,
+    conn: &mut PgConnection,
     tenant_id: Uuid,
     item_id: Uuid,
 ) -> sqlx::Result<Option<TaskContext>> {
@@ -117,7 +133,7 @@ pub async fn load_task_context(
         item_id,
         tenant_id
     )
-    .fetch_optional(db)
+    .fetch_optional(&mut *conn)
     .await?;
 
     let Some(row) = row else {
@@ -125,7 +141,8 @@ pub async fn load_task_context(
     };
 
     let attachment_rows = sqlx::query!(
-        r#"SELECT a.original_name,
+        r#"SELECT a.id AS asset_id,
+                  a.original_name,
                   a.resource_type AS "resource_type!: ResourceType",
                   a.format AS "format!",
                   a.public_id AS "public_id!",
@@ -137,12 +154,13 @@ pub async fn load_task_context(
            ORDER BY ia.created_at, ia.id"#,
         item_id
     )
-    .fetch_all(db)
+    .fetch_all(conn)
     .await?;
 
     let attachments = attachment_rows
         .into_iter()
         .map(|a| TaskAttachment {
+            asset_id: a.asset_id,
             original_name: a.original_name,
             resource_type: a.resource_type,
             format: a.format,
@@ -368,7 +386,8 @@ async fn check_and_store(
     tenant_id: Uuid,
     item_id: Uuid,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let Some(ctx) = load_task_context(db, tenant_id, item_id).await? else {
+    let ctx = load_task_context(&mut *db.acquire().await?, tenant_id, item_id).await?;
+    let Some(ctx) = ctx else {
         return Ok(());
     };
 
@@ -457,6 +476,7 @@ mod tests {
         rendition: Option<&str>,
     ) -> TaskAttachment {
         TaskAttachment {
+            asset_id: Uuid::nil(),
             original_name: None,
             resource_type,
             format: format.to_owned(),
@@ -504,6 +524,43 @@ mod tests {
             (media.public_id, media.format, media.is_pdf),
             ("pdf-rendition", "pdf", true)
         );
+    }
+
+    #[test]
+    fn a_task_reads_differently_once_its_text_or_files_change() {
+        let worksheet = attachment(ResourceType::Raw, "docx", None);
+        let task = task_with(vec![worksheet.clone()]);
+        assert!(task.reads_like(&task.clone()));
+
+        let with_remark = TaskContext {
+            editor_note: "Only a) and b)".to_owned(),
+            ..task.clone()
+        };
+        assert!(!with_remark.reads_like(&task));
+
+        let replaced = task_with(vec![TaskAttachment {
+            asset_id: Uuid::max(),
+            ..attachment(ResourceType::Image, "png", None)
+        }]);
+        let photo = task_with(vec![attachment(ResourceType::Image, "png", None)]);
+        assert!(!replaced.reads_like(&photo));
+
+        // Converted, the document can be read at last.
+        let converted = task_with(vec![TaskAttachment {
+            rendition_public_id: Some("pdf-rendition".to_owned()),
+            ..worksheet
+        }]);
+        assert!(!converted.reads_like(&task));
+    }
+
+    #[test]
+    fn a_turned_picture_reads_the_same() {
+        let photo = attachment(ResourceType::Image, "jpg", None);
+        let turned = TaskAttachment {
+            public_id: "turned".to_owned(),
+            ..photo.clone()
+        };
+        assert!(task_with(vec![turned]).reads_like(&task_with(vec![photo])));
     }
 
     #[test]

@@ -1,0 +1,85 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT at.asset_id, i.title,\n                              COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                              c.name AS \"course_name?\",\n                              at.created_by AS uploader_id, u.email AS \"uploader_email?: String\"\n                       FROM item_attachments at\n                       JOIN items i ON i.id = at.item_id\n                       LEFT JOIN subjects s ON s.id = i.subject_id\n                       LEFT JOIN courses c ON c.id = i.course_id\n                       LEFT JOIN users u ON u.id = at.created_by\n                       WHERE at.id = $1 AND i.id = $2 AND i.tenant_id = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "asset_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_attachments",
+            "name": "asset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subject_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "course_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "courses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "uploader_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_attachments",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "uploader_email?: String",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "f24dd43f8a1776048d9a1ae6e79b057f89096126a84dd365209bfaf06b51f59d"
+}

@@ -679,7 +679,7 @@ impl ItemsService {
 
         // Fields left out keep their value; a subject replaces all three of
         // its columns, since a custom subject clears the group's and back.
-        sqlx::query!(
+        let asks_something_else = sqlx::query_scalar!(
             r#"UPDATE items
                SET title = COALESCE($2, title),
                    subject_id = CASE WHEN $3 THEN $4 ELSE subject_id END,
@@ -695,7 +695,14 @@ impl ItemsService {
                    individual_in_lessons = $15,
                    length_mins = $16,
                    updated_at = now()
-               WHERE id = $1"#,
+               WHERE id = $1
+               RETURNING
+                   (old.type, old.title, old.subject_id, old.course_id, old.custom_subject,
+                    COALESCE(old.description, ''))
+                   IS DISTINCT FROM
+                   (new.type, new.title, new.subject_id, new.course_id, new.custom_subject,
+                    COALESCE(new.description, ''))
+                   AS "asks_something_else!""#,
             id,
             title.as_ref().map(DisplayName::as_str),
             subject.is_some(),
@@ -713,8 +720,11 @@ impl ItemsService {
             individual_in_lessons,
             next_length_mins,
         )
-        .execute(&mut *tx)
+        .fetch_one(&mut *tx)
         .await?;
+        if asks_something_else {
+            solution::discard(&mut tx, &[id]).await?;
+        }
 
         sqlx::query!(
             r#"INSERT INTO item_editors (item_id, user_id, edited_at)
@@ -774,6 +784,7 @@ impl ItemsService {
                 "Attaching one upload yielded another count",
             ));
         };
+        solution::discard(&mut tx, &[item_id]).await?;
 
         sqlx::query!(
             r#"UPDATE items SET updated_at = now() WHERE id = $1"#,
@@ -835,6 +846,7 @@ impl ItemsService {
         }
 
         attachments::detach(&mut tx, item_id, attachment_id).await?;
+        solution::discard(&mut tx, &[item_id]).await?;
 
         sqlx::query!(
             r#"UPDATE items SET updated_at = now() WHERE id = $1"#,
@@ -920,10 +932,11 @@ impl ItemsService {
 
         let mut tx = self.db.begin().await?;
 
-        let category = sqlx::query_scalar!(
+        let item = sqlx::query!(
             r#"UPDATE items SET editor_note = $1, updated_at = now()
                WHERE id = $2 AND tenant_id = $3
-               RETURNING category AS "category: ItemCategory""#,
+               RETURNING category AS "category: ItemCategory",
+                   COALESCE(old.editor_note, '') <> new.editor_note AS "changed!""#,
             note,
             id,
             tenant_id
@@ -931,6 +944,9 @@ impl ItemsService {
         .fetch_optional(&mut *tx)
         .await?
         .ok_or_else(|| AppError::not_found("Not found."))?;
+        if item.changed {
+            solution::discard(&mut tx, &[id]).await?;
+        }
 
         record_activity(
             &mut *tx,
@@ -943,7 +959,7 @@ impl ItemsService {
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
         tx.commit().await?;
 
-        if category == ItemCategory::Assignment && ai_processing_allowed {
+        if item.category == ItemCategory::Assignment && ai_processing_allowed {
             self.solvability.request(tenant_id, id);
         }
 

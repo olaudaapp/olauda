@@ -7,7 +7,7 @@ import { useSharing } from '@/modules/shares/composables/useSharing';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { Task } from '@/modules/tasks/types';
 import { removeCachedTask, taskKeys } from '@/modules/tasks/utils/taskQueries';
-import { useReportDialog } from './useReportDialog';
+import { useReportDialog, type Report } from './useReportDialog';
 
 /** Deleting, reporting and sharing a task. */
 export function useTaskActions(groupId: string) {
@@ -40,10 +40,15 @@ export function useTaskActions(groupId: string) {
         }),
       ),
   });
-  const reportDialog = useReportDialog({
+  const reportDialog = useReportDialog<string>({
     send: (itemId, details) => report.mutateAsync({ itemId, ...details }),
     messages: { success: 'tasks.success.report', error: 'tasks.errors.report' },
   });
+  const reportAttachment = (
+    itemId: string,
+    attachmentId: string,
+    details: Report,
+  ) => report.mutateAsync({ itemId, attachmentId, ...details });
 
   /** Resolves to whether the task is gone, so a view of it knows to close. */
   async function deleteItem(taskId: string): Promise<boolean> {
@@ -69,6 +74,7 @@ export function useTaskActions(groupId: string) {
 
   return {
     reportDialog,
+    reportAttachment,
     deleteItem,
     canStopSharing,
     shareItem,

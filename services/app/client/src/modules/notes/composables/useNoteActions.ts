@@ -4,7 +4,10 @@ import api, { unwrap } from '@/api/client';
 import type { ReportNoteDto } from '@/api/schema';
 import { toastError } from '@/api/toastError';
 import { useSharing } from '@/modules/shares/composables/useSharing';
-import { useReportDialog } from '@/modules/tasks/composables/useReportDialog';
+import {
+  useReportDialog,
+  type Report,
+} from '@/modules/tasks/composables/useReportDialog';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { noteKeys, removeCachedNote } from '@/modules/notes/utils/noteQueries';
 
@@ -39,10 +42,15 @@ export function useNoteActions(groupId: string) {
         }),
       ),
   });
-  const reportDialog = useReportDialog({
+  const reportDialog = useReportDialog<string>({
     send: (noteId, details) => report.mutateAsync({ noteId, ...details }),
     messages: { success: 'notes.success.report', error: 'notes.errors.report' },
   });
+  const reportAttachment = (
+    noteId: string,
+    attachmentId: string,
+    details: Report,
+  ) => report.mutateAsync({ noteId, attachmentId, ...details });
 
   /** Resolves to whether the note is gone, so a view of it knows to close. */
   async function deleteNote(noteId: string): Promise<boolean> {
@@ -72,5 +80,6 @@ export function useNoteActions(groupId: string) {
     shareNote,
     stopSharingNote,
     reportDialog,
+    reportAttachment,
   };
 }

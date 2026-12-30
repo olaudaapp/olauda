@@ -5,6 +5,7 @@ import { ANNOUNCEMENT_MAX_CHARS } from '@/modules/announcements/types';
 import { isoDate } from '@/common/utils/isoDate';
 import { useSystemAnnouncementForm } from '@/modules/admin/composables/useSystemAnnouncementForm';
 import type { AdminSystemAnnouncement } from '@/modules/admin/types';
+import { useFormCancel } from '@/shell/composables/useFormCancel';
 
 const props = defineProps<{
   open: boolean;
@@ -29,6 +30,12 @@ onMounted(() => contentInput.value?.focus());
 async function save() {
   if (await submit()) emit('saved');
 }
+
+const openedDraft = JSON.stringify(draft);
+const requestCancel = useFormCancel(
+  () => JSON.stringify(draft) !== openedDraft,
+  () => emit('cancel'),
+);
 </script>
 
 <template>
@@ -53,7 +60,7 @@ async function save() {
     :submit="save"
     :loading="submitting"
     header-actions
-    @cancel="emit('cancel')"
+    @cancel="requestCancel"
   >
     <template #content>
       <BaseFormContent :error="submitError">

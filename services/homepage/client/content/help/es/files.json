@@ -30,9 +30,10 @@
   },
   {
     "id": "delete",
-    "title": "Elimina un archivo",
+    "title": "Elimina o reporta un archivo",
     "blocks": [
-      "Haz clic derecho en el archivo o mantenlo presionado, y elige **Eliminar**. Puedes eliminar los archivos que agregaste y todos los de tus propias tareas y apuntes. Los moderadores pueden eliminar cualquiera."
+      "Haz clic derecho en el archivo o mantenlo presionado, y elige **Eliminar**. Puedes eliminar los archivos que agregaste y todos los de tus propias tareas y apuntes. Los moderadores pueden eliminar cualquiera.",
+      "Si un archivo no debería estar en tu grupo, elige **Reportar** en el mismo menú. Cada reporte se revisa."
     ]
   }
 ]
