@@ -30,10 +30,12 @@ export function useReauth() {
       }
 
       try {
-        return (
-          (await openAccountAction('confirm', { intent: pending?.kind })) ===
-          'done'
-        );
+        const outcome = await openAccountAction('confirm', {
+          intent: pending?.kind,
+        });
+        // Whoever went back must not have the action run by a later one.
+        if (!isNativeApp) clearPendingReauth();
+        return outcome === 'done';
       } catch (err: unknown) {
         if (!isNativeApp) clearPendingReauth();
         toastError(err, t('auth.errors.reauth'));

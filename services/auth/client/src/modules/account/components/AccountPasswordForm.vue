@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 import type { AccountActionStateDto } from '@/api/schema';
 import { useChangePassword } from '@/modules/account/composables/useChangePassword';
 import { useSetPassword } from '@/modules/account/composables/useSetPassword';
+import AuthUsernameField from '@/modules/auth/components/AuthUsernameField.vue';
 
 const props = defineProps<{
   state: AccountActionStateDto;
@@ -89,6 +90,7 @@ watchPostEffect(() => firstInput.value?.focus());
       :error="form.error"
     >
       <template #content>
+        <AuthUsernameField :email="state.email" />
         <BaseFormGroup
           v-if="isChange"
           id="current-password"

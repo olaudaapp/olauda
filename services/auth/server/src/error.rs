@@ -305,6 +305,10 @@ pub enum AuthFailure {
     #[error("Invalid credentials.")]
     InvalidCredentials,
 
+    /// The credentials are right, but a superadmin banned the account.
+    #[error("Your account has been suspended.")]
+    AccountSuspended,
+
     /// A signed-in user confirming an action entered the wrong password.
     #[error("The password is incorrect.")]
     IncorrectPassword,
@@ -343,6 +347,7 @@ impl AuthFailure {
     fn status(self) -> StatusCode {
         match self {
             Self::InvalidCredentials | Self::EmailNotVerified => StatusCode::UNAUTHORIZED,
+            Self::AccountSuspended => StatusCode::FORBIDDEN,
             Self::IncorrectPassword
             | Self::SecondFactorRequired
             | Self::InvalidSecondFactor
@@ -355,6 +360,7 @@ impl AuthFailure {
     fn code(self) -> ErrorCode {
         match self {
             Self::InvalidCredentials => ErrorCode::InvalidCredentials,
+            Self::AccountSuspended => ErrorCode::AccountSuspended,
             Self::IncorrectPassword => ErrorCode::IncorrectPassword,
             Self::EmailAlreadyRegistered => ErrorCode::EmailAlreadyRegistered,
             Self::EmailUnchanged => ErrorCode::EmailUnchanged,

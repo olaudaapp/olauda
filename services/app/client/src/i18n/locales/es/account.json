@@ -241,6 +241,7 @@
     "sign_out_others": "No se pudo cerrar sesión en los otros dispositivos.",
     "export_data": "No se pudieron exportar tus datos.",
     "delete": "No se pudo eliminar tu cuenta.",
+    "owns_group": "No puedes eliminar tu cuenta mientras seas propietario de un grupo. Transfiere primero la propiedad o elimina el grupo.",
     "start_change": "No se pudo iniciar el cambio.",
     "load_assistants": "No se pudieron cargar tus asistentes de IA.",
     "disconnect_assistant": "No se pudo desconectar el asistente.",

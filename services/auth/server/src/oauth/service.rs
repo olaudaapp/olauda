@@ -17,7 +17,7 @@ use crate::{
         locale::Locale,
     },
     config::{AppleSignInConfig, Config, OAUTH_PENDING_COOKIE, OAUTH_STATE_COOKIE},
-    error::{AppError, AppResult},
+    error::{AppError, AppResult, AuthFailure},
     reauth::service::{FederatedReauth, ReauthService},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
@@ -552,11 +552,12 @@ impl OAuthService {
         }
     }
 
-    /// Paused sign-ups get their own reason, so the login page can say why
-    /// instead of reporting a failure.
+    /// Paused sign-ups and a suspended account get their own reason, so the
+    /// login page can say why instead of reporting a failure.
     fn login_failure(&self, provider: Provider, error: &AppError) -> (CookieJar, String) {
         let reason = match error {
             AppError::RegistrationPaused => "registration_paused",
+            AppError::Auth(AuthFailure::AccountSuspended) => "account_suspended",
             _ => "server_error",
         };
         (
@@ -1172,6 +1173,22 @@ mod tests {
             round_trip(OAuthIntent::Login { request: None }).intent,
             OAuthIntent::Login { request: None }
         ));
+    }
+
+    #[tokio::test]
+    async fn a_refused_sign_in_tells_the_login_page_why() {
+        let service = OAuthService::from_state(&AppState::for_tests());
+        let reason = |error: AppError| {
+            let (_, url) = service.login_failure(Provider::Google, &error);
+            url.rsplit_once("reason=").unwrap().1.to_owned()
+        };
+
+        assert_eq!(
+            reason(AuthFailure::AccountSuspended.into()),
+            "account_suspended"
+        );
+        assert_eq!(reason(AppError::RegistrationPaused), "registration_paused");
+        assert_eq!(reason(AppError::internal("x")), "server_error");
     }
 
     #[test]

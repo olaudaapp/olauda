@@ -126,7 +126,7 @@ async function handleSubmit() {
               v-model="email"
               :placeholder="t('auth.fields.email.placeholder')"
               type="email"
-              autocomplete="email webauthn"
+              autocomplete="username webauthn"
               required
               :aria-describedby="errors.email ? 'login-email-error' : undefined"
               @input="clearFieldError('email')"

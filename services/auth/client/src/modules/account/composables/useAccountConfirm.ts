@@ -7,6 +7,7 @@ import {
 import api, { unwrap } from '@/api/client';
 import { apiErrorCode, apiErrorMessage, retryAfterMinutes } from '@/api/errors';
 import type { AccountActionStateDto, ErrorCode, Provider } from '@/api/schema';
+import { usePageRestore } from '@/common/composables/usePageRestore';
 import {
   isPasskeyDismissed,
   passkeyErrorMessage,
@@ -150,6 +151,9 @@ export function useAccountConfirm(
     submitting.value = true;
     window.location.assign(`/auth/account-action/confirm/${provider}`);
   }
+  usePageRestore(() => {
+    submitting.value = false;
+  });
 
   return {
     methods,

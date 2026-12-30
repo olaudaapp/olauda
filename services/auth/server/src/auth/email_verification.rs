@@ -19,7 +19,7 @@ use crate::{
     error::AppResult,
 };
 use chrono::{DateTime, Utc};
-use sqlx::{PgConnection, PgExecutor};
+use sqlx::{PgConnection, PgExecutor, PgPool};
 use uuid::Uuid;
 
 /// What a confirmed sign-up turns into.
@@ -32,6 +32,16 @@ pub struct SignUp {
 pub struct PendingSignUp {
     pub id: Uuid,
     pub sign_up: SignUp,
+}
+
+/// What became of a code entered for an address.
+pub enum Redemption {
+    Redeemed(PendingSignUp),
+    /// No waiting sign-up of the address was mailed this code.
+    Refused,
+    /// Every waiting sign-up of the address used up its guesses, so only a new
+    /// code can confirm it.
+    Exhausted,
 }
 
 /// A code mailed again for the latest sign-up of an address.
@@ -97,13 +107,9 @@ pub async fn reissue_latest(conn: &mut PgConnection, email: &str) -> AppResult<O
 }
 
 /// Uses up a guess of every sign-up of `email` that is still waiting and
-/// returns the one `code` was mailed for, if any. The guess counts even when
-/// the request fails afterwards.
-pub async fn redeem<'e>(
-    db: impl PgExecutor<'e>,
-    email: &str,
-    code: &EmailCode,
-) -> AppResult<Option<PendingSignUp>> {
+/// finds the one `code` was mailed for. The guess counts even when the
+/// request fails afterwards.
+pub async fn redeem(db: &PgPool, email: &str, code: &EmailCode) -> AppResult<Redemption> {
     let waiting = sqlx::query!(
         r#"UPDATE verifications SET attempts = attempts + 1
            WHERE email = $1 AND expires_at > now() AND attempts < $2
@@ -114,15 +120,23 @@ pub async fn redeem<'e>(
     .fetch_all(db)
     .await?;
 
+    // A sign-up with guesses left would have been among them.
+    if waiting.is_empty() && latest_password_hash(db, email).await?.is_some() {
+        return Ok(Redemption::Exhausted);
+    }
+
     let matched = waiting.into_iter().find(|row| code.matches(&row.code));
 
-    Ok(matched.map(|row| PendingSignUp {
-        id: row.id,
-        sign_up: SignUp {
-            password_hash: row.password_hash,
-            preferences: row.preferences,
-        },
-    }))
+    Ok(match matched {
+        Some(row) => Redemption::Redeemed(PendingSignUp {
+            id: row.id,
+            sign_up: SignUp {
+                password_hash: row.password_hash,
+                preferences: row.preferences,
+            },
+        }),
+        None => Redemption::Refused,
+    })
 }
 
 /// Removes every sign-up of `email` once the one of `id` became the account.

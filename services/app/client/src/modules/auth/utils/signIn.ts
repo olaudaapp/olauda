@@ -1,6 +1,7 @@
 import { API_BASE_URL } from '@/api/client';
 import { isNativeApp } from '@/api/platform';
-import { consumeLoginReturn } from './loginReturn';
+import { consumeLoginReturn, saveLoginReturn } from './loginReturn';
+import { pageRestored } from './pageRestore';
 
 // Set while the page leaves for the authorization server's logout. A request
 // the ending session refuses starts a sign-in on its own, whose navigation
@@ -33,7 +34,8 @@ export async function startSignIn({
   signUp = false,
 }: SignInOptions = {}): Promise<void> {
   if (signingOut) return;
-  const returnTo = consumeLoginReturn() ?? '/';
+  const askedFor = consumeLoginReturn();
+  const returnTo = askedFor ?? '/';
 
   if (isNativeApp) {
     const { signInNatively } = await import('@/api/nativeSession');
@@ -44,4 +46,11 @@ export async function startSignIn({
   const params = new URLSearchParams({ returnTo });
   if (signUp) params.set('signUp', 'true');
   window.location.assign(`${API_BASE_URL}/auth/login?${params}`);
+
+  // The page left behind only shows a spinner. Loaded again, it leaves for
+  // the sign-in once more, or opens the app for whoever has signed in since.
+  void pageRestored().then(() => {
+    if (askedFor) saveLoginReturn(askedFor);
+    window.location.reload();
+  });
 }

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { AccountActionStateDto, Provider } from '@/api/schema';
+import { usePageRestore } from '@/common/composables/usePageRestore';
 import { PROVIDER_ICONS } from '@/modules/auth/utils/providers';
 
 const props = withDefaults(
@@ -47,6 +48,9 @@ function link(): void {
   leaving.value = true;
   window.location.assign(`/auth/account-action/${props.provider}/link`);
 }
+usePageRestore(() => {
+  leaving.value = false;
+});
 
 onMounted(() => {
   if (props.autoLink && !linked.value) {

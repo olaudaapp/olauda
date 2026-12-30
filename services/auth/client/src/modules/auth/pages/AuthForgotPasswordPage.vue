@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
 import AuthCenteredModal from '@/modules/auth/components/AuthCenteredModal.vue';
+import AuthUsernameField from '@/modules/auth/components/AuthUsernameField.vue';
 import {
   type ForgotPasswordStep,
   useForgotPassword,
@@ -107,7 +108,7 @@ async function onPasswordReset() {
               v-model="email"
               :placeholder="t('auth.fields.email.placeholder')"
               type="email"
-              autocomplete="email"
+              autocomplete="username"
               required
               :aria-describedby="errors.email ? 'reset-email-error' : undefined"
               @input="clearFieldError('email')"
@@ -129,6 +130,7 @@ async function onPasswordReset() {
               required
               :aria-describedby="errors.code ? 'reset-code-error' : undefined"
               @input="clearFieldError('code')"
+              @complete="submit"
             />
           </BaseFormGroup>
           <BaseButton
@@ -145,6 +147,7 @@ async function onPasswordReset() {
           <p class="mx-0! my-0!">
             {{ t('auth.reset_password.password.description') }}
           </p>
+          <AuthUsernameField :email="email" />
           <BaseFormGroup id="reset-password" :error="errors.password">
             <BaseLabel for="reset-password">
               {{ t('auth.fields.new_password.label') }}

@@ -78,6 +78,10 @@ pub enum AppError {
     #[error("Your own network can't be blocked.")]
     OwnNetwork,
 
+    /// The user owns a group, so their account can't be deleted yet.
+    #[error("You own a group. Transfer or delete it before deleting your account.")]
+    OwnsGroup,
+
     #[error("{0}")]
     Forbidden(String),
 
@@ -273,6 +277,7 @@ impl IntoResponse for AppError {
                     ..ErrorBody::with_code(message, ErrorCode::MutedInGroup)
                 },
             ),
+            AppError::OwnsGroup => coded(StatusCode::CONFLICT, ErrorCode::OwnsGroup),
             AppError::OwnNetwork => coded(StatusCode::BAD_REQUEST, ErrorCode::OwnNetwork),
             AppError::Forbidden(_) => (StatusCode::FORBIDDEN, ErrorBody::new(message)),
             AppError::NotFound(_) => (StatusCode::NOT_FOUND, ErrorBody::new(message)),

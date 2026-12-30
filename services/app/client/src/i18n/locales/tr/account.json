@@ -241,6 +241,7 @@
     "sign_out_others": "Diğer cihazların oturumu kapatılamadı.",
     "export_data": "Verilerin dışa aktarılamadı.",
     "delete": "Hesabın silinemedi.",
+    "owns_group": "Bir grubun sahibi olduğun sürece hesabını silemezsin. Önce sahipliği devret veya grubu sil.",
     "start_change": "Değişiklik başlatılamadı.",
     "load_assistants": "Yapay zeka asistanların yüklenemedi.",
     "disconnect_assistant": "Asistanın bağlantısı kesilemedi.",

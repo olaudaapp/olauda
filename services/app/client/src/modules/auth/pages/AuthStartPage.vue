@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { isNativeApp } from '@/api/platform';
+import { toastError } from '@/api/toastError';
 import { startSignIn } from '@/modules/auth/utils/signIn';
 
 const { t } = useI18n();
+const route = useRoute();
 const opening = ref<'sign-in' | 'sign-up' | null>(null);
 
 // The web app leaves for the auth client as soon as this page is entered; the
@@ -14,10 +17,21 @@ async function open(choice: 'sign-in' | 'sign-up'): Promise<void> {
   opening.value = choice;
   try {
     await startSignIn({ signUp: choice === 'sign-up' });
+  } catch (err: unknown) {
+    toastError(err, t('auth.errors.sign_in'));
   } finally {
     opening.value = null;
   }
 }
+
+// Whoever chose to sign up, such as from an invite, needn't choose again.
+watch(
+  () => route.name,
+  (name) => {
+    if (isNativeApp && name === 'register') void open('sign-up');
+  },
+  { immediate: true },
+);
 </script>
 
 <template>

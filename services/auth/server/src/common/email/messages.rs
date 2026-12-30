@@ -3,8 +3,8 @@ use crate::common::locale::Locale;
 pub(super) const CONTACT_EMAIL: &str = "contact@olauda.com";
 
 /// Links point at the public homepage in every environment: the legal pages
-/// only exist there, and languages without localized homepage routes link to
-/// the English legal pages.
+/// only exist there. Their paths mirror its i18n customRoutes in
+/// services/homepage/client/nuxt.config.ts.
 pub(super) struct LegalFooter {
     pub privacy_label: &'static str,
     pub privacy_url: &'static str,
@@ -38,27 +38,27 @@ impl LegalFooter {
             },
             Locale::Es => Self {
                 privacy_label: "Política de privacidad",
-                privacy_url: "https://olauda.com/legal/privacy-policy",
+                privacy_url: "https://olauda.com/es/legal/privacidad",
                 imprint_label: "Aviso legal",
-                imprint_url: "https://olauda.com/legal/imprint",
+                imprint_url: "https://olauda.com/es/legal/aviso-legal",
                 contact_label: "Contacto",
                 automated_notice: "Este correo electrónico se envió automáticamente. Las respuestas no se leen.",
                 sender: "Olauda, Berlín, Alemania",
             },
             Locale::Fr => Self {
                 privacy_label: "Politique de confidentialité",
-                privacy_url: "https://olauda.com/legal/privacy-policy",
+                privacy_url: "https://olauda.com/fr/legal/confidentialite",
                 imprint_label: "Mentions légales",
-                imprint_url: "https://olauda.com/legal/imprint",
+                imprint_url: "https://olauda.com/fr/legal/mentions-legales",
                 contact_label: "Contact",
                 automated_notice: "Cet e-mail a été envoyé automatiquement. Les réponses à ce message ne sont pas lues.",
                 sender: "Olauda, Berlin, Allemagne",
             },
             Locale::Tr => Self {
                 privacy_label: "Gizlilik politikası",
-                privacy_url: "https://olauda.com/legal/privacy-policy",
+                privacy_url: "https://olauda.com/tr/legal/gizlilik",
                 imprint_label: "Yasal bildirim",
-                imprint_url: "https://olauda.com/legal/imprint",
+                imprint_url: "https://olauda.com/tr/legal/kunye",
                 contact_label: "İletişim",
                 automated_notice: "Bu e-posta otomatik olarak gönderildi. Buna verilen yanıtlar okunmaz.",
                 sender: "Olauda, Berlin, Almanya",

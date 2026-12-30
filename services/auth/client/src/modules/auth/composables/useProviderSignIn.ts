@@ -24,11 +24,13 @@ type ActionResult = { ok: true } | { ok: false; error: string };
  */
 const REASON_KEYS: Record<Provider, Partial<Record<string, string>>> = {
   google: {
+    account_suspended: 'auth.errors.account_suspended',
     account_taken: 'auth.errors.google_account_taken',
     registration_paused: 'auth.errors.sign_ups_paused',
     network_blocked: 'auth.errors.network_blocked',
   },
   apple: {
+    account_suspended: 'auth.errors.account_suspended',
     account_taken: 'auth.errors.apple_account_taken',
     registration_paused: 'auth.errors.sign_ups_paused',
     network_blocked: 'auth.errors.network_blocked',

@@ -49,7 +49,8 @@ const routes: RouteRecordRaw[] = [
   // Signing in and up happens at the auth client. The routes stay, so every
   // page that sends a visitor there names them as before. The web app
   // leaves as soon as one is entered; the native apps offer both choices,
-  // since the system browser can be closed without signing in.
+  // since the system browser can be closed without signing in, and open the
+  // sign-up by themselves.
   {
     path: '/login',
     component: AuthLayout,
@@ -74,7 +75,9 @@ const routes: RouteRecordRaw[] = [
         name: 'register',
         component: AuthStartPage,
         meta: { title: 'auth.sign_up.title', access: 'guest' },
-        beforeEnter: () => void startSignIn({ signUp: true }),
+        beforeEnter: () => {
+          if (!isNativeApp) void startSignIn({ signUp: true });
+        },
       },
     ],
   },

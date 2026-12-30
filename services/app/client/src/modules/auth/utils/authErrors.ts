@@ -14,6 +14,7 @@ const MESSAGE_KEYS: Partial<Record<ErrorCode, string>> = {
   EMAIL_CODE_THROTTLED: 'auth.errors.email_throttled',
   EMAIL_CODE_EXHAUSTED: 'auth.errors.code_exhausted',
   LAST_SIGN_IN_METHOD: 'auth.errors.last_sign_in_method',
+  OWNS_GROUP: 'account.errors.owns_group',
   REGISTRATION_PAUSED: 'auth.errors.sign_ups_paused',
   SHUTDOWN: 'auth.errors.shutdown',
   RATE_LIMITED: 'common.errors.rate_limited',

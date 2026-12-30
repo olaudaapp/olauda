@@ -241,6 +241,7 @@
     "sign_out_others": "Die anderen Geräte konnten nicht abgemeldet werden.",
     "export_data": "Deine Daten konnten nicht exportiert werden.",
     "delete": "Dein Konto konnte nicht gelöscht werden.",
+    "owns_group": "Solange du eine Gruppe besitzt, kannst du dein Konto nicht löschen. Übertrage zuerst den Besitz oder lösche die Gruppe.",
     "start_change": "Die Änderung konnte nicht gestartet werden.",
     "load_assistants": "Deine KI-Assistenten konnten nicht geladen werden.",
     "disconnect_assistant": "Der Assistent konnte nicht getrennt werden.",

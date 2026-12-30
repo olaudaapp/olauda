@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorCode, apiErrorMessage } from '@/api/errors';
 import type { AccountActionOutcome } from '@/api/schema';
+import { usePageRestore } from '@/common/composables/usePageRestore';
 import { useToast } from '@/common/composables/useToast';
 import { accountActionQuery } from '@/modules/account/utils/accountActionQueries';
 
@@ -44,6 +45,11 @@ export function useAccountAction() {
       useToast().error(apiErrorMessage(err, t('account.errors.return')));
     }
   }
+  // The action may have moved on or ended since the page was left.
+  usePageRestore(async () => {
+    await query.refetch();
+    leaving.value = false;
+  });
 
   /**
    * Handles a step's failure the page as a whole has to answer: an action

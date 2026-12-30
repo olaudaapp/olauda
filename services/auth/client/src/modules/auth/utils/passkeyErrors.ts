@@ -12,6 +12,7 @@ const MESSAGE_KEYS: Partial<Record<ErrorCode, string>> = {
   PASSKEY_ALREADY_REGISTERED: 'auth.errors.passkey_taken',
   PASSKEY_LIMIT_REACHED: 'auth.errors.passkey_limit_reached',
   LAST_SIGN_IN_METHOD: 'auth.errors.last_sign_in_method',
+  ACCOUNT_SUSPENDED: 'auth.errors.account_suspended',
   SHUTDOWN: 'auth.errors.shutdown',
 };
 

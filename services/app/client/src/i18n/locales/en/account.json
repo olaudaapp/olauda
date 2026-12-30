@@ -241,6 +241,7 @@
     "sign_out_others": "Couldn’t sign out the other devices.",
     "export_data": "Couldn’t export your data.",
     "delete": "Couldn’t delete your account.",
+    "owns_group": "You can’t delete your account while you own a group. Transfer ownership or delete the group first.",
     "start_change": "Couldn’t start the change.",
     "load_assistants": "Couldn’t load your AI assistants.",
     "disconnect_assistant": "Couldn’t disconnect the assistant.",

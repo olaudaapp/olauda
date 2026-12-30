@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import type { AccountActionStateDto, Provider } from '@/api/schema';
 import type { ConfirmIntent } from '@/modules/account/types';
 import AuthSecondFactorInput from '@/modules/auth/components/AuthSecondFactorInput.vue';
+import AuthUsernameField from '@/modules/auth/components/AuthUsernameField.vue';
 import { useAccountConfirm } from '@/modules/account/composables/useAccountConfirm';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 import { PROVIDERS, PROVIDER_ICONS } from '@/modules/auth/utils/providers';
@@ -140,6 +141,7 @@ const requirement = computed(() =>
         />
 
         <template v-else>
+          <AuthUsernameField :email="state.email" />
           <BaseFormGroup id="confirm-password">
             <BaseLabel for="confirm-password">
               {{ t('auth.fields.password') }}

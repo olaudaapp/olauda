@@ -673,6 +673,8 @@ export async function checkStack(config) {
       });
     expect((await login('jonas', PASSWORD)).ok, 'The password is refused');
     expect(!(await login('jonas', 'wrong')).ok, 'A wrong password works');
+    const banned = await (await login('gebannt', PASSWORD)).json();
+    expect(banned.code === 'ACCOUNT_SUSPENDED', JSON.stringify(banned));
     const pending = await login('tarek', PASSWORD);
     const verified = await request(
       config.authOrigin,
@@ -684,6 +686,39 @@ export async function checkStack(config) {
       },
     );
     expect(verified.ok, `Second factor: ${await verified.text()}`);
+  });
+
+  await check('a sign-up code gives out after five wrong guesses', async () => {
+    const email = `${randomBytes(6).toString('hex')}@olauda.test`;
+    const signUp = await request(config.authOrigin, 'POST', '/auth/register', {
+      body: { email, password: PASSWORD, acceptedTerms: true },
+    });
+    expect(signUp.ok, `${signUp.status} ${await signUp.text()}`);
+    await sleep(500);
+    const { mails } = await (await tools('GET', '/state')).json();
+    const sent = mails.find(({ to }) => to === email)?.code;
+    expect(sent, 'No email with a code');
+
+    const guess = async (code) => {
+      const answer = await request(config.authOrigin, 'POST', '/auth/verify', {
+        body: { email, password: PASSWORD, code },
+      });
+      return answer.ok ? 'signed in' : (await answer.json()).code;
+    };
+    const wrong = sent === '000000' ? '000001' : '000000';
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      const answer = await guess(wrong);
+      expect(answer === undefined, `Guess ${attempt}: ${answer}`);
+    }
+    const answer = await guess(sent);
+    expect(answer === 'EMAIL_CODE_EXHAUSTED', `Afterwards: ${answer}`);
+  });
+  await check('the owner of a group can’t delete their account', async () => {
+    const response = await request(config.appOrigin, 'DELETE', '/api/auth/me', {
+      cookie: jonas,
+    });
+    const { code } = await response.json();
+    expect(code === 'OWNS_GROUP', `${response.status} ${code}`);
   });
 
   const standing = async (change) => {

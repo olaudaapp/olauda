@@ -241,6 +241,7 @@
     "sign_out_others": "Impossible de déconnecter les autres appareils.",
     "export_data": "Impossible d’exporter tes données.",
     "delete": "Impossible de supprimer ton compte.",
+    "owns_group": "Tu ne peux pas supprimer ton compte tant que tu es propriétaire d’un groupe. Transfère d’abord la propriété ou supprime le groupe.",
     "start_change": "Impossible de démarrer la modification.",
     "load_assistants": "Impossible de charger tes assistants IA.",
     "disconnect_assistant": "Impossible de déconnecter l’assistant.",

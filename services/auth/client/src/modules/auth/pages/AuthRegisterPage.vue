@@ -123,7 +123,7 @@ function navigateToLogin() {
               v-model="email"
               :placeholder="t('auth.fields.email.placeholder')"
               type="email"
-              autocomplete="email"
+              autocomplete="username"
               required
               :aria-describedby="
                 errors.email ? 'register-email-error' : undefined

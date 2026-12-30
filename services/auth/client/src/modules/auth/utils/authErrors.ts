@@ -10,6 +10,7 @@ import type { ErrorCode } from '@/api/schema';
 /** The failures of signing in or changing sign-in methods the user can act on. */
 const MESSAGE_KEYS: Partial<Record<ErrorCode, string>> = {
   INVALID_CREDENTIALS: 'auth.errors.invalid_credentials',
+  ACCOUNT_SUSPENDED: 'auth.errors.account_suspended',
   EMAIL_ALREADY_REGISTERED: 'auth.errors.email_taken',
   EMAIL_CODE_THROTTLED: 'auth.errors.email_throttled',
   EMAIL_CODE_EXHAUSTED: 'auth.errors.code_exhausted',

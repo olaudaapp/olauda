@@ -26,6 +26,8 @@ export function mfaErrorMessage(err: unknown, fallbackKey: string): string {
       return t('auth.errors.two_factor_locked', retryAfterMinutes(err));
     case 'INVALID_SECOND_FACTOR':
       return t('auth.errors.code_invalid');
+    case 'ACCOUNT_SUSPENDED':
+      return t('auth.errors.account_suspended');
   }
   return apiErrorMessage(err, t(fallbackKey));
 }

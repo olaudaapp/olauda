@@ -4,7 +4,7 @@ use crate::{
         dto::*,
         email_change,
         email_code::{self, Issuance},
-        email_verification::{self, SignUp},
+        email_verification::{self, Redemption, SignUp},
         password_attempts, security_notice,
         sign_in_methods::{self, SignInMethod},
         token::{TokenService, *},
@@ -237,9 +237,7 @@ impl AuthService {
             .metadata(metadata.into())
             .record(&self.db)
             .await?;
-        Err(AppError::Forbidden(
-            "Your account has been suspended.".into(),
-        ))
+        Err(AuthFailure::AccountSuspended.into())
     }
 
     /// Signs in an account that owes no second factor.
@@ -492,9 +490,11 @@ impl AuthService {
         let email = email.to_lowercase();
         let invalid_code = || AppError::bad_request("Invalid or expired code.");
 
-        let pending = email_verification::redeem(&self.db, &email, code)
-            .await?
-            .ok_or_else(invalid_code)?;
+        let pending = match email_verification::redeem(&self.db, &email, code).await? {
+            Redemption::Redeemed(pending) => pending,
+            Redemption::Refused => return Err(invalid_code()),
+            Redemption::Exhausted => return Err(AuthFailure::EmailCodeExhausted.into()),
+        };
 
         if !verify_password(password, pending.sign_up.password_hash.clone()).await? {
             return Err(AuthFailure::IncorrectPassword.into());

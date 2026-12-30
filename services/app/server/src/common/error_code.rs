@@ -22,6 +22,8 @@ pub enum ErrorCode {
     PasskeyAlreadyRegistered,
     PasskeyLimitReached,
     InvalidCredentials,
+    /// A superadmin banned the account, so it can't sign in.
+    AccountSuspended,
     IncorrectPassword,
     EmailAlreadyRegistered,
     /// The new address of an email change is the current one.
@@ -31,6 +33,9 @@ pub enum ErrorCode {
     InvalidSecondFactor,
     EmailCodeExhausted,
     LastSignInMethod,
+    /// The user owns a group, which has to go to someone else or be deleted
+    /// before their account can be.
+    OwnsGroup,
     ReauthRequired,
     ReauthLocked,
     /// The page of an account action expired; it has to be started again in

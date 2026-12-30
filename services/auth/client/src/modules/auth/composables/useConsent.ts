@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/vue-query';
 import { useRouter } from 'vue-router';
 import api, { unwrap } from '@/api/client';
 import { apiErrorCode, apiErrorStatus } from '@/api/errors';
+import { usePageRestore } from '@/common/composables/usePageRestore';
 import { consentRequestQuery } from '@/modules/auth/utils/consentQueries';
 
 const NOT_FOUND = 404;
@@ -52,6 +53,11 @@ export function useConsent(requestId: string) {
       deciding.value = false;
     }
   }
+  // Once answered, the request is gone and the page says so.
+  usePageRestore(async () => {
+    await query.refetch();
+    deciding.value = false;
+  });
 
   return {
     request: query.data,

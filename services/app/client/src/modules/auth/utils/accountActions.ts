@@ -3,6 +3,7 @@ import { isNativeApp } from '@/api/platform';
 import type { AccountAction } from '@/api/schema';
 import { useTheme } from '@/common/composables/useTheme';
 import i18n from '@/i18n';
+import { pageRestored } from './pageRestore';
 import type { PendingReauthAction } from './pendingReauth';
 
 /**
@@ -76,13 +77,14 @@ function cleanReturnUrl(): string {
   return url.toString();
 }
 
-/** Leaves for the page. The promise never settles, since the app unloads. */
+/** Leaves for the page. Settles only for a user who goes back from it. */
 async function openInPlace(
   action: AccountAction,
   options: OpenAccountActionOptions,
 ): Promise<AccountActionOutcome> {
   window.location.assign(await requestLink(action, cleanReturnUrl(), options));
-  return new Promise(() => {});
+  await pageRestored();
+  return 'cancelled';
 }
 
 async function openNatively(

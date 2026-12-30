@@ -226,9 +226,7 @@ pub async fn delete_me(
 
     let mut tx = state.db.begin().await?;
     if users::lock_and_check_owns_group(&mut tx, user.user_id).await? {
-        return Err(AppError::BadRequest(
-            "You own at least one group. Transfer or delete the group before deleting your account.".into(),
-        ));
+        return Err(AppError::OwnsGroup);
     }
 
     // The account goes first: once it is gone nobody can sign in to it, so
