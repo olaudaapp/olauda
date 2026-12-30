@@ -13,7 +13,6 @@ import type {
   ReportListQuery,
 } from '@/modules/admin/types';
 import { announcementKeys } from '@/modules/announcements/utils/announcementQueries';
-import { isNewestPage } from './eventLog';
 
 /**
  * Everything the superadmin area loads. A change to an account or a group
@@ -37,6 +36,8 @@ export const adminKeys = {
   databases: () => [...adminKeys.all, 'databases'] as const,
   events: () => [...adminKeys.all, 'events'] as const,
   eventLog: (query: EventLogQuery) => [...adminKeys.events(), query] as const,
+  latestEvents: (query: EventLogQuery) =>
+    [...adminKeys.events(), 'latest', query] as const,
   users: () => [...adminKeys.all, 'users'] as const,
   userLists: () => [...adminKeys.users(), 'list'] as const,
   userList: (query: AdminUserListQuery) =>
@@ -53,6 +54,8 @@ export const adminKeys = {
     [...adminKeys.groupLists(), query] as const,
   group: (groupId: string) =>
     [...adminKeys.groups(), 'detail', groupId] as const,
+  groupMembers: (groupId: string) =>
+    [...adminKeys.group(groupId), 'members'] as const,
   reports: () => [...adminKeys.all, 'reports'] as const,
   reportList: (query: ReportListQuery) =>
     [...adminKeys.reports(), query] as const,
@@ -66,20 +69,32 @@ export const adminKeys = {
   networkBlocks: () => [...adminKeys.security(), 'network-blocks'] as const,
 };
 
+/**
+ * Reloads what a superadmin's action changed, and the newest log entries,
+ * which now include the action itself.
+ */
+export const refreshAfterAction = (
+  queryClient: QueryClient,
+  ...changed: (readonly unknown[])[]
+) =>
+  Promise.all(
+    [...changed, adminKeys.events()].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
+    ),
+  );
+
 /** Refreshes the managed announcements and the banner the admin sees in the app. */
-export function invalidateSystemAnnouncements(queryClient: QueryClient) {
-  return Promise.all([
-    queryClient.invalidateQueries({
-      queryKey: adminKeys.systemAnnouncements(),
-    }),
-    queryClient.invalidateQueries({ queryKey: announcementKeys.system() }),
-  ]);
-}
+export const refreshSystemAnnouncements = (queryClient: QueryClient) =>
+  refreshAfterAction(
+    queryClient,
+    adminKeys.systemAnnouncements(),
+    announcementKeys.system(),
+  );
 
 /**
- * The overview's figures that move with use, and the server's load, are
- * polled while the page is visible. Polling pauses in the background by
- * default, so a hidden tab costs nothing.
+ * What the navigation warns about and the overview shows is polled while the
+ * superadmin area is on screen. Polling pauses in the background by default,
+ * so a hidden tab costs nothing.
  */
 const LIVE_POLL_MS = 60_000;
 /** Figures that move slowly: daily totals and the mail statistics. */
@@ -174,22 +189,38 @@ export const databasesQuery = () =>
     refetchInterval: LIVE_POLL_MS,
   });
 
-/** How often the newest entries are checked while the log is shown. */
+/** How often the newest entries are checked while they are shown. */
 const NEWEST_POLL_MS = 15_000;
 
+/** The newest entries about something, for the page of what they are about. */
+export const latestEventsQuery = (query: EventLogQuery) =>
+  queryOptions({
+    queryKey: adminKeys.latestEvents(query),
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/admin/events', { params: { query }, signal })),
+    refetchInterval: NEWEST_POLL_MS,
+  });
+
 /**
- * The log from its newest (or oldest) entry on, a page per cursor. Only the
- * newest page is kept current: a disabled query neither polls nor refetches
- * on focus, mount or invalidation, and a refetch of a deeper log would reload
- * every page scrolled through, one after the other.
+ * The most pages of the log that are kept current: a tall window loads a
+ * second one right away.
  */
-export const eventLogQuery = (query: EventLogQuery) =>
+export const LIVE_LOG_PAGES = 2;
+
+/**
+ * The log from its newest (or oldest) entry on, a page per cursor. Only near
+ * its start is it kept current: a disabled query neither polls nor refetches
+ * on focus, mount or invalidation, and a refetch of a deeper log would reload
+ * every page scrolled through, one after the other. Nor is it while its page
+ * is kept alive out of sight, without `isShown`.
+ */
+export const eventLogQuery = (query: EventLogQuery, isShown = true) =>
   infiniteQueryOptions({
     queryKey: adminKeys.eventLog(query),
     // Typed by hand: inferred from context, the query's data type would be
     // fixed before `queryFn` names it.
     enabled: (cached: { state: { data?: { pages: readonly unknown[] } } }) =>
-      isNewestPage(cached.state.data),
+      isShown && (cached.state.data?.pages.length ?? 0) <= LIVE_LOG_PAGES,
     refetchInterval: NEWEST_POLL_MS,
     queryFn: ({ pageParam, signal }) =>
       unwrap(
@@ -256,6 +287,18 @@ export const adminGroupQuery = (groupId: string) =>
     queryFn: ({ signal }) =>
       unwrap(
         api.GET('/admin/groups/{id}', {
+          params: { path: { id: groupId } },
+          signal,
+        }),
+      ),
+  });
+
+export const adminGroupMembersQuery = (groupId: string) =>
+  queryOptions({
+    queryKey: adminKeys.groupMembers(groupId),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/admin/groups/{id}/members', {
           params: { path: { id: groupId } },
           signal,
         }),

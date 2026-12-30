@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="TSort extends string">
 import { computed } from 'vue';
-import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/vue';
+import { ArrowDown, ArrowUp } from '@lucide/vue';
 import type { SortOrder } from '@/modules/admin/types';
 
 const props = defineProps<{
@@ -15,10 +15,7 @@ const emit = defineEmits<{
 }>();
 
 const active = computed(() => props.sort === props.field);
-const icon = computed(() => {
-  if (!active.value) return ArrowUpDown;
-  return props.order === 'asc' ? ArrowUp : ArrowDown;
-});
+const icon = computed(() => (props.order === 'asc' ? ArrowUp : ArrowDown));
 const ariaSort = computed(() => {
   if (!active.value) return 'none';
   return props.order === 'asc' ? 'ascending' : 'descending';
@@ -29,16 +26,12 @@ const ariaSort = computed(() => {
   <th :aria-sort="ariaSort">
     <button
       type="button"
-      class="inline-flex items-center gap-1 whitespace-nowrap hover:text-on-ghost"
+      class="inline-flex items-center gap-1 whitespace-nowrap hover:text-on-ghost hover:underline"
       :class="{ 'text-on-ghost': active }"
       @click="emit('sort', props.field)"
     >
       {{ props.label }}
-      <component
-        :is="icon"
-        :size="14"
-        :class="active ? 'opacity-100' : 'opacity-40'"
-      />
+      <component :is="icon" v-if="active" :size="16" aria-hidden="true" />
     </button>
   </th>
 </template>

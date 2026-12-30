@@ -1,40 +1,48 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
 import type { SecurityAnomalies } from '@/modules/admin/types';
+import { formatNumber, plural } from '@/modules/admin/utils/format';
+import AdminEmail from './AdminEmail.vue';
+import AdminRows from './AdminRows.vue';
+import AdminTime from './AdminTime.vue';
 
-defineProps<{
-  accounts: SecurityAnomalies['accounts'];
-}>();
+defineProps<{ accounts: SecurityAnomalies['accounts'] }>();
 
-const { t, n } = useI18n();
+const COLUMNS = [
+  { label: 'Account' },
+  { label: 'Failures', numeric: true },
+  { label: 'Lockouts', numeric: true },
+  { label: 'Last Attempt' },
+];
 </script>
 
 <template>
   <p v-if="!accounts.length" class="type-secondary">
-    {{ t('admin.security.accounts.empty') }}
+    No account stands out in this time.
   </p>
-  <BaseTableWrapper v-else>
-    <table>
-      <thead>
-        <tr>
-          <th>{{ t('admin.security.accounts.columns.account') }}</th>
-          <th>{{ t('admin.security.columns.failures') }}</th>
-          <th>{{ t('admin.security.accounts.columns.lockouts') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="account in accounts" :key="account.userId">
-          <td class="truncate">
-            <BaseLink
-              :to="{ name: 'admin-user', params: { userId: account.userId } }"
-            >
-              {{ account.email ?? t('admin.security.accounts.deleted') }}
-            </BaseLink>
-          </td>
-          <td class="tabular-nums font-semibold">{{ n(account.failures) }}</td>
-          <td class="tabular-nums">{{ n(account.lockouts) }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </BaseTableWrapper>
+  <AdminRows
+    v-else
+    :items="accounts"
+    :item-key="({ userId }) => userId"
+    :columns="COLUMNS"
+    :to="({ userId }) => ({ name: 'admin-user', params: { userId } })"
+  >
+    <template #name="{ item }">
+      <AdminEmail v-if="item.email" :email="item.email" />
+      <template v-else>Deleted account</template>
+    </template>
+    <template #cells="{ item }">
+      <td data-numeric class="font-semibold">
+        {{ formatNumber(item.failures) }}
+      </td>
+      <td data-numeric>{{ formatNumber(item.lockouts) }}</td>
+      <td class="text-on-ghost-muted">
+        <AdminTime :at="item.lastAttemptAt" />
+      </td>
+    </template>
+    <template #summary="{ item }">
+      {{ plural(item.failures, 'failure') }},
+      {{ plural(item.lockouts, 'lockout') }}, last attempt
+      <AdminTime :at="item.lastAttemptAt" />
+    </template>
+  </AdminRows>
 </template>

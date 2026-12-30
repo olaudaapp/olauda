@@ -1,77 +1,124 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Trash2 } from '@lucide/vue';
-import type { AdminUser } from '@/modules/admin/types';
-import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
-import { useAdminUserSessions } from '@/modules/admin/composables/useAdminUserSessions';
-import AccountSessionRow from '@/modules/account/components/AccountSessionRow.vue';
+import type { SessionInfo } from '@/api/schema';
+import {
+  sessionDevice,
+  sessionLocation,
+} from '@/modules/account/utils/sessions';
+import { formatDateTime } from '@/modules/admin/utils/format';
+import AdminLink from './AdminLink.vue';
+import AdminRows from './AdminRows.vue';
+import AdminTime from './AdminTime.vue';
 
-const props = defineProps<{
-  user: AdminUser;
+defineProps<{
+  sessions: readonly SessionInfo[];
+  /** Superadmins end their own sessions. */
+  canSignOut: boolean;
+  signingOutId?: string | null;
 }>();
 
+const emit = defineEmits<{ signOut: [session: SessionInfo] }>();
+
 const { t } = useI18n();
-const { fmtDateTime } = useAdminFormat();
-const { sessions, loading, loadFailed, reload, signingOutId, signOutSession } =
-  useAdminUserSessions(() => props.user);
+
+const COLUMNS = [
+  { label: 'Device' },
+  { label: 'Location' },
+  { label: 'IP Address' },
+  { label: 'Signed In' },
+  { label: 'Last Active' },
+];
+
+/** The one whose user agent is shown. */
+const openId = ref<string | null>(null);
+
+function toggle({ familyId }: SessionInfo) {
+  openId.value = openId.value === familyId ? null : familyId;
+}
+
+function deviceOf(session: SessionInfo) {
+  const device = sessionDevice(session, t);
+  return device.isApp
+    ? `Olauda app on ${device.os}`
+    : `${device.browser} on ${device.os}`;
+}
+
+const logRoute = ({ ipAddress }: SessionInfo) => ({
+  name: 'admin-log',
+  query: { ip: ipAddress },
+});
 </script>
 
 <template>
-  <BaseLoading v-if="loading" />
-  <BaseLoadError v-else-if="loadFailed" @retry="reload">
-    {{ t('admin.users.errors.load_sessions') }}
-  </BaseLoadError>
-  <p v-else-if="!sessions.length" class="type-secondary">
-    {{ t('admin.users.sessions.empty') }}
-  </p>
-  <ul v-else class="list-bleed">
-    <li v-for="(session, index) in sessions" :key="session.familyId">
-      <AccountSessionRow
-        :session="session"
-        :separator="index < sessions.length - 1"
+  <p v-if="!sessions.length" class="type-secondary">Signed in on no device.</p>
+  <AdminRows
+    v-else
+    :items="sessions"
+    :item-key="({ familyId }) => familyId"
+    :columns="COLUMNS"
+    wide
+  >
+    <template #name="{ item }">
+      <button
+        type="button"
+        class="text-left hover:underline max-lg:after:absolute max-lg:after:inset-0"
+        title="Its user agent"
+        :aria-expanded="openId === item.familyId"
+        @click="toggle(item)"
       >
-        <dl class="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
-          <template v-if="session.app">
-            <dt class="text-on-ghost-muted">
-              {{ t('admin.users.sessions.fields.app_version') }}
-            </dt>
-            <dd class="tabular-nums select-all">
-              {{ session.app.version ?? t('common.unknown') }}
-            </dd>
-          </template>
-          <dt class="text-on-ghost-muted">
-            {{ t('admin.users.sessions.fields.signed_in') }}
-          </dt>
-          <dd class="tabular-nums">{{ fmtDateTime(session.issuedAt) }}</dd>
-          <dt class="text-on-ghost-muted">
-            {{ t('admin.users.sessions.fields.last_active') }}
-          </dt>
-          <dd class="tabular-nums">
-            {{ fmtDateTime(session.lastUsedAt) }}
-          </dd>
-          <dt class="text-on-ghost-muted">
-            {{ t('admin.users.sessions.fields.ip_address') }}
-          </dt>
-          <dd class="font-mono break-all select-all">
-            {{ session.ipAddress ?? t('common.unknown') }}
-          </dd>
-          <dt class="text-on-ghost-muted">
-            {{ t('admin.users.sessions.fields.user_agent') }}
-          </dt>
-          <dd class="font-mono text-xs break-all select-all">
-            {{ session.userAgent ?? t('common.unknown') }}
-          </dd>
-        </dl>
-
-        <template v-if="!user.isSuperadmin" #action>
-          <BaseIconButton
-            :label="t('account.actions.sign_out_device')"
-            :icon="Trash2"
-            :loading="signingOutId === session.familyId"
-            @click="signOutSession(session)"
-          />
-        </template>
-      </AccountSessionRow>
-    </li>
-  </ul>
+        {{ deviceOf(item) }}
+      </button>
+    </template>
+    <template #mark="{ item }">
+      <span
+        v-if="item.app?.version"
+        class="ml-1.5 type-secondary font-normal tabular-nums"
+        >{{ item.app.version }}</span
+      >
+      <!-- As wide as the column already is, instead of widening it. -->
+      <code
+        v-if="openId === item.familyId"
+        class="relative block w-0 min-w-full pt-1 font-mono type-caption font-normal break-words whitespace-normal"
+        >{{ item.userAgent ?? 'Unknown' }}</code
+      >
+    </template>
+    <template #cells="{ item }">
+      <td>{{ sessionLocation(item.location, t) }}</td>
+      <td class="font-mono text-xs!">
+        <RouterLink
+          v-if="item.ipAddress"
+          :to="logRoute(item)"
+          class="hover:underline"
+          title="Log entries from this address"
+          >{{ item.ipAddress }}</RouterLink
+        >
+      </td>
+      <td class="text-on-ghost-muted">{{ formatDateTime(item.issuedAt) }}</td>
+      <td class="text-on-ghost-muted"><AdminTime :at="item.lastUsedAt" /></td>
+    </template>
+    <template #summary="{ item }">
+      <div>
+        {{ sessionLocation(item.location, t)
+        }}<template v-if="item.ipAddress"
+          >,
+          <AdminLink :to="logRoute(item)">{{
+            item.ipAddress
+          }}</AdminLink></template
+        >
+      </div>
+      <div>Active <AdminTime :at="item.lastUsedAt" /></div>
+      <div>Signed in {{ formatDateTime(item.issuedAt) }}</div>
+    </template>
+    <template v-if="canSignOut" #action="{ item }">
+      <BaseButton
+        surface
+        size="sm"
+        :loading="signingOutId === item.familyId"
+        @click="emit('signOut', item)"
+      >
+        Sign Out
+      </BaseButton>
+    </template>
+  </AdminRows>
 </template>

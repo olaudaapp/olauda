@@ -1,67 +1,53 @@
-import { computed, markRaw, type Component } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { useI18n } from 'vue-i18n';
-import { BookUser, ChartLine, Home, Server, ShieldAlert } from '@lucide/vue';
-import { usePendingTab } from '@/common/composables/usePendingTab';
-import type { AdminNavItem, AdminTab } from '@/modules/admin/types';
+import { computed } from 'vue';
+import type { Component } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
+import {
+  ADMIN_PAGE_GROUPS,
+  ADMIN_PAGES,
+  type AdminPageId,
+} from '@/modules/admin/utils/adminPages';
+import { useAdminAttention } from './useAdminAttention';
 
-export type AdminNavEntry = AdminNavItem & { icon: Component };
+/** A superadmin page as a navigation shows it. */
+export interface AdminNavEntry {
+  id: AdminPageId;
+  label: string;
+  icon: Component;
+  to: RouteLocationRaw;
+  /** What waits there or is wrong; nothing shows at zero. */
+  count: number;
+  /** Something is wrong, rather than work that waits. */
+  urgent: boolean;
+}
 
-/** The superadmin tabs, shown in the app sidebar on wide screens and in the
- * admin tab bar below them. */
+export interface AdminNavGroup {
+  label?: string;
+  entries: AdminNavEntry[];
+}
+
+/** The superadmin pages with what each has to report. */
 export function useAdminNav() {
-  const route = useRoute();
-  const router = useRouter();
-  const { t } = useI18n();
+  const { faultCount, reportCount } = useAdminAttention();
 
-  const navItems = computed<AdminNavEntry[]>(() => [
-    {
-      id: 'overview',
-      name: 'super-admin',
-      label: t('admin.overview.title'),
-      icon: markRaw(Home),
-    },
-    {
-      id: 'analytics',
-      name: 'admin-analytics',
-      label: t('admin.analytics.title'),
-      icon: markRaw(ChartLine),
-    },
-    {
-      id: 'directory',
-      name: 'admin-users',
-      label: t('admin.directory.title'),
-      icon: markRaw(BookUser),
-    },
-    {
-      id: 'moderation',
-      name: 'admin-moderation',
-      label: t('admin.moderation.title'),
-      icon: markRaw(ShieldAlert),
-    },
-    {
-      id: 'system',
-      name: 'admin-system',
-      label: t('admin.system.title'),
-      icon: markRaw(Server),
-    },
-  ]);
-
-  const { pendingTab, selectDuring } = usePendingTab<AdminTab>();
-  const routeTab = computed(() => route.meta.adminTab ?? null);
-  const activeTab = computed(() => pendingTab.value ?? routeTab.value);
-
-  async function selectTab(id: string) {
-    const item = navItems.value.find((i) => i.id === id);
-    if (!item) return;
-    const isSwitchingTab = routeTab.value !== item.id;
-    await selectDuring(item.id, async () => {
-      const failure = await router.push({ name: item.name });
-      if (!failure && isSwitchingTab) {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
-    });
+  function entryOf(id: AdminPageId): AdminNavEntry {
+    const { label, icon, route } = ADMIN_PAGES[id];
+    const faults = faultCount(id);
+    return {
+      id,
+      label,
+      icon,
+      to: { name: route },
+      count: faults || (id === 'reports' ? reportCount.value : 0),
+      urgent: faults > 0,
+    };
   }
 
-  return { navItems, activeTab, selectTab };
+  const groups = computed<AdminNavGroup[]>(() =>
+    ADMIN_PAGE_GROUPS.map(({ label, pages }) => ({
+      label,
+      entries: pages.map(entryOf),
+    })),
+  );
+
+  return { groups };
 }

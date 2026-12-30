@@ -60,6 +60,7 @@ pub enum SecurityEventKind {
     AdminUserDeleted,
     AdminTwoFactorReset,
     AdminDeviceSignedOut,
+    AdminDevicesSignedOut,
     AdminGroupBanned,
     AdminGroupUnbanned,
     AdminGroupDeleted,
@@ -68,7 +69,7 @@ pub enum SecurityEventKind {
     AdminAnnouncementUpdated,
     AdminAnnouncementDeleted,
     AdminReportDismissed,
-    /// A report was upheld by banning the author of its content.
+    /// Reports were upheld whose content was already gone.
     AdminReportUpheld,
     /// Reported content was deleted, which upholds its reports.
     AdminContentDeleted,
@@ -102,6 +103,7 @@ impl SecurityEventKind {
             Self::AdminUserDeleted => ("admin:user_deleted", Success),
             Self::AdminTwoFactorReset => ("admin:mfa_reset", Success),
             Self::AdminDeviceSignedOut => ("admin:device_signed_out", Success),
+            Self::AdminDevicesSignedOut => ("admin:devices_signed_out", Success),
             Self::AdminGroupBanned => ("admin:group_banned", Success),
             Self::AdminGroupUnbanned => ("admin:group_unbanned", Success),
             Self::AdminGroupDeleted => ("admin:group_deleted", Success),

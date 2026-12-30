@@ -48,8 +48,8 @@ export function useAccountMenu(
     closeAnimated();
   }
 
-  function openAccountSettings() {
-    void router.push({ name: 'account-settings' });
+  function openPage(name: 'account-settings' | 'admin-overview') {
+    void router.push({ name });
     closeAnimated();
   }
 
@@ -71,7 +71,7 @@ export function useAccountMenu(
     open,
     popupStyle,
     handleLogout,
-    openAccountSettings,
+    openPage,
     toggle,
     cancel,
   };

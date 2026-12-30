@@ -36,8 +36,8 @@ pub enum ReportCategory {
     Explicit,
 }
 
-/// Open until a superadmin decides: upheld when the content was deleted or
-/// its author banned, dismissed when it may stay.
+/// Open until a superadmin decides: upheld when the content was deleted,
+/// with or without banning its author, dismissed when it may stay.
 #[derive(
     Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema, sqlx::Type,
 )]
@@ -52,10 +52,9 @@ pub enum ReportStatus {
 
 /// Who filed a report: a person, whether in the group or shown the content by
 /// a link, or automatic media screening.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum ReportSource {
-    #[default]
     Member,
     Automatic,
 }
@@ -67,14 +66,15 @@ pub struct ReportsQuery {
     #[serde(default)]
     #[param(inline)]
     pub status: ReportStatus,
-    #[serde(default)]
+    /// Left out for both.
     #[param(inline)]
-    pub source: ReportSource,
+    pub source: Option<ReportSource>,
 }
 
-/// What a superadmin does about a report. Deleting the content and banning
-/// its author both uphold it, and either can follow the other.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+/// What a superadmin does about a report. Deleting the content upholds it;
+/// banning its author deletes the content as well, also where it was deleted
+/// before without a ban.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub enum ReportAction {
     /// The content may stay.
@@ -168,6 +168,11 @@ pub struct ReportDto {
     pub decided_by_email: Option<String>,
     pub author_id: Option<Uuid>,
     pub author_standing: AuthorStanding,
+    /// Other pieces of this author's content with an upheld report.
+    pub author_upheld_count: i64,
+    /// This reporter's other reports that were dismissed; 0 without a
+    /// reporter account.
+    pub reporter_dismissed_count: i64,
     /// The group the content belongs to, while it exists.
     pub group_name: Option<String>,
     #[serde(flatten)]
@@ -179,8 +184,8 @@ pub struct ReportDto {
     pub content_deleted: bool,
 }
 
-/// The reports of one status and source, at most a page of them, with how
-/// many there are in all.
+/// The reports of one status, from one source or both, at most a page of
+/// them, with how many there are in all.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ReportPageDto {

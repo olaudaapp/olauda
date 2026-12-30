@@ -46,6 +46,13 @@ describe('timeTicks', () => {
     ]);
   });
 
+  it('marks every other week where four weeks have room for two', () => {
+    const { timestamps } = timeTicks(at(2026, 8, 6), at(2026, 9, 4), 2);
+
+    expect(timestamps.length).toBeLessThanOrEqual(3);
+    expect(timestamps[1]! - timestamps[0]!).toBe(14 * 24 * 60 * 60);
+  });
+
   it('falls back to the coarsest spacing when nothing fits', () => {
     const ticks = timeTicks(at(2026, 8, 6), at(2026, 9, 6), 0);
 

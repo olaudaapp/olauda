@@ -1,8 +1,8 @@
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::{DateTime, Utc};
+use ipnetwork::IpNetwork;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::net::IpAddr;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
@@ -78,8 +78,9 @@ pub struct EventLogQuery {
     pub category: Option<String>,
     pub r#type: Option<String>,
     pub outcome: Option<Outcome>,
+    /// An address or a network in CIDR notation.
     #[param(value_type = Option<String>)]
-    pub ip: Option<IpAddr>,
+    pub ip: Option<IpNetwork>,
     pub group_id: Option<Uuid>,
     /// Inclusive.
     pub from: Option<DateTime<Utc>>,
@@ -195,7 +196,10 @@ mod tests {
         assert_eq!(query.category(), Some("auth"));
         assert_eq!(query.source, Some(EventSource::Security));
         assert_eq!(query.outcome, Some(Outcome::Failure));
-        assert_eq!(query.ip, Some(IpAddr::from([10, 0, 0, 1])));
+        assert_eq!(query.ip, "10.0.0.1/32".parse().ok());
+        let network = parse(serde_json::json!({ "ip": "203.0.113.0/24" })).expect("a network");
+        assert_eq!(network.ip, "203.0.113.0/24".parse().ok());
+        assert!(parse(serde_json::json!({ "ip": "203.0.113.0/33" })).is_err());
 
         assert!(parse(serde_json::json!({ "outcome": "maybe" })).is_err());
         assert!(parse(serde_json::json!({ "source": "mail" })).is_err());

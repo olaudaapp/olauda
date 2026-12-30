@@ -1,62 +1,50 @@
 import { describe, expect, it } from 'vitest';
-import { isNearCapacity, memoryShare, serverLoadShare } from './capacity';
+import type { ServerMetrics } from '@/modules/admin/types';
+import { cpuShare, diskShare, isNearCapacity, memoryShare } from './capacity';
 
-const metrics = (cpuCores: number, values: (number | null)[]) => ({
+const MINUTE = 60;
+/** One value per minute, the last one at the end of the window. */
+const series = (values: (number | null)[]) =>
+  values.map((value, index) => ({ timestamp: index * MINUTE, value }));
+
+const metrics = (change: Partial<ServerMetrics>): ServerMetrics => ({
   start: 0,
-  end: values.length,
-  cpuCores,
-  cpu: values.map((value, timestamp) => ({ timestamp, value })),
-  networkIn: [],
-  networkOut: [],
+  end: 9 * MINUTE,
   memory: [],
-  memoryTotalBytes: null,
+  ...change,
 });
-
-const memoryMetrics = (
-  memoryTotalBytes: number | null,
-  values: (number | null)[],
-) => ({
-  ...metrics(1, []),
-  memory: values.map((value, timestamp) => ({ timestamp, value })),
-  memoryTotalBytes,
-});
-
-describe('serverLoadShare', () => {
-  it('scales the average by the cores at full load', () => {
-    expect(serverLoadShare(metrics(2, [40, 60]))).toBe(0.25);
+const withCpu = (values: (number | null)[]) =>
+  metrics({
+    load: { cores: 4, cpu: series(values), networkIn: [], networkOut: [] },
   });
 
-  it('leaves gaps out of the average', () => {
-    expect(serverLoadShare(metrics(1, [30, null, 50]))).toBe(0.4);
+describe('cpuShare', () => {
+  it('tells how it is now, not how the hour was', () => {
+    expect(cpuShare(withCpu([5, 5, 5, 5, 90, 90, 90, 90, 90, 90]))).toBe(0.9);
   });
 
-  it('caps at the whole capacity', () => {
-    expect(serverLoadShare(metrics(1, [130]))).toBe(1);
-  });
-
-  it('is null without measurements', () => {
-    expect(serverLoadShare(metrics(2, [null]))).toBeNull();
-    expect(serverLoadShare(metrics(2, []))).toBeNull();
+  it('is unknown once nothing is measured any more, or Hetzner failed', () => {
+    expect(
+      cpuShare(withCpu([50, 50, 50, 50, null, null, null, null, null, null])),
+    ).toBeNull();
+    expect(cpuShare(metrics({ loadError: 'HETZNER_UNREACHABLE' }))).toBeNull();
   });
 });
 
 describe('memoryShare', () => {
-  it('averages the memory in use as a share of the memory the server has', () => {
-    expect(memoryShare(memoryMetrics(1000, [200, 400]))).toBe(0.3);
+  it('is a share of the memory the server has', () => {
+    const memory = series(Array.from({ length: 10 }, () => 300));
+    expect(memoryShare(metrics({ memory, memoryTotalBytes: 1000 }))).toBe(0.3);
+    expect(memoryShare(metrics({ memory }))).toBeNull();
   });
+});
 
-  it('leaves gaps out of the average', () => {
-    expect(memoryShare(memoryMetrics(1000, [300, null, 500]))).toBe(0.4);
-  });
-
-  it('caps at the whole memory', () => {
-    expect(memoryShare(memoryMetrics(1000, [1300]))).toBe(1);
-  });
-
-  it('is null without a total or measurements', () => {
-    expect(memoryShare(memoryMetrics(null, [500]))).toBeNull();
-    expect(memoryShare(memoryMetrics(1000, [null]))).toBeNull();
-    expect(memoryShare(memoryMetrics(1000, []))).toBeNull();
+describe('diskShare', () => {
+  it('is null where the disk cannot be read', () => {
+    expect(
+      diskShare(metrics({ disk: { usedBytes: 30, totalBytes: 40 } })),
+    ).toBe(0.75);
+    expect(diskShare(metrics({}))).toBeNull();
   });
 });
 

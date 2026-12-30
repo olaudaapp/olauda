@@ -1,12 +1,4 @@
-import type { EmailActivity, MetricPoint } from '@/modules/admin/types';
-
-export interface EmailSeries {
-  /** The first and last day, in Unix seconds. */
-  start: number;
-  end: number;
-  sent: MetricPoint[];
-  undelivered: MetricPoint[];
-}
+import type { EmailActivity } from '@/modules/admin/types';
 
 /**
  * A calendar day (`YYYY-MM-DD`) as Unix seconds at its local midnight, where
@@ -17,19 +9,20 @@ export function localMidnight(day: string): number {
   return new Date(`${day}T00:00:00`).getTime() / 1000;
 }
 
-/** The daily email counts as time series on one shared axis. */
-export function emailSeries(days: EmailActivity['days']): EmailSeries {
+/** The daily email counts on one time axis, as AdminTimeSeriesChart takes them. */
+export function emailSeries(days: EmailActivity['days']) {
   const timestamps = days.map(({ day }) => localMidnight(day));
+  const pointsOf = (count: 'sent' | 'undelivered') =>
+    days.map((day, index) => ({
+      timestamp: timestamps[index]!,
+      value: day[count],
+    }));
   return {
     start: timestamps[0] ?? 0,
     end: timestamps.at(-1) ?? 0,
-    sent: days.map(({ sent }, i) => ({
-      timestamp: timestamps[i]!,
-      value: sent,
-    })),
-    undelivered: days.map(({ undelivered }, i) => ({
-      timestamp: timestamps[i]!,
-      value: undelivered,
-    })),
+    series: [
+      { label: 'Sent', points: pointsOf('sent') },
+      { label: 'Not delivered', points: pointsOf('undelivered') },
+    ],
   };
 }

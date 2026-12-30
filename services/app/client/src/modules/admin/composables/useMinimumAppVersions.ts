@@ -1,5 +1,4 @@
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { toastError } from '@/api/toastError';
@@ -23,7 +22,6 @@ const FIELDS = {
  * each other.
  */
 export function useMinimumAppVersions() {
-  const { t } = useI18n();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
 
@@ -33,7 +31,7 @@ export function useMinimumAppVersions() {
     onSuccess: (saved) => {
       queryClient.setQueryData(adminKeys.accessControls(), saved);
     },
-    onError: (error) => toastError(error, t('admin.access.errors.save')),
+    onError: (error) => toastError(error, 'Couldn’t save the change.'),
   });
 
   const saving = computed(() => mutation.isPending.value);
@@ -59,9 +57,10 @@ export function useMinimumAppVersions() {
 
     if (changed.some((p) => raisesMinimum(previous[p], next[p]))) {
       const confirmed = await confirmModal.ask({
-        title: t('admin.access.confirm_save_app_versions.title'),
-        content: t('admin.access.confirm_save_app_versions.description'),
-        submitText: t('common.actions.save'),
+        title: 'Save Minimum Versions?',
+        content:
+          'Apps older than the new minimum stop working right away until they’re updated. Make sure this version is available in the store.',
+        submitText: 'Save',
         danger: true,
       });
       if (!confirmed) return false;

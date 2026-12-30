@@ -3,7 +3,8 @@ import api, { unwrap } from '@/api/client';
 import type { PreferencesDto, UpdatePreferencesDto } from '@/api/schema';
 import { useTheme, type ThemeMode } from '@/common/composables/useTheme';
 import { useSession } from '@/modules/auth/composables/useSession';
-import i18n, {
+import {
+  chosenLocale,
   languageFollowsDevice,
   type SupportedLocale,
   switchLocale,
@@ -22,7 +23,7 @@ export function usePreferences() {
   const { isLoggedIn } = useSession();
 
   const currentTheme = computed(() => selectedThemeMode.value);
-  const currentLanguage = computed(() => i18n.global.locale.value);
+  const currentLanguage = computed(() => chosenLocale.value);
 
   function persist(change: UpdatePreferencesDto): void {
     if (!isLoggedIn.value) return;

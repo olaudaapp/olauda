@@ -2,11 +2,11 @@ use super::dto::*;
 use crate::{
     common::{
         client::ClientInfo,
-        cloudinary::Cloudinary,
+        cloudinary::{Cloudinary, Delivery},
         email::{EmailService, EmailStatsError},
         event_consumer,
         group_type::GroupType,
-        hetzner::{HetznerCloud, HetznerError},
+        hetzner::{HetznerCloud, HetznerError, ServerMetrics},
         metric::{MetricPoint, grid_points},
         pagination::Window,
         role::{MemberRole, Role},
@@ -21,9 +21,7 @@ use crate::{
     identity::{
         auth_events,
         client::AuthServerClient,
-        service_api::{
-            AccountIdsDto, AccountSecurityStatsDto, AccountSummaryDto, JobBacklogDto, SignInDayDto,
-        },
+        service_api::{AccountSecurityStatsDto, AccountSignInDto, JobBacklogDto, SignInDayDto},
         users, web_session,
     },
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
@@ -36,7 +34,7 @@ use crate::{
     },
 };
 use chrono::{DateTime, NaiveDate, Utc};
-use reqwest::Method;
+use reqwest::{Method, StatusCode};
 use serde_json::json;
 use sqlx::PgPool;
 use std::collections::HashMap;
@@ -52,8 +50,9 @@ const ACCOUNT_ACTIVITY_WEEKS: i32 = DAILY_ACTIVITY_DAYS / 7;
 
 /// The server's load over one window, read on every request. CPU and network
 /// come from Hetzner, which measures no memory: that comes from the samples
-/// the server records itself. The overview polls this, so each open overview
-/// costs two Hetzner calls and one read of the samples per poll.
+/// the server records itself, and the disk is asked directly. A failure of
+/// Hetzner leaves those two readable. The overview polls this, so each open
+/// overview costs two Hetzner calls and one read of the samples per poll.
 pub async fn read_server_metrics(
     db: &PgPool,
     hetzner: &HetznerCloud,
@@ -62,26 +61,70 @@ pub async fn read_server_metrics(
     let end = Utc::now();
     let start = end - range.span();
 
-    let (cpu_cores, metrics, memory) = tokio::try_join!(
-        async { hetzner.server_cores().await.map_err(hetzner_failure) },
-        async {
-            hetzner
-                .server_metrics(start, end, range.step())
-                .await
-                .map_err(hetzner_failure)
-        },
-        read_memory(db, range, start),
-    )?;
+    let load = async {
+        tokio::try_join!(
+            hetzner.server_cores(),
+            hetzner.server_metrics(start, end, range.step()),
+        )
+    };
+    let (load, memory) = tokio::join!(load, read_memory(db, range, start));
+    let memory = memory?;
+
+    let (load, load_error) = match load {
+        Ok((cores, metrics)) => (Some(server_load(cores, metrics)), None),
+        Err(error) => (None, Some(hetzner_failure(error))),
+    };
 
     Ok(ServerMetricsDto {
         start: start.timestamp(),
         end: end.timestamp(),
-        cpu_cores,
-        cpu: metrics.cpu,
-        network_in: metrics.network_in,
-        network_out: metrics.network_out,
+        load,
+        load_error,
         memory: memory.used,
         memory_total_bytes: memory.total_bytes,
+        disk: read_disk(),
+    })
+}
+
+/// Hetzner counts CPU load in percent of one core.
+fn server_load(cores: u32, metrics: ServerMetrics) -> ServerLoadDto {
+    let all_cores = f64::from(cores.max(1));
+    ServerLoadDto {
+        cores,
+        cpu: metrics
+            .cpu
+            .into_iter()
+            .map(|point| MetricPoint {
+                value: point.value.map(|value| value / all_cores),
+                ..point
+            })
+            .collect(),
+        network_in: metrics.network_in,
+        network_out: metrics.network_out,
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn read_disk() -> Option<DiskUsageDto> {
+    let stat = rustix::fs::statvfs("/").ok()?;
+    disk_usage(stat.f_frsize, stat.f_blocks, stat.f_bfree, stat.f_bavail)
+}
+
+#[cfg(not(target_os = "linux"))]
+const fn read_disk() -> Option<DiskUsageDto> {
+    None
+}
+
+/// What `df` shows: blocks only root may take (`free` beyond `available`)
+/// count neither as used nor as there to use.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn disk_usage(block_size: u64, blocks: u64, free: u64, available: u64) -> Option<DiskUsageDto> {
+    let used = blocks.saturating_sub(free);
+    let bytes = |count: u64| i64::try_from(count.checked_mul(block_size)?).ok();
+
+    Some(DiskUsageDto {
+        used_bytes: bytes(used)?,
+        total_bytes: bytes(used.checked_add(available)?)?,
     })
 }
 
@@ -139,7 +182,7 @@ pub async fn read_email_activity(email: &EmailService) -> AppResult<EmailActivit
 }
 
 pub async fn read_email_quota(email: &EmailService) -> AppResult<EmailQuotaDto> {
-    Ok(email.monthly_quota().await.map_err(resend_failure)?.into())
+    Ok(email.quota().await.map_err(resend_failure)?.into())
 }
 
 fn resend_failure(error: EmailStatsError) -> AppError {
@@ -162,25 +205,15 @@ fn resend_failure(error: EmailStatsError) -> AppError {
     AppError::Upstream { code, message }
 }
 
-fn hetzner_failure(error: HetznerError) -> AppError {
-    let (code, message) = match error {
-        HetznerError::TokenRejected => (
-            ErrorCode::HetznerTokenRejected,
-            "Hetzner rejected HETZNER_API_TOKEN.",
-        ),
-        HetznerError::ServerNotFound => (
-            ErrorCode::HetznerServerNotFound,
-            "Hetzner knows no server with HETZNER_SERVER_ID.",
-        ),
+fn hetzner_failure(error: HetznerError) -> ErrorCode {
+    match error {
+        HetznerError::TokenRejected => ErrorCode::HetznerTokenRejected,
+        HetznerError::ServerNotFound => ErrorCode::HetznerServerNotFound,
         HetznerError::Http(e) => {
             tracing::error!("Hetzner API request failed: {e}");
-            (
-                ErrorCode::HetznerUnreachable,
-                "The Hetzner API could not be reached.",
-            )
+            ErrorCode::HetznerUnreachable
         }
-    };
-    AppError::Upstream { code, message }
+    }
 }
 
 pub struct SuperAdminService {
@@ -208,19 +241,16 @@ impl SuperAdminService {
             r#"SELECT u.total AS "user_count!",
                       u.new_recently AS "new_users!",
                       g.total AS "group_count!", g.new_recently AS "new_groups!",
-                      (SELECT COUNT(*) FROM user_roles
-                       WHERE tenant_id IS NULL AND role_id = $1) AS "admin_count!",
-                      (SELECT COUNT(*) FROM reports
-                       WHERE status = 'open' AND NOT automatic) AS "report_count!",
-                      (SELECT COUNT(*) FROM reports
-                       WHERE status = 'open' AND automatic) AS "media_review_count!"
+                      r.cases AS "report_count!", r.oldest AS "oldest_report_at?"
                FROM (SELECT COUNT(*) AS total,
-                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
+                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $1)) AS new_recently
                      FROM users) u,
                     (SELECT COUNT(*) AS total,
-                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
-                     FROM groups) g"#,
-            Role::Superadmin.db_id_i32(),
+                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $1)) AS new_recently
+                     FROM groups) g,
+                    (SELECT COUNT(DISTINCT (report_type, details->>'itemId')) AS cases,
+                            MIN(reported_at) AS oldest
+                     FROM reports WHERE status = 'open') r"#,
             STATS_WINDOW_DAYS,
         )
         .fetch_one(&self.db)
@@ -228,12 +258,11 @@ impl SuperAdminService {
 
         Ok(StatsDto {
             user_count: row.user_count,
-            admin_count: row.admin_count,
             new_users_this_week: row.new_users,
             group_count: row.group_count,
             new_groups_this_week: row.new_groups,
             report_count: row.report_count,
-            media_review_count: row.media_review_count,
+            oldest_report_at: row.oldest_report_at,
         })
     }
 
@@ -471,20 +500,27 @@ impl SuperAdminService {
             GroupTypeFilter::All => None,
             filter => Some(filter.as_str()),
         };
+        let status = query.status.as_str();
 
         let rows_query = sqlx::query_as!(
             AdminGroupRow,
             r#"SELECT g.id, g.name, avatar.public_id AS "avatar_public_id?", g.group_type AS "group_type: GroupType",
                       g.owner_id, g.created_at, g.banned_at, u.email AS owner_email,
-                      u.name AS "owner_name!",
-                      members.n AS "member_count!", items.n AS "item_count!"
+                      members.n AS "member_count!", items.n AS "item_count!",
+                      (SELECT COUNT(*) FROM notes WHERE tenant_id = g.id) AS "note_count!"
                FROM groups g
                JOIN users u ON u.id = g.owner_id
                LEFT JOIN assets avatar ON avatar.id = g.avatar_id
                CROSS JOIN LATERAL (SELECT COUNT(*) AS n FROM user_roles WHERE tenant_id = g.id) members
                CROSS JOIN LATERAL (SELECT COUNT(*) AS n FROM items WHERE tenant_id = g.id) items
-               WHERE ($1::text IS NULL OR g.name ILIKE $1 OR u.email ILIKE $1 OR g.id = $2)
+               WHERE ($1::text IS NULL OR g.name ILIKE $1 OR u.email ILIKE $1
+                      OR u.name ILIKE $1 OR g.id = $2)
                  AND ($3::text IS NULL OR g.group_type = $3)
+                 AND CASE $8
+                       WHEN 'active' THEN g.banned_at IS NULL
+                       WHEN 'banned' THEN g.banned_at IS NOT NULL
+                       ELSE true
+                     END
                ORDER BY
                  CASE WHEN $4 = 'name' AND $5 = 'asc' THEN g.name END ASC,
                  CASE WHEN $4 = 'name' AND $5 = 'desc' THEN g.name END DESC,
@@ -503,6 +539,7 @@ impl SuperAdminService {
             query.order.as_str(),
             query.limit.get(),
             query.offset.get(),
+            status,
         )
         .fetch_all(&self.db);
 
@@ -510,11 +547,18 @@ impl SuperAdminService {
             r#"SELECT COUNT(*) AS "count!"
                FROM groups g
                JOIN users u ON u.id = g.owner_id
-               WHERE ($1::text IS NULL OR g.name ILIKE $1 OR u.email ILIKE $1 OR g.id = $2)
-                 AND ($3::text IS NULL OR g.group_type = $3)"#,
+               WHERE ($1::text IS NULL OR g.name ILIKE $1 OR u.email ILIKE $1
+                      OR u.name ILIKE $1 OR g.id = $2)
+                 AND ($3::text IS NULL OR g.group_type = $3)
+                 AND CASE $4
+                       WHEN 'active' THEN g.banned_at IS NULL
+                       WHEN 'banned' THEN g.banned_at IS NOT NULL
+                       ELSE true
+                     END"#,
             pattern.as_deref(),
             search_id,
             group_type,
+            status,
         )
         .fetch_one(&self.db);
 
@@ -536,9 +580,9 @@ impl SuperAdminService {
             AdminGroupRow,
             r#"SELECT g.id, g.name, avatar.public_id AS "avatar_public_id?", g.group_type AS "group_type: GroupType",
                       g.owner_id, g.created_at, g.banned_at, u.email AS owner_email,
-                      u.name AS "owner_name!",
                       (SELECT COUNT(*) FROM user_roles WHERE tenant_id = g.id) AS "member_count!",
-                      (SELECT COUNT(*) FROM items WHERE tenant_id = g.id) AS "item_count!"
+                      (SELECT COUNT(*) FROM items WHERE tenant_id = g.id) AS "item_count!",
+                      (SELECT COUNT(*) FROM notes WHERE tenant_id = g.id) AS "note_count!"
                FROM groups g
                JOIN users u ON u.id = g.owner_id
                LEFT JOIN assets avatar ON avatar.id = g.avatar_id
@@ -550,6 +594,64 @@ impl SuperAdminService {
         .ok_or_else(AppError::group_not_found)?;
 
         Ok(AdminGroupDto::from_row(row, &self.cloudinary))
+    }
+
+    /// The owner first, then by role and name. The roles offered come from
+    /// the same policy as in [`Self::get_user_memberships`].
+    pub async fn get_group_members(
+        &self,
+        group_id: Uuid,
+        admin_id: Uuid,
+    ) -> AppResult<Vec<AdminMemberDto>> {
+        let owner_id =
+            sqlx::query_scalar!(r#"SELECT owner_id FROM groups WHERE id = $1"#, group_id)
+                .fetch_optional(&self.db)
+                .await?
+                .ok_or_else(AppError::group_not_found)?;
+
+        let rows = sqlx::query!(
+            r#"SELECT u.id, u.email, u.name AS "name!", ur.role_id, ur.assigned_at,
+                      m.user_id IS NOT NULL AS "muted!", b.banned_at AS "banned_at?",
+                      -- GREATEST skips whichever is unset.
+                      GREATEST(u.last_login_at,
+                               (SELECT MAX(a.created_at) FROM user_activity a
+                                WHERE a.user_id = u.id)) AS "last_active_at?"
+               FROM user_roles ur
+               JOIN users u ON u.id = ur.user_id
+               LEFT JOIN group_mutes m ON m.tenant_id = ur.tenant_id AND m.user_id = ur.user_id
+               LEFT JOIN banned_users b ON b.user_id = ur.user_id
+               WHERE ur.tenant_id = $1
+               ORDER BY u.name, u.id"#,
+            group_id
+        )
+        .fetch_all(&self.db)
+        .await?;
+
+        let caller = superadmin_caller(admin_id).resolve(owner_id, None);
+        let mut members = rows
+            .into_iter()
+            .map(|r| {
+                let target = Target {
+                    user_id: r.id,
+                    role: MemberRole::resolve(role_from_db(r.role_id)?, r.id == owner_id),
+                };
+                Ok(AdminMemberDto {
+                    user_id: r.id,
+                    email: r.email,
+                    username: r.name,
+                    role: target.role,
+                    joined_at: r.assigned_at,
+                    muted: r.muted,
+                    banned_at: r.banned_at,
+                    last_active_at: r.last_active_at,
+                    assignable_roles: member_policy::assignable_roles(caller, target),
+                })
+            })
+            .collect::<AppResult<Vec<_>>>()?;
+        // Stable, so names stay in order within a role.
+        members.sort_by_key(|member| member.role);
+
+        Ok(members)
     }
 
     /// Members keep their memberships and content; the tenant check turns
@@ -663,17 +765,24 @@ impl SuperAdminService {
         let superadmin_role = Role::Superadmin.db_id_i32();
 
         let rows_query = sqlx::query_as!(
-            AdminUserRow,
-            r#"SELECT u.id, u.email, u.name AS "name!", u.created_at, u.last_login_at,
+            AdminUserDto,
+            r#"SELECT u.id, u.email, u.name AS "username!", u.created_at,
+                      active.at AS "last_active_at?", b.banned_at AS "banned_at?",
                       EXISTS (SELECT 1 FROM user_roles ur
                               WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
                                 AND ur.role_id = $4) AS "is_superadmin!",
-                      EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = u.id) AS "is_banned!"
+                      (SELECT COUNT(*) FROM user_roles ur
+                       WHERE ur.user_id = u.id AND ur.tenant_id IS NOT NULL) AS "group_count!"
                FROM users u
-               WHERE ($1::text IS NULL OR u.email ILIKE $1 OR u.id = $2)
+               LEFT JOIN banned_users b ON b.user_id = u.id
+               -- GREATEST skips whichever is unset.
+               CROSS JOIN LATERAL (SELECT GREATEST(u.last_login_at,
+                                              (SELECT MAX(a.created_at) FROM user_activity a
+                                               WHERE a.user_id = u.id)) AS at) active
+               WHERE ($1::text IS NULL OR u.email ILIKE $1 OR u.name ILIKE $1 OR u.id = $2)
                  AND CASE $3
-                       WHEN 'active' THEN NOT EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = u.id)
-                       WHEN 'banned' THEN EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = u.id)
+                       WHEN 'active' THEN b.user_id IS NULL
+                       WHEN 'banned' THEN b.user_id IS NOT NULL
                        WHEN 'superadmin' THEN EXISTS (SELECT 1 FROM user_roles ur
                                                       WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
                                                         AND ur.role_id = $4)
@@ -682,8 +791,8 @@ impl SuperAdminService {
                ORDER BY
                  CASE WHEN $5 = 'email' AND $6 = 'asc' THEN u.email END ASC,
                  CASE WHEN $5 = 'email' AND $6 = 'desc' THEN u.email END DESC,
-                 CASE WHEN $5 = 'lastLoginAt' AND $6 = 'asc' THEN u.last_login_at END ASC NULLS FIRST,
-                 CASE WHEN $5 = 'lastLoginAt' AND $6 = 'desc' THEN u.last_login_at END DESC NULLS LAST,
+                 CASE WHEN $5 = 'lastActiveAt' AND $6 = 'asc' THEN active.at END ASC NULLS FIRST,
+                 CASE WHEN $5 = 'lastActiveAt' AND $6 = 'desc' THEN active.at END DESC NULLS LAST,
                  CASE WHEN $6 = 'asc' THEN u.created_at END ASC,
                  u.created_at DESC,
                  u.id
@@ -702,7 +811,7 @@ impl SuperAdminService {
         let count_query = sqlx::query_scalar!(
             r#"SELECT COUNT(*) AS "count!"
                FROM users u
-               WHERE ($1::text IS NULL OR u.email ILIKE $1 OR u.id = $2)
+               WHERE ($1::text IS NULL OR u.email ILIKE $1 OR u.name ILIKE $1 OR u.id = $2)
                  AND CASE $3
                        WHEN 'active' THEN NOT EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = u.id)
                        WHEN 'banned' THEN EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = u.id)
@@ -718,34 +827,26 @@ impl SuperAdminService {
         )
         .fetch_one(&self.db);
 
-        let (rows, total) = tokio::try_join!(rows_query, count_query)?;
-
-        let two_factor = self
-            .two_factor_by_account(rows.iter().map(|row| row.id).collect())
-            .await?;
-        let users = rows
-            .into_iter()
-            .map(|row| {
-                let mfa_enabled = two_factor.get(&row.id).copied().unwrap_or(false);
-                AdminUserDto::new(row, mfa_enabled)
-            })
-            .collect();
-
-        Ok(Window {
-            items: users,
-            total,
-        })
+        let (items, total) = tokio::try_join!(rows_query, count_query)?;
+        Ok(Window { items, total })
     }
 
-    pub async fn get_user(&self, user_id: Uuid) -> AppResult<AdminUserDto> {
-        let row = sqlx::query_as!(
-            AdminUserRow,
-            r#"SELECT u.id, u.email, u.name AS "name!", u.created_at, u.last_login_at,
+    pub async fn get_user(&self, user_id: Uuid) -> AppResult<AdminUserDetailsDto> {
+        let row = sqlx::query!(
+            r#"SELECT u.id, u.email, u.name AS "name!", avatar.public_id AS "avatar_public_id?",
+                      u.created_at, u.last_login_at,
+                      GREATEST(u.last_login_at,
+                               (SELECT MAX(a.created_at) FROM user_activity a
+                                WHERE a.user_id = u.id)) AS "last_active_at?",
+                      b.banned_at AS "banned_at?",
                       EXISTS (SELECT 1 FROM user_roles ur
                               WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
                                 AND ur.role_id = $2) AS "is_superadmin!",
-                      EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = u.id) AS "is_banned!"
+                      (SELECT COUNT(*) FROM user_roles ur
+                       WHERE ur.user_id = u.id AND ur.tenant_id IS NOT NULL) AS "group_count!"
                FROM users u
+               LEFT JOIN assets avatar ON avatar.id = u.avatar_id
+               LEFT JOIN banned_users b ON b.user_id = u.id
                WHERE u.id = $1"#,
             user_id,
             Role::Superadmin.db_id_i32(),
@@ -754,31 +855,49 @@ impl SuperAdminService {
         .await?
         .ok_or_else(|| AppError::not_found("User not found."))?;
 
-        let two_factor = self.two_factor_by_account(vec![row.id]).await?;
-        let mfa_enabled = two_factor.get(&row.id).copied().unwrap_or(false);
-        Ok(AdminUserDto::new(row, mfa_enabled))
+        let upheld_reports = sqlx::query_scalar!(
+            r#"SELECT COUNT(DISTINCT (report_type, details->>'itemId')) AS "count!"
+               FROM reports WHERE author_id = $1 AND status = 'upheld'"#,
+            user_id
+        )
+        .fetch_one(&self.db);
+        let (upheld_report_count, sign_in) = tokio::try_join!(
+            async { upheld_reports.await.map_err(AppError::from) },
+            self.sign_in_methods(user_id),
+        )?;
+
+        Ok(AdminUserDetailsDto {
+            user: AdminUserDto {
+                id: row.id,
+                email: row.email,
+                username: row.name,
+                is_superadmin: row.is_superadmin,
+                banned_at: row.banned_at,
+                created_at: row.created_at,
+                last_active_at: row.last_active_at,
+                group_count: row.group_count,
+            },
+            avatar_url: row
+                .avatar_public_id
+                .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
+            last_login_at: row.last_login_at,
+            upheld_report_count,
+            sign_in,
+        })
     }
 
-    /// Whether each account has a second factor, as the authorization server
-    /// knows it.
-    async fn two_factor_by_account(&self, ids: Vec<Uuid>) -> AppResult<HashMap<Uuid, bool>> {
-        if ids.is_empty() {
-            return Ok(HashMap::new());
-        }
-        let summaries: Vec<AccountSummaryDto> = self
+    /// How the account signs in, as the authorization server knows it, or
+    /// `None` when it has no such account.
+    async fn sign_in_methods(&self, user_id: Uuid) -> AppResult<Option<AccountSignInDto>> {
+        match self
             .auth_server
-            .call(
-                Method::POST,
-                "/accounts/summaries",
-                None,
-                Some(&AccountIdsDto { ids }),
-            )
-            .await?;
-
-        Ok(summaries
-            .into_iter()
-            .map(|summary| (summary.id, summary.mfa_enabled))
-            .collect())
+            .get(&format!("/accounts/{user_id}/sign-in"))
+            .await
+        {
+            Ok(sign_in) => Ok(Some(sign_in)),
+            Err(AppError::Forwarded { status, .. }) if status == StatusCode::NOT_FOUND => Ok(None),
+            Err(error) => Err(error),
+        }
     }
 
     /// The roles offered per group come from the same policy the group admin
@@ -988,6 +1107,40 @@ impl SuperAdminService {
         Ok(())
     }
 
+    /// Ends every session of the user at once, assistants included.
+    /// Superadmins' stay theirs to end.
+    pub async fn sign_out_user(
+        &self,
+        target_id: Uuid,
+        admin_id: Uuid,
+        client: &ClientInfo,
+    ) -> AppResult<()> {
+        if is_superadmin(&self.db, target_id).await? {
+            return Err(AppError::bad_request(
+                "Admins cannot be signed out by another admin.",
+            ));
+        }
+
+        self.auth_server
+            .delete(&format!("/accounts/{target_id}/sessions"))
+            .await?;
+
+        let mut tx = self.db.begin().await?;
+        web_session::end_for_user(&mut *tx, target_id, None).await?;
+
+        SecurityEvent::new(SecurityEventKind::AdminDevicesSignedOut)
+            .user(target_id)
+            .actor(admin_id)
+            .client(client)
+            .record(&mut *tx)
+            .await?;
+
+        publish(&mut *tx, [security_changed(target_id)]).await?;
+        tx.commit().await?;
+
+        Ok(())
+    }
+
     pub async fn delete_user(
         &self,
         target_id: Uuid,
@@ -1056,6 +1209,35 @@ const fn security_changed(user_id: Uuid) -> Notice {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cpu_load_is_a_share_of_all_cores() {
+        let point = |value| MetricPoint {
+            timestamp: 0,
+            value,
+        };
+        let load = server_load(
+            4,
+            ServerMetrics {
+                cpu: vec![point(Some(300.0)), point(None)],
+                network_in: Vec::new(),
+                network_out: Vec::new(),
+            },
+        );
+        assert_eq!(load.cpu, [point(Some(75.0)), point(None)]);
+    }
+
+    #[test]
+    fn disk_usage_leaves_out_what_is_reserved() {
+        // 100 blocks, 40 free, of which 10 are root's: df shows 60 of 90.
+        assert_eq!(
+            disk_usage(1024, 100, 40, 30),
+            Some(DiskUsageDto {
+                used_bytes: 60 * 1024,
+                total_bytes: 90 * 1024,
+            })
+        );
+    }
 
     #[tokio::test]
     async fn admins_cannot_reset_their_own_second_factor() {

@@ -1,5 +1,4 @@
 import { computed, ref, type Ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { toastError } from '@/api/toastError';
@@ -7,9 +6,29 @@ import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import type { AdminGroup } from '@/modules/admin/types';
-import { adminKeys } from '@/modules/admin/utils/adminQueries';
+import {
+  adminKeys,
+  refreshAfterAction,
+} from '@/modules/admin/utils/adminQueries';
 
 export type GroupAction = 'ban' | 'unban' | 'delete';
+
+const BAN_TEXTS = {
+  ban: {
+    title: 'Ban Group?',
+    content: (name: string) =>
+      `Only superadmins can open or join “${name}” until you lift the ban. Nothing is deleted.`,
+    submitText: 'Ban',
+    error: 'Couldn’t ban the group.',
+  },
+  unban: {
+    title: 'Unban Group?',
+    content: (name: string) =>
+      `The members of “${name}” can open the group again.`,
+    submitText: 'Unban',
+    error: 'Couldn’t lift the ban.',
+  },
+};
 
 /** The moderation of one group; banning asks first, deleting asks for its name. */
 export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
@@ -17,7 +36,6 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
   const confirmModal = useConfirmModal();
   const inviteModal = useInviteModal();
   const queryClient = useQueryClient();
-  const { t } = useI18n();
 
   const deleteModalOpen = ref(false);
 
@@ -35,10 +53,8 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
           : api.DELETE('/admin/groups/{id}/ban', params),
       );
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: adminKeys.groups() }),
-    onError: (error, { action }) =>
-      toastError(error, t(`admin.groups.errors.${action}`)),
+    onSuccess: () => refreshAfterAction(queryClient, adminKeys.groups()),
+    onError: (error, { action }) => toastError(error, BAN_TEXTS[action].error),
   });
 
   async function toggleBan() {
@@ -46,12 +62,11 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
     if (!target) return;
 
     const action = target.bannedAt ? 'unban' : 'ban';
+    const { title, content, submitText } = BAN_TEXTS[action];
     const confirmed = await confirmModal.ask({
-      title: t(`admin.groups.confirm_${action}.title`),
-      content: t(`admin.groups.confirm_${action}.description`, {
-        name: target.name,
-      }),
-      submitText: t(`admin.groups.actions.${action}`),
+      title,
+      content: content(target.name),
+      submitText,
       danger: action === 'ban',
     });
     if (confirmed) ban.mutate({ action, id: target.id });
@@ -63,13 +78,12 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
     onSuccess: (_, id) => {
       // The page is left, so its group must not load again and show as gone.
       queryClient.removeQueries({ queryKey: adminKeys.group(id) });
-      return Promise.all(
-        [
-          adminKeys.groups(),
-          adminKeys.userDetails(),
-          adminKeys.stats(),
-          adminKeys.reports(),
-        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      return refreshAfterAction(
+        queryClient,
+        adminKeys.groups(),
+        adminKeys.userDetails(),
+        adminKeys.stats(),
+        adminKeys.reports(),
       );
     },
   });
@@ -97,10 +111,10 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
       await deletion.mutateAsync(target.id);
       deleteModalOpen.value = false;
       // The page is left, so the user no longer sees the group go.
-      toast(t('admin.groups.success.delete'));
+      toast('Group deleted.');
       return true;
     } catch (error) {
-      toastError(error, t('groups.errors.delete'));
+      toastError(error, 'Couldn’t delete the group.');
       return false;
     }
   }

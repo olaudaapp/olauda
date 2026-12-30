@@ -4,8 +4,7 @@
 //! student mistyping a password is no anomaly.
 //!
 //! The page's descriptions name the thresholds
-//! (`admin.security.networks.description`,
-//! `admin.security.accounts.description` in the app's locales).
+//! (`modules/admin/pages/AdminSecurityPage.vue` in the app client).
 
 use crate::{
     common::geoip::GeoIp,
@@ -137,12 +136,15 @@ async fn networks(
                       SELECT 1 FROM network_blocks b
                       WHERE b.network >>= a.network
                         AND (b.expires_at IS NULL OR b.expires_at > now())
-                  ) AS "blocked!"
+                  ) AS "blocked!",
+                  max(a.created_at) FILTER (WHERE a.outcome = 'failure')
+                      AS "last_attempt_at!"
            FROM attempts a
            GROUP BY a.network
            HAVING count(*) FILTER (WHERE a.outcome = 'failure') >= $2
                OR count(DISTINCT a.user_id) FILTER (WHERE a.outcome = 'failure') >= $3
-           ORDER BY "failures!" DESC, max(a.created_at) DESC
+           -- Blocked ones last, so they never push out one that still gets through.
+           ORDER BY "blocked!", "failures!" DESC, max(a.created_at) DESC
            LIMIT $4"#,
         since,
         NETWORK_MIN_FAILURES,
@@ -161,6 +163,7 @@ async fn networks(
             successes: row.successes,
             country: None,
             blocked: row.blocked,
+            last_attempt_at: row.last_attempt_at,
         })
         .collect())
 }
@@ -176,7 +179,8 @@ async fn accounts(
                       AS "failures!",
                   count(*) FILTER (WHERE e.event_type IN ('auth:sign_in_locked',
                                                           'auth:second_factor_locked'))
-                      AS "lockouts!"
+                      AS "lockouts!",
+                  max(e.created_at) AS "last_attempt_at!"
            FROM security_events e
            LEFT JOIN accounts a ON a.id = e.user_id
            WHERE e.created_at >= $1 AND e.outcome = 'failure' AND e.user_id IS NOT NULL

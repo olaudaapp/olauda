@@ -78,7 +78,7 @@ export function useServerPagedList<TParams extends ListParams, TItem>(
   });
   const searchInput = useSearchInput(
     () => params.value.search,
-    (search) => setParams({ search } as Partial<TParams>, true),
+    (search) => setParams({ search } as Partial<TParams>),
   );
 
   const blockOptions = (index: number) => {
@@ -190,10 +190,23 @@ export function useServerPagedList<TParams extends ListParams, TItem>(
     return setParams({ sort, order } as Partial<TParams>);
   }
 
+  /** Both parts of the order in one value, as a select offers them. */
+  const sorting = computed(() => `${params.value.sort}:${params.value.order}`);
+
+  function setSorting(value: string) {
+    const [sort, order] = value.split(':');
+    return setParams({ sort, order } as Partial<TParams>);
+  }
+
+  const setFilter = (key: string, value: string) =>
+    setParams({ [key]: value } as Partial<TParams>);
+
   return {
     params,
-    setParams,
+    setFilter,
     toggleSort,
+    sorting,
+    setSorting,
     searchInput,
     total,
     state,

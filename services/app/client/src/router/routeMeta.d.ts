@@ -1,13 +1,11 @@
 import 'vue-router';
-import type { AdminTab } from '@/modules/admin/types';
+import type { SupportedLocale } from '@/i18n';
+import type { AdminPageId } from '@/modules/admin/utils/adminPages';
 
 declare module 'vue-router' {
   interface RouteMeta {
-    /**
-     * i18n key of the document title, or a getter for pages whose title
-     * depends on the signed-in user.
-     */
-    title?: string | (() => string);
+    /** i18n key of the document title. */
+    title?: string;
     /**
      * i18n key of the title AppHeader shows in place of the group's name,
      * for pages whose own heading would scroll away under it.
@@ -39,8 +37,13 @@ declare module 'vue-router' {
     edgeToEdge?: boolean;
     /** The navigation entry shown as active, when not the route's own. */
     navItem?: string;
-    /** The superadmin tab shown as active, inherited by the tab's subpages. */
-    adminTab?: AdminTab;
+    /** The superadmin page this is or belongs to, which also names it. */
+    adminPage?: AdminPageId;
+    /**
+     * The only language the page exists in. Everything around it is shown in
+     * it as well, whatever language the user chose.
+     */
+    locale?: SupportedLocale;
     /** The page puts the window where it belongs itself on every entry. */
     restoresScroll?: boolean;
   }

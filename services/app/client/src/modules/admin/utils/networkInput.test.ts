@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { networkInputProblem } from './networkInput';
+import { networkInputProblem, surroundingNetwork } from './networkInput';
 
 describe('networkInputProblem', () => {
   it('accepts bare addresses', () => {
@@ -36,5 +36,18 @@ describe('networkInputProblem', () => {
     ]) {
       expect(networkInputProblem(raw), raw).toBe('invalid');
     }
+  });
+});
+
+describe('surroundingNetwork', () => {
+  it('widens a single IPv4 address to its /24', () => {
+    expect(surroundingNetwork('102.89.34.77')).toBe('102.89.34.0/24');
+    expect(surroundingNetwork(' 102.89.34.77/32 ')).toBe('102.89.34.0/24');
+  });
+
+  it('leaves networks, IPv6 and what is no address alone', () => {
+    expect(surroundingNetwork('102.89.34.0/24')).toBeNull();
+    expect(surroundingNetwork('2001:db8::1')).toBeNull();
+    expect(surroundingNetwork('example.com')).toBeNull();
   });
 });

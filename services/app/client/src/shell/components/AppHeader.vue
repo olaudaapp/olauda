@@ -69,6 +69,7 @@ const isPhone = useIsPhoneViewport();
  */
 const rowWidthClass = computed(() => {
   if (route.meta.edgeToEdge) return '';
+  if (route.meta.adminPage) return 'sidebar:px-8';
   if (props.overlay) {
     return props.overlay.isWide ? 'sidebar:max-w-258' : 'sidebar:max-w-208';
   }

@@ -6834,6 +6834,7 @@
           {
             "name": "ip",
             "in": "query",
+            "description": "An address or a network in CIDR notation.",
             "required": false,
             "schema": {
               "type": "string"
@@ -6971,6 +6972,19 @@
             }
           },
           {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "active",
+                "banned"
+              ]
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -7080,6 +7094,51 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/groups/{id}/members": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "The owner first, then admins, moderators and members, each by name.",
+        "operationId": "get_group_members",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminMemberDto"
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "The request failed",
@@ -7218,7 +7277,7 @@
               "type": "string",
               "enum": [
                 "createdAt",
-                "lastLoginAt",
+                "lastActiveAt",
                 "email"
               ]
             }
@@ -7283,7 +7342,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminUserDto"
+                  "$ref": "#/components/schemas/AdminUserDetailsDto"
                 }
               }
             }
@@ -7575,6 +7634,39 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Ends every session and browser sign-in of the user, AI assistants\nincluded, without banning them. Superadmins are refused.",
+        "operationId": "sign_out_user",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/admin/users/{id}/sessions/{session_id}": {
@@ -7627,7 +7719,7 @@
         "tags": [
           "admin"
         ],
-        "summary": "The reports of one status from members or automatic screening: open\nones oldest first, decided ones latest decision first.",
+        "summary": "The reports of one status, from members, automatic screening or both:\nopen ones oldest first, decided ones latest decision first.",
         "operationId": "get_reports",
         "parameters": [
           {
@@ -7636,7 +7728,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Open until a superadmin decides: upheld when the content was deleted or\nits author banned, dismissed when it may stay.",
+              "description": "Open until a superadmin decides: upheld when the content was deleted,\nwith or without banning its author, dismissed when it may stay.",
               "enum": [
                 "open",
                 "upheld",
@@ -7647,6 +7739,7 @@
           {
             "name": "source",
             "in": "query",
+            "description": "Left out for both.",
             "required": false,
             "schema": {
               "type": "string",
@@ -8885,6 +8978,55 @@
           }
         }
       },
+      "AccountSignInDto": {
+        "type": "object",
+        "description": "How an account signs in, for superadmins helping its owner.",
+        "required": [
+          "hasPassword",
+          "providers",
+          "passkeyCount",
+          "mfaEnabled",
+          "recoveryCodesLeft",
+          "assistantCount"
+        ],
+        "properties": {
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The linked providers, such as `google` or `apple`."
+          },
+          "passkeyCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mfaEnabled": {
+            "type": "boolean"
+          },
+          "recoveryCodesLeft": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Recovery codes not used yet."
+          },
+          "lockedUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Until when password, second factor or reauthentication are locked,\nthe latest of the locks that hold now."
+          },
+          "assistantCount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Connected AI assistants."
+          }
+        }
+      },
       "AccountTopic": {
         "type": "string",
         "description": "A part of the recipient's own account.",
@@ -8966,10 +9108,10 @@
           "groupType",
           "ownerId",
           "ownerEmail",
-          "ownerName",
           "createdAt",
           "memberCount",
-          "itemCount"
+          "itemCount",
+          "noteCount"
         ],
         "properties": {
           "id": {
@@ -8995,9 +9137,6 @@
           "ownerEmail": {
             "type": "string"
           },
-          "ownerName": {
-            "type": "string"
-          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -9017,6 +9156,67 @@
           "itemCount": {
             "type": "integer",
             "format": "int64"
+          },
+          "noteCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AdminMemberDto": {
+        "type": "object",
+        "description": "A member of a group as superadmins see them.",
+        "required": [
+          "userId",
+          "email",
+          "username",
+          "role",
+          "joinedAt",
+          "muted",
+          "assignableRoles"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/MemberRole"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "muted": {
+            "type": "boolean",
+            "description": "Promoting a muted member lifts the mute."
+          },
+          "bannedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Set while the account is banned from the platform."
+          },
+          "lastActiveAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "assignableRoles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberRole"
+            }
           }
         }
       },
@@ -9078,16 +9278,59 @@
           "networkBlocks"
         ]
       },
+      "AdminUserDetailsDto": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AdminUserDto"
+          },
+          {
+            "type": "object",
+            "required": [
+              "upheldReportCount"
+            ],
+            "properties": {
+              "avatarUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastLoginAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "upheldReportCount": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Pieces of the user's content with an upheld report."
+              },
+              "signIn": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AccountSignInDto",
+                    "description": "Unset when the authorization server has no such account."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
       "AdminUserDto": {
         "type": "object",
         "required": [
           "id",
           "email",
           "username",
-          "mfaEnabled",
           "isSuperadmin",
-          "isBanned",
-          "createdAt"
+          "createdAt",
+          "groupCount"
         ],
         "properties": {
           "id": {
@@ -9100,25 +9343,32 @@
           "username": {
             "type": "string"
           },
-          "mfaEnabled": {
-            "type": "boolean"
-          },
           "isSuperadmin": {
             "type": "boolean"
           },
-          "isBanned": {
-            "type": "boolean"
+          "bannedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Set while the account is banned."
           },
           "createdAt": {
             "type": "string",
             "format": "date-time"
           },
-          "lastLoginAt": {
+          "lastActiveAt": {
             "type": [
               "string",
               "null"
             ],
-            "format": "date-time"
+            "format": "date-time",
+            "description": "The latest sign-in or use of the app."
+          },
+          "groupCount": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -10122,6 +10372,25 @@
           }
         }
       },
+      "DailyEmailQuotaDto": {
+        "type": "object",
+        "required": [
+          "used",
+          "limit"
+        ],
+        "properties": {
+          "used": {
+            "type": "integer",
+            "format": "u-int32",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "format": "u-int32",
+            "minimum": 0
+          }
+        }
+      },
       "DailyEmailsDto": {
         "type": "object",
         "required": [
@@ -10229,7 +10498,7 @@
             "items": {
               "$ref": "#/components/schemas/SlowQueryDto"
             },
-            "description": "The slowest queries on average, slowest first; unset while\n`pg_stat_statements` is not loaded."
+            "description": "The queries the most time went into, most first; unset while\n`pg_stat_statements` is not loaded."
           },
           "latestBackup": {
             "oneOf": [
@@ -10371,6 +10640,25 @@
           "opens": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "DiskUsageDto": {
+        "type": "object",
+        "description": "The file system the server runs on.",
+        "required": [
+          "usedBytes",
+          "totalBytes"
+        ],
+        "properties": {
+          "usedBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Without what is reserved for the system, so `used_bytes` of it is the\nshare `df` shows."
           }
         }
       },
@@ -10523,7 +10811,7 @@
       },
       "EmailQuotaDto": {
         "type": "object",
-        "description": "Emails used in the current billing month of the Resend plan.",
+        "description": "Emails used in the current billing month, and today, of the Resend plan.",
         "required": [
           "used",
           "resetsAt"
@@ -10545,6 +10833,17 @@
           },
           "resetsAt": {
             "type": "string"
+          },
+          "daily": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DailyEmailQuotaDto",
+                "description": "Absent on plans without a daily limit."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -13636,7 +13935,7 @@
       },
       "ReportAction": {
         "type": "string",
-        "description": "What a superadmin does about a report. Deleting the content and banning\nits author both uphold it, and either can follow the other.",
+        "description": "What a superadmin does about a report. Deleting the content upholds it;\nbanning its author deletes the content as well, also where it was deleted\nbefore without a ban.",
         "enum": [
           "dismiss",
           "deleteContent",
@@ -13679,6 +13978,8 @@
               "reportedAt",
               "status",
               "authorStanding",
+              "authorUpheldCount",
+              "reporterDismissedCount",
               "itemAttachments",
               "contentDeleted"
             ],
@@ -13765,6 +14066,16 @@
               },
               "authorStanding": {
                 "$ref": "#/components/schemas/AuthorStanding"
+              },
+              "authorUpheldCount": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Other pieces of this author's content with an upheld report."
+              },
+              "reporterDismissedCount": {
+                "type": "integer",
+                "format": "int64",
+                "description": "This reporter's other reports that were dismissed; 0 without a\nreporter account."
               },
               "groupName": {
                 "type": [
@@ -13862,7 +14173,7 @@
       },
       "ReportPageDto": {
         "type": "object",
-        "description": "The reports of one status and source, at most a page of them, with how\nmany there are in all.",
+        "description": "The reports of one status, from one source or both, at most a page of\nthem, with how many there are in all.",
         "required": [
           "items",
           "total"
@@ -13910,7 +14221,7 @@
       },
       "ReportStatus": {
         "type": "string",
-        "description": "Open until a superadmin decides: upheld when the content was deleted or\nits author banned, dismissed when it may stay.",
+        "description": "Open until a superadmin decides: upheld when the content was deleted,\nwith or without banning its author, dismissed when it may stay.",
         "enum": [
           "open",
           "upheld",
@@ -14648,16 +14959,48 @@
           }
         }
       },
+      "ServerLoadDto": {
+        "type": "object",
+        "required": [
+          "cores",
+          "cpu",
+          "networkIn",
+          "networkOut"
+        ],
+        "properties": {
+          "cores": {
+            "type": "integer",
+            "format": "u-int32",
+            "minimum": 0
+          },
+          "cpu": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricPoint"
+            },
+            "description": "Percent of all cores, 0 to 100."
+          },
+          "networkIn": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricPoint"
+            },
+            "description": "Bytes per second, like `network_out`."
+          },
+          "networkOut": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricPoint"
+            }
+          }
+        }
+      },
       "ServerMetricsDto": {
         "type": "object",
         "description": "The window is sent along so charts span all of it, even where the series\nstart late or have gaps.",
         "required": [
           "start",
           "end",
-          "cpuCores",
-          "cpu",
-          "networkIn",
-          "networkOut",
           "memory"
         ],
         "properties": {
@@ -14669,28 +15012,27 @@
             "type": "integer",
             "format": "int64"
           },
-          "cpuCores": {
-            "type": "integer",
-            "format": "u-int32",
-            "minimum": 0
+          "load": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ServerLoadDto",
+                "description": "What Hetzner measures; unset when it cannot be asked."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
-          "cpu": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MetricPoint"
-            }
-          },
-          "networkIn": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MetricPoint"
-            }
-          },
-          "networkOut": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MetricPoint"
-            }
+          "loadError": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode",
+                "description": "Why `load` is unset."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "memory": {
             "type": "array",
@@ -14706,6 +15048,17 @@
             ],
             "format": "int64",
             "description": "The memory the server has, in bytes; `null` until the first sample was taken."
+          },
+          "disk": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DiskUsageDto",
+                "description": "As of now; unset where it cannot be read."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -15088,7 +15441,8 @@
         "required": [
           "query",
           "calls",
-          "meanMs"
+          "meanMs",
+          "totalMs"
         ],
         "properties": {
           "query": {
@@ -15099,6 +15453,10 @@
             "format": "int64"
           },
           "meanMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalMs": {
             "type": "number",
             "format": "double"
           }
@@ -15203,19 +15561,13 @@
         "type": "object",
         "required": [
           "userCount",
-          "adminCount",
           "newUsersThisWeek",
           "groupCount",
           "newGroupsThisWeek",
-          "reportCount",
-          "mediaReviewCount"
+          "reportCount"
         ],
         "properties": {
           "userCount": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "adminCount": {
             "type": "integer",
             "format": "int64"
           },
@@ -15234,12 +15586,15 @@
           "reportCount": {
             "type": "integer",
             "format": "int64",
-            "description": "Open reports filed by members."
+            "description": "Open cases: the reported pieces of content, whoever reported them,\nautomatic screening included."
           },
-          "mediaReviewCount": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Files automatic screening flagged that wait for a decision."
+          "oldestReportAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the longest waiting open report was filed."
           }
         }
       },
@@ -15465,7 +15820,8 @@
           "failures",
           "accounts",
           "successes",
-          "blocked"
+          "blocked",
+          "lastAttemptAt"
         ],
         "properties": {
           "network": {
@@ -15496,6 +15852,11 @@
           "blocked": {
             "type": "boolean",
             "description": "A block holds for it now."
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The latest failed attempt from it."
           }
         }
       },
@@ -15574,7 +15935,8 @@
         "required": [
           "userId",
           "failures",
-          "lockouts"
+          "lockouts",
+          "lastAttemptAt"
         ],
         "properties": {
           "userId": {
@@ -15595,6 +15957,11 @@
           "lockouts": {
             "type": "integer",
             "format": "int64"
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The latest failed attempt at it."
           }
         }
       },
@@ -16745,10 +17112,10 @@
                 "groupType",
                 "ownerId",
                 "ownerEmail",
-                "ownerName",
                 "createdAt",
                 "memberCount",
-                "itemCount"
+                "itemCount",
+                "noteCount"
               ],
               "properties": {
                 "id": {
@@ -16774,9 +17141,6 @@
                 "ownerEmail": {
                   "type": "string"
                 },
-                "ownerName": {
-                  "type": "string"
-                },
                 "createdAt": {
                   "type": "string",
                   "format": "date-time"
@@ -16794,6 +17158,10 @@
                   "format": "int64"
                 },
                 "itemCount": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "noteCount": {
                   "type": "integer",
                   "format": "int64"
                 }
@@ -16822,10 +17190,9 @@
                 "id",
                 "email",
                 "username",
-                "mfaEnabled",
                 "isSuperadmin",
-                "isBanned",
-                "createdAt"
+                "createdAt",
+                "groupCount"
               ],
               "properties": {
                 "id": {
@@ -16838,25 +17205,32 @@
                 "username": {
                   "type": "string"
                 },
-                "mfaEnabled": {
-                  "type": "boolean"
-                },
                 "isSuperadmin": {
                   "type": "boolean"
                 },
-                "isBanned": {
-                  "type": "boolean"
+                "bannedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Set while the account is banned."
                 },
                 "createdAt": {
                   "type": "string",
                   "format": "date-time"
                 },
-                "lastLoginAt": {
+                "lastActiveAt": {
                   "type": [
                     "string",
                     "null"
                   ],
-                  "format": "date-time"
+                  "format": "date-time",
+                  "description": "The latest sign-in or use of the app."
+                },
+                "groupCount": {
+                  "type": "integer",
+                  "format": "int64"
                 }
               }
             }

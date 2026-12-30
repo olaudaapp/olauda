@@ -27,6 +27,7 @@ const INTERVALS: readonly TickInterval[] = [
   { unit: 'day', every: 3 },
   { unit: 'day', every: 5 },
   { unit: 'day', every: 7 },
+  { unit: 'day', every: 14 },
 ];
 
 export interface TimeTicks {

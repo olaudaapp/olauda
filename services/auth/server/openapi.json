@@ -2727,8 +2727,15 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkBlockDto"
+                }
+              }
+            }
           },
           "default": {
             "description": "The request failed",
@@ -3034,6 +3041,39 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Ends every session and browser sign-in of the account, AI assistants\nincluded, without suspending it.",
+        "operationId": "end_account_sessions",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/internal/accounts/{user_id}/sessions/{family_id}": {
@@ -3079,33 +3119,31 @@
         }
       }
     },
-    "/internal/accounts/summaries": {
-      "post": {
+    "/internal/accounts/{user_id}/sign-in": {
+      "get": {
         "tags": [
           "internal"
         ],
-        "summary": "A POST, so a page of ids fits whatever its size.",
-        "operationId": "summarize_accounts",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AccountIdsDto"
-              }
+        "summary": "How the account signs in, for support.",
+        "operationId": "get_account_sign_in",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AccountSummaryDto"
-                  }
+                  "$ref": "#/components/schemas/AccountSignInDto"
                 }
               }
             }
@@ -3504,22 +3542,6 @@
           }
         }
       },
-      "AccountIdsDto": {
-        "type": "object",
-        "description": "The accounts a page of the superadmin's user list shows.",
-        "required": [
-          "ids"
-        ],
-        "properties": {
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        }
-      },
       "AccountLanguageDto": {
         "type": "object",
         "description": "The language the account's emails are written in.",
@@ -3597,19 +3619,52 @@
           }
         }
       },
-      "AccountSummaryDto": {
+      "AccountSignInDto": {
         "type": "object",
+        "description": "How an account signs in, for superadmins helping its owner.",
         "required": [
-          "id",
-          "mfaEnabled"
+          "hasPassword",
+          "providers",
+          "passkeyCount",
+          "mfaEnabled",
+          "recoveryCodesLeft",
+          "assistantCount"
         ],
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The linked providers, such as `google` or `apple`."
+          },
+          "passkeyCount": {
+            "type": "integer",
+            "format": "int64"
           },
           "mfaEnabled": {
             "type": "boolean"
+          },
+          "recoveryCodesLeft": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Recovery codes not used yet."
+          },
+          "lockedUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Until when password, second factor or reauthentication are locked,\nthe latest of the locks that hold now."
+          },
+          "assistantCount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Connected AI assistants."
           }
         }
       },
@@ -4092,7 +4147,7 @@
             "items": {
               "$ref": "#/components/schemas/SlowQueryDto"
             },
-            "description": "The slowest queries on average, slowest first; unset while\n`pg_stat_statements` is not loaded."
+            "description": "The queries the most time went into, most first; unset while\n`pg_stat_statements` is not loaded."
           },
           "latestBackup": {
             "oneOf": [
@@ -5426,7 +5481,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "An address or a network in CIDR notation."
           },
           "from": {
             "type": [
@@ -5758,7 +5814,8 @@
         "required": [
           "query",
           "calls",
-          "meanMs"
+          "meanMs",
+          "totalMs"
         ],
         "properties": {
           "query": {
@@ -5769,6 +5826,10 @@
             "format": "int64"
           },
           "meanMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalMs": {
             "type": "number",
             "format": "double"
           }
@@ -5799,7 +5860,8 @@
           "failures",
           "accounts",
           "successes",
-          "blocked"
+          "blocked",
+          "lastAttemptAt"
         ],
         "properties": {
           "network": {
@@ -5830,6 +5892,11 @@
           "blocked": {
             "type": "boolean",
             "description": "A block holds for it now."
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The latest failed attempt from it."
           }
         }
       },
@@ -5875,7 +5942,8 @@
         "required": [
           "userId",
           "failures",
-          "lockouts"
+          "lockouts",
+          "lastAttemptAt"
         ],
         "properties": {
           "userId": {
@@ -5896,6 +5964,11 @@
           "lockouts": {
             "type": "integer",
             "format": "int64"
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The latest failed attempt at it."
           }
         }
       },

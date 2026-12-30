@@ -12,7 +12,8 @@ use crate::common::{
     pagination::{Limit, Offset, SortOrder},
     role::MemberRole,
 };
-use crate::identity::service_api::DatabaseStatsDto;
+use crate::error::ErrorCode;
+use crate::identity::service_api::{AccountSignInDto, DatabaseStatsDto};
 use crate::user::user_agent::{BrowserKind, ClientPlatform, DeviceKind};
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -47,7 +48,7 @@ impl UserStatusFilter {
 pub enum UserSort {
     #[default]
     CreatedAt,
-    LastLoginAt,
+    LastActiveAt,
     Email,
 }
 
@@ -55,7 +56,7 @@ impl UserSort {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::CreatedAt => "createdAt",
-            Self::LastLoginAt => "lastLoginAt",
+            Self::LastActiveAt => "lastActiveAt",
             Self::Email => "email",
         }
     }
@@ -103,6 +104,25 @@ impl GroupTypeFilter {
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum GroupStatusFilter {
+    #[default]
+    All,
+    Active,
+    Banned,
+}
+
+impl GroupStatusFilter {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Active => "active",
+            Self::Banned => "banned",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub enum GroupSort {
     #[default]
@@ -139,6 +159,9 @@ pub struct GroupsQuery {
     pub r#type: GroupTypeFilter,
     #[serde(default)]
     #[param(inline)]
+    pub status: GroupStatusFilter,
+    #[serde(default)]
+    #[param(inline)]
     pub sort: GroupSort,
     #[serde(default)]
     #[param(inline)]
@@ -149,14 +172,14 @@ pub struct GroupsQuery {
 #[serde(rename_all = "camelCase")]
 pub struct StatsDto {
     pub user_count: i64,
-    pub admin_count: i64,
     pub new_users_this_week: i64,
     pub group_count: i64,
     pub new_groups_this_week: i64,
-    /// Open reports filed by members.
+    /// Open cases: the reported pieces of content, whoever reported them,
+    /// automatic screening included.
     pub report_count: i64,
-    /// Files automatic screening flagged that wait for a decision.
-    pub media_review_count: i64,
+    /// When the longest waiting open report was filed.
+    pub oldest_report_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -262,46 +285,49 @@ pub struct WeeklyRhythmDto {
     pub active_users: [[i64; HOURS_PER_DAY]; DAYS_PER_WEEK],
 }
 
-/// An account as the admin queries select it.
-#[derive(Debug)]
-pub struct AdminUserRow {
-    pub id: Uuid,
-    pub email: String,
-    pub name: String,
-    pub is_superadmin: bool,
-    pub is_banned: bool,
-    pub created_at: DateTime<Utc>,
-    pub last_login_at: Option<DateTime<Utc>>,
-}
-
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct AdminUserDto {
     pub id: Uuid,
     pub email: String,
     pub username: String,
-    pub mfa_enabled: bool,
     pub is_superadmin: bool,
-    pub is_banned: bool,
+    /// Set while the account is banned.
+    pub banned_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
-    pub last_login_at: Option<DateTime<Utc>>,
+    /// The latest sign-in or use of the app.
+    pub last_active_at: Option<DateTime<Utc>>,
+    pub group_count: i64,
 }
 
-impl AdminUserDto {
-    /// `mfa_enabled` comes from the authorization server, which keeps the
-    /// second factors.
-    pub fn new(row: AdminUserRow, mfa_enabled: bool) -> Self {
-        Self {
-            username: row.name,
-            id: row.id,
-            email: row.email,
-            mfa_enabled,
-            is_superadmin: row.is_superadmin,
-            is_banned: row.is_banned,
-            created_at: row.created_at,
-            last_login_at: row.last_login_at,
-        }
-    }
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AdminUserDetailsDto {
+    #[serde(flatten)]
+    pub user: AdminUserDto,
+    pub avatar_url: Option<String>,
+    pub last_login_at: Option<DateTime<Utc>>,
+    /// Pieces of the user's content with an upheld report.
+    pub upheld_report_count: i64,
+    /// Unset when the authorization server has no such account.
+    pub sign_in: Option<AccountSignInDto>,
+}
+
+/// A member of a group as superadmins see them.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AdminMemberDto {
+    pub user_id: Uuid,
+    pub email: String,
+    pub username: String,
+    pub role: MemberRole,
+    pub joined_at: DateTime<Utc>,
+    /// Promoting a muted member lifts the mute.
+    pub muted: bool,
+    /// Set while the account is banned from the platform.
+    pub banned_at: Option<DateTime<Utc>>,
+    pub last_active_at: Option<DateTime<Utc>>,
+    pub assignable_roles: Vec<MemberRole>,
 }
 
 /// A group as the admin queries select it, before its avatar's URL is signed.
@@ -313,11 +339,11 @@ pub struct AdminGroupRow {
     pub group_type: GroupType,
     pub owner_id: Uuid,
     pub owner_email: String,
-    pub owner_name: String,
     pub created_at: DateTime<Utc>,
     pub banned_at: Option<DateTime<Utc>>,
     pub member_count: i64,
     pub item_count: i64,
+    pub note_count: i64,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -329,18 +355,17 @@ pub struct AdminGroupDto {
     pub group_type: GroupType,
     pub owner_id: Uuid,
     pub owner_email: String,
-    pub owner_name: String,
     pub created_at: DateTime<Utc>,
     /// Set while the group is banned.
     pub banned_at: Option<DateTime<Utc>>,
     pub member_count: i64,
     pub item_count: i64,
+    pub note_count: i64,
 }
 
 impl AdminGroupDto {
     pub fn from_row(row: AdminGroupRow, cloudinary: &Cloudinary) -> Self {
         Self {
-            owner_name: row.owner_name,
             avatar_url: row
                 .avatar_public_id
                 .map(|id| cloudinary.image_url(&id, Delivery::Image)),
@@ -353,6 +378,7 @@ impl AdminGroupDto {
             banned_at: row.banned_at,
             member_count: row.member_count,
             item_count: row.item_count,
+            note_count: row.note_count,
         }
     }
 }
@@ -402,7 +428,7 @@ impl From<EmailActivity> for EmailActivityDto {
     }
 }
 
-/// Emails used in the current billing month of the Resend plan.
+/// Emails used in the current billing month, and today, of the Resend plan.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct EmailQuotaDto {
@@ -410,6 +436,15 @@ pub struct EmailQuotaDto {
     /// Absent on plans without a monthly limit.
     pub limit: Option<u32>,
     pub resets_at: String,
+    /// Absent on plans without a daily limit.
+    pub daily: Option<DailyEmailQuotaDto>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DailyEmailQuotaDto {
+    pub used: u32,
+    pub limit: u32,
 }
 
 impl From<EmailQuota> for EmailQuotaDto {
@@ -418,6 +453,10 @@ impl From<EmailQuota> for EmailQuotaDto {
             used: quota.used,
             limit: quota.limit,
             resets_at: quota.resets_at,
+            daily: quota.daily.map(|daily| DailyEmailQuotaDto {
+                used: daily.used,
+                limit: daily.limit,
+            }),
         }
     }
 }
@@ -485,14 +524,37 @@ pub struct ServerMetricsQuery {
 pub struct ServerMetricsDto {
     pub start: i64,
     pub end: i64,
-    pub cpu_cores: u32,
-    pub cpu: Vec<MetricPoint>,
-    pub network_in: Vec<MetricPoint>,
-    pub network_out: Vec<MetricPoint>,
+    /// What Hetzner measures; unset when it cannot be asked.
+    pub load: Option<ServerLoadDto>,
+    /// Why `load` is unset.
+    pub load_error: Option<ErrorCode>,
     /// Bytes in use, the mean of the samples in each step; a gap where no sample fell.
     pub memory: Vec<MetricPoint>,
     /// The memory the server has, in bytes; `null` until the first sample was taken.
     pub memory_total_bytes: Option<i64>,
+    /// As of now; unset where it cannot be read.
+    pub disk: Option<DiskUsageDto>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerLoadDto {
+    pub cores: u32,
+    /// Percent of all cores, 0 to 100.
+    pub cpu: Vec<MetricPoint>,
+    /// Bytes per second, like `network_out`.
+    pub network_in: Vec<MetricPoint>,
+    pub network_out: Vec<MetricPoint>,
+}
+
+/// The file system the server runs on.
+#[derive(Debug, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DiskUsageDto {
+    pub used_bytes: i64,
+    /// Without what is reserved for the system, so `used_bytes` of it is the
+    /// share `df` shows.
+    pub total_bytes: i64,
 }
 
 /// How far back the security page looks for failed sign-ins.

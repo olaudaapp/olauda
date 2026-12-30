@@ -21,7 +21,7 @@ const current = ref('class');
 const groups = ref<{ id: string; name: string; banned?: boolean }[]>([]);
 
 vi.mock('@capacitor/core', () => ({ registerPlugin: () => bridge }));
-vi.mock('@/i18n', () => ({ default: { global: { locale: ref('en') } } }));
+vi.mock('@/i18n', () => ({ chosenLocale: ref('en') }));
 vi.mock('@/api/client', () => ({
   default: { PUT: register },
   API_BASE_URL: 'https://api.test',

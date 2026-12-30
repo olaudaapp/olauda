@@ -1,5 +1,6 @@
 import {
   computed,
+  nextTick,
   onActivated,
   onDeactivated,
   ref,
@@ -22,11 +23,19 @@ export interface WindowVirtualListOptions {
   estimateSize: (index: number) => number;
   /** A new function whenever the rows change, so sizes stay with their rows. */
   getItemKey?: MaybeRef<(index: number) => string | number>;
+  /**
+   * How the rows are laid out, where that can change on screen and their
+   * heights with it. The first row in view then stays in view.
+   */
+  layout?: MaybeRefOrGetter<string>;
   /** Rows rendered beyond the visible ones, so fast scrolling shows no gaps. */
   overscan?: number;
   /** Called with the rows in view, including the overscan, whenever they change. */
   onRangeChange?: (startIndex: number, endIndex: number) => void;
 }
+
+/** Kept free above a row scrolled to: the page's header and some room, in px. */
+const SCROLL_PADDING = 72;
 
 /**
  * A list scrolled with the page that renders only the rows near the viewport,
@@ -62,13 +71,22 @@ export function useWindowVirtualList(options: WindowVirtualListOptions) {
     isActive.value = false;
   });
 
+  /** Sizes measured in one layout say nothing about another. */
+  const keyInLayout = computed(() => {
+    const layout = toValue(options.layout);
+    return layout === undefined
+      ? undefined
+      : (index: number) => `${layout}-${index}`;
+  });
+
   const virtualizer = useWindowVirtualizer(
     computed(() => ({
       count: toValue(options.count),
       estimateSize: options.estimateSize,
-      getItemKey: unref(options.getItemKey),
+      getItemKey: unref(options.getItemKey) ?? keyInLayout.value,
       overscan: options.overscan ?? 6,
       scrollMargin: scrollMargin.value,
+      scrollPaddingStart: SCROLL_PADDING,
     })),
   );
 
@@ -94,6 +112,25 @@ export function useWindowVirtualList(options: WindowVirtualListOptions) {
     ),
   );
   const totalSize = computed(() => virtualizer.value.getTotalSize());
+
+  let firstInView = 0;
+  // At once, while the rows still are those of the old layout.
+  watch(
+    () => toValue(options.layout),
+    () => {
+      const top = window.scrollY + SCROLL_PADDING;
+      firstInView = rows.value.find(({ end }) => end > top)?.index ?? 0;
+    },
+    { flush: 'sync' },
+  );
+  watch(
+    () => toValue(options.layout),
+    async () => {
+      if (!isActive.value || !firstInView) return;
+      await nextTick();
+      virtualizer.value.scrollToIndex(firstInView, { align: 'start' });
+    },
+  );
 
   /** Bind as `:ref` on each row, which also carries `:data-index`. */
   function measureRow(el: Element | ComponentPublicInstance | null) {

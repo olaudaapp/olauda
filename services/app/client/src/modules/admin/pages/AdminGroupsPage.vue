@@ -1,99 +1,132 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 import type { RouteLocationRaw } from 'vue-router';
-import AdminDirectoryTable from '@/modules/admin/components/AdminDirectoryTable.vue';
-import AdminListToolbar from '@/modules/admin/components/AdminListToolbar.vue';
-import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import {
-  GROUP_TYPE_FILTERS,
-  useAdminGroups,
-} from '@/modules/admin/composables/useAdminGroups';
+  useIsMobileViewport,
+  useIsWideViewport,
+} from '@/common/composables/useViewport';
+import AdminDirectory from '@/modules/admin/components/AdminDirectory.vue';
+import AdminListToolbar from '@/modules/admin/components/AdminListToolbar.vue';
+import AdminMark from '@/modules/admin/components/AdminMark.vue';
+import { useAdminGroups } from '@/modules/admin/composables/useAdminGroups';
 import type {
   AdminGroup,
   DirectoryColumn,
   GroupSort,
+  GroupStatusFilter,
   GroupTypeFilter,
+  ListFilter,
 } from '@/modules/admin/types';
+import { formatDate, formatNumber, plural } from '@/modules/admin/utils/format';
+import { GROUP_TYPE_LABELS } from '@/modules/admin/utils/groups';
 
 const list = useAdminGroups();
-const { params, setParams, searchInput, total } = list;
-const { fmtDate } = useAdminFormat();
-const { t, n } = useI18n();
+const { params, setFilter, sorting, setSorting, searchInput, total, state } =
+  list;
+const isMobile = useIsMobileViewport();
+/** A tablet has no room for the type, which its filter tells as well. */
+const showsType = useIsWideViewport();
 
-const typeOptions = computed(() =>
-  GROUP_TYPE_FILTERS.map((type) => ({
-    value: type,
-    label: t(`admin.groups.filters.${type}`),
-  })),
-);
+const TYPE_OPTIONS: { value: GroupTypeFilter; label: string }[] = [
+  { value: 'all', label: 'All types' },
+  { value: 'regular', label: GROUP_TYPE_LABELS.regular },
+  { value: 'abitur', label: GROUP_TYPE_LABELS.abitur },
+];
+const STATUS_OPTIONS: { value: GroupStatusFilter; label: string }[] = [
+  { value: 'all', label: 'All groups' },
+  { value: 'active', label: 'Not banned' },
+  { value: 'banned', label: 'Banned' },
+];
+const SORTING_OPTIONS = [
+  { value: 'createdAt:desc', label: 'Newest first' },
+  { value: 'createdAt:asc', label: 'Oldest first' },
+  { value: 'memberCount:desc', label: 'Most members first' },
+  { value: 'memberCount:asc', label: 'Fewest members first' },
+  { value: 'itemCount:desc', label: 'Most tasks first' },
+  { value: 'itemCount:asc', label: 'Fewest tasks first' },
+  { value: 'name:asc', label: 'Name, A to Z' },
+  { value: 'name:desc', label: 'Name, Z to A' },
+];
 
-const columns = computed<DirectoryColumn<GroupSort>[]>(() => [
-  { label: t('admin.groups.columns.name'), width: 18, sort: 'name' },
-  { label: t('admin.groups.columns.type'), width: 8 },
-  { label: t('admin.groups.columns.owner'), width: 16 },
-  { label: t('admin.groups.columns.members'), width: 8, sort: 'memberCount' },
-  { label: t('admin.groups.columns.tasks'), width: 8, sort: 'itemCount' },
-  { label: t('admin.groups.columns.created'), width: 8, sort: 'createdAt' },
+const filters = computed<ListFilter[]>(() => [
+  {
+    key: 'type',
+    label: 'Type',
+    value: params.value.type,
+    options: TYPE_OPTIONS,
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    value: params.value.status,
+    options: STATUS_OPTIONS,
+  },
 ]);
 
-const groupRoute = (group: AdminGroup): RouteLocationRaw => ({
+const columns = computed<DirectoryColumn<GroupSort>[]>(() => [
+  { label: 'Name', width: 14, sort: 'name' },
+  ...(showsType.value ? [{ label: 'Type', width: 5.5 }] : []),
+  { label: 'Owner', width: 12.5 },
+  { label: 'Members', width: 5.5, sort: 'memberCount', numeric: true },
+  { label: 'Tasks', width: 4.5, sort: 'itemCount', numeric: true },
+  { label: 'Notes', width: 4.5, numeric: true },
+  { label: 'Created', width: 7, sort: 'createdAt' },
+]);
+
+const groupRoute = ({ id }: AdminGroup): RouteLocationRaw => ({
   name: 'admin-group',
-  params: { adminGroupId: group.id },
+  params: { adminGroupId: id },
 });
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div>
     <AdminListToolbar
       id="admin-group-search"
       v-model:search="searchInput"
-      :placeholder="t('admin.groups.search')"
-    >
-      <div class="sm:w-48">
-        <BaseSelect
-          :model-value="params.type"
-          :options="typeOptions"
-          :title="t('admin.groups.columns.type')"
-          @update:model-value="
-            (type) => setParams({ type: type as GroupTypeFilter })
-          "
-        />
-      </div>
-    </AdminListToolbar>
+      placeholder="Name, owner, or ID"
+      :count="state === 'ready' ? plural(total, 'group') : undefined"
+      :filters="filters"
+      :sorting="sorting"
+      :sorting-options="SORTING_OPTIONS"
+      @change="setFilter"
+      @sort="setSorting"
+    />
 
-    <AdminDirectoryTable
+    <AdminDirectory
       :list="list"
       :columns="columns"
       :route-of="groupRoute"
-      :is-muted="(group) => !!group.bannedAt"
-      :count="t('admin.groups.count', { count: n(total) }, total)"
-      :empty-text="t('admin.groups.empty')"
-      :error-text="t('admin.groups.errors.load')"
+      empty-text="No Groups Found"
+      error-text="Couldn’t load the groups."
     >
-      <template #row="{ item: group }">
-        <td>
-          <div class="flex items-center gap-2 min-w-0">
-            <BaseAvatar
-              :name="group.name"
-              :picture="group.avatarUrl"
-              :size="6"
-            />
-            <RouterLink
-              :to="groupRoute(group)"
-              class="truncate group-hover:underline"
-              :title="group.name"
-              >{{ group.name }}</RouterLink
-            >
-            <span
-              v-if="group.bannedAt"
-              class="shrink-0 text-xs font-semibold text-danger"
-              >{{ t('admin.groups.status.banned') }}</span
-            >
-          </div>
-        </td>
-        <td class="whitespace-nowrap">
-          {{ t(`admin.groups.filters.${group.groupType}`) }}
+      <template #icon="{ item: group }">
+        <BaseAvatar
+          :name="group.name"
+          :picture="group.avatarUrl"
+          :size="isMobile ? 10 : 6"
+          class="shrink-0"
+          aria-hidden="true"
+        />
+      </template>
+      <template #name="{ item: group }">{{ group.name }}</template>
+      <template #mark="{ item: group }">
+        <AdminMark v-if="group.bannedAt" danger>Banned</AdminMark>
+      </template>
+      <template #summary="{ item: group }">
+        {{ plural(group.memberCount, 'member') }},
+        <!-- What was searched for may be its owner. -->
+        <template v-if="params.search"
+          >owned by {{ group.ownerEmail }}</template
+        >
+        <template v-else-if="params.sort === 'createdAt'"
+          >created {{ formatDate(group.createdAt) }}</template
+        >
+        <template v-else>{{ plural(group.itemCount, 'task') }}</template>
+      </template>
+      <template #cells="{ item: group }">
+        <td v-if="showsType" class="text-on-ghost-muted">
+          {{ GROUP_TYPE_LABELS[group.groupType] }}
         </td>
         <td class="truncate" :title="group.ownerEmail">
           <RouterLink
@@ -102,12 +135,11 @@ const groupRoute = (group: AdminGroup): RouteLocationRaw => ({
             >{{ group.ownerEmail }}</RouterLink
           >
         </td>
-        <td class="tabular-nums">{{ group.memberCount }}</td>
-        <td class="tabular-nums">{{ group.itemCount }}</td>
-        <td class="whitespace-nowrap type-secondary">
-          {{ fmtDate(group.createdAt) }}
-        </td>
+        <td data-numeric>{{ formatNumber(group.memberCount) }}</td>
+        <td data-numeric>{{ formatNumber(group.itemCount) }}</td>
+        <td data-numeric>{{ formatNumber(group.noteCount) }}</td>
+        <td class="text-on-ghost-muted">{{ formatDate(group.createdAt) }}</td>
       </template>
-    </AdminDirectoryTable>
+    </AdminDirectory>
   </div>
 </template>

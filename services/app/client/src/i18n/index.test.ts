@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import i18n, {
+  chosenLocale,
   initialLocaleReady,
   loadLocale,
+  showPageIn,
   SUPPORTED_LOCALES,
+  switchLocale,
 } from '@/i18n';
 
 describe('loadLocale', () => {
@@ -63,5 +66,27 @@ describe('loadLocale', () => {
         { locale: 'fr', plural: 2 },
       ),
     );
+  });
+});
+
+describe('showPageIn', () => {
+  it('overrules the chosen language until the page is left', async () => {
+    await Promise.all([loadLocale('en'), switchLocale('de')]);
+
+    showPageIn('en');
+    expect(i18n.global.locale.value).toBe('en');
+    expect(chosenLocale.value).toBe('de');
+
+    showPageIn(null);
+    expect(i18n.global.locale.value).toBe('de');
+  });
+
+  it('keeps a language chosen meanwhile for afterwards', async () => {
+    showPageIn('en');
+    await switchLocale('fr');
+    expect(i18n.global.locale.value).toBe('en');
+
+    showPageIn(null);
+    expect(i18n.global.locale.value).toBe('fr');
   });
 });

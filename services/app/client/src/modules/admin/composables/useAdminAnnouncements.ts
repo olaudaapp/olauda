@@ -1,36 +1,16 @@
-import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
 import { toastError } from '@/api/toastError';
-import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { AdminSystemAnnouncement } from '@/modules/admin/types';
 import {
   adminSystemAnnouncementsQuery,
-  invalidateSystemAnnouncements,
+  refreshSystemAnnouncements,
 } from '@/modules/admin/utils/adminQueries';
 
 export function useAdminAnnouncements() {
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
-  const { t } = useI18n();
-
-  const query = useQuery(adminSystemAnnouncementsQuery());
-  const announcements = computed(() => query.data.value ?? []);
-
-  useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t('admin.announcements.errors.load')),
-  );
-
-  const active = computed(() =>
-    announcements.value.filter((a) => a.status === 'active'),
-  );
-  // The next to go live comes first.
-  const scheduled = computed(() =>
-    announcements.value.filter((a) => a.status === 'scheduled').toReversed(),
-  );
 
   const deletion = useMutation({
     mutationFn: (id: string) =>
@@ -39,22 +19,22 @@ export function useAdminAnnouncements() {
           params: { path: { id } },
         }),
       ),
-    onSuccess: () => invalidateSystemAnnouncements(queryClient),
-    onError: (error) =>
-      toastError(error, t('admin.announcements.errors.delete')),
+    onSuccess: () => refreshSystemAnnouncements(queryClient),
+    onError: (error) => toastError(error, 'Couldn’t delete the announcement.'),
   });
 
-  async function remove(announcement: AdminSystemAnnouncement) {
+  async function remove({ id, status }: AdminSystemAnnouncement) {
     const confirmed = await confirmModal.ask({
-      title: t('announcements.confirm_delete.title'),
-      content: t(
-        `admin.announcements.confirm_delete.description_${announcement.status}`,
-      ),
-      submitText: t('common.actions.delete'),
+      title: 'Delete Announcement?',
+      content:
+        status === 'active'
+          ? 'The announcement disappears for every user right away.'
+          : 'The announcement isn’t published.',
+      submitText: 'Delete',
       danger: true,
     });
-    if (confirmed) deletion.mutate(announcement.id);
+    if (confirmed) deletion.mutate(id);
   }
 
-  return { active, scheduled, loading: query.isPending, remove };
+  return { query: useQuery(adminSystemAnnouncementsQuery()), remove };
 }

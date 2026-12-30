@@ -1,10 +1,7 @@
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
 import { toastError } from '@/api/toastError';
-import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { AccessControlSwitch } from '@/modules/admin/types';
 import {
@@ -13,22 +10,13 @@ import {
 } from '@/modules/admin/utils/adminQueries';
 
 /**
- * The switches that pause sign-ups or shut the platform down. A
- * switch only moves once the server saved it, so the overview never shows a
- * state that is not in effect.
+ * The switches that pause sign-ups or shut the platform down. A switch only
+ * moves once the server saved it, so the page never shows a state that is not
+ * in effect.
  */
 export function useAccessControls() {
-  const { t } = useI18n();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
-
-  const query = useQuery(accessControlsQuery());
-  const controls = computed(() => query.data.value ?? null);
-  const loading = computed(() => query.isFetching.value && !controls.value);
-
-  useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t('admin.access.errors.load')),
-  );
 
   const save = useMutation({
     mutationFn: ({ name, on }: { name: AccessControlSwitch; on: boolean }) =>
@@ -36,22 +24,19 @@ export function useAccessControls() {
     onSuccess: (saved) => {
       queryClient.setQueryData(adminKeys.accessControls(), saved);
     },
-    onError: (error) => toastError(error, t('admin.access.errors.save')),
+    onError: (error) => toastError(error, 'Couldn’t save the change.'),
   });
-
-  const saving = computed<AccessControlSwitch | null>(() =>
-    save.isPending.value ? (save.variables.value?.name ?? null) : null,
-  );
 
   /** Shutdown locks everyone else out at once, so turning it on asks first. */
   async function setSwitch(name: AccessControlSwitch, on: boolean) {
-    if (saving.value) return;
+    if (save.isPending.value) return;
 
     if (name === 'shutdown' && on) {
       const confirmed = await confirmModal.ask({
-        title: t('admin.access.confirm_shutdown.title'),
-        content: t('admin.access.confirm_shutdown.description'),
-        submitText: t('common.actions.turn_on'),
+        title: 'Turn On Shutdown?',
+        content:
+          'Everyone except superadmins loses access to Olauda right away and can neither sign in nor sign up.',
+        submitText: 'Turn On',
         danger: true,
       });
       if (!confirmed) return;
@@ -60,9 +45,9 @@ export function useAccessControls() {
     save.mutate({ name, on });
   }
 
-  function load() {
-    void query.refetch();
-  }
-
-  return { controls, loading, saving, load, setSwitch };
+  return {
+    query: useQuery(accessControlsQuery()),
+    saving: computed(() => save.isPending.value),
+    setSwitch,
+  };
 }

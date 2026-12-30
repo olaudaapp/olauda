@@ -1,8 +1,6 @@
-<script setup lang="ts">
-import { computed, reactive, ref, watch, type Component } from 'vue';
-import { useEventListener } from '@vueuse/core';
+<script lang="ts">
+import type { Component } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
-import AppSidebarRow from './AppSidebarRow.vue';
 
 /** A page the sidebar leads to. */
 export interface SidebarEntry {
@@ -11,9 +9,15 @@ export interface SidebarEntry {
   icon: Component;
   to: RouteLocationRaw;
 }
+</script>
+
+<script setup lang="ts" generic="Entry extends SidebarEntry">
+import { computed, reactive, ref, watch } from 'vue';
+import { useEventListener } from '@vueuse/core';
+import AppSidebarRow from './AppSidebarRow.vue';
 
 const props = defineProps<{
-  entries: SidebarEntry[];
+  entries: Entry[];
   activeId: string | null;
   /** Another list holds the selection, so this one gives it up at once. */
   selectionElsewhere: boolean;
@@ -23,7 +27,7 @@ const props = defineProps<{
 
 defineSlots<{
   /** At the end of a row. */
-  trailing?(props: { entry: SidebarEntry }): unknown;
+  trailing?(props: { entry: Entry }): unknown;
 }>();
 
 const activeIndex = computed(() =>

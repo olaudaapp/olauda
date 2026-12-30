@@ -168,18 +168,24 @@ export async function checkStack(config) {
         '/admin/server-metrics?range=24h',
       );
       expect(
-        metrics.cpu.some(({ value }) => value > 0),
-        'No CPU load',
+        metrics.load?.cpu.some(({ value }) => value > 0 && value <= 100),
+        `No CPU load: ${metrics.loadError}`,
       );
+      expect(metrics.disk?.usedBytes < metrics.disk?.totalBytes, 'No disk');
       expect(
         metrics.memory.filter(({ value }) => value).length > 200,
         'Gaps in the memory chart',
       );
       const emails = await api(admin, 'GET', '/admin/emails/activity');
       expect(emails.days.length === 28, 'Not 28 days of emails');
-      await api(admin, 'GET', '/admin/emails/quota');
+      const quota = await api(admin, 'GET', '/admin/emails/quota');
+      expect(quota.daily?.limit > 0, 'No daily email limit');
       const databases = await api(admin, 'GET', '/admin/database');
       expect(databases.app.slowQueries, 'pg_stat_statements is missing');
+      expect(
+        databases.auth.slowQueries?.every(({ totalMs }) => totalMs >= 0),
+        'No total time of the slow queries',
+      );
       expect(
         databases.app.backups?.length || databases.app.latestBackup,
         'No backup',
@@ -192,6 +198,103 @@ export async function checkStack(config) {
       );
     },
   );
+  await check('superadmin pages: users, groups, reports, events', async () => {
+    const stats = await api(admin, 'GET', '/admin/stats');
+    expect(
+      stats.reportCount === 6 && stats.oldestReportAt,
+      `Open cases: ${stats.reportCount}`,
+    );
+    const { items: reports } = await api(
+      admin,
+      'GET',
+      '/admin/reports?status=open',
+    );
+    const contested = reports.filter(
+      ({ itemTitle }) => itemTitle === 'referate weimarer republik',
+    );
+    expect(contested.length === 3, `Reported by ${contested.length}`);
+    expect(contested[0].authorUpheldCount === 1, 'No upheld report before');
+    expect(
+      reports.some(({ automatic }) => automatic) &&
+        reports.some(({ contentDeleted }) => contentDeleted) &&
+        reports.some(({ reporterDismissedCount }) => reporterDismissedCount),
+      'A kind of report is missing',
+    );
+
+    const { items: found } = await api(
+      admin,
+      'GET',
+      `/admin/users?search=${encodeURIComponent('Jonas Brandt')}`,
+    );
+    expect(found[0]?.groupCount === 4, JSON.stringify(found));
+    expect(found[0].lastActiveAt, 'Never active');
+    const jonasDetails = await api(admin, 'GET', `/admin/users/${found[0].id}`);
+    expect(
+      jonasDetails.signIn.hasPassword && jonasDetails.lastLoginAt,
+      JSON.stringify(jonasDetails),
+    );
+
+    const { items: groups } = await api(
+      admin,
+      'GET',
+      '/admin/groups?status=banned',
+    );
+    expect(groups.length === 1 && groups[0].bannedAt, JSON.stringify(groups));
+    const members = await api(
+      admin,
+      'GET',
+      `/admin/groups/${tenth.id}/members`,
+    );
+    expect(
+      members[0].role === 'owner' && members.some(({ muted }) => muted),
+      JSON.stringify(members.slice(0, 3)),
+    );
+
+    const anomalies = await api(
+      admin,
+      'GET',
+      '/admin/security/anomalies?range=24h',
+    );
+    const open = anomalies.networks.find(({ blocked }) => !blocked);
+    expect(
+      open?.successes === 2 && open.lastAttemptAt,
+      JSON.stringify(anomalies.networks),
+    );
+    const locked = anomalies.accounts.find(({ lockouts }) => lockouts);
+    expect(locked?.lastAttemptAt, JSON.stringify(anomalies.accounts));
+    const signIns = await Promise.all(
+      anomalies.accounts.map(({ userId }) =>
+        api(admin, 'GET', `/admin/users/${userId}`),
+      ),
+    );
+    expect(
+      signIns.some(({ signIn }) => signIn.lockedUntil),
+      'No account is locked',
+    );
+    const { items: events } = await api(
+      admin,
+      'GET',
+      `/admin/events?ip=${encodeURIComponent('80.152.33.0/24')}`,
+    );
+    expect(
+      events.length &&
+        events.every(({ ipAddress }) => ipAddress === '80.152.33.21'),
+      `By network: ${events.length}`,
+    );
+  });
+  await check('signing a member out everywhere', async () => {
+    const ben = await signIn('ben');
+    const { items } = await api(admin, 'GET', '/admin/users?search=Ben💀');
+    await api(admin, 'DELETE', `/admin/users/${items[0].id}/sessions`);
+    const me = await api(ben, 'GET', '/auth/me');
+    expect(me === null, `Still signed in: ${JSON.stringify(me)}`);
+    const left = await api(
+      admin,
+      'GET',
+      `/admin/users/${items[0].id}/sessions`,
+    );
+    expect(left.length === 0, `${left.length} sessions left`);
+  });
   await check('uploaded and seeded files load', async () => {
     const items = await api(jonas, 'GET', `/groups/${tenth.id}/items`);
     const urls =
@@ -1184,7 +1287,11 @@ export async function checkStack(config) {
   ]) {
     await check(`${id} ${mode} shows as ${code}`, () =>
       withMode(id, mode, async () => {
-        const found = await errorOf(admin, path);
+        // Without Hetzner the rest of the server metrics still arrives.
+        const found =
+          id === 'hetzner'
+            ? (await api(admin, 'GET', path)).loadError
+            : await errorOf(admin, path);
         expect(found === code, `Got ${found}`);
       }),
     );

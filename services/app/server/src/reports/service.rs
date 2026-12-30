@@ -460,7 +460,7 @@ impl ReportsService {
     pub async fn list(
         &self,
         status: ReportStatus,
-        source: ReportSource,
+        source: Option<ReportSource>,
     ) -> AppResult<ReportPageDto> {
         let mut conn = self.db.acquire().await?;
         let rows = sqlx::query!(
@@ -476,6 +476,16 @@ impl ReportsService {
                               WHERE ur.user_id = r.author_id AND ur.tenant_id IS NULL
                                 AND ur.role_id = $3) AS "author_superadmin!",
                       g.name AS "group_name?",
+                      (SELECT count(DISTINCT (o.report_type, o.details->>'itemId'))
+                       FROM reports o
+                       WHERE o.author_id = r.author_id AND o.status = 'upheld'
+                         AND (o.report_type, o.details->>'itemId')
+                             IS DISTINCT FROM (r.report_type, r.details->>'itemId')
+                      ) AS "author_upheld_count!",
+                      (SELECT count(*) FROM reports o
+                       WHERE o.reporter_id = r.reporter_id AND o.status = 'dismissed'
+                         AND o.id <> r.id
+                      ) AS "reporter_dismissed_count!",
                       r.details AS "task: Json<ReportedTaskDto>",
                       CASE r.report_type
                           WHEN 'note' THEN NOT EXISTS (
@@ -501,12 +511,12 @@ impl ReportsService {
                LEFT JOIN users d ON d.id = r.decided_by
                LEFT JOIN users a ON a.id = r.author_id
                LEFT JOIN groups g ON g.id = (r.details->>'itemTenantId')::uuid
-               WHERE r.status = $1 AND r.automatic = $2
+               WHERE r.status = $1 AND ($2::boolean IS NULL OR r.automatic = $2)
                ORDER BY (CASE WHEN r.status = 'open' THEN r.reported_at END) ASC,
                         r.decided_at DESC, r.id
                LIMIT $4"#,
             status as ReportStatus,
-            source == ReportSource::Automatic,
+            source.map(|source| source == ReportSource::Automatic),
             Role::Superadmin.db_id_i32(),
             PAGE_SIZE
         )
@@ -559,6 +569,8 @@ impl ReportsService {
                     r.author_superadmin,
                 ),
                 group_name: r.group_name,
+                author_upheld_count: r.author_upheld_count,
+                reporter_dismissed_count: r.reporter_dismissed_count,
                 task: r.task.0,
                 content_deleted: r.content_deleted,
             })
@@ -588,11 +600,11 @@ impl ReportsService {
                     .ok_or_else(|| AppError::bad_request("The author is unknown."))?;
                 // The ban ends the author's sessions at the authorization
                 // server, so it is committed on its own; a report left open
-                // by a failure after it is upheld on the next attempt.
+                // by a failure after it is decided on the next attempt.
                 SuperAdminService::from_state(state)
                     .ban_user(author, admin_id, client)
                     .await?;
-                self.uphold(report_id, admin_id, client, action).await
+                self.delete_content(report_id, admin_id, client).await
             }
         }
     }
@@ -641,45 +653,17 @@ impl ReportsService {
         let deleted = content::delete(&mut tx, reported.report_type, reported.content_id).await?;
         let decided = Self::settle(&mut tx, &reported, ReportStatus::Upheld, admin_id).await?;
 
-        // Content that was already gone only has its reports upheld.
-        let mut notices = match deleted {
-            Some(notices) => {
-                SecurityEvent::new(SecurityEventKind::AdminContentDeleted)
-                    .user_if_known(reported.author_id)
-                    .actor(admin_id)
-                    .client(client)
-                    .metadata(json!({
-                        "reportIds": decided,
-                        "type": reported.report_type,
-                        "contentId": reported.content_id,
-                    }))
-                    .record(&mut *tx)
-                    .await?;
-                notices
-            }
-            None => Vec::new(),
+        // Content that was already gone only has its reports upheld, which
+        // is logged too while there were open ones.
+        let (event, mut notices) = match deleted {
+            Some(notices) => (Some(SecurityEventKind::AdminContentDeleted), notices),
+            None => (
+                (!decided.is_empty()).then_some(SecurityEventKind::AdminReportUpheld),
+                Vec::new(),
+            ),
         };
-        notices.push(Notice::admin(AdminTopic::Reports));
-        publish(&mut *tx, notices).await?;
-        tx.commit().await?;
-        self.asset_sweep.wake();
-
-        Ok(())
-    }
-
-    async fn uphold(
-        &self,
-        report_id: Uuid,
-        admin_id: Uuid,
-        client: &ClientInfo,
-        action: ReportAction,
-    ) -> AppResult<()> {
-        let mut tx = self.db.begin().await?;
-        let reported = Self::load(&mut tx, report_id).await?;
-        let decided = Self::settle(&mut tx, &reported, ReportStatus::Upheld, admin_id).await?;
-
-        if !decided.is_empty() {
-            SecurityEvent::new(SecurityEventKind::AdminReportUpheld)
+        if let Some(event) = event {
+            SecurityEvent::new(event)
                 .user_if_known(reported.author_id)
                 .actor(admin_id)
                 .client(client)
@@ -687,13 +671,12 @@ impl ReportsService {
                     "reportIds": decided,
                     "type": reported.report_type,
                     "contentId": reported.content_id,
-                    "action": action,
                 }))
                 .record(&mut *tx)
                 .await?;
         }
-
-        publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
+        notices.push(Notice::admin(AdminTopic::Reports));
+        publish(&mut *tx, notices).await?;
         tx.commit().await?;
         self.asset_sweep.wake();
 

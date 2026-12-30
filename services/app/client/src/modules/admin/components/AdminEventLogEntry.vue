@@ -1,144 +1,188 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { Shield } from '@lucide/vue';
+import { RouterLink, useRoute, type RouteLocationRaw } from 'vue-router';
+import { ChevronDown } from '@lucide/vue';
+import { useIsMobileViewport } from '@/common/composables/useViewport';
 import type { EventLogEntry } from '@/modules/admin/types';
-import { useLogFormat } from '@/modules/admin/composables/useLogFormat';
-import AdminEventLogFields from './AdminEventLogFields.vue';
-
-export type EventLogPivot = 'type' | 'ip' | 'groupId';
+import { formatTime } from '@/modules/admin/utils/format';
+import {
+  deviceName,
+  eventLabel,
+  logFields,
+  logSummary,
+} from '@/modules/admin/utils/logFormat';
+import AdminEventLogDetails from './AdminEventLogDetails.vue';
+import AdminTime from './AdminTime.vue';
 
 const props = defineProps<{
   entry: EventLogEntry;
-  /** The account the log is scoped to, which every entry concerns. */
+  /** The account the list is about, which its entries need not name again. */
   scopedUserId?: string;
+  /** The same for a group. */
+  scopedGroupId?: string;
+  /** Says how long ago it was, where no heading names the day. */
+  dated?: boolean;
 }>();
 
-const emit = defineEmits<{
-  (e: 'pivot', key: EventLogPivot, value: string): void;
-}>();
+const open = defineModel<boolean>('open', { default: false });
 
-const { t } = useI18n();
-const { eventLabel, fields, deviceName, time } = useLogFormat();
+const route = useRoute();
 
-interface Account {
-  role: 'user' | 'actor';
-  id: string;
-  /** Gone once the account was deleted; the id outlives it. */
-  email: string | null;
-}
+const isMobile = useIsMobileViewport();
+/**
+ * On a phone, touching a row only unfolds it: its links would be too close to
+ * each other to hit, and the details have them all.
+ */
+const nameTag = computed(() => (isMobile.value ? 'span' : RouterLink));
+const nameRoute = (to: RouteLocationRaw) => (isMobile.value ? undefined : to);
 
-/** The accounts worth naming: neither the scoped one nor the same one twice. */
-const accounts = computed(() => {
-  const { userId, userEmail, actorId, actorEmail } = props.entry;
-  const result: Account[] = [];
-  if (userId && userId !== props.scopedUserId) {
-    result.push({ role: 'user', id: userId, email: userEmail ?? null });
-  }
-  if (actorId && actorId !== userId && actorId !== props.scopedUserId) {
-    result.push({ role: 'actor', id: actorId, email: actorEmail ?? null });
-  }
-  return result;
+/** Narrows the log down further, or opens it narrowed down from elsewhere. */
+const narrowed = (key: string, value: string): RouteLocationRaw => ({
+  name: 'admin-log',
+  query: { ...(route.name === 'admin-log' && route.query), [key]: value },
 });
 
-function pivot(key: EventLogPivot) {
-  const { type, ipAddress, groupId } = props.entry;
-  const value = { type, ip: ipAddress, groupId }[key];
-  if (value) emit('pivot', key, value);
-}
-
-const label = computed(() => eventLabel(props.entry.source, props.entry.type));
-const details = computed(() => fields(props.entry.metadata));
-const device = computed(() =>
-  props.entry.userAgent
-    ? { name: deviceName(props.entry.userAgent), raw: props.entry.userAgent }
-    : null,
+const fields = computed(() =>
+  logFields(props.entry.metadata).filter(
+    // The group is named by the entry itself while it exists.
+    ({ key }) => key !== 'groupName' || !props.entry.groupName,
+  ),
 );
+
+/** Whom it is about, and who did it to them. */
+const account = computed(() => {
+  const { userId, userEmail } = props.entry;
+  return userId && userId !== props.scopedUserId
+    ? { id: userId, email: userEmail }
+    : null;
+});
+const actor = computed(() => {
+  const { userId, actorId, actorEmail } = props.entry;
+  return actorId && actorId !== userId && actorId !== props.scopedUserId
+    ? { id: actorId, email: actorEmail }
+    : null;
+});
+
+const summary = computed(() => {
+  const { groupId, groupName, userAgent } = props.entry;
+  const parts = logSummary(fields.value);
+  if (groupName && groupId !== props.scopedGroupId) parts.push(groupName);
+  // Which device it was done on matters for what an account did itself.
+  if (!parts.length && userAgent && !actor.value) {
+    parts.push(deviceName(userAgent));
+  }
+  return parts.join(', ');
+});
+
+/** The whole row opens, apart from its links and from selecting a text. */
+function onRowClick(event: MouseEvent) {
+  if (event.target instanceof Element && event.target.closest('a, button')) {
+    return;
+  }
+  if (window.getSelection()?.toString()) return;
+  open.value = !open.value;
+}
 </script>
 
 <template>
-  <div class="flex items-baseline justify-between gap-3">
-    <span class="flex items-center gap-1 min-w-0 break-words">
-      <Shield
-        v-if="entry.source === 'security'"
-        :size="20"
-        class="text-on-ghost-muted"
-        :aria-label="t('admin.log.sources.security')"
-      />
-      <button
-        type="button"
-        class="font-semibold text-left hover:underline"
-        :title="t('admin.log.entry.filter_type')"
-        @click="pivot('type')"
-      >
-        {{ label }}
-      </button>
-      <span
-        v-if="entry.outcome === 'failure'"
-        class="text-xs font-semibold text-danger"
-      >
-        {{ t('admin.log.outcomes.failure') }}
-      </span>
-    </span>
-    <time
-      :datetime="entry.createdAt"
-      class="shrink-0 type-caption tabular-nums"
-      >{{ time(entry.createdAt) }}</time
+  <div class="-mx-4 md:-mx-3 md:rounded-xl" :class="{ 'bg-ghost-hover': open }">
+    <div
+      class="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 px-4 py-2 text-sm hover-fill md:min-h-9 md:grid-cols-[var(--time-width)_minmax(0,12rem)_minmax(0,1fr)_minmax(0,1fr)_auto] md:gap-x-4 md:rounded-xl md:px-3 md:py-1.5 lg:grid-cols-[var(--time-width)_minmax(0,12rem)_minmax(0,1fr)_minmax(0,1fr)_6.75rem_auto]"
+      :style="{ '--time-width': dated ? '6.5rem' : '2.75rem' }"
+      @click="onRowClick"
     >
-  </div>
+      <span class="text-on-ghost-muted tabular-nums max-md:order-2">
+        <AdminTime v-if="dated" :at="entry.createdAt" />
+        <time v-else :datetime="entry.createdAt">{{
+          formatTime(entry.createdAt)
+        }}</time>
+      </span>
 
-  <AdminEventLogFields :fields="details">
-    <template v-for="account in accounts" :key="account.role">
-      <dt class="text-on-ghost-muted">
-        {{ t(`admin.log.entry.${account.role}`) }}
-      </dt>
-      <dd class="min-w-0 break-words">
-        <RouterLink
-          v-if="account.email"
-          :to="{ name: 'admin-user', params: { userId: account.id } }"
-          class="hover:underline"
-          >{{ account.email }}</RouterLink
+      <span class="flex min-w-0 items-baseline gap-2 max-md:order-1">
+        <component
+          :is="nameTag"
+          :to="nameRoute(narrowed('type', entry.type))"
+          class="font-medium max-md:text-base/5 max-md:font-semibold md:truncate md:hover:underline"
+          title="Only entries of this kind"
+          >{{ eventLabel(entry.type) }}</component
         >
-        <span v-else class="flex flex-wrap items-baseline gap-x-2">
-          <span class="text-on-ghost-muted">
-            {{ t('admin.log.entry.deleted_account') }}
-          </span>
-          <span class="font-mono text-xs select-all break-all">
-            {{ account.id }}
+        <span
+          v-if="entry.outcome === 'failure'"
+          class="shrink-0 text-xs font-semibold text-danger"
+          >Failed</span
+        >
+      </span>
+
+      <!-- Two columns, or one line after the other on a phone. -->
+      <span
+        class="max-md:order-4 max-md:col-span-3 max-md:flex max-md:min-w-0 max-md:gap-2 md:contents"
+      >
+        <span
+          class="flex min-w-0 gap-1.5"
+          :class="[
+            { 'max-md:hidden': !account && !actor },
+            { 'max-md:max-w-2/3 max-md:shrink-0': summary },
+          ]"
+        >
+          <component
+            :is="nameTag"
+            v-if="account"
+            :to="
+              nameRoute({ name: 'admin-user', params: { userId: account.id } })
+            "
+            class="truncate md:hover:underline"
+            >{{ account.email ?? 'Deleted account' }}</component
+          >
+          <span v-if="actor" class="flex min-w-0 gap-1.5">
+            <span class="text-on-ghost-muted">by</span>
+            <component
+              :is="nameTag"
+              :to="
+                nameRoute({ name: 'admin-user', params: { userId: actor.id } })
+              "
+              class="truncate md:hover:underline"
+              >{{ actor.email ?? 'a deleted account' }}</component
+            >
           </span>
         </span>
-      </dd>
-    </template>
-    <template v-if="entry.groupId">
-      <dt class="text-on-ghost-muted">{{ t('admin.log.entry.group') }}</dt>
-      <dd class="min-w-0">
-        <button
-          type="button"
-          class="text-left break-words hover:underline"
-          :class="{ 'font-mono text-xs/5': !entry.groupName }"
-          :title="t('admin.log.entry.filter_group')"
-          @click="pivot('groupId')"
+
+        <span class="min-w-0 truncate text-on-ghost-muted" :title="summary">{{
+          summary
+        }}</span>
+      </span>
+
+      <span class="truncate font-mono type-caption max-lg:hidden">
+        <RouterLink
+          v-if="entry.ipAddress"
+          :to="narrowed('ip', entry.ipAddress)"
+          class="hover:text-on-ghost hover:underline"
+          :title="`Only entries from ${entry.ipAddress}`"
+          >{{ entry.ipAddress }}</RouterLink
         >
-          {{ entry.groupName ?? entry.groupId }}
-        </button>
-      </dd>
-    </template>
-    <template v-if="entry.ipAddress">
-      <dt class="text-on-ghost-muted">{{ t('admin.log.entry.ip') }}</dt>
-      <dd>
-        <button
-          type="button"
-          class="font-mono text-xs/5 hover:underline"
-          :title="t('admin.log.entry.filter_ip')"
-          @click="pivot('ip')"
-        >
-          {{ entry.ipAddress }}
-        </button>
-      </dd>
-    </template>
-    <template v-if="device">
-      <dt class="text-on-ghost-muted">{{ t('admin.log.entry.device') }}</dt>
-      <dd class="break-words" :title="device.raw">{{ device.name }}</dd>
-    </template>
-  </AdminEventLogFields>
+      </span>
+
+      <button
+        type="button"
+        class="relative touch-target rounded-full text-on-ghost-muted max-md:order-3"
+        :aria-label="`Details of ${eventLabel(entry.type)}, ${formatTime(entry.createdAt)}`"
+        :aria-expanded="open"
+        @click="open = !open"
+      >
+        <ChevronDown
+          :size="16"
+          aria-hidden="true"
+          class="transition-[rotate] duration-200 ease-in-out"
+          :class="{ 'rotate-180': open }"
+        />
+      </button>
+    </div>
+
+    <AdminEventLogDetails
+      v-if="open"
+      class="px-4 pt-1 pb-4 md:px-3 md:pb-3"
+      :entry="entry"
+      :fields="fields"
+      :narrowed="narrowed"
+    />
+  </div>
 </template>

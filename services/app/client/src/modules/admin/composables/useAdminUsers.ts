@@ -1,4 +1,3 @@
-import { useI18n } from 'vue-i18n';
 import { apiErrorMessage } from '@/api/errors';
 import type {
   SortOrder,
@@ -9,7 +8,7 @@ import type {
 import { adminKeys, fetchAdminUsers } from '@/modules/admin/utils/adminQueries';
 import { useServerPagedList } from './useServerPagedList';
 
-export const USER_STATUS_FILTERS = [
+const USER_STATUS_FILTERS = [
   'all',
   'active',
   'banned',
@@ -18,13 +17,11 @@ export const USER_STATUS_FILTERS = [
 
 const USER_SORTS = [
   'createdAt',
-  'lastLoginAt',
+  'lastActiveAt',
   'email',
 ] as const satisfies readonly UserSort[];
 
 export function useAdminUsers() {
-  const { t } = useI18n();
-
   return useServerPagedList<
     {
       search: string;
@@ -44,6 +41,6 @@ export function useAdminUsers() {
     },
     ascendingSorts: ['email'],
     loadErrorMessage: (error) =>
-      apiErrorMessage(error, t('admin.users.errors.load')),
+      apiErrorMessage(error, 'Couldn’t load the users.'),
   });
 }

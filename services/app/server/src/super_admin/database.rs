@@ -1,5 +1,5 @@
 //! A database as the superadmins' database page shows it: size and growth,
-//! connections, the slowest queries and the latest backup. The API reads its
+//! connections, the most expensive queries and the latest backup. The API reads its
 //! own; the authorization server has a copy for its database and sends what
 //! it reads through the service API.
 
@@ -14,9 +14,9 @@ use crate::{
 use sqlx::{PgConnection, PgPool};
 
 /// The tables the page lists: the few that decide the size.
-const TOP_TABLES: i64 = 5;
+const TOP_TABLES: i64 = 8;
 /// The queries the page lists: the few worth a look.
-const TOP_QUERIES: i64 = 5;
+const TOP_QUERIES: i64 = 8;
 /// Queries run fewer times than this say little about their speed.
 const MIN_CALLS: i64 = 5;
 
@@ -130,14 +130,15 @@ async fn slow_queries(conn: &mut PgConnection) -> AppResult<Vec<SlowQueryDto>> {
         SELECT
             left(regexp_replace(query, '\s+', ' ', 'g'), 2000) AS "query!",
             calls AS "calls!",
-            mean_exec_time AS "mean_ms!"
+            mean_exec_time AS "mean_ms!",
+            total_exec_time AS "total_ms!"
         FROM pg_stat_statements
         WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
           AND toplevel
           AND calls >= $1
           -- Transaction control and settings are fast; only their count is high.
           AND query !~* '^\s*(begin|commit|rollback|savepoint|release|set|show|reset|discard|deallocate)\M'
-        ORDER BY mean_exec_time DESC
+        ORDER BY total_exec_time DESC
         LIMIT $2
         "#,
         MIN_CALLS,

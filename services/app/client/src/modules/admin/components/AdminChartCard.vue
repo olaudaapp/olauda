@@ -7,12 +7,14 @@ defineProps<{
 </script>
 
 <template>
-  <figure class="bg-ghost-hover rounded-xl py-2.5 px-4">
-    <figcaption class="flex flex-wrap justify-between gap-x-2 mb-4">
-      <div class="text-base font-medium">{{ title }}</div>
-      <h3 v-if="summary" class="text-base tabular-nums">
-        {{ summary }}
-      </h3>
+  <figure class="min-w-0 rounded-xl bg-ghost-hover px-4 py-3">
+    <figcaption
+      class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3"
+    >
+      <span class="font-medium">{{ title }}</span>
+      <span v-if="summary" class="type-secondary tabular-nums">{{
+        summary
+      }}</span>
     </figcaption>
 
     <slot />

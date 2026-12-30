@@ -8,7 +8,6 @@ use crate::{
 use axum::{
     Json,
     extract::{Path, State},
-    http::StatusCode,
 };
 use uuid::Uuid;
 
@@ -49,13 +48,14 @@ pub async fn block_network(
     path = "/network-blocks/{id}",
     tag = "internal",
     params(("id" = Uuid, Path)),
-    responses((status = 204)),
+    responses((status = 200, body = NetworkBlockDto)),
 )]
 pub async fn unblock_network(
     State(state): State<AppState>,
     _: ServiceCaller,
     Path(id): Path<Uuid>,
-) -> AppResult<StatusCode> {
-    NetworkBlockService::from_state(&state).unblock(id).await?;
-    Ok(StatusCode::NO_CONTENT)
+) -> AppResult<Json<NetworkBlockDto>> {
+    Ok(Json(
+        NetworkBlockService::from_state(&state).unblock(id).await?,
+    ))
 }

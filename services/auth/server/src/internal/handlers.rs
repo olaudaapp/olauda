@@ -9,10 +9,9 @@ use crate::{
     },
     error::AppResult,
     internal::dto::{
-        AccessControlsDto, AccountIdsDto, AccountLanguageDto, AccountProfileDto,
-        AccountSecurityStatsDto, AccountSummaryDto, CredentialsExport, DatabaseStatsDto,
-        JobBacklogDto, SecurityAnomaliesDto, SecurityEventPageDto, SecurityEventSearchDto,
-        SignInDayDto,
+        AccessControlsDto, AccountLanguageDto, AccountProfileDto, AccountSecurityStatsDto,
+        AccountSignInDto, CredentialsExport, DatabaseStatsDto, JobBacklogDto, SecurityAnomaliesDto,
+        SecurityEventPageDto, SecurityEventSearchDto, SignInDayDto,
     },
     state::AppState,
 };
@@ -206,6 +205,27 @@ pub async fn list_account_sessions(
     ))
 }
 
+/// Ends every session and browser sign-in of the account, AI assistants
+/// included, without suspending it.
+#[utoipa::path(
+    delete,
+    path = "/accounts/{user_id}/sessions",
+    tag = "internal",
+    params(AccountPath),
+    responses((status = 204)),
+)]
+pub async fn end_account_sessions(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountPath>,
+) -> AppResult<StatusCode> {
+    InternalService::from_state(&state)
+        .end_sessions(path.user_id)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
 #[utoipa::path(
     delete,
     path = "/accounts/{user_id}/sessions/{family_id}",
@@ -225,22 +245,22 @@ pub async fn end_account_session(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// A POST, so a page of ids fits whatever its size.
+/// How the account signs in, for support.
 #[utoipa::path(
-    post,
-    path = "/accounts/summaries",
+    get,
+    path = "/accounts/{user_id}/sign-in",
     tag = "internal",
-    request_body = AccountIdsDto,
-    responses((status = 200, body = Vec<AccountSummaryDto>)),
+    params(AccountPath),
+    responses((status = 200, body = AccountSignInDto)),
 )]
-pub async fn summarize_accounts(
+pub async fn get_account_sign_in(
     State(state): State<AppState>,
     _: ServiceCaller,
-    Json(dto): Json<AccountIdsDto>,
-) -> AppResult<Json<Vec<AccountSummaryDto>>> {
+    Path(path): Path<AccountPath>,
+) -> AppResult<Json<AccountSignInDto>> {
     Ok(Json(
         InternalService::from_state(&state)
-            .summaries(&dto.ids)
+            .sign_in_methods(path.user_id)
             .await?,
     ))
 }

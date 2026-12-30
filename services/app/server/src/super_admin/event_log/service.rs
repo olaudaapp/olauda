@@ -176,7 +176,7 @@ impl EventLogService {
                  AND ($3::text IS NULL OR split_part(l.type, ':', 1) = $3)
                  AND ($4::text IS NULL OR l.type = $4)
                  AND ($5::text IS NULL OR l.outcome = $5)
-                 AND ($6::inet IS NULL OR l.ip_address = $6)
+                 AND ($6::inet IS NULL OR l.ip_address <<= $6)
                  AND ($7::uuid IS NULL OR l.group_id = $7)
                  AND ($8::timestamptz IS NULL OR l.created_at >= $8)
                  AND ($9::timestamptz IS NULL OR l.created_at < $9)
@@ -232,7 +232,7 @@ impl EventLogService {
                  AND ($3::text IS NULL OR split_part(l.type, ':', 1) = $3)
                  AND ($4::text IS NULL OR l.type = $4)
                  AND ($5::text IS NULL OR l.outcome = $5)
-                 AND ($6::inet IS NULL OR l.ip_address = $6)
+                 AND ($6::inet IS NULL OR l.ip_address <<= $6)
                  AND ($7::uuid IS NULL OR l.group_id = $7)
                  AND ($8::timestamptz IS NULL OR l.created_at >= $8)
                  AND ($9::timestamptz IS NULL OR l.created_at < $9)
@@ -274,7 +274,7 @@ impl EventLogService {
                  AND ($3::text IS NULL OR split_part(l.type, ':', 1) = $3)
                  AND ($4::text IS NULL OR l.type = $4)
                  AND ($5::text IS NULL OR l.outcome = $5)
-                 AND ($6::inet IS NULL OR l.ip_address = $6)
+                 AND ($6::inet IS NULL OR l.ip_address <<= $6)
                  AND ($7::uuid IS NULL OR l.group_id = $7)
                  AND ($8::timestamptz IS NULL OR l.created_at >= $8)
                  AND ($9::timestamptz IS NULL OR l.created_at < $9)
@@ -371,7 +371,7 @@ impl<'a> From<&'a EventLogQuery> for Filters<'a> {
             category: query.category(),
             event_type: query.event_type(),
             outcome: query.outcome.map(Outcome::as_str),
-            ip: query.ip.map(IpNetwork::from),
+            ip: query.ip,
             group_id: query.group_id,
             from: query.from,
             to: query.to,

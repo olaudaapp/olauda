@@ -236,6 +236,26 @@ pub async fn get_admin_group(
     Ok(Json(SuperAdminService::from_state(&s).get_group(id).await?))
 }
 
+/// The owner first, then admins, moderators and members, each by name.
+#[utoipa::path(
+    get,
+    path = "/admin/groups/{id}/members",
+    tag = "admin",
+    params(("id" = Uuid, Path)),
+    responses((status = 200, body = Vec<AdminMemberDto>)),
+)]
+pub async fn get_group_members(
+    State(s): State<AppState>,
+    SuperAdmin(admin): SuperAdmin,
+    Path(id): Path<Uuid>,
+) -> AppResult<Json<Vec<AdminMemberDto>>> {
+    Ok(Json(
+        SuperAdminService::from_state(&s)
+            .get_group_members(id, admin.user_id)
+            .await?,
+    ))
+}
+
 /// Only superadmins can open a banned group; its invites admit nobody.
 #[utoipa::path(
     post,
@@ -319,13 +339,13 @@ pub async fn list_admin_users(
     path = "/admin/users/{id}",
     tag = "admin",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = AdminUserDto)),
+    responses((status = 200, body = AdminUserDetailsDto)),
 )]
 pub async fn get_admin_user(
     State(s): State<AppState>,
     _: SuperAdmin,
     Path(id): Path<Uuid>,
-) -> AppResult<Json<AdminUserDto>> {
+) -> AppResult<Json<AdminUserDetailsDto>> {
     Ok(Json(SuperAdminService::from_state(&s).get_user(id).await?))
 }
 
@@ -441,6 +461,28 @@ pub async fn sign_out_user_session(
     Ok(StatusCode::NO_CONTENT)
 }
 
+/// Ends every session and browser sign-in of the user, AI assistants
+/// included, without banning them. Superadmins are refused.
+#[utoipa::path(
+    delete,
+    path = "/admin/users/{id}/sessions",
+    tag = "admin",
+    params(("id" = Uuid, Path)),
+    responses((status = 204)),
+)]
+pub async fn sign_out_user(
+    State(s): State<AppState>,
+    SuperAdmin(admin): SuperAdmin,
+    client: ClientInfo,
+    Path(target): Path<Uuid>,
+) -> AppResult<StatusCode> {
+    SuperAdminService::from_state(&s)
+        .sign_out_user(target, admin.user_id, &client)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
 /// Ends every session of the user at once.
 #[utoipa::path(
     post,
@@ -522,8 +564,8 @@ pub async fn delete_admin_user(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// The reports of one status from members or automatic screening: open
-/// ones oldest first, decided ones latest decision first.
+/// The reports of one status, from members, automatic screening or both:
+/// open ones oldest first, decided ones latest decision first.
 #[utoipa::path(
     get,
     path = "/admin/reports",

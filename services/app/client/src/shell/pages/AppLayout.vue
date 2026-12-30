@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { focusMainContent } from '@/shell/utils/mainContent';
+import {
+  headerTitle as titleInHeader,
+  pageTitle,
+} from '@/shell/utils/pageTitle';
 import { useAppShortcuts } from '@/shell/composables/useAppShortcuts';
 import { usePullToSearch } from '@/shell/composables/usePullToSearch';
 import { clientPlatform, isNativeApp } from '@/api/platform';
@@ -41,15 +45,11 @@ const hasSidebar = useIsSidebarViewport();
 
 useAppShortcuts();
 
-const headerTitle = computed(() =>
-  route.meta.headerTitle ? t(route.meta.headerTitle) : undefined,
-);
+const headerTitle = computed(() => titleInHeader(route.meta));
 /** The page's `h1` where it shows none: its title is in the header, or nowhere. */
 const hiddenHeading = computed(() => {
-  const { headerTitle: inHeader, title, ownHeading } = route.meta;
-  if (ownHeading) return undefined;
-  const key = inHeader ?? (typeof title === 'function' ? title() : title);
-  return key ? t(key) : undefined;
+  if (route.meta.ownHeading) return undefined;
+  return headerTitle.value ?? pageTitle(route.meta);
 });
 const headerOverlay = provideHeaderOverlay();
 providePageActions();

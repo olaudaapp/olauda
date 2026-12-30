@@ -19,7 +19,7 @@ export interface HeaderOverlay {
   step?: { current: number; total: number };
 }
 
-type HeaderOverlayGetter = () => HeaderOverlay;
+type HeaderOverlayGetter = () => HeaderOverlay | undefined;
 
 /** Everyone showing an overlay, the one in AppHeader last. */
 const HEADER_OVERLAYS: InjectionKey<ShallowRef<HeaderOverlayGetter[]>> =
@@ -29,12 +29,15 @@ const HEADER_OVERLAYS: InjectionKey<ShallowRef<HeaderOverlayGetter[]>> =
 export function provideHeaderOverlay() {
   const overlays = shallowRef<HeaderOverlayGetter[]>([]);
   provide(HEADER_OVERLAYS, overlays);
-  return computed(() => overlays.value.at(-1)?.());
+  return computed(() =>
+    overlays.value.map((overlay) => overlay()).findLast((shown) => !!shown),
+  );
 }
 
 /**
- * Shows the page as an overlay in AppHeader for as long as it is mounted. A
- * page opened over it takes the header over and gives it back once closed.
+ * Shows the page as an overlay in AppHeader for as long as it is mounted and
+ * `overlay` returns one. A page opened over it takes the header over and gives
+ * it back once closed.
  */
 export function useHeaderOverlay(overlay: HeaderOverlayGetter) {
   const overlays = inject(HEADER_OVERLAYS);
@@ -42,7 +45,7 @@ export function useHeaderOverlay(overlay: HeaderOverlayGetter) {
     throw new Error('useHeaderOverlay needs a layout that provides AppHeader');
   }
   overlays.value = [...overlays.value, overlay];
-  useBackButton(true);
+  useBackButton(() => !!overlay());
   onScopeDispose(() => {
     overlays.value = overlays.value.filter((other) => other !== overlay);
   });

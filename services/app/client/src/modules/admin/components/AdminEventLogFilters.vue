@@ -1,23 +1,25 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { computed, ref, useId } from 'vue';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide } from '@lucide/vue';
+import { useIsMobileViewport } from '@/common/composables/useViewport';
 import type { EventLogFilters } from '@/modules/admin/composables/useEventLog';
-import { useLogFormat } from '@/modules/admin/composables/useLogFormat';
-import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
-import {
-  EVENT_CATEGORIES,
-  EVENT_SOURCES,
-  localDayStart,
-} from '@/modules/admin/utils/eventLog';
-import AdminListToolbar from './AdminListToolbar.vue';
+import type { ListFilter } from '@/modules/admin/types';
+import { EVENT_CATEGORIES } from '@/modules/admin/utils/eventLog';
+import { formatDate, formatNetwork } from '@/modules/admin/utils/format';
+import { eventLabel } from '@/modules/admin/utils/logFormat';
+import AdminFilterButton from './AdminFilterButton.vue';
+import AdminFilterSheet from './AdminFilterSheet.vue';
 
-/** The select's value for a filter that is not set. */
+/** The value of a filter that is not set. */
 const ANY = '';
+/** Tells a whole log apart from a category in the one select for both. */
+const SOURCE_PREFIX = 'source:';
 
 const props = defineProps<{
   filters: EventLogFilters;
   hasFilters: boolean;
+  /** How many entries match, once known. */
+  count?: string;
   /** The name of the filtered group, once an entry has shown it. */
   groupName?: string | null;
   /** The address of the filtered account, once an entry has shown it. */
@@ -31,185 +33,217 @@ const emit = defineEmits<{
   (e: 'clear'): void;
 }>();
 
-const { t } = useI18n();
-const { anyEventLabel, categoryLabel } = useLogFormat();
-const { fmtDate } = useAdminFormat();
 const id = useId();
+const isMobile = useIsMobileViewport();
+const sheetOpen = ref(false);
 
-const sourceTabs = computed(() => [
-  { id: ANY, label: t('admin.log.sources.all') },
-  ...EVENT_SOURCES.map((source) => ({
-    id: source,
-    label: t(`admin.log.sources.${source}`),
-  })),
-]);
-
-const categoryOptions = computed(() => {
-  const { source, category } = props.filters;
-  const shown: string[] = EVENT_CATEGORIES.filter(
-    (c) => !source || c.sources.some((s) => s === source),
-  ).map((c) => c.id);
-  // A category from a link stays visible as selected, even one this build
-  // does not know or the chosen log does not record.
-  if (category && !shown.includes(category)) shown.push(category);
-
+const kind = computed(() =>
+  props.filters.source
+    ? SOURCE_PREFIX + props.filters.source
+    : props.filters.category,
+);
+const kindOptions = computed(() => {
+  const { category } = props.filters;
+  const isKnown =
+    !category || EVENT_CATEGORIES.some((known) => known.id === category);
   return [
-    { value: ANY, label: t('admin.log.filters.all_categories') },
-    ...shown.map((c) => ({ value: c, label: categoryLabel(c) })),
+    { value: ANY, label: 'All events' },
+    { value: `${SOURCE_PREFIX}security`, label: 'Security events' },
+    { value: `${SOURCE_PREFIX}activity`, label: 'Activity' },
+    ...EVENT_CATEGORIES.map(({ id: value, label }) => ({ value, label })),
+    // One from a link stays visible as chosen, even if this build has no name
+    // for it.
+    ...(isKnown ? [] : [{ value: category, label: category }]),
   ];
 });
 
-const outcomeOptions = computed(() => [
-  { value: ANY, label: t('admin.log.filters.all_outcomes') },
-  { value: 'success', label: t('admin.log.outcomes.success') },
-  { value: 'failure', label: t('admin.log.outcomes.failure') },
-]);
-
-const isNewestFirst = computed(() => props.filters.order === 'desc');
-
-interface FilterChip {
-  key: keyof EventLogFilters;
-  label: string;
-}
-
-/** Filters set from an entry or a date, shown so they can be seen and removed. */
-const chips = computed(() => {
-  const { type, ip, userId, groupId, from, to } = props.filters;
-  const day = (key: string) => fmtDate(localDayStart(key));
-  const result: FilterChip[] = [];
-  if (type) result.push({ key: 'type', label: anyEventLabel(type) });
-  if (ip)
-    result.push({ key: 'ip', label: t('admin.log.filters.ip', { value: ip }) });
-  if (userId) {
-    const value = props.userEmail ?? userId;
-    result.push({
-      key: 'userId',
-      label: t('admin.log.filters.user', { value }),
-    });
-  }
-  if (groupId) {
-    const value = props.groupName ?? groupId;
-    result.push({
-      key: 'groupId',
-      label: t('admin.log.filters.group', { value }),
-    });
-  }
-  if (from) {
-    result.push({
-      key: 'from',
-      label: t('admin.log.filters.from_day', { date: day(from) }),
-    });
-  }
-  if (to) {
-    result.push({
-      key: 'to',
-      label: t('admin.log.filters.to_day', { date: day(to) }),
-    });
-  }
-  return result;
-});
-
-function set(key: keyof EventLogFilters, value: string) {
-  emit('change', { [key]: value } as Partial<EventLogFilters>);
-}
-
-// The activity log records no outcome, and the select for it hides.
-function setSource(source: string) {
+function setKind(value: string) {
+  const isSource = value.startsWith(SOURCE_PREFIX);
   emit('change', {
-    source: source as EventLogFilters['source'],
-    ...(source === 'activity' && { outcome: ANY }),
+    source: isSource
+      ? (value.slice(SOURCE_PREFIX.length) as EventLogFilters['source'])
+      : ANY,
+    category: isSource ? ANY : value,
   });
 }
+
+const isNewestFirst = computed(() => props.filters.order === 'desc');
+const onlyFailed = computed(() => props.filters.outcome === 'failure');
+
+/** What a phone's sheet offers beside the days. */
+const choices = computed<ListFilter[]>(() => [
+  { key: 'kind', label: 'Kind', value: kind.value, options: kindOptions.value },
+  {
+    key: 'outcome',
+    label: 'Outcome',
+    value: props.filters.outcome,
+    options: [
+      { value: ANY, label: 'Any outcome' },
+      { value: 'failure', label: 'Failed' },
+      { value: 'success', label: 'Successful' },
+    ],
+  },
+  {
+    key: 'order',
+    label: 'Sort By',
+    value: props.filters.order,
+    options: [
+      { value: 'desc', label: 'Newest first' },
+      { value: 'asc', label: 'Oldest first' },
+    ],
+  },
+]);
+
+function choose(key: string, value: string) {
+  if (key === 'kind') setKind(value);
+  else emit('change', { [key]: value });
+}
+
+interface FilterChip {
+  label: string;
+  /** What taking it away sets. */
+  clear: Partial<EventLogFilters>;
+}
+
+/** The filters that no field in view shows, each to be taken away on its own. */
+const chips = computed<FilterChip[]>(() => {
+  const { outcome, type, ip, userId, groupId, from, to } = props.filters;
+  const inSheet = isMobile.value;
+  const kindLabel = kindOptions.value.find(
+    ({ value }) => value && value === kind.value,
+  )?.label;
+  const chip = (label: string, clear: Partial<EventLogFilters>) => [
+    { label, clear },
+  ];
+  return [
+    ...(inSheet && kindLabel
+      ? chip(kindLabel, { source: ANY, category: ANY })
+      : []),
+    ...(inSheet && outcome === 'failure'
+      ? chip('Failed Only', { outcome: ANY })
+      : []),
+    ...(outcome === 'success' ? chip('Successful Only', { outcome: ANY }) : []),
+    ...(inSheet && from ? chip(`From ${formatDate(from)}`, { from: ANY }) : []),
+    ...(inSheet && to ? chip(`Until ${formatDate(to)}`, { to: ANY }) : []),
+    ...(type ? chip(eventLabel(type), { type: ANY }) : []),
+    ...(ip ? chip(formatNetwork(ip), { ip: ANY }) : []),
+    ...(userId ? chip(props.userEmail ?? userId, { userId: ANY }) : []),
+    ...(groupId ? chip(props.groupName ?? groupId, { groupId: ANY }) : []),
+  ];
+});
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
-    <AdminListToolbar
-      :id="`${id}-search`"
-      v-model:search="search"
-      :placeholder="t('admin.log.filters.search')"
-    >
-      <BaseTabs
-        :items="sourceTabs"
-        :active-id="filters.source"
-        :label="t('admin.log.title')"
-        @change="setSource"
+  <div class="flex flex-col gap-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="min-w-0 flex-1 md:min-w-56">
+        <BaseSearchInput
+          :id="`${id}-search`"
+          v-model="search"
+          placeholder="Email, address, group, or detail"
+        />
+      </div>
+      <AdminFilterButton
+        v-if="isMobile"
+        :active="hasFilters"
+        @click="sheetOpen = true"
       />
-    </AdminListToolbar>
-
-    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
-      <div class="sm:w-52">
+      <template v-else>
         <BaseSelect
-          :model-value="filters.category"
-          :options="categoryOptions"
-          :title="t('admin.log.filters.category')"
-          @update:model-value="(category) => set('category', category)"
+          class="w-52"
+          :model-value="kind"
+          :options="kindOptions"
+          title="Kind"
+          @update:model-value="setKind"
         />
-      </div>
-      <div v-if="filters.source !== 'activity'" class="sm:w-44">
-        <BaseSelect
-          :model-value="filters.outcome"
-          :options="outcomeOptions"
-          :title="t('admin.log.filters.outcome')"
-          @update:model-value="(outcome) => set('outcome', outcome)"
-        />
-      </div>
-      <div class="flex items-center gap-2">
-        <div class="flex-1 sm:w-40">
-          <BaseDatePicker
-            :id="`${id}-from`"
-            :model-value="filters.from || null"
-            :max="filters.to || undefined"
-            :placeholder="t('admin.log.filters.from')"
-            :title="t('admin.log.filters.from')"
-            :name="t('admin.log.filters.from')"
-            @update:model-value="(day) => set('from', day ?? ANY)"
+        <BaseButton
+          :pressed="onlyFailed"
+          @click="emit('change', { outcome: onlyFailed ? ANY : 'failure' })"
+        >
+          Failed Only
+        </BaseButton>
+        <div class="flex items-center gap-2">
+          <div class="w-38">
+            <BaseDatePicker
+              :id="`${id}-from`"
+              :model-value="filters.from || null"
+              :max="filters.to || undefined"
+              placeholder="From"
+              title="From"
+              name="From"
+              @update:model-value="
+                (day) => emit('change', { from: day ?? ANY })
+              "
+            />
+          </div>
+          <span class="text-on-ghost-muted" aria-hidden="true">–</span>
+          <div class="w-38">
+            <BaseDatePicker
+              :id="`${id}-to`"
+              :model-value="filters.to || null"
+              :min="filters.from || undefined"
+              placeholder="To"
+              title="To"
+              name="To"
+              @update:model-value="(day) => emit('change', { to: day ?? ANY })"
+            />
+          </div>
+          <BaseIconButton
+            :label="isNewestFirst ? 'Show Oldest First' : 'Show Newest First'"
+            :icon="isNewestFirst ? ArrowDownWideNarrow : ArrowUpNarrowWide"
+            @click="emit('change', { order: isNewestFirst ? 'asc' : 'desc' })"
           />
         </div>
-        <span class="text-on-ghost-muted" aria-hidden="true">–</span>
-        <div class="flex-1 sm:w-40">
-          <BaseDatePicker
-            :id="`${id}-to`"
-            :model-value="filters.to || null"
-            :min="filters.from || undefined"
-            :placeholder="t('admin.log.filters.to')"
-            :title="t('admin.log.filters.to')"
-            :name="t('admin.log.filters.to')"
-            @update:model-value="(day) => set('to', day ?? ANY)"
-          />
-        </div>
-      </div>
-      <BaseButton
-        variant="ghost"
-        :icon="isNewestFirst ? ArrowDownWideNarrow : ArrowUpNarrowWide"
-        :aria-pressed="!isNewestFirst"
-        @click="set('order', isNewestFirst ? 'asc' : 'desc')"
-      >
-        {{
-          t(
-            `admin.log.filters.${isNewestFirst ? 'newest_first' : 'oldest_first'}`,
-          )
-        }}
-      </BaseButton>
+      </template>
     </div>
 
-    <div
-      v-if="chips.length || hasFilters"
-      class="flex flex-wrap items-center gap-2"
-    >
+    <div v-if="hasFilters" class="flex min-h-8 flex-wrap items-center gap-2">
       <BaseButton
         v-for="chip in chips"
-        :key="chip.key"
+        :key="chip.label"
         chip
         surface
-        :aria-label="t('admin.log.filters.remove', { filter: chip.label })"
-        @click="set(chip.key, ANY)"
+        size="sm"
+        class="max-w-full"
+        :aria-label="`Remove Filter “${chip.label}”`"
+        @click="emit('change', chip.clear)"
       >
-        {{ chip.label }}
+        <span class="truncate">{{ chip.label }}</span>
       </BaseButton>
-      <BaseButton v-if="hasFilters" variant="ghost" @click="emit('clear')">
-        {{ t('tasks.actions.reset_filters') }}
-      </BaseButton>
+      <BaseButton size="sm" @click="emit('clear')">Reset Filters</BaseButton>
+      <span class="ml-auto type-secondary tabular-nums" aria-live="polite">{{
+        count
+      }}</span>
     </div>
+
+    <AdminFilterSheet
+      :open="isMobile && sheetOpen"
+      :filters="choices"
+      @change="choose"
+      @close="sheetOpen = false"
+    >
+      <div
+        class="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3 pt-3"
+      >
+        <BaseFormGroup :id="`${id}-first-day`" label="From">
+          <BaseDatePicker
+            :id="`${id}-first-day`"
+            :model-value="filters.from || null"
+            :max="filters.to || undefined"
+            placeholder="Any day"
+            @update:model-value="(day) => emit('change', { from: day ?? ANY })"
+          />
+        </BaseFormGroup>
+        <BaseFormGroup :id="`${id}-last-day`" label="Until">
+          <BaseDatePicker
+            :id="`${id}-last-day`"
+            :model-value="filters.to || null"
+            :min="filters.from || undefined"
+            placeholder="Any day"
+            @update:model-value="(day) => emit('change', { to: day ?? ANY })"
+          />
+        </BaseFormGroup>
+      </div>
+    </AdminFilterSheet>
   </div>
 </template>

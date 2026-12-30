@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EventLogEntry } from '@/modules/admin/types';
-import {
-  eventLogRows,
-  isDateKey,
-  isNewestPage,
-  localDayStart,
-} from './eventLog';
+import { eventLogRows, isDateKey, localDayStart } from './eventLog';
 
 function entry(id: string, createdAt: Date): EventLogEntry {
   return {
@@ -27,7 +22,7 @@ function entry(id: string, createdAt: Date): EventLogEntry {
 }
 
 describe('eventLogRows', () => {
-  it('puts a heading before each day and marks where its card begins and ends', () => {
+  it('puts a heading before the entries of each day', () => {
     const rows = eventLogRows([
       entry('a', new Date(2026, 9, 10, 18)),
       entry('b', new Date(2026, 9, 10, 8)),
@@ -35,18 +30,8 @@ describe('eventLogRows', () => {
     ]);
 
     expect(
-      rows.map((row) =>
-        row.kind === 'day'
-          ? row.dateKey
-          : `${row.key}:${row.isFirstOfDay}:${row.isLastOfDay}`,
-      ),
-    ).toEqual([
-      '2026-10-10',
-      'a:true:false',
-      'b:false:true',
-      '2026-10-09',
-      'c:true:true',
-    ]);
+      rows.map((row) => (row.kind === 'day' ? row.dateKey : row.key)),
+    ).toEqual(['2026-10-10', 'a', 'b', '2026-10-09', 'c']);
   });
 
   it('keys headings apart from entries', () => {
@@ -74,16 +59,5 @@ describe('isDateKey', () => {
     expect(isDateKey('2026-13-40')).toBe(false);
     expect(isDateKey('11.10.2026')).toBe(false);
     expect(isDateKey('2026-10-11T00:00')).toBe(false);
-  });
-});
-
-describe('isNewestPage', () => {
-  it('holds while only the newest page is loaded, or nothing yet', () => {
-    expect(isNewestPage(undefined)).toBe(true);
-    expect(isNewestPage({ pages: [[]] })).toBe(true);
-  });
-
-  it('stops once the log is scrolled to a deeper page', () => {
-    expect(isNewestPage({ pages: [[], []] })).toBe(false);
   });
 });

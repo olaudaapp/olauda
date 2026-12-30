@@ -1,42 +1,43 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { Pencil, Plus, Trash2 } from '@lucide/vue';
-import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
+import { ref } from 'vue';
+import { Pencil, Trash2 } from '@lucide/vue';
+import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
+import AdminPageControls from '@/modules/admin/components/AdminPageControls.vue';
 import AdminSystemAnnouncementFormModal from '@/modules/admin/components/AdminSystemAnnouncementFormModal.vue';
 import { useAdminAnnouncements } from '@/modules/admin/composables/useAdminAnnouncements';
-import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import type { AdminSystemAnnouncement } from '@/modules/admin/types';
+import { formatDateTime, plural } from '@/modules/admin/utils/format';
 
-const { active, scheduled, loading, remove } = useAdminAnnouncements();
-const { fmtDateTime } = useAdminFormat();
-const { t } = useI18n();
+const { query, remove } = useAdminAnnouncements();
 
-const sections = computed(() =>
+/** What runs, then what is planned, the next to go live first. */
+const sectionsOf = (announcements: readonly AdminSystemAnnouncement[]) =>
   [
-    { status: 'active', announcements: active.value },
-    { status: 'scheduled', announcements: scheduled.value },
-  ].filter((section) => section.announcements.length > 0),
-);
-const isEmpty = computed(() => sections.value.length === 0);
+    {
+      title: 'Active',
+      announcements: announcements.filter(({ status }) => status === 'active'),
+    },
+    {
+      title: 'Scheduled',
+      announcements: announcements
+        .filter(({ status }) => status === 'scheduled')
+        .toReversed(),
+    },
+  ].filter((section) => section.announcements.length > 0);
 
 /** What a row tells about an announcement besides its text. */
-function detailsOf(a: AdminSystemAnnouncement): string[] {
-  const start = fmtDateTime(a.startsAt);
-  const timeframe = a.endsAt
-    ? t(`admin.announcements.timeframe.${a.status}_until`, {
-        start,
-        end: fmtDateTime(a.endsAt),
-      })
-    : t(`admin.announcements.timeframe.${a.status}`, { start });
-
+function detailsOf({
+  status,
+  startsAt,
+  endsAt,
+  readCount,
+  authorEmail,
+}: AdminSystemAnnouncement) {
+  const start = `${status === 'active' ? 'Since' : 'From'} ${formatDateTime(startsAt)}`;
   return [
-    timeframe,
-    ...(a.endsAt ? [] : [t('admin.announcements.timeframe.no_end')]),
-    ...(a.status === 'active'
-      ? [t('admin.announcements.read_count', a.readCount)]
-      : []),
-    ...(a.authorEmail ? [a.authorEmail] : []),
+    endsAt ? `${start} until ${formatDateTime(endsAt)}` : `${start}, no end`,
+    ...(status === 'active' ? [`Read by ${plural(readCount, 'user')}`] : []),
+    ...(authorEmail ? [authorEmail] : []),
   ];
 }
 
@@ -50,76 +51,76 @@ function openForm(announcement: AdminSystemAnnouncement | null) {
   formKey.value += 1;
   formOpen.value = true;
 }
-
-function onSaved() {
-  formOpen.value = false;
-}
 </script>
 
 <template>
-  <BasePageHeader>
-    {{ t('admin.announcements.title') }}
-    <template #action>
-      <BaseIconButton
-        :label="t('admin.announcements.actions.create')"
-        variant="action"
-        :icon="Plus"
-        :icon-classes="PLUS_ICON_CLASSES.md"
-        @click="openForm(null)"
-      />
-    </template>
-  </BasePageHeader>
+  <AdminPageControls>
+    <BaseButton variant="action" @click="openForm(null)">
+      New Announcement
+    </BaseButton>
+  </AdminPageControls>
 
-  <BaseLoading v-if="loading && isEmpty" />
-  <div v-else-if="isEmpty" class="text-on-ghost-muted py-2">
-    {{ t('admin.announcements.empty') }}
-  </div>
-  <div v-else class="flex flex-col gap-6">
-    <BaseSection
-      v-for="section in sections"
-      :key="section.status"
-      :title="t(`admin.announcements.sections.${section.status}`)"
+  <div class="max-w-page">
+    <AdminLoad
+      v-slot="{ data }"
+      :query="query"
+      error="Couldn’t load the announcements."
     >
-      <ul class="flex flex-col divide-y divide-ghost-border">
-        <li
-          v-for="a in section.announcements"
-          :key="a.id"
-          class="flex items-center gap-3 py-3"
+      <BaseEmptyState
+        v-if="!data.length"
+        message="An announcement shows at the top of the app for every user."
+      >
+        No Announcements
+      </BaseEmptyState>
+      <div v-else class="flex flex-col gap-10">
+        <BaseSection
+          v-for="section in sectionsOf(data)"
+          :key="section.title"
+          :title="section.title"
         >
-          <div class="flex flex-col flex-1 min-w-0 gap-1">
-            <div class="text-base text-on-ghost break-words">
-              {{ a.content }}
-            </div>
-            <div class="flex flex-wrap gap-x-3 type-secondary">
-              <span v-if="a.important" class="font-bold text-danger">{{
-                t('announcements.important')
-              }}</span>
-              <span
-                v-for="(detail, i) in detailsOf(a)"
-                :key="i"
-                class="min-w-0 break-words"
-                >{{ detail }}</span
-              >
-            </div>
-          </div>
-          <BaseRow class="shrink-0">
-            <BaseIconButton
-              v-if="a.status === 'scheduled'"
-              :label="t('common.actions.edit')"
-              size="sm"
-              :icon="Pencil"
-              @click="openForm(a)"
-            />
-            <BaseIconButton
-              :label="t('common.actions.delete')"
-              size="sm"
-              :icon="Trash2"
-              @click="remove(a)"
-            />
-          </BaseRow>
-        </li>
-      </ul>
-    </BaseSection>
+          <ul class="flex flex-col gap-5">
+            <li
+              v-for="announcement in section.announcements"
+              :key="announcement.id"
+              class="flex items-start gap-3"
+            >
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <p class="break-words text-on-ghost">
+                  {{ announcement.content }}
+                </p>
+                <div class="flex flex-wrap gap-x-4 type-secondary">
+                  <span
+                    v-if="announcement.important"
+                    class="font-semibold text-danger"
+                    >Important</span
+                  >
+                  <span
+                    v-for="detail in detailsOf(announcement)"
+                    :key="detail"
+                    class="min-w-0 break-words"
+                    >{{ detail }}</span
+                  >
+                </div>
+              </div>
+              <div class="-my-1.5 flex shrink-0">
+                <!-- Who has read one would never see a later change to it. -->
+                <BaseIconButton
+                  v-if="announcement.status === 'scheduled'"
+                  label="Edit"
+                  :icon="Pencil"
+                  @click="openForm(announcement)"
+                />
+                <BaseIconButton
+                  label="Delete"
+                  :icon="Trash2"
+                  @click="remove(announcement)"
+                />
+              </div>
+            </li>
+          </ul>
+        </BaseSection>
+      </div>
+    </AdminLoad>
   </div>
 
   <AdminSystemAnnouncementFormModal
@@ -128,6 +129,6 @@ function onSaved() {
     :open="formOpen"
     :announcement="editing"
     @cancel="formOpen = false"
-    @saved="onSaved"
+    @saved="formOpen = false"
   />
 </template>

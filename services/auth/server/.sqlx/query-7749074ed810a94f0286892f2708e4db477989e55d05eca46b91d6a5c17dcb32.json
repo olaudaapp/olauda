@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.password_hash IS NOT NULL AS \"has_password!\",\n                      ARRAY(SELECT o.provider::text FROM oauth_accounts o\n                            WHERE o.user_id = a.id\n                            ORDER BY 1) AS \"providers!\",\n                      (SELECT count(*) FROM passkeys p\n                       WHERE p.user_id = a.id) AS \"passkey_count!\",\n                      a.mfa_enabled AND a.mfa_secret IS NOT NULL AS \"mfa_enabled!\",\n                      (SELECT count(*) FROM mfa_recovery_codes c\n                       WHERE c.user_id = a.id AND c.used_at IS NULL) AS \"recovery_codes_left!\",\n                      -- GREATEST skips unset locks, and the latest one holds\n                      -- whenever any of them does.\n                      CASE WHEN GREATEST(a.password_locked_until, a.mfa_locked_until,\n                                         a.reauth_locked_until) > now()\n                           THEN GREATEST(a.password_locked_until, a.mfa_locked_until,\n                                         a.reauth_locked_until)\n                      END AS \"locked_until?\",\n                      (SELECT count(*) FROM agent_grants g\n                       WHERE g.user_id = a.id\n                         AND EXISTS (SELECT 1 FROM refresh_tokens r\n                                     WHERE r.user_id = g.user_id AND r.client_id = g.client_id\n                                       AND r.revoked_at IS NULL AND r.expires_at > now())\n                      ) AS \"assistant_count!\"\n               FROM accounts a\n               WHERE a.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "has_password!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "providers!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "passkey_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "mfa_enabled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "recovery_codes_left!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "locked_until?",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "assistant_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "7749074ed810a94f0286892f2708e4db477989e55d05eca46b91d6a5c17dcb32"
+}

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useElementSize } from '@vueuse/core';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartGrid from './AdminChartGrid.vue';
 import AdminChartLegend from './AdminChartLegend.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
 import AdminChartSwatch from './AdminChartSwatch.vue';
-import { averageOf, totalOf } from '@/modules/admin/utils/metricFormat';
+import { timeFormat as formatterFor } from '@/modules/admin/utils/format';
+import { averageOf, totalOf } from '@/modules/admin/utils/series';
 import { timeTicks } from '@/modules/admin/utils/timeTicks';
 import { valueScale } from '@/modules/admin/utils/valueScale';
 import type { MetricPoint } from '@/modules/admin/types';
@@ -29,7 +29,7 @@ const props = withDefaults(
     /** The window in Unix seconds, so the axis spans it even where data is missing. */
     start: number;
     end: number;
-    /** A fixed top of the scale, e.g. 200 % for two vCPUs; the highest value otherwise. */
+    /** A fixed top of the scale, e.g. 100 %; the highest value otherwise. */
     max?: number;
     format: (value: number) => string;
     /** Each point is a whole day at its local midnight, so no clock time is shown for it. */
@@ -40,8 +40,6 @@ const props = withDefaults(
   }>(),
   { summary: 'average' },
 );
-
-const { t, locale } = useI18n();
 
 // The second series is dashed as well, so the two never rely on colour alone.
 const SERIES_STYLES = [
@@ -58,8 +56,8 @@ const HOUR_SECONDS = 60 * 60;
 const DAY_SECONDS = 24 * HOUR_SECONDS;
 const WEEK_SECONDS = 7 * DAY_SECONDS;
 const CLOCK_TIME = { hour: '2-digit', minute: '2-digit' } as const;
-/** The least room an axis label gets, in px; also kept clear at either end of the axis. */
-const MIN_TICK_SPACING = 80;
+/** The least room an axis label gets, in rem; also kept clear at either end of the axis. */
+const MIN_TICK_SPACING = 4;
 
 const plotRef = ref<HTMLElement | null>(null);
 const { width: plotWidth } = useElementSize(plotRef);
@@ -178,20 +176,21 @@ const span = computed(() => props.end - props.start);
 // their spacing: clock times within a day, days beyond.
 const ticks = computed(() => {
   const width = plotWidth.value;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const spacing = MIN_TICK_SPACING * rem;
   const { unit, timestamps } = timeTicks(
     props.start,
     props.end,
-    Math.floor(width / MIN_TICK_SPACING),
+    Math.floor(width / spacing),
   );
-  const format = new Intl.DateTimeFormat(
-    locale.value,
+  const format = formatterFor(
     unit !== 'day'
       ? CLOCK_TIME
       : span.value <= WEEK_SECONDS
         ? { weekday: 'short', day: 'numeric' }
         : { day: 'numeric', month: 'short' },
   );
-  const edge = MIN_TICK_SPACING / 2;
+  const edge = spacing / 2;
 
   return timestamps
     .map((timestamp) => ({
@@ -210,9 +209,8 @@ const ticks = computed(() => {
 });
 
 const timeFormat = computed(() => {
-  const date = { weekday: 'short', day: '2-digit', month: 'short' } as const;
-  return new Intl.DateTimeFormat(
-    locale.value,
+  const date = { weekday: 'short', day: 'numeric', month: 'short' } as const;
+  return formatterFor(
     props.daily
       ? date
       : span.value <= HOUR_SECONDS
@@ -225,30 +223,26 @@ const timeFormat = computed(() => {
 const formatOrDash = (value: number | null) =>
   value === null ? '–' : props.format(value);
 
-const summarize = computed(() =>
-  props.summary === 'total' ? totalOf : averageOf,
-);
+function summarize(points: readonly MetricPoint[]) {
+  const values = points.map(({ value }) => value ?? null);
+  if (props.summary === 'total') return totalOf(values);
+  // Today has only begun, and would pull a daily average down.
+  return averageOf(props.daily ? values.slice(0, -1) : values);
+}
 
 // A single series needs no legend: its summary stands next to the title.
 const legend = computed(() =>
   props.series.map(({ label, points }, i) => ({
     label,
     swatch: `bg-current ${styleOf(i).color}`,
-    summary: formatOrDash(
-      summarize.value(points.map(({ value }) => value ?? null)),
-    ),
+    summary: formatOrDash(summarize(points)),
   })),
 );
 
 const headerSummary = computed(() => {
-  if (legend.value.length !== 1) {
-    return t(`admin.charts.series_summary.${props.summary}`);
-  }
-  const value = legend.value[0]!.summary;
-  if (props.summary === 'total') {
-    return t('admin.charts.total', { count: value });
-  }
-  return t('admin.charts.average', { value });
+  const [only, another] = legend.value;
+  if (!only || another) return undefined;
+  return props.summary === 'total' ? only.summary : `Average ${only.summary}`;
 });
 
 /** Every series at one instant, with the value's height in the plot where there is one. */
@@ -379,6 +373,10 @@ function anchorOf(index: number) {
       </template>
     </AdminChartPlot>
 
-    <AdminChartLegend v-if="legend.length > 1" :items="legend" />
+    <AdminChartLegend
+      v-if="legend.length > 1"
+      :items="legend"
+      :note="summary === 'total' ? 'in total' : 'on average'"
+    />
   </AdminChartCard>
 </template>

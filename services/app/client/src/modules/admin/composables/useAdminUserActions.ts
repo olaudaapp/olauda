@@ -2,13 +2,68 @@ import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
+import type { SessionInfo } from '@/api/schema';
 import { toastError } from '@/api/toastError';
 import { useToast } from '@/common/composables/useToast';
-import { useConfirmModal } from '@/shell/stores/useConfirmModal';
+import { sessionDevice } from '@/modules/account/utils/sessions';
 import type { AdminUser } from '@/modules/admin/types';
-import { adminKeys } from '@/modules/admin/utils/adminQueries';
+import {
+  adminKeys,
+  refreshAfterAction,
+} from '@/modules/admin/utils/adminQueries';
+import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 
-export type UserAction = 'ban' | 'unban' | 'reset_mfa' | 'delete';
+export type UserAction = 'ban' | 'unban' | 'reset_mfa' | 'sign_out' | 'delete';
+
+interface ActionTexts {
+  title: string;
+  content: (email: string) => string;
+  submitText: string;
+  /** Missing for what gives something back. */
+  danger?: boolean;
+  error: string;
+}
+
+const TEXTS: Record<UserAction, ActionTexts> = {
+  ban: {
+    title: 'Ban User?',
+    content: (email) =>
+      `${email} is signed out on all devices and can’t sign in anymore.`,
+    submitText: 'Ban',
+    danger: true,
+    error: 'Couldn’t ban the user.',
+  },
+  unban: {
+    title: 'Unban User?',
+    content: (email) => `${email} can sign in again.`,
+    submitText: 'Unban',
+    error: 'Couldn’t lift the ban.',
+  },
+  reset_mfa: {
+    title: 'Reset Two-Factor Authentication?',
+    content: (email) =>
+      `The two-factor authentication and recovery codes of ${email} are removed. Do this only after making sure the request comes from this person. They’re notified by email.`,
+    submitText: 'Reset',
+    danger: true,
+    error: 'Couldn’t reset two-factor authentication.',
+  },
+  sign_out: {
+    title: 'Sign Out Everywhere?',
+    content: (email) =>
+      `${email} is signed out on all devices, and connected AI assistants lose their access. They can sign in again.`,
+    submitText: 'Sign Out',
+    danger: true,
+    error: 'Couldn’t sign out the user.',
+  },
+  delete: {
+    title: 'Delete User?',
+    content: (email) =>
+      `${email} and all associated data are permanently deleted.`,
+    submitText: 'Delete',
+    danger: true,
+    error: 'Couldn’t delete the user.',
+  },
+};
 
 function request(action: UserAction, id: string): Promise<unknown> {
   const params = { params: { path: { id } } };
@@ -19,38 +74,35 @@ function request(action: UserAction, id: string): Promise<unknown> {
       return unwrap(api.DELETE('/admin/users/{id}/ban', params));
     case 'reset_mfa':
       return unwrap(api.DELETE('/admin/users/{id}/mfa', params));
+    case 'sign_out':
+      return unwrap(api.DELETE('/admin/users/{id}/sessions', params));
     case 'delete':
       return unwrap(api.DELETE('/admin/users/{id}', params));
   }
 }
 
-/** The moderation of one account, each step confirmed before it is taken. */
+/** What a superadmin can do about one account, each step confirmed first. */
 export function useAdminUserActions(user: Readonly<Ref<AdminUser | null>>) {
+  const { t } = useI18n();
   const toast = useToast();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
-  const { t } = useI18n();
 
-  const invalidate = (...keys: readonly (readonly unknown[])[]) =>
-    Promise.all(
-      keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-    );
-
-  const moderation = useMutation({
-    mutationFn: ({
-      action,
-      target,
-    }: {
-      action: UserAction;
-      target: AdminUser;
-    }) => request(action, target.id),
-    onSuccess: (_, { action, target }) => {
+  const mutation = useMutation({
+    mutationFn: ({ action, id }: { action: UserAction; id: string }) =>
+      request(action, id),
+    onSuccess: (_, { action, id }) => {
       if (action !== 'delete') {
-        return invalidate(adminKeys.users(), adminKeys.stats());
+        return refreshAfterAction(
+          queryClient,
+          adminKeys.users(),
+          adminKeys.stats(),
+        );
       }
       // The page is left, so its account must not load again and show as gone.
-      queryClient.removeQueries({ queryKey: adminKeys.user(target.id) });
-      return invalidate(
+      queryClient.removeQueries({ queryKey: adminKeys.user(id) });
+      return refreshAfterAction(
+        queryClient,
         adminKeys.users(),
         adminKeys.groups(),
         adminKeys.stats(),
@@ -60,74 +112,71 @@ export function useAdminUserActions(user: Readonly<Ref<AdminUser | null>>) {
   });
 
   const pendingAction = computed<UserAction | null>(() =>
-    moderation.isPending.value
-      ? (moderation.variables.value?.action ?? null)
+    mutation.isPending.value
+      ? (mutation.variables.value?.action ?? null)
       : null,
   );
 
   /** Asks, then runs the action; resolves whether it was carried out. */
-  async function perform(
-    action: UserAction,
-    target: AdminUser,
-    options: { submitText: string; danger: boolean; errorKey: string },
-  ): Promise<boolean> {
+  async function perform(action: UserAction): Promise<boolean> {
+    const target = user.value;
+    if (!target) return false;
+
+    const { title, content, submitText, danger, error } = TEXTS[action];
     const confirmed = await confirmModal.ask({
-      title: t(`admin.users.confirm_${action}.title`),
-      content: t(`admin.users.confirm_${action}.description`, {
-        email: target.email,
-      }),
-      submitText: options.submitText,
-      danger: options.danger,
+      title,
+      content: content(target.email),
+      submitText,
+      danger,
     });
     if (!confirmed) return false;
 
     try {
-      await moderation.mutateAsync({ action, target });
-      return true;
-    } catch (error) {
-      toastError(error, t(options.errorKey));
+      await mutation.mutateAsync({ action, id: target.id });
+    } catch (e) {
+      toastError(e, error);
       return false;
     }
-  }
-
-  async function toggleBan() {
-    const target = user.value;
-    if (!target || target.isSuperadmin) return;
-
-    const action = target.isBanned ? 'unban' : 'ban';
-    await perform(action, target, {
-      submitText: t(`admin.users.actions.${action}`),
-      danger: action === 'ban',
-      errorKey: `admin.users.errors.${action}`,
-    });
-  }
-
-  /** Support for a user who lost their authenticator and recovery codes. */
-  async function resetMfa() {
-    const target = user.value;
-    if (!target?.mfaEnabled) return;
-
-    await perform('reset_mfa', target, {
-      submitText: t('admin.users.actions.reset_mfa'),
-      danger: true,
-      errorKey: 'admin.users.errors.reset_mfa',
-    });
-  }
-
-  /** Resolves whether the account is gone, so its page can be left. */
-  async function deleteUser(): Promise<boolean> {
-    const target = user.value;
-    if (!target || target.isSuperadmin) return false;
-
-    const done = await perform('delete', target, {
-      submitText: t('common.actions.delete'),
-      danger: true,
-      errorKey: 'admin.users.errors.delete',
-    });
     // The page is left, so the user no longer sees the account go.
-    if (done) toast(t('admin.users.success.delete'));
-    return done;
+    if (action === 'delete') toast('User deleted.');
+    return true;
   }
 
-  return { pendingAction, toggleBan, resetMfa, deleteUser };
+  const sessionEnd = useMutation({
+    mutationFn: ({ id, session }: { id: string; session: SessionInfo }) =>
+      unwrap(
+        api.DELETE('/admin/users/{id}/sessions/{session_id}', {
+          params: { path: { id, session_id: session.familyId } },
+        }),
+      ),
+    onError: (error) => toastError(error, 'Couldn’t sign out the device.'),
+    onSettled: (_, __, { id }) =>
+      refreshAfterAction(queryClient, adminKeys.userSessions(id)),
+  });
+
+  async function endSession(session: SessionInfo) {
+    const target = user.value;
+    if (!target) return;
+
+    const device = sessionDevice(session, t);
+    const name = device.isApp ? 'The Olauda app' : device.browser;
+    const confirmed = await confirmModal.ask({
+      title: 'Sign Out Device?',
+      content: `${name} on ${device.os} is signed out for ${target.email}.`,
+      submitText: 'Sign Out',
+      danger: true,
+    });
+    if (confirmed) sessionEnd.mutate({ id: target.id, session });
+  }
+
+  return {
+    pendingAction,
+    perform,
+    endSession,
+    endingSessionId: computed(() =>
+      sessionEnd.isPending.value
+        ? (sessionEnd.variables.value?.session.familyId ?? null)
+        : null,
+    ),
+  };
 }

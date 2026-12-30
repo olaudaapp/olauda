@@ -1,5 +1,11 @@
-import { onBeforeUnmount, watchEffect, type Ref } from 'vue';
+import { onBeforeUnmount, shallowReactive, watchEffect, type Ref } from 'vue';
 import { useElementSize } from '@vueuse/core';
+
+/**
+ * The height of every mounted bar. The group's bar stays mounted without a
+ * height where the superadmin pages show theirs, so neither may speak for both.
+ */
+const heights = shallowReactive(new Map<symbol, number>());
 
 /**
  * Publishes the bar's height as `--tab-bar-height`, which pages pad their
@@ -14,14 +20,21 @@ export function useTabBarHeight(barEl: Ref<HTMLElement | null>) {
     { box: 'border-box' },
   );
 
+  const bar = Symbol('tabBar');
+  watchEffect(() => {
+    heights.set(bar, height.value);
+  });
   watchEffect(() => {
     document.documentElement.style.setProperty(
       '--tab-bar-height',
-      `${height.value}px`,
+      `${Math.max(0, ...heights.values())}px`,
     );
   });
 
   onBeforeUnmount(() => {
-    document.documentElement.style.removeProperty('--tab-bar-height');
+    heights.delete(bar);
+    if (!heights.size) {
+      document.documentElement.style.removeProperty('--tab-bar-height');
+    }
   });
 }

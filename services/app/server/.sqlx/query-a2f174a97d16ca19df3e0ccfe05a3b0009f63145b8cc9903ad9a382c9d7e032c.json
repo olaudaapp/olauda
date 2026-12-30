@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id, u.email, u.name AS \"name!\", avatar.public_id AS \"avatar_public_id?\",\n                      u.created_at, u.last_login_at,\n                      GREATEST(u.last_login_at,\n                               (SELECT MAX(a.created_at) FROM user_activity a\n                                WHERE a.user_id = u.id)) AS \"last_active_at?\",\n                      b.banned_at AS \"banned_at?\",\n                      EXISTS (SELECT 1 FROM user_roles ur\n                              WHERE ur.user_id = u.id AND ur.tenant_id IS NULL\n                                AND ur.role_id = $2) AS \"is_superadmin!\",\n                      (SELECT COUNT(*) FROM user_roles ur\n                       WHERE ur.user_id = u.id AND ur.tenant_id IS NOT NULL) AS \"group_count!\"\n               FROM users u\n               LEFT JOIN assets avatar ON avatar.id = u.avatar_id\n               LEFT JOIN banned_users b ON b.user_id = u.id\n               WHERE u.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "avatar_public_id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "public_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "last_login_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "last_login_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "last_active_at?",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "banned_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "banned_users",
+            "name": "banned_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_superadmin!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "group_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      null,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "a2f174a97d16ca19df3e0ccfe05a3b0009f63145b8cc9903ad9a382c9d7e032c"
+}

@@ -93,8 +93,17 @@ const ADMIN_INVALIDATIONS: Record<AdminTopic, InvalidateQueryFilters[]> = {
     { queryKey: adminKeys.reports() },
     { queryKey: adminKeys.statsSummary() },
   ],
-  users: [{ queryKey: adminKeys.users() }, { queryKey: adminKeys.stats() }],
-  groups: [{ queryKey: adminKeys.groups() }, { queryKey: adminKeys.stats() }],
+  // Reports tell whether the author is banned and the content still exists.
+  users: [
+    { queryKey: adminKeys.users() },
+    { queryKey: adminKeys.stats() },
+    { queryKey: adminKeys.reports() },
+  ],
+  groups: [
+    { queryKey: adminKeys.groups() },
+    { queryKey: adminKeys.stats() },
+    { queryKey: adminKeys.reports() },
+  ],
   networkBlocks: [{ queryKey: adminKeys.security() }],
 };
 

@@ -9,7 +9,7 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useLoadingBar } from '@/shell/composables/useLoadingBar';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { currentUserQuery } from '@/modules/account/utils/accountQueries';
-import i18n, { initialLocaleReady } from '@/i18n';
+import i18n, { initialLocaleReady, loadLocale, showPageIn } from '@/i18n';
 import { useInvite } from '@/modules/groups/composables/useInvite';
 import { useJoinRequestActions } from '@/modules/groups/composables/useJoinRequestActions';
 import { useOwnJoinRequests } from '@/modules/groups/composables/useOwnJoinRequests';
@@ -32,6 +32,7 @@ import { accessStatusQuery } from '@/modules/auth/utils/sessionQueries';
 import { startSignIn } from '@/modules/auth/utils/signIn';
 import { isNativeApp } from '@/api/platform';
 import { trackSystemNavigationTransitions } from '@/common/composables/useSystemNavigationTransition';
+import { pageTitle } from '@/shell/utils/pageTitle';
 import { queryClient } from '@/api/queryClient';
 
 const toast = useToast();
@@ -310,10 +311,9 @@ const routes: RouteRecordRaw[] = [
     path: '/admin',
     component: AppLayout,
     meta: {
-      title: 'admin.title',
-      headerTitle: 'admin.title',
       requiresSuperAdmin: true,
-      navItem: 'super-admin',
+      // These pages exist in English only.
+      locale: 'en',
       fullWidth: true,
     },
     children: [
@@ -321,148 +321,119 @@ const routes: RouteRecordRaw[] = [
         path: '',
         component: () => import('@/modules/admin/pages/AdminLayout.vue'),
         children: [
-          { path: '', redirect: { name: 'super-admin' } },
+          { path: '', redirect: { name: 'admin-overview' } },
           {
             path: 'overview',
-            name: 'super-admin',
+            name: 'admin-overview',
             component: () =>
               import('@/modules/admin/pages/AdminOverviewPage.vue'),
-            meta: { adminTab: 'overview' },
+            meta: { adminPage: 'overview' },
+          },
+          {
+            path: 'reports',
+            name: 'admin-reports',
+            component: () =>
+              import('@/modules/admin/pages/AdminReportsPage.vue'),
+            meta: { adminPage: 'reports' },
+          },
+          {
+            path: 'users',
+            name: 'admin-users',
+            component: () => import('@/modules/admin/pages/AdminUsersPage.vue'),
+            meta: { adminPage: 'users' },
+          },
+          {
+            path: 'users/:userId',
+            name: 'admin-user',
+            component: () => import('@/modules/admin/pages/AdminUserPage.vue'),
+            props: true,
+            meta: { adminPage: 'users' },
+          },
+          {
+            path: 'groups',
+            name: 'admin-groups',
+            component: () =>
+              import('@/modules/admin/pages/AdminGroupsPage.vue'),
+            meta: { adminPage: 'groups' },
+          },
+          {
+            // Not `:groupId`, which the router treats as opening the group itself.
+            path: 'groups/:adminGroupId',
+            name: 'admin-group',
+            component: () => import('@/modules/admin/pages/AdminGroupPage.vue'),
+            props: (route) => ({ groupId: route.params.adminGroupId }),
+            meta: { adminPage: 'groups' },
+          },
+          {
+            path: 'log',
+            name: 'admin-log',
+            component: () => import('@/modules/admin/pages/AdminLogPage.vue'),
+            meta: { adminPage: 'log' },
           },
           {
             path: 'analytics',
             name: 'admin-analytics',
             component: () =>
               import('@/modules/admin/pages/AdminAnalyticsPage.vue'),
-            meta: { adminTab: 'analytics' },
+            meta: { adminPage: 'analytics' },
           },
           {
-            path: 'directory',
-            meta: { adminTab: 'directory' },
-            children: [
-              {
-                path: '',
-                component: () =>
-                  import('@/modules/admin/pages/AdminDirectoryLayout.vue'),
-                children: [
-                  { path: '', redirect: { name: 'admin-users' } },
-                  {
-                    path: 'users',
-                    name: 'admin-users',
-                    component: () =>
-                      import('@/modules/admin/pages/AdminUsersPage.vue'),
-                  },
-                  {
-                    path: 'groups',
-                    name: 'admin-groups',
-                    component: () =>
-                      import('@/modules/admin/pages/AdminGroupsPage.vue'),
-                  },
-                  {
-                    path: 'log',
-                    name: 'admin-log',
-                    component: () =>
-                      import('@/modules/admin/pages/AdminLogPage.vue'),
-                  },
-                ],
-              },
-              {
-                path: 'users/:userId',
-                name: 'admin-user',
-                component: () =>
-                  import('@/modules/admin/pages/AdminUserPage.vue'),
-                props: true,
-              },
-              {
-                // Not `:groupId`, which the router treats as opening the group itself.
-                path: 'groups/:adminGroupId',
-                name: 'admin-group',
-                component: () =>
-                  import('@/modules/admin/pages/AdminGroupPage.vue'),
-                props: (route) => ({ groupId: route.params.adminGroupId }),
-              },
-            ],
-          },
-          {
-            // Named itself and without an empty child path: on narrow screens
-            // the layout lists the sections there, on wide ones it opens the first.
-            path: 'moderation',
-            name: 'admin-moderation',
+            path: 'security',
+            name: 'admin-security',
             component: () =>
-              import('@/modules/admin/pages/AdminModerationLayout.vue'),
-            meta: { adminTab: 'moderation' },
-            children: [
-              {
-                path: 'reports',
-                name: 'admin-reports',
-                component: () =>
-                  import('@/modules/admin/pages/AdminReportsPage.vue'),
-              },
-              {
-                path: 'files',
-                name: 'admin-media-review',
-                component: () =>
-                  import('@/modules/admin/pages/AdminMediaReviewPage.vue'),
-              },
-            ],
+              import('@/modules/admin/pages/AdminSecurityPage.vue'),
+            meta: { adminPage: 'security' },
           },
           {
-            // Lists its sections like the moderation tab.
-            path: 'system',
-            name: 'admin-system',
+            path: 'server',
+            name: 'admin-server',
             component: () =>
-              import('@/modules/admin/pages/AdminSystemLayout.vue'),
-            meta: { adminTab: 'system' },
-            children: [
-              {
-                path: 'server',
-                name: 'admin-server',
-                component: () =>
-                  import('@/modules/admin/pages/AdminServerPage.vue'),
-              },
-              {
-                path: 'email',
-                name: 'admin-email',
-                component: () =>
-                  import('@/modules/admin/pages/AdminEmailPage.vue'),
-              },
-              {
-                path: 'background-jobs',
-                name: 'admin-background-jobs',
-                component: () =>
-                  import('@/modules/admin/pages/AdminBackgroundJobsPage.vue'),
-              },
-              {
-                path: 'databases',
-                name: 'admin-databases',
-                component: () =>
-                  import('@/modules/admin/pages/AdminDatabasePage.vue'),
-              },
-              {
-                path: 'security',
-                name: 'admin-security',
-                component: () =>
-                  import('@/modules/admin/pages/AdminSecurityPage.vue'),
-              },
-              {
-                path: 'access',
-                name: 'admin-access',
-                component: () =>
-                  import('@/modules/admin/pages/AdminAccessPage.vue'),
-              },
-              {
-                path: 'network-blocks',
-                name: 'admin-network-blocks',
-                component: () =>
-                  import('@/modules/admin/pages/AdminNetworkBlocksPage.vue'),
-              },
-              {
-                path: 'announcements',
-                name: 'admin-announcements',
-                component: () =>
-                  import('@/modules/admin/pages/AdminAnnouncementsPage.vue'),
-              },
-            ],
+              import('@/modules/admin/pages/AdminServerPage.vue'),
+            meta: { adminPage: 'server' },
+          },
+          {
+            path: 'databases',
+            name: 'admin-databases',
+            component: () =>
+              import('@/modules/admin/pages/AdminDatabasesPage.vue'),
+            meta: { adminPage: 'databases' },
+          },
+          {
+            path: 'jobs',
+            name: 'admin-jobs',
+            component: () => import('@/modules/admin/pages/AdminJobsPage.vue'),
+            meta: { adminPage: 'jobs' },
+          },
+          {
+            path: 'emails',
+            name: 'admin-emails',
+            component: () =>
+              import('@/modules/admin/pages/AdminEmailsPage.vue'),
+            meta: { adminPage: 'emails' },
+          },
+          {
+            path: 'announcements',
+            name: 'admin-announcements',
+            component: () =>
+              import('@/modules/admin/pages/AdminAnnouncementsPage.vue'),
+            meta: { adminPage: 'announcements' },
+          },
+          {
+            path: 'access',
+            name: 'admin-access',
+            component: () =>
+              import('@/modules/admin/pages/AdminAccessPage.vue'),
+            meta: { adminPage: 'access' },
+          },
+          {
+            // What a phone's tab bar has no room for.
+            path: 'more',
+            name: 'admin-more',
+            component: () => import('@/modules/admin/pages/AdminMorePage.vue'),
+            meta: {
+              title: 'groups.roles.superadmin',
+              headerTitle: 'groups.roles.superadmin',
+            },
           },
         ],
       },
@@ -753,15 +724,14 @@ router.beforeEach(async (to, from) => {
     await userStore.ensureUser();
   }
 
-  // After the profile fetch, so a title that depends on the user sees it.
-  const titleKey =
-    typeof to.meta.title === 'function' ? to.meta.title() : to.meta.title;
-  document.title = titleKey ? `${i18n.global.t(titleKey)} | Olauda` : 'Olauda';
-
   if (to.meta.requiresSuperAdmin && !userStore.isSuperadmin) {
     finish();
     return { name: 'groups', replace: true };
   }
+
+  if (to.meta.locale) await loadLocale(to.meta.locale);
+  const title = pageTitle(to.meta);
+  document.title = title ? `${title} | Olauda` : 'Olauda';
 
   const routeGroupId = to.params.groupId;
   if (typeof routeGroupId === 'string') {
@@ -812,6 +782,7 @@ router.onError((error, to) => {
 
 router.afterEach((to, from, failure) => {
   if (!failure) {
+    showPageIn(to.meta.locale ?? null);
     // The app's first page has none before it, so an error found on the way
     // there is about that page.
     if (from.matched.length > 0 && to.path !== from.path) toast.expireErrors();

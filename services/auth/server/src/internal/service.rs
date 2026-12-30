@@ -7,7 +7,7 @@ use crate::{
     common::{email::SecurityNotice, locale::Locale},
     error::{AppError, AppResult},
     internal::dto::{
-        AccessControlsDto, AccountProfileDto, AccountSecurityStatsDto, AccountSummaryDto,
+        AccessControlsDto, AccountProfileDto, AccountSecurityStatsDto, AccountSignInDto,
         CredentialsExport, EmailChange, EmailVerification, LinkedAccount, PasskeyRecord,
         PasswordReset, RecoveryCodeRecord, SecurityEventEntry, Session, SignInDayDto,
         SignUpPreferences,
@@ -16,6 +16,7 @@ use crate::{
     oidc::browser_session,
     state::AppState,
 };
+use sqlx::PgConnection;
 use uuid::Uuid;
 
 /// How many days of sign-ins the superadmin overview may ask for at once.
@@ -81,14 +82,37 @@ impl InternalService {
         }
 
         if suspended {
-            TokenService::from_state(&self.state)
-                .revoke_all_for_user(&mut tx, user_id, ADMIN_REVOKE, None)
-                .await?;
-            browser_session::end_all_for_user(&mut *tx, user_id).await?;
+            self.end_all_access(&mut tx, user_id).await?;
         }
 
         tx.commit().await?;
         Ok(())
+    }
+
+    /// Signs the account out everywhere, AI assistants included.
+    pub async fn end_sessions(&self, user_id: Uuid) -> AppResult<()> {
+        let mut tx = self.state.db.begin().await?;
+
+        // Locked, so a suspension or deletion running alongside takes turns.
+        sqlx::query!(
+            r#"SELECT id FROM accounts WHERE id = $1 FOR UPDATE"#,
+            user_id
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(account_not_found)?;
+        self.end_all_access(&mut tx, user_id).await?;
+
+        tx.commit().await?;
+        Ok(())
+    }
+
+    /// Every session and browser sign-in of the account ends.
+    async fn end_all_access(&self, conn: &mut PgConnection, user_id: Uuid) -> AppResult<()> {
+        TokenService::from_state(&self.state)
+            .revoke_all_for_user(conn, user_id, ADMIN_REVOKE, None)
+            .await?;
+        browser_session::end_all_for_user(&mut *conn, user_id).await
     }
 
     /// A superadmin's deletion. An account already gone counts as deleted,
@@ -144,17 +168,38 @@ impl InternalService {
         Ok(())
     }
 
-    pub async fn summaries(&self, ids: &[Uuid]) -> AppResult<Vec<AccountSummaryDto>> {
-        let rows = sqlx::query_as!(
-            AccountSummaryDto,
-            r#"SELECT id, mfa_enabled AND mfa_secret IS NOT NULL AS "mfa_enabled!"
-               FROM accounts WHERE id = ANY($1)"#,
-            ids
+    pub async fn sign_in_methods(&self, user_id: Uuid) -> AppResult<AccountSignInDto> {
+        sqlx::query_as!(
+            AccountSignInDto,
+            r#"SELECT a.password_hash IS NOT NULL AS "has_password!",
+                      ARRAY(SELECT o.provider::text FROM oauth_accounts o
+                            WHERE o.user_id = a.id
+                            ORDER BY 1) AS "providers!",
+                      (SELECT count(*) FROM passkeys p
+                       WHERE p.user_id = a.id) AS "passkey_count!",
+                      a.mfa_enabled AND a.mfa_secret IS NOT NULL AS "mfa_enabled!",
+                      (SELECT count(*) FROM mfa_recovery_codes c
+                       WHERE c.user_id = a.id AND c.used_at IS NULL) AS "recovery_codes_left!",
+                      -- GREATEST skips unset locks, and the latest one holds
+                      -- whenever any of them does.
+                      CASE WHEN GREATEST(a.password_locked_until, a.mfa_locked_until,
+                                         a.reauth_locked_until) > now()
+                           THEN GREATEST(a.password_locked_until, a.mfa_locked_until,
+                                         a.reauth_locked_until)
+                      END AS "locked_until?",
+                      (SELECT count(*) FROM agent_grants g
+                       WHERE g.user_id = a.id
+                         AND EXISTS (SELECT 1 FROM refresh_tokens r
+                                     WHERE r.user_id = g.user_id AND r.client_id = g.client_id
+                                       AND r.revoked_at IS NULL AND r.expires_at > now())
+                      ) AS "assistant_count!"
+               FROM accounts a
+               WHERE a.id = $1"#,
+            user_id
         )
-        .fetch_all(&self.state.db)
-        .await?;
-
-        Ok(rows)
+        .fetch_optional(&self.state.db)
+        .await?
+        .ok_or_else(account_not_found)
     }
 
     /// One scan of the accounts, with the passkey and Google lookups served by

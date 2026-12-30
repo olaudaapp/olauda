@@ -1,9 +1,10 @@
-import { computed } from 'vue';
+import { computed, onActivated, onDeactivated, ref } from 'vue';
 import {
   keepPreviousData,
   useInfiniteQuery,
   useQueryClient,
 } from '@tanstack/vue-query';
+import { useWindowScroll, watchDebounced } from '@vueuse/core';
 import { isUuid } from '@/common/utils/uuid';
 import type {
   EventLogQuery,
@@ -11,7 +12,10 @@ import type {
   EventSource,
   SortOrder,
 } from '@/modules/admin/types';
-import { eventLogQuery } from '@/modules/admin/utils/adminQueries';
+import {
+  eventLogQuery,
+  LIVE_LOG_PAGES,
+} from '@/modules/admin/utils/adminQueries';
 import {
   EVENT_SOURCES,
   isDateKey,
@@ -25,8 +29,8 @@ const OUTCOMES = [
 ] as const satisfies readonly EventOutcome[];
 const ORDERS = ['desc', 'asc'] as const satisfies readonly SortOrder[];
 
-/** Loose enough for IPv4 and IPv6; the server parses the address for real. */
-const IP_PATTERN = /^[0-9a-f.:]+$/i;
+/** An address or a network, IPv4 or IPv6; the server parses it for real. */
+const IP_PATTERN = /^[0-9a-f.:]+(\/\d{1,3})?$/i;
 const TYPE_PATTERN = /^[a-z][a-z_:-]*$/;
 const CATEGORY_PATTERN = /^[a-z][a-z-]*$/;
 
@@ -64,6 +68,11 @@ const DEFAULTS: EventLogFilters = {
 
 export type EventLogState = 'loading' | 'ready' | 'failed';
 
+/** How far down the page its newest entries still count as looked at, in px. */
+const TOP_ZONE = 200;
+/** Stepping back to the page restores its place a moment after it shows. */
+const SCROLL_SETTLED_MS = 300;
+
 /**
  * The security and activity log as one timeline, filtered by the URL query
  * and loaded page by page as it is scrolled. The detail pages of accounts and
@@ -88,7 +97,7 @@ export function useEventLog() {
   });
   const searchInput = useSearchInput(
     () => params.value.search,
-    (search) => setParams({ search }, true),
+    (search) => setParams({ search }),
   );
 
   const hasFilters = computed(() =>
@@ -119,10 +128,19 @@ export function useEventLog() {
     };
   });
 
+  /** Kept alive behind another page, the log asks for nothing. */
+  const isOnScreen = ref(true);
+  onActivated(() => {
+    isOnScreen.value = true;
+  });
+  onDeactivated(() => {
+    isOnScreen.value = false;
+  });
+
   // Changed filters keep the entries shown so far, dimmed, until theirs arrive.
   const query = useInfiniteQuery(
     computed(() => ({
-      ...eventLogQuery(apiQuery.value),
+      ...eventLogQuery(apiQuery.value, isOnScreen.value),
       placeholderData: keepPreviousData,
     })),
   );
@@ -133,17 +151,12 @@ export function useEventLog() {
   const total = computed(() => query.data.value?.pages[0]?.total ?? null);
 
   const state = computed<EventLogState>(() => {
-    if (query.isError.value && !query.isFetchNextPageError.value) {
+    if (query.isLoadingError.value) {
       return query.isFetching.value ? 'loading' : 'failed';
     }
-    if (
-      query.isPending.value ||
-      query.isPlaceholderData.value ||
-      (query.isFetching.value && !query.isFetchingNextPage.value)
-    ) {
-      return 'loading';
-    }
-    return 'ready';
+    return query.isPending.value || query.isPlaceholderData.value
+      ? 'loading'
+      : 'ready';
   });
 
   function loadMore() {
@@ -165,8 +178,18 @@ export function useEventLog() {
     void query.refetch();
   }
 
-  // A log kept from an earlier visit is shown while its newest page reloads.
-  if (query.data.value) reload();
+  // Opened anew or scrolled back up, the log follows its newest entries again
+  // instead of showing those it had when it was scrolled down.
+  const { y: scrollY } = useWindowScroll();
+  const isAtTop = computed(() => isOnScreen.value && scrollY.value < TOP_ZONE);
+  watchDebounced(
+    [isAtTop, apiQuery],
+    () => {
+      const pageCount = query.data.value?.pages.length ?? 0;
+      if (isAtTop.value && pageCount > LIVE_LOG_PAGES) reload();
+    },
+    { debounce: SCROLL_SETTLED_MS, immediate: true },
+  );
 
   return {
     params,

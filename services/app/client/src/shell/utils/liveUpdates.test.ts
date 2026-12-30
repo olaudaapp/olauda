@@ -188,8 +188,9 @@ describe('invalidationsFor', () => {
     ]);
   });
 
-  it('reloads the accounts and the statistics for superadmins', () => {
+  it('reloads the accounts and what names them for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'users' })).toEqual([
+      ['admin', 'reports'],
       ['admin', 'stats', 'summary'],
       ['admin', 'users', 'list', { page: 1 }],
       ['admin', 'users', 'detail', USER, 'sessions'],
@@ -210,8 +211,9 @@ describe('invalidationsFor', () => {
     ).toEqual([['admin', 'users', 'detail', USER, 'sessions']]);
   });
 
-  it('reloads the groups and the statistics for superadmins', () => {
+  it('reloads the groups and what names them for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'groups' })).toEqual([
+      ['admin', 'reports'],
       ['admin', 'stats', 'summary'],
       ['admin', 'groups', 'list', { page: 1 }],
     ]);

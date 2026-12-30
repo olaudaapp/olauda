@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COUNT(DISTINCT (report_type, details->>'itemId')) AS \"count!\"\n               FROM reports WHERE author_id = $1 AND status = 'upheld'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "9086cc57fa2877335dd5e0ed9be1552792f8d53bb935d514c329d0b17437d8b4"
+}

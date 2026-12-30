@@ -1,30 +1,30 @@
 import type { ServerMetrics } from '@/modules/admin/types';
-import { averageOf } from '@/modules/admin/utils/metricFormat';
+import { recentAverage } from './series';
 
 /** From this share of a capacity on, it shows as running out. */
-const CAPACITY_DANGER_SHARE = 0.9;
+const DANGER_SHARE = 0.9;
+/** Long enough that one busy moment is no overload. */
+const RECENT_SECONDS = 5 * 60;
 
-export const isNearCapacity = (share: number) => share >= CAPACITY_DANGER_SHARE;
+export const isNearCapacity = (share: number) => share >= DANGER_SHARE;
 
-/**
- * The CPU load averaged over the window, as a share of all cores at full
- * load: Hetzner reports 100 % per core, so 50 % on two cores is a quarter.
- */
-export function serverLoadShare({
-  cpu,
-  cpuCores,
-}: ServerMetrics): number | null {
-  const average = averageOf(cpu.map((point) => point.value ?? null));
-  if (average === null || cpuCores <= 0) return null;
-  return Math.min(average / (cpuCores * 100), 1);
+/** The CPU load of the last minutes as a share of all cores at full load. */
+export function cpuShare({ load, end }: ServerMetrics): number | null {
+  const percent = load ? recentAverage(load.cpu, end, RECENT_SECONDS) : null;
+  return percent === null ? null : Math.min(percent / 100, 1);
 }
 
-/** The memory in use averaged over the window, as a share of the memory the server has. */
+/** The memory in use over the last minutes, as a share of what the server has. */
 export function memoryShare({
   memory,
   memoryTotalBytes,
+  end,
 }: ServerMetrics): number | null {
-  const average = averageOf(memory.map((point) => point.value ?? null));
-  if (average === null || !memoryTotalBytes) return null;
-  return Math.min(average / memoryTotalBytes, 1);
+  const used = recentAverage(memory, end, RECENT_SECONDS);
+  if (used === null || !memoryTotalBytes) return null;
+  return Math.min(used / memoryTotalBytes, 1);
+}
+
+export function diskShare({ disk }: ServerMetrics): number | null {
+  return disk?.totalBytes ? disk.usedBytes / disk.totalBytes : null;
 }

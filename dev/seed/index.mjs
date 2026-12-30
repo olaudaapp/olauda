@@ -258,7 +258,7 @@ function addGroups({ rows, files, people, now }) {
   ]);
 
   group('leer', 1, [{ user: more(1)[0].user }], { name: 'Testgruppe asdf' });
-  group('nitro', 9, [{ user: person('gebannt') }, ...more(3)], {
+  const nitro = group('nitro', 9, [{ user: person('gebannt') }, ...more(3)], {
     name: 'GRATIS NITRO 🎁 beitreten',
     banned_at: new Date(now.getTime() - 60 * HOUR_MS),
   });
@@ -273,7 +273,7 @@ function addGroups({ rows, files, people, now }) {
       [year, 'yearPicture'],
     ],
   });
-  return { tenth, year };
+  return { tenth, year, nitro };
 }
 
 function addInvites(rows, group, now) {
@@ -365,11 +365,13 @@ const APP_TABLES = [
   'server_memory_samples',
   'table_sizes',
   'database_backups',
+  'security_events',
   'worker_heartbeats',
 ];
 const AUTH_TABLES = [
   'accounts',
   'oauth_accounts',
+  'passkeys',
   'mfa_recovery_codes',
   'agent_clients',
   'agent_grants',
@@ -395,13 +397,22 @@ export function buildSeed({ store, secrets, now }) {
     secrets,
   });
   const person = (key) => people.find((p) => p.key === key);
-  const { tenth } = addGroups({ rows: app, files, people, now });
+  const { tenth, nitro } = addGroups({ rows: app, files, people, now });
   platform.addMarkActivity(app, now);
   platform.addActivity(app, people, now);
   platform.addSignIns(auth, people, now);
+  platform.addSignInTroubles(auth, people, now);
   platform.addAssistant(auth, person('zoe'), now);
-  platform.addReports(app, tenth, people, person('admin'), now);
+  const decided = platform.addReports(app, tenth, people, person('admin'), now);
   platform.addAnnouncements(app, people, person('admin'), now);
+  platform.addAdminLog(app, {
+    admin: person('admin'),
+    banned: person('gebannt'),
+    signedOut: person('ben'),
+    bannedGroup: nitro,
+    ...decided,
+    now,
+  });
   platform.addServerHistory({ app, auth, now });
   return { app, auth, people };
 }
@@ -444,6 +455,9 @@ export async function seed({
     );
   });
   await inTransaction(authDb, async () => {
+    // Its first ones date from today in UTC, which just after midnight is a
+    // day the start data has as well.
+    await authDb.query('DELETE FROM table_sizes');
     // Sessions from the past are no news to the API.
     await authDb.query('ALTER TABLE refresh_tokens DISABLE TRIGGER USER');
     await auth.write(authDb, AUTH_TABLES);

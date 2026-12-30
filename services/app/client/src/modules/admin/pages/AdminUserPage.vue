@@ -1,72 +1,93 @@
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { ScrollText } from '@lucide/vue';
+import { computed, useTemplateRef, watchEffect } from 'vue';
+import { useQuery } from '@tanstack/vue-query';
+import { LogOut, ShieldOff, Trash2 } from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useAdminUser } from '@/modules/admin/composables/useAdminUser';
-import { useAdminUserActions } from '@/modules/admin/composables/useAdminUserActions';
-import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
+import AdminActionsMenu, {
+  type AdminAction,
+} from '@/modules/admin/components/AdminActionsMenu.vue';
+import AdminDetailFrame from '@/modules/admin/components/AdminDetailFrame.vue';
+import AdminDetailHeader from '@/modules/admin/components/AdminDetailHeader.vue';
+import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
+import AdminRecentEvents from '@/modules/admin/components/AdminRecentEvents.vue';
+import AdminUserFacts from '@/modules/admin/components/AdminUserFacts.vue';
 import AdminUserMemberships from '@/modules/admin/components/AdminUserMemberships.vue';
 import AdminUserSessions from '@/modules/admin/components/AdminUserSessions.vue';
-import AdminDetailFrame from '@/modules/admin/components/AdminDetailFrame.vue';
-import { useBackButton } from '@/common/composables/useBackButton';
-import { useStepBack } from '@/common/composables/useStepBack';
+import { useAdminUserActions } from '@/modules/admin/composables/useAdminUserActions';
+import {
+  adminUserMembershipsQuery,
+  adminUserQuery,
+  adminUserSessionsQuery,
+} from '@/modules/admin/utils/adminQueries';
 
 const props = defineProps<{
   userId: string;
 }>();
 
-const { t } = useI18n();
 const userStore = useUserStore();
-useBackButton(true);
-const { fmtDate, fmtDateTime } = useAdminFormat();
-const { user, memberships, state, reload, changingGroupId, changeRole } =
-  useAdminUser(() => props.userId);
-const { pendingAction, toggleBan, resetMfa, deleteUser } =
+const query = useQuery(computed(() => adminUserQuery(props.userId)));
+const memberships = useQuery(
+  computed(() => adminUserMembershipsQuery(props.userId)),
+);
+const sessions = useQuery(computed(() => adminUserSessionsQuery(props.userId)));
+
+const user = computed(() => query.data.value ?? null);
+const { pendingAction, perform, endSession, endingSessionId } =
   useAdminUserActions(user);
 
-const ownsGroup = computed(() =>
-  memberships.value.some((m) => m.role === 'owner'),
-);
+const frame = useTemplateRef('frame');
 
-// Superadmins turn their own two-factor authentication off in their settings.
-const canResetMfa = computed(
-  () => user.value?.mfaEnabled === true && user.value.id !== userStore.user?.id,
-);
-
-const status = computed(() => {
-  if (!user.value) return null;
-  if (user.value.isSuperadmin) return { key: 'admin', class: 'text-accent' };
-  if (user.value.isBanned) return { key: 'banned', class: 'text-danger' };
-  return { key: 'active', class: 'text-success' };
+const mark = computed(() => {
+  if (user.value?.isSuperadmin) return { text: 'Superadmin', danger: false };
+  return user.value?.bannedAt ? { text: 'Banned', danger: true } : undefined;
 });
 
-const facts = computed(() => {
-  const u = user.value;
-  if (!u) return [];
+const ownedGroupCount = computed(
+  () =>
+    memberships.data.value?.filter(({ role }) => role === 'owner').length ?? 0,
+);
+
+const actions = computed<AdminAction[]>(() => {
+  const target = user.value;
+  if (!target) return [];
+
+  // Superadmins turn their own second factor off in their settings, where
+  // they have to confirm who they are.
+  const canResetMfa =
+    target.signIn?.mfaEnabled && target.id !== userStore.user?.id;
   return [
-    { key: 'registered', value: fmtDate(u.createdAt) },
-    {
-      key: 'last_login',
-      value: u.lastLoginAt
-        ? fmtDateTime(u.lastLoginAt)
-        : t('admin.users.details.facts.never'),
-    },
-    {
-      key: 'mfa',
-      value: t(
-        `admin.users.details.facts.${u.mfaEnabled ? 'mfa_on' : 'mfa_off'}`,
-      ),
-    },
-    { key: 'groups', value: String(memberships.value.length) },
+    ...(canResetMfa
+      ? [
+          {
+            label: 'Reset Two-Factor',
+            icon: ShieldOff,
+            run: () => perform('reset_mfa'),
+          },
+        ]
+      : []),
+    // Superadmins can't be banned, deleted, or signed out by each other.
+    ...(target.isSuperadmin
+      ? []
+      : [
+          {
+            label: 'Sign Out Everywhere',
+            icon: LogOut,
+            blockedBy:
+              sessions.data.value?.length === 0 ? 'No device' : undefined,
+            run: () => perform('sign_out'),
+          },
+          {
+            label: 'Delete User',
+            icon: Trash2,
+            danger: true,
+            blockedBy: ownedGroupCount.value ? 'Owns a group' : undefined,
+            run: async () => {
+              if (await perform('delete')) frame.value?.leave();
+            },
+          },
+        ]),
   ];
 });
-
-const leave = useStepBack(() => ({ name: 'admin-users' }));
-
-async function onDelete() {
-  if (await deleteUser()) leave();
-}
 
 watchEffect(() => {
   if (user.value) document.title = `${user.value.username} | Olauda`;
@@ -75,115 +96,75 @@ watchEffect(() => {
 
 <template>
   <AdminDetailFrame
-    v-slot="{ item: shownUser }"
-    :item="user"
-    :state="state"
-    :list-title="t('admin.users.title')"
-    :not-found-text="t('admin.users.details.not_found')"
-    :error-text="t('admin.users.errors.load_user')"
-    @leave="leave"
-    @retry="reload"
+    ref="frame"
+    v-slot="{ item: shown }"
+    :query="query"
+    :list="{ label: 'Users', to: { name: 'admin-users' } }"
+    not-found="This User Doesn’t Exist Anymore"
+    error="Couldn’t load the user."
   >
-    <header class="flex flex-col gap-1">
-      <div class="flex flex-wrap items-baseline gap-x-3">
-        <h2 class="min-w-0 break-words">{{ shownUser.username }}</h2>
-        <span v-if="status" class="text-sm font-semibold" :class="status.class">
-          {{ t(`admin.users.status.${status.key}`) }}
-        </span>
-      </div>
-      <div class="text-on-ghost-muted break-all">{{ shownUser.email }}</div>
-      <div class="font-mono text-xs text-on-ghost-subtle select-all break-all">
-        {{ shownUser.id }}
-      </div>
-    </header>
-
-    <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3">
-      <BaseFact
-        v-for="fact in facts"
-        :key="fact.key"
-        :label="t(`admin.users.details.facts.${fact.key}`)"
-        >{{ fact.value }}</BaseFact
-      >
-    </dl>
-
-    <section class="list-bleed">
-      <BaseList
-        :icon="ScrollText"
-        :label="t('admin.log.title')"
-        :to="{ name: 'admin-log', query: { userId: shownUser.id } }"
-        :separator="false"
-      />
-    </section>
-
-    <section class="flex flex-col gap-2">
-      <p
-        v-if="shownUser.isSuperadmin"
-        :class="{ 'border-b border-ghost-border': canResetMfa }"
-      >
-        {{ t('admin.users.details.superadmin_hint') }}
-      </p>
-
-      <BaseButton
-        v-if="canResetMfa"
-        form
-        variant="ghost"
-        surface
-        :loading="pendingAction === 'reset_mfa'"
-        :disabled="pendingAction !== null"
-        @click="resetMfa"
-      >
-        {{ t('admin.users.actions.reset_mfa') }}
-      </BaseButton>
-
-      <BaseButton
-        v-if="!shownUser.isSuperadmin && shownUser.isBanned"
-        form
-        variant="ghost"
-        surface
-        :loading="pendingAction === 'unban'"
-        :disabled="pendingAction !== null"
-        @click="toggleBan"
-      >
-        {{ t('admin.users.actions.unban') }}
-      </BaseButton>
-
-      <BaseButton
-        v-else-if="!shownUser.isSuperadmin"
-        form
-        variant="danger"
-        :loading="pendingAction === 'ban'"
-        :disabled="pendingAction !== null"
-        @click="toggleBan"
-      >
-        {{ t('admin.users.actions.ban') }}
-      </BaseButton>
-
-      <div v-if="!shownUser.isSuperadmin" class="flex flex-col gap-2">
+    <AdminDetailHeader
+      :id="shown.id"
+      :name="shown.username"
+      :picture="shown.avatarUrl"
+      :mark="mark"
+    >
+      <a :href="`mailto:${shown.email}`" class="hover:underline">{{
+        shown.email
+      }}</a>
+      <template v-if="actions.length" #actions>
         <BaseButton
-          form
-          variant="danger"
-          :loading="pendingAction === 'delete'"
-          :disabled="ownsGroup || pendingAction !== null"
-          @click="onDelete"
+          v-if="!shown.isSuperadmin"
+          :variant="shown.bannedAt ? 'ghost' : 'danger'"
+          :surface="!!shown.bannedAt"
+          :loading="pendingAction === 'ban' || pendingAction === 'unban'"
+          :disabled="pendingAction !== null"
+          @click="perform(shown.bannedAt ? 'unban' : 'ban')"
         >
-          {{ t('admin.users.actions.delete') }}
+          {{ shown.bannedAt ? 'Unban' : 'Ban' }}
         </BaseButton>
-        <p v-if="ownsGroup" class="type-secondary">
-          {{ t('admin.users.details.owns_group') }}
-        </p>
-      </div>
-    </section>
+        <AdminActionsMenu
+          :actions="actions"
+          :loading="
+            pendingAction === 'delete' ||
+            pendingAction === 'reset_mfa' ||
+            pendingAction === 'sign_out'
+          "
+        />
+      </template>
+    </AdminDetailHeader>
 
-    <BaseSection :title="t('admin.users.details.groups')">
-      <AdminUserMemberships
-        :memberships="memberships"
-        :changing-group-id="changingGroupId"
-        @change-role="changeRole"
-      />
+    <AdminUserFacts :user="shown" />
+
+    <BaseSection title="Groups">
+      <AdminLoad
+        v-slot="{ data }"
+        :query="memberships"
+        error="Couldn’t load the user’s groups."
+      >
+        <AdminUserMemberships :user="shown" :memberships="data" />
+      </AdminLoad>
     </BaseSection>
 
-    <BaseSection :title="t('admin.users.sessions.title')">
-      <AdminUserSessions :user="shownUser" />
+    <BaseSection title="Signed-In Devices">
+      <AdminLoad
+        v-slot="{ data }"
+        :query="sessions"
+        error="Couldn’t load the signed-in devices."
+      >
+        <AdminUserSessions
+          :sessions="data"
+          :can-sign-out="!shown.isSuperadmin"
+          :signing-out-id="endingSessionId"
+          @sign-out="endSession"
+        />
+      </AdminLoad>
     </BaseSection>
+
+    <AdminRecentEvents
+      title="Latest Events"
+      :filter="{ userId: shown.id }"
+      empty="Nothing was logged about this account in the last 90 days."
+    />
   </AdminDetailFrame>
 </template>

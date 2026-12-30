@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { onClickOutside, useEventListener } from '@vueuse/core';
 import AdminChartTooltip from './AdminChartTooltip.vue';
 import { steppedIndex } from '@/modules/admin/utils/chartNavigation';
@@ -27,7 +26,6 @@ defineSlots<{
 /** The data point pointed at or stepped to; the chart's marks set it on `pointerenter`. */
 const active = defineModel<number | null>('active', { required: true });
 
-const { t } = useI18n();
 const hintId = useId();
 const plotRef = useTemplateRef('plot');
 const viaKeyboard = ref(false);
@@ -97,7 +95,7 @@ watch(() => props.count, clear);
   >
     <slot />
 
-    <p :id="hintId" hidden>{{ t('admin.charts.hint') }}</p>
+    <p :id="hintId" hidden>Use the arrow keys to step through the values.</p>
     <p class="sr-only" aria-live="polite">
       {{ viaKeyboard && active !== null ? describe(active) : '' }}
     </p>

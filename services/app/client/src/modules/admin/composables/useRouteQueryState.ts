@@ -27,7 +27,8 @@ function accepts<T extends string>(
 
 /**
  * A page's filters, kept in the URL query of the route it was created on, so
- * every view can be linked, reloaded and stepped through with the history.
+ * every view can be linked and reloaded. Changing one adds nothing to the
+ * history: Back leaves the page instead of undoing its filters one by one.
  */
 export function useRouteQueryState<TParams extends QueryParams>(
   options: RouteQueryStateOptions<TParams>,
@@ -62,18 +63,17 @@ export function useRouteQueryState<TParams extends QueryParams>(
   const isDefault = (key: keyof TParams) =>
     params.value[key] === options.defaults[key];
 
-  function setParams(patch: Partial<TParams>, replace = false) {
+  function setParams(patch: Partial<TParams>) {
     const next = { ...params.value, ...patch };
     const query: LocationQueryRaw = {};
     for (const key of keys) {
       if (next[key] !== options.defaults[key]) query[key] = next[key];
     }
-    const location = {
+    return router.replace({
       name: routeName ?? undefined,
       params: route.params,
       query,
-    };
-    return replace ? router.replace(location) : router.push(location);
+    });
   }
 
   return { params, isDefault, setParams };

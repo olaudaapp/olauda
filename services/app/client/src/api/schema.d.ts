@@ -2619,6 +2619,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/groups/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The owner first, then admins, moderators and members, each by name. */
+        get: operations["get_group_members"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/groups/{id}/ban": {
         parameters: {
             query?: never;
@@ -2744,7 +2761,11 @@ export interface paths {
         get: operations["list_user_sessions"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Ends every session and browser sign-in of the user, AI assistants
+         *     included, without banning them. Superadmins are refused.
+         */
+        delete: operations["sign_out_user"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2775,8 +2796,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The reports of one status from members or automatic screening: open
-         *     ones oldest first, decided ones latest decision first.
+         * The reports of one status, from members, automatic screening or both:
+         *     open ones oldest first, decided ones latest decision first.
          */
         get: operations["get_reports"];
         put?: never;
@@ -3288,6 +3309,31 @@ export interface components {
             secondFactor: components["schemas"]["SecondFactorBreakdown"];
             google: components["schemas"]["GoogleBreakdown"];
         };
+        /** @description How an account signs in, for superadmins helping its owner. */
+        AccountSignInDto: {
+            hasPassword: boolean;
+            /** @description The linked providers, such as `google` or `apple`. */
+            providers: string[];
+            /** Format: int64 */
+            passkeyCount: number;
+            mfaEnabled: boolean;
+            /**
+             * Format: int64
+             * @description Recovery codes not used yet.
+             */
+            recoveryCodesLeft: number;
+            /**
+             * Format: date-time
+             * @description Until when password, second factor or reauthentication are locked,
+             *     the latest of the locks that hold now.
+             */
+            lockedUntil?: string | null;
+            /**
+             * Format: int64
+             * @description Connected AI assistants.
+             */
+            assistantCount: number;
+        };
         /**
          * @description A part of the recipient's own account.
          * @enum {string}
@@ -3331,7 +3377,6 @@ export interface components {
             /** Format: uuid */
             ownerId: string;
             ownerEmail: string;
-            ownerName: string;
             /** Format: date-time */
             createdAt: string;
             /**
@@ -3343,6 +3388,28 @@ export interface components {
             memberCount: number;
             /** Format: int64 */
             itemCount: number;
+            /** Format: int64 */
+            noteCount: number;
+        };
+        /** @description A member of a group as superadmins see them. */
+        AdminMemberDto: {
+            /** Format: uuid */
+            userId: string;
+            email: string;
+            username: string;
+            role: components["schemas"]["MemberRole"];
+            /** Format: date-time */
+            joinedAt: string;
+            /** @description Promoting a muted member lifts the mute. */
+            muted: boolean;
+            /**
+             * Format: date-time
+             * @description Set while the account is banned from the platform.
+             */
+            bannedAt?: string | null;
+            /** Format: date-time */
+            lastActiveAt?: string | null;
+            assignableRoles: components["schemas"]["MemberRole"][];
         };
         /**
          * @description An announcement as superadmins manage it. Ended ones are never listed:
@@ -3367,18 +3434,37 @@ export interface components {
          * @enum {string}
          */
         AdminTopic: "reports" | "users" | "groups" | "networkBlocks";
+        AdminUserDetailsDto: components["schemas"]["AdminUserDto"] & {
+            avatarUrl?: string | null;
+            /** Format: date-time */
+            lastLoginAt?: string | null;
+            /**
+             * Format: int64
+             * @description Pieces of the user's content with an upheld report.
+             */
+            upheldReportCount: number;
+            signIn?: components["schemas"]["AccountSignInDto"] | null;
+        };
         AdminUserDto: {
             /** Format: uuid */
             id: string;
             email: string;
             username: string;
-            mfaEnabled: boolean;
             isSuperadmin: boolean;
-            isBanned: boolean;
+            /**
+             * Format: date-time
+             * @description Set while the account is banned.
+             */
+            bannedAt?: string | null;
             /** Format: date-time */
             createdAt: string;
-            /** Format: date-time */
-            lastLoginAt?: string | null;
+            /**
+             * Format: date-time
+             * @description The latest sign-in or use of the app.
+             */
+            lastActiveAt?: string | null;
+            /** Format: int64 */
+            groupCount: number;
         };
         /**
          * @description A part of one account in the superadmin area.
@@ -3737,6 +3823,12 @@ export interface components {
             /** Format: int64 */
             failedSignIns: number;
         };
+        DailyEmailQuotaDto: {
+            /** Format: u-int32 */
+            used: number;
+            /** Format: u-int32 */
+            limit: number;
+        };
         DailyEmailsDto: {
             /** Format: date */
             day: string;
@@ -3789,7 +3881,7 @@ export interface components {
             /** @description The largest tables, largest first. */
             tables: components["schemas"]["TableStatsDto"][];
             /**
-             * @description The slowest queries on average, slowest first; unset while
+             * @description The queries the most time went into, most first; unset while
              *     `pg_stat_statements` is not loaded.
              */
             slowQueries?: components["schemas"]["SlowQueryDto"][] | null;
@@ -3839,6 +3931,17 @@ export interface components {
             device: components["schemas"]["DeviceKind"];
             /** Format: int64 */
             opens: number;
+        };
+        /** @description The file system the server runs on. */
+        DiskUsageDto: {
+            /** Format: int64 */
+            usedBytes: number;
+            /**
+             * Format: int64
+             * @description Without what is reserved for the system, so `used_bytes` of it is the
+             *     share `df` shows.
+             */
+            totalBytes: number;
         };
         /**
          * @description Hints a user can hide for good. Each page keeps its own entry, so hiding a
@@ -3895,7 +3998,7 @@ export interface components {
         EmailActivityDto: {
             days: components["schemas"]["DailyEmailsDto"][];
         };
-        /** @description Emails used in the current billing month of the Resend plan. */
+        /** @description Emails used in the current billing month, and today, of the Resend plan. */
         EmailQuotaDto: {
             /** Format: u-int32 */
             used: number;
@@ -3905,6 +4008,7 @@ export interface components {
              */
             limit?: number | null;
             resetsAt: string;
+            daily?: components["schemas"]["DailyEmailQuotaDto"] | null;
         };
         EmptyResult: Record<string, never>;
         /**
@@ -5010,8 +5114,9 @@ export interface components {
             abWeeks?: components["schemas"]["AbWeeks"] | null;
         };
         /**
-         * @description What a superadmin does about a report. Deleting the content and banning
-         *     its author both uphold it, and either can follow the other.
+         * @description What a superadmin does about a report. Deleting the content upholds it;
+         *     banning its author deletes the content as well, also where it was deleted
+         *     before without a ban.
          * @enum {string}
          */
         ReportAction: "dismiss" | "deleteContent" | "banAuthor";
@@ -5056,6 +5161,17 @@ export interface components {
             /** Format: uuid */
             authorId?: string | null;
             authorStanding: components["schemas"]["AuthorStanding"];
+            /**
+             * Format: int64
+             * @description Other pieces of this author's content with an upheld report.
+             */
+            authorUpheldCount: number;
+            /**
+             * Format: int64
+             * @description This reporter's other reports that were dismissed; 0 without a
+             *     reporter account.
+             */
+            reporterDismissedCount: number;
             /** @description The group the content belongs to, while it exists. */
             groupName?: string | null;
             /**
@@ -5089,8 +5205,8 @@ export interface components {
             reason?: string | null;
         };
         /**
-         * @description The reports of one status and source, at most a page of them, with how
-         *     many there are in all.
+         * @description The reports of one status, from one source or both, at most a page of
+         *     them, with how many there are in all.
          */
         ReportPageDto: {
             items: components["schemas"]["ReportDto"][];
@@ -5107,8 +5223,8 @@ export interface components {
             email?: string | null;
         };
         /**
-         * @description Open until a superadmin decides: upheld when the content was deleted or
-         *     its author banned, dismissed when it may stay.
+         * @description Open until a superadmin decides: upheld when the content was deleted,
+         *     with or without banning its author, dismissed when it may stay.
          * @enum {string}
          */
         ReportStatus: "open" | "upheld" | "dismissed";
@@ -5366,6 +5482,15 @@ export interface components {
             title: string;
             version: string;
         };
+        ServerLoadDto: {
+            /** Format: u-int32 */
+            cores: number;
+            /** @description Percent of all cores, 0 to 100. */
+            cpu: components["schemas"]["MetricPoint"][];
+            /** @description Bytes per second, like `network_out`. */
+            networkIn: components["schemas"]["MetricPoint"][];
+            networkOut: components["schemas"]["MetricPoint"][];
+        };
         /**
          * @description The window is sent along so charts span all of it, even where the series
          *     start late or have gaps.
@@ -5375,11 +5500,8 @@ export interface components {
             start: number;
             /** Format: int64 */
             end: number;
-            /** Format: u-int32 */
-            cpuCores: number;
-            cpu: components["schemas"]["MetricPoint"][];
-            networkIn: components["schemas"]["MetricPoint"][];
-            networkOut: components["schemas"]["MetricPoint"][];
+            load?: components["schemas"]["ServerLoadDto"] | null;
+            loadError?: components["schemas"]["ErrorCode"] | null;
             /** @description Bytes in use, the mean of the samples in each step; a gap where no sample fell. */
             memory: components["schemas"]["MetricPoint"][];
             /**
@@ -5387,6 +5509,7 @@ export interface components {
              * @description The memory the server has, in bytes; `null` until the first sample was taken.
              */
             memoryTotalBytes?: number | null;
+            disk?: components["schemas"]["DiskUsageDto"] | null;
         };
         /** @description The native app a session runs in, as the app names itself. */
         SessionApp: {
@@ -5513,6 +5636,8 @@ export interface components {
             calls: number;
             /** Format: double */
             meanMs: number;
+            /** Format: double */
+            totalMs: number;
         };
         /**
          * @description How long a member wants generated solutions to be. An assignment keeps one
@@ -5553,8 +5678,6 @@ export interface components {
             /** Format: int64 */
             userCount: number;
             /** Format: int64 */
-            adminCount: number;
-            /** Format: int64 */
             newUsersThisWeek: number;
             /** Format: int64 */
             groupCount: number;
@@ -5562,14 +5685,15 @@ export interface components {
             newGroupsThisWeek: number;
             /**
              * Format: int64
-             * @description Open reports filed by members.
+             * @description Open cases: the reported pieces of content, whoever reported them,
+             *     automatic screening included.
              */
             reportCount: number;
             /**
-             * Format: int64
-             * @description Files automatic screening flagged that wait for a decision.
+             * Format: date-time
+             * @description When the longest waiting open report was filed.
              */
-            mediaReviewCount: number;
+            oldestReportAt?: string | null;
         };
         /**
          * @description How members pick a subject's courses. Both sets describe how a member picks
@@ -5677,6 +5801,11 @@ export interface components {
             country?: string | null;
             /** @description A block holds for it now. */
             blocked: boolean;
+            /**
+             * Format: date-time
+             * @description The latest failed attempt from it.
+             */
+            lastAttemptAt: string;
         };
         /** @description A running announcement a user has yet to read. */
         SystemAnnouncementDto: {
@@ -5719,6 +5848,11 @@ export interface components {
             failures: number;
             /** Format: int64 */
             lockouts: number;
+            /**
+             * Format: date-time
+             * @description The latest failed attempt at it.
+             */
+            lastAttemptAt: string;
         };
         TaskAttachmentQuotaDto: components["schemas"]["AttachmentQuota"] & {
             category: components["schemas"]["ItemCategory"];
@@ -6093,7 +6227,6 @@ export interface components {
                 /** Format: uuid */
                 ownerId: string;
                 ownerEmail: string;
-                ownerName: string;
                 /** Format: date-time */
                 createdAt: string;
                 /**
@@ -6105,6 +6238,8 @@ export interface components {
                 memberCount: number;
                 /** Format: int64 */
                 itemCount: number;
+                /** Format: int64 */
+                noteCount: number;
             }[];
             /** Format: int64 */
             total: number;
@@ -6119,13 +6254,21 @@ export interface components {
                 id: string;
                 email: string;
                 username: string;
-                mfaEnabled: boolean;
                 isSuperadmin: boolean;
-                isBanned: boolean;
+                /**
+                 * Format: date-time
+                 * @description Set while the account is banned.
+                 */
+                bannedAt?: string | null;
                 /** Format: date-time */
                 createdAt: string;
-                /** Format: date-time */
-                lastLoginAt?: string | null;
+                /**
+                 * Format: date-time
+                 * @description The latest sign-in or use of the app.
+                 */
+                lastActiveAt?: string | null;
+                /** Format: int64 */
+                groupCount: number;
             }[];
             /** Format: int64 */
             total: number;
@@ -6146,13 +6289,16 @@ export type AccountAction = components['schemas']['AccountAction'];
 export type AccountActionLinkDto = components['schemas']['AccountActionLinkDto'];
 export type AccountActivityDto = components['schemas']['AccountActivityDto'];
 export type AccountSecurityDto = components['schemas']['AccountSecurityDto'];
+export type AccountSignInDto = components['schemas']['AccountSignInDto'];
 export type AccountTopic = components['schemas']['AccountTopic'];
 export type AddAttachmentDto = components['schemas']['AddAttachmentDto'];
 export type AddNoteAttachmentDto = components['schemas']['AddNoteAttachmentDto'];
 export type AdminAccessControlsDto = components['schemas']['AdminAccessControlsDto'];
 export type AdminGroupDto = components['schemas']['AdminGroupDto'];
+export type AdminMemberDto = components['schemas']['AdminMemberDto'];
 export type AdminSystemAnnouncementDto = components['schemas']['AdminSystemAnnouncementDto'];
 export type AdminTopic = components['schemas']['AdminTopic'];
+export type AdminUserDetailsDto = components['schemas']['AdminUserDetailsDto'];
 export type AdminUserDto = components['schemas']['AdminUserDto'];
 export type AdminUserTopic = components['schemas']['AdminUserTopic'];
 export type AnnouncementDto = components['schemas']['AnnouncementDto'];
@@ -6198,6 +6344,7 @@ export type CreateSubjectDto = components['schemas']['CreateSubjectDto'];
 export type CreatedDto = components['schemas']['CreatedDto'];
 export type CurrentUserDto = components['schemas']['CurrentUserDto'];
 export type DailyActivityDto = components['schemas']['DailyActivityDto'];
+export type DailyEmailQuotaDto = components['schemas']['DailyEmailQuotaDto'];
 export type DailyEmailsDto = components['schemas']['DailyEmailsDto'];
 export type DataArchive = components['schemas']['DataArchive'];
 export type DatabaseBackupDto = components['schemas']['DatabaseBackupDto'];
@@ -6209,6 +6356,7 @@ export type DetectedHolidayRegionDto = components['schemas']['DetectedHolidayReg
 export type DetectedScheduleConfigDto = components['schemas']['DetectedScheduleConfigDto'];
 export type DeviceKind = components['schemas']['DeviceKind'];
 export type DeviceOpens = components['schemas']['DeviceOpens'];
+export type DiskUsageDto = components['schemas']['DiskUsageDto'];
 export type DismissibleNotice = components['schemas']['DismissibleNotice'];
 export type DocumentDto = components['schemas']['DocumentDto'];
 export type DraftUploadForm = components['schemas']['DraftUploadForm'];
@@ -6342,6 +6490,7 @@ export type SecondFactorBreakdown = components['schemas']['SecondFactorBreakdown
 export type SecurityAnomaliesDto = components['schemas']['SecurityAnomaliesDto'];
 export type ServerCapabilities = components['schemas']['ServerCapabilities'];
 export type ServerInfo = components['schemas']['ServerInfo'];
+export type ServerLoadDto = components['schemas']['ServerLoadDto'];
 export type ServerMetricsDto = components['schemas']['ServerMetricsDto'];
 export type SessionApp = components['schemas']['SessionApp'];
 export type SessionInfo = components['schemas']['SessionInfo'];
@@ -11654,6 +11803,7 @@ export interface operations {
                 category?: string;
                 type?: string;
                 outcome?: components["schemas"]["Outcome"];
+                /** @description An address or a network in CIDR notation. */
                 ip?: string;
                 groupId?: string;
                 /** @description Inclusive. */
@@ -11698,6 +11848,7 @@ export interface operations {
                 limit?: number;
                 search?: string;
                 type?: "all" | "regular" | "abitur";
+                status?: "all" | "active" | "banned";
                 sort?: "createdAt" | "name" | "memberCount" | "itemCount";
                 order?: "asc" | "desc";
             };
@@ -11787,6 +11938,37 @@ export interface operations {
             };
         };
     };
+    get_group_members: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMemberDto"][];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     ban_group: {
         parameters: {
             query?: never;
@@ -11852,7 +12034,7 @@ export interface operations {
                 limit?: number;
                 search?: string;
                 status?: "all" | "active" | "banned" | "superadmin";
-                sort?: "createdAt" | "lastLoginAt" | "email";
+                sort?: "createdAt" | "lastActiveAt" | "email";
                 order?: "asc" | "desc";
             };
             header?: never;
@@ -11898,7 +12080,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminUserDto"];
+                    "application/json": components["schemas"]["AdminUserDetailsDto"];
                 };
             };
             /** @description The request failed */
@@ -12125,6 +12307,35 @@ export interface operations {
             };
         };
     };
+    sign_out_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     sign_out_user_session: {
         parameters: {
             query?: never;
@@ -12160,6 +12371,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "open" | "upheld" | "dismissed";
+                /** @description Left out for both. */
                 source?: "member" | "automatic";
             };
             header?: never;

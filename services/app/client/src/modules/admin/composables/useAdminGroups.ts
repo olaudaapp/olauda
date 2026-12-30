@@ -1,7 +1,7 @@
-import { useI18n } from 'vue-i18n';
 import { apiErrorMessage } from '@/api/errors';
 import type {
   GroupSort,
+  GroupStatusFilter,
   GroupTypeFilter,
   SortOrder,
   AdminGroup,
@@ -12,11 +12,17 @@ import {
 } from '@/modules/admin/utils/adminQueries';
 import { useServerPagedList } from './useServerPagedList';
 
-export const GROUP_TYPE_FILTERS = [
+const GROUP_TYPE_FILTERS = [
   'all',
   'regular',
   'abitur',
 ] as const satisfies readonly GroupTypeFilter[];
+
+const GROUP_STATUS_FILTERS = [
+  'all',
+  'active',
+  'banned',
+] as const satisfies readonly GroupStatusFilter[];
 
 const GROUP_SORTS = [
   'createdAt',
@@ -26,12 +32,11 @@ const GROUP_SORTS = [
 ] as const satisfies readonly GroupSort[];
 
 export function useAdminGroups() {
-  const { t } = useI18n();
-
   return useServerPagedList<
     {
       search: string;
       type: GroupTypeFilter;
+      status: GroupStatusFilter;
       sort: GroupSort;
       order: SortOrder;
     },
@@ -40,13 +45,20 @@ export function useAdminGroups() {
     keyOf: adminKeys.groupList,
     fetchBlock: fetchAdminGroups,
     listKey: adminKeys.groupLists(),
-    defaults: { search: '', type: 'all', sort: 'createdAt', order: 'desc' },
+    defaults: {
+      search: '',
+      type: 'all',
+      status: 'all',
+      sort: 'createdAt',
+      order: 'desc',
+    },
     rules: {
       type: GROUP_TYPE_FILTERS,
+      status: GROUP_STATUS_FILTERS,
       sort: GROUP_SORTS,
     },
     ascendingSorts: ['name'],
     loadErrorMessage: (error) =>
-      apiErrorMessage(error, t('admin.groups.errors.load')),
+      apiErrorMessage(error, 'Couldn’t load the groups.'),
   });
 }

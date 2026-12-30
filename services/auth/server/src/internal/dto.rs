@@ -49,18 +49,22 @@ pub struct AccountLanguageDto {
     pub language: Locale,
 }
 
-/// The accounts a page of the superadmin's user list shows.
+/// How an account signs in, for superadmins helping its owner.
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AccountIdsDto {
-    pub ids: Vec<Uuid>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct AccountSummaryDto {
-    pub id: Uuid,
+pub struct AccountSignInDto {
+    pub has_password: bool,
+    /// The linked providers, such as `google` or `apple`.
+    pub providers: Vec<String>,
+    pub passkey_count: i64,
     pub mfa_enabled: bool,
+    /// Recovery codes not used yet.
+    pub recovery_codes_left: i64,
+    /// Until when password, second factor or reauthentication are locked,
+    /// the latest of the locks that hold now.
+    pub locked_until: Option<DateTime<Utc>>,
+    /// Connected AI assistants.
+    pub assistant_count: i64,
 }
 
 /// How the accounts are secured, counted over all of them.
@@ -225,8 +229,9 @@ pub struct SecurityEventSearchDto {
     pub event_type: Option<String>,
     /// `success` or `failure`.
     pub outcome: Option<String>,
+    /// An address or a network in CIDR notation.
     #[schema(value_type = Option<String>)]
-    pub ip: Option<std::net::IpAddr>,
+    pub ip: Option<ipnetwork::IpNetwork>,
     pub from: Option<DateTime<Utc>>,
     pub to: Option<DateTime<Utc>>,
     pub search: Option<String>,
@@ -334,6 +339,8 @@ pub struct SuspiciousNetworkDto {
     pub country: Option<String>,
     /// A block holds for it now.
     pub blocked: bool,
+    /// The latest failed attempt from it.
+    pub last_attempt_at: DateTime<Utc>,
 }
 
 /// An account failed sign-ins were aimed at.
@@ -345,6 +352,8 @@ pub struct TargetedAccountDto {
     pub email: Option<String>,
     pub failures: i64,
     pub lockouts: i64,
+    /// The latest failed attempt at it.
+    pub last_attempt_at: DateTime<Utc>,
 }
 
 /// A database's size, load and backups, for the superadmins' database page.
@@ -364,7 +373,7 @@ pub struct DatabaseStatsDto {
     pub cache_hit_ratio: Option<f64>,
     /// The largest tables, largest first.
     pub tables: Vec<TableStatsDto>,
-    /// The slowest queries on average, slowest first; unset while
+    /// The queries the most time went into, most first; unset while
     /// `pg_stat_statements` is not loaded.
     pub slow_queries: Option<Vec<SlowQueryDto>>,
     /// Unset until the first backup is recorded.
@@ -401,6 +410,7 @@ pub struct SlowQueryDto {
     pub query: String,
     pub calls: i64,
     pub mean_ms: f64,
+    pub total_ms: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]

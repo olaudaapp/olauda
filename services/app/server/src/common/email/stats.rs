@@ -53,13 +53,22 @@ pub struct EmailActivity {
     pub days: Vec<DailyEmails>,
 }
 
-/// Emails sent in the current billing month against the plan's quota.
+/// Emails sent in the current billing month, and today, against the plan's
+/// quotas.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmailQuota {
     pub used: u32,
     /// `None` on plans without a monthly limit.
     pub limit: Option<u32>,
     pub resets_at: String,
+    /// `None` on plans without a daily limit.
+    pub daily: Option<DailyQuota>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DailyQuota {
+    pub used: u32,
+    pub limit: u32,
 }
 
 const UNDELIVERED: [Metric; 3] = [Metric::Bounced, Metric::Failed, Metric::Suppressed];
@@ -92,14 +101,19 @@ impl EmailService {
         Ok(EmailActivity::from_metrics(&metrics, first_day, days))
     }
 
-    pub async fn monthly_quota(&self) -> Result<EmailQuota, EmailStatsError> {
+    pub async fn quota(&self) -> Result<EmailQuota, EmailStatsError> {
         let resend = self.resend.as_ref().ok_or(EmailStatsError::NotConfigured)?;
-        let monthly = resend.usage.get().await?.emails.monthly;
+        let emails = resend.usage.get().await?.emails;
+        let (daily, monthly) = (emails.daily, emails.monthly);
 
         Ok(EmailQuota {
             used: monthly.used,
             limit: monthly.limit,
             resets_at: monthly.resets_at,
+            daily: daily.limit.map(|limit| DailyQuota {
+                used: daily.used,
+                limit,
+            }),
         })
     }
 }

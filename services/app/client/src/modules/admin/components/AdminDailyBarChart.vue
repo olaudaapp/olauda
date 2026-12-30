@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartGrid from './AdminChartGrid.vue';
 import AdminChartLegend from './AdminChartLegend.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
 import AdminChartSwatch from './AdminChartSwatch.vue';
+import {
+  formatNumber,
+  formatShare,
+  timeFormat,
+} from '@/modules/admin/utils/format';
 import { valueScale } from '@/modules/admin/utils/valueScale';
 import { topCentreOf } from '@/modules/admin/utils/chartAnchor';
 
@@ -31,8 +35,6 @@ const props = withDefaults(
   { summary: 'total' },
 );
 
-const { t, n, locale } = useI18n();
-
 const activeIndex = ref<number | null>(null);
 const bars: (HTMLElement | null)[] = [];
 
@@ -47,7 +49,7 @@ const stacked = computed(() =>
 const legend = computed(() =>
   stacked.value.map((s) => ({
     label: s.label,
-    summary: n(s.total),
+    summary: formatNumber(s.total),
     swatch: s.color,
   })),
 );
@@ -64,33 +66,22 @@ const scale = computed(() =>
 );
 const total = computed(() => dayTotals.value.reduce((sum, v) => sum + v, 0));
 
-const dayFormat = computed(
-  () =>
-    // `day` is a calendar date without a time zone; parsing it as UTC and
-    // formatting in UTC keeps it from shifting a day in western time zones.
-    new Intl.DateTimeFormat(locale.value, {
-      day: '2-digit',
-      month: 'short',
-      timeZone: 'UTC',
-    }),
-);
+// `day` is a calendar date without a time zone; parsing it as UTC and
+// formatting in UTC keeps it from shifting a day in western time zones.
+const dayFormat = timeFormat({
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
 const formatDay = (day: string) =>
-  dayFormat.value.format(new Date(`${day}T00:00:00Z`));
+  dayFormat.format(new Date(`${day}T00:00:00Z`));
 
 const summaryText = computed(() => {
-  const totalText = t('admin.charts.total', { count: n(total.value) });
+  const totalText = formatNumber(total.value);
   const first = stacked.value[0];
-  if (props.summary === 'share' && first && total.value) {
-    return t('admin.charts.share', {
-      total: totalText,
-      label: first.label,
-      share: n(first.total / total.value, {
-        style: 'percent',
-        maximumFractionDigits: 1,
-      }),
-    });
-  }
-  return totalText;
+  return props.summary === 'share' && first && total.value
+    ? `${totalText}, ${formatShare(first.total / total.value)} ${first.label.toLowerCase()}`
+    : totalText;
 });
 
 const samplesAt = (index: number) =>
@@ -103,9 +94,9 @@ const samplesAt = (index: number) =>
 const describe = (index: number) => {
   const day = formatDay(props.days[index]!);
   if (stacked.value.length === 1)
-    return `${day}: ${n(dayTotals.value[index]!)}`;
+    return `${day}: ${formatNumber(dayTotals.value[index]!)}`;
   return `${day}: ${samplesAt(index)
-    .map(({ label, value }) => `${label} ${n(value)}`)
+    .map(({ label, value }) => `${label} ${formatNumber(value)}`)
     .join(', ')}`;
 };
 
@@ -125,7 +116,7 @@ const anchorOf = (index: number) => topCentreOf(bars[index]!);
         aria-hidden="true"
         :ticks="scale.ticks"
         :top="scale.top"
-        :format="n"
+        :format="formatNumber"
       >
         <div class="relative flex items-end gap-0.5 h-full">
           <div
@@ -183,13 +174,13 @@ const anchorOf = (index: number) => topCentreOf(bars[index]!);
           >
             <AdminChartSwatch :class="sample.color" />
             <span class="font-semibold text-on-ghost">{{
-              n(sample.value)
+              formatNumber(sample.value)
             }}</span>
             <span class="text-on-ghost-muted">{{ sample.label }}</span>
           </div>
         </template>
         <div v-else class="font-semibold text-on-ghost">
-          {{ n(dayTotals[index]!) }}
+          {{ formatNumber(dayTotals[index]!) }}
         </div>
       </template>
     </AdminChartPlot>
@@ -216,7 +207,7 @@ const anchorOf = (index: number) => topCentreOf(bars[index]!);
           <tr v-for="(day, i) in days" :key="day">
             <th scope="row">{{ formatDay(day) }}</th>
             <td v-for="s in stacked" :key="s.label">
-              {{ n(s.values[i] ?? 0) }}
+              {{ formatNumber(s.values[i] ?? 0) }}
             </td>
           </tr>
         </tbody>

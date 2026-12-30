@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.total AS \"user_count!\",\n                      u.new_recently AS \"new_users!\",\n                      g.total AS \"group_count!\", g.new_recently AS \"new_groups!\",\n                      r.cases AS \"report_count!\", r.oldest AS \"oldest_report_at?\"\n               FROM (SELECT COUNT(*) AS total,\n                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $1)) AS new_recently\n                     FROM users) u,\n                    (SELECT COUNT(*) AS total,\n                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $1)) AS new_recently\n                     FROM groups) g,\n                    (SELECT COUNT(DISTINCT (report_type, details->>'itemId')) AS cases,\n                            MIN(reported_at) AS oldest\n                     FROM reports WHERE status = 'open') r",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "new_users!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "group_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "new_groups!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "report_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "oldest_report_at?",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "033d4c393e6a4d834f3fa79bf428c0659a17173cf848a706b4110ad77a5f4157"
+}

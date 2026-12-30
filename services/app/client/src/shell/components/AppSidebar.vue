@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, useTemplateRef } from 'vue';
+import { computed, defineAsyncComponent, nextTick, useTemplateRef } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
+import { useQuery } from '@tanstack/vue-query';
 import {
   CalendarDays,
   Home,
@@ -9,12 +10,13 @@ import {
   NotebookText,
   PanelLeft,
   Search,
+  Shield,
 } from '@lucide/vue';
 import { useScrollFade } from '@/common/composables/useScrollFade';
 import { shortcutText } from '@/common/utils/shortcutLabel';
 import AccountMenu from '@/modules/account/components/AccountMenu.vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useAdminNav } from '@/modules/admin/composables/useAdminNav';
+import { adminStatsQuery } from '@/modules/admin/utils/adminQueries';
 import { useLogout } from '@/modules/auth/composables/useLogout';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -25,11 +27,16 @@ import { useSidebarPages } from '@/shell/composables/useSidebarPages';
 import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { BESIDE_SIDEBAR_OFFSET } from '@/shell/utils/sidebarOffset';
 import AppLogo from './AppLogo.vue';
+import AppSidebarBack from './AppSidebarBack.vue';
 import AppSidebarGroup from './AppSidebarGroup.vue';
 import AppSidebarList, { type SidebarEntry } from './AppSidebarList.vue';
 import AppSidebarPages from './AppSidebarPages.vue';
 import AppSidebarRow from './AppSidebarRow.vue';
-import AppSidebarSection from './AppSidebarSection.vue';
+
+// Only superadmins ever download it.
+const AppSidebarAdmin = defineAsyncComponent(
+  () => import('./AppSidebarAdmin.vue'),
+);
 
 const TOGGLE_SHORTCUT = ['ctrl', 'shift', 'd'];
 const SEARCH_SHORTCUT = ['ctrl', 'k'];
@@ -69,23 +76,24 @@ const tabs = computed<SidebarEntry[]>(() =>
   ].map((tab) => ({ ...tab, to: groupPageRoute(tab.id) })),
 );
 
-const { navItems: adminNavItems } = useAdminNav();
-const adminEntries = computed<SidebarEntry[]>(() =>
-  adminNavItems.value.map(({ id, label, icon, name }) => ({
-    id,
-    label,
-    icon,
-    to: { name },
-  })),
-);
-
 const destination = useDestination();
 const activeTab = computed(() => {
   const { meta, name } = destination.value;
   const id = String(meta.navItem ?? name);
   return TAB_NAMES.includes(id) ? id : null;
 });
-const activeAdminTab = computed(() => destination.value.meta.adminTab ?? null);
+/** The superadmin pages bring a navigation of their own. */
+const inAdminArea = computed(
+  () => destination.value.meta.requiresSuperAdmin === true,
+);
+const adminPage = computed(() => destination.value.meta.adminPage ?? null);
+// Live updates keep the count current; only the area itself polls.
+const adminStats = useQuery({
+  ...adminStatsQuery(),
+  enabled: () => isSuperadmin.value && !inAdminArea.value,
+  refetchInterval: false,
+});
+const reportCount = computed(() => adminStats.data.value?.reportCount);
 
 const collapseButton = useTemplateRef('collapseButton');
 const expandButton = useTemplateRef('expandButton');
@@ -105,7 +113,7 @@ async function toggle() {
 
 const scroller = useTemplateRef('scroller');
 const { fadeMask, onScroll } = useScrollFade(scroller, {
-  relayout: [showsPages, loaded, pinned, recent],
+  relayout: [showsPages, loaded, pinned, recent, inAdminArea],
 });
 
 const groupSwitcher = useTemplateRef('groupSwitcher');
@@ -122,8 +130,14 @@ defineExpose({
   >
     <div class="sidebar-panel flex h-full flex-col p-2">
       <div class="relative mb-3 flex h-10 shrink-0">
+        <AppSidebarBack
+          v-if="inAdminArea"
+          :label="`Back to ${group?.name ?? 'Olauda'}`"
+          :to="groupPageRoute('group-home')"
+          :expanded="expanded"
+        />
         <AppSidebarGroup
-          v-if="group"
+          v-else-if="group"
           ref="groupSwitcher"
           :group="group"
           :expanded="expanded"
@@ -177,11 +191,15 @@ defineExpose({
         </template>
       </AppSidebarRow>
 
-      <nav :aria-label="t('shell.tab_bar.label')" class="mt-3 shrink-0">
+      <nav
+        v-if="!inAdminArea"
+        :aria-label="t('shell.tab_bar.label')"
+        class="mt-3 shrink-0"
+      >
         <AppSidebarList
           :entries="tabs"
           :active-id="activeTab"
-          :selection-elsewhere="activeAdminTab !== null"
+          :selection-elsewhere="false"
           :tooltips="!expanded"
         >
           <template #trailing="{ entry }">
@@ -203,17 +221,25 @@ defineExpose({
         :style="{ '--menu-fade-mask': fadeMask }"
         @scroll="onScroll"
       >
-        <AppSidebarSection
-          v-if="isSuperadmin"
+        <AppSidebarAdmin
+          v-if="inAdminArea"
           class="pt-3"
-          :label="t('admin.title')"
-          :entries="adminEntries"
-          :active-id="activeAdminTab"
-          :selection-elsewhere="activeTab !== null"
+          :active-page="adminPage"
           :tooltips="!expanded"
         />
+        <AppSidebarRow
+          v-else-if="isSuperadmin"
+          class="mt-3"
+          :label="t('groups.roles.superadmin')"
+          :icon="Shield"
+          :to="{ name: 'admin-overview' }"
+          :tooltip="!expanded"
+        >
+          <template v-if="reportCount" #trailing>{{ reportCount }}</template>
+        </AppSidebarRow>
 
         <div
+          v-if="!inAdminArea"
           v-show="showsPages"
           :inert="!expanded"
           class="sidebar-label shrink-0"

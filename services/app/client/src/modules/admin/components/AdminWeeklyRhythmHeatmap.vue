@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
 import AdminChartSwatch from './AdminChartSwatch.vue';
 import type { WeeklyRhythm } from '@/modules/admin/types';
+import { formatNumber, timeFormat } from '@/modules/admin/utils/format';
 import {
   busiestSlot,
   intensityLevel,
@@ -29,10 +29,7 @@ const AXIS_HOURS = [0, 6, 12, 18] as const;
 // 1 January 2024 was a Monday, so day `n` of the grid is that date plus `n`.
 const FIRST_MONDAY_UTC = Date.UTC(2024, 0, 1);
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const MS_PER_HOUR = 60 * 60 * 1000;
 const HOURS_PER_DAY = 24;
-
-const { t, locale } = useI18n();
 
 /** The slot pointed at, counted hour by hour from Monday 0:00. */
 const activeIndex = ref<number | null>(null);
@@ -43,37 +40,24 @@ const max = computed(() => Math.max(0, ...props.rhythm.activeUsers.flat()));
 const busiest = computed(() => busiestSlot(props.rhythm.activeUsers));
 
 // Formatted in UTC so that daylight saving time never shifts a label.
-const weekdayFormat = (weekday: 'short' | 'long') =>
-  computed(
-    () => new Intl.DateTimeFormat(locale.value, { weekday, timeZone: 'UTC' }),
-  );
-const shortWeekday = weekdayFormat('short');
-const longWeekday = weekdayFormat('long');
-const hourFormat = computed(
-  () =>
-    new Intl.DateTimeFormat(locale.value, { hour: 'numeric', timeZone: 'UTC' }),
-);
+const shortWeekday = timeFormat({ weekday: 'short', timeZone: 'UTC' });
+const longWeekday = timeFormat({ weekday: 'long', timeZone: 'UTC' });
 
 const weekdays = computed(() =>
   props.rhythm.activeUsers.map((_, day) => {
     const date = new Date(FIRST_MONDAY_UTC + day * MS_PER_DAY);
     return {
-      short: shortWeekday.value.format(date),
-      long: longWeekday.value.format(date),
+      short: shortWeekday.format(date),
+      long: longWeekday.format(date),
     };
   }),
 );
 
-const atHour = (hour: number) =>
-  new Date(FIRST_MONDAY_UTC + hour * MS_PER_HOUR);
-const formatHour = (hour: number) => hourFormat.value.format(atHour(hour));
-const formatHourRange = (hour: number) =>
-  hourFormat.value.formatRange(atHour(hour), atHour(hour + 1));
+const formatHour = (hour: number) => `${hour}:00`;
+const formatHourRange = (hour: number) => `${hour}:00–${hour + 1}:00`;
 
 const formatAverage = (value: number) =>
-  (value / Math.max(1, props.rhythm.weeks)).toLocaleString(locale.value, {
-    maximumFractionDigits: 1,
-  });
+  formatNumber(value / Math.max(1, props.rhythm.weeks), 1);
 
 const slotAt = (index: number) => {
   const weekday = Math.floor(index / HOURS_PER_DAY);
@@ -86,15 +70,15 @@ const slotAt = (index: number) => {
 };
 
 const summary = computed(() => {
-  if (!busiest.value) return t('admin.analytics.weekly_rhythm.empty');
-  return t('admin.analytics.weekly_rhythm.busiest', {
-    day: weekdays.value[busiest.value.weekday]?.short ?? '',
-    hours: formatHourRange(busiest.value.hour),
-  });
+  if (!busiest.value) return 'No app opens yet';
+  const { weekday, hour } = busiest.value;
+  return `Busiest ${weekdays.value[weekday]?.short ?? ''} ${formatHourRange(hour)}`;
 });
 
-const describe = (index: number) =>
-  t('admin.analytics.weekly_rhythm.slot', slotAt(index));
+const describe = (index: number) => {
+  const { day, hours, value } = slotAt(index);
+  return `${day}, ${hours}: ${value} on average`;
+};
 
 const anchorOf = (index: number) => topCentreOf(cells[index]!);
 
@@ -151,10 +135,10 @@ const shadeOf = (value: number) =>
 
       <template #tooltip="{ index }">
         <div class="text-on-ghost-muted">
-          {{ t('admin.analytics.weekly_rhythm.time', slotAt(index)) }}
+          {{ slotAt(index).day }}, {{ slotAt(index).hours }}
         </div>
         <div class="font-semibold text-on-ghost">
-          {{ t('admin.analytics.weekly_rhythm.average', slotAt(index)) }}
+          {{ slotAt(index).value }} on average
         </div>
       </template>
     </AdminChartPlot>
@@ -163,9 +147,9 @@ const shadeOf = (value: number) =>
       class="flex items-center justify-end gap-1 mt-2 type-caption"
       aria-hidden="true"
     >
-      <span class="mr-1">{{ t('admin.analytics.weekly_rhythm.less') }}</span>
+      <span class="mr-1">Less</span>
       <AdminChartSwatch v-for="shade in SHADES" :key="shade" :class="shade" />
-      <span class="ml-1">{{ t('admin.analytics.weekly_rhythm.more') }}</span>
+      <span class="ml-1">More</span>
     </div>
 
     <!-- Wrapped because the global table styles would undo `sr-only` on the table itself. -->

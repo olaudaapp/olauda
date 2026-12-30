@@ -204,7 +204,12 @@ export function addAccounts({ app, auth, files, people, now, secrets }) {
     if (person.superadmin) {
       app.add('user_roles', { user_id: userId, tenant_id: null, role_id: 1 });
     }
-    if (person.banned) app.add('banned_users', { user_id: userId });
+    if (person.banned) {
+      app.add('banned_users', {
+        user_id: userId,
+        banned_at: new Date(now.getTime() - 9 * DAY_MS),
+      });
+    }
 
     // Personas always take the password, however they first signed up.
     const hasPassword = person.for || !(person.google || person.apple);

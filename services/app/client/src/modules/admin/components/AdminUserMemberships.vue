@@ -1,63 +1,50 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
-import type { MemberRole, AdminMembership } from '@/modules/admin/types';
-import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
-import { ROLE_LABELS } from '@/modules/groups/utils/roles';
+import type { AdminMembership, AdminUser } from '@/modules/admin/types';
+import { formatDate } from '@/modules/admin/utils/format';
+import AdminRoleSelect from './AdminRoleSelect.vue';
+import AdminRows from './AdminRows.vue';
 
-defineProps<{
-  memberships: AdminMembership[];
-  changingGroupId: string | null;
+const props = defineProps<{
+  user: Pick<AdminUser, 'id' | 'email'>;
+  memberships: readonly AdminMembership[];
 }>();
 
-const emit = defineEmits<{
-  changeRole: [membership: AdminMembership, role: MemberRole];
-}>();
+const COLUMNS = [{ label: 'Group' }, { label: 'Role' }, { label: 'Joined' }];
 
-const { t } = useI18n();
-const { fmtDate } = useAdminFormat();
-
-function roleOptions(current: MemberRole, assignable: MemberRole[]) {
-  return [current, ...assignable].map((role) => ({
-    value: role,
-    label: t(ROLE_LABELS[role]),
-  }));
-}
+const holderOf = (membership: AdminMembership) => ({
+  ...membership,
+  userId: props.user.id,
+  email: props.user.email,
+});
 </script>
 
 <template>
-  <p v-if="!memberships.length" class="type-secondary">
-    {{ t('admin.users.details.no_groups') }}
-  </p>
-  <ul v-else class="p-0 list-none divide-y divide-ghost-border">
-    <li
-      v-for="m in memberships"
-      :key="m.groupId"
-      class="flex items-center justify-between gap-3 py-3"
+  <p v-if="!memberships.length" class="type-secondary">In no group.</p>
+  <AdminRows
+    v-else
+    :items="memberships"
+    :item-key="({ groupId }) => groupId"
+    :columns="COLUMNS"
+    :to="
+      ({ groupId }) => ({
+        name: 'admin-group',
+        params: { adminGroupId: groupId },
+      })
+    "
+  >
+    <template #name="{ item }">{{ item.groupName }}</template>
+    <template #mark="{ item }">
+      <span v-if="item.muted" class="ml-2 type-secondary">Muted</span>
+    </template>
+    <template #cells="{ item }">
+      <td><AdminRoleSelect :holder="holderOf(item)" /></td>
+      <td class="text-on-ghost-muted">{{ formatDate(item.joinedAt) }}</td>
+    </template>
+    <template #summary="{ item }"
+      >Joined {{ formatDate(item.joinedAt) }}</template
     >
-      <div class="min-w-0">
-        <RouterLink
-          :to="{ name: 'admin-group', params: { adminGroupId: m.groupId } }"
-          class="block font-semibold truncate hover:underline"
-          >{{ m.groupName }}</RouterLink
-        >
-        <div class="flex flex-wrap gap-x-3 type-secondary">
-          <span>{{
-            t('admin.users.details.joined', { date: fmtDate(m.joinedAt) })
-          }}</span>
-          <span v-if="m.muted">{{ t('admin.users.details.muted') }}</span>
-        </div>
-      </div>
-      <div class="w-32 shrink-0">
-        <BaseSelect
-          :model-value="m.role"
-          :options="roleOptions(m.role, m.assignableRoles)"
-          :disabled="!m.assignableRoles.length || changingGroupId === m.groupId"
-          :title="m.groupName"
-          @update:model-value="
-            (role) => emit('changeRole', m, role as MemberRole)
-          "
-        />
-      </div>
-    </li>
-  </ul>
+    <template #end="{ item }">
+      <AdminRoleSelect :holder="holderOf(item)" />
+    </template>
+  </AdminRows>
 </template>

@@ -1,116 +1,111 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 import type { RouteLocationRaw } from 'vue-router';
-import AdminDirectoryTable from '@/modules/admin/components/AdminDirectoryTable.vue';
+import AdminDirectory from '@/modules/admin/components/AdminDirectory.vue';
+import AdminEmail from '@/modules/admin/components/AdminEmail.vue';
 import AdminListToolbar from '@/modules/admin/components/AdminListToolbar.vue';
-import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
-import {
-  useAdminUsers,
-  USER_STATUS_FILTERS,
-} from '@/modules/admin/composables/useAdminUsers';
+import AdminMark from '@/modules/admin/components/AdminMark.vue';
+import AdminTime from '@/modules/admin/components/AdminTime.vue';
+import { useAdminUsers } from '@/modules/admin/composables/useAdminUsers';
 import type {
   AdminUser,
   DirectoryColumn,
+  ListFilter,
   UserSort,
   UserStatusFilter,
 } from '@/modules/admin/types';
+import { formatDate, formatNumber, plural } from '@/modules/admin/utils/format';
 
 const list = useAdminUsers();
-const { params, setParams, searchInput, total } = list;
-const { fmtDate } = useAdminFormat();
-const { t, n } = useI18n();
+const { params, setFilter, sorting, setSorting, searchInput, total, state } =
+  list;
 
-const statusOptions = computed(() =>
-  USER_STATUS_FILTERS.map((status) => ({
-    value: status,
-    label: t(`admin.users.filters.${status}`),
-  })),
-);
+const STATUS_OPTIONS: { value: UserStatusFilter; label: string }[] = [
+  { value: 'all', label: 'All users' },
+  { value: 'active', label: 'Not banned' },
+  { value: 'banned', label: 'Banned' },
+  { value: 'superadmin', label: 'Superadmins' },
+];
+const SORTING_OPTIONS = [
+  { value: 'createdAt:desc', label: 'Newest first' },
+  { value: 'createdAt:asc', label: 'Oldest first' },
+  { value: 'lastActiveAt:desc', label: 'Last active first' },
+  { value: 'lastActiveAt:asc', label: 'Longest inactive first' },
+  { value: 'email:asc', label: 'Email, A to Z' },
+  { value: 'email:desc', label: 'Email, Z to A' },
+];
 
-const columns = computed<DirectoryColumn<UserSort>[]>(() => [
-  { label: t('admin.users.columns.email'), width: 18, sort: 'email' },
-  { label: t('admin.users.columns.username'), width: 12 },
-  { label: t('admin.users.columns.status'), width: 8 },
-  { label: t('admin.users.columns.registered'), width: 9, sort: 'createdAt' },
+const filters = computed<ListFilter[]>(() => [
   {
-    label: t('admin.users.columns.last_login'),
-    width: 11,
-    sort: 'lastLoginAt',
+    key: 'status',
+    label: 'Status',
+    value: params.value.status,
+    options: STATUS_OPTIONS,
   },
 ]);
 
-const userRoute = (user: AdminUser): RouteLocationRaw => ({
+const COLUMNS: DirectoryColumn<UserSort>[] = [
+  { label: 'Email', width: 16, sort: 'email' },
+  { label: 'Name', width: 12 },
+  { label: 'Groups', width: 4.5, numeric: true },
+  { label: 'Registered', width: 7.5, sort: 'createdAt' },
+  { label: 'Last Active', width: 8, sort: 'lastActiveAt' },
+];
+
+const userRoute = ({ id }: AdminUser): RouteLocationRaw => ({
   name: 'admin-user',
-  params: { userId: user.id },
+  params: { userId: id },
 });
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div>
     <AdminListToolbar
       id="admin-user-search"
       v-model:search="searchInput"
-      :placeholder="t('admin.users.search')"
-    >
-      <div class="sm:w-48">
-        <BaseSelect
-          :model-value="params.status"
-          :options="statusOptions"
-          :title="t('admin.users.columns.status')"
-          @update:model-value="
-            (status) => setParams({ status: status as UserStatusFilter })
-          "
-        />
-      </div>
-    </AdminListToolbar>
+      placeholder="Email, name, or ID"
+      :count="state === 'ready' ? plural(total, 'user') : undefined"
+      :filters="filters"
+      :sorting="sorting"
+      :sorting-options="SORTING_OPTIONS"
+      @change="setFilter"
+      @sort="setSorting"
+    />
 
-    <AdminDirectoryTable
+    <AdminDirectory
       :list="list"
-      :columns="columns"
+      :columns="COLUMNS"
       :route-of="userRoute"
-      :is-muted="(user) => user.isBanned"
-      :count="t('admin.users.count', { count: n(total) }, total)"
-      :empty-text="t('admin.users.empty')"
-      :error-text="t('admin.users.errors.load')"
+      empty-text="No Users Found"
+      error-text="Couldn’t load the users."
     >
-      <template #row="{ item: user }">
-        <td class="truncate" :title="user.email">
-          <RouterLink :to="userRoute(user)" class="group-hover:underline">{{
-            user.email
-          }}</RouterLink>
-        </td>
-        <td class="truncate">{{ user.username }}</td>
-        <td class="whitespace-nowrap">
-          <span v-if="user.isSuperadmin" class="badge text-accent">{{
-            t('admin.users.status.admin')
-          }}</span>
-          <span v-else-if="user.isBanned" class="badge text-danger">{{
-            t('admin.users.status.banned')
-          }}</span>
-          <span v-else class="badge text-success">{{
-            t('admin.users.status.active')
-          }}</span>
-        </td>
-        <td class="cell-date">{{ fmtDate(user.createdAt) }}</td>
-        <td class="cell-date">
-          {{ user.lastLoginAt ? fmtDate(user.lastLoginAt) : '—' }}
+      <template #name="{ item: user }"
+        ><AdminEmail :email="user.email"
+      /></template>
+      <template #mark="{ item: user }">
+        <AdminMark v-if="user.isSuperadmin">Superadmin</AdminMark>
+        <AdminMark v-else-if="user.bannedAt" danger>Banned</AdminMark>
+      </template>
+      <template #summary="{ item: user }">
+        {{ user.username }},
+        {{ user.groupCount ? plural(user.groupCount, 'group') : 'no group' }},
+        <template v-if="params.sort === 'createdAt'"
+          >since {{ formatDate(user.createdAt) }}</template
+        >
+        <template v-else-if="user.lastActiveAt"
+          >active <AdminTime :at="user.lastActiveAt"
+        /></template>
+        <template v-else>never active</template>
+      </template>
+      <template #cells="{ item: user }">
+        <td class="truncate" :title="user.username">{{ user.username }}</td>
+        <td data-numeric>{{ formatNumber(user.groupCount) }}</td>
+        <td class="text-on-ghost-muted">{{ formatDate(user.createdAt) }}</td>
+        <td class="text-on-ghost-muted">
+          <AdminTime v-if="user.lastActiveAt" :at="user.lastActiveAt" />
+          <template v-else>Never</template>
         </td>
       </template>
-    </AdminDirectoryTable>
+    </AdminDirectory>
   </div>
 </template>
-
-<style scoped>
-.cell-date {
-  font-size: var(--text-sm);
-  color: var(--color-on-ghost-muted);
-  white-space: nowrap;
-}
-
-.badge {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  margin-right: 12px;
-}
-</style>

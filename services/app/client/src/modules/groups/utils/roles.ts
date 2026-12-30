@@ -6,5 +6,5 @@ export const ROLE_LABELS: Record<MemberRole | GlobalRole, string> = {
   admin: 'groups.roles.admin',
   moderator: 'groups.roles.moderator',
   user: 'groups.roles.member',
-  superadmin: 'admin.title',
+  superadmin: 'groups.roles.superadmin',
 };

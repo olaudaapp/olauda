@@ -6,7 +6,7 @@ import {
   useInfiniteQuery,
 } from '@tanstack/vue-query';
 import { effectScope } from 'vue';
-import { adminKeys, eventLogQuery, serverMetricsQuery } from './adminQueries';
+import { adminKeys, eventLogQuery } from './adminQueries';
 
 const { GET } = vi.hoisted(() => ({ GET: vi.fn() }));
 
@@ -20,34 +20,6 @@ let client: QueryClient;
 beforeEach(() => {
   GET.mockReset();
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-});
-
-describe('the server metrics', () => {
-  it('keeps every sample as a timestamp and a value, gaps included', async () => {
-    GET.mockResolvedValue({
-      start: 0,
-      end: 120,
-      cpuCores: 2,
-      cpu: [
-        [0, 12.5],
-        [60, null],
-      ],
-      networkIn: [[0, 1024]],
-      networkOut: [],
-    });
-
-    const metrics = await client.fetchQuery(serverMetricsQuery('1h'));
-
-    expect(GET).toHaveBeenCalledWith(
-      '/admin/server-metrics',
-      expect.objectContaining({ params: { query: { range: '1h' } } }),
-    );
-    expect(metrics.cpu).toEqual([
-      [0, 12.5],
-      [60, null],
-    ]);
-    expect(metrics.networkIn).toEqual([[0, 1024]]);
-  });
 });
 
 describe('the event log', () => {
@@ -86,7 +58,7 @@ describe('the event log', () => {
     return () => scope.stop();
   }
 
-  it('refreshes its newest page on invalidation, but not once scrolled', async () => {
+  it('refreshes near its start on invalidation, but not once scrolled deeper', async () => {
     GET.mockResolvedValue(page('next'));
     const stop = mountLog();
     await vi.waitFor(() =>
@@ -96,12 +68,20 @@ describe('the event log', () => {
     await client.invalidateQueries({ queryKey: adminKeys.events() });
     expect(GET).toHaveBeenCalledTimes(2);
 
+    // A tall window loads a second page at once, which must not end it.
     client.setQueryData(eventLogQuery(filter).queryKey, {
-      pages: [page('next'), page()],
+      pages: [page('next'), page('last')],
       pageParams: [undefined, 'next'],
     });
     await client.invalidateQueries({ queryKey: adminKeys.events() });
-    expect(GET).toHaveBeenCalledTimes(2);
+    expect(GET).toHaveBeenCalledTimes(4);
+
+    client.setQueryData(eventLogQuery(filter).queryKey, {
+      pages: [page('next'), page('last'), page()],
+      pageParams: [undefined, 'next', 'last'],
+    });
+    await client.invalidateQueries({ queryKey: adminKeys.events() });
+    expect(GET).toHaveBeenCalledTimes(4);
 
     stop();
   });

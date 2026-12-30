@@ -92,7 +92,7 @@ impl<'a> From<&'a SecurityEventSearchDto> for Filters<'a> {
             category: search.category.as_deref(),
             event_type: search.event_type.as_deref(),
             outcome: search.outcome.as_deref(),
-            ip: search.ip.map(IpNetwork::from),
+            ip: search.ip,
             from: search.from,
             to: search.to,
             pattern,
@@ -120,7 +120,7 @@ async fn newest_first(
              AND ($2::text IS NULL OR split_part(e.event_type, ':', 1) = $2)
              AND ($3::text IS NULL OR e.event_type = $3)
              AND ($4::text IS NULL OR e.outcome = $4)
-             AND ($5::inet IS NULL OR e.ip_address = $5)
+             AND ($5::inet IS NULL OR e.ip_address <<= $5)
              AND ($6::timestamptz IS NULL OR e.created_at >= $6)
              AND ($7::timestamptz IS NULL OR e.created_at < $7)
              AND ($8::text IS NULL
@@ -168,7 +168,7 @@ async fn oldest_first(
              AND ($2::text IS NULL OR split_part(e.event_type, ':', 1) = $2)
              AND ($3::text IS NULL OR e.event_type = $3)
              AND ($4::text IS NULL OR e.outcome = $4)
-             AND ($5::inet IS NULL OR e.ip_address = $5)
+             AND ($5::inet IS NULL OR e.ip_address <<= $5)
              AND ($6::timestamptz IS NULL OR e.created_at >= $6)
              AND ($7::timestamptz IS NULL OR e.created_at < $7)
              AND ($8::text IS NULL
@@ -205,7 +205,7 @@ async fn count(conn: &mut PgConnection, f: &Filters<'_>) -> sqlx::Result<i64> {
              AND ($2::text IS NULL OR split_part(e.event_type, ':', 1) = $2)
              AND ($3::text IS NULL OR e.event_type = $3)
              AND ($4::text IS NULL OR e.outcome = $4)
-             AND ($5::inet IS NULL OR e.ip_address = $5)
+             AND ($5::inet IS NULL OR e.ip_address <<= $5)
              AND ($6::timestamptz IS NULL OR e.created_at >= $6)
              AND ($7::timestamptz IS NULL OR e.created_at < $7)
              AND ($8::text IS NULL

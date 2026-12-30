@@ -3,7 +3,7 @@ import { useEventListener } from '@vueuse/core';
 import { registerPlugin } from '@capacitor/core';
 import api, { API_BASE_URL, unwrap } from '@/api/client';
 import { randomUrlSafe } from '@/api/pkce';
-import i18n from '@/i18n';
+import { chosenLocale } from '@/i18n';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -60,7 +60,7 @@ export function useWidgets() {
   const newToken = randomUrlSafe();
 
   watch(
-    [account, groups, currentGroupId, i18n.global.locale, resume],
+    [account, groups, currentGroupId, chosenLocale, resume],
     async ([owner, shown, current, language], _, onCleanup) => {
       if (owner === undefined) return;
       let cancelled = false;

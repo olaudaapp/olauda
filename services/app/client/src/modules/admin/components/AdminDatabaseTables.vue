@@ -1,60 +1,58 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
 import type { DatabaseStats } from '@/modules/admin/types';
+import { hasManyDeadRows } from '@/modules/admin/utils/databases';
 import {
   formatByteChange,
-  hasManyDeadRows,
-} from '@/modules/admin/utils/databases';
-import { formatByteSize } from '@/modules/admin/utils/metricFormat';
+  formatByteSize,
+  formatNumber,
+  plural,
+} from '@/modules/admin/utils/format';
+import AdminRows from './AdminRows.vue';
 
-defineProps<{
-  tables: DatabaseStats['tables'];
-}>();
+defineProps<{ tables: DatabaseStats['tables'] }>();
 
-const { t, n, locale } = useI18n();
+const COLUMNS = [
+  { label: 'Table' },
+  { label: 'Size', numeric: true },
+  { label: 'In 7 Days', numeric: true },
+  { label: 'Rows', numeric: true },
+  { label: 'Dead Rows', numeric: true },
+];
 </script>
 
 <template>
-  <BaseTableWrapper>
-    <table>
-      <thead>
-        <tr>
-          <th>{{ t('admin.databases.tables.columns.name') }}</th>
-          <th>{{ t('admin.databases.tables.columns.size') }}</th>
-          <th>{{ t('admin.databases.columns.growth') }}</th>
-          <th>{{ t('admin.databases.tables.columns.rows') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="table in tables" :key="table.name">
-          <td class="font-mono">{{ table.name }}</td>
-          <td class="tabular-nums font-semibold">
-            {{ formatByteSize(table.totalBytes, locale) }}
-          </td>
-          <td class="tabular-nums">
-            {{
-              table.growthBytes == null
-                ? '—'
-                : formatByteChange(table.growthBytes, locale)
-            }}
-          </td>
-          <td class="tabular-nums">
-            {{ n(table.liveRows) }}
-            <span
-              v-if="hasManyDeadRows(table)"
-              class="block text-sm font-semibold text-danger"
-            >
-              {{
-                t(
-                  'admin.databases.tables.dead_rows',
-                  { count: n(table.deadRows) },
-                  table.deadRows,
-                )
-              }}
-            </span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </BaseTableWrapper>
+  <AdminRows :items="tables" :item-key="({ name }) => name" :columns="COLUMNS">
+    <template #name="{ item }">
+      <span class="font-mono text-sm/5 md:text-xs">{{ item.name }}</span>
+    </template>
+    <template #cells="{ item }">
+      <td data-numeric>{{ formatByteSize(item.totalBytes) }}</td>
+      <td data-numeric>
+        {{
+          item.growthBytes == null ? '–' : formatByteChange(item.growthBytes)
+        }}
+      </td>
+      <td data-numeric>{{ formatNumber(item.liveRows) }}</td>
+      <td
+        data-numeric
+        :class="{ 'font-semibold text-danger': hasManyDeadRows(item) }"
+      >
+        {{ formatNumber(item.deadRows) }}
+      </td>
+    </template>
+    <template #summary="{ item }">
+      {{ plural(item.liveRows, 'row')
+      }}<template v-if="item.deadRows"
+        >,
+        <span :class="{ 'font-semibold text-danger': hasManyDeadRows(item) }"
+          >{{ formatNumber(item.deadRows) }} dead</span
+        ></template
+      ><template v-if="item.growthBytes != null"
+        >, {{ formatByteChange(item.growthBytes) }} in 7 days</template
+      >
+    </template>
+    <template #end="{ item }">
+      <span class="tabular-nums">{{ formatByteSize(item.totalBytes) }}</span>
+    </template>
+  </AdminRows>
 </template>

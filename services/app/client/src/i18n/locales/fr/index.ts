@@ -1,5 +1,4 @@
 import account from './account.json';
-import admin from './admin.json';
 import announcements from './announcements.json';
 import auth from './auth.json';
 import common from './common.json';
@@ -16,7 +15,6 @@ import tasks from './tasks.json';
 
 export default {
   account,
-  admin,
   announcements,
   auth,
   common,

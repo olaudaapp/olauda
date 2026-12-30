@@ -9,6 +9,8 @@ defineProps<{
     /** The class that colours its swatch. */
     swatch: string;
   }[];
+  /** What the numbers are, such as averages. */
+  note?: string;
 }>();
 </script>
 
@@ -23,5 +25,6 @@ defineProps<{
       <span class="text-on-ghost-muted">{{ item.label }}</span>
       <span class="font-medium tabular-nums">{{ item.summary }}</span>
     </li>
+    <li v-if="note" class="text-on-ghost-muted">{{ note }}</li>
   </ul>
 </template>

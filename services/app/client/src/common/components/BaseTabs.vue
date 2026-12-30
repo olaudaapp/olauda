@@ -27,6 +27,8 @@ export interface NavItem {
   id: string;
   label: string;
   icon?: Component;
+  /** How much waits behind it, on its icon, and how a screen reader says so. */
+  badge?: { count: number; label: string };
 }
 
 /**
@@ -996,16 +998,36 @@ onBeforeUnmount(() => {
                 @change="onChange(index)"
               />
               <span :class="contentClass" :style="contentStyle(index)">
-                <component
-                  :is="tabIcon(item.icon)"
+                <!-- Beside its label, the icon keeps it clear of the badge. -->
+                <span
                   v-if="item.icon"
-                  class="shrink-0"
-                  :class="isTabBar && 'sm:size-5'"
-                  :size="isTabBar ? 24 : 20"
-                  :stroke-width="1.8"
-                  aria-hidden="true"
-                />
-                <span>{{ item.label }}</span>
+                  class="relative flex shrink-0"
+                  :class="{ 'sm:mr-1': item.badge }"
+                >
+                  <component
+                    :is="tabIcon(item.icon)"
+                    :class="isTabBar && 'sm:size-5'"
+                    :size="isTabBar ? 24 : 20"
+                    :stroke-width="1.8"
+                    aria-hidden="true"
+                  />
+                  <Transition name="dissolve">
+                    <span
+                      v-if="item.badge"
+                      class="absolute -top-1.5 left-4 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-2xs font-semibold text-on-danger tabular-nums sm:left-2.5"
+                      aria-hidden="true"
+                      >{{
+                        item.badge.count > 99 ? '99+' : item.badge.count
+                      }}</span
+                    >
+                  </Transition>
+                </span>
+                <span
+                  >{{ item.label
+                  }}<span v-if="item.badge" class="sr-only"
+                    >, {{ item.badge.label }}</span
+                  ></span
+                >
               </span>
             </component>
           </div>

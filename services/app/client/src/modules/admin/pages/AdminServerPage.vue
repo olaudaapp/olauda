@@ -1,99 +1,140 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import AdminTimeSeriesChart, {
-  type ChartSeries,
-} from '@/modules/admin/components/AdminTimeSeriesChart.vue';
-import {
-  METRICS_RANGES,
-  useServerMetrics,
-} from '@/modules/admin/composables/useServerMetrics';
+import { keepPreviousData, useQuery } from '@tanstack/vue-query';
+import AdminFigure from '@/modules/admin/components/AdminFigure.vue';
+import AdminFigures from '@/modules/admin/components/AdminFigures.vue';
+import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
+import AdminPageControls from '@/modules/admin/components/AdminPageControls.vue';
+import AdminRangeTabs from '@/modules/admin/components/AdminRangeTabs.vue';
+import AdminTimeSeriesChart from '@/modules/admin/components/AdminTimeSeriesChart.vue';
+import { useRouteQueryState } from '@/modules/admin/composables/useRouteQueryState';
 import type { MetricsRange } from '@/modules/admin/types';
+import { serverMetricsQuery } from '@/modules/admin/utils/adminQueries';
+import {
+  cpuShare,
+  diskShare,
+  isNearCapacity,
+  memoryShare,
+} from '@/modules/admin/utils/capacity';
 import {
   formatByteRate,
   formatByteSize,
   formatPercent,
-} from '@/modules/admin/utils/metricFormat';
+  formatShare,
+  plural,
+} from '@/modules/admin/utils/format';
+import { LOAD_ERRORS } from '@/modules/admin/utils/serverMetrics';
 
-interface MetricChart {
-  key: string;
-  title: string;
-  series: ChartSeries[];
-  max?: number;
-  format: (value: number) => string;
-}
+const RANGES: readonly MetricsRange[] = ['1h', '24h', '7d', '28d'];
 
-const { t, locale } = useI18n();
-const { range, metrics, loading, failed, setRange, load } = useServerMetrics();
+const { params, setParams } = useRouteQueryState<{ range: MetricsRange }>({
+  defaults: { range: '24h' },
+  rules: { range: RANGES },
+});
+const range = computed({
+  get: () => params.value.range,
+  set: (next) => void setParams({ range: next }),
+});
 
-const rangeItems = computed(() =>
-  METRICS_RANGES.map((id) => ({ id, label: t(`admin.server.ranges.${id}`) })),
+// Another range keeps the charts on screen, dimmed, until it arrived.
+const query = useQuery(
+  computed(() => ({
+    ...serverMetricsQuery(range.value),
+    placeholderData: keepPreviousData,
+  })),
 );
+// How things are now, whatever range the charts cover.
+const current = useQuery(serverMetricsQuery('1h'));
 
-const formatRate = (value: number) => formatByteRate(value, locale.value);
-
-const charts = computed<MetricChart[]>(() => {
-  const m = metrics.value;
-  if (!m) return [];
+const figures = computed(() => {
+  const metrics = current.data.value;
+  const figure = (label: string, share: number | null, detail?: string) => ({
+    label,
+    value: share === null ? null : formatShare(share),
+    detail,
+    danger: share !== null && isNearCapacity(share),
+  });
+  const total = (bytes: number | null | undefined) =>
+    bytes ? `Of ${formatByteSize(bytes)}` : undefined;
 
   return [
-    {
-      key: 'cpu',
-      title: t('admin.server.cpu'),
-      series: [{ label: t('admin.server.usage'), points: m.cpu }],
-      max: m.cpuCores * 100,
-      format: (value) => formatPercent(value, locale.value),
-    },
-    {
-      key: 'network',
-      title: t('admin.server.network'),
-      series: [
-        { label: t('admin.server.received'), points: m.networkIn },
-        { label: t('admin.server.sent'), points: m.networkOut },
-      ],
-      format: formatRate,
-    },
-    {
-      key: 'memory',
-      title: t('admin.server.memory'),
-      series: [{ label: t('admin.server.usage'), points: m.memory }],
-      max: m.memoryTotalBytes ?? undefined,
-      format: (value) => formatByteSize(value, locale.value),
-    },
+    figure(
+      'CPU Now',
+      metrics ? cpuShare(metrics) : null,
+      metrics?.load ? `Of ${plural(metrics.load.cores, 'core')}` : undefined,
+    ),
+    figure(
+      'Memory Now',
+      metrics ? memoryShare(metrics) : null,
+      total(metrics?.memoryTotalBytes),
+    ),
+    figure(
+      'Disk',
+      metrics ? diskShare(metrics) : null,
+      metrics?.disk
+        ? `${formatByteSize(metrics.disk.totalBytes - metrics.disk.usedBytes)} left of ${formatByteSize(metrics.disk.totalBytes)}`
+        : undefined,
+    ),
   ];
 });
 </script>
 
 <template>
-  <BasePageHeader>{{ t('admin.server.load') }}</BasePageHeader>
-  <div class="flex flex-col gap-3">
-    <BaseTabs
-      :items="rangeItems"
-      :active-id="range"
-      :label="t('admin.server.range')"
-      @change="(range) => setRange(range as MetricsRange)"
-    />
+  <AdminPageControls>
+    <AdminRangeTabs v-model="range" :ranges="RANGES" />
+  </AdminPageControls>
 
-    <BaseLoadError v-if="failed" @retry="load">
-      {{ t('admin.errors.load_stats') }}
-    </BaseLoadError>
-    <BaseLoading v-else-if="!metrics" />
-    <div
-      v-else
-      class="flex flex-col gap-3 transition-opacity"
-      :class="{ 'opacity-60': loading }"
-      :aria-busy="loading"
-    >
-      <AdminTimeSeriesChart
-        v-for="chart in charts"
-        :key="chart.key"
-        :title="chart.title"
-        :series="chart.series"
-        :start="metrics.start"
-        :end="metrics.end"
-        :max="chart.max"
-        :format="chart.format"
+  <div class="flex flex-col gap-8">
+    <AdminFigures>
+      <AdminFigure
+        v-for="figure in figures"
+        :key="figure.label"
+        v-bind="figure"
       />
-    </div>
+    </AdminFigures>
+
+    <AdminLoad
+      v-slot="{ data }"
+      :query="query"
+      error="Couldn’t load the server’s metrics."
+    >
+      <div
+        class="flex flex-col gap-4 transition-opacity"
+        :class="{ 'opacity-60': query.isPlaceholderData.value }"
+        :aria-busy="query.isPlaceholderData.value"
+      >
+        <BaseLoadError v-if="!data.load" @retry="query.refetch()">
+          {{ LOAD_ERRORS[data.loadError ?? 'HETZNER_UNREACHABLE'] }}
+        </BaseLoadError>
+        <AdminTimeSeriesChart
+          v-if="data.load"
+          title="CPU, All Cores"
+          :series="[{ label: 'CPU', points: data.load.cpu }]"
+          :start="data.start"
+          :end="data.end"
+          :max="100"
+          :format="formatPercent"
+        />
+        <AdminTimeSeriesChart
+          title="Memory"
+          :series="[{ label: 'Memory', points: data.memory }]"
+          :start="data.start"
+          :end="data.end"
+          :max="data.memoryTotalBytes ?? undefined"
+          :format="formatByteSize"
+        />
+        <AdminTimeSeriesChart
+          v-if="data.load"
+          title="Network"
+          :series="[
+            { label: 'Received', points: data.load.networkIn },
+            { label: 'Sent', points: data.load.networkOut },
+          ]"
+          :start="data.start"
+          :end="data.end"
+          :format="formatByteRate"
+        />
+      </div>
+    </AdminLoad>
   </div>
 </template>

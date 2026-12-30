@@ -12,7 +12,8 @@
     "owner": "Sahip",
     "admin": "Yönetici",
     "moderator": "Moderatör",
-    "member": "Üye"
+    "member": "Üye",
+    "superadmin": "Süper yönetici"
   },
   "fields": {
     "name": {

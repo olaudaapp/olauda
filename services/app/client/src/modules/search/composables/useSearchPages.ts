@@ -6,26 +6,19 @@ import {
 } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
-  Building2,
   CalendarDays,
-  Database,
-  Flag,
   History,
   Home,
   ListTodo,
   NotebookText,
-  ScanEye,
-  ScrollText,
   Settings,
-  ShieldAlert,
-  ShieldBan,
-  Star,
   UserRoundCog,
   UsersRound,
 } from '@lucide/vue';
 import type { SettingsPage } from '@/common/types';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { ACCOUNT_SETTINGS_PAGES } from '@/modules/account/utils/settingsPages';
+import { ADMIN_PAGES } from '@/modules/admin/utils/adminPages';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import {
@@ -72,65 +65,6 @@ const GROUP_PAGES: readonly ListedPage[] = [
     label: 'notes.library.title',
     description: 'notes.library.description',
     icon: NotebookText,
-  },
-];
-
-const ADMIN_PAGES: readonly ListedPage[] = [
-  {
-    id: 'superadmin-users',
-    route: 'admin-users',
-    label: 'admin.users.title',
-    description: 'admin.users.description',
-    icon: UsersRound,
-  },
-  {
-    id: 'superadmin-log',
-    route: 'admin-log',
-    label: 'admin.log.title',
-    description: 'admin.log.description',
-    icon: ScrollText,
-  },
-  {
-    id: 'superadmin-reports',
-    route: 'admin-reports',
-    label: 'admin.reports.title',
-    description: 'admin.reports.description',
-    icon: Flag,
-  },
-  {
-    id: 'superadmin-media-review',
-    route: 'admin-media-review',
-    label: 'admin.media_review.title',
-    description: 'admin.media_review.description',
-    icon: ScanEye,
-  },
-  {
-    id: 'superadmin-databases',
-    route: 'admin-databases',
-    label: 'admin.databases.title',
-    description: 'admin.databases.description',
-    icon: Database,
-  },
-  {
-    id: 'superadmin-security',
-    route: 'admin-security',
-    label: 'admin.security.title',
-    description: 'admin.security.description',
-    icon: ShieldAlert,
-  },
-  {
-    id: 'superadmin-network-blocks',
-    route: 'admin-network-blocks',
-    label: 'admin.network_blocks.title',
-    description: 'admin.network_blocks.description',
-    icon: ShieldBan,
-  },
-  {
-    id: 'superadmin-groups',
-    route: 'admin-groups',
-    label: 'admin.groups.title',
-    description: 'admin.groups.description',
-    icon: Building2,
   },
 ];
 
@@ -202,29 +136,23 @@ export function useSearchPages(): ComputedRef<SearchItem[]> {
     ];
   });
 
-  const admin = computed<SearchItem[]>(() => {
-    if (!userStore.isSuperadmin) return [];
-    return [
-      {
-        id: 'superadmin',
-        label: t('admin.title'),
-        description: t('admin.description'),
-        kind: 'link',
-        icon: Star,
-        run: () => open({ name: 'super-admin' }),
-        searchOnly: true,
-      },
-      ...ADMIN_PAGES.map((page): SearchItem => ({
-        id: page.id,
-        ...textsOf(page),
-        parent: t('admin.title'),
-        kind: 'link',
-        icon: page.icon,
-        run: () => open({ name: page.route }),
-        searchOnly: true,
-      })),
-    ];
-  });
+  // In English like the pages themselves, whatever the app's language.
+  const admin = computed<SearchItem[]>(() =>
+    userStore.isSuperadmin
+      ? Object.entries(ADMIN_PAGES).map(
+          ([id, { label, description, icon, route }]): SearchItem => ({
+            id: `superadmin-${id}`,
+            label,
+            description,
+            parent: t('groups.roles.superadmin'),
+            kind: 'link',
+            icon,
+            run: () => open({ name: route }),
+            searchOnly: true,
+          }),
+        )
+      : [],
+  );
 
   return computed(() => [
     ...GROUP_PAGES.map((page): SearchItem => ({

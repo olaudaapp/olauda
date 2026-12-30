@@ -12,7 +12,8 @@
     "owner": "Propietario",
     "admin": "Admin",
     "moderator": "Moderador",
-    "member": "Miembro"
+    "member": "Miembro",
+    "superadmin": "Superadmin"
   },
   "fields": {
     "name": {

@@ -1,8 +1,9 @@
-import type { Component } from 'vue';
 import type {
   AdminAccessControlsDto,
   AdminGroupDto,
+  AdminMemberDto,
   AdminSystemAnnouncementDto,
+  AdminUserDetailsDto,
   AdminUserDto,
   BackgroundJobDto,
   DailyActivityDto,
@@ -16,6 +17,7 @@ import type {
   SaveSystemAnnouncementDto,
   SecurityAnomaliesDto,
   ServerMetricsDto,
+  StatsDto,
   UserMembershipDto,
   WeeklyRhythmDto,
   operations,
@@ -29,9 +31,6 @@ export type {
   SystemAnnouncementStatus,
 } from '@/api/schema';
 
-export type AdminTab =
-  'overview' | 'analytics' | 'directory' | 'moderation' | 'system';
-
 export type SortOrder = 'asc' | 'desc';
 
 /** A column of the table of all users or groups. */
@@ -41,6 +40,18 @@ export interface DirectoryColumn<Sort extends string> {
   width: number;
   /** What clicking its header sorts by. */
   sort?: Sort;
+  /** Holds numbers, which are compared at their end. */
+  numeric?: boolean;
+}
+
+/** A choice of what a list shows or in which order. */
+export interface ListFilter {
+  /** The parameter it sets. */
+  key: string;
+  label: string;
+  value: string;
+  /** The first one changes nothing. */
+  options: { value: string; label: string }[];
 }
 
 /** The rows of a list from an offset on, with how many match in all. */
@@ -67,6 +78,9 @@ export type EventLogQuery = Omit<
   'cursor'
 >;
 
+/** How many there are of what matters, and what waits for a decision. */
+export type AdminStats = StatsDto;
+
 export type DailyActivity = DailyActivityDto;
 
 /** Users per hour of the week, in German local time, summed over `weeks`. */
@@ -81,7 +95,8 @@ export type EmailActivity = EmailActivityDto;
 /** Emails used in the current month of the Resend plan. */
 export type EmailQuota = EmailQuotaDto;
 
-/** The server's load over a window: CPU and network as Hetzner measures them, memory as the server samples it. */
+/** The server's load over a window: CPU and network as Hetzner measures them,
+ * which may fail on its own, memory as the server samples it, and its disk now. */
 export type ServerMetrics = ServerMetricsDto;
 
 export type MetricsRange =
@@ -97,15 +112,23 @@ export type UserSort = NonNullable<AdminUserListQuery['sort']>;
 
 export type AdminUser = AdminUserDto;
 
+/** An account with how it signs in, as its page shows it. */
+export type AdminUserDetails = AdminUserDetailsDto;
+
+/** Someone in a group, with their account's address. */
+export type AdminMember = AdminMemberDto;
+
 export type AdminMembership = UserMembershipDto;
 
 export type AdminReport = ReportDto;
 
-/** Which reports a list shows: their status, and whether members filed them
- * or automatic screening did. */
-export type ReportListQuery = Required<
-  NonNullable<operations['get_reports']['parameters']['query']>
+/** Which reports a list shows: their status, and whether people filed them or
+ * automatic screening did, or both without a source. */
+export type ReportListQuery = NonNullable<
+  operations['get_reports']['parameters']['query']
 >;
+
+export type ReportSource = NonNullable<ReportListQuery['source']>;
 
 export type { ReportAction, ReportStatus } from '@/api/schema';
 
@@ -114,6 +137,8 @@ export type AdminGroupListQuery = NonNullable<
 >;
 
 export type GroupTypeFilter = NonNullable<AdminGroupListQuery['type']>;
+
+export type GroupStatusFilter = NonNullable<AdminGroupListQuery['status']>;
 
 export type GroupSort = NonNullable<AdminGroupListQuery['sort']>;
 
@@ -124,31 +149,6 @@ export type AdminSystemAnnouncement = AdminSystemAnnouncementDto;
 
 /** Omitting `startsAt` publishes right away; omitting `endsAt` never ends. */
 export type SaveSystemAnnouncementRequest = SaveSystemAnnouncementDto;
-
-/** A page of a superadmin tab, as the tab's own navigation lists it. */
-export interface AdminSection {
-  /** The page's route name. */
-  name: string;
-  label: string;
-  icon: Component;
-  /** What waits there, such as open reports; nothing shows at zero. */
-  count?: number;
-  /** Whether the count is a fault rather than the usual work. */
-  urgent?: boolean;
-}
-
-/** Sections that belong together, under a heading if the tab has several. */
-export interface AdminSectionGroup {
-  id: string;
-  label?: string;
-  sections: AdminSection[];
-}
-
-export interface AdminNavItem {
-  id: AdminTab;
-  name: string;
-  label: string;
-}
 
 /** Failed sign-ins of a recent window, the networks they came from and the
  * accounts they were aimed at. */

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { ANNOUNCEMENT_MAX_CHARS } from '@/modules/announcements/types';
 import { isoDate } from '@/common/utils/isoDate';
 import { useSystemAnnouncementForm } from '@/modules/admin/composables/useSystemAnnouncementForm';
@@ -18,7 +17,6 @@ const emit = defineEmits<{
   (e: 'saved'): void;
 }>();
 
-const { t } = useI18n();
 const { draft, fieldErrors, submitError, submitting, submit } =
   useSystemAnnouncementForm(props.announcement);
 
@@ -40,21 +38,9 @@ const requestCancel = useFormCancel(
 
 <template>
   <BaseModal
-    :title="
-      t(
-        announcement
-          ? 'admin.announcements.form.edit'
-          : 'admin.announcements.form.new',
-      )
-    "
+    :title="announcement ? 'Edit Announcement' : 'New Announcement'"
     :submit-text="
-      announcement
-        ? t('common.actions.save')
-        : t(
-            draft.scheduled
-              ? 'admin.announcements.actions.schedule'
-              : 'admin.announcements.actions.publish',
-          )
+      announcement ? 'Save' : draft.scheduled ? 'Schedule' : 'Publish'
     "
     :open="open"
     :submit="save"
@@ -65,12 +51,12 @@ const requestCancel = useFormCancel(
     <template #content>
       <BaseFormContent :error="submitError">
         <p class="type-secondary">
-          {{ t('admin.announcements.form.audience') }}
+          Shown at the top of the app to every user, whatever their groups.
         </p>
 
         <BaseFormGroup
           id="system-announcement-content-input"
-          :label="t('announcements.form.text.label')"
+          label="Announcement"
           required
           :error="fieldErrors.content"
         >
@@ -82,19 +68,13 @@ const requestCancel = useFormCancel(
           />
         </BaseFormGroup>
 
-        <BaseSwitchRow
-          v-model="draft.important"
-          :label="t('announcements.important')"
-        />
+        <BaseSwitchRow v-model="draft.important" label="Important" />
 
-        <BaseSwitchRow
-          v-model="draft.scheduled"
-          :label="t('admin.announcements.form.scheduled')"
-        />
+        <BaseSwitchRow v-model="draft.scheduled" label="Publish Later" />
         <BaseFormGroup
           v-if="draft.scheduled"
           id="system-announcement-start-date"
-          :label="t('admin.announcements.form.start')"
+          label="Start"
           :error="fieldErrors.start"
         >
           <div class="flex flex-col gap-2 sm:flex-row">
@@ -110,20 +90,17 @@ const requestCancel = useFormCancel(
                 id="system-announcement-start-time"
                 v-model="draft.startTime"
                 type="time"
-                :aria-label="t('admin.announcements.form.start_time')"
+                aria-label="Start Time"
               />
             </div>
           </div>
         </BaseFormGroup>
 
-        <BaseSwitchRow
-          v-model="draft.expires"
-          :label="t('admin.announcements.form.expires')"
-        />
+        <BaseSwitchRow v-model="draft.expires" label="End Automatically" />
         <BaseFormGroup
           v-if="draft.expires"
           id="system-announcement-end-date"
-          :label="t('admin.announcements.form.end')"
+          label="End"
           :error="fieldErrors.end"
         >
           <div class="flex flex-col gap-2 sm:flex-row">
@@ -139,7 +116,7 @@ const requestCancel = useFormCancel(
                 id="system-announcement-end-time"
                 v-model="draft.endTime"
                 type="time"
-                :aria-label="t('admin.announcements.form.end_time')"
+                aria-label="End Time"
               />
             </div>
           </div>

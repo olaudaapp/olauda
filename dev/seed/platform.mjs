@@ -1,5 +1,6 @@
 /* What superadmins look at: activity, security events, reports and the state
  * of the server over the past four weeks. */
+import { createHash } from 'node:crypto';
 import { totalmem } from 'node:os';
 import { schoolLoad } from '../backend/outside/noise.mjs';
 import { addressOf, deviceOf } from './accounts.mjs';
@@ -140,16 +141,77 @@ export function addSignIns(auth, people, now) {
     ago(now, 52 * HOUR_MS),
     { sessionId: id('session', targets[2].key, 9) },
   );
-  auth.add('network_blocks', {
-    network: '102.89.34.0/24',
-    created_at: ago(now, 4 * HOUR_MS),
-    created_by: null,
+  const admin = people.find(({ key }) => key === 'admin');
+  for (const { network, age, expiresIn } of BLOCKED_NETWORKS) {
+    auth.add('network_blocks', {
+      network,
+      created_at: ago(now, age),
+      ...(expiresIn && { expires_at: new Date(now.getTime() + expiresIn) }),
+      created_by: admin.id,
+    });
+  }
+}
+
+const BLOCKED_NETWORKS = [
+  { network: '102.89.34.0/24', age: 4 * HOUR_MS },
+  { network: '45.155.204.12/32', age: 6 * DAY_MS, expiresIn: DAY_MS },
+];
+
+/**
+ * A network still to decide on, which got into two accounts, one account it
+ * locked and one with a passkey. Classmates, so that every persona still
+ * signs in as usual.
+ */
+export function addSignInTroubles(auth, people, now) {
+  const classmates = people.filter(
+    (person) => !person.for && !person.google && !person.apple && person.active,
+  );
+  const [locked, passkey, ...tried] = classmates;
+  const client = { ip: '80.152.33.21', agent: 'curl/8.11.0' };
+  const attempt = (type, outcome, person, at, metadata) =>
+    auth.add('security_events', {
+      event_type: type,
+      outcome,
+      user_id: person.id,
+      actor_id: outcome === 'success' ? person.id : null,
+      ip_address: client.ip,
+      user_agent: client.agent,
+      metadata,
+      created_at: at,
+    });
+  for (let i = 0; i < 18; i++) {
+    const person = [locked, ...tried][i % 4];
+    attempt(
+      'auth:sign_in',
+      'failure',
+      person,
+      ago(now, 2 * HOUR_MS + i * 37_000),
+      {
+        reason: 'wrong_password',
+      },
+    );
+  }
+  for (const person of tried.slice(0, 2)) {
+    attempt('auth:sign_in', 'success', person, ago(now, 110 * MINUTE_MS), {
+      method: 'password',
+    });
+  }
+  attempt('auth:sign_in_locked', 'failure', locked, ago(now, 2 * HOUR_MS), {
+    consecutiveMisses: 10,
+    lockedForSecs: 43_200,
   });
-  auth.add('network_blocks', {
-    network: '45.155.204.12/32',
-    created_at: ago(now, 6 * DAY_MS),
-    expires_at: new Date(now.getTime() + DAY_MS),
-    created_by: null,
+  const account = auth.get('accounts').find(({ id: of }) => of === locked.id);
+  account.password_failed_attempts = 10;
+  account.password_locked_until = new Date(now.getTime() + 10 * HOUR_MS);
+
+  // Listed like any other, though no browser holds its key.
+  auth.add('passkeys', {
+    user_id: passkey.id,
+    credential_id: `\\x${createHash('sha256').update(passkey.key).digest('hex')}`,
+    credential: {},
+    name: 'iPhone',
+    created_at: ago(now, 12 * DAY_MS),
+    last_used_at: ago(now, 2 * DAY_MS),
   });
 }
 
@@ -167,6 +229,16 @@ export function addAssistant(auth, person, now) {
     may_write: true,
     granted_at: ago(now, 20 * DAY_MS),
     redirect_uri: 'https://claude.ai/api/mcp/auth_callback',
+  });
+  auth.add('refresh_tokens', {
+    user_id: person.id,
+    client_id: client,
+    token_hash: createHash('sha256').update('seed/assistant').digest('hex'),
+    family_id: id('session', person.key, 'assistant'),
+    issued_at: ago(now, 2 * DAY_MS),
+    authenticated_at: ago(now, 20 * DAY_MS),
+    last_used_at: ago(now, 3 * HOUR_MS),
+    expires_at: new Date(now.getTime() + 28 * DAY_MS),
   });
 }
 
@@ -219,11 +291,50 @@ export function addReports(app, group, people, admin, now) {
     });
 
   const members = group.members.map(({ user }) => user);
-  report(titled(tasks, 'referate weimarer republik'), {
-    hoursAgo: 5,
-    reporter: members[7],
+  const contested = titled(tasks, 'referate weimarer republik');
+  // Three of them at once, each for a reason of their own.
+  const complaints = [
+    {
+      hoursAgo: 5,
+      category: 'bullying',
+      reason: 'da steht „hat noch keine gruppe“ und alle lachen über ihn',
+    },
+    { hoursAgo: 4, category: 'offensive', reason: 'voll gemein geschrieben' },
+    { hoursAgo: 2, category: 'personal_info', reason: 'da stehen namen drin' },
+  ];
+  const complainants = members
+    .slice(7)
+    .filter((member) => member.id !== contested.created_by);
+  complaints.forEach((complaint, i) =>
+    report(contested, { ...complaint, reporter: complainants[i] }),
+  );
+
+  /** Content that is gone, so only the report's snapshot tells of it. */
+  const gone = (title, authorId) => ({
+    id: id('deleted content', title),
+    title,
+    category: 'assignment',
+    type: 'homework',
+    custom_subject: 'Klasse',
+    description: '',
+    due_date: ago(now, 9 * DAY_MS),
+    created_by: authorId,
+  });
+  const upheld = id('report', 'upheld');
+  report(gone('wer ist der dümmste der 10b?', contested.created_by), {
+    id: upheld,
+    hoursAgo: 310,
+    reporter: members[8],
     category: 'bullying',
-    reason: 'da steht „hat noch keine gruppe“ und alle lachen über ihn',
+    status: 'upheld',
+    decided_at: ago(now, 290 * HOUR_MS),
+    decided_by: admin.id,
+  });
+  // Its author deleted it before anyone decided.
+  report(gone('lösungen mathearbeit (fotos)', members[12].id), {
+    hoursAgo: 30,
+    reporter: members[9],
+    reason: 'das ist die arbeit von morgen',
   });
   report(
     titled(
@@ -242,7 +353,9 @@ export function addReports(app, group, people, admin, now) {
     reason: 'Anleitung zum Täuschen. Bitte entfernen.',
     isNote: true,
   });
+  const dismissed = id('report', 'dismissed');
   report(tasks[3], {
+    id: dismissed,
     hoursAgo: 300,
     reporter: members[9],
     category: 'offensive',
@@ -317,6 +430,76 @@ export function addReports(app, group, people, admin, now) {
     report_id: fileReport,
     asset_id: attached.asset_id,
     position: 0,
+  });
+
+  const decision = (reportId) => {
+    const row = app.get('reports').find((entry) => entry.id === reportId);
+    return {
+      at: row.decided_at,
+      authorId: row.author_id,
+      metadata: {
+        reportIds: [reportId],
+        type: row.report_type,
+        contentId: row.details.itemId,
+      },
+    };
+  };
+  return { dismissed: decision(dismissed), upheld: decision(upheld) };
+}
+
+/** What superadmins did over the past three weeks, as the servers log it. */
+export function addAdminLog(
+  app,
+  { admin, banned, signedOut, bannedGroup, dismissed, upheld, now },
+) {
+  const log = (type, at, { userId, groupId, metadata } = {}) =>
+    app.add('security_events', {
+      event_type: type,
+      outcome: 'success',
+      user_id: userId ?? null,
+      actor_id: admin.id,
+      tenant_id: groupId ?? null,
+      ip_address: '91.12.44.17',
+      user_agent: deviceOf(admin.key, 0).agent,
+      metadata: metadata ?? {},
+      created_at: at,
+    });
+  const [bannedAt] = app
+    .get('banned_users')
+    .filter((row) => row.user_id === banned.id)
+    .map((row) => row.banned_at);
+  log('admin:user_banned', bannedAt, { userId: banned.id });
+  const group = app.get('groups').find((row) => row.id === bannedGroup.id);
+  log('admin:group_banned', group.banned_at, {
+    groupId: group.id,
+    metadata: { groupName: group.name },
+  });
+  for (const { network, age, expiresIn } of BLOCKED_NETWORKS) {
+    log('admin:network_blocked', ago(now, age), {
+      metadata: {
+        network,
+        expiresAt: expiresIn ? new Date(now.getTime() + expiresIn) : null,
+      },
+    });
+  }
+  const announcement = app.get('system_announcements')[0];
+  log('admin:announcement_created', announcement.starts_at, {
+    metadata: { announcementId: announcement.id },
+  });
+  log('admin:access_controls_changed', ago(now, 15 * DAY_MS), {
+    metadata: { registrationPaused: true },
+  });
+  log('admin:access_controls_changed', ago(now, 15 * DAY_MS - HOUR_MS), {
+    metadata: { registrationPaused: false },
+  });
+  log('admin:report_dismissed', dismissed.at, { metadata: dismissed.metadata });
+  log('admin:content_deleted', upheld.at, {
+    userId: upheld.authorId,
+    metadata: upheld.metadata,
+  });
+  log('admin:device_signed_out', ago(now, 4 * DAY_MS), {
+    userId: signedOut.id,
+    metadata: { sessionId: id('session', signedOut.key, 1) },
   });
 }
 

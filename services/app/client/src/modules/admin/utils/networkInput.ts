@@ -40,3 +40,13 @@ export function networkInputProblem(raw: string): NetworkInputProblem | null {
   if (prefix > MAX_PREFIX[family]) return 'invalid';
   return prefix < MIN_PREFIX[family] ? 'too_wide' : null;
 }
+
+/**
+ * The 256 addresses a single IPv4 address is one of, which an attacker often
+ * moves around in; null for anything else.
+ */
+export function surroundingNetwork(raw: string): string | null {
+  const [address = '', prefix = '32'] = raw.trim().split('/');
+  if (addressFamily(address) !== 'ipv4' || prefix !== '32') return null;
+  return `${address.slice(0, address.lastIndexOf('.'))}.0/24`;
+}

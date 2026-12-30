@@ -84,13 +84,19 @@ impl NetworkSecurityService {
     }
 
     pub async fn unblock(&self, id: Uuid, admin_id: Uuid, client: &ClientInfo) -> AppResult<()> {
-        self.auth_server
-            .delete(&format!("/network-blocks/{id}"))
+        let block: NetworkBlockDto = self
+            .auth_server
+            .call(
+                Method::DELETE,
+                &format!("/network-blocks/{id}"),
+                None,
+                None::<&()>,
+            )
             .await?;
 
         self.record(
             SecurityEventKind::AdminNetworkUnblocked,
-            json!({ "blockId": id }),
+            json!({ "network": block.network }),
             admin_id,
             client,
         )

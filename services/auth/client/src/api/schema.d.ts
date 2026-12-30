@@ -1397,7 +1397,11 @@ export interface paths {
         get: operations["list_account_sessions"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Ends every session and browser sign-in of the account, AI assistants
+         *     included, without suspending it.
+         */
+        delete: operations["end_account_sessions"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1419,17 +1423,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/internal/accounts/summaries": {
+    "/internal/accounts/{user_id}/sign-in": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** How the account signs in, for support. */
+        get: operations["get_account_sign_in"];
         put?: never;
-        /** A POST, so a page of ids fits whatever its size. */
-        post: operations["summarize_accounts"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1599,10 +1603,6 @@ export interface components {
             confirmationDue: boolean;
             secondFactorDueAfter?: components["schemas"]["Provider"] | null;
         };
-        /** @description The accounts a page of the superadmin's user list shows. */
-        AccountIdsDto: {
-            ids: string[];
-        };
         /** @description The language the account's emails are written in. */
         AccountLanguageDto: {
             language: components["schemas"]["Locale"];
@@ -1632,10 +1632,30 @@ export interface components {
             /** Format: int64 */
             googleOnly: number;
         };
-        AccountSummaryDto: {
-            /** Format: uuid */
-            id: string;
+        /** @description How an account signs in, for superadmins helping its owner. */
+        AccountSignInDto: {
+            hasPassword: boolean;
+            /** @description The linked providers, such as `google` or `apple`. */
+            providers: string[];
+            /** Format: int64 */
+            passkeyCount: number;
             mfaEnabled: boolean;
+            /**
+             * Format: int64
+             * @description Recovery codes not used yet.
+             */
+            recoveryCodesLeft: number;
+            /**
+             * Format: date-time
+             * @description Until when password, second factor or reauthentication are locked,
+             *     the latest of the locks that hold now.
+             */
+            lockedUntil?: string | null;
+            /**
+             * Format: int64
+             * @description Connected AI assistants.
+             */
+            assistantCount: number;
         };
         /** @enum {string} */
         AppPlatform: "ios" | "android";
@@ -1801,7 +1821,7 @@ export interface components {
             /** @description The largest tables, largest first. */
             tables: components["schemas"]["TableStatsDto"][];
             /**
-             * @description The slowest queries on average, slowest first; unset while
+             * @description The queries the most time went into, most first; unset while
              *     `pg_stat_statements` is not loaded.
              */
             slowQueries?: components["schemas"]["SlowQueryDto"][] | null;
@@ -2238,6 +2258,7 @@ export interface components {
             eventType?: string | null;
             /** @description `success` or `failure`. */
             outcome?: string | null;
+            /** @description An address or a network in CIDR notation. */
             ip?: string | null;
             /** Format: date-time */
             from?: string | null;
@@ -2343,6 +2364,8 @@ export interface components {
             calls: number;
             /** Format: double */
             meanMs: number;
+            /** Format: double */
+            totalMs: number;
         };
         /** @description The API asks for an account action on the user's behalf. */
         StartAccountActionDto: {
@@ -2378,6 +2401,11 @@ export interface components {
             country?: string | null;
             /** @description A block holds for it now. */
             blocked: boolean;
+            /**
+             * Format: date-time
+             * @description The latest failed attempt from it.
+             */
+            lastAttemptAt: string;
         };
         TableStatsDto: {
             name: string;
@@ -2409,6 +2437,11 @@ export interface components {
             failures: number;
             /** Format: int64 */
             lockouts: number;
+            /**
+             * Format: date-time
+             * @description The latest failed attempt at it.
+             */
+            lastAttemptAt: string;
         };
         /**
          * @description The colour scheme a user picked; `System` follows the device.
@@ -2470,11 +2503,10 @@ export type AccountActionExitDto = components['schemas']['AccountActionExitDto']
 export type AccountActionLinkDto = components['schemas']['AccountActionLinkDto'];
 export type AccountActionOutcome = components['schemas']['AccountActionOutcome'];
 export type AccountActionStateDto = components['schemas']['AccountActionStateDto'];
-export type AccountIdsDto = components['schemas']['AccountIdsDto'];
 export type AccountLanguageDto = components['schemas']['AccountLanguageDto'];
 export type AccountProfileDto = components['schemas']['AccountProfileDto'];
 export type AccountSecurityStatsDto = components['schemas']['AccountSecurityStatsDto'];
-export type AccountSummaryDto = components['schemas']['AccountSummaryDto'];
+export type AccountSignInDto = components['schemas']['AccountSignInDto'];
 export type AppPlatform = components['schemas']['AppPlatform'];
 export type ChangeEmailDto = components['schemas']['ChangeEmailDto'];
 export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
@@ -4915,12 +4947,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No Content */
-            204: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["NetworkBlockDto"];
+                };
             };
             /** @description The request failed */
             default: {
@@ -5173,6 +5207,35 @@ export interface operations {
             };
         };
     };
+    end_account_sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     end_account_session: {
         parameters: {
             query?: never;
@@ -5203,18 +5266,16 @@ export interface operations {
             };
         };
     };
-    summarize_accounts: {
+    get_account_sign_in: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                user_id: string;
+            };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AccountIdsDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -5222,7 +5283,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccountSummaryDto"][];
+                    "application/json": components["schemas"]["AccountSignInDto"];
                 };
             };
             /** @description The request failed */

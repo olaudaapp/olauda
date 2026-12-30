@@ -1,95 +1,117 @@
-import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { ref } from 'vue';
+import { refAutoReset } from '@vueuse/core';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { toastError } from '@/api/toastError';
+import type { ReportAction } from '@/modules/admin/types';
+import {
+  adminKeys,
+  refreshAfterAction,
+} from '@/modules/admin/utils/adminQueries';
+import {
+  REPORT_TYPE_LABELS,
+  type ReportCase,
+} from '@/modules/admin/utils/reportCases';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
-import { adminKeys } from '@/modules/admin/utils/adminQueries';
-import type { AdminReport, ReportAction } from '@/modules/admin/types';
 
-interface Decision {
-  report: AdminReport;
-  action: ReportAction;
-}
-
-const ERROR_KEYS: Record<ReportAction, string> = {
-  dismiss: 'admin.reports.errors.dismiss',
-  deleteContent: 'admin.reports.errors.delete_content',
-  banAuthor: 'admin.reports.errors.ban_author',
+const ERRORS: Record<ReportAction, string> = {
+  dismiss: 'Couldn’t dismiss the report.',
+  deleteContent: 'Couldn’t delete the content.',
+  banAuthor: 'Couldn’t ban the author.',
 };
 
+/** Longer than the pause within a double tap. */
+const SETTLE_MS = 700;
+
+/** What was reported, within a sentence. */
+const nameOf = ({ content }: ReportCase) =>
+  REPORT_TYPE_LABELS[content.reportType].toLowerCase();
+
 /**
- * What a superadmin decides about a report. A decision covers every open
- * report about the same content; the lists reload through the reports' live
- * updates. Reports being decided are left out of `pending` at once, so a
- * queue can move on before the server answers.
+ * What a superadmin decides about a case. A decision covers every open report
+ * about the same content; the lists reload through the reports' live updates.
  */
 export function useReportDecisions() {
-  const { t } = useI18n();
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
   const deciding = ref(new Set<string>());
+  const isSettling = refAutoReset(false, SETTLE_MS);
 
   const decision = useMutation({
-    mutationFn: ({ report, action }: Decision) =>
+    mutationFn: ({
+      target,
+      action,
+    }: {
+      target: ReportCase;
+      action: ReportAction;
+    }) =>
       unwrap(
         api.POST('/admin/reports/{id}/decision', {
-          params: { path: { id: report.id } },
+          params: { path: { id: target.content.id } },
           body: { action },
         }),
       ),
-    onMutate: ({ report }) => {
-      deciding.value = new Set(deciding.value).add(report.id);
+    onMutate: ({ target }) => {
+      isSettling.value = true;
+      deciding.value = new Set(deciding.value).add(target.key);
     },
     onSuccess: (_, { action }) =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: adminKeys.reports() }),
-        queryClient.invalidateQueries({ queryKey: adminKeys.statsSummary() }),
-        action === 'banAuthor' &&
-          queryClient.invalidateQueries({ queryKey: adminKeys.users() }),
-      ]),
-    onError: (error, { action }) => toastError(error, t(ERROR_KEYS[action])),
-    onSettled: (_, __, { report }) => {
+      refreshAfterAction(
+        queryClient,
+        adminKeys.reports(),
+        adminKeys.statsSummary(),
+        ...(action === 'banAuthor' ? [adminKeys.users()] : []),
+      ),
+    onError: (error, { action }) => toastError(error, ERRORS[action]),
+    onSettled: (_, __, { target }) => {
       const next = new Set(deciding.value);
-      next.delete(report.id);
+      next.delete(target.key);
       deciding.value = next;
     },
   });
 
-  function dismiss(report: AdminReport) {
-    decision.mutate({ report, action: 'dismiss' });
+  /** Lets the content stay. */
+  function dismiss(target: ReportCase) {
+    decision.mutate({ target, action: 'dismiss' });
   }
 
-  /** Asks first unless `confirmed`, as in a queue built for quick decisions. */
-  async function deleteContent(report: AdminReport, confirmed = false) {
-    const ok =
-      confirmed ||
+  /** Upholds the case; content that is gone already has nothing to ask about. */
+  async function deleteContent(target: ReportCase) {
+    const { contentDeleted, reportType } = target.content;
+    const confirmed =
+      contentDeleted ||
       (await confirmModal.ask({
-        title: t('admin.reports.confirm_delete_content.title'),
-        content: t('admin.reports.confirm_delete_content.description'),
-        submitText: t('common.actions.delete'),
+        title: `Delete ${REPORT_TYPE_LABELS[reportType]}?`,
+        content: `The ${nameOf(target)} is permanently deleted from its group.`,
+        submitText: 'Delete',
         danger: true,
       }));
-    if (ok) decision.mutate({ report, action: 'deleteContent' });
+    if (confirmed) decision.mutate({ target, action: 'deleteContent' });
   }
 
-  async function banAuthor(report: AdminReport) {
-    const ok = await confirmModal.ask({
-      title: t('admin.reports.confirm_ban_author.title'),
-      content: t('admin.reports.confirm_ban_author.description', {
-        email: report.creatorEmail ?? '',
-      }),
-      submitText: t('admin.reports.actions.ban_author'),
+  async function banAuthor(target: ReportCase) {
+    const { contentDeleted, creatorEmail } = target.content;
+    const deletion = contentDeleted
+      ? ''
+      : ` The ${nameOf(target)} is permanently deleted.`;
+    const confirmed = await confirmModal.ask({
+      title: 'Ban Author?',
+      content: `${creatorEmail ?? 'The author'} is signed out on all devices and can’t sign in anymore.${deletion}`,
+      submitText: 'Ban Author',
       danger: true,
     });
-    if (ok) decision.mutate({ report, action: 'banAuthor' });
+    if (confirmed) decision.mutate({ target, action: 'banAuthor' });
   }
 
   return {
     dismiss,
     deleteContent,
     banAuthor,
-    isDeciding: (report: AdminReport) => deciding.value.has(report.id),
-    busy: computed(() => decision.isPending.value),
+    isDeciding: (target: ReportCase) => deciding.value.has(target.key),
+    /**
+     * Just after a decision, when its case has left and the next one has moved
+     * up under the finger that decided it.
+     */
+    isSettling,
   };
 }

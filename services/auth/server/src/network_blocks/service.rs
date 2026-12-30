@@ -80,17 +80,26 @@ impl NetworkBlockService {
         Ok(block)
     }
 
-    pub async fn unblock(&self, id: Uuid) -> AppResult<()> {
-        let removed = sqlx::query!(r#"DELETE FROM network_blocks WHERE id = $1"#, id)
-            .execute(&self.db)
-            .await?
-            .rows_affected();
-        if removed == 0 {
-            return Err(AppError::not_found("No such block."));
-        }
+    /// Lifts the block and returns what it was, so it can be logged.
+    pub async fn unblock(&self, id: Uuid) -> AppResult<NetworkBlockDto> {
+        let removed = sqlx::query_as!(
+            NetworkBlockDto,
+            r#"WITH removed AS (
+                   DELETE FROM network_blocks WHERE id = $1
+                   RETURNING id, network, created_at, expires_at, created_by
+               )
+               SELECT r.id AS "id!", r.network::text AS "network!",
+                      r.created_at AS "created_at!", r.expires_at,
+                      a.email AS "created_by_email?"
+               FROM removed r LEFT JOIN accounts a ON a.id = r.created_by"#,
+            id
+        )
+        .fetch_optional(&self.db)
+        .await?
+        .ok_or_else(|| AppError::not_found("No such block."))?;
 
         self.blocklist.reload(&self.db).await?;
-        Ok(())
+        Ok(removed)
     }
 }
 

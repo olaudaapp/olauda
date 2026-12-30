@@ -1,3 +1,5 @@
+import type { AppPlatform } from '@/modules/admin/types';
+
 /**
  * Native app versions as the API numbers them, `YYYY.MMDD.N`: the day the
  * version was built and the how-manieth build of that day it is.
@@ -7,6 +9,8 @@ export interface AppVersion {
   monthDay: number;
   build: number;
 }
+
+export const APP_PLATFORMS: readonly AppPlatform[] = ['ios', 'android'];
 
 /** Why a version typed as a platform's minimum cannot be one. */
 export type MinimumVersionProblem = 'malformed' | 'not_built';

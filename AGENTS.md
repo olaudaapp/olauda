@@ -66,4 +66,4 @@ Read [docs/auth-architecture.md](docs/auth-architecture.md) before changing anyt
 
 ## Text
 
-Before changing anything a user reads (locales, emails), read [docs/style-guide.md](docs/style-guide.md). Users only see i18n text, never the API's `error` or `err.message`: `apiErrorMessage(err, fallback)`. Never weaken a wording test to fit a text.
+Before changing anything a user reads (locales, emails), read [docs/style-guide.md](docs/style-guide.md). Users only see i18n text, never the API's `error` or `err.message`: `apiErrorMessage(err, fallback)`. Never weaken a wording test to fit a text. Only the superadmin pages (`modules/admin`) are in English alone, their texts in the code instead of the locales.

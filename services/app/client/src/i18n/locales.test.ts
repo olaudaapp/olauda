@@ -149,7 +149,6 @@ describe('locales', () => {
 
   it('follow the wording rules of docs/style-guide.md', () => {
     const isMessage = (key: string) => /\.(errors|success|notices)\./.test(key);
-    const isAdmin = (key: string) => key.startsWith('admin.');
     const isGestureVariant = (key: string) => /\.(mouse|touch)$/.test(key);
     type Rule = {
       name: string;
@@ -219,7 +218,6 @@ describe('locales', () => {
         es: /(?<!\p{L})(?:error(?:es)?|fallid[oa]s?|fall[oó]|fallos|solicitud(?:es)?|servidor(?:es)?|tokens?|elementos?|inválid[oa]s?)(?!\p{L})/iu,
         fr: /(?<!\p{L})(?:erreurs?|échoué(?:e?s)?|échecs?|requêtes?|serveurs?|jetons?|tokens?|éléments?|invalides?)(?!\p{L})/iu,
         tr: /(?<!\p{L})(?:hata(?:lar|lı|sı|sız|yı|ya|da|dan)?|başarısız\p{L}*|[iİ]stek(?:ler\p{L}*|i|e|te|ten)?|[iİ]steğ\p{L}*|sunucu\p{L}*|belirte[çc](?:ler|i|in|e|te|ten)?|token\p{L}*|ö[ğg]e(?:ler\p{L}*|yi|ye|si|de|den)?|geçersiz\p{L}*)(?!\p{L})/iu,
-        skip: isAdmin,
       },
       {
         name: 'device-neutral verbs',

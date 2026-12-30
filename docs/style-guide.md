@@ -2,6 +2,8 @@
 
 For every text a user reads: the app's and the auth client's locales (`src/i18n/locales/`) and the emails (`services/auth/server/src/common/email/messages.rs`). Always write all five languages together, each as a native speaker would, not translated word for word. If a rule doesn't fit, change this guide first. Where it is silent, do what Apple does.
 
+The superadmin pages are in English only. Their texts stand in the code of `modules/admin`, without translation keys, and follow the same rules.
+
 The locale and email tests catch much of the wording below (please, we, enable, system words, apostrophes, English title case, missing or unused keys). The rest is on you.
 
 ## Voice
@@ -112,7 +114,7 @@ One term per concept. For anything not listed, use the word the locales already 
 - Reuse a key when the meaning is the same, not just the words: `tasks.filters.archive` and `tasks.actions.archive` are two.
 - Leaves are named by role: `title`, `description`, `label`, `value`, `placeholder`, `hint`, `count` (plural), `empty`, `help`, and collections such as `actions`, `fields`, `options` (keyed by API value), `errors`, `success`, `notices`. A thing with one text is a string, with more an object of roles.
 - Names are snake_case and say what the text means: no role, component or step number in them (`_title`, `_button`, `_failed`). Actions are `<verb>_<object>` and share that name with their messages: `actions.delete_course`, `errors.delete_course`. Input problems are `<field>_<problem>`: `title_missing`. Confirm dialogs are `confirm_<action>`, variants `<role>_<condition>`.
-- Messages sit in the module's top-level `errors`, `success` and `notices` (`admin` nests them per area).
+- Messages sit in the module's top-level `errors`, `success` and `notices`.
 - Write keys out in full in code. Interpolate only enum values, as whole segments: `` t(`tasks.sections.${kind}`) ``.
 - Plurals have the same number of pipes in every language. French uses its first form for 0 and 1.
 - Dates and times come from `Intl` (`formatDate`), never from pieces of text. Markup goes through `<i18n-t>` slots.

@@ -1,24 +1,30 @@
 import { reactive, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
 import {
   draftFrom,
   toSaveRequest,
+  type DraftError,
   type DraftField,
 } from '@/modules/admin/utils/systemAnnouncementDraft';
 import type {
   AdminSystemAnnouncement,
   SaveSystemAnnouncementRequest,
 } from '@/modules/admin/types';
-import { invalidateSystemAnnouncements } from '@/modules/admin/utils/adminQueries';
+import { refreshSystemAnnouncements } from '@/modules/admin/utils/adminQueries';
+
+const DRAFT_ERRORS: Record<DraftError, string> = {
+  text_missing: 'Enter the announcement.',
+  date_missing: 'Enter a date and time.',
+  start_in_past: 'Choose a start in the future.',
+  end_before_start: 'Choose an end after the start.',
+};
 
 /** Posts a new announcement, or reschedules `announcement` when given. */
 export function useSystemAnnouncementForm(
   announcement: AdminSystemAnnouncement | null,
 ) {
-  const { t } = useI18n();
   const queryClient = useQueryClient();
 
   const draft = reactive(draftFrom(announcement, new Date()));
@@ -41,7 +47,7 @@ export function useSystemAnnouncementForm(
             }),
           )
         : unwrap(api.POST('/admin/system-announcements', { body })),
-    onSuccess: () => invalidateSystemAnnouncements(queryClient),
+    onSuccess: () => refreshSystemAnnouncements(queryClient),
   });
 
   /** Resolves whether the announcement was saved. */
@@ -51,9 +57,7 @@ export function useSystemAnnouncementForm(
 
     const result = toSaveRequest(draft, new Date());
     if (!result.ok) {
-      fieldErrors.value = {
-        [result.field]: t(`admin.announcements.errors.${result.error}`),
-      };
+      fieldErrors.value = { [result.field]: DRAFT_ERRORS[result.error] };
       return false;
     }
 
@@ -61,10 +65,7 @@ export function useSystemAnnouncementForm(
       await save.mutateAsync(result.request);
       return true;
     } catch (e) {
-      submitError.value = apiErrorMessage(
-        e,
-        t('admin.announcements.errors.save'),
-      );
+      submitError.value = apiErrorMessage(e, 'Couldn’t save the announcement.');
       return false;
     }
   }

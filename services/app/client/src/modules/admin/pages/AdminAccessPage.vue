@@ -1,46 +1,46 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
 import AdminAccessAppVersions from '@/modules/admin/components/AdminAccessAppVersions.vue';
+import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
 import { useAccessControls } from '@/modules/admin/composables/useAccessControls';
 
-const { t } = useI18n();
-const { controls, loading, saving, load, setSwitch } = useAccessControls();
+const { query, saving, setSwitch } = useAccessControls();
 </script>
 
 <template>
-  <BasePageHeader>{{ t('admin.access.platform') }}</BasePageHeader>
-  <BaseLoading v-if="loading && !controls" />
-  <BaseLoadError v-else-if="!controls" @retry="load">
-    {{ t('admin.access.errors.load') }}
-  </BaseLoadError>
-  <template v-else>
-    <div class="list-bleed">
-      <!-- Shutdown closes sign-ups without flipping the stored switch, so it
-           shows as on and locked while the stored setting waits for its end. -->
-      <BaseList
-        :label="t('admin.access.registration.label')"
-        :desc="t('admin.access.registration.description')"
-        toggle
-        :checked="controls.registrationPaused || controls.shutdown"
-        :disabled="controls.shutdown || saving !== null"
-        @update:checked="(on: boolean) => setSwitch('registrationPaused', on)"
-      />
-
-      <BaseList
-        :desc="t('admin.access.shutdown.description')"
-        toggle
-        :checked="controls.shutdown"
-        :disabled="saving !== null"
-        :separator="false"
-        @update:checked="(on: boolean) => setSwitch('shutdown', on)"
-      >
-        <template #label>
-          <span class="text-danger">{{
-            t('admin.access.shutdown.label')
-          }}</span>
-        </template>
-      </BaseList>
-    </div>
-    <AdminAccessAppVersions :controls="controls" class="mt-6" />
-  </template>
+  <div class="max-w-page">
+    <AdminLoad
+      v-slot="{ data }"
+      :query="query"
+      error="Couldn’t load the access settings."
+    >
+      <div class="flex flex-col gap-10">
+        <!-- Shutdown closes sign-ups as well, but the switch keeps showing
+             what holds once it ends, so that can be decided before. -->
+        <div class="list-bleed">
+          <BaseList
+            label="Pause Sign-Ups"
+            :desc="
+              data.shutdown
+                ? 'Closed anyway during the shutdown. This decides whether they open again afterwards.'
+                : 'Nobody can create a new account, including with Google or Apple. Confirmation links already sent work again only after the pause ends.'
+            "
+            toggle
+            :checked="data.registrationPaused"
+            :disabled="saving"
+            @update:checked="(on) => setSwitch('registrationPaused', on)"
+          />
+          <BaseList
+            label="Shutdown"
+            desc="Only superadmins can use Olauda. Everyone else is sent to the sign-in page but stays signed in and can continue right after."
+            toggle
+            :checked="data.shutdown"
+            :disabled="saving"
+            :separator="false"
+            @update:checked="(on) => setSwitch('shutdown', on)"
+          />
+        </div>
+        <AdminAccessAppVersions :controls="data" />
+      </div>
+    </AdminLoad>
+  </div>
 </template>

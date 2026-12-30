@@ -1,3 +1,4 @@
+import { readonly, ref } from 'vue';
 import { createI18n } from 'vue-i18n';
 import type en from '@/i18n/locales/en';
 import { isNativeApp } from '@/api/platform';
@@ -72,9 +73,9 @@ function frenchPluralRule(choice: number, choicesLength: number): number {
 }
 
 const initialLocale = getInitialLocale();
-if (typeof document !== 'undefined') {
-  document.documentElement.setAttribute('lang', initialLocale);
-}
+const chosen = ref<SupportedLocale>(initialLocale);
+/** The language the user chose, also while a page shows in one of its own. */
+export const chosenLocale = readonly(chosen);
 
 const i18n = createI18n({
   legacy: false,
@@ -103,6 +104,29 @@ export function loadLocale(locale: SupportedLocale): Promise<void> {
   return loading;
 }
 
+/** Set while a page shows that exists in this language only. */
+let pageLocale: SupportedLocale | null = null;
+
+function showLocale() {
+  const locale = pageLocale ?? chosen.value;
+  i18n.global.locale.value = locale;
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('lang', locale);
+  }
+}
+showLocale();
+
+/**
+ * Shows everything in `locale`, whatever the user chose, for as long as a page
+ * is on screen that exists in this language only; `null` ends it. Its messages
+ * have to be loaded.
+ */
+export function showPageIn(locale: SupportedLocale | null): void {
+  if (locale === pageLocale) return;
+  pageLocale = locale;
+  showLocale();
+}
+
 let requestedLocale: SupportedLocale | null = null;
 
 /**
@@ -113,7 +137,8 @@ export async function switchLocale(locale: SupportedLocale): Promise<void> {
   requestedLocale = locale;
   await loadLocale(locale);
   if (requestedLocale !== locale) return;
-  i18n.global.locale.value = locale;
+  chosen.value = locale;
+  showLocale();
   if (!languageFollowsDevice) {
     try {
       localStorage.setItem(LOCALE_KEY, locale);
@@ -121,7 +146,6 @@ export async function switchLocale(locale: SupportedLocale): Promise<void> {
       // Without storage the choice lasts until the page is left.
     }
   }
-  document.documentElement.setAttribute('lang', locale);
 }
 
 // Android keeps the app running when the device's language changes.
