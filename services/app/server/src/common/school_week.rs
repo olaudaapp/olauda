@@ -1,6 +1,20 @@
+use crate::error::{AppError, AppResult};
 use chrono::{Datelike, Days, NaiveDate, Weekday};
 use serde::{Deserialize, Serialize};
+use sqlx::PgExecutor;
 use utoipa::ToSchema;
+use uuid::Uuid;
+
+/// Today's date where the group's school is.
+pub async fn today_at_school(db: impl PgExecutor<'_>, tenant_id: Uuid) -> AppResult<NaiveDate> {
+    sqlx::query_scalar!(
+        r#"SELECT (now() AT TIME ZONE time_zone)::date AS "today!" FROM groups WHERE id = $1"#,
+        tenant_id
+    )
+    .fetch_optional(db)
+    .await?
+    .ok_or_else(AppError::group_not_found)
+}
 
 /// A school week, named by its Monday. Any other day is rejected while
 /// deserializing, so a week can only ever be named one way.

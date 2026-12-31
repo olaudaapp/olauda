@@ -3,8 +3,8 @@
 //! whole of it again; whoever only knows what is to be different, such as an
 //! AI assistant or an announcement, adds to that change here.
 
-use super::dto::{LessonDto, SubstitutionDto};
-use crate::{common::school_week::WeekStart, group::dto::ScheduleSubDto};
+use super::dto::{LessonDto, ScheduleSubDto, SubstitutionDto};
+use crate::common::school_week::WeekStart;
 use uuid::Uuid;
 
 /// How a lesson takes place in one week.

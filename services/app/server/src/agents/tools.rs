@@ -14,15 +14,14 @@ mod schedule;
 mod search;
 mod tasks;
 
-use super::{caller::AgentCaller, limits::RetryAfter, subject_names::SubjectNames};
+use super::{caller::AgentCaller, limits::RetryAfter};
 use crate::{
     assets::dto::FileContentDto,
-    common::{
-        extractors::{Reach, TenantContext},
-        locale::Locale,
-    },
+    common::locale::Locale,
     error::{AppError, AppResult},
+    identity::extractors::{Reach, TenantContext},
     items::{attachments::AttachmentDto, dto::ItemSubjectDto},
+    schedule::subject_names::SubjectNames,
     state::AppState,
 };
 use chrono::{DateTime, NaiveDate, Utc};

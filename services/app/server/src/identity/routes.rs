@@ -18,5 +18,4 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(sign_in)
         .routes(routes!(refresh).layer(rate_limit::per_visit()))
         .routes(routes!(logout))
-        .routes(routes!(get_me))
 }

@@ -1,24 +1,25 @@
+use crate::{
+    common::{
+        group_type::GroupType,
+        kept_days::KeptDays,
+        link_token::LinkToken,
+        locale::Locale,
+        patch,
+        permission::{GroupPermissions, Permission},
+        role::{MemberRole, Role},
+        school_rules::CourseNames,
+        school_week::SchoolDays,
+    },
+    holidays::dto::HolidayRegionDto,
+    schedule::dto::ScheduleConfigDto,
+};
 use std::collections::BTreeMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 use validator::Validate;
-
-use crate::holidays::dto::HolidayRegionDto;
-
-use crate::common::{
-    group_type::{CourseType, GroupType, SubjectCategory},
-    kept_days::KeptDays,
-    link_token::LinkToken,
-    locale::Locale,
-    patch,
-    permission::{GroupPermissions, Permission},
-    role::{MemberRole, Role},
-    school_rules::CourseNames,
-    school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart},
-};
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -310,188 +311,6 @@ pub struct UpdateGroupSettingsDto {
     pub holiday_region: Option<Option<HolidayRegionDto>>,
 }
 
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ReplaceScheduleDto {
-    /// The timetable that was edited. Native apps from before a schedule had a
-    /// history leave it out: they edit today's, and what they save holds from
-    /// today on.
-    pub timetable_id: Option<Uuid>,
-    /// The day from which the lessons and times hold, as a timetable of their
-    /// own in place of the edited one. Without it, they correct the edited one
-    /// itself, on all of its days.
-    pub starts_on: Option<NaiveDate>,
-    pub lessons: Vec<ScheduleLessonDto>,
-    pub schedule_config: ScheduleConfigDto,
-    /// Left out, the timetable keeps its school days.
-    pub school_days: Option<SchoolDays>,
-    /// `null` turns A and B weeks off. Left out, the timetable keeps them as
-    /// they are.
-    #[serde(default, deserialize_with = "patch::nullable")]
-    #[schema(value_type = Option<AbWeeks>)]
-    pub ab_weeks: Option<Option<AbWeeks>>,
-}
-
-/// The layout of the school day in a group that has no lessons yet.
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ScheduleTimesDto {
-    pub schedule_config: ScheduleConfigDto,
-    pub school_days: SchoolDays,
-    /// `null` turns A and B weeks off. Left out, the group keeps them as they
-    /// are.
-    #[serde(default, deserialize_with = "patch::nullable")]
-    #[schema(value_type = Option<AbWeeks>)]
-    pub ab_weeks: Option<Option<AbWeeks>>,
-}
-
-#[derive(Debug, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SavedScheduleDto {
-    /// The timetable the lessons are in: a new one, or the edited one.
-    pub timetable_id: Uuid,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct MoveTimetableDto {
-    pub starts_on: NaiveDate,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SaveAbWeeksDto {
-    /// How A and B weeks alternate; `null` turns them off. Lessons keep what
-    /// they have then, for when the group turns them on again.
-    #[serde(deserialize_with = "Option::deserialize")]
-    #[schema(required = true)]
-    pub ab_weeks: Option<AbWeeks>,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ScheduleLessonDto {
-    /// Left out for a new lesson.
-    pub id: Option<Uuid>,
-    pub day: i32,
-    pub slot: i32,
-    pub duration: i32,
-    pub room: Option<String>,
-    pub subject_id: Option<Uuid>,
-    pub course_id: Option<Uuid>,
-    #[serde(default)]
-    pub is_dalton: bool,
-    /// `null` for a lesson of every week. Native apps that predate A and B
-    /// weeks leave it out, which keeps what the lesson has.
-    #[serde(default, deserialize_with = "patch::nullable")]
-    #[schema(value_type = Option<AbWeek>)]
-    pub ab_week: Option<Option<AbWeek>>,
-}
-
-/// When the school day starts and how its slots and breaks are laid out.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ScheduleConfigDto {
-    /// `HH:MM`
-    pub start_time: String,
-    pub total_slots: i32,
-    pub lesson_duration_mins: i32,
-    /// Minutes of break after a slot, on every day without breaks of its own.
-    #[serde(default)]
-    pub breaks: BTreeMap<i32, i32>,
-    /// The days whose breaks differ, each with all of its breaks.
-    #[serde(default)]
-    pub day_breaks: BTreeMap<i32, BTreeMap<i32, i32>>,
-    /// The times of a short day; none in a group without short days.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub short_day: Option<ShortDayTimesDto>,
-}
-
-/// When the same periods start and end on a short day, such as in a heat wave.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ShortDayTimesDto {
-    /// `HH:MM`
-    pub start_time: String,
-    pub lesson_duration_mins: i32,
-    /// Minutes of break after a slot.
-    #[serde(default)]
-    pub breaks: BTreeMap<i32, i32>,
-}
-
-impl ShortDayTimesDto {
-    /// The configuration as it is on a short day, whichever weekday that is.
-    pub fn applied_to(&self, config: &ScheduleConfigDto) -> ScheduleConfigDto {
-        ScheduleConfigDto {
-            start_time: self.start_time.clone(),
-            total_slots: config.total_slots,
-            lesson_duration_mins: self.lesson_duration_mins,
-            breaks: self.breaks.clone(),
-            day_breaks: BTreeMap::new(),
-            short_day: None,
-        }
-    }
-}
-
-impl Default for ScheduleConfigDto {
-    /// Matches the column default new groups get.
-    fn default() -> Self {
-        Self {
-            start_time: "08:00".to_owned(),
-            total_slots: 8,
-            lesson_duration_mins: 45,
-            breaks: BTreeMap::new(),
-            day_breaks: BTreeMap::new(),
-            short_day: None,
-        }
-    }
-}
-
-impl ScheduleConfigDto {
-    /// Only the validated schedule editor writes the stored configuration, so
-    /// one that cannot be read is a bug; the group still gets a usable day.
-    pub fn from_stored(stored: serde_json::Value) -> Self {
-        serde_json::from_value(stored).unwrap_or_else(|err| {
-            tracing::error!("Unreadable schedule configuration: {err}");
-            Self::default()
-        })
-    }
-}
-
-/// The one change a lesson carries in one week, replacing whatever change it
-/// had that week before.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ScheduleSubDto {
-    pub lesson_id: Uuid,
-    pub week_start: WeekStart,
-    pub course_id: Option<Uuid>,
-    pub day: Option<i32>,
-    pub slot: Option<i32>,
-    pub duration: Option<i32>,
-    pub subject: Option<String>,
-    pub room: Option<String>,
-    pub cancelled: Option<bool>,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct CreateSubjectDto {
-    pub name: String,
-    /// The group type's default when left out.
-    pub category: Option<SubjectCategory>,
-    #[serde(default)]
-    pub is_dalton: bool,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UpdateSubjectDto {
-    pub name: Option<String>,
-    pub category: Option<SubjectCategory>,
-    pub is_dalton: Option<bool>,
-}
-
 /// Only the permissions to change; the others keep their current role.
 #[derive(Debug, Deserialize, Validate, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -510,40 +329,5 @@ fn validate_required_roles(
         Ok(())
     } else {
         Err(validator::ValidationError::new("role_not_accepted"))
-    }
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct CreateCourseDto {
-    pub name: String,
-    pub course_type: Option<CourseType>,
-}
-
-/// A course keeps its type when none is sent.
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UpdateCourseDto {
-    pub name: String,
-    pub course_type: Option<CourseType>,
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn stored_schedule_configurations_read_back() {
-        let stored = serde_json::json!({
-            "breaks": { "2": 25 },
-            "startTime": "07:45",
-            "totalSlots": 9,
-            "lessonDurationMins": 45,
-        });
-        let config = ScheduleConfigDto::from_stored(stored);
-
-        assert_eq!(config.start_time, "07:45");
-        assert_eq!(config.breaks.get(&2), Some(&25));
-        assert!(config.day_breaks.is_empty());
     }
 }

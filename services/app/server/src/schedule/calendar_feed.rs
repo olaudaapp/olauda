@@ -9,10 +9,10 @@ use super::{
     ical::{Calendar, Event, EventTime},
     personal::PersonalSchedule,
     service::ScheduleService,
+    subject_names::SubjectNames,
     timetable::{DayLesson, Timetables, lessons_on, monday_of, weeks_between},
 };
 use crate::{
-    agents::subject_names::SubjectNames,
     common::{locale::Locale, open_holidays::HolidayKind, sealed::SealingKey},
     error::{AppError, AppResult},
     holidays::{dto::HolidayDto, service::HolidayService},

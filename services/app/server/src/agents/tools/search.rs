@@ -2,7 +2,6 @@
 
 use super::Tools;
 use crate::{
-    agents::subject_names::SubjectNames,
     announcements::service::AnnouncementService,
     error::{AppError, AppResult},
     items::{
@@ -13,6 +12,7 @@ use crate::{
         dto::{NoteSummaryDto, NotesQuery},
         service::NotesService,
     },
+    schedule::subject_names::SubjectNames,
 };
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};

@@ -13,10 +13,10 @@ use crate::{
     common::{
         names::{DAY_OFF_NAME_MAX_CHARS, DisplayName},
         open_holidays::HolidayKind,
+        school_week::today_at_school,
     },
     error::{AppError, AppResult},
     realtime::event::{GroupTopic, Notice, publish},
-    schedule::service::today_at_school,
 };
 use chrono::{Datelike, NaiveDate, Utc};
 use serde_json::json;

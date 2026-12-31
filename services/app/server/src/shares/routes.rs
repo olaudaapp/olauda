@@ -10,7 +10,6 @@ pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(get_share))
         .routes(routes!(get_share_link_preview))
-        .routes(routes!(report_share).layer(rate_limit::reports()))
 }
 
 /// Mounted under `/groups/{group_id}` behind the tenant middleware.

@@ -7,13 +7,10 @@ use super::{
 };
 use crate::{
     common::{
-        client::ClientInfo,
-        extractors::{AuthUser, TenantContext},
-        path_params::IdPath,
-        permission::Permission,
-        school_rules::SchoolRules,
+        client::ClientInfo, path_params::IdPath, permission::Permission, school_rules::SchoolRules,
     },
     error::{AppError, AppResult},
+    identity::extractors::{AuthUser, TenantContext},
     state::AppState,
 };
 use axum::{

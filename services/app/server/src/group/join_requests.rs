@@ -12,13 +12,13 @@ use crate::{
     common::{
         client::ClientInfo,
         cloudinary::{Cloudinary, Delivery},
-        extractors::{AuthUser, TenantContext},
         link_preview::LinkPreview,
         link_token::LinkToken,
         locale::Locale,
         permission::Permission,
     },
     error::{AppError, AppResult},
+    identity::extractors::{AuthUser, TenantContext},
     shares::service::SharesService,
     state::AppState,
 };

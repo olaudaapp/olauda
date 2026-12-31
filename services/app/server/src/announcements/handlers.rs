@@ -8,13 +8,11 @@ use super::{
 };
 use crate::{
     common::{
-        client::ClientInfo,
-        extractors::{TenantContext, ValidatedJson},
-        path_params::IdPath,
-        permission::Permission,
-        text::DisplayText,
+        client::ClientInfo, path_params::IdPath, permission::Permission, text::DisplayText,
+        validated_json::ValidatedJson,
     },
     error::AppResult,
+    identity::extractors::TenantContext,
     state::AppState,
 };
 use axum::{

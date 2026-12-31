@@ -11,13 +11,13 @@ mod texts;
 mod timeline;
 
 use crate::{
-    common::{
-        extractors::{AuthUser, ValidatedJson, bearer_token},
-        locale::Locale,
-    },
+    common::{locale::Locale, validated_json::ValidatedJson},
     error::{AppError, AppResult},
     holidays::{dto::HolidayDto, service::HolidayService},
-    identity::ended_sessions,
+    identity::{
+        ended_sessions,
+        extractors::{AuthUser, bearer_token},
+    },
     items::service::{GetItemsFilter, ItemsService},
     schedule::{
         service::ScheduleService,
@@ -33,6 +33,7 @@ use axum::{
 use chrono::{Days, NaiveDate};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
+use sqlx::PgConnection;
 use texts::{Clock, Texts};
 use timeline::{Exam, SCHEDULE_WEEKS, School, Task, WidgetTimeline};
 use utoipa::{IntoParams, ToSchema};
@@ -106,6 +107,17 @@ async fn register_widgets(
     }
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// The widgets of ended sessions read nothing more.
+pub async fn forget_tokens(db: &mut PgConnection, ended_sessions: &[Uuid]) -> AppResult<()> {
+    sqlx::query!(
+        r#"DELETE FROM widget_tokens WHERE session_id = ANY($1)"#,
+        ended_sessions
+    )
+    .execute(db)
+    .await?;
+    Ok(())
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ToSchema)]

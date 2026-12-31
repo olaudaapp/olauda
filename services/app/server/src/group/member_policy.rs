@@ -7,11 +7,11 @@
 
 use crate::{
     common::{
-        extractors::TenantContext,
         permission::Permission,
         role::{MemberRole, Role},
     },
     error::{AppError, AppResult},
+    identity::extractors::TenantContext,
 };
 use uuid::Uuid;
 

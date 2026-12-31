@@ -4,10 +4,12 @@ mod agents;
 mod announcements;
 mod api;
 mod assets;
+mod auth_events;
 mod common;
 mod config;
 mod data_export;
 mod error;
+mod event_streams;
 mod group;
 mod holidays;
 mod identity;
@@ -17,6 +19,7 @@ mod push;
 mod realtime;
 mod reports;
 mod schedule;
+mod schedule_editor;
 mod security_log;
 mod security_settings;
 mod shares;
@@ -25,14 +28,14 @@ mod suggestions;
 mod super_admin;
 mod system;
 mod system_announcements;
+mod uploads;
 mod user;
 mod widgets;
 
 use anyhow::Context;
-use assets::pdf_worker;
 use axum::Router;
 use config::Config;
-use realtime::STREAM_CONTENT_TYPE;
+use realtime::feed::STREAM_CONTENT_TYPE;
 use sqlx::postgres::PgPoolOptions;
 use state::AppState;
 use tower_http::{
@@ -46,6 +49,7 @@ use tower_http::{
 };
 use tracing::info;
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
+use uploads::pdf_worker;
 
 fn main() -> anyhow::Result<()> {
     let mut args = std::env::args().skip(1);
@@ -102,14 +106,14 @@ async fn serve() -> anyhow::Result<()> {
         tracing::warn!("Access controls not mirrored to the authorization server: {e}");
     }
 
-    identity::auth_events::spawn(&state);
+    auth_events::spawn(&state);
     push::spawn(&state);
     assets::sweep::spawn(
         state.db.clone(),
         state.cloudinary.clone(),
         state.asset_sweep.clone(),
     );
-    assets::conversion::spawn(&state);
+    uploads::conversion::spawn(&state);
     system_announcements::notices::spawn(
         state.db.clone(),
         state.system_announcement_notices.clone(),

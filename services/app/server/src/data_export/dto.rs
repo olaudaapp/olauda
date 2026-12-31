@@ -2,11 +2,11 @@
 //! renaming one is a breaking change for anyone importing the file.
 
 use crate::common::cloudinary::ResourceType;
+pub use crate::identity::account_settings::ConnectedAgentDto;
 pub use crate::identity::service_api::{
     EmailChange, EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset,
     RecoveryCodeRecord, SecurityEventEntry, Session,
 };
-pub use crate::security_settings::dto::ConnectedAgentDto;
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::Serialize;
 use serde_json::Value;

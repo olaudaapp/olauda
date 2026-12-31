@@ -1,5 +1,6 @@
 use super::dto::*;
 use crate::{
+    auth_events,
     common::{
         client::ClientInfo,
         cloudinary::{Cloudinary, Delivery},
@@ -16,25 +17,24 @@ use crate::{
     error::{AppError, AppResult, ErrorCode},
     group::{
         member_policy::{self, Caller, Target},
-        service::{account_deleted_notices, delete_group_row, leave_all_groups, role_from_db},
+        service::{
+            account_deleted_notices, delete_group_row, leave_all_groups, role_from_db, set_banned,
+        },
     },
     identity::{
-        auth_events,
+        account_settings::SessionInfo,
         client::AuthServerClient,
         service_api::{AccountSecurityStatsDto, AccountSignInDto, JobBacklogDto, SignInDayDto},
+        standing::is_superadmin,
         users, web_session,
     },
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
-    security_settings::dto::SessionInfo,
     state::AppState,
-    user::{
-        standing::is_superadmin,
-        user_agent::{BrowserKind, ClientPlatform, DeviceKind},
-    },
+    user::user_agent::{BrowserKind, ClientPlatform, DeviceKind},
 };
 use chrono::{DateTime, NaiveDate, Utc};
-use reqwest::{Method, StatusCode};
+use reqwest::StatusCode;
 use serde_json::json;
 use sqlx::PgPool;
 use std::collections::HashMap;
@@ -654,8 +654,6 @@ impl SuperAdminService {
         Ok(members)
     }
 
-    /// Members keep their memberships and content; the tenant check turns
-    /// every request to the group away until the ban is lifted.
     pub async fn ban_group(
         &self,
         group_id: Uuid,
@@ -664,22 +662,15 @@ impl SuperAdminService {
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
-        // Banning twice keeps the original date.
-        let group = sqlx::query!(
-            r#"UPDATE groups SET banned_at = COALESCE(banned_at, now())
-               WHERE id = $1
-               RETURNING name, banned_at AS "banned_at!""#,
-            group_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(AppError::group_not_found)?;
+        let name = set_banned(&mut tx, group_id, true)
+            .await?
+            .ok_or_else(AppError::group_not_found)?;
 
         SecurityEvent::new(SecurityEventKind::AdminGroupBanned)
             .actor(admin_id)
             .tenant(group_id)
             .client(client)
-            .metadata(json!({ "groupName": group.name }))
+            .metadata(json!({ "groupName": name }))
             .record(&mut *tx)
             .await?;
 
@@ -704,13 +695,9 @@ impl SuperAdminService {
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
-        let name = sqlx::query_scalar!(
-            r#"UPDATE groups SET banned_at = NULL WHERE id = $1 RETURNING name"#,
-            group_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(AppError::group_not_found)?;
+        let name = set_banned(&mut tx, group_id, false)
+            .await?
+            .ok_or_else(AppError::group_not_found)?;
 
         SecurityEvent::new(SecurityEventKind::AdminGroupUnbanned)
             .actor(admin_id)
@@ -941,84 +928,6 @@ impl SuperAdminService {
                 })
             })
             .collect()
-    }
-
-    pub async fn ban_user(
-        &self,
-        target_id: Uuid,
-        admin_id: Uuid,
-        client: &ClientInfo,
-    ) -> AppResult<()> {
-        if is_superadmin(&self.db, target_id).await? {
-            return Err(AppError::bad_request("Admins cannot be banned."));
-        }
-
-        let mut tx = self.db.begin().await?;
-
-        sqlx::query!(
-            r#"INSERT INTO banned_users (user_id) VALUES ($1) ON CONFLICT DO NOTHING"#,
-            target_id
-        )
-        .execute(&mut *tx)
-        .await?;
-
-        SecurityEvent::new(SecurityEventKind::AdminUserBanned)
-            .user(target_id)
-            .actor(admin_id)
-            .client(client)
-            .record(&mut *tx)
-            .await?;
-
-        // The authorization server ends every session and refuses new ones;
-        // the web sessions here end with it.
-        self.auth_server
-            .execute::<()>(
-                Method::PUT,
-                &format!("/accounts/{target_id}/suspension"),
-                None,
-                None,
-            )
-            .await?;
-        web_session::end_for_user(&mut *tx, target_id, None).await?;
-        publish(
-            &mut *tx,
-            [
-                security_changed(target_id),
-                Notice::admin(AdminTopic::Users),
-            ],
-        )
-        .await?;
-        tx.commit().await?;
-
-        Ok(())
-    }
-
-    pub async fn unban_user(
-        &self,
-        target_id: Uuid,
-        admin_id: Uuid,
-        client: &ClientInfo,
-    ) -> AppResult<()> {
-        let mut tx = self.db.begin().await?;
-
-        sqlx::query!(r#"DELETE FROM banned_users WHERE user_id = $1"#, target_id)
-            .execute(&mut *tx)
-            .await?;
-
-        SecurityEvent::new(SecurityEventKind::AdminUserUnbanned)
-            .user(target_id)
-            .actor(admin_id)
-            .client(client)
-            .record(&mut *tx)
-            .await?;
-
-        self.auth_server
-            .delete(&format!("/accounts/{target_id}/suspension"))
-            .await?;
-        publish(&mut *tx, [Notice::admin(AdminTopic::Users)]).await?;
-        tx.commit().await?;
-
-        Ok(())
     }
 
     /// Support for a user who lost both their authenticator and their

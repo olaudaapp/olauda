@@ -2,11 +2,8 @@
 //! what a week's changes make of its lessons, and when each period starts and
 //! ends.
 
-use super::dto::{LessonDto, ScheduleSubsQuery, SubstitutionDto};
-use crate::{
-    common::school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart},
-    group::dto::ScheduleConfigDto,
-};
+use super::dto::{LessonDto, ScheduleConfigDto, ScheduleSubsQuery, SubstitutionDto};
+use crate::common::school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart};
 use chrono::{Datelike, Days, NaiveDate, NaiveTime, TimeDelta};
 use std::{borrow::Cow, collections::HashMap, ops::RangeInclusive};
 use uuid::Uuid;
@@ -295,7 +292,7 @@ fn period_start(config: &ScheduleConfigDto, weekday: i32, period: i32) -> Option
 #[cfg(test)]
 pub mod tests {
     use super::*;
-    use crate::{common::school_week::AbWeekStart, group::dto::ShortDayTimesDto};
+    use crate::{common::school_week::AbWeekStart, schedule::dto::ShortDayTimesDto};
     use chrono::{DateTime, Utc};
     use std::collections::BTreeMap;
 

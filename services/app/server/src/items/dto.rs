@@ -3,7 +3,7 @@ use super::{
     category::{ItemCategory, ItemType},
     timing::{DueTimeDto, IndividualDatesDto},
 };
-use crate::{common::patch, error::ErrorCode, reports::dto::ReportCategory};
+use crate::{common::patch, error::ErrorCode};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -95,18 +95,6 @@ pub const NOTE_MAX_CHARS: usize = 2000;
 #[serde(rename_all = "camelCase")]
 pub struct UpdateEditorNoteDto {
     pub editor_note: String,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ReportItemDto {
-    pub item_id: Uuid,
-    /// Reports only this file of the task.
-    #[serde(default)]
-    pub attachment_id: Option<Uuid>,
-    #[serde(default)]
-    pub category: Option<ReportCategory>,
-    pub reason: Option<String>,
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

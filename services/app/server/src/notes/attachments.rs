@@ -9,6 +9,7 @@ use crate::{
         attachments::{AttachmentCount, AttachmentDto, AttachmentRow, by_owner, claim_uploads},
         category::AttachmentQuota,
     },
+    realtime::event::{GroupTopic, Notice},
 };
 use sqlx::{PgConnection, PgExecutor};
 use std::collections::HashMap;
@@ -140,6 +141,24 @@ pub async fn detach(conn: &mut PgConnection, note_id: Uuid, attachment_id: Uuid)
     }
 
     Ok(())
+}
+
+/// Takes the file out of every note and returns what to announce.
+pub async fn remove_file(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Vec<Notice>> {
+    let groups = sqlx::query_scalar!(
+        r#"WITH removed AS (
+               DELETE FROM note_attachments WHERE asset_id = $1 RETURNING note_id
+           )
+           SELECT DISTINCT n.tenant_id FROM removed r JOIN notes n ON n.id = r.note_id"#,
+        asset_id
+    )
+    .fetch_all(conn)
+    .await?;
+
+    Ok(groups
+        .into_iter()
+        .map(|group| Notice::group(group, GroupTopic::Notes))
+        .collect())
 }
 
 pub async fn creator_of<'e>(

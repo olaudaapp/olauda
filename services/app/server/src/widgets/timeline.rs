@@ -3,7 +3,6 @@
 
 use super::texts::Texts;
 use crate::{
-    agents::subject_names::SubjectNames,
     common::open_holidays::HolidayKind,
     holidays::dto::HolidayDto,
     items::{
@@ -12,6 +11,7 @@ use crate::{
     },
     schedule::{
         dto::{LessonDto, SubstitutionDto},
+        subject_names::SubjectNames,
         timetable::{Timetables, lessons_on, monday_of, weekday_of},
     },
 };

@@ -3,7 +3,6 @@ use super::{
     dto::{ShareDto, ShareListDto, SharedContentDto},
 };
 use crate::{
-    agents::subject_names::SubjectNames,
     common::{
         cloudinary::{Cloudinary, Delivery},
         link_preview::LinkPreview,
@@ -14,6 +13,7 @@ use crate::{
     },
     error::{AppError, AppResult},
     realtime::event::{GroupTopic, Notice, publish},
+    schedule::subject_names::SubjectNames,
     state::AppState,
 };
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};

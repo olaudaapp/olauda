@@ -9,10 +9,11 @@ use super::{
 use crate::{
     activity_log::record_activity,
     common::{
-        cloudinary::Cloudinary, content_actor::ContentActor, group_type::CourseType,
-        names::DisplayName, text::DisplayText, wakeup::Wakeup,
+        cloudinary::Cloudinary, group_type::CourseType, names::DisplayName, text::DisplayText,
+        wakeup::Wakeup,
     },
     error::{AppError, AppResult},
+    identity::content_actor::ContentActor,
     items::{
         attachments::AttachmentDto,
         subject::{ResolvedSubject, resolve_subject},
@@ -22,7 +23,7 @@ use crate::{
 };
 use chrono::{DateTime, NaiveDate, Utc};
 use serde_json::json;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use std::collections::HashMap;
 use uuid::Uuid;
 
@@ -86,6 +87,16 @@ impl NoteRow {
             updated_at: self.updated_at,
         }
     }
+}
+
+/// The asset sweep deletes the files the note leaves behind. Returns what to
+/// announce, `None` if it was already gone.
+pub async fn delete_note_row(conn: &mut PgConnection, id: Uuid) -> AppResult<Option<Vec<Notice>>> {
+    let group = sqlx::query_scalar!(r#"DELETE FROM notes WHERE id = $1 RETURNING tenant_id"#, id)
+        .fetch_optional(conn)
+        .await?;
+
+    Ok(group.map(|group| vec![Notice::group(group, GroupTopic::Notes)]))
 }
 
 pub struct NotesService {
@@ -462,13 +473,13 @@ impl NotesService {
             return Err(AppError::forbidden("Not allowed to delete this note."));
         }
 
-        sqlx::query!(r#"DELETE FROM notes WHERE id = $1"#, id)
-            .execute(&mut *tx)
-            .await?;
+        let notices = delete_note_row(&mut tx, id)
+            .await?
+            .ok_or_else(|| AppError::not_found("Note not found."))?;
 
         record_activity(&mut *tx, actor.user_id, "note:delete", json!({ "id": id })).await?;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Notes)]).await?;
+        publish(&mut *tx, notices).await?;
         tx.commit().await?;
         self.asset_sweep.wake();
 
@@ -586,6 +597,24 @@ impl NotesService {
 
         Ok(())
     }
+}
+
+/// Notes outlive their subject: they keep its name as a custom label.
+pub async fn keep_name_of_deleted_subject(
+    db: &mut PgConnection,
+    subject_id: Uuid,
+    name: &str,
+) -> AppResult<()> {
+    sqlx::query!(
+        r#"UPDATE notes
+           SET custom_subject = $2, subject_id = NULL, course_id = NULL
+           WHERE subject_id = $1"#,
+        subject_id,
+        name
+    )
+    .execute(db)
+    .await?;
+    Ok(())
 }
 
 #[cfg(test)]

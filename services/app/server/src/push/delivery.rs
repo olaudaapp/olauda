@@ -473,9 +473,9 @@ impl Worker {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
-        group::dto::ScheduleConfigDto,
-        schedule::timetable::{Timetable, tests::timetable},
+    use crate::schedule::{
+        dto::ScheduleConfigDto,
+        timetable::{Timetable, tests::timetable},
     };
     use chrono::TimeZone;
 

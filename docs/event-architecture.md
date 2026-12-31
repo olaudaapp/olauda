@@ -32,6 +32,6 @@ change + event_outbox row (one transaction) → relay → stream auth:events →
 
 ## Adding a consumer
 
-1. Copies of the event types with the contract test, a `Subscription` and an `EventHandler` (within the API beside `identity::auth_events`; a new domain copies `common/event_consumer.rs`).
+1. Copies of the event types with the contract test, a `Subscription` and an `EventHandler` (within the API beside `auth_events`; a new domain copies `common/event_consumer.rs`).
 2. Read permission on the stream for its broker user, like `app`'s.
 3. A row for its group in the superadmin's background jobs.

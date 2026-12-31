@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH removed AS (\n               DELETE FROM item_attachments WHERE asset_id = $1 RETURNING item_id\n           )\n           SELECT DISTINCT i.tenant_id FROM removed r JOIN items i ON i.id = r.item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "tenant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "tenant_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f450eecf4108e5ea5e649fbda9f3da70c3d0642c4c1cbc99626c4e64b6c616f6"
+}

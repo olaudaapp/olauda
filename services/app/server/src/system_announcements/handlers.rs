@@ -4,12 +4,9 @@ use super::{
 };
 use crate::{
     announcements::dto::MarkAnnouncementsReadDto,
-    common::{
-        client::ClientInfo,
-        created::CreatedDto,
-        extractors::{AuthUser, SuperAdmin, ValidatedJson},
-    },
+    common::{client::ClientInfo, created::CreatedDto, validated_json::ValidatedJson},
     error::AppResult,
+    identity::extractors::{AuthUser, SuperAdmin},
     state::AppState,
 };
 use axum::{

@@ -7,7 +7,7 @@ use crate::{
     error::{AppError, AppResult},
     items::dto::ItemSubjectDto,
 };
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
 /// A subject reference once it is known to exist in the group.
@@ -100,4 +100,22 @@ pub async fn resolve_subject(
             })
         }
     }
+}
+
+/// Tasks outlive their subject: they keep its name as a custom label.
+pub async fn keep_name_of_deleted(
+    db: &mut PgConnection,
+    subject_id: Uuid,
+    name: &str,
+) -> AppResult<()> {
+    sqlx::query!(
+        r#"UPDATE items
+           SET custom_subject = $2, subject_id = NULL, course_id = NULL
+           WHERE subject_id = $1"#,
+        subject_id,
+        name
+    )
+    .execute(db)
+    .await?;
+    Ok(())
 }

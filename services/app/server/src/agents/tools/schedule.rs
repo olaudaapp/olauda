@@ -6,19 +6,19 @@ use super::{
     tasks::{AgentTask, TaskFilter},
 };
 use crate::{
-    agents::subject_names::SubjectNames,
     common::{
         open_holidays::HolidayKind,
-        school_week::{AbWeek, SchoolDays},
+        school_week::{AbWeek, SchoolDays, today_at_school},
     },
     error::{AppError, AppResult},
-    group::dto::ScheduleConfigDto,
     holidays::{
         dto::HolidayDto,
         service::{HolidayService, is_near_year},
     },
     schedule::{
-        service::{ScheduleService, today_at_school},
+        dto::ScheduleConfigDto,
+        service::ScheduleService,
+        subject_names::SubjectNames,
         timetable::{DayLesson, lesson_span, lessons_on, takes_place_in_week, weeks_between},
     },
 };

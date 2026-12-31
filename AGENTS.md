@@ -43,6 +43,8 @@ Read [docs/auth-architecture.md](docs/auth-architecture.md) before changing anyt
 ## Servers
 
 - Queries only through `sqlx::query!` and `query_as!`.
+- Modules import each other in one direction only, never in a circle; `common`, `config`, `error` and `state` are the frame and don't count. Two that need each other: what joins them belongs in the one above (`reports` on `items`, `uploads` on `assets`) or in one of its own (`auth_events`, `schedule_editor`).
+- Only the module that owns a table writes it, on `users`, `groups` and `user_roles` the one that owns the column. Others call its function with their transaction (`&mut PgConnection`), which returns the `Notice`s to publish. Reading across modules is a join, never a call per row.
 - Typed DTOs in and out, routes through `utoipa_axum`'s `routes!`. A reason the client acts on gets an `ErrorCode`, never a message to parse.
 - Every write publishes a `Notice` (`realtime::publish`) inside its transaction; one that revokes sessions publishes after the revocation. It names scope and topic, never content: new data gets a topic, not a payload.
 - Live updates are NDJSON, never server-sent events. Nothing in between may buffer lines.

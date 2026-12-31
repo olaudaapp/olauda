@@ -3,12 +3,9 @@ mod lesson_change;
 mod providers;
 
 use crate::{
-    common::{
-        extractors::{AuthUser, ValidatedJson},
-        sealed::SealingKey,
-    },
+    common::{sealed::SealingKey, validated_json::ValidatedJson},
     error::{AppError, AppResult},
-    identity::ended_sessions,
+    identity::{ended_sessions, extractors::AuthUser},
     state::AppState,
 };
 use axum::{extract::State, http::StatusCode};
@@ -128,6 +125,17 @@ async fn unregister(State(state): State<AppState>, user: AuthUser) -> AppResult<
     Ok(StatusCode::NO_CONTENT)
 }
 
+/// The devices of ended sessions get no more notifications.
+pub async fn forget_devices(db: &mut PgConnection, ended_sessions: &[Uuid]) -> AppResult<()> {
+    sqlx::query!(
+        r#"DELETE FROM push_devices WHERE session_id = ANY($1)"#,
+        ended_sessions
+    )
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
 pub async fn announcement(
     db: &mut PgConnection,
     group: Uuid,
@@ -180,6 +188,40 @@ pub async fn lesson_change(
         return Ok(());
     }
     enqueue(db, group, actor, courses.as_deref(), News::Lesson(lesson)).await
+}
+
+/// A course is about to be deleted: tells whoever has it in their schedule, as
+/// long as its lessons and enrollments still say who that is. The delivery
+/// can't name the course, which is gone by the time it goes out.
+pub async fn course_removal(
+    db: &mut PgConnection,
+    group: Uuid,
+    actor: Uuid,
+    course: Uuid,
+) -> AppResult<()> {
+    sqlx::query!(
+        r#"INSERT INTO push_deliveries (session_id, tenant_id)
+           SELECT d.session_id, m.tenant_id
+           FROM user_roles m JOIN push_devices d ON d.user_id = m.user_id
+           WHERE m.tenant_id = $1 AND m.user_id <> $2
+             AND d.renewed_at > now() - interval '30 days'
+             AND receives_push(m, ARRAY[$3::uuid])
+             AND (EXISTS (
+                      SELECT FROM lessons l
+                      JOIN timetable_lessons tl ON tl.lesson_id = l.id
+                      WHERE l.course_id = $3
+                        AND tl.timetable_id IN (SELECT timetables_from_today($1)))
+                  OR EXISTS (
+                      SELECT FROM schedule_subs
+                      WHERE tenant_id = $1 AND course_id = $3
+                        AND week_start >= date_trunc('week', now())::date))"#,
+        group,
+        actor,
+        course
+    )
+    .execute(db)
+    .await?;
+    Ok(())
 }
 
 /// What a notification tells.

@@ -1,6 +1,9 @@
 //! Which occurrence of a lesson a note can be linked to.
 
+use crate::error::AppResult;
 use chrono::{Days, NaiveDate};
+use sqlx::PgConnection;
+use uuid::Uuid;
 
 /// Notes are usually taken in class or after it, but one can also be about a
 /// lesson still ahead, such as what the teacher said is coming. The next one
@@ -17,6 +20,30 @@ pub fn is_plausible_lesson_date(date: NaiveDate, today: NaiveDate) -> bool {
     let latest = today.checked_add_days(Days::new(MAX_DAYS_AHEAD));
 
     earliest.is_none_or(|earliest| date >= earliest) && latest.is_none_or(|latest| date <= latest)
+}
+
+/// Links what names a lesson on the days of one timetable to the lesson that
+/// takes its place there.
+pub async fn relink_lesson(
+    db: &mut PgConnection,
+    from: Uuid,
+    to: Uuid,
+    first_day: Option<NaiveDate>,
+    last_day: Option<NaiveDate>,
+) -> AppResult<()> {
+    sqlx::query!(
+        r#"UPDATE notes SET lesson_id = $2
+           WHERE lesson_id = $1
+             AND lesson_date >= COALESCE($3, '-infinity'::date)
+             AND lesson_date <= COALESCE($4, 'infinity'::date)"#,
+        from,
+        to,
+        first_day,
+        last_day
+    )
+    .execute(db)
+    .await?;
+    Ok(())
 }
 
 #[cfg(test)]

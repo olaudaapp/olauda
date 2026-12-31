@@ -1,16 +1,14 @@
 use super::{dto::*, service::NotesService};
 use crate::{
     common::{
-        content_actor::ContentActor,
         created::CreatedDto,
-        extractors::{TenantContext, ValidatedJson},
         path_params::{IdPath, ItemAttachmentPath},
         permission::Permission,
-        text::DisplayText,
+        validated_json::ValidatedJson,
     },
     error::AppResult,
+    identity::{content_actor::ContentActor, extractors::TenantContext},
     items::attachments::AttachmentDto,
-    reports::service::{AttachedTo, REASON_MAX_CHARS, Reporter, ReportsService},
     state::AppState,
 };
 use axum::{
@@ -170,51 +168,6 @@ pub async fn remove_note_attachment(
             attachment_id,
         )
         .await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-#[utoipa::path(
-    post,
-    path = "/notes/reports",
-    tag = "notes",
-    request_body = ReportNoteDto,
-    responses((status = 204)),
-)]
-pub async fn report_note(
-    State(s): State<AppState>,
-    tc: TenantContext,
-    Json(dto): Json<ReportNoteDto>,
-) -> AppResult<StatusCode> {
-    let reason = DisplayText::parse_optional(dto.reason.as_deref(), REASON_MAX_CHARS, "reason")?;
-    let reports = ReportsService::from_state(&s);
-    let reporter = Reporter::from(&tc.user);
-
-    match dto.attachment_id {
-        Some(attachment_id) => {
-            reports
-                .report_file(
-                    tc.tenant_id,
-                    reporter,
-                    AttachedTo::Note(dto.note_id),
-                    attachment_id,
-                    dto.category,
-                    reason.as_ref(),
-                )
-                .await?;
-        }
-        None => {
-            reports
-                .report_note(
-                    tc.tenant_id,
-                    reporter,
-                    dto.note_id,
-                    dto.category,
-                    reason.as_ref(),
-                )
-                .await?;
-        }
-    }
 
     Ok(StatusCode::NO_CONTENT)
 }

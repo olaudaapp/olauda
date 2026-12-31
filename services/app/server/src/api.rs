@@ -3,16 +3,15 @@
 //! `openapi.json` and the client's types are generated from it.
 
 use crate::{
-    access_control, agents, announcements, assets,
-    common::{
-        app_version::require_supported_client, extractors::resolve_tenant,
-        origin_check::require_app_origin, rate_limit,
-    },
+    access_control, agents, announcements,
+    common::{app_version::require_supported_client, origin_check::require_app_origin, rate_limit},
     data_export,
     error::ErrorBody,
-    group, holidays, identity, items, notes, realtime, schedule, security_settings, shares,
+    event_streams, group, holidays,
+    identity::{self, extractors::resolve_tenant},
+    items, notes, reports, schedule, schedule_editor, security_settings, shares,
     state::AppState,
-    suggestions, super_admin, system, system_announcements, user, widgets,
+    suggestions, super_admin, system, system_announcements, uploads, user, widgets,
 };
 use axum::{Router, extract::DefaultBodyLimit, http::StatusCode, middleware};
 use std::time::Duration;
@@ -60,7 +59,9 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(holidays::routes::group_router())
         .merge(items::routes::group_router())
         .merge(notes::routes::group_router())
+        .merge(reports::routes::group_router())
         .merge(schedule::routes::group_router())
+        .merge(schedule_editor::routes::group_router())
         .merge(shares::routes::group_router())
         .merge(suggestions::routes::group_router())
         .merge(user::routes::group_router())
@@ -69,9 +70,9 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
             resolve_tenant,
         ));
 
-    let group_uploads = assets::routes::group_router()
+    let group_uploads = uploads::routes::group_router()
         .merge(items::routes::upload_router())
-        .merge(schedule::routes::upload_router())
+        .merge(schedule_editor::routes::upload_router())
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             resolve_tenant,
@@ -79,7 +80,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
 
     let uploads = OpenApiRouter::new()
         .nest(GROUP_PREFIX, group_uploads)
-        .merge(assets::routes::router())
+        .merge(uploads::routes::router())
         .route_layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             UPLOAD_TIMEOUT,
@@ -101,13 +102,14 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(holidays::routes::router())
         .merge(schedule::routes::calendar_router())
         .merge(shares::routes::router())
+        .merge(reports::routes::router())
         .merge(super_admin::routes::router(state.clone()))
         .route_layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             REQUEST_TIMEOUT,
         ))
         .merge(uploads)
-        .merge(realtime::routes::router())
+        .merge(event_streams::routes::router())
         // An app too old to keep up gets one answer for everything but
         // the liveness check.
         .route_layer(middleware::from_fn_with_state(

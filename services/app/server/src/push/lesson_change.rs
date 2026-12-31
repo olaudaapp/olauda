@@ -3,9 +3,11 @@
 //! matters most. Tapping it opens the schedule with the rest.
 
 use crate::{
-    agents::subject_names::SubjectNames,
     common::{locale::Locale, school_week::is_weekday},
-    schedule::timetable::{Timetables, day_in_week, lesson_span, monday_of, weekday_of},
+    schedule::{
+        subject_names::SubjectNames,
+        timetable::{Timetables, day_in_week, lesson_span, monday_of, weekday_of},
+    },
 };
 use chrono::{Datelike, Days, NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use serde::Serialize;
@@ -348,9 +350,9 @@ fn changed(locale: Locale, lesson: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
-        group::dto::ScheduleConfigDto,
-        schedule::timetable::{Timetable, tests::timetable},
+    use crate::schedule::{
+        dto::ScheduleConfigDto,
+        timetable::{Timetable, tests::timetable},
     };
 
     /// A Wednesday.

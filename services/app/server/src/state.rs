@@ -1,7 +1,6 @@
 use crate::{
     agents::limits::AgentLimits,
     announcements::limits::schedule_suggestion_limits,
-    assets::draft_limits::file_draft_limits,
     common::{
         app_version::AppVersionGate, cloudinary::Cloudinary, email::EmailService, gemini::Gemini,
         generation_limits::GenerationLimits, geoip::GeoIpClient, gotenberg::Gotenberg,
@@ -11,7 +10,8 @@ use crate::{
     identity::{client::AuthServerClient, keys::AuthServerKeys},
     items::{limits::solution_limits, solvable::SolvabilityChecks},
     realtime::hub::Hub,
-    schedule::limits::schedule_import_limits,
+    schedule_editor::limits::schedule_import_limits,
+    uploads::draft_limits::file_draft_limits,
 };
 use anyhow::Context;
 use reqwest::Client;

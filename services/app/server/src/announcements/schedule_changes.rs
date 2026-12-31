@@ -900,10 +900,12 @@ mod tests {
     use super::*;
     use crate::{
         common::group_type::{CourseType, SubjectCategory},
-        group::dto::ShortDayTimesDto,
-        schedule::timetable::{
-            ShortDays,
-            tests::{date, lesson as scheduled, timetable},
+        schedule::{
+            dto::ShortDayTimesDto,
+            timetable::{
+                ShortDays,
+                tests::{date, lesson as scheduled, timetable},
+            },
         },
     };
     use chrono::{DateTime, Utc};

@@ -4,6 +4,5 @@
 //! all of it; these routes pass each request on for the signed-in user and
 //! session, and keep the API's side (web sessions, live updates) in step.
 
-pub mod dto;
 pub mod handlers;
 pub mod routes;

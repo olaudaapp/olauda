@@ -2,7 +2,7 @@ import type { Schedule, Timetable } from '@/modules/schedule/types';
 import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import { DAYS_PER_WEEK, mondayOf } from '@/modules/schedule/utils/weekday';
 
-/** Mirror the server's limits in `group::admin::schedule`. */
+/** Mirror the server's limits in `schedule_editor::service`. */
 const MAX_DAYS_BACK = 2 * 366;
 const MAX_DAYS_AHEAD = 366;
 /** What is wrong with a schedule mostly shows within its first days. */

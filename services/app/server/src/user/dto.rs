@@ -1,5 +1,5 @@
 use crate::{
-    common::{locale::Locale, patch, theme::Theme},
+    common::{locale::Locale, patch, role::Role, theme::Theme},
     items::solution::SolutionLength,
 };
 use serde::{Deserialize, Serialize};
@@ -350,4 +350,22 @@ mod tests {
             Some(ArchiveCheckedTasks::Never)
         );
     }
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct CurrentUserDto {
+    pub id: Uuid,
+    pub email: String,
+    /// `superadmin` or `user`; group roles come with each group.
+    pub role: Role,
+    /// The courses the user takes, in every group.
+    pub courses: Vec<CourseSelectionDto>,
+    pub mfa_enabled: bool,
+    /// Google-only accounts have no password until they set one.
+    pub has_password: bool,
+    pub preferences: PreferencesDto,
+    /// What others see the user as, the same in every group.
+    pub username: String,
+    pub avatar_url: Option<String>,
 }

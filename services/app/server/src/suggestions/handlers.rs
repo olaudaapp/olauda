@@ -6,8 +6,9 @@ use super::{
     service::SuggestionService,
 };
 use crate::{
-    common::extractors::{AuthUser, TenantContext, ValidatedJson},
+    common::validated_json::ValidatedJson,
     error::AppResult,
+    identity::extractors::{AuthUser, TenantContext},
     state::AppState,
 };
 use axum::{

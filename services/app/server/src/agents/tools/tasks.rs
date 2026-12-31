@@ -3,15 +3,16 @@
 
 use super::{AgentFile, Done, Tools, agent_files, moved_to};
 use crate::{
-    agents::subject_names::SubjectNames,
-    common::{content_actor::ContentActor, extractors::validated, patch, permission::Permission},
+    common::{patch, permission::Permission, validated_json::validated},
     error::{AppError, AppResult},
+    identity::content_actor::ContentActor,
     items::{
         category::{ItemCategory, ItemType},
         dto::{CreateItemDto, ItemDto, ItemSubjectDto, UpdateItemDto},
         service::{GetItemsFilter, ItemsService},
         timing::{DueTimeDto, IndividualDatesDto},
     },
+    schedule::subject_names::SubjectNames,
     user::{dto::VisibilityStatus, service::UserService},
 };
 use chrono::{NaiveDate, NaiveTime, Timelike};

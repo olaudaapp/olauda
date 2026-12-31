@@ -1,5 +1,5 @@
 //! Runs the server's PDF worker the way the server does, as a process of its
-//! own (`assets::pdf_worker`).
+//! own (`uploads::pdf_worker`).
 
 #[cfg(target_os = "linux")]
 use lopdf::{Dictionary, Stream};

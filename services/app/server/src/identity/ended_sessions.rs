@@ -11,16 +11,9 @@ use uuid::Uuid;
 /// that every access token issued in them has expired: their lifetime, a
 /// generous clock leeway, and time for a late event.
 pub async fn record(conn: &mut PgConnection, session_ids: &[Uuid]) -> AppResult<()> {
-    if session_ids.is_empty() {
-        return Ok(());
-    }
     sqlx::query!(
         r#"WITH pruned AS (
                DELETE FROM ended_sessions WHERE ended_at < now() - interval '15 minutes'
-           ), unregistered AS (
-               DELETE FROM push_devices WHERE session_id = ANY($1::uuid[])
-           ), widgets AS (
-               DELETE FROM widget_tokens WHERE session_id = ANY($1::uuid[])
            )
            INSERT INTO ended_sessions (session_id)
            SELECT unnest($1::uuid[])

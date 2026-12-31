@@ -7,9 +7,9 @@ use super::{
     tasks::{AgentTask, TaskFilter},
 };
 use crate::{
+    common::school_week::today_at_school,
     error::{AppError, AppResult},
     items::category::ItemCategory,
-    schedule::service::today_at_school,
 };
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};

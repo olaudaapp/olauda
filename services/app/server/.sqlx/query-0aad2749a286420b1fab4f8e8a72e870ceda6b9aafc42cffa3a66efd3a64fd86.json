@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH rendition AS (\n               UPDATE assets SET claimed_at = now() WHERE id = $2 RETURNING id\n           )\n           UPDATE assets SET rendition_id = (SELECT id FROM rendition) WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0aad2749a286420b1fab4f8e8a72e870ceda6b9aafc42cffa3a66efd3a64fd86"
+}

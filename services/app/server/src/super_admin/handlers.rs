@@ -14,18 +14,21 @@ use super::{
 use crate::{
     common::{
         client::ClientInfo,
-        extractors::SuperAdmin,
         pagination::Window,
         role::{MemberRole, Role},
     },
     error::AppResult,
     group::admin::service::GroupAdminService,
-    identity::service_api::{NetworkBlockDto, SecurityAnomaliesDto},
+    identity::{
+        account_settings::SessionInfo,
+        bans,
+        extractors::SuperAdmin,
+        service_api::{NetworkBlockDto, SecurityAnomaliesDto},
+    },
     reports::{
         dto::{ReportDecisionDto, ReportPageDto, ReportsQuery},
         service::ReportsService,
     },
-    security_settings::dto::SessionInfo,
     state::AppState,
 };
 use axum::{
@@ -497,9 +500,7 @@ pub async fn ban_user(
     client: ClientInfo,
     Path(target): Path<Uuid>,
 ) -> AppResult<StatusCode> {
-    SuperAdminService::from_state(&s)
-        .ban_user(target, admin.user_id, &client)
-        .await?;
+    bans::ban_user(&s.db, &s.auth_server, target, admin.user_id, &client).await?;
 
     Ok(StatusCode::NO_CONTENT)
 }
@@ -517,9 +518,7 @@ pub async fn unban_user(
     client: ClientInfo,
     Path(target): Path<Uuid>,
 ) -> AppResult<StatusCode> {
-    SuperAdminService::from_state(&s)
-        .unban_user(target, admin.user_id, &client)
-        .await?;
+    bans::unban_user(&s.db, &s.auth_server, target, admin.user_id, &client).await?;
 
     Ok(StatusCode::NO_CONTENT)
 }
@@ -603,7 +602,7 @@ pub async fn decide_report(
     Json(dto): Json<ReportDecisionDto>,
 ) -> AppResult<StatusCode> {
     ReportsService::from_state(&s)
-        .decide(&s, id, dto.action, admin.user_id, &client)
+        .decide(id, dto.action, admin.user_id, &client)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

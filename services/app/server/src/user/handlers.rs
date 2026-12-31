@@ -6,12 +6,20 @@ use super::{
 use crate::{
     common::{
         app_version,
-        extractors::{AuthUser, TenantContext},
+        client::ClientInfo,
+        cloudinary::Delivery,
         names::{DisplayName, USER_NAME_MAX_CHARS},
         path_params::IdPath,
+        role::Role,
     },
     error::{AppError, AppResult},
-    identity::service_api::AccountLanguageDto,
+    identity::{
+        account_settings::SignInMethods,
+        client::OnBehalf,
+        extractors::{AuthUser, OptionalAuth, TenantContext},
+        service_api::AccountLanguageDto,
+        standing::is_superadmin,
+    },
     state::AppState,
 };
 use axum::{
@@ -380,4 +388,73 @@ pub async fn unpin_item(
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// The signed-in user, or `null` without a session.
+#[utoipa::path(
+    get,
+    path = "/auth/me",
+    tag = "auth",
+    responses((status = 200, body = Option<CurrentUserDto>)),
+)]
+pub async fn get_me(
+    State(state): State<AppState>,
+    client: ClientInfo,
+    OptionalAuth(user): OptionalAuth,
+) -> AppResult<Json<Option<CurrentUserDto>>> {
+    let Some(user) = user else {
+        return Ok(Json(None));
+    };
+
+    let row = sqlx::query!(
+        r#"SELECT u.id, u.email, u.name AS "name!", u.preferences,
+                  avatar.public_id AS "avatar_public_id?"
+           FROM users u
+           LEFT JOIN assets avatar ON avatar.id = u.avatar_id
+           WHERE u.id = $1"#,
+        user.user_id
+    )
+    .fetch_optional(&state.db)
+    .await?
+    .ok_or(AppError::TokenExpired)?;
+
+    let courses = sqlx::query_as!(
+        CourseSelectionDto,
+        r#"SELECT subject_id, course_id FROM user_courses WHERE user_id = $1"#,
+        user.user_id
+    )
+    .fetch_all(&state.db);
+    let methods = state.auth_server.call::<(), SignInMethods>(
+        Method::GET,
+        "/auth/sign-in-methods",
+        Some(OnBehalf {
+            user_id: user.user_id,
+            session_id: user.session_id,
+            client: &client,
+        }),
+        None,
+    );
+    let (courses, methods, superadmin) = tokio::try_join!(
+        async { courses.await.map_err(AppError::from) },
+        methods,
+        is_superadmin(&state.db, user.user_id),
+    )?;
+
+    Ok(Json(Some(CurrentUserDto {
+        username: row.name,
+        avatar_url: row
+            .avatar_public_id
+            .map(|id| state.cloudinary.image_url(&id, Delivery::Image)),
+        id: row.id,
+        email: row.email,
+        role: if superadmin {
+            Role::Superadmin
+        } else {
+            Role::User
+        },
+        courses,
+        mfa_enabled: methods.two_factor,
+        has_password: methods.password,
+        preferences: PreferencesDto::from_stored(row.preferences),
+    })))
 }

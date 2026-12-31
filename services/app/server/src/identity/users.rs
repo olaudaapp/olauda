@@ -2,11 +2,10 @@
 //! authorization server gave it, created the first time a valid token names
 //! it, and checked on every request.
 
-use super::client::AuthServerClient;
+use super::{client::AuthServerClient, extractors::AuthUser, service_api::AccountProfileDto};
 use crate::{
-    common::{extractors::AuthUser, name_generator::generate_user_name, role::Role},
+    common::{name_generator::generate_user_name, role::Role},
     error::{AppError, AppResult},
-    identity::service_api::AccountProfileDto,
     realtime::event::{AccountTopic, AdminTopic, Notice, publish},
 };
 use chrono::{DateTime, Utc};

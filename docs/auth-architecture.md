@@ -87,6 +87,6 @@ The apps also name platform and version to the AS with every token request, and 
 
 ## Between the servers
 
-Triggers record every session that starts or ends and every change of how an account signs in or of its address (`sessionStarted`, `sessionEnded`, `signInMethodsChanged`, `emailChanged`), so no code path can forget one. The API ends the web sessions among them, copies changed addresses and publishes live updates (`identity::auth_events`). See [event-architecture.md](event-architecture.md).
+Triggers record every session that starts or ends and every change of how an account signs in or of its address (`sessionStarted`, `sessionEnded`, `signInMethodsChanged`, `emailChanged`), so no code path can forget one. The API ends the web sessions among them, copies changed addresses and publishes live updates (`auth_events`). See [event-architecture.md](event-architecture.md).
 
 Superadmin views merge the AS's data through `/internal`, page by page with the same keyset `(created_at, id)`.

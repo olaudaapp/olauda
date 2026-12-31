@@ -1,8 +1,10 @@
-use super::dto::{
-    DismissibleNotice, ItemIdsDto, PreferencesDto, UpdatePreferencesDto, VisibilityDto,
-    VisibilityStatus,
+use super::{
+    dto::{
+        DismissibleNotice, ItemIdsDto, PreferencesDto, UpdatePreferencesDto, VisibilityDto,
+        VisibilityStatus,
+    },
+    user_agent::{BrowserKind, ClientPlatform, DeviceKind},
 };
-use super::user_agent::{BrowserKind, ClientPlatform, DeviceKind};
 use crate::{
     activity_log::record_activity,
     assets::service::{AssetPurpose, claim},
@@ -35,6 +37,39 @@ impl ProfileChanges<'_> {
             &[GroupTopic::Members]
         }
     }
+}
+
+/// Takes the picture from the user who has it and returns what to announce.
+pub async fn remove_picture(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Vec<Notice>> {
+    let Some(user_id) = sqlx::query_scalar!(
+        r#"UPDATE users SET avatar_id = NULL WHERE avatar_id = $1 RETURNING id"#,
+        asset_id
+    )
+    .fetch_optional(&mut *conn)
+    .await?
+    else {
+        return Ok(Vec::new());
+    };
+
+    let mut notices = vec![Notice::account(user_id, AccountTopic::Profile)];
+    notices.extend(
+        groups_of(conn, user_id)
+            .await?
+            .into_iter()
+            .map(|group| Notice::group(group, GroupTopic::Members)),
+    );
+    Ok(notices)
+}
+
+async fn groups_of(conn: &mut PgConnection, user_id: Uuid) -> AppResult<Vec<Uuid>> {
+    let groups = sqlx::query_scalar!(
+        r#"SELECT tenant_id AS "tenant_id!" FROM user_roles
+           WHERE user_id = $1 AND tenant_id IS NOT NULL"#,
+        user_id
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(groups)
 }
 
 pub struct UserService {
@@ -90,17 +125,9 @@ impl UserService {
         )
         .await?;
 
-        let groups = sqlx::query_scalar!(
-            r#"SELECT tenant_id AS "tenant_id!" FROM user_roles
-               WHERE user_id = $1 AND tenant_id IS NOT NULL"#,
-            user_id
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
         let mut notices = vec![Notice::account(user_id, AccountTopic::Profile)];
         notices.extend(Notice::admin_memberships());
-        for group in groups {
+        for group in groups_of(&mut tx, user_id).await? {
             notices.extend(topics.iter().map(|&topic| Notice::group(group, topic)));
         }
         publish(&mut *tx, notices).await?;
@@ -638,6 +665,20 @@ impl UserService {
 
         Ok(())
     }
+}
+
+/// Whether the user allowed Google Gemini to process what they add, for
+/// requests outside a group; a group's requests read it with their context.
+pub async fn ai_processing_allowed(db: &PgPool, user_id: Uuid) -> AppResult<bool> {
+    let allowed = sqlx::query_scalar!(
+        r#"SELECT COALESCE((preferences->>'aiProcessing')::boolean, false) AS "allowed!"
+           FROM users WHERE id = $1"#,
+        user_id
+    )
+    .fetch_optional(db)
+    .await?;
+
+    Ok(allowed.unwrap_or(false))
 }
 
 /// Takes the user out of their courses in this group; those in other groups

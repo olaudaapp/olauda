@@ -1,13 +1,11 @@
 use super::{personal::PastCourses, timetable::ShortDays};
-use crate::{
-    common::{
-        group_type::{CourseType, SubjectCategory},
-        school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart},
-    },
-    group::dto::ScheduleConfigDto,
+use crate::common::{
+    group_type::{CourseType, SubjectCategory},
+    school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart},
 };
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::collections::HashMap;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -195,63 +193,108 @@ pub struct SubjectDto {
     pub courses: Vec<CourseDto>,
 }
 
-#[derive(Debug, Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
-pub struct ImportScheduleQuery {
-    /// The timetable whose times fill in what the image does not show; today's
-    /// by default.
-    pub timetable_id: Option<Uuid>,
+/// When the school day starts and how its slots and breaks are laid out.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ScheduleConfigDto {
+    /// `HH:MM`
+    pub start_time: String,
+    pub total_slots: i32,
+    pub lesson_duration_mins: i32,
+    /// Minutes of break after a slot, on every day without breaks of its own.
+    #[serde(default)]
+    pub breaks: BTreeMap<i32, i32>,
+    /// The days whose breaks differ, each with all of its breaks.
+    #[serde(default)]
+    pub day_breaks: BTreeMap<i32, BTreeMap<i32, i32>>,
+    /// The times of a short day; none in a group without short days.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub short_day: Option<ShortDayTimesDto>,
 }
 
-/// One lesson extracted from an uploaded timetable image, ready to load into
-/// the schedule editor draft for review.
-#[derive(Debug, Serialize, ToSchema)]
+/// When the same periods start and end on a short day, such as in a heat wave.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ImportedLessonDto {
-    pub day: i32,
-    pub slot: i32,
-    pub duration: i32,
-    pub room: Option<String>,
-    pub subject_id: Option<Uuid>,
-    pub subject_name: Option<String>,
+pub struct ShortDayTimesDto {
+    /// `HH:MM`
+    pub start_time: String,
+    pub lesson_duration_mins: i32,
+    /// Minutes of break after a slot.
+    #[serde(default)]
+    pub breaks: BTreeMap<i32, i32>,
+}
+
+impl ShortDayTimesDto {
+    /// The configuration as it is on a short day, whichever weekday that is.
+    pub fn applied_to(&self, config: &ScheduleConfigDto) -> ScheduleConfigDto {
+        ScheduleConfigDto {
+            start_time: self.start_time.clone(),
+            total_slots: config.total_slots,
+            lesson_duration_mins: self.lesson_duration_mins,
+            breaks: self.breaks.clone(),
+            day_breaks: BTreeMap::new(),
+            short_day: None,
+        }
+    }
+}
+
+impl Default for ScheduleConfigDto {
+    /// Matches the column default new groups get.
+    fn default() -> Self {
+        Self {
+            start_time: "08:00".to_owned(),
+            total_slots: 8,
+            lesson_duration_mins: 45,
+            breaks: BTreeMap::new(),
+            day_breaks: BTreeMap::new(),
+            short_day: None,
+        }
+    }
+}
+
+impl ScheduleConfigDto {
+    /// Only the validated schedule editor writes the stored configuration, so
+    /// one that cannot be read is a bug; the group still gets a usable day.
+    pub fn from_stored(stored: serde_json::Value) -> Self {
+        serde_json::from_value(stored).unwrap_or_else(|err| {
+            tracing::error!("Unreadable schedule configuration: {err}");
+            Self::default()
+        })
+    }
+}
+
+/// The one change a lesson carries in one week, replacing whatever change it
+/// had that week before.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ScheduleSubDto {
+    pub lesson_id: Uuid,
+    pub week_start: WeekStart,
     pub course_id: Option<Uuid>,
-    pub course_name: Option<String>,
-    pub is_dalton: bool,
-    pub ab_week: Option<AbWeek>,
+    pub day: Option<i32>,
+    pub slot: Option<i32>,
+    pub duration: Option<i32>,
+    pub subject: Option<String>,
+    pub room: Option<String>,
+    pub cancelled: Option<bool>,
 }
 
-/// Which parts of the daily schedule layout were deciphered from the uploaded
-/// image rather than falling back to defaults or existing settings.
-#[derive(Debug, Clone, Default, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct DetectedScheduleConfigDto {
-    pub start_time: bool,
-    pub lesson_duration_mins: bool,
-    pub total_slots: bool,
-    pub breaks: bool,
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-#[derive(Debug, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ImportedScheduleDto {
-    pub lessons: Vec<ImportedLessonDto>,
-    /// Resolved schedule configuration combining deciphered times, breaks, and
-    /// period count with defaults (or the group's current settings) for
-    /// anything not shown in the image.
-    pub schedule_config: ScheduleConfigDto,
-    pub detected_config: DetectedScheduleConfigDto,
-    /// Names (built-in keys or custom names) of subjects automatically created
-    /// from the image so lessons can reference them immediately.
-    pub created_subjects: Vec<String>,
-    /// Number of courses automatically created from the image.
-    pub created_courses: usize,
-    /// Subjects of the image that the group does not have, by built-in key or
-    /// name (populated only when the caller cannot create subjects).
-    pub unmatched_subjects: Vec<String>,
-    /// Number of lessons omitted because their subject did not match any
-    /// subject in the group.
-    pub skipped_lessons: usize,
-    /// Set when the imported timetable uses more periods per day than the
-    /// group's current configuration.
-    pub suggested_total_slots: Option<i32>,
+    #[test]
+    fn stored_schedule_configurations_read_back() {
+        let stored = serde_json::json!({
+            "breaks": { "2": 25 },
+            "startTime": "07:45",
+            "totalSlots": 9,
+            "lessonDurationMins": 45,
+        });
+        let config = ScheduleConfigDto::from_stored(stored);
+
+        assert_eq!(config.start_time, "07:45");
+        assert_eq!(config.breaks.get(&2), Some(&25));
+        assert!(config.day_breaks.is_empty());
+    }
 }

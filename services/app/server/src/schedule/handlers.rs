@@ -1,25 +1,20 @@
 use super::{
     calendar_feed::{CalendarFeedService, FeedToken},
     dto::{
-        CalendarFeedDto, ImportScheduleQuery, ImportedScheduleDto, SaveShortDaysDto, ScheduleDto,
-        ScheduleSubsQuery, ShortDaysDto, SubjectDto, SubstitutionDto, TimetablesDto,
+        CalendarFeedDto, SaveShortDaysDto, ScheduleDto, ScheduleSubsQuery, ShortDaysDto,
+        SubjectDto, SubstitutionDto, TimetablesDto,
     },
-    import::{self, ProvisionedOutcome},
     service::ScheduleService,
 };
 use crate::{
-    assets::{dto::UploadForm, image, service::ReceivedFile},
-    common::{
-        client::ClientInfo, extractors::TenantContext, group_type::GroupType, path_params::IdPath,
-        permission::Permission, school_rules::SchoolRules,
-    },
-    error::{AppError, AppResult},
-    group::admin::service::GroupAdminService,
+    common::{path_params::IdPath, permission::Permission},
+    error::AppResult,
+    identity::extractors::TenantContext,
     state::AppState,
 };
 use axum::{
     Json,
-    extract::{Multipart, Path, Query, State},
+    extract::{Path, Query, State},
     http::{HeaderValue, StatusCode, header},
     response::IntoResponse,
 };
@@ -252,99 +247,4 @@ pub async fn get_calendar_file(
         ],
         calendar,
     ))
-}
-
-/// Reads a photo or screenshot of a timetable with `gemini-helium` at low
-/// thinking, automatically sets up missing subjects and courses (when the
-/// caller has permission), infers times/breaks/slots when decipherable, and
-/// returns the full schedule ready for review or saving.
-#[utoipa::path(
-    post,
-    path = "/admin/schedule/import-image",
-    tag = "schedule",
-    params(ImportScheduleQuery),
-    request_body(content = UploadForm, content_type = "multipart/form-data"),
-    responses((status = 200, body = ImportedScheduleDto)),
-)]
-pub async fn import_schedule_image(
-    State(s): State<AppState>,
-    tc: TenantContext,
-    client: ClientInfo,
-    Query(query): Query<ImportScheduleQuery>,
-    multipart: Multipart,
-) -> AppResult<Json<ImportedScheduleDto>> {
-    tc.require(Permission::EditSchedule)?;
-    tc.ai_processing.require()?;
-    let bytes = ReceivedFile::read(multipart).await?.into_bytes();
-
-    let normalized = image::run_image_work(move || image::normalize(&bytes))
-        .await
-        .map_err(|e| AppError::internal(format!("Preparing schedule image failed: {e}")))?
-        .ok_or(AppError::UnsupportedFile)?;
-
-    if !s.gemini.generation_configured() {
-        return Err(AppError::gemini_not_configured());
-    }
-
-    // Rate-limit non-superadmins before calling the paid `gemini-helium` model.
-    if !tc.is_superadmin
-        && let Err(retry_after) = s.schedule_import_limits.check(tc.user.user_id, client.ip)
-    {
-        return Err(AppError::RateLimited { retry_after });
-    }
-
-    let group = sqlx::query!(
-        r#"SELECT group_type AS "group_type: GroupType", dalton_enabled,
-                  (now() AT TIME ZONE time_zone)::date AS "today!",
-                  COALESCE(holiday_subdivision, holiday_country) AS place
-           FROM groups WHERE id = $1"#,
-        tc.tenant_id
-    )
-    .fetch_optional(&s.db)
-    .await?
-    .ok_or_else(AppError::group_not_found)?;
-
-    let schedule_service = ScheduleService::from_state(&s);
-    let (timetables, existing_subjects) = tokio::try_join!(
-        schedule_service.timetables(tc.tenant_id),
-        schedule_service.get_subjects(tc.tenant_id),
-    )?;
-    let config = &query
-        .timetable_id
-        .and_then(|id| timetables.find(id))
-        .unwrap_or_else(|| timetables.on(group.today))
-        .config;
-
-    let raw = import::extract_raw_from_image(
-        &s.gemini,
-        &normalized,
-        group.group_type,
-        SchoolRules::at(group.place.as_deref()).course_names.levels,
-        group.dalton_enabled,
-        &existing_subjects,
-    )
-    .await?;
-
-    let plan = import::plan_provisioning(&raw, group.group_type, &existing_subjects);
-
-    let has_plans = !plan.new_subjects.is_empty() || !plan.courses_for_existing.is_empty();
-    let (outcome, all_subjects) = if has_plans && tc.can(Permission::EditSubjectsCourses) {
-        let outcome = GroupAdminService::from_state(&s)
-            .provision(tc.tenant_id, tc.user.user_id, &plan)
-            .await;
-        (outcome, schedule_service.get_subjects(tc.tenant_id).await?)
-    } else {
-        (ProvisionedOutcome::default(), existing_subjects)
-    };
-
-    let imported = import::finalize(
-        &raw,
-        group.dalton_enabled,
-        config,
-        &all_subjects,
-        &plan,
-        outcome,
-    );
-
-    Ok(Json(imported))
 }

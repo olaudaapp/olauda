@@ -1,19 +1,19 @@
 use crate::{
-    common::{
-        client::ClientInfo,
-        extractors::{AuthUser, ValidatedJson},
-        path_params::IdPath,
-    },
+    common::{client::ClientInfo, path_params::IdPath, validated_json::ValidatedJson},
     error::{AppError, AppResult},
     group::service::{account_deleted_notices, leave_all_groups},
-    identity::{client::OnBehalf, users, web_session},
-    realtime::event::{AccountTopic, AdminUserTopic, Notice, publish},
-    security_settings::dto::{
-        AccountActionLinkDto, ConnectedAgentListDto, LinkedProviderDto, MfaStatusDto, PasskeyList,
-        RenamePasskeyDto, SessionListDto, SignInMethods, StartAccountActionDto,
+    identity::{
+        account_settings::{
+            AccountActionLinkDto, ConnectedAgentListDto, LinkedProviderDto, MfaStatusDto,
+            PasskeyList, RenamePasskeyDto, SessionListDto, SignInMethods, StartAccountActionDto,
+        },
+        client::OnBehalf,
+        extractors::AuthUser,
+        standing::is_superadmin,
+        users, web_session,
     },
+    realtime::event::{AccountTopic, AdminUserTopic, Notice, publish},
     state::AppState,
-    user::standing::is_superadmin,
 };
 use axum::{
     Json,

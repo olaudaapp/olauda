@@ -180,11 +180,13 @@ mod tests {
     use super::*;
     use crate::{
         common::open_holidays::HolidayKind,
-        group::dto::ScheduleConfigDto,
         holidays::dto::LocalizedNameDto,
-        schedule::timetable::{
-            Timetable, monday_of,
-            tests::{date, timetable},
+        schedule::{
+            dto::ScheduleConfigDto,
+            timetable::{
+                Timetable, monday_of,
+                tests::{date, timetable},
+            },
         },
     };
     use chrono::{DateTime, Utc};

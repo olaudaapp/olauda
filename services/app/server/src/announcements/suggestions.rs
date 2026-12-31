@@ -10,11 +10,11 @@ use super::{
 };
 use crate::{
     common::{
-        extractors::TenantContext,
         gemini::{DecisionQuestion, DecisionResponse, InputContent},
         permission::Permission,
     },
     error::AppResult,
+    identity::extractors::TenantContext,
     state::AppState,
 };
 use std::{collections::BTreeMap, net::IpAddr};

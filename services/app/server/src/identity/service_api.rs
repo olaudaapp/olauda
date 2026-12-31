@@ -1,6 +1,6 @@
 //! How the API calls the authorization server's service API (`/internal`),
 //! and what the calls that concern the API alone exchange. The account
-//! settings it passes on for the app are in [`crate::security_settings::dto`].
+//! settings it passes on for the app are in [`super::account_settings`].
 //!
 //! Every call carries a service token (`Authorization: Bearer`, scope
 //! [`ACCOUNTS_SCOPE`](crate::common::tokens::ACCOUNTS_SCOPE)). A call made
@@ -8,10 +8,8 @@
 //! user's address and browser in `X-Forwarded-For` and `User-Agent`, so the
 //! authorization server logs and limits the user, not the API.
 
-use crate::{
-    common::{locale::Locale, theme::Theme},
-    security_settings::dto::ConnectedAgentDto,
-};
+use super::account_settings::ConnectedAgentDto;
+use crate::common::{locale::Locale, theme::Theme};
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -429,7 +427,7 @@ mod contract {
     use super::*;
     use crate::{
         common::{error_code::ErrorCode, locale::Locale, theme::Theme},
-        security_settings::dto::*,
+        identity::account_settings::*,
     };
     use serde_json::Value;
     use utoipa::ToSchema;

@@ -14,13 +14,14 @@ use crate::{
         school_week::{SchoolDays, WeekStart},
     },
     error::{AppError, AppResult},
-    group::{admin::service::GroupAdminService, service::GroupService},
+    group::service::GroupService,
     schedule::{
         dto::{CourseDto, LessonDto, SubstitutionDto},
         lesson_change::{Change, Difference, changed_for},
         service::{GroupSchedule, ScheduleService},
         timetable::{monday_of, takes_place_in_week, weekday_of, weeks_between},
     },
+    schedule_editor::service::ScheduleEditor,
 };
 use chrono::NaiveDate;
 use serde::Deserialize;
@@ -230,15 +231,15 @@ impl Tools<'_> {
             )));
         }
 
-        let admin = GroupAdminService::from_state(self.state);
+        let editor = ScheduleEditor::from_state(self.state);
         let user_id = self.user_id();
         let week = WeekStart::of(args.date);
         if let Some(dto) = change.into_dto(lesson.id, week, course_id) {
-            admin
+            editor
                 .save_schedule_sub(group.tenant_id, user_id, dto)
                 .await?;
         } else if let Some(current) = current {
-            admin
+            editor
                 .delete_schedule_sub(group.tenant_id, user_id, current.id)
                 .await?;
         }

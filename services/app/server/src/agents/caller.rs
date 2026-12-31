@@ -5,11 +5,15 @@ use super::limits::{AgentKey, RetryAfter};
 use crate::{
     common::{
         error_code::ErrorCode,
-        extractors::{AuthUser, bearer_token},
         tokens::{AGENT_READ_SCOPE, AGENT_WRITE_SCOPE, AgentAccessClaims},
     },
     error::{AppError, ErrorBody, too_many_requests},
-    identity::{ended_sessions, keys::MCP_PATH, users},
+    identity::{
+        ended_sessions,
+        extractors::{AuthUser, bearer_token},
+        keys::MCP_PATH,
+        users,
+    },
     state::AppState,
 };
 use axum::{

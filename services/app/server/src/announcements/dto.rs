@@ -1,7 +1,6 @@
 use crate::{
-    group::dto::ScheduleSubDto,
     holidays::dto::SaveDayOffDto,
-    schedule::dto::{LessonDto, SaveShortDaysDto},
+    schedule::dto::{LessonDto, SaveShortDaysDto, ScheduleSubDto},
 };
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};

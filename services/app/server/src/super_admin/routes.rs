@@ -1,6 +1,6 @@
 use super::handlers::*;
 use crate::{
-    access_control, common::extractors::require_superadmin, state::AppState, system_announcements,
+    access_control, identity::extractors::require_superadmin, state::AppState, system_announcements,
 };
 use axum::middleware;
 use utoipa_axum::{router::OpenApiRouter, routes};

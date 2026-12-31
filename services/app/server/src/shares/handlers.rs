@@ -3,15 +3,9 @@ use super::{
     service::{ShareTarget, SharesService, share_not_found},
 };
 use crate::{
-    common::{
-        extractors::{OptionalAuth, TenantContext, ValidatedJson},
-        link_token::LinkToken,
-        path_params::IdPath,
-        permission::Permission,
-        text::DisplayText,
-    },
+    common::{link_token::LinkToken, path_params::IdPath, permission::Permission},
     error::AppResult,
-    reports::service::{REASON_MAX_CHARS, Reporter, ReportsService},
+    identity::extractors::TenantContext,
     state::AppState,
 };
 use axum::{
@@ -23,7 +17,7 @@ use axum::{
 use serde::Deserialize;
 use utoipa::IntoParams;
 
-fn parse_token(raw: &str) -> AppResult<LinkToken> {
+pub fn parse_token(raw: &str) -> AppResult<LinkToken> {
     raw.parse().map_err(|_| share_not_found())
 }
 
@@ -209,48 +203,4 @@ pub async fn get_share_link_preview(
         .await?;
 
     Ok(Html(preview.to_html(&s.config.app_origin)))
-}
-
-/// Reports what the link shows to the superadmins, with or without an
-/// account: whoever can see content must be able to report it.
-#[utoipa::path(
-    post,
-    path = "/shares/{token}/reports",
-    tag = "shares",
-    params(SharePath),
-    request_body = ReportShareDto,
-    responses((status = 204)),
-)]
-pub async fn report_share(
-    State(s): State<AppState>,
-    OptionalAuth(user): OptionalAuth,
-    Path(SharePath { token }): Path<SharePath>,
-    ValidatedJson(dto): ValidatedJson<ReportShareDto>,
-) -> AppResult<StatusCode> {
-    let share = SharesService::from_state(&s)
-        .require_open(&parse_token(&token)?)
-        .await?;
-    let reason = DisplayText::parse_optional(dto.reason.as_deref(), REASON_MAX_CHARS, "reason")?;
-    let reporter = match &user {
-        Some(user) => Reporter::from(user),
-        None => Reporter::Visitor {
-            email: dto.email.as_deref(),
-        },
-    };
-
-    let reports = ReportsService::from_state(&s);
-    match share.target {
-        ShareTarget::Task(id) => {
-            reports
-                .report_task(share.group_id, reporter, id, dto.category, reason.as_ref())
-                .await?;
-        }
-        ShareTarget::Note(id) => {
-            reports
-                .report_note(share.group_id, reporter, id, dto.category, reason.as_ref())
-                .await?;
-        }
-    }
-
-    Ok(StatusCode::NO_CONTENT)
 }

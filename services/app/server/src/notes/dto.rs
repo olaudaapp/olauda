@@ -2,7 +2,6 @@ use crate::{
     assets::dto::FileDto,
     common::{group_type::CourseType, patch},
     items::{attachments::AttachmentDto, dto::ItemSubjectDto},
-    reports::dto::ReportCategory,
 };
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
@@ -53,18 +52,6 @@ pub struct UpdateNoteDto {
 #[serde(rename_all = "camelCase")]
 pub struct AddNoteAttachmentDto {
     pub asset_id: Uuid,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ReportNoteDto {
-    pub note_id: Uuid,
-    /// Reports only this file of the note.
-    #[serde(default)]
-    pub attachment_id: Option<Uuid>,
-    #[serde(default)]
-    pub category: Option<ReportCategory>,
-    pub reason: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize, IntoParams)]

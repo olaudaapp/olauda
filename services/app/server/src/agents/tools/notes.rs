@@ -3,8 +3,9 @@
 
 use super::{AgentFile, Done, Tools, agent_files, moved_to};
 use crate::{
-    common::{content_actor::ContentActor, extractors::validated, permission::Permission},
+    common::{permission::Permission, validated_json::validated},
     error::{AppError, AppResult},
+    identity::content_actor::ContentActor,
     items::dto::ItemSubjectDto,
     notes::{
         dto::{CreateNoteDto, NoteLessonDto, NotesQuery, UpdateNoteDto},

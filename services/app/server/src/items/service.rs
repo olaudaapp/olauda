@@ -1,28 +1,29 @@
+use super::{
+    attachments::{self, AttachmentDto},
+    category::{ItemCategory, ItemType},
+    completions,
+    dto::{
+        CreateItemDto, ItemCompletionsDto, ItemDto, ItemEditorDto, ItemListDto,
+        SolutionStreamEvent, UpdateItemDto,
+    },
+    duplicates::{self, NewTask},
+    exam_conflicts,
+    solution::{self, SolutionLength, SolutionTarget},
+    solvable::SolvabilityChecks,
+    subject::resolve_subject,
+    timing::{DueTimeDto, IndividualDatesDto, allows_individual_dates, validate_timing},
+};
 use crate::{
     activity_log::record_activity,
     common::{
-        cloudinary::Cloudinary, content_actor::ContentActor, gemini::Gemini,
-        generation_limits::GenerationLimits, names::DisplayName, text::DisplayText, wakeup::Wakeup,
+        cloudinary::Cloudinary, gemini::Gemini, generation_limits::GenerationLimits,
+        names::DisplayName, text::DisplayText, wakeup::Wakeup,
     },
     error::{AppError, AppResult},
-    items::{
-        attachments::{self, AttachmentDto},
-        category::{ItemCategory, ItemType},
-        completions,
-        dto::{
-            CreateItemDto, ItemCompletionsDto, ItemDto, ItemEditorDto, ItemListDto,
-            SolutionStreamEvent, UpdateItemDto,
-        },
-        duplicates::{self, NewTask},
-        exam_conflicts,
-        solution::{self, SolutionLength, SolutionTarget},
-        solvable::SolvabilityChecks,
-        subject::resolve_subject,
-        timing::{DueTimeDto, IndividualDatesDto, allows_individual_dates, validate_timing},
-    },
+    identity::content_actor::ContentActor,
     realtime::{
         event::{AdminTopic, GroupTopic, Notice, publish},
-        ndjson_response,
+        feed::ndjson_response,
     },
     state::AppState,
 };
@@ -167,6 +168,21 @@ async fn editors_of_items(
     }
 
     Ok(by_item)
+}
+
+/// Everything on the task cascades with it; the asset sweep deletes the files
+/// it leaves behind. Returns what to announce, `None` if it was already gone.
+pub async fn delete_item_row(conn: &mut PgConnection, id: Uuid) -> AppResult<Option<Vec<Notice>>> {
+    let group = sqlx::query_scalar!(r#"DELETE FROM items WHERE id = $1 RETURNING tenant_id"#, id)
+        .fetch_optional(conn)
+        .await?;
+
+    Ok(group.map(|group| {
+        vec![
+            Notice::group(group, GroupTopic::Tasks),
+            Notice::admin(AdminTopic::Groups),
+        ]
+    }))
 }
 
 pub struct ItemsService {
@@ -898,24 +914,13 @@ impl ItemsService {
             return Err(AppError::forbidden("Not allowed to delete this item."));
         }
 
-        sqlx::query!(
-            r#"DELETE FROM items WHERE id = $1 AND tenant_id = $2"#,
-            id,
-            tenant_id
-        )
-        .execute(&mut *tx)
-        .await?;
+        let notices = delete_item_row(&mut tx, id)
+            .await?
+            .ok_or_else(|| AppError::not_found("Not found."))?;
 
         record_activity(&mut *tx, actor.user_id, "item:delete", json!({ "id": id })).await?;
 
-        publish(
-            &mut *tx,
-            [
-                Notice::group(tenant_id, GroupTopic::Tasks),
-                Notice::admin(AdminTopic::Groups),
-            ],
-        )
-        .await?;
+        publish(&mut *tx, notices).await?;
         tx.commit().await?;
         self.asset_sweep.wake();
 

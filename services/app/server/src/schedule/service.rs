@@ -1,7 +1,7 @@
 use super::{
     dto::{
-        CourseDto, LessonDto, ScheduleDto, ScheduleSubsQuery, SubjectDto, SubstitutionDto,
-        TimetableDto, TimetablesDto,
+        CourseDto, LessonDto, ScheduleConfigDto, ScheduleDto, ScheduleSubsQuery, SubjectDto,
+        SubstitutionDto, TimetableDto, TimetablesDto,
     },
     personal::{CourseChoice, PastCourses, PersonalSchedule, TakenCourses, personal_schedule},
     stretches::{in_stretches, within},
@@ -10,10 +10,9 @@ use super::{
 use crate::{
     common::{
         group_type::{GroupType, SubjectCategory},
-        school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart},
+        school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart, today_at_school},
     },
-    error::{AppError, AppResult},
-    group::dto::ScheduleConfigDto,
+    error::AppResult,
     state::AppState,
 };
 use chrono::NaiveDate;
@@ -30,16 +29,6 @@ pub struct GroupSchedule {
     pub timetables: Timetables,
     /// The lessons of every timetable, valid while it is in effect.
     pub lessons: Vec<LessonDto>,
-}
-
-pub async fn today_at_school(db: impl PgExecutor<'_>, tenant_id: Uuid) -> AppResult<NaiveDate> {
-    sqlx::query_scalar!(
-        r#"SELECT (now() AT TIME ZONE time_zone)::date AS "today!" FROM groups WHERE id = $1"#,
-        tenant_id
-    )
-    .fetch_optional(db)
-    .await?
-    .ok_or_else(AppError::group_not_found)
 }
 
 /// The group's timetables in no particular order, which `Timetables` gives

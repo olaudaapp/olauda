@@ -10,7 +10,6 @@ pub fn group_router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(get_notes))
         .routes(routes!(create_note).layer(rate_limit::content_creation()))
-        .routes(routes!(report_note).layer(rate_limit::reports()))
         .routes(routes!(get_note, update_note, delete_note))
         .routes(routes!(add_note_attachment))
         .routes(routes!(remove_note_attachment))

@@ -6,6 +6,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
+use validator::Validate;
 
 /// What was reported: a task, a note, or a single file, by a member or by
 /// automatic screening.
@@ -87,6 +88,42 @@ pub enum ReportAction {
 #[serde(rename_all = "camelCase")]
 pub struct ReportDecisionDto {
     pub action: ReportAction,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ReportItemDto {
+    pub item_id: Uuid,
+    /// Reports only this file of the task.
+    #[serde(default)]
+    pub attachment_id: Option<Uuid>,
+    #[serde(default)]
+    pub category: Option<ReportCategory>,
+    pub reason: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ReportNoteDto {
+    pub note_id: Uuid,
+    /// Reports only this file of the note.
+    #[serde(default)]
+    pub attachment_id: Option<Uuid>,
+    #[serde(default)]
+    pub category: Option<ReportCategory>,
+    pub reason: Option<String>,
+}
+
+#[derive(Debug, Deserialize, Validate, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ReportShareDto {
+    #[serde(default)]
+    pub category: Option<ReportCategory>,
+    pub reason: Option<String>,
+    /// Where someone without an account can be reached about the report.
+    /// Ignored for anyone signed in.
+    #[validate(email, length(max = 254))]
+    pub email: Option<String>,
 }
 
 /// Where the author of reported content stands, so only an author who can

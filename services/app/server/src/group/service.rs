@@ -1,10 +1,17 @@
+use super::{
+    dto::{
+        CourseSetup, GroupMemberDto, GroupStatusDto, GroupSummaryDto, InviteAcceptedDto,
+        InviteCreatedDto, InvitePreviewDto,
+    },
+    invite_token::InviteToken,
+    member_policy::{self, Caller, Target},
+};
 use crate::{
     activity_log::record_activity,
     assets::service::{AssetPurpose, claim},
     common::{
         client::ClientInfo,
         cloudinary::{Cloudinary, Delivery},
-        extractors::TenantContext,
         group_type::GroupType,
         kept_days::KeptDays,
         link_preview::LinkPreview,
@@ -17,21 +24,16 @@ use crate::{
         school_week::SchoolDays,
     },
     error::{AppError, AppResult},
-    group::{
-        dto::{
-            CourseSetup, GroupMemberDto, GroupStatusDto, GroupSummaryDto, InviteAcceptedDto,
-            InviteCreatedDto, InvitePreviewDto, ScheduleConfigDto,
-        },
-        invite_token::InviteToken,
-        member_policy::{self, Caller, Target},
-    },
     holidays::dto::HolidayRegionDto,
+    identity::{extractors::TenantContext, standing::is_superadmin},
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
+    schedule::dto::ScheduleConfigDto,
+    schedule_editor::service::create_first_timetable,
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
     user::{
+        landing_group::{remember_visited_group, resolve_landing_group},
         service::drop_courses,
-        standing::{is_superadmin, remember_visited_group, resolve_landing_group},
     },
 };
 use chrono::{DateTime, Utc};
@@ -130,6 +132,41 @@ pub(crate) async fn delete_group_row(
         name,
         members,
     }))
+}
+
+/// Members keep their memberships and content; the tenant check turns every
+/// request to a banned group away. Returns its name, `None` if there is no
+/// such group. Banning twice keeps the original date.
+pub async fn set_banned(
+    conn: &mut PgConnection,
+    group_id: Uuid,
+    banned: bool,
+) -> AppResult<Option<String>> {
+    let name = sqlx::query_scalar!(
+        r#"UPDATE groups SET banned_at = CASE WHEN $2 THEN COALESCE(banned_at, now()) END
+           WHERE id = $1
+           RETURNING name"#,
+        group_id,
+        banned
+    )
+    .fetch_optional(conn)
+    .await?;
+    Ok(name)
+}
+
+/// Takes the picture from the group that has it and returns what to announce.
+pub async fn remove_picture(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Vec<Notice>> {
+    let groups = sqlx::query_scalar!(
+        r#"UPDATE groups SET avatar_id = NULL WHERE avatar_id = $1 RETURNING id"#,
+        asset_id
+    )
+    .fetch_all(conn)
+    .await?;
+
+    Ok(groups
+        .into_iter()
+        .map(|group| Notice::group(group, GroupTopic::Settings))
+        .collect())
 }
 
 /// An unknown id means the `roles` table and `Role` drifted apart, which must
@@ -304,12 +341,7 @@ impl GroupService {
         .fetch_one(&mut *tx)
         .await?;
 
-        sqlx::query!(
-            r#"INSERT INTO timetables (tenant_id) VALUES ($1)"#,
-            group_id
-        )
-        .execute(&mut *tx)
-        .await?;
+        create_first_timetable(&mut tx, group_id).await?;
 
         sqlx::query!(
             r#"INSERT INTO user_roles (user_id, role_id, tenant_id) VALUES ($1, $2, $3)"#,

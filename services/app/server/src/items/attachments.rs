@@ -2,6 +2,7 @@
 //! attaching member made themselves; the file's facts come from the `assets`
 //! row the server wrote when it verified the upload.
 
+use super::solution;
 use crate::{
     assets::{
         dto::FileDto,
@@ -10,6 +11,7 @@ use crate::{
     },
     common::cloudinary::Cloudinary,
     error::{AppError, AppResult},
+    realtime::event::{GroupTopic, Notice},
 };
 use chrono::{DateTime, Utc};
 use serde::Serialize;
@@ -214,6 +216,26 @@ pub async fn detach(conn: &mut PgConnection, item_id: Uuid, attachment_id: Uuid)
     }
 
     Ok(())
+}
+
+/// Takes the file out of every task and returns what to announce.
+pub async fn remove_file(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Vec<Notice>> {
+    solution::discard_with_file(conn, asset_id).await?;
+
+    let groups = sqlx::query_scalar!(
+        r#"WITH removed AS (
+               DELETE FROM item_attachments WHERE asset_id = $1 RETURNING item_id
+           )
+           SELECT DISTINCT i.tenant_id FROM removed r JOIN items i ON i.id = r.item_id"#,
+        asset_id
+    )
+    .fetch_all(conn)
+    .await?;
+
+    Ok(groups
+        .into_iter()
+        .map(|group| Notice::group(group, GroupTopic::Tasks))
+        .collect())
 }
 
 pub async fn creator_of<'e>(

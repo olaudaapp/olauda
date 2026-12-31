@@ -3,9 +3,7 @@ use super::{
     service::{self, AccessControlService},
 };
 use crate::{
-    common::{client::ClientInfo, extractors::SuperAdmin},
-    error::AppResult,
-    state::AppState,
+    common::client::ClientInfo, error::AppResult, identity::extractors::SuperAdmin, state::AppState,
 };
 use axum::{Json, extract::State};
 

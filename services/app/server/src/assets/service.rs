@@ -1,31 +1,20 @@
 use super::{
-    dto::{AvatarUploadDto, FileDraftKind, UploadDto, UploadScanDto},
-    file_kind::{self, FileKind, MAX_UPLOAD_BYTES, OfficeFormat, Signature},
+    dto::{AvatarUploadDto, UploadDto, UploadScanDto},
+    file_kind::FileKind,
     image::{self, NormalizedImage, Rotation},
     quota,
-    scan::{self, MediaScan, PolicyVerdict},
+    received_file::{PreparedFile, PreparedUpload},
     stored_file,
 };
 use crate::{
     common::{
-        ai_processing::UploadScreening,
         cloudinary::{AssetFolder, Cloudinary, CloudinaryError, Delivery, ResourceType},
-        gemini::Gemini,
         wakeup::Wakeup,
     },
     error::{AppError, AppResult},
     realtime::event::{GroupTopic, Notice, publish},
-    reports::service::ReportsService,
     state::AppState,
 };
-use axum::{
-    extract::{
-        Multipart,
-        multipart::{Field, MultipartError},
-    },
-    http::StatusCode,
-};
-use chrono::NaiveDate;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -33,12 +22,6 @@ use uuid::Uuid;
 /// grace period of `orphaned_assets()`, so the sweep never deletes a file
 /// that is being claimed at that very moment.
 pub const CLAIM_WINDOW_HOURS: i32 = 12;
-const MULTIPART_FIELD: &str = "file";
-/// The text field a selection sends its school day in.
-const DATE_FIELD: &str = "today";
-const DATE_FIELD_MAX_BYTES: usize = 32;
-const FILE_NAME_MAX_CHARS: usize = 255;
-
 /// What a stored file is for. Each purpose is claimed by its own owner only,
 /// so a group picture can never turn into a task attachment or vice versa.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type)]
@@ -72,173 +55,8 @@ struct TurnedImage {
     height: Option<i32>,
 }
 
-/// A file as received, before anything about it is trusted.
-pub struct ReceivedFile {
-    bytes: Vec<u8>,
-    name: Option<String>,
-}
-
-impl ReceivedFile {
-    /// Reads the single `file` field, refusing to buffer more than
-    /// [`MAX_UPLOAD_BYTES`].
-    pub async fn read(mut multipart: Multipart) -> AppResult<Self> {
-        while let Some(mut field) = multipart.next_field().await.map_err(multipart_error)? {
-            if field.name() == Some(MULTIPART_FIELD) {
-                return Self::from_field(&mut field).await;
-            }
-        }
-
-        Err(AppError::bad_request("No file was sent."))
-    }
-
-    /// Reads a selection: every `file` field, at most `max_files` of them, and
-    /// the chosen form and school day.
-    pub async fn read_selection(
-        mut multipart: Multipart,
-        max_files: usize,
-    ) -> AppResult<(Vec<Self>, NaiveDate, FileDraftKind)> {
-        let mut files = Vec::new();
-        let mut today = None;
-        let mut kind = None;
-        while let Some(mut field) = multipart.next_field().await.map_err(multipart_error)? {
-            match field.name() {
-                Some(MULTIPART_FIELD) => {
-                    if files.len() == max_files {
-                        return Err(AppError::bad_request("Too many files."));
-                    }
-                    files.push(Self::from_field(&mut field).await?);
-                }
-                Some("kind") => {
-                    if kind.is_some() {
-                        return Err(AppError::bad_request("Duplicate draft kind."));
-                    }
-                    kind = Some(match read_field(&mut field, 16).await?.as_deref() {
-                        Some(b"assignment") => FileDraftKind::Assignment,
-                        Some(b"exam") => FileDraftKind::Exam,
-                        Some(b"note") => FileDraftKind::Note,
-                        _ => return Err(AppError::bad_request("Invalid draft kind.")),
-                    });
-                }
-                Some(DATE_FIELD) => {
-                    let text = read_field(&mut field, DATE_FIELD_MAX_BYTES)
-                        .await?
-                        .and_then(|bytes| String::from_utf8(bytes).ok());
-                    today = text.and_then(|text| text.trim().parse::<NaiveDate>().ok());
-                }
-                _ => {}
-            }
-        }
-
-        if files.is_empty() {
-            return Err(AppError::bad_request("No file was sent."));
-        }
-        let today = today.ok_or_else(|| AppError::bad_request("No valid school day was sent."))?;
-        let kind = kind.ok_or_else(|| AppError::bad_request("Missing draft kind."))?;
-        Ok((files, today, kind))
-    }
-
-    async fn from_field(field: &mut Field<'_>) -> AppResult<Self> {
-        let name = field.file_name().and_then(display_file_name);
-        let bytes = read_field(field, MAX_UPLOAD_BYTES)
-            .await?
-            .ok_or_else(file_too_large)?;
-        Ok(Self { bytes, name })
-    }
-
-    /// Recognises the file by its content and re-encodes it if it is an image.
-    pub(super) async fn prepare(self) -> AppResult<PreparedUpload> {
-        Ok(PreparedUpload {
-            file: prepare(self.bytes).await?,
-            name: self.name,
-        })
-    }
-
-    pub fn into_bytes(self) -> Vec<u8> {
-        self.bytes
-    }
-}
-
-fn multipart_error(err: MultipartError) -> AppError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        file_too_large()
-    } else {
-        AppError::bad_request("Malformed upload.")
-    }
-}
-
-/// The field's bytes, or `None` once they would grow past `max_bytes`.
-async fn read_field(field: &mut Field<'_>, max_bytes: usize) -> AppResult<Option<Vec<u8>>> {
-    let mut bytes = Vec::new();
-    while let Some(chunk) = field.chunk().await.map_err(multipart_error)? {
-        if bytes.len() + chunk.len() > max_bytes {
-            return Ok(None);
-        }
-        bytes.extend_from_slice(&chunk);
-    }
-    Ok(Some(bytes))
-}
-
-/// Only the last path segment of a client-supplied name, without control
-/// characters; anything unusable is dropped rather than failing the upload.
-fn display_file_name(raw: &str) -> Option<String> {
-    let base = raw.rsplit(['/', '\\']).next()?.trim();
-    let valid = !base.is_empty()
-        && base.chars().count() <= FILE_NAME_MAX_CHARS
-        && !base.chars().any(char::is_control);
-
-    valid.then(|| base.to_owned())
-}
-
-fn file_too_large() -> AppError {
-    AppError::FileTooLarge {
-        max_bytes: MAX_UPLOAD_BYTES as u64,
-    }
-}
-
-/// An upload whose content was verified and, if it is an image, re-encoded.
-pub(super) enum PreparedFile {
-    Image(NormalizedImage),
-    Pdf(Vec<u8>),
-    Office {
-        format: OfficeFormat,
-        bytes: Vec<u8>,
-        preview: Option<NormalizedImage>,
-    },
-}
-
-/// A verified upload with the name it was sent under.
-pub(super) struct PreparedUpload {
-    pub name: Option<String>,
-    pub file: PreparedFile,
-}
-
-/// Decoding images and reading archives is CPU-bound and may take a lot of
-/// memory, so it runs off the async executor, a few at a time.
-async fn prepare(bytes: Vec<u8>) -> AppResult<PreparedFile> {
-    image::run_image_work(move || prepare_blocking(bytes))
-        .await
-        .map_err(|e| AppError::internal(format!("Preparing an upload failed: {e}")))?
-        .ok_or(AppError::UnsupportedFile)
-}
-
-fn prepare_blocking(bytes: Vec<u8>) -> Option<PreparedFile> {
-    match file_kind::sniff(&bytes)? {
-        Signature::Image => image::normalize(&bytes).map(PreparedFile::Image),
-        Signature::Pdf => Some(PreparedFile::Pdf(bytes)),
-        Signature::Zip => {
-            let document = file_kind::inspect_office(&bytes)?;
-            // A broken preview costs only the preview.
-            let preview = document.thumbnail.as_deref().and_then(image::normalize);
-            Some(PreparedFile::Office {
-                format: document.format,
-                bytes,
-                preview,
-            })
-        }
-    }
-}
-
-async fn turned(image: Vec<u8>, turn: Rotation) -> AppResult<NormalizedImage> {
+/// Turning an image is CPU-bound too, see [`ReceivedFile::prepare`].
+pub async fn turned(image: Vec<u8>, turn: Rotation) -> AppResult<NormalizedImage> {
     image::run_image_work(move || image::rotate(&image, turn))
         .await
         .map_err(|e| AppError::internal(format!("Turning an image failed: {e}")))?
@@ -274,11 +92,22 @@ pub async fn claim(
     }
 }
 
+/// Keeps an upload that still waits for its task from being attached after
+/// all, and lets the sweep delete the file once nothing uses it. False if it
+/// is gone already.
+pub async fn withdraw(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<bool> {
+    let withdrawn = sqlx::query!(
+        r#"UPDATE assets SET claimed_at = COALESCE(claimed_at, now()) WHERE id = $1"#,
+        asset_id
+    )
+    .execute(conn)
+    .await?;
+    Ok(withdrawn.rows_affected() > 0)
+}
+
 pub struct AssetService {
     db: PgPool,
     cloudinary: Cloudinary,
-    gemini: Gemini,
-    reports: ReportsService,
     asset_sweep: Wakeup,
 }
 
@@ -287,104 +116,13 @@ impl AssetService {
         Self {
             db: s.db.clone(),
             cloudinary: s.cloudinary.clone(),
-            gemini: s.gemini.clone(),
-            reports: ReportsService::from_state(s),
             asset_sweep: s.asset_sweep.clone(),
         }
     }
 
-    /// Stores a file for a task or note after running automated media screening
-    /// (safety policy, orientation correction, legibility, and relevance).
-    pub async fn upload_attachment(
-        &self,
-        tenant_id: Uuid,
-        uploader: Uuid,
-        exempt_from_quota: bool,
-        file: ReceivedFile,
-    ) -> AppResult<UploadDto> {
-        let PreparedUpload { name, file } = file.prepare().await?;
-        let scan = self.scan(&file).await;
-        if scan.policy == PolicyVerdict::Block {
-            return Err(AppError::MediaBlocked);
-        }
-        let file = match (file, scan.rotation) {
-            (PreparedFile::Image(image), Some(rotation)) => {
-                PreparedFile::Image(turned(image.bytes, rotation).await?)
-            }
-            (file, _) => file,
-        };
-        let upload = PreparedUpload {
-            name: name.clone(),
-            file,
-        };
-        let stored = self
-            .store_attachment(uploader, exempt_from_quota, upload, scan.rotation)
-            .await?;
-
-        if let PolicyVerdict::AutoReport { probability } = scan.policy {
-            self.report_automatically(
-                stored,
-                Some(tenant_id),
-                uploader,
-                name.as_deref(),
-                probability,
-            )
-            .await;
-        }
-
-        self.upload_dto(
-            stored,
-            UploadScanDto {
-                rotated_by: scan.rotation.map(Rotation::degrees),
-                low_legibility: scan.low_legibility,
-                off_topic: scan.off_topic,
-            },
-        )
-        .await
-    }
-
-    /// Of an office document, only the preview it carries can be looked at.
-    async fn scan(&self, file: &PreparedFile) -> MediaScan {
-        match file {
-            PreparedFile::Image(image) => {
-                scan::scan_attachment_image(&self.gemini, &image.bytes, image.encoding.mime_type())
-                    .await
-            }
-            PreparedFile::Pdf(bytes) => scan::scan_attachment_pdf(&self.gemini, bytes).await,
-            PreparedFile::Office { preview: None, .. } => MediaScan::default(),
-            PreparedFile::Office {
-                preview: Some(preview),
-                ..
-            } => MediaScan {
-                policy: scan::scan_policy_only(
-                    &self.gemini,
-                    &preview.bytes,
-                    preview.encoding.mime_type(),
-                )
-                .await,
-                ..MediaScan::default()
-            },
-        }
-    }
-
-    /// Stores a file for a task or note as it is, for a group that does
-    /// without Gemini.
-    pub async fn upload_attachment_unscreened(
-        &self,
-        uploader: Uuid,
-        exempt_from_quota: bool,
-        file: ReceivedFile,
-    ) -> AppResult<UploadDto> {
-        let upload = file.prepare().await?;
-        let stored = self
-            .store_attachment(uploader, exempt_from_quota, upload, None)
-            .await?;
-        self.upload_dto(stored, UploadScanDto::default()).await
-    }
-
     /// Stores a verified upload as it is. Screening it is up to the caller,
     /// who also says how an image was turned for that.
-    pub(super) async fn store_attachment(
+    pub async fn store_attachment(
         &self,
         uploader: Uuid,
         exempt_from_quota: bool,
@@ -415,7 +153,7 @@ impl AssetService {
             .id)
     }
 
-    async fn upload_dto(&self, id: Uuid, scan: UploadScanDto) -> AppResult<UploadDto> {
+    pub async fn upload_dto(&self, id: Uuid, scan: UploadScanDto) -> AppResult<UploadDto> {
         let file = stored_file::load(&self.db, &[id])
             .await?
             .remove(&id)
@@ -428,7 +166,7 @@ impl AssetService {
     }
 
     /// The stored uploads in the order of `ids`.
-    pub(super) async fn uploads(&self, ids: &[Uuid]) -> AppResult<Vec<UploadDto>> {
+    pub async fn uploads(&self, ids: &[Uuid]) -> AppResult<Vec<UploadDto>> {
         let mut files = stored_file::load(&self.db, ids).await?;
         ids.iter()
             .map(|id| {
@@ -446,7 +184,7 @@ impl AssetService {
 
     /// Puts uploads of `uploader` that nothing holds yet out of use; the sweep
     /// deletes them right away.
-    pub(super) async fn discard_unattached(&self, uploader: Uuid, ids: &[Uuid]) -> AppResult<()> {
+    pub async fn discard_unattached(&self, uploader: Uuid, ids: &[Uuid]) -> AppResult<()> {
         sqlx::query!(
             r#"UPDATE assets SET claimed_at = now()
                WHERE id = ANY($1) AND uploaded_by = $2 AND claimed_at IS NULL"#,
@@ -457,25 +195,6 @@ impl AssetService {
         .await?;
         self.asset_sweep.wake();
         Ok(())
-    }
-
-    /// Files a report for an upload the screening found borderline. A failed
-    /// report never fails the upload.
-    pub(super) async fn report_automatically(
-        &self,
-        stored: Uuid,
-        tenant_id: Option<Uuid>,
-        uploader: Uuid,
-        name: Option<&str>,
-        probability: f64,
-    ) {
-        if let Err(err) = self
-            .reports
-            .report_automatic_media(stored, tenant_id, uploader, name, probability)
-            .await
-        {
-            tracing::warn!(%stored, "Failed to file automatic media report: {err}");
-        }
     }
 
     /// Reverts an automatic rotation applied during upload by rotating the
@@ -750,39 +469,18 @@ impl AssetService {
         Ok(stored)
     }
 
-    /// Pictures of groups and users are images only; they are cropped in the
-    /// browser.
-    pub async fn upload_avatar(
+    /// Stores the picture of a group or user.
+    pub async fn store_avatar(
         &self,
         purpose: AssetPurpose,
         uploader: Uuid,
         exempt_from_quota: bool,
-        file: ReceivedFile,
-        screening: UploadScreening,
+        image: NormalizedImage,
     ) -> AppResult<AvatarUploadDto> {
-        let PreparedFile::Image(image) = prepare(file.bytes).await? else {
-            return Err(AppError::UnsupportedFile);
-        };
-
-        let policy = match screening {
-            UploadScreening::Gemini => {
-                scan::scan_policy_only(&self.gemini, &image.bytes, image.encoding.mime_type()).await
-            }
-            UploadScreening::None => PolicyVerdict::Allow,
-        };
-        if policy == PolicyVerdict::Block {
-            return Err(AppError::MediaBlocked);
-        }
-
         let picture = NewAsset::image(purpose, image, None, None);
         let stored = self
             .store(Some(uploader), exempt_from_quota, picture)
             .await?;
-
-        if let PolicyVerdict::AutoReport { probability } = policy {
-            self.report_automatically(stored.id, None, uploader, None, probability)
-                .await;
-        }
 
         Ok(AvatarUploadDto {
             id: stored.id,
@@ -979,30 +677,4 @@ struct RecordedAsset {
 struct StoredAsset {
     id: Uuid,
     public_id: String,
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn file_names_keep_only_their_last_segment() {
-        assert_eq!(
-            display_file_name("Blatt 3.docx").as_deref(),
-            Some("Blatt 3.docx")
-        );
-        assert_eq!(
-            display_file_name(r"C:\Users\a\Blatt.pptx").as_deref(),
-            Some("Blatt.pptx")
-        );
-        assert_eq!(display_file_name("../../x.xlsx").as_deref(), Some("x.xlsx"));
-    }
-
-    #[test]
-    fn unusable_file_names_are_dropped() {
-        assert_eq!(display_file_name(""), None);
-        assert_eq!(display_file_name("dir/"), None);
-        assert_eq!(display_file_name("a\nb.docx"), None);
-        assert_eq!(display_file_name(&"a".repeat(256)), None);
-    }
 }

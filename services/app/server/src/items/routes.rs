@@ -11,7 +11,6 @@ pub fn group_router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_items))
         .routes(routes!(get_item_completions))
         .routes(routes!(create_item).layer(rate_limit::content_creation()))
-        .routes(routes!(report_item).layer(rate_limit::reports()))
         .routes(routes!(get_item_by_id, update_item, delete_item))
         .routes(routes!(update_item_note))
         .routes(routes!(add_attachment))

@@ -8,17 +8,15 @@ use super::{
 use crate::{
     activity_log::record_activity,
     assets::{dto::FileDto, stored_file},
-    common::role::Role,
     common::{
-        client::ClientInfo, cloudinary::Cloudinary, extractors::AuthUser, text::DisplayText,
-        wakeup::Wakeup,
+        client::ClientInfo, cloudinary::Cloudinary, role::Role, text::DisplayText, wakeup::Wakeup,
     },
     error::{AppError, AppResult},
+    identity::{bans, client::AuthServerClient, extractors::AuthUser},
     items::category::{ItemCategory, ItemType},
     realtime::event::{AdminTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
-    super_admin::service::SuperAdminService,
 };
 use serde_json::{Value, json};
 use sqlx::{PgConnection, PgPool, types::Json};
@@ -146,6 +144,7 @@ struct ReportedContent {
 pub struct ReportsService {
     db: PgPool,
     cloudinary: Cloudinary,
+    auth_server: AuthServerClient,
     asset_sweep: Wakeup,
 }
 
@@ -154,6 +153,7 @@ impl ReportsService {
         Self {
             db: s.db.clone(),
             cloudinary: s.cloudinary.clone(),
+            auth_server: s.auth_server.clone(),
             asset_sweep: s.asset_sweep.clone(),
         }
     }
@@ -583,7 +583,6 @@ impl ReportsService {
     /// report about the same content, since they all ask the same question.
     pub async fn decide(
         &self,
-        state: &AppState,
         report_id: Uuid,
         action: ReportAction,
         admin_id: Uuid,
@@ -601,9 +600,7 @@ impl ReportsService {
                 // The ban ends the author's sessions at the authorization
                 // server, so it is committed on its own; a report left open
                 // by a failure after it is decided on the next attempt.
-                SuperAdminService::from_state(state)
-                    .ban_user(author, admin_id, client)
-                    .await?;
+                bans::ban_user(&self.db, &self.auth_server, author, admin_id, client).await?;
                 self.delete_content(report_id, admin_id, client).await
             }
         }

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE assets SET claimed_at = COALESCE(claimed_at, now()) WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8fe63ac0fed55a7c4127e0689c6e0336d6c2058020cfb76c1363fffdfbb31f04"
+}

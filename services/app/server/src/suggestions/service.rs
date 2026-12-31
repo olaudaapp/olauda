@@ -13,12 +13,10 @@ use super::{
 };
 use crate::{
     activity_log::record_activity,
-    common::{
-        extractors::TenantContext,
-        role::{MemberRole, Role},
-    },
+    common::role::{MemberRole, Role},
     error::{AppError, AppResult},
     holidays::{dto::HolidayDto, service::HolidayService},
+    identity::extractors::TenantContext,
     items::category::{ItemCategory, ItemType},
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
     schedule::{
@@ -29,7 +27,7 @@ use crate::{
     state::AppState,
 };
 use chrono::{DateTime, Days, NaiveDate, NaiveDateTime, NaiveTime, Utc};
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use std::collections::HashSet;
 use uuid::Uuid;
 
@@ -857,6 +855,30 @@ impl SuggestionService {
         .fetch_one(&self.db)
         .await?)
     }
+}
+
+/// Links the homework of a lesson on the days of one timetable to the lesson that
+/// takes its place there.
+pub async fn relink_lesson(
+    db: &mut PgConnection,
+    from: Uuid,
+    to: Uuid,
+    first_day: Option<NaiveDate>,
+    last_day: Option<NaiveDate>,
+) -> AppResult<()> {
+    sqlx::query!(
+        r#"UPDATE homework_lessons SET lesson_id = $2
+           WHERE lesson_id = $1
+             AND lesson_date >= COALESCE($3, '-infinity'::date)
+             AND lesson_date <= COALESCE($4, 'infinity'::date)"#,
+        from,
+        to,
+        first_day,
+        last_day
+    )
+    .execute(db)
+    .await?;
+    Ok(())
 }
 
 /// `None` for someone who does not belong to the group.

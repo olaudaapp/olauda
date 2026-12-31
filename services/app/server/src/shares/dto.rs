@@ -1,13 +1,11 @@
 use crate::{
     common::link_token::LinkToken,
     items::category::{ItemCategory, ItemType},
-    reports::dto::ReportCategory,
 };
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
-use validator::Validate;
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -69,16 +67,4 @@ pub struct SharedNoteDto {
     pub subject_name: String,
     pub content: String,
     pub file_count: i64,
-}
-
-#[derive(Debug, Deserialize, Validate, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ReportShareDto {
-    #[serde(default)]
-    pub category: Option<ReportCategory>,
-    pub reason: Option<String>,
-    /// Where someone without an account can be reached about the report.
-    /// Ignored for anyone signed in.
-    #[validate(email, length(max = 254))]
-    pub email: Option<String>,
 }
