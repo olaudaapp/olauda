@@ -15,6 +15,10 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
+import {
+  lessonWeekKey,
+  lessonWeekKeyOfNote,
+} from '@/modules/notes/utils/noteLessons';
 import { useScheduleLesson } from '@/modules/schedule/composables/useScheduleLesson';
 import {
   lessonNotePrefill,
@@ -120,10 +124,9 @@ const hasBegun = computed(() => {
 });
 const promoteNotes = computed(() => {
   if (!hasBegun.value || !lesson.value || !lessonDate.value) return false;
-  const scheduledId = scheduledLessonId(lesson.value);
+  const key = lessonWeekKey(scheduledLessonId(lesson.value), lessonDate.value);
   return noteLibrary.notes.value.some(
-    (note) =>
-      note.lessonId === scheduledId && note.lessonDate === lessonDate.value,
+    (note) => lessonWeekKeyOfNote(note) === key,
   );
 });
 

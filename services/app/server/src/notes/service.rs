@@ -1,6 +1,9 @@
 use super::{
     attachments::{self, NOTE_ATTACHMENT_QUOTA},
-    dto::{CreateNoteDto, NoteDto, NoteLessonDto, NoteListDto, NoteSummaryDto, UpdateNoteDto},
+    dto::{
+        CreateNoteDto, NoteDto, NoteLessonDto, NoteListDto, NoteSummaryDto, NotesQuery,
+        UpdateNoteDto,
+    },
     lesson_link::is_plausible_lesson_date,
 };
 use crate::{
@@ -24,21 +27,12 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 pub(crate) const TITLE_MAX_CHARS: usize = 80;
-pub(crate) const TOPIC_MAX_CHARS: usize = 40;
 pub(super) const CONTENT_MAX_CHARS: usize = 10_000;
 /// Enough for two lines of a list, which cuts it off before.
 const EXCERPT_CHARS: i32 = 200;
 
 fn parse_title(raw: &str) -> AppResult<DisplayName> {
     DisplayName::parse(raw, TITLE_MAX_CHARS, "title")
-}
-
-/// A topic as stored: blank text means none.
-fn parse_topic(raw: &str) -> AppResult<Option<DisplayName>> {
-    if raw.trim().is_empty() {
-        return Ok(None);
-    }
-    DisplayName::parse(raw, TOPIC_MAX_CHARS, "topic").map(Some)
 }
 
 /// The text as stored: blank text clears it.
@@ -54,7 +48,6 @@ fn parse_content(raw: &str) -> AppResult<String> {
 struct NoteRow {
     id: Uuid,
     title: String,
-    topic: Option<String>,
     subject_id: Option<Uuid>,
     course_id: Option<Uuid>,
     subject_name: String,
@@ -76,7 +69,6 @@ impl NoteRow {
         NoteDto {
             id: self.id,
             title: self.title,
-            topic: self.topic,
             subject_id: self.subject_id,
             course_id: self.course_id,
             subject_name: self.subject_name,
@@ -141,15 +133,20 @@ impl NotesService {
         &self,
         tenant_id: Uuid,
         user_id: Uuid,
-        personalized: bool,
+        query: NotesQuery,
     ) -> AppResult<NoteListDto> {
+        let excerpt_chars = if query.full_text {
+            i32::MAX
+        } else {
+            EXCERPT_CHARS
+        };
         // A note for one course is for its members: another course of the
         // subject has its own teacher and order of topics, also at the same
         // level. A note for the whole subject is for everybody taking any of
         // its courses. An Abitur group's courses of one level do cover the same
         // ground, so a member can still look into the others at theirs.
         let mut rows = sqlx::query!(
-            r#"SELECT n.id, n.title, n.topic, n.subject_id, n.course_id,
+            r#"SELECT n.id, n.title, n.subject_id, n.course_id,
                       COALESCE(s.name, n.custom_subject) AS "subject_name!",
                       c.name AS "course_name?", c.course_type AS "course_type?: CourseType",
                       left(n.content, $3) AS "excerpt!",
@@ -187,7 +184,7 @@ impl NotesService {
                         n.created_at DESC"#,
             tenant_id,
             user_id,
-            EXCERPT_CHARS
+            excerpt_chars
         )
         .fetch_all(&self.db)
         .await?;
@@ -195,7 +192,7 @@ impl NotesService {
         // Filtering here instead of in SQL lets one query also tell how many
         // notes the member's course selection hid.
         let row_count = rows.len();
-        if personalized {
+        if query.personalized {
             rows.retain(|row| row.takes_course || row.takes_level);
         }
         let hidden_by_courses = row_count - rows.len();
@@ -211,7 +208,6 @@ impl NotesService {
                 cover: covers.remove(&row.id),
                 id: row.id,
                 title: row.title,
-                topic: row.topic,
                 subject_id: row.subject_id,
                 course_id: row.course_id,
                 subject_name: row.subject_name,
@@ -244,7 +240,7 @@ impl NotesService {
     ) -> AppResult<NoteDto> {
         let row = sqlx::query_as!(
             NoteRow,
-            r#"SELECT n.id AS "id!", n.title AS "title!", n.topic, n.subject_id, n.course_id,
+            r#"SELECT n.id AS "id!", n.title AS "title!", n.subject_id, n.course_id,
                       COALESCE(s.name, n.custom_subject) AS "subject_name!",
                       c.name AS "course_name?", c.course_type AS "course_type?: CourseType",
                       n.content AS "content!", n.lesson_id, n.lesson_date,
@@ -326,7 +322,6 @@ impl NotesService {
         dto: &CreateNoteDto,
     ) -> AppResult<Uuid> {
         let title = parse_title(&dto.title)?;
-        let topic = parse_topic(dto.topic.as_deref().unwrap_or(""))?;
         let content = parse_content(dto.content.as_deref().unwrap_or(""))?;
 
         let attachment_ids = dto.attachment_ids.as_slice();
@@ -345,15 +340,14 @@ impl NotesService {
         let mut tx = self.db.begin().await?;
 
         let id = sqlx::query_scalar!(
-            r#"INSERT INTO notes (tenant_id, subject_id, course_id, custom_subject, topic, title,
+            r#"INSERT INTO notes (tenant_id, subject_id, course_id, custom_subject, title,
                                   content, lesson_id, lesson_date, created_by)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                RETURNING id"#,
             tenant_id,
             subject.subject_id(),
             subject.course_id(),
             subject.custom_name(),
-            topic.as_ref().map(DisplayName::as_str),
             title.as_str(),
             content,
             dto.lesson.map(|lesson| lesson.lesson_id),
@@ -384,7 +378,6 @@ impl NotesService {
         dto: &UpdateNoteDto,
     ) -> AppResult<()> {
         let title = dto.title.as_deref().map(parse_title).transpose()?;
-        let topic = dto.topic.as_deref().map(parse_topic).transpose()?;
         let content = dto.content.as_deref().map(parse_content).transpose()?;
         let subject: Option<ResolvedSubject> = match &dto.subject {
             Some(subject) => Some(resolve_subject(&self.db, tenant_id, subject).await?),
@@ -412,8 +405,8 @@ impl NotesService {
         }
 
         // A subject replaces all three of its columns, since a custom subject
-        // clears the group's and back; a topic or lesson given replaces the
-        // current one, also with none.
+        // clears the group's and back; a lesson given replaces the current
+        // one, also with none.
         let lesson = dto.lesson.flatten();
         sqlx::query!(
             r#"UPDATE notes
@@ -421,10 +414,9 @@ impl NotesService {
                    subject_id = CASE WHEN $3 THEN $4 ELSE subject_id END,
                    course_id = CASE WHEN $3 THEN $5 ELSE course_id END,
                    custom_subject = CASE WHEN $3 THEN $6 ELSE custom_subject END,
-                   topic = CASE WHEN $7 THEN $8 ELSE topic END,
-                   content = COALESCE($9, content),
-                   lesson_id = CASE WHEN $10 THEN $11 ELSE lesson_id END,
-                   lesson_date = CASE WHEN $10 THEN $12 ELSE lesson_date END
+                   content = COALESCE($7, content),
+                   lesson_id = CASE WHEN $8 THEN $9 ELSE lesson_id END,
+                   lesson_date = CASE WHEN $8 THEN $10 ELSE lesson_date END
                WHERE id = $1"#,
             id,
             title.as_ref().map(DisplayName::as_str),
@@ -432,10 +424,6 @@ impl NotesService {
             subject.as_ref().and_then(ResolvedSubject::subject_id),
             subject.as_ref().and_then(ResolvedSubject::course_id),
             subject.as_ref().and_then(ResolvedSubject::custom_name),
-            topic.is_some(),
-            topic
-                .as_ref()
-                .and_then(|t| t.as_ref().map(DisplayName::as_str)),
             content,
             dto.lesson.is_some(),
             lesson.map(|lesson| lesson.lesson_id),
@@ -603,23 +591,6 @@ impl NotesService {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn blank_topics_mean_none() {
-        assert!(parse_topic("").unwrap().is_none());
-        assert!(parse_topic("   ").unwrap().is_none());
-        assert_eq!(
-            parse_topic(" Analysis ").unwrap().unwrap().as_str(),
-            "Analysis"
-        );
-    }
-
-    #[test]
-    fn topics_are_short_single_line_names() {
-        assert!(parse_topic(&"a".repeat(TOPIC_MAX_CHARS)).is_ok());
-        assert!(parse_topic(&"a".repeat(TOPIC_MAX_CHARS + 1)).is_err());
-        assert!(parse_topic("Lyrik\nEpik").is_err());
-    }
 
     #[test]
     fn blank_content_is_stored_empty() {

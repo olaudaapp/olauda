@@ -121,8 +121,8 @@
         "label": "Emploi du temps"
       },
       "notes": {
-        "title": "Retrouve tes notes par séance ou par thème",
-        "body": "Classe photos du tableau, fiches et résumés par cours et par thème. Retrouve la séance ou accède aux notes depuis un examen à venir.",
+        "title": "Retrouve tes notes par séance ou par examen",
+        "body": "Classe photos du tableau, fiches et résumés par cours. Retrouve la séance ou accède aux notes depuis un examen à venir.",
         "label": "Notes"
       },
       "groups": {

@@ -7,33 +7,33 @@
         "steps": [
           ":plus: düğmesini, ardından **Yeni not** seçeneğini seç.",
           "Tahta fotoğrafları veya başka [dosyalar](files) ekle, metin yaz ya da ikisini de yap.",
-          "Bir başlık gir ve notun ait olduğu dersi ve ders saatini seç.",
-          "Bir ünitenin notları bir arada kalsın diye “Analiz” gibi bir konu gir.",
+          "Bir başlık gir ya da boş bırak. O zaman metninin ilk satırı başlık olur.",
+          "Dersi seç. Not belirli bir ders saatiyle ilgiliyse onu da seç.",
           "**Oluştur** seçeneğini seç."
         ]
       },
-      "Kursu alan herkes notu okuyabilir."
+      "Görev olmayan ama bilmeye değer her şey not olabilir. Kursu alan herkes notu okuyabilir."
     ]
   },
   {
     "id": "find",
     "title": "Not bul",
     "blocks": [
-      "**Notlar** altında her kursun kendi sayfası vardır, en son ders saati en üsttedir. Yalnızca bir konunun notlarını görmek için o konuyu seç. Bir dersi kaçırdıysan onu ders programında aç: notları orada."
+      "**Notlar** altında her kursun kendi sayfası vardır, en son ders saati en üsttedir. [Arama](navigation#search), notların metninde yazanları da bulur. Bir dersi kaçırdıysan onu ders programında aç: notları orada."
     ]
   },
   {
     "id": "study",
     "title": "Sınava çalış",
     "blocks": [
-      "Yazılı sınav veya testten önceki hafta **Notlar** seni o kursun notlarına yönlendirir."
+      "Yazılı sınav veya testten önceki hafta **Notlar** seni o kursun notlarına yönlendirir. Her sınavın sayfası, kursun bir önceki sınavdan bu yana tüm notlarını gösterir."
     ]
   },
   {
     "id": "edit",
     "title": "Notu düzenle veya sil",
     "blocks": [
-      "Bir notu yalnızca yazan kişi düzenleyebilir ve ona dosya ekleyebilir. Moderatörler de notu silebilir."
+      "Bir notu yalnızca yazan kişi düzenleyebilir. Moderatörler de notu silebilir. Not oluşturabilen herkes nota dosya ekleyebilir: notu aç ve :paperclip: düğmesini seç."
     ]
   },
   {

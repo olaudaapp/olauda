@@ -1,7 +1,7 @@
 {
   "library": {
     "title": "Notes",
-    "description": "What was covered in class, sorted by course",
+    "description": "Anything worth knowing, sorted by course",
     "own_courses": "Your Courses",
     "other_courses": "Other Courses",
     "all_courses": "Courses"
@@ -22,28 +22,23 @@
       "placeholder": "Linear functions"
     },
     "lesson": "Lesson",
-    "topic": {
-      "label": "Topic",
-      "placeholder": "Analysis"
-    },
     "content": {
       "label": "Text",
-      "placeholder": "What was covered, formulas, examples"
+      "placeholder": "What was covered, what’s next, formulas"
     }
-  },
-  "topics": {
-    "label": "Topics",
-    "all": "All"
   },
   "courses": {
     "all": "All courses"
   },
   "lesson": {
     "none": "No lesson",
+    "next": "Next lesson, {day}",
     "from": "Lesson on {day}"
   },
   "course_notes": {
-    "title": "Notes for {course}"
+    "title": "Notes for {course}",
+    "since": "Since the exam on {day}",
+    "empty": "No notes yet."
   },
   "added_by": "Added by {name}, {date}",
   "empty": {
@@ -86,10 +81,9 @@
     "save": "Couldn’t save the note.",
     "delete": "Couldn’t delete the note.",
     "report": "Couldn’t report the note.",
-    "title_missing": "Enter a title.",
+    "title_missing": "Enter a title or a text.",
     "title_too_long": "The title can have at most {max} characters.",
     "subject_missing": "Select a subject.",
-    "topic_too_long": "The topic can have at most {max} characters.",
     "content_too_long": "The text can have at most {max} characters.",
     "own_quota_reached": "You’ve already added the maximum of {max} files to this note.",
     "own_quota_exceeded": "Too many files. You can add {remaining} more to this note, up to {max}. Nothing was uploaded.",

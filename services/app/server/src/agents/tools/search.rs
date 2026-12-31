@@ -9,7 +9,10 @@ use crate::{
         dto::ItemDto,
         service::{GetItemsFilter, ItemsService},
     },
-    notes::{dto::NoteSummaryDto, service::NotesService},
+    notes::{
+        dto::{NoteSummaryDto, NotesQuery},
+        service::NotesService,
+    },
 };
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
@@ -163,7 +166,6 @@ impl Words {
         let text = text.unwrap_or(&note.excerpt);
         self.all_in(&[
             &note.title,
-            note.topic.as_deref().unwrap_or_default(),
             text,
             &subject,
             course.as_deref().unwrap_or_default(),
@@ -218,7 +220,14 @@ impl Tools<'_> {
         let (current, archived, notes, texts, announcements, names) = tokio::try_join!(
             tasks(false),
             tasks(true),
-            notes.get_notes(group_id, self.user_id(), true),
+            notes.get_notes(
+                group_id,
+                self.user_id(),
+                NotesQuery {
+                    personalized: true,
+                    ..NotesQuery::default()
+                },
+            ),
             notes.texts_containing(group_id, &words.0),
             announcements.list(group_id, self.user_id()),
             self.subject_names(),

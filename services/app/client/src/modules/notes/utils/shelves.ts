@@ -274,29 +274,6 @@ export function promoteShelf(
   return [featured, ...shelves.slice(0, index), ...shelves.slice(index + 1)];
 }
 
-/**
- * The topics of the notes, the one used last first; spelt as first written,
- * however later notes capitalise it.
- */
-export function topicsOf(notes: readonly NoteSummary[]): string[] {
-  const topics = new Map<string, string>();
-  for (const note of notes) {
-    const topic = note.topic?.trim();
-    if (!topic) continue;
-    const key = topic.toLowerCase();
-    if (!topics.has(key)) topics.set(key, topic);
-  }
-  return [...topics.values()];
-}
-
-/** Whether a note is filed under `topic`, which matches in any case. */
-export function hasTopic(
-  note: Pick<NoteSummary, 'topic'>,
-  topic: string,
-): boolean {
-  return note.topic?.trim().toLowerCase() === topic.trim().toLowerCase();
-}
-
 /** The day a note is about: its lesson's, or the day it was written. */
 export function noteDay(
   note: Pick<NoteSummary, 'lessonDate' | 'createdAt'>,

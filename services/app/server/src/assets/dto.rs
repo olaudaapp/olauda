@@ -186,7 +186,6 @@ pub struct FileDraftDto {
     pub title: String,
     pub subject_id: Option<Uuid>,
     pub course_id: Option<Uuid>,
-    pub topic: Option<String>,
     pub r#type: Option<ItemType>,
     pub due_date: Option<NaiveDate>,
     pub due_time: Option<DueTimeDto>,

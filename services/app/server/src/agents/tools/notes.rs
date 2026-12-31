@@ -1,4 +1,5 @@
-//! The group's class notes: what was covered in a lesson, kept by course.
+//! The group's notes, kept by course: what was covered in a lesson, and
+//! anything else worth knowing that isn't a task.
 
 use super::{AgentFile, Done, Tools, agent_files, moved_to};
 use crate::{
@@ -6,14 +7,19 @@ use crate::{
     error::{AppError, AppResult},
     items::dto::ItemSubjectDto,
     notes::{
-        dto::{CreateNoteDto, NoteLessonDto, UpdateNoteDto},
+        dto::{CreateNoteDto, NoteLessonDto, NotesQuery, UpdateNoteDto},
         service::NotesService,
     },
 };
 use chrono::{DateTime, NaiveDate, Utc};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de::IgnoredAny};
 use utoipa::ToSchema;
 use uuid::Uuid;
+
+/// An argument from when notes still had topics. Assistants keep the tools as
+/// they were when they connected, so one that still gives a topic is not
+/// refused. Its schema no longer offers it.
+type FormerArgument = IgnoredAny;
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -21,8 +27,9 @@ pub struct ListNotesArgs {
     pub group_id: Uuid,
     pub subject_id: Option<Uuid>,
     pub course_id: Option<Uuid>,
-    /// A unit or chapter, such as "Analysis", as the notes name it.
-    pub topic: Option<String>,
+    #[serde(default, rename = "topic")]
+    #[schema(ignore)]
+    _topic: FormerArgument,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -41,16 +48,17 @@ pub struct CreateNoteArgs {
     pub subject_id: Uuid,
     /// One of the subject's courses, when the note is for that course only.
     pub course_id: Option<Uuid>,
-    /// A unit or chapter of the course.
-    #[schema(max_length = 40)]
-    pub topic: Option<String>,
-    /// Markdown.
+    /// Plain text, no Markdown. A line starting with `- ` becomes a bullet.
     #[schema(max_length = 10000)]
     pub content: Option<String>,
-    /// The lesson of the schedule the note was taken in, with `lessonDate`.
+    /// The lesson of the schedule the note is about, past or still ahead, with
+    /// `lessonDate`.
     pub lesson_id: Option<Uuid>,
-    /// The day that lesson took place, `YYYY-MM-DD`.
+    /// The day of that lesson, `YYYY-MM-DD`.
     pub lesson_date: Option<NaiveDate>,
+    #[serde(default, rename = "topic")]
+    #[schema(ignore)]
+    _topic: FormerArgument,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -67,18 +75,19 @@ pub struct UpdateNoteArgs {
     /// One of the subject's courses, always with `subjectId`.
     #[schema(nullable = false)]
     pub course_id: Option<Uuid>,
-    /// Blank removes the topic.
-    #[schema(nullable = false, max_length = 40)]
-    pub topic: Option<String>,
-    /// Replaces the whole text. Markdown.
+    /// Replaces the whole text. Plain text, no Markdown. A line starting with
+    /// `- ` becomes a bullet.
     #[schema(nullable = false, max_length = 10000)]
     pub content: Option<String>,
     /// Links the note to this lesson of the schedule, with `lessonDate`.
     #[schema(nullable = false)]
     pub lesson_id: Option<Uuid>,
-    /// The day that lesson took place, `YYYY-MM-DD`.
+    /// The day of that lesson, `YYYY-MM-DD`.
     #[schema(nullable = false)]
     pub lesson_date: Option<NaiveDate>,
+    #[serde(default, rename = "topic")]
+    #[schema(ignore)]
+    _topic: FormerArgument,
 }
 
 #[derive(Debug, Serialize)]
@@ -86,7 +95,6 @@ pub struct UpdateNoteArgs {
 struct AgentNoteSummary {
     id: Uuid,
     title: String,
-    topic: Option<String>,
     subject: String,
     course: Option<String>,
     /// The start of the text; get_note has all of it.
@@ -102,10 +110,8 @@ struct AgentNoteSummary {
 struct AgentNote {
     id: Uuid,
     title: String,
-    topic: Option<String>,
     subject: String,
     course: Option<String>,
-    /// Markdown.
     content: String,
     files: Vec<AgentFile>,
     lesson_id: Option<Uuid>,
@@ -120,10 +126,16 @@ impl Tools<'_> {
         let group = self.group(args.group_id).await?;
         let notes = NotesService::from_state(self.state);
         let (list, names) = tokio::try_join!(
-            notes.get_notes(group.tenant_id, self.user_id(), true),
+            notes.get_notes(
+                group.tenant_id,
+                self.user_id(),
+                NotesQuery {
+                    personalized: true,
+                    ..NotesQuery::default()
+                },
+            ),
             self.subject_names(),
         )?;
-        let topic = args.topic.as_deref().map(str::trim).map(str::to_lowercase);
 
         Ok(list
             .notes
@@ -135,15 +147,9 @@ impl Tools<'_> {
                 Some(id) => note.course_id == Some(id),
                 None => note.takes_course,
             })
-            .filter(|note| {
-                topic.as_deref().is_none_or(|wanted| {
-                    note.topic.as_deref().map(str::to_lowercase).as_deref() == Some(wanted)
-                })
-            })
             .map(|note| AgentNoteSummary {
                 id: note.id,
                 title: note.title,
-                topic: note.topic,
                 subject: names.subject(&note.subject_name),
                 course: note
                     .course_name
@@ -169,7 +175,6 @@ impl Tools<'_> {
         Ok(AgentNote {
             id: note.id,
             title: note.title,
-            topic: note.topic,
             subject: names.subject(&note.subject_name),
             course: note
                 .course_name
@@ -194,7 +199,6 @@ impl Tools<'_> {
                 subject_id: args.subject_id,
                 course_id: args.course_id,
             },
-            topic: args.topic,
             content: args.content,
             lesson: lesson_taken_in(args.lesson_id, args.lesson_date)?,
             attachment_ids: Vec::new(),
@@ -212,7 +216,6 @@ impl Tools<'_> {
         let dto = UpdateNoteDto {
             title: args.title,
             subject: moved_to(args.subject_id, args.course_id)?,
-            topic: args.topic,
             content: args.content,
             lesson: lesson_taken_in(args.lesson_id, args.lesson_date)?.map(Some),
         };
@@ -240,5 +243,34 @@ fn lesson_taken_in(
         _ => Err(AppError::bad_request(
             "Give lessonId and lessonDate together, or neither.",
         )),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use utoipa::PartialSchema;
+
+    #[test]
+    fn a_topic_is_accepted_but_no_longer_offered() {
+        let group = "00000000-0000-0000-0000-000000000001";
+        let list = json!({ "groupId": group, "topic": "Analysis" });
+        assert!(serde_json::from_value::<ListNotesArgs>(list).is_ok());
+        let create = json!({
+            "groupId": group, "title": "Slope", "subjectId": group, "topic": "Analysis",
+        });
+        assert!(serde_json::from_value::<CreateNoteArgs>(create).is_ok());
+        let update = json!({ "groupId": group, "noteId": group, "topic": null });
+        assert!(serde_json::from_value::<UpdateNoteArgs>(update).is_ok());
+
+        for schema in [
+            ListNotesArgs::schema(),
+            CreateNoteArgs::schema(),
+            UpdateNoteArgs::schema(),
+        ] {
+            let schema = serde_json::to_value(schema).unwrap();
+            assert!(schema["properties"].get("topic").is_none(), "{schema}");
+        }
     }
 }

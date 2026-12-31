@@ -4,6 +4,36 @@
  * {n} an exercise number, {u} a unit.
  */
 
+/** Exams behind the class. `lesson` counts back the subject's lessons. */
+export const PAST_EXAMS = [
+  {
+    subject: 'math',
+    lesson: 9,
+    type: 'written_exam',
+    title: 'Klassenarbeit Nr. 2 lineare Funktionen',
+    description: 'alles seit den ferien',
+    length: 45,
+    by: 'jonas',
+  },
+  {
+    subject: 'math',
+    lesson: 3,
+    type: 'test',
+    title: 'kurzer test binomische formeln',
+    description: '10 min',
+    length: 10,
+  },
+  {
+    subject: 'english',
+    lesson: 14,
+    type: 'written_exam',
+    title: 'Class test No. 1',
+    description: 'reading + grammar',
+    length: 45,
+    by: 'emily',
+  },
+];
+
 /** Homework of the past weeks, picked from per subject. */
 export const HOMEWORK = {
   math: [
@@ -283,10 +313,13 @@ export const UPCOMING = [
   },
 ];
 
+/**
+ * A note is about one of its subject's last lessons, picked in turn. `lesson`
+ * counts those itself, `ahead` the coming ones; `lesson: 0` is about none.
+ */
 export const NOTES = [
   {
     subject: 'math',
-    topic: 'Quadratische Funktionen',
     title: 'Scheitelpunktform (WICHTIG für KA)',
     content:
       '### Normalform → Scheitelpunktform\n\nf(x) = x² + px + q\n\n1. Hälfte von p nehmen, quadrieren\n2. dazu und wieder abziehen\n3. binomische formel\n\nBeispiel: x² - 6x + 5 = (x - 3)² - 4  → S(3|-4)\n\n**VORZEICHEN DREHT SICH IN DER KLAMMER UM**',
@@ -295,14 +328,12 @@ export const NOTES = [
   },
   {
     subject: 'math',
-    topic: 'Quadratische Funktionen',
     title: 'pq formel',
     content:
       'x1/2 = -p/2 ± √((p/2)² - q)\n\nwenn unter der wurzel minus → keine lösung',
   },
   {
     subject: 'math',
-    topic: 'quadratische funktionen',
     title: 'tafelbild mittwoch',
     content: '',
     files: ['board-math-2'],
@@ -310,14 +341,12 @@ export const NOTES = [
   },
   {
     subject: 'math',
-    topic: null,
     title: 'taschenrechner tricks',
     content: '- MODE 5 3 → löst quadratische gleichungen\n- er weiß davon',
     by: 'ben',
   },
   {
     subject: 'german',
-    topic: 'Der Vorleser',
     title: 'Figuren',
     content:
       '| Figur | was |\n| --- | --- |\n| Michael Berg | 15, später Jurist, erzählt |\n| Hanna Schmitz | 36, Schaffnerin, **Analphabetin (kommt erst später raus!)** |\n| Sophie | mag Michael, aus der Schule |\n\nHanna will immer dass er ihr vorliest BEVOR …ihr wisst schon',
@@ -325,7 +354,6 @@ export const NOTES = [
   },
   {
     subject: 'german',
-    topic: 'Der Vorleser',
     title: 'Aufbau Charakterisierung',
     content:
       'Einleitung: Titel, Autor (Bernhard Schlink), Jahr (1995), wer\n\nHauptteil: außen → innen, immer mit Zitat (S. xy, Z. xy)\n\nSchluss: eigene Meinung zur Figur\n\nIMMER PRÄSENS',
@@ -334,7 +362,6 @@ export const NOTES = [
   },
   {
     subject: 'biology',
-    topic: 'Genetik',
     title: 'Mitose phasen',
     content:
       'IPMAT\n- **I**nterphase\n- **P**rophase\n- **M**etaphase → Mitte\n- **A**naphase → auseinander\n- **T**elophase\n\nam ende 2 gleiche zellen (diploid)',
@@ -342,7 +369,6 @@ export const NOTES = [
   },
   {
     subject: 'biology',
-    topic: 'Genetik',
     title: 'unterschied mitose meiose',
     content:
       'mitose 2 zellen, meiose 4. meiose nur für keimzellen. crossing over = nur meiose',
@@ -350,7 +376,6 @@ export const NOTES = [
   },
   {
     subject: 'chemistry',
-    topic: null,
     title: 'versuch kupfer+schwefel',
     content:
       'Beobachtung: glüht, wird schwarz/blau, stinkt\n\nmesswerte hat gruppe 2',
@@ -358,7 +383,6 @@ export const NOTES = [
   },
   {
     subject: 'english',
-    topic: 'Unit 4',
     title: 'comment useful phrases',
     content:
       'In my opinion …\nOn the one hand … on the other hand\nFurthermore / Moreover\nTo sum up\n\nNOT „I mean“ (she hates it)',
@@ -366,14 +390,12 @@ export const NOTES = [
   },
   {
     subject: 'english',
-    topic: 'Grammar',
     title: 'if clauses',
     content:
       'type 1: if + simple present → will\ntype 2: if + simple past → would\ntype 3: if + past perfect → would have + 3. form',
   },
   {
     subject: 'history',
-    topic: 'Weimarer Republik',
     title: 'Krisenjahr 1923',
     content:
       '1. Ruhrbesetzung (Jan)\n2. Hyperinflation: 1 Brot = 200 Mrd Mark\n3. Hitlerputsch 9. Nov\n4. Rentenmark\n\n→ frage in der arbeit: „Warum überlebte die Republik?“',
@@ -381,7 +403,6 @@ export const NOTES = [
   },
   {
     subject: 'physics',
-    topic: 'Strom',
     title: 'U = R * I',
     content:
       'reihe: R = R1 + R2, I überall gleich\nparallel: U überall gleich, 1/R = 1/R1 + 1/R2',
@@ -391,14 +412,12 @@ export const NOTES = [
   {
     subject: '2. Fremdsprache',
     course: 'Franz (Dupont)',
-    topic: null,
     title: 'imparfait endungen',
     content: 'ais ais ait ions iez aient\n\nstamm von nous form',
   },
   {
     subject: '2. Fremdsprache',
     course: 'Latein Hr. Wolters',
-    topic: 'Lektion 21',
     title: 'ablativus absolutus????',
     content:
       'nomen im ablativ + partizip im ablativ. übersetzt man mit nachdem / als / weil\n\nich check es nicht',
@@ -407,7 +426,6 @@ export const NOTES = [
   {
     subject: 'elective',
     course: 'Informatik',
-    topic: 'Python',
     title: 'pygame gerüst',
     content:
       '```python\nimport pygame\npygame.init()\nscreen = pygame.display.set_mode((600, 400))\nrunning = True\nwhile running:\n    for event in pygame.event.get():\n        if event.type == pygame.QUIT:\n            running = False\n    pygame.display.flip()\n```',
@@ -415,10 +433,38 @@ export const NOTES = [
   },
   {
     custom: 'Klassenfahrt',
-    topic: null,
     title: 'Zimmerverteilung (stand jetzt)',
     content:
       'Zimmer 1: Mia, Selin, emily, Lea\nZimmer 2: Jonas, Ben, Ole, Can\nZimmer 3: ???\n\nbitte NICHT mehr umtragen ohne zu fragen',
+    by: 'emily',
+  },
+  {
+    subject: 'math',
+    lesson: 12,
+    title: 'Steigungsdreieck',
+    content:
+      'm = (y2 - y1) / (x2 - x1)\n\nnach rechts UND nach oben, nicht andersrum',
+    by: 'emily',
+  },
+  {
+    subject: 'math',
+    lesson: 13,
+    title: 'y = mx + b',
+    content: 'm steigung, b wo sie die y achse schneidet',
+  },
+  {
+    subject: 'math',
+    ahead: 1,
+    title: 'nächste stunde ohne taschenrechner',
+    content: 'hat er ganz am ende gesagt, er will kopfrechnen üben',
+    by: 'emily',
+  },
+  {
+    subject: 'english',
+    lesson: 0,
+    title: 'Theater: An Inspector Calls',
+    content:
+      'wir waren mit ihr im english theatre. merken für die arbeit:\n- jeder von den birlings ist ein bisschen schuld\n- sheila ändert sich, die eltern nicht\n- der inspector redet am ende vom krieg („fire and blood and anguish“)\n\nprogrammheft hat emily',
     by: 'emily',
   },
 ];

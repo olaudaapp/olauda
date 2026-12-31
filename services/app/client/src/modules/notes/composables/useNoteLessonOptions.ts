@@ -2,7 +2,7 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { useI18n } from 'vue-i18n';
 import type { UnitOption } from '@/common/components/BaseSelect.vue';
-import type { Substitution } from '@/modules/schedule/types';
+import { useHolidays } from '@/modules/schedule/composables/useHolidays';
 import {
   scheduleQuery,
   substitutionsQuery,
@@ -12,8 +12,8 @@ import { addDays, isoDate } from '@/common/utils/isoDate';
 import { mondayOf } from '@/modules/schedule/utils/weekday';
 import {
   currentOccurrence,
-  latestStartedOccurrence,
   lessonDay,
+  nextOccurrence,
   recentOccurrences,
   type LessonOccurrence,
   type LessonSubject,
@@ -26,15 +26,16 @@ import { periodsLabel } from '@/modules/schedule/utils/lesson';
 /** How far back the form offers lessons; older ones are rarely written up. */
 const WEEKS_OFFERED = 4;
 
-const NO_SUBSTITUTIONS: readonly Substitution[] = [];
+/** Past the longest summer holidays, whose first lesson is the next one too. */
+const WEEKS_TO_NEXT_LESSON = 15;
 
 /** The value of a lesson in a select, and back. */
 export const lessonOptionValue = ({ lessonId, date }: NoteLesson) =>
   `${lessonId}@${date}`;
 
 /**
- * The lessons of a group a note can be linked to: those of the chosen
- * subject in the last weeks, and the one that is on now.
+ * The lessons of a group a note can be linked to: the chosen subject's next
+ * one and those of the last weeks, and the lesson that is on now.
  */
 export function useNoteLessonOptions(
   groupId: MaybeRefOrGetter<string>,
@@ -44,32 +45,55 @@ export function useNoteLessonOptions(
   const { formatDay } = useNoteDay();
 
   const now = new Date();
-  const thisMonday = mondayOf(now);
-  const weeks = {
-    from: isoDate(addDays(thisMonday, -7 * (WEEKS_OFFERED - 1))),
-    to: isoDate(thisMonday),
-  };
+  const firstMonday = addDays(mondayOf(now), -7 * (WEEKS_OFFERED - 1));
+  const lastMonday = addDays(mondayOf(now), 7 * WEEKS_TO_NEXT_LESSON);
 
   const lessons = useQuery(computed(() => scheduleQuery(toValue(groupId))));
   const substitutions = useQuery(
-    computed(() => substitutionsQuery(toValue(groupId), weeks)),
+    computed(() =>
+      substitutionsQuery(toValue(groupId), {
+        from: isoDate(firstMonday),
+        to: isoDate(lastMonday),
+      }),
+    ),
   );
+  const daysOff = useHolidays(groupId, [
+    firstMonday.getFullYear(),
+    addDays(lastMonday, 6).getFullYear(),
+  ]);
 
+  // A lesson the form picks by itself stays picked, so none shows before it is
+  // known whether it was cancelled or on a day off.
   const schedule = computed<OccurrenceSchedule>(() => {
-    const subs = substitutions.data.value ?? NO_SUBSTITUTIONS;
+    const isKnown = !substitutions.isPending.value && !daysOff.isPending.value;
     return {
-      ...(lessons.data.value ?? scheduleOfGroup(null)),
+      ...((isKnown && lessons.data.value) || scheduleOfGroup(null)),
       substitutionsOfWeek: (weekStart) =>
-        subs.filter((sub) => sub.weekStart === weekStart),
+        (substitutions.data.value ?? []).filter(
+          (sub) => sub.weekStart === weekStart,
+        ),
+      holidays: daysOff.holidays.value,
     };
   });
 
-  const occurrences = computed<LessonOccurrence[]>(() => {
+  const recent = computed<LessonOccurrence[]>(() => {
     const chosen = toValue(subject);
     return chosen
       ? recentOccurrences(schedule.value, chosen, now, WEEKS_OFFERED)
       : [];
   });
+
+  const next = computed(() => {
+    const chosen = toValue(subject);
+    return chosen
+      ? nextOccurrence(schedule.value, chosen, now, WEEKS_TO_NEXT_LESSON)
+      : null;
+  });
+
+  /** The latest first, so the next lesson leads. */
+  const occurrences = computed(() =>
+    next.value ? [next.value, ...recent.value] : recent.value,
+  );
 
   /** The lesson on now, of the chosen subject if there is one. */
   const current = computed(() =>
@@ -77,22 +101,19 @@ export function useNoteLessonOptions(
   );
 
   /** The chosen subject's latest lesson that has started, on any day. */
-  const latest = computed(() => {
-    const chosen = toValue(subject);
-    return chosen
-      ? latestStartedOccurrence(schedule.value, chosen, now, WEEKS_OFFERED)
-      : null;
-  });
+  const latest = computed(() => recent.value[0] ?? null);
 
   const formatLessonDay = (lesson: Pick<NoteLesson, 'date'>) =>
     formatDay(lessonDay(lesson), 'short');
 
   const options = computed<UnitOption[]>(() =>
-    occurrences.value.map((occurrence) => ({
-      label: formatLessonDay(occurrence),
-      hint: periodsLabel(occurrence, i18n.t),
-      value: lessonOptionValue(occurrence),
-    })),
+    occurrences.value.map((occurrence) => {
+      const day = formatLessonDay(occurrence);
+      const value = lessonOptionValue(occurrence);
+      return occurrence === next.value
+        ? { label: i18n.t('notes.lesson.next', { day }), value }
+        : { label: day, hint: periodsLabel(occurrence, i18n.t), value };
+    }),
   );
 
   return {

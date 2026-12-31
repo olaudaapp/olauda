@@ -121,8 +121,8 @@
         "label": "Ders programı"
       },
       "notes": {
-        "title": "Derse veya konuya göre notlarını bul",
-        "body": "Tahta fotoğraflarını, çalışma kâğıtlarını ve özetleri kursa ve konuya göre sakla. İlgili ders saatini aç veya yaklaşan sınavdan notlara geç.",
+        "title": "Derse veya sınava göre notlarını bul",
+        "body": "Tahta fotoğraflarını, çalışma kâğıtlarını ve özetleri kursa göre sakla. İlgili ders saatini aç veya yaklaşan sınavdan notlara geç.",
         "label": "Notlar"
       },
       "groups": {

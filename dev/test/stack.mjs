@@ -1164,6 +1164,48 @@ export async function checkStack(config) {
       await api(jonas, 'DELETE', task);
     }
   });
+  await check('a note keeps no topic and is searched whole', async () => {
+    const { id } = await api(jonas, 'POST', `${group}/notes`, {
+      title: 'Notiz test',
+      subject: { customName: 'Test' },
+      content: `${'Anfang '.repeat(50)}Ende`,
+      // As the apps still send it that were built when notes had one.
+      topic: 'Analysis',
+    });
+    const note = `${group}/notes/${id}`;
+    const excerptOf = async (query) =>
+      (await api(jonas, 'GET', `${group}/notes${query}`)).notes.find(
+        (listed) => listed.id === id,
+      ).excerpt;
+    try {
+      await api(jonas, 'PATCH', note, { title: 'Notiz test 2', topic: '' });
+      const { title, topic } = await api(jonas, 'GET', note);
+      expect(title === 'Notiz test 2' && topic === undefined, 'It has a topic');
+      expect(!(await excerptOf('')).includes('Ende'), 'Lists have all of it');
+      expect(
+        (await excerptOf('?fullText=true')).endsWith('Ende'),
+        'The search misses its end',
+      );
+    } finally {
+      await api(jonas, 'DELETE', note);
+    }
+  });
+  await check('a note is about the first lesson after a summer', async () => {
+    const { lessons } = await api(jonas, 'GET', `${group}/schedule`);
+    const lesson = lessons.find(({ subjectId }) => subjectId);
+    const day = new Date();
+    do day.setDate(day.getDate() + 1);
+    while ((day.getDay() || 7) !== lesson.day);
+    day.setDate(day.getDate() + 13 * 7);
+    const { id } = await api(jonas, 'POST', `${group}/notes`, {
+      title: 'Notiz nach den Ferien',
+      subject: { subjectId: lesson.subjectId, courseId: lesson.courseId },
+      lesson: { lessonId: lesson.id, date: isoDate(day) },
+    });
+    const { lessonDate } = await api(jonas, 'GET', `${group}/notes/${id}`);
+    await api(jonas, 'DELETE', `${group}/notes/${id}`);
+    expect(lessonDate === isoDate(day), `It is about ${lessonDate}`);
+  });
   for (const [kind, holder] of [
     ['task', { path: 'items', key: 'itemId' }],
     ['note', { path: 'notes', key: 'noteId' }],

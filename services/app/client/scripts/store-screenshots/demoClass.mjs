@@ -318,32 +318,30 @@ const NOTES = [
     subject: 'biology',
     day: 10,
     slot: 1,
-    de: ['Ablauf der Meiose', 'Zellteilung'],
-    en: ['Stages of meiosis', 'Cell division'],
-    es: ['Fases de la meiosis', 'División celular'],
-    fr: ['Les étapes de la méiose', 'Division cellulaire'],
-    tr: ['Mayozun evreleri', 'Hücre bölünmesi'],
+    de: 'Ablauf der Meiose',
+    en: 'Stages of meiosis',
+    es: 'Fases de la meiosis',
+    fr: 'Les étapes de la méiose',
+    tr: 'Mayozun evreleri',
   },
   {
     n: 2,
     subject: 'biology',
     day: 7,
     slot: 5,
-    de: ['Mendelsche Regeln', 'Vererbung'],
-    en: ['Mendel’s laws', 'Heredity'],
-    es: ['Leyes de Mendel', 'Herencia'],
-    fr: ['Les lois de Mendel', 'Hérédité'],
-    tr: ['Mendel yasaları', 'Kalıtım'],
+    de: 'Mendelsche Regeln',
+    en: 'Mendel’s laws',
+    es: 'Leyes de Mendel',
+    fr: 'Les lois de Mendel',
+    tr: 'Mendel yasaları',
   },
 ];
 
 function note(n, locale) {
-  const [title, topic] = n[locale];
   const date = `2026-12-${String(n.day).padStart(2, '0')}`;
   return {
     id: id(2000 + n.n),
-    title,
-    topic,
+    title: n[locale],
     subjectId: SUBJECT_IDS[n.subject],
     courseId: null,
     subjectName: subjectName(n.subject, locale),

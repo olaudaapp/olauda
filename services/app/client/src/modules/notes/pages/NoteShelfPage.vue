@@ -18,11 +18,9 @@ import {
   shelfCourseOfRoute,
 } from '@/modules/notes/utils/routes';
 import {
-  hasTopic,
   notesByMonth,
   openShelf,
   shelfPrefill,
-  topicsOf,
 } from '@/modules/notes/utils/shelves';
 
 const NoteDetailPage = defineAsyncComponent(
@@ -59,7 +57,6 @@ const shelfKey = ref(
 const courseId = ref(
   linkedShelf.value ? linkedShelf.value.course?.id : shelfCourseOfRoute(route),
 );
-const topicFilter = ref<string | null>(null);
 
 const view = computed(() => {
   const shelf = library.findShelf(shelfKey.value);
@@ -68,42 +65,21 @@ const view = computed(() => {
 const showsAllCourses = computed(
   () => !!view.value?.shelf.courses.length && !view.value.course,
 );
-const topics = computed(() => topicsOf(view.value?.notes ?? []));
-
-const shownNotes = computed(() => {
-  const notes = view.value?.notes ?? [];
-  const topic = topicFilter.value;
-  return topic ? notes.filter((note) => hasTopic(note, topic)) : notes;
-});
+const notes = computed(() => view.value?.notes ?? []);
 const detailKey = computed(() => {
   if (
     !split.value ||
-    !shownNotes.value.length ||
+    !notes.value.length ||
     (route.name !== 'group-note-shelf' && !linkedShelf.value)
   )
     return undefined;
-  return linkedId.value ?? shownNotes.value[0]?.id;
+  return linkedId.value ?? notes.value[0]?.id;
 });
 
-const months = computed(() => notesByMonth(shownNotes.value));
-
-// A topic whose last note was deleted or moved leaves nothing to filter by.
-watch(topics, (current) => {
-  const topic = topicFilter.value;
-  if (topic && !current.some((each) => hasTopic({ topic: each }, topic))) {
-    topicFilter.value = null;
-  }
-});
+const months = computed(() => notesByMonth(notes.value));
 
 const showsLinkedNote = () =>
-  shownNotes.value.some((note) => note.id === linkedId.value);
-
-function chooseTopic(topic: string | null) {
-  topicFilter.value = topic;
-  if (linkedId.value && !showsLinkedNote() && view.value) {
-    void router.replace(noteShelfRoute(groupId, view.value));
-  }
-}
+  notes.value.some((note) => note.id === linkedId.value);
 
 /** The link follows the course, except while it is that of an opened note. */
 function chooseCourse(course: string | null) {
@@ -144,15 +120,12 @@ function openCreateForm() {
   if (!view.value) return;
   noteFormModal.openNew(groupId, {
     local: true,
-    prefill: {
-      ...shelfPrefill(view.value),
-      topic: topicFilter.value ?? undefined,
-    },
+    prefill: shelfPrefill(view.value),
   });
 }
 
 // Returning from a note restores where the list was; another shelf or course
-// opens at its top, with every topic. So the route is followed first.
+// opens at its top. So the route is followed first.
 onActivated(followRoute);
 const { forget: forgetScroll } = useKeptScroll();
 
@@ -185,11 +158,9 @@ function followRoute() {
     return;
   }
   // A note opened from the list of all courses leaves that list as it is.
-  const isListed =
-    linked.shelf.key === shelfKey.value &&
-    view.value?.notes.some((note) => note.id === linkedId.value);
-  if (!isListed) showShelf(linked.shelf.key, linked.course?.id);
-  else if (!showsLinkedNote()) topicFilter.value = null;
+  if (linked.shelf.key !== shelfKey.value || !showsLinkedNote()) {
+    showShelf(linked.shelf.key, linked.course?.id);
+  }
 }
 
 function showShelf(key: string, course: string | null | undefined) {
@@ -198,7 +169,6 @@ function showShelf(key: string, course: string | null | undefined) {
   shelfKey.value = key;
   courseId.value = course;
   if (isOtherShelf || view.value?.course?.id !== previous?.course?.id) {
-    topicFilter.value = null;
     forgetScroll();
   }
 }
@@ -232,36 +202,9 @@ function showShelf(key: string, course: string | null | undefined) {
               </span>
             </div>
             <p>
-              {{ t('notes.count', view.notes.length) }}
+              {{ t('notes.count', notes.length) }}
             </p>
           </header>
-
-          <!-- Topics gather the notes of one unit, such as what an exam covers. -->
-          <div
-            v-if="topics.length"
-            class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide md:mx-0 md:flex-wrap md:px-3"
-            role="group"
-            :aria-label="t('notes.topics.label')"
-          >
-            <BaseButton
-              size="sm"
-              class="shrink-0"
-              :pressed="topicFilter === null"
-              @click="chooseTopic(null)"
-            >
-              {{ t('notes.topics.all') }}
-            </BaseButton>
-            <BaseButton
-              v-for="topic in topics"
-              :key="topic"
-              size="sm"
-              class="shrink-0"
-              :pressed="topicFilter === topic"
-              @click="chooseTopic(topic)"
-            >
-              {{ topic }}
-            </BaseButton>
-          </div>
 
           <div v-if="months.length" class="flex flex-col">
             <section

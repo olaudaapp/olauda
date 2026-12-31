@@ -14,6 +14,11 @@ interface SearchItemDisplay {
   /** Searchable context for this result, such as a settings page or course. */
   parent?: string;
   description?: string;
+  /**
+   * A text it holds and is found by, too. Its row shows the words around a
+   * match behind the description, or else how the text starts.
+   */
+  text?: string;
   icon?: Component;
   avatar?: { name: string; picture?: string | null };
   kind: SearchItemKind;

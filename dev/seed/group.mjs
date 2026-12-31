@@ -334,6 +334,25 @@ export class GroupSeed {
     });
   }
 
+  /** Exams taken in one of their subject's past lessons. */
+  addPastExams(exams) {
+    exams.forEach((exam, i) => {
+      const { date: due } = this.#occurrences(
+        this.lessonsOf(exam.subject, exam.course),
+        exam.lesson,
+        { past: true },
+      ).at(-1);
+      const added = this.addTask(`past-exam/${i}`, {
+        ...exam,
+        category: 'exam',
+        due,
+        atLesson: true,
+        createdAt: atMinute(addDays(due, -14), 15 * 60),
+      });
+      this.addMarks(added, 0.9);
+    });
+  }
+
   /** Homework of the past `weeks`, from `[title, description]` per subject. */
   addPastHomework(pool, weeks) {
     for (const [subject, tasks] of Object.entries(pool)) {
@@ -439,16 +458,20 @@ export class GroupSeed {
     notes.forEach((note, i) => {
       const noteId = id('note', this.key, i);
       const createdBy = this.author(note.by, 'note', i);
-      const past = note.subject
+      const about = note.subject
         ? this.#occurrences(
             this.lessonsOf(note.subject, note.course),
-            1 + (i % 7),
-            { past: true },
+            note.ahead ?? note.lesson ?? 1 + (i % 7),
+            { past: !note.ahead },
           ).at(-1)
         : undefined;
-      const createdAt = past
-        ? atMinute(past.date, between(560, 1290, noteId))
-        : new Date(this.now.getTime() - (i + 1) * 31 * HOUR_MS);
+      const createdAt =
+        about && !note.ahead
+          ? atMinute(about.date, between(560, 1290, noteId))
+          : new Date(
+              this.now.getTime() -
+                (note.ahead ? between(2, 20, noteId) : (i + 1) * 31) * HOUR_MS,
+            );
       this.rows.add('notes', {
         id: noteId,
         tenant_id: this.id,
@@ -457,11 +480,10 @@ export class GroupSeed {
           ? this.courseId(note.subject, note.course)
           : null,
         custom_subject: note.custom ?? null,
-        topic: note.topic ?? null,
         title: note.title,
         content: note.content,
-        lesson_id: past ? this.lessonId(past.lesson) : null,
-        lesson_date: past ? isoDay(past.date) : null,
+        lesson_id: about ? this.lessonId(about.lesson) : null,
+        lesson_date: about ? isoDay(about.date) : null,
         created_by: createdBy,
         created_at: createdAt,
         updated_at: createdAt,

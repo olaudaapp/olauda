@@ -121,8 +121,8 @@
         "label": "Schedule"
       },
       "notes": {
-        "title": "Find notes by lesson or topic",
-        "body": "Keep board photos, worksheets, and summaries by course and topic. Open the lesson they came from or jump to your notes from an upcoming exam.",
+        "title": "Find notes by lesson or exam",
+        "body": "Keep board photos, worksheets, and summaries by course. Open the lesson they came from or jump to your notes from an upcoming exam.",
         "label": "Notes"
       },
       "groups": {

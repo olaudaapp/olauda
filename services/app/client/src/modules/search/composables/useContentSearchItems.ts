@@ -1,7 +1,7 @@
 import { computed, type Component, type Ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useQuery } from '@tanstack/vue-query';
+import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import {
   Archive,
   GraduationCap,
@@ -74,6 +74,7 @@ export function useContentSearchItems(
     useGroups();
   const { openGroup } = useOpenGroup();
   const announcementListModal = useAnnouncementListModal();
+  const queryClient = useQueryClient();
 
   const groupId = computed(() => contextGroupId.value ?? '');
   const { optionLabel } = useCourseTypeNames(groupId);
@@ -111,10 +112,17 @@ export function useContentSearchItems(
   const tasks = taskList(false);
   const archivedTasks = taskList(true);
   const checks = useQuery({ ...taskChecksQuery(), enabled: needsChecks });
-  // The library's view, so the two share their cache entry.
+  // With their whole texts, which the library's list leaves out. That one
+  // stands in until they are there.
   const notes = useQuery(
     computed(() => ({
-      ...noteListQuery(groupId.value, groupPersonalized.value),
+      ...noteListQuery(groupId.value, groupPersonalized.value, {
+        fullText: true,
+      }),
+      placeholderData: () =>
+        queryClient.getQueryData(
+          noteListQuery(groupId.value, groupPersonalized.value).queryKey,
+        ),
       enabled: needs('note'),
     })),
   );
@@ -197,19 +205,12 @@ export function useContentSearchItems(
     }).map((task) => taskItem(task, ListTodo)),
   );
 
-  // A note is found by its topic and the start of its text, too, which the
-  // description carries.
   const noteItem = (note: NoteSummary): SearchItem => ({
     id: `note-${note.id}`,
     label: note.title,
     parent: t('notes.library.title'),
-    description: [
-      ownSubjectDisplay(note, t, te),
-      note.topic,
-      note.excerpt.replace(/\s+/g, ' ').slice(0, 80),
-    ]
-      .filter(Boolean)
-      .join(', '),
+    description: ownSubjectDisplay(note, t, te),
+    text: note.excerpt,
     kind: 'link',
     icon: NotebookText,
     run: () => router.push(noteRoute(groupId.value, note.id)),

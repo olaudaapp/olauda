@@ -7,33 +7,33 @@
         "steps": [
           "Selecciona :plus: y luego **Nuevo apunte**.",
           "Agrega fotos de la pizarra u otros [archivos](files), escribe un texto o haz ambas cosas.",
-          "Ingresa un título y elige la materia y la clase de la que es el apunte.",
-          "Ingresa un tema, como “Análisis”, para mantener juntos los apuntes de una unidad.",
+          "Ingresa un título o déjalo en blanco. Entonces la primera línea de tu texto será el título.",
+          "Elige la materia y, si el apunte es sobre una clase, también esa clase.",
           "Selecciona **Crear**."
         ]
       },
-      "Todos los que llevan el curso pueden leer el apunte."
+      "Un apunte puede ser cualquier cosa que convenga saber y que no sea una tarea. Todos los que llevan el curso pueden leerlo."
     ]
   },
   {
     "id": "find",
     "title": "Encuentra apuntes",
     "blocks": [
-      "En **Apuntes**, cada curso tiene su propia página, con la clase más reciente primero. Elige un tema para ver solo sus apuntes. Si faltaste a una clase, ábrela en el horario: ahí están sus apuntes."
+      "En **Apuntes**, cada curso tiene su propia página, con la clase más reciente primero. La [búsqueda](navigation#search) también encuentra lo que dice el texto de un apunte. Si faltaste a una clase, ábrela en el horario: ahí están sus apuntes."
     ]
   },
   {
     "id": "study",
     "title": "Estudia para un examen",
     "blocks": [
-      "En la semana previa a un examen escrito o una prueba, **Apuntes** te señala los apuntes de ese curso."
+      "En la semana previa a un examen escrito o una prueba, **Apuntes** te señala los apuntes de ese curso. La página de cada examen muestra todos los apuntes del curso desde el examen anterior."
     ]
   },
   {
     "id": "edit",
     "title": "Edita o elimina un apunte",
     "blocks": [
-      "Solo quien escribió un apunte puede editarlo y agregarle archivos. También los moderadores pueden eliminarlo."
+      "Solo quien escribió un apunte puede editarlo. También los moderadores pueden eliminarlo. Todos los que pueden crear apuntes pueden agregarle archivos: abre el apunte y selecciona :paperclip:."
     ]
   },
   {

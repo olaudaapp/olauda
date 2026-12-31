@@ -3,23 +3,37 @@ import api, { unwrap } from '@/api/client';
 import type { NoteListDto } from '@/api/schema';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
+/** What the server lists a group's notes by. */
+interface NoteListParams {
+  personalized: boolean;
+  /** Has every excerpt hold the note's whole text, for searching it. */
+  fullText: boolean;
+}
+
 /** A group's notes sit below its `notes` topic. */
 export const noteKeys = {
   all: (groupId: string) => groupKeys.topic(groupId, 'notes'),
   lists: (groupId: string) => [...noteKeys.all(groupId), 'list'] as const,
-  list: (groupId: string, personalized: boolean) =>
-    [...noteKeys.lists(groupId), { personalized }] as const,
+  list: (groupId: string, params: NoteListParams) =>
+    [...noteKeys.lists(groupId), params] as const,
   detail: (groupId: string, noteId: string) =>
     [...noteKeys.all(groupId), 'detail', noteId] as const,
 };
 
-export const noteListQuery = (groupId: string, personalized: boolean) =>
+export const noteListQuery = (
+  groupId: string,
+  personalized: boolean,
+  { fullText = false } = {},
+) =>
   queryOptions({
-    queryKey: noteKeys.list(groupId, personalized),
+    queryKey: noteKeys.list(groupId, { personalized, fullText }),
     queryFn: ({ signal }) =>
       unwrap(
         api.GET('/groups/{group_id}/notes', {
-          params: { path: { group_id: groupId }, query: { personalized } },
+          params: {
+            path: { group_id: groupId },
+            query: { personalized, fullText },
+          },
           signal,
         }),
       ),

@@ -67,6 +67,66 @@ describe('visibleSections', () => {
     expect(results?.slice(0, 2)).toEqual(['tasks', 'task schedule']);
   });
 
+  describe('with a text', () => {
+    const text =
+      'Photosynthesis takes place in the chloroplasts and needs light, water and carbon dioxide. The Calvin cycle then builds glucose from it.';
+    const notes: SearchView = {
+      ...view,
+      sections: [
+        ...view.sections,
+        {
+          items: [
+            item('note', { description: 'Biology', text, searchOnly: true }),
+            item('Calvin and Hobbes', { searchOnly: true }),
+          ],
+        },
+      ],
+    };
+    const found = (query: string) => visibleSections(notes, query)[0]?.items;
+
+    it('is found by any of its words, after what is named so', () => {
+      expect(found('calvin')?.map(({ id }) => id)).toEqual([
+        'Calvin and Hobbes',
+        'note',
+      ]);
+      expect(found('biology glucose')?.map(({ id }) => id)).toEqual(['note']);
+    });
+
+    it('shows the words around the match behind the description', () => {
+      expect(found('glucose')?.[0]?.description).toBe(
+        'Biology, …cycle then builds glucose from it.',
+      );
+      expect(found('biology')?.[0]?.description).toMatch(
+        /^Biology, Photosynthesis takes place/,
+      );
+    });
+
+    it('allows typos only where it starts', () => {
+      expect(found('photosyntesis')).toHaveLength(1);
+      expect(found('glucoze')).toBeUndefined();
+    });
+
+    it('takes one or two letters only as a word of it', () => {
+      const withWord = (query: string) =>
+        visibleSections(
+          {
+            ...view,
+            sections: [
+              {
+                items: [
+                  item('note', { text: `${'x '.repeat(50)}The EU and euros` }),
+                ],
+              },
+            ],
+          },
+          query,
+        );
+      expect(withWord('eu')).toHaveLength(1);
+      expect(withWord('ur')).toEqual([]);
+      expect(withWord('uro')).toHaveLength(1);
+    });
+  });
+
   it('lists nothing when nothing matches', () => {
     expect(visibleSections(view, 'xylophone')).toEqual([]);
   });

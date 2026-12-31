@@ -196,28 +196,23 @@ onMounted(() => {
           <h2 class="min-w-0 wrap-anywhere">
             {{ note.title }}
           </h2>
-          <div
-            class="flex flex-wrap items-center gap-x-2 gap-y-1 type-secondary"
+          <i18n-t
+            scope="global"
+            keypath="notes.added_by"
+            tag="p"
+            class="type-secondary"
           >
-            <span
-              v-if="note.topic"
-              class="rounded-md bg-ghost-hover px-1.5 py-px text-xs font-semibold"
-            >
-              {{ note.topic }}
-            </span>
-            <i18n-t scope="global" keypath="notes.added_by" tag="span">
-              <template #name>
-                <BaseLink
-                  v-if="note.createdBy && note.createdByName"
-                  inline
-                  :to="groupMemberRoute(groupId, note.createdBy)"
-                  >{{ note.createdByName }}</BaseLink
-                >
-                <template v-else>{{ t('common.unknown') }}</template>
-              </template>
-              <template #date>{{ formatDate(note.createdAt) }}</template>
-            </i18n-t>
-          </div>
+            <template #name>
+              <BaseLink
+                v-if="note.createdBy && note.createdByName"
+                inline
+                :to="groupMemberRoute(groupId, note.createdBy)"
+                >{{ note.createdByName }}</BaseLink
+              >
+              <template v-else>{{ t('common.unknown') }}</template>
+            </template>
+            <template #date>{{ formatDate(note.createdAt) }}</template>
+          </i18n-t>
         </header>
 
         <NoteLessonLink

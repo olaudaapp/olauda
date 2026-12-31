@@ -4,7 +4,6 @@ import { hasUnsavedNoteChoice, type NoteFormChoices } from './noteFormChoices';
 const filledIn: NoteFormChoices = {
   subject: 'latin',
   course: '',
-  topic: '',
   lesson: 'monday',
 };
 
@@ -23,9 +22,8 @@ describe('hasUnsavedNoteChoice', () => {
     ).toBe(false);
   });
 
-  it('counts a picked topic, subject, course or lesson', () => {
+  it('counts a picked subject, course or lesson', () => {
     for (const change of [
-      { topic: 'Verbs' },
       { subject: 'art', course: '' },
       { course: 'latin-1' },
       { lesson: 'tuesday' },
@@ -36,13 +34,10 @@ describe('hasUnsavedNoteChoice', () => {
     }
   });
 
-  it('counts a cleared topic or lesson only for a note that had it', () => {
-    const opened = { ...filledIn, topic: 'Verbs' };
+  it('counts a cleared lesson only for a note that had it', () => {
+    const cleared = { ...filledIn, lesson: '' };
 
-    for (const change of [{ topic: '' }, { lesson: '' }]) {
-      const cleared = { ...opened, ...change };
-      expect(hasUnsavedNoteChoice(cleared, opened, editing)).toBe(true);
-      expect(hasUnsavedNoteChoice(cleared, opened, creating)).toBe(false);
-    }
+    expect(hasUnsavedNoteChoice(cleared, filledIn, editing)).toBe(true);
+    expect(hasUnsavedNoteChoice(cleared, filledIn, creating)).toBe(false);
   });
 });

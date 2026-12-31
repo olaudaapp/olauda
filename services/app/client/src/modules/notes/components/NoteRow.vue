@@ -58,14 +58,13 @@ const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
     <div class="flex min-w-0 flex-col">
       <h3 class="type-card" :title="note.title">{{ note.title }}</h3>
       <div
-        v-if="day || courseTag || note.topic"
+        v-if="day || courseTag"
         class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-on-ghost-muted"
       >
         <span v-if="day">{{ day }}</span>
         <span v-if="courseTag" :class="{ 'text-accent': isOwnCourse }">
           {{ courseTag }}
         </span>
-        <span v-if="note.topic" class="min-w-0 truncate">{{ note.topic }}</span>
       </div>
     </div>
 

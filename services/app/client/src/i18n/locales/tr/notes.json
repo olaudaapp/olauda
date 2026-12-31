@@ -1,7 +1,7 @@
 {
   "library": {
     "title": "Notlar",
-    "description": "Derste işlenenler, kursa göre sıralı",
+    "description": "Bilmeye değer bilgiler, kursa göre sıralı",
     "own_courses": "Kursların",
     "other_courses": "Diğer kurslar",
     "all_courses": "Kurslar"
@@ -22,28 +22,23 @@
       "placeholder": "Doğrusal fonksiyonlar"
     },
     "lesson": "Ders saati",
-    "topic": {
-      "label": "Konu",
-      "placeholder": "Analiz"
-    },
     "content": {
       "label": "Metin",
-      "placeholder": "Neler işlendi, formüller, örnekler"
+      "placeholder": "Neler işlendi, sırada ne var, formüller"
     }
-  },
-  "topics": {
-    "label": "Konular",
-    "all": "Tümü"
   },
   "courses": {
     "all": "Tüm kurslar"
   },
   "lesson": {
     "none": "Ders saati yok",
+    "next": "Sonraki ders saati, {day}",
     "from": "{day} tarihli ders saati"
   },
   "course_notes": {
-    "title": "{course} notları"
+    "title": "{course} notları",
+    "since": "{day} tarihli sınavdan beri",
+    "empty": "Henüz not yok."
   },
   "added_by": "Ekleyen: {name}, {date}",
   "empty": {
@@ -86,10 +81,9 @@
     "save": "Not kaydedilemedi.",
     "delete": "Not silinemedi.",
     "report": "Not bildirilemedi.",
-    "title_missing": "Bir başlık gir.",
+    "title_missing": "Bir başlık veya metin gir.",
     "title_too_long": "Başlık en fazla {max} karakter olabilir.",
     "subject_missing": "Bir ders seç.",
-    "topic_too_long": "Konu en fazla {max} karakter olabilir.",
     "content_too_long": "Metin en fazla {max} karakter olabilir.",
     "own_quota_reached": "Bu nota en fazla {max} dosya ekleme sınırına zaten ulaştın.",
     "own_quota_exceeded": "Çok fazla dosya. Bu nota en fazla {max} olacak şekilde {remaining} dosya daha ekleyebilirsin. Hiçbir şey yüklenmedi.",

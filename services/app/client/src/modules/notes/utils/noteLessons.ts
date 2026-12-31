@@ -1,5 +1,11 @@
 import { minutesOfDay } from '@/common/utils/timeOfDay';
-import type { Lesson, Schedule, Substitution } from '@/modules/schedule/types';
+import type {
+  Holiday,
+  Lesson,
+  Schedule,
+  Substitution,
+} from '@/modules/schedule/types';
+import { holidayOn } from '@/modules/schedule/utils/holidays';
 import {
   lessonLastSlot,
   scheduledLessonId,
@@ -9,7 +15,7 @@ import { lessonsOfWeek } from '@/modules/schedule/utils/substitutions';
 import { timesOn } from '@/modules/schedule/utils/timetables';
 import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import { mondayOf } from '@/modules/schedule/utils/weekday';
-import type { NoteLesson } from '@/modules/notes/types';
+import type { NoteLesson, NoteSummary } from '@/modules/notes/types';
 
 /** One time a weekly lesson took place. */
 export interface LessonOccurrence extends NoteLesson {
@@ -22,6 +28,7 @@ export interface LessonOccurrence extends NoteLesson {
 /** The schedule, as the member sees it, with the changes of its weeks. */
 export interface OccurrenceSchedule extends Schedule {
   substitutionsOfWeek: (weekStart: string) => readonly Substitution[];
+  holidays: readonly Holiday[];
 }
 
 /** A subject, narrowed to one course or not. */
@@ -58,37 +65,72 @@ function occurrencesOfWeek(
       lesson,
       firstSlot: Number(lesson.slot),
       lastSlot: lessonLastSlot(lesson),
-    }));
+    }))
+    .filter(({ date }) => !holidayOn(schedule.holidays, date));
+}
+
+function hasStarted(
+  { date, lesson }: LessonOccurrence,
+  schedule: OccurrenceSchedule,
+  now: Date,
+): boolean {
+  const today = isoDate(now);
+  if (date !== today) return date < today;
+  return (
+    lessonMinutes(timesOn(schedule, date), lesson).start <= minutesOfDay(now)
+  );
 }
 
 const latestFirst = (a: LessonOccurrence, b: LessonOccurrence) =>
   b.date.localeCompare(a.date) || b.firstSlot - a.firstSlot;
 
 /**
- * The subject's lessons that took place in the last `weeks` weeks up to
- * today, the latest first: the lessons a note is most likely from.
+ * The subject's lessons of the last `weeks` weeks that have started by `now`,
+ * the latest first: the lessons a note is most likely from, also one brought
+ * home from class and written up days later.
  */
 export function recentOccurrences(
   schedule: OccurrenceSchedule,
   subject: LessonSubject,
-  today: Date,
+  now: Date,
   weeks: number,
 ): LessonOccurrence[] {
-  const todayKey = isoDate(today);
-  const thisMonday = mondayOf(today);
-  const occurrences: LessonOccurrence[] = [];
-  for (let week = 0; week < weeks; week++) {
-    const monday = addDays(thisMonday, -7 * week);
-    for (const occurrence of occurrencesOfWeek(monday, schedule)) {
-      if (
-        occurrence.date <= todayKey &&
-        isLessonOf(occurrence.lesson, subject)
-      ) {
-        occurrences.push(occurrence);
-      }
-    }
+  const thisMonday = mondayOf(now);
+  return Array.from({ length: weeks }, (_, week) =>
+    occurrencesOfWeek(addDays(thisMonday, -7 * week), schedule),
+  )
+    .flat()
+    .filter(
+      (occurrence) =>
+        isLessonOf(occurrence.lesson, subject) &&
+        hasStarted(occurrence, schedule, now),
+    )
+    .sort(latestFirst);
+}
+
+/**
+ * The subject's next lesson that has yet to start, at most `weeks` weeks after
+ * this one: what a note on something still to come is about.
+ */
+export function nextOccurrence(
+  schedule: OccurrenceSchedule,
+  subject: LessonSubject,
+  now: Date,
+  weeks: number,
+): LessonOccurrence | null {
+  const thisMonday = mondayOf(now);
+  for (let week = 0; week <= weeks; week++) {
+    const next = occurrencesOfWeek(addDays(thisMonday, 7 * week), schedule)
+      .filter(
+        (occurrence) =>
+          isLessonOf(occurrence.lesson, subject) &&
+          !hasStarted(occurrence, schedule, now),
+      )
+      .sort(latestFirst)
+      .at(-1);
+    if (next) return next;
   }
-  return occurrences.sort(latestFirst);
+  return null;
 }
 
 /**
@@ -101,43 +143,18 @@ export function currentOccurrence(
   now: Date,
   subject?: LessonSubject,
 ): LessonOccurrence | null {
-  const todayKey = isoDate(now);
-  const minutesNow = minutesOfDay(now);
+  const today = isoDate(now);
   const started = occurrencesOfWeek(mondayOf(now), schedule)
     .filter(
       (occurrence) =>
-        occurrence.date === todayKey &&
+        occurrence.date === today &&
         !occurrence.lesson.isDalton &&
         !!occurrence.lesson.subjectId &&
         (!subject || isLessonOf(occurrence.lesson, subject)) &&
-        lessonMinutes(timesOn(schedule, todayKey), occurrence.lesson).start <=
-          minutesNow,
+        hasStarted(occurrence, schedule, now),
     )
     .sort(latestFirst);
   return started[0] ?? null;
-}
-
-/**
- * The subject's latest lesson in the last `weeks` weeks that has started by
- * `now`: the best guess for notes brought home from class, which are often
- * written up days later. None when the subject had no lesson that long.
- */
-export function latestStartedOccurrence(
-  schedule: OccurrenceSchedule,
-  subject: LessonSubject,
-  now: Date,
-  weeks: number,
-): LessonOccurrence | null {
-  const todayKey = isoDate(now);
-  const minutesNow = minutesOfDay(now);
-  return (
-    recentOccurrences(schedule, subject, now, weeks).find(
-      (occurrence) =>
-        occurrence.date < todayKey ||
-        lessonMinutes(timesOn(schedule, todayKey), occurrence.lesson).start <=
-          minutesNow,
-    ) ?? null
-  );
 }
 
 /** Whether two links name the same occurrence of a lesson. */
@@ -147,6 +164,20 @@ export function isSameLesson(
 ): boolean {
   return !!a && !!b && a.lessonId === b.lessonId && a.date === b.date;
 }
+
+/**
+ * Names one time a weekly lesson takes place by its week: once a note is
+ * written about it, a change can still move it to another day of the week.
+ */
+export const lessonWeekKey = (lessonId: string, date: string): string =>
+  `${lessonId}@${isoDate(mondayOf(parseIsoDate(date)))}`;
+
+/** The key of the lesson a note is about, or null for a note about none. */
+export const lessonWeekKeyOfNote = ({
+  lessonId,
+  lessonDate,
+}: Pick<NoteSummary, 'lessonId' | 'lessonDate'>): string | null =>
+  lessonId && lessonDate ? lessonWeekKey(lessonId, lessonDate) : null;
 
 /** The day of a lesson link as a date at local midnight. */
 export function lessonDay(lesson: Pick<NoteLesson, 'date'>): Date {

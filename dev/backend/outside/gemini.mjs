@@ -344,7 +344,6 @@ function draftFiles(prompt, input, properties) {
     subject_key: /subject_key=(s\d+)/.exec(prompt)?.[1] ?? null,
     course_key: null,
     turns: numbered({ degrees: 0 }),
-    ...('topic' in properties && { topic: 'Wiederholung' }),
     ...(isTask && {
       task_type: 'length_mins' in properties ? 'test' : 'homework',
       due_date: inAWeek.toISOString().slice(0, 10),

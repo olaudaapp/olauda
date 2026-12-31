@@ -10,7 +10,7 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 use validator::Validate;
 
-/// The occurrence of a weekly lesson a note was taken in.
+/// The occurrence of a weekly lesson a note is about, past or still ahead.
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct NoteLessonDto {
@@ -26,9 +26,6 @@ pub struct CreateNoteDto {
     #[validate(length(min = 1, max = 80))]
     pub title: String,
     pub subject: ItemSubjectDto,
-    /// A unit or chapter of the course the note belongs to; blank for none.
-    #[validate(length(max = 40))]
-    pub topic: Option<String>,
     #[validate(length(max = 10000))]
     pub content: Option<String>,
     pub lesson: Option<NoteLessonDto>,
@@ -44,9 +41,6 @@ pub struct UpdateNoteDto {
     #[validate(length(min = 1, max = 80))]
     pub title: Option<String>,
     pub subject: Option<ItemSubjectDto>,
-    /// Blank removes the topic.
-    #[validate(length(max = 40))]
-    pub topic: Option<String>,
     #[validate(length(max = 10000))]
     pub content: Option<String>,
     /// `null` unlinks the note from its lesson.
@@ -73,7 +67,7 @@ pub struct ReportNoteDto {
     pub reason: Option<String>,
 }
 
-#[derive(Debug, Deserialize, IntoParams)]
+#[derive(Debug, Default, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
 #[into_params(parameter_in = Query)]
 pub struct NotesQuery {
@@ -81,6 +75,9 @@ pub struct NotesQuery {
     /// those of the other courses of a level they take stay in.
     #[serde(default)]
     pub personalized: bool,
+    /// Gives every excerpt the note's whole text, for searching it.
+    #[serde(default)]
+    pub full_text: bool,
 }
 
 /// A note as lists show it: everything but its full text and files.
@@ -89,7 +86,6 @@ pub struct NotesQuery {
 pub struct NoteSummaryDto {
     pub id: Uuid,
     pub title: String,
-    pub topic: Option<String>,
     /// `None` when the subject was typed in by hand instead of picked.
     pub subject_id: Option<Uuid>,
     pub course_id: Option<Uuid>,
@@ -101,7 +97,7 @@ pub struct NoteSummaryDto {
     /// Whether the member takes the note's course, or any course of its
     /// subject when it names none.
     pub takes_course: bool,
-    /// The start of the text.
+    /// The start of the text, or all of it where the list was asked for it.
     pub excerpt: String,
     pub attachment_count: u32,
     /// The first file, which lists show as the note's picture.
@@ -131,7 +127,6 @@ pub struct NoteListDto {
 pub struct NoteDto {
     pub id: Uuid,
     pub title: String,
-    pub topic: Option<String>,
     pub subject_id: Option<Uuid>,
     pub course_id: Option<Uuid>,
     pub subject_name: String,
@@ -148,4 +143,25 @@ pub struct NoteDto {
     pub created_by_email: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    /// Notes had topics once, and apps installed back then still send one.
+    #[test]
+    fn a_topic_from_an_older_app_is_ignored() {
+        let created = json!({
+            "title": "Linear functions",
+            "subject": { "customName": "Maths" },
+            "topic": "Analysis",
+            "content": "y = mx + b",
+        });
+        assert!(serde_json::from_value::<CreateNoteDto>(created).is_ok());
+
+        let edited = json!({ "title": "Linear functions", "topic": "" });
+        assert!(serde_json::from_value::<UpdateNoteDto>(edited).is_ok());
+    }
 }

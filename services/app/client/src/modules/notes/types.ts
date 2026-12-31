@@ -6,7 +6,7 @@ export type Note = NoteDto;
 /** A note as lists show it: its start, its file count and first file. */
 export type NoteSummary = NoteSummaryDto;
 
-/** The occurrence of a weekly lesson a note was taken in. */
+/** The occurrence of a weekly lesson a note is about, past or still ahead. */
 export interface NoteLesson {
   lessonId: string;
   /** YYYY-MM-DD */
@@ -24,7 +24,6 @@ export interface NotePrefill {
   /** In place of `subjectId`, a subject typed in by hand. */
   customSubject?: string;
   courseId?: string;
-  topic?: string;
   content?: string;
   lesson?: NoteLesson;
   sharedFiles?: File[];
@@ -36,5 +35,4 @@ export type NoteMenuAction =
 
 /** Mirrors the server's limits in `notes::service`. */
 export const NOTE_TITLE_MAX_LENGTH = 80;
-export const NOTE_TOPIC_MAX_LENGTH = 40;
 export const NOTE_CONTENT_MAX_LENGTH = 10_000;

@@ -20,12 +20,10 @@ import {
   lessonOptionValue,
   useNoteLessonOptions,
 } from '@/modules/notes/composables/useNoteLessonOptions';
-import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
 import {
   NOTE_CONTENT_MAX_LENGTH,
   NOTE_TITLE_MAX_LENGTH,
-  NOTE_TOPIC_MAX_LENGTH,
   type Note,
   type NoteLesson,
   type NotePrefill,
@@ -36,16 +34,13 @@ import {
   type LessonOccurrence,
 } from '@/modules/notes/utils/noteLessons';
 import { noteKeys } from '@/modules/notes/utils/noteQueries';
-import { hasTopic, topicsOf } from '@/modules/notes/utils/shelves';
+import { titledNote } from '@/modules/notes/utils/noteTitle';
 import TaskFormFiles from '@/modules/tasks/components/TaskFormFiles.vue';
 import { useFormFiles } from '@/modules/tasks/composables/useFormFiles';
 import { useFormCancel } from '@/shell/composables/useFormCancel';
 
-/** The lesson select's value for a note from no lesson in particular. */
+/** The lesson select's value for a note about no lesson in particular. */
 const NO_LESSON = '';
-
-/** How many of a shelf's topics the form offers to pick with one press. */
-const SUGGESTED_TOPICS = 6;
 
 const props = defineProps<{
   groupId: string;
@@ -65,11 +60,13 @@ const { t } = useI18n();
 
 const { userGroups } = useGroups();
 const groupId = ref(props.groupId);
-const library = useNoteLibrary(groupId);
 
 const title = ref(initial?.title ?? prefill.title ?? '');
-const topic = ref(initial?.topic ?? prefill.topic ?? '');
 const content = ref(initial?.content ?? prefill.content ?? '');
+/** The title and text as they are saved. Without a title, the text gives one. */
+const written = computed(() =>
+  titledNote({ title: title.value, content: content.value }),
+);
 
 const subject = useSubjectChoice({ groupId, initial, prefill });
 const { subjectSel, subjectOther, courseSel, selectedSubject } = subject;
@@ -103,7 +100,6 @@ const lessonOptions = useNoteLessonOptions(groupId, lessonSubject);
 const filledIn = reactive({
   subject: subject.opened.subject,
   course: subject.opened.course,
-  topic: topic.value,
   lesson: lessonSel.value,
 });
 
@@ -167,48 +163,22 @@ const chosenLesson = computed<NoteLesson | null>(() => {
 });
 
 const lessonSelectOptions = computed(() => {
-  const options = [
-    { label: t('notes.lesson.none'), value: NO_LESSON },
-    ...lessonOptions.options.value,
-  ];
-  // A note keeps its lesson even once it is older than the lessons listed.
+  const options = [...lessonOptions.options.value];
+  // A note keeps its lesson, also one before or after the lessons listed.
   if (
     initialLesson &&
     !options.some(({ value }) => value === lessonOptionValue(initialLesson))
   ) {
-    options.push({
+    const later = lessonOptions.occurrences.value.filter(
+      ({ date }) => date > initialLesson.date,
+    );
+    options.splice(later.length, 0, {
       label: lessonOptions.formatLessonDay(initialLesson),
       value: lessonOptionValue(initialLesson),
     });
   }
-  return options;
+  return [{ label: t('notes.lesson.none'), value: NO_LESSON }, ...options];
 });
-
-/** The topics already used in the course the note goes to. */
-const topicSuggestions = computed(() => {
-  const chosen = selectedSubject.value;
-  const shelf =
-    subjectSel.value === OTHER_SUBJECT
-      ? library.shelfFor({
-          subjectId: null,
-          subjectName: subjectOther.value,
-          courseId: null,
-        })
-      : chosen &&
-        library.shelfFor({
-          subjectId: chosen.id,
-          subjectName: chosen.name,
-          courseId: courseSel.value || null,
-        });
-  return topicsOf(shelf?.notes ?? []).slice(0, SUGGESTED_TOPICS);
-});
-
-const isTopicChosen = (suggestion: string) =>
-  hasTopic({ topic: topic.value }, suggestion);
-
-function chooseTopic(suggestion: string) {
-  topic.value = isTopicChosen(suggestion) ? '' : suggestion;
-}
 
 const draft = useFileDraft(
   !!initial,
@@ -218,13 +188,9 @@ const draft = useFileDraft(
     title,
     subject: subjectSel,
     course: courseSel,
-    topic,
   },
-  (suggestion, untouched) => {
+  () => {
     if (!lessonSel.value && !lessonChosen.value) fromFiles.value = true;
-    if (suggestion.topic && !topic.value && untouched('topic')) {
-      topic.value = suggestion.topic;
-    }
   },
 );
 
@@ -250,20 +216,16 @@ const canChooseGroup = computed(
 );
 
 const titleError = ref('');
-const topicError = ref('');
 const contentError = ref('');
 
-// A field's error goes as soon as the field is edited; submitting checks again.
-const fieldsOfErrors = [
-  [title, titleError],
-  [topic, topicError],
-  [content, contentError],
-] as const;
-for (const [field, error] of fieldsOfErrors) {
-  watch(field, () => {
-    error.value = '';
-  });
-}
+// An error goes as soon as what it is about is edited; submitting checks again.
+// A text can give the note its title, so it settles a missing one, too.
+watch([title, content], () => {
+  titleError.value = '';
+});
+watch(content, () => {
+  contentError.value = '';
+});
 
 function titleProblem(cleanTitle: string): string {
   if (!cleanTitle) return t('notes.errors.title_missing');
@@ -275,29 +237,14 @@ function titleProblem(cleanTitle: string): string {
 /** What is saved, or null with the errors of what is wrong with it set. */
 function validate() {
   const chosenSubject = subject.validSubject(t('notes.errors.subject_missing'));
-  const cleanTitle = title.value.trim();
-  const cleanTopic = topic.value.trim();
-  const cleanContent = content.value.trim();
-
-  titleError.value = titleProblem(cleanTitle);
-  topicError.value =
-    cleanTopic.length > NOTE_TOPIC_MAX_LENGTH
-      ? t('notes.errors.topic_too_long', { max: NOTE_TOPIC_MAX_LENGTH })
-      : '';
+  titleError.value = titleProblem(written.value.title);
   contentError.value =
-    cleanContent.length > NOTE_CONTENT_MAX_LENGTH
+    written.value.content.length > NOTE_CONTENT_MAX_LENGTH
       ? t('notes.errors.content_too_long', { max: NOTE_CONTENT_MAX_LENGTH })
       : '';
 
-  const hasErrors = titleError.value || topicError.value || contentError.value;
-  if (hasErrors || !chosenSubject) return null;
-
-  return {
-    title: cleanTitle,
-    subject: chosenSubject,
-    topic: cleanTopic,
-    content: cleanContent,
-  };
+  if (titleError.value || contentError.value || !chosenSubject) return null;
+  return { ...written.value, subject: chosenSubject };
 }
 
 const queryClient = useQueryClient();
@@ -387,7 +334,6 @@ const hasUnsavedInput = computed(
       {
         subject: subjectSel.value,
         course: courseSel.value,
-        topic: topic.value,
         lesson: lessonSel.value,
       },
       filledIn,
@@ -450,15 +396,15 @@ onMounted(() => {
       <BaseFormGroup
         id="noteTitle"
         :label="t('notes.fields.title.label')"
-        required
         :error="titleError"
       >
+        <!-- Left empty, it shows the title the note gets from its text. -->
         <BaseInput
           id="noteTitle"
           ref="titleInputRef"
           v-model="title"
           :maxlength="NOTE_TITLE_MAX_LENGTH"
-          :placeholder="t('notes.fields.title.placeholder')"
+          :placeholder="written.title || t('notes.fields.title.placeholder')"
         />
       </BaseFormGroup>
 
@@ -475,36 +421,6 @@ onMounted(() => {
           :options="lessonSelectOptions"
           @update:model-value="chooseLesson"
         />
-      </BaseFormGroup>
-
-      <BaseFormGroup
-        id="noteTopic"
-        :label="t('notes.fields.topic.label')"
-        :error="topicError"
-      >
-        <BaseInput
-          id="noteTopic"
-          v-model="topic"
-          :maxlength="NOTE_TOPIC_MAX_LENGTH"
-          :placeholder="t('notes.fields.topic.placeholder')"
-        />
-        <!-- The shelf's topics, so notes of one unit end up together. -->
-        <div
-          v-if="topicSuggestions.length"
-          class="mt-2 flex flex-wrap gap-2"
-          role="group"
-          :aria-label="t('notes.topics.label')"
-        >
-          <BaseButton
-            v-for="suggestion in topicSuggestions"
-            :key="suggestion"
-            size="sm"
-            :pressed="isTopicChosen(suggestion)"
-            @click="chooseTopic(suggestion)"
-          >
-            {{ suggestion }}
-          </BaseButton>
-        </div>
       </BaseFormGroup>
 
       <BaseFormGroup

@@ -22,13 +22,11 @@ import TaskMenu from '@/modules/tasks/components/TaskMenu.vue';
 import TaskMeta from '@/modules/tasks/components/TaskMeta.vue';
 import TaskNote from '@/modules/tasks/components/TaskNote.vue';
 import TaskSolution from '@/modules/tasks/components/TaskSolution.vue';
+import NoteShelfExam from '@/modules/notes/components/NoteShelfExam.vue';
 import NoteShelfPreview from '@/modules/notes/components/NoteShelfPreview.vue';
 
-/*
- * The course's latest notes below a task: what an assignment builds on, and for
- * an exam what to study, so an exam shows more of them.
- */
-const COURSE_NOTES_SHOWN = { exam: 5, other: 3 } as const;
+/** The course's latest notes, which an assignment builds on. */
+const COURSE_NOTES_SHOWN = 3;
 
 const props = defineProps<{ embedded?: boolean }>();
 const { t } = useI18n();
@@ -266,17 +264,20 @@ onMounted(() => {
           :can-generate="item.canGenerateSolution"
         />
 
+        <NoteShelfExam
+          v-if="item.category === 'exam'"
+          class="mt-16"
+          :group-id="groupId"
+          :exam="item"
+        />
         <NoteShelfPreview
+          v-else
           class="mt-16"
           :group-id="groupId"
           :subject-id="item.subjectId ?? null"
           :subject-name="item.subjectName"
           :course-id="item.courseId ?? null"
-          :limit="
-            item.category === 'exam'
-              ? COURSE_NOTES_SHOWN.exam
-              : COURSE_NOTES_SHOWN.other
-          "
+          :limit="COURSE_NOTES_SHOWN"
         />
       </article>
 

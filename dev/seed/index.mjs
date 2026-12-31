@@ -10,6 +10,7 @@ import {
   CHANGES,
   HOMEWORK,
   NOTES,
+  PAST_EXAMS,
   UPCOMING,
 } from './content-class.mjs';
 import {
@@ -102,6 +103,7 @@ function addGroups({ rows, files, people, now }) {
     },
   );
   tenth.addPastHomework(HOMEWORK, 10);
+  tenth.addPastExams(PAST_EXAMS);
   tenth.addUpcoming(
     UPCOMING.map((entry) => ({
       ...entry,
@@ -139,10 +141,9 @@ function addGroups({ rows, files, people, now }) {
   );
   year.addUpcoming(YEAR_TASKS.map(task));
   year.addNotes(
-    YEAR_NOTES.map(([subject, course, topic, title, content]) => ({
+    YEAR_NOTES.map(([subject, course, title, content]) => ({
       subject,
       course,
-      topic,
       title,
       content,
     })),
@@ -214,7 +215,6 @@ function addGroups({ rows, files, people, now }) {
       custom: 'Mathe',
       title: 'merksätze',
       content: 'minus mal minus = plus\n\nklammer VOR punkt VOR strich',
-      topic: null,
     },
   ]);
 
@@ -235,7 +235,6 @@ function addGroups({ rows, files, people, now }) {
       title: 'wer macht was',
       content:
         'emily: einleitung + folien\njonas: mitochondrien\nzoe: quiz\n4. person: ???',
-      topic: null,
     },
   ]);
   bio.addAnnouncements([{ ago: 1300, by: 'emily', text: '1- 🎉🎉🎉' }]);

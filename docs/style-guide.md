@@ -80,9 +80,8 @@ One term per concept. For anything not listed, use the word the locales already 
 | homework | Hausaufgabe | deberes | ev ödevi | devoir à la maison | A type of assignment. |
 | completed; check off; open | erledigt; abhaken; offen | completada; marcar como completada; pendiente | tamamlandı; işaretlemek; bekleyen | terminée; cocher; à faire | |
 | category, type | Kategorie, Typ | categoría, tipo | kategori, tür | catégorie, type | Category: assignment or exam. Type: homework, test. Never tag. |
-| note | Notiz | apunte | not | note | What was covered in class. |
+| note | Notiz | apunte | not | note | Anything worth knowing that isn't a task. |
 | remark | Anmerkung | observación | ek açıklama | remarque | A moderator's addition to a task, never "note". |
-| topic | Thema | tema | konu | thème | Gathers a course's notes. |
 | subject, course | Fach, Kurs | materia, curso | ders, kurs | matière, cours | |
 | lesson, period | Stunde | clase, hora | ders saati | heure de cours, heure | |
 | schedule | Stundenplan | horario | ders programı | emploi du temps | Tabs: Plan, Horario, Program, Horaire. |

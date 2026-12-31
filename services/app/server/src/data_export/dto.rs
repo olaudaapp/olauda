@@ -231,7 +231,6 @@ pub struct Note {
     pub title: String,
     pub subject: String,
     pub course: Option<String>,
-    pub topic: Option<String>,
     pub content: String,
     pub lesson_date: Option<NaiveDate>,
     pub created_at: DateTime<Utc>,

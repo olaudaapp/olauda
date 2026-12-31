@@ -29,7 +29,7 @@ const view = computed(() =>
 const shown = computed(() => view.value?.notes.slice(0, props.limit) ?? []);
 </script>
 
-<!-- What the class wrote down for the course, such as what an exam covers. -->
+<!-- What the class wrote down for the course lately. -->
 <template>
   <BaseSection
     v-if="view && shown.length"

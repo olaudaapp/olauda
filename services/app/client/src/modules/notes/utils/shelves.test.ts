@@ -3,7 +3,6 @@ import type { Subject } from '@/modules/courses/types';
 import type { NoteSummary } from '@/modules/notes/types';
 import {
   buildShelves,
-  hasTopic,
   noteDay,
   notesByMonth,
   openShelf,
@@ -14,7 +13,6 @@ import {
   shelfPrefill,
   sortShelvesByRecency,
   subjectPrefill,
-  topicsOf,
   type ShelfContext,
 } from './shelves';
 
@@ -358,23 +356,6 @@ describe('promoteShelf', () => {
     expect(
       promoteShelf(shelves, 'missing').map(({ subjectName }) => subjectName),
     ).toEqual(['biology', 'chemistry', 'art', 'math']);
-  });
-});
-
-describe('topics', () => {
-  it('lists each topic once, as first spelt', () => {
-    const notes = [
-      note({ topic: 'Analysis' }),
-      note({ topic: 'analysis ' }),
-      note({ topic: null }),
-      note({ topic: 'Stochastik' }),
-    ];
-    expect(topicsOf(notes)).toEqual(['Analysis', 'Stochastik']);
-  });
-
-  it('matches topics in any case', () => {
-    expect(hasTopic({ topic: 'Lyrik' }, 'lyrik')).toBe(true);
-    expect(hasTopic({ topic: null }, 'lyrik')).toBe(false);
   });
 });
 

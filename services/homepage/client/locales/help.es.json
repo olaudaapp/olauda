@@ -48,7 +48,7 @@
           "list_my_courses": "Cursos que llevas en un grupo.",
           "list_tasks": "Tareas actuales o archivadas, con filtros opcionales por materia, fecha o solo pendientes, y si las completaste, fijaste o archivaste.",
           "get_task": "Una tarea completa con sus archivos.",
-          "list_notes": "Apuntes desde la clase más reciente, con filtros opcionales por materia, curso o tema.",
+          "list_notes": "Apuntes desde la clase más reciente, con filtros opcionales por materia o curso.",
           "get_note": "Un apunte completo con sus archivos.",
           "get_schedule": "Horario semanal y cambios de las próximas semanas.",
           "get_day": "Clases, cambios, cancelaciones, feriados, vacaciones y entregas de uno o más días.",
@@ -62,7 +62,7 @@
           "set_task_pinned": "Fija o desfija una tarea de tu lista.",
           "set_task_archived": "Archiva una tarea de tu lista o la restaura.",
           "create_note": "Agrega un apunte para todo el grupo.",
-          "update_note": "Modifica el título, materia, tema, texto o clase de un apunte.",
+          "update_note": "Modifica el título, materia, texto o clase de un apunte.",
           "mark_announcements_read": "Marca anuncios como leídos para ti.",
           "set_my_courses": "Elige los cursos que llevas.",
           "change_lesson": "Cancela una clase por una semana, la mueve dentro de esa semana o cambia su salón para todos los que la tienen, y puede deshacerlo. Solo si puedes gestionar los cambios de horario. En los grupos de Abitur, las clases no se pueden mover."
@@ -213,7 +213,7 @@
       "notes": {
         "title": "Tomar y encontrar apuntes",
         "description": "Reúnan fotos de la pizarra y resúmenes por curso, y encuéntrenlos antes del examen.",
-        "keywords": "pizarra foto resumen tema estudiar examen clase perdida enfermo"
+        "keywords": "pizarra foto resumen estudiar examen clase perdida enfermo"
       },
       "files": {
         "title": "Agregar archivos",

@@ -16,7 +16,6 @@ const LIMITS = [
   ['items', 'description', 1000],
   ['items', 'custom_subject', 100],
   ['notes', 'title', 80],
-  ['notes', 'topic', 40],
   ['notes', 'content', 10_000],
   ['announcements', 'content', 500],
   ['groups', 'name', 100],

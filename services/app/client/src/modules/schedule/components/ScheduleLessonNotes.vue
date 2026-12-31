@@ -8,6 +8,10 @@ import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
+import {
+  lessonWeekKey,
+  lessonWeekKeyOfNote,
+} from '@/modules/notes/utils/noteLessons';
 import { noteShelfRoute } from '@/modules/notes/utils/routes';
 import type { Lesson } from '@/modules/schedule/types';
 import {
@@ -32,12 +36,13 @@ const { shelfName } = useShelfLabels(groupId);
 const noteFormModal = useNoteFormModal();
 
 /** Notes name the lesson as the weekly schedule holds it. */
-const scheduledId = computed(() => scheduledLessonId(props.lesson));
+const lessonKey = computed(() =>
+  lessonWeekKey(scheduledLessonId(props.lesson), props.date),
+);
 
 const lessonNotes = computed(() =>
   library.notes.value.filter(
-    (note) =>
-      note.lessonId === scheduledId.value && note.lessonDate === props.date,
+    (note) => lessonWeekKeyOfNote(note) === lessonKey.value,
   ),
 );
 

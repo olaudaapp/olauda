@@ -1,7 +1,7 @@
 {
   "library": {
     "title": "Notizen",
-    "description": "Was im Unterricht drankam, nach Kursen sortiert",
+    "description": "Wissenswertes, nach Kursen sortiert",
     "own_courses": "Deine Kurse",
     "other_courses": "Weitere Kurse",
     "all_courses": "Kurse"
@@ -22,28 +22,23 @@
       "placeholder": "Lineare Funktionen"
     },
     "lesson": "Stunde",
-    "topic": {
-      "label": "Thema",
-      "placeholder": "Analysis"
-    },
     "content": {
       "label": "Text",
-      "placeholder": "Was drankam, Formeln, Beispiele"
+      "placeholder": "Was drankam, was als Nächstes kommt, Formeln"
     }
-  },
-  "topics": {
-    "label": "Themen",
-    "all": "Alle"
   },
   "courses": {
     "all": "Alle Kurse"
   },
   "lesson": {
     "none": "Keine Stunde",
+    "next": "Nächste Stunde, {day}",
     "from": "Stunde am {day}"
   },
   "course_notes": {
-    "title": "Notizen zu {course}"
+    "title": "Notizen zu {course}",
+    "since": "Seit der Prüfung am {day}",
+    "empty": "Noch keine Notizen."
   },
   "added_by": "Hinzugefügt von {name}, {date}",
   "empty": {
@@ -86,10 +81,9 @@
     "save": "Die Notiz konnte nicht gespeichert werden.",
     "delete": "Die Notiz konnte nicht gelöscht werden.",
     "report": "Die Notiz konnte nicht gemeldet werden.",
-    "title_missing": "Gib einen Titel ein.",
+    "title_missing": "Gib einen Titel oder einen Text ein.",
     "title_too_long": "Der Titel darf höchstens {max} Zeichen lang sein.",
     "subject_missing": "Wähle ein Fach aus.",
-    "topic_too_long": "Das Thema darf höchstens {max} Zeichen lang sein.",
     "content_too_long": "Der Text darf höchstens {max} Zeichen lang sein.",
     "own_quota_reached": "Du hast dieser Notiz schon die maximale Anzahl von {max} Dateien hinzugefügt.",
     "own_quota_exceeded": "Zu viele Dateien. Du kannst dieser Notiz noch {remaining} hinzufügen, höchstens {max}. Es wurde nichts hochgeladen.",

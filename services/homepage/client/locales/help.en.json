@@ -48,21 +48,21 @@
           "list_my_courses": "The courses you take in a group.",
           "list_tasks": "Current or archived tasks, optionally by subject, date, or only open ones, and whether you’ve checked off, pinned, or archived each.",
           "get_task": "One task in full, with its files.",
-          "list_notes": "Class notes, the latest lesson first, optionally by subject, course, or topic.",
-          "get_note": "One class note in full, with its files.",
+          "list_notes": "Notes, the latest lesson first, optionally by subject or course.",
+          "get_note": "One note in full, with its files.",
           "get_schedule": "The weekly schedule and the changes of the coming weeks.",
           "get_day": "One or more days: lessons with changes and cancellations, holidays, and the tasks due.",
           "list_holidays": "Public and school holidays for a year.",
           "list_announcements": "A group’s announcements and whether you’ve read them.",
           "get_agenda": "What’s ahead in all your groups, for one day or up to a week: lessons, holidays, open and overdue tasks, and unread announcements.",
-          "search": "Finds tasks, class notes, and announcements by the words in them, in one group or all of yours.",
+          "search": "Finds tasks, notes, and announcements by the words in them, in one group or all of yours.",
           "create_task": "Adds a task for the whole group.",
           "update_task": "Changes a task’s title, type, subject, description, date, or time, or an exam’s length.",
           "set_task_completed": "Checks a task off for you, or opens it again.",
           "set_task_pinned": "Pins a task in your list, or unpins it.",
           "set_task_archived": "Archives a task in your list, or brings it back.",
-          "create_note": "Adds a class note for the whole group.",
-          "update_note": "Changes a note’s title, subject, topic, text, or lesson.",
+          "create_note": "Adds a note for the whole group.",
+          "update_note": "Changes a note’s title, subject, text, or lesson.",
           "mark_announcements_read": "Marks announcements as read for you.",
           "set_my_courses": "Chooses which courses you take.",
           "change_lesson": "Cancels a lesson for one week, moves it within that week, or changes its room for everyone who has it, and can take that back. Only if you may manage schedule changes. Lessons in Abitur groups can’t be moved."
@@ -213,7 +213,7 @@
       "notes": {
         "title": "Take and find notes",
         "description": "Collect board photos and summaries by course, and find them again before the exam.",
-        "keywords": "class notes board photo summary topic study exam learn missed lesson sick"
+        "keywords": "class notes board photo summary study exam learn missed lesson sick"
       },
       "files": {
         "title": "Add files",

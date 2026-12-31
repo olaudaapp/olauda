@@ -23,6 +23,10 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupScheduleSettingsRoute } from '@/modules/groups/utils/routes';
 import { useRecapCalendar } from '@/modules/recap/composables/useRecapCalendar';
 import { recapRoute } from '@/modules/recap/utils/routes';
+import {
+  lessonWeekKey,
+  lessonWeekKeyOfNote,
+} from '@/modules/notes/utils/noteLessons';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
 import { useScheduleMonthRange } from '@/modules/schedule/composables/useScheduleMonthRange';
@@ -136,6 +140,7 @@ const {
   pageOfDay,
   abWeekOf,
   weekStartOf,
+  weekKeyOf,
   formatDayDate,
   formatDayHeading,
   formatWeekMonth,
@@ -895,21 +900,14 @@ const detailKey = computed(() => {
   return selectedDate.value;
 });
 
-// Notes name the lesson as the weekly schedule holds it, on the day it took place.
+// Notes name the lesson as the weekly schedule holds it.
 const lessonsWithNotes = computed(
-  () =>
-    new Set(
-      notes.value.flatMap(({ lessonId, lessonDate }) =>
-        lessonId && lessonDate ? [`${lessonId}@${lessonDate}`] : [],
-      ),
-    ),
+  () => new Set(notes.value.map(lessonWeekKeyOfNote)),
 );
-const lessonHasNotesIn = (week: number) => (lesson: Lesson) => {
-  const date = dateOf(lesson.day, week);
-  return lessonsWithNotes.value.has(
-    `${scheduledLessonId(lesson)}@${isoDate(date)}`,
+const lessonHasNotesIn = (week: number) => (lesson: Lesson) =>
+  lessonsWithNotes.value.has(
+    lessonWeekKey(scheduledLessonId(lesson), weekKeyOf(week)),
   );
-};
 
 useKeptScroll();
 

@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com, the app at app.olauda.com and the apps for iOS and Android. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: December 30, 2026"
+            "Last updated: December 31, 2026"
           ]
         },
         {
@@ -118,7 +118,7 @@
             "When a task is created, its subject, course, title and description are sent to Gemini together with the same details of the group's tasks that could match, to detect tasks entered twice.",
             "When a task is created or changed, its subject, course, type, title, description, note, the names of its attachments and the attached images and files are sent to Gemini to determine whether the task can be solved automatically.",
             "At a group member's request, Gemini writes a solution to the task from these details. The solution is stored with the task and is visible to all members of the group.",
-            "When a member uses Upload Files, Gemini receives the selected images, PDFs and Word, PowerPoint or Excel files, their names, the group’s subjects and courses, recent note topics and the current date. Gemini suggests an assignment, exam or note and fills in details such as the title, subject, topic or due date. It leaves the description and note text blank. The member reviews the draft before creating the task or note.",
+            "When a member uses Upload Files, Gemini receives the selected images, PDFs and Word, PowerPoint or Excel files, their names, the group’s subjects and courses, the titles of its latest tasks and notes, the country of its school and the current date. Gemini suggests an assignment, exam or note and fills in details such as the title, subject or due date. It leaves the description and note text blank. The member reviews the draft before creating the task or note.",
             "While an announcement is being written, the draft is sent to Gemini to suggest marking it as important. If it sounds like a change to the schedule, Gemini also receives the group’s schedule with its courses, rooms, changes and days off, and the courses you take, and suggests the matching schedule change.",
             "Whoever manages a group's schedule can upload a photo of the timetable; Gemini reads the lessons from it."
           ],

@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com, die App unter app.olauda.com und die Apps für iOS und Android. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 30. Dezember 2026"
+            "Stand: 31. Dezember 2026"
           ]
         },
         {
@@ -118,7 +118,7 @@
             "Wird eine Aufgabe angelegt, gehen Fach, Kurs, Titel und Beschreibung zusammen mit denselben Angaben der in Frage kommenden Aufgaben der Gruppe an Gemini, um doppelt eingetragene Aufgaben zu erkennen.",
             "Wird eine Aufgabe angelegt oder geändert, gehen Fach, Kurs, Art, Titel, Beschreibung, Notiz, die Namen der Anhänge und die angehängten Bilder und Dateien an Gemini, um festzustellen, ob sich die Aufgabe automatisch lösen lässt.",
             "Auf Wunsch eines Gruppenmitglieds erstellt Gemini aus diesen Angaben eine Lösung für die Aufgabe. Die Lösung wird mit der Aufgabe gespeichert und ist für alle Mitglieder der Gruppe sichtbar.",
-            "Bei „Dateien hochladen“ erhält Gemini die ausgewählten Bilder, PDFs und Word-, PowerPoint- oder Excel-Dateien, ihre Namen, die Fächer und Kurse der Gruppe, die letzten Notizthemen und das aktuelle Datum. Gemini schlägt einen Auftrag, eine Prüfung oder eine Notiz vor und ergänzt Angaben wie Titel, Fach, Thema oder Abgabedatum. Beschreibung und Notiztext bleiben leer. Das Mitglied prüft den Entwurf, bevor es die Aufgabe oder Notiz erstellt.",
+            "Bei „Dateien hochladen“ erhält Gemini die ausgewählten Bilder, PDFs und Word-, PowerPoint- oder Excel-Dateien, ihre Namen, die Fächer und Kurse der Gruppe, die Titel ihrer neuesten Aufgaben und Notizen, das Land ihrer Schule und das aktuelle Datum. Gemini schlägt einen Auftrag, eine Prüfung oder eine Notiz vor und ergänzt Angaben wie Titel, Fach oder Abgabedatum. Beschreibung und Notiztext bleiben leer. Das Mitglied prüft den Entwurf, bevor es die Aufgabe oder Notiz erstellt.",
             "Beim Schreiben einer Ankündigung geht der Entwurf an Gemini, um vorzuschlagen, sie als wichtig zu markieren. Klingt er nach einer Änderung am Stundenplan, erhält Gemini auch den Stundenplan der Gruppe mit Kursen, Räumen, Änderungen und freien Tagen sowie die Kurse, die du belegst, und schlägt die passende Planänderung vor.",
             "Wer den Stundenplan einer Gruppe verwaltet, kann ein Foto des Stundenplans hochladen; Gemini liest daraus die Stunden aus."
           ],

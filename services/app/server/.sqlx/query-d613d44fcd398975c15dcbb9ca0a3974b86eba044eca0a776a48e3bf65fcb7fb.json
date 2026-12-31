@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO notes (tenant_id, subject_id, course_id, custom_subject, topic, title,\n                                  content, lesson_id, lesson_date, created_by)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)\n               RETURNING id",
+  "query": "INSERT INTO notes (tenant_id, subject_id, course_id, custom_subject, title,\n                                  content, lesson_id, lesson_date, created_by)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)\n               RETURNING id",
   "describe": {
     "columns": [
       {
@@ -23,7 +23,6 @@
         "Text",
         "Text",
         "Text",
-        "Text",
         "Uuid",
         "Date",
         "Uuid"
@@ -33,5 +32,5 @@
       false
     ]
   },
-  "hash": "c6f7e29eccf08429f76e1636f8c85722ce5d700441840ece747d36d3f904f9ae"
+  "hash": "d613d44fcd398975c15dcbb9ca0a3974b86eba044eca0a776a48e3bf65fcb7fb"
 }

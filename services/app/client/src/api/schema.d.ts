@@ -3768,8 +3768,6 @@ export interface components {
         CreateNoteDto: {
             title: string;
             subject: components["schemas"]["ItemSubjectDto"];
-            /** @description A unit or chapter of the course the note belongs to; blank for none. */
-            topic?: string | null;
             content?: string | null;
             lesson?: components["schemas"]["NoteLessonDto"] | null;
             /** @description Uploads of the creator to attach, in display order. */
@@ -4159,7 +4157,6 @@ export interface components {
             subjectId?: string | null;
             /** Format: uuid */
             courseId?: string | null;
-            topic?: string | null;
             type?: components["schemas"]["ItemType"] | null;
             /** Format: date */
             dueDate?: string | null;
@@ -4852,7 +4849,6 @@ export interface components {
             /** Format: uuid */
             id: string;
             title: string;
-            topic?: string | null;
             /** Format: uuid */
             subjectId?: string | null;
             /** Format: uuid */
@@ -4877,7 +4873,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        /** @description The occurrence of a weekly lesson a note was taken in. */
+        /** @description The occurrence of a weekly lesson a note is about, past or still ahead. */
         NoteLessonDto: {
             /** Format: uuid */
             lessonId: string;
@@ -4902,7 +4898,6 @@ export interface components {
             /** Format: uuid */
             id: string;
             title: string;
-            topic?: string | null;
             /**
              * Format: uuid
              * @description `None` when the subject was typed in by hand instead of picked.
@@ -4919,7 +4914,7 @@ export interface components {
              *     subject when it names none.
              */
             takesCourse: boolean;
-            /** @description The start of the text. */
+            /** @description The start of the text, or all of it where the list was asked for it. */
             excerpt: string;
             /** Format: u-int32 */
             attachmentCount: number;
@@ -6030,8 +6025,6 @@ export interface components {
         UpdateNoteDto: {
             title?: string | null;
             subject?: components["schemas"]["ItemSubjectDto"] | null;
-            /** @description Blank removes the topic. */
-            topic?: string | null;
             content?: string | null;
             lesson?: components["schemas"]["NoteLessonDto"] | null;
         };
@@ -8423,6 +8416,8 @@ export interface operations {
                  *     those of the other courses of a level they take stay in.
                  */
                 personalized?: boolean;
+                /** @description Gives every excerpt the note's whole text, for searching it. */
+                fullText?: boolean;
             };
             header?: never;
             path: {

@@ -121,8 +121,8 @@
         "label": "Horario"
       },
       "notes": {
-        "title": "Busca apuntes por clase o tema",
-        "body": "Guarda fotos, fichas y resúmenes por curso y tema. Abre la clase de origen o ve a tus apuntes desde un próximo examen.",
+        "title": "Busca apuntes por clase o examen",
+        "body": "Guarda fotos, fichas y resúmenes por curso. Abre la clase de origen o ve a tus apuntes desde un próximo examen.",
         "label": "Apuntes"
       },
       "groups": {

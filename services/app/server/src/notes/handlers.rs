@@ -34,7 +34,7 @@ pub async fn get_notes(
 ) -> AppResult<Json<NoteListDto>> {
     Ok(Json(
         NotesService::from_state(&s)
-            .get_notes(tc.tenant_id, tc.user.user_id, q.personalized)
+            .get_notes(tc.tenant_id, tc.user.user_id, q)
             .await?,
     ))
 }

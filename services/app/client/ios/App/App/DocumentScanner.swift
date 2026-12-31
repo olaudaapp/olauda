@@ -17,6 +17,10 @@ final class DocumentScanner: NSObject {
     /// A4's width in points: pages keep their shape, at a size PDF viewers
     /// open at a readable zoom.
     private static let pageWidth: CGFloat = 595
+    /// The longer side of a page in pixels, the same as for a photo
+    /// (`imageConversion.ts`). At the camera's full size, a few pages are
+    /// already more than one file may hold.
+    private static let maxDimension: CGFloat = 2048
     private static let root = FileManager.default.temporaryDirectory
         .appendingPathComponent("scanned", isDirectory: true)
 
@@ -44,6 +48,23 @@ final class DocumentScanner: NSObject {
         completion(outcome)
     }
 
+    private static func jpeg(of page: UIImage) -> Data? {
+        let longerSide = max(page.size.width, page.size.height) * page.scale
+        let factor = min(1, maxDimension / longerSide) * page.scale
+        let size = CGSize(
+            width: (page.size.width * factor).rounded(),
+            height: (page.size.height * factor).rounded()
+        )
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: size, format: format)
+            .jpegData(withCompressionQuality: 0.8) { context in
+                context.cgContext.interpolationQuality = .high
+                page.draw(in: CGRect(origin: .zero, size: size))
+            }
+    }
+
     private static func writePDF(of scan: VNDocumentCameraScan) -> FilePicker.Picked? {
         guard scan.pageCount > 0 else { return nil }
         let name = NSLocalizedString("Scan", comment: "File name of scanned pages") + ".pdf"
@@ -54,19 +75,22 @@ final class DocumentScanner: NSObject {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try renderer.writePDF(to: target) { context in
                 for index in 0..<scan.pageCount {
-                    // Drawn from JPEG data, the PDF embeds the JPEG as it is
-                    // rather than the page's uncompressed pixels.
-                    guard let data = scan.imageOfPage(at: index).jpegData(compressionQuality: 0.8),
-                          let page = UIImage(data: data)
-                    else { continue }
-                    let bounds = CGRect(
-                        x: 0,
-                        y: 0,
-                        width: pageWidth,
-                        height: pageWidth * page.size.height / page.size.width
-                    )
-                    context.beginPage(withBounds: bounds, pageInfo: [:])
-                    page.draw(in: bounds)
+                    // Lets go of each page's pixels before the next one's.
+                    autoreleasepool {
+                        // Drawn from JPEG data, the PDF embeds the JPEG as it
+                        // is rather than the page's uncompressed pixels.
+                        guard let data = jpeg(of: scan.imageOfPage(at: index)),
+                              let page = UIImage(data: data)
+                        else { return }
+                        let bounds = CGRect(
+                            x: 0,
+                            y: 0,
+                            width: pageWidth,
+                            height: pageWidth * page.size.height / page.size.width
+                        )
+                        context.beginPage(withBounds: bounds, pageInfo: [:])
+                        page.draw(in: bounds)
+                    }
                 }
             }
         } catch {

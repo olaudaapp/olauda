@@ -48,7 +48,7 @@
           "list_my_courses": "Grupta aldığın kurslar.",
           "list_tasks": "Derse, tarihe veya yalnızca bekleyenlere göre filtrelenebilen güncel ya da arşivlenmiş görevler ve hangilerini tamamladığın, sabitlediğin veya arşivlediğin.",
           "get_task": "Dosyalarıyla birlikte bir görevin tamamı.",
-          "list_notes": "En yeni ders saati başta olacak şekilde ders, kurs veya konuya göre filtrelenebilen notlar.",
+          "list_notes": "En yeni ders saati başta olacak şekilde ders veya kursa göre filtrelenebilen notlar.",
           "get_note": "Dosyalarıyla birlikte bir notun tamamı.",
           "get_schedule": "Haftalık ders programı ve gelecek haftaların değişiklikleri.",
           "get_day": "Bir veya birkaç günün ders saatleri, değişiklikleri, iptalleri, tatilleri ve teslim edilecek görevleri.",
@@ -62,7 +62,7 @@
           "set_task_pinned": "Listende görevi sabitler veya sabitlemeyi kaldırır.",
           "set_task_archived": "Listendeki görevi arşivler veya geri getirir.",
           "create_note": "Tüm grup için not ekler.",
-          "update_note": "Notun başlığını, dersini, konusunu, metnini veya ders saatini değiştirir.",
+          "update_note": "Notun başlığını, dersini, metnini veya ders saatini değiştirir.",
           "mark_announcements_read": "Duyuruları senin için okundu olarak işaretler.",
           "set_my_courses": "Aldığın kursları seçer.",
           "change_lesson": "Bir ders saatini bir haftalığına iptal eder, aynı hafta içinde taşır veya dersliğini herkes için değiştirir ve bunu geri alabilir. Yalnızca program değişikliklerini yönetebiliyorsan. Abitur gruplarında ders saatleri taşınamaz."
@@ -213,7 +213,7 @@
       "notes": {
         "title": "Not tut ve bul",
         "description": "Tahta fotoğraflarını ve özetleri kursa göre toplayın, sınavdan önce kolayca bulun.",
-        "keywords": "tahta fotoğraf özet konu çalış sınav ders kaçırdım hasta"
+        "keywords": "tahta fotoğraf özet çalış sınav ders kaçırdım hasta"
       },
       "files": {
         "title": "Dosya ekle",

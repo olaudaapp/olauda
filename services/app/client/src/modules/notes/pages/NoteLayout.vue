@@ -21,8 +21,8 @@ const library = useNoteLibrary(groupId);
 
 /*
  * A note added from a shelf belongs to the course shown there, and one added
- * while reading a note most likely continues it: same course, same topic.
- * From the library itself, the form picks the lesson that is on.
+ * while reading a note most likely continues it. From the library itself, the
+ * form picks the lesson that is on.
  */
 const prefill = computed<NotePrefill>(() => {
   if (route.name === 'group-note-shelf') {
@@ -35,9 +35,7 @@ const prefill = computed<NotePrefill>(() => {
     const note = library.notes.value.find(
       ({ id }) => id === route.params.noteId,
     );
-    return note
-      ? { ...subjectPrefill(note), topic: note.topic ?? undefined }
-      : {};
+    return note ? subjectPrefill(note) : {};
   }
   return {};
 });

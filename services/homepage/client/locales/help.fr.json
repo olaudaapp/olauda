@@ -48,7 +48,7 @@
           "list_my_courses": "Cours que tu suis dans un groupe.",
           "list_tasks": "Tâches en cours ou archivées, avec filtres par matière, par date ou limités aux tâches à faire, et indication de celles que tu as cochées, épinglées ou archivées.",
           "get_task": "Une tâche complète et ses fichiers.",
-          "list_notes": "Notes classées par séance de la plus récente à la plus ancienne, avec filtres par matière, cours ou thème.",
+          "list_notes": "Notes classées par séance de la plus récente à la plus ancienne, avec filtres par matière ou par cours.",
           "get_note": "Une note complète et ses fichiers.",
           "get_schedule": "Emploi du temps hebdomadaire et changements des semaines à venir.",
           "get_day": "Cours, changements, annulations, jours fériés, vacances et échéances sur un ou plusieurs jours.",
@@ -62,7 +62,7 @@
           "set_task_pinned": "Épingle ou détache une tâche dans ta liste.",
           "set_task_archived": "Archive ou restaure une tâche de ta liste.",
           "create_note": "Ajoute une note pour tout le groupe.",
-          "update_note": "Modifie le titre, la matière, le thème, le texte ou la séance d’une note.",
+          "update_note": "Modifie le titre, la matière, le texte ou la séance d’une note.",
           "mark_announcements_read": "Marque des annonces comme lues pour toi.",
           "set_my_courses": "Choisit les cours que tu suis.",
           "change_lesson": "Annule un cours pour une semaine, le déplace dans cette semaine ou change sa salle pour tous ceux qui le suivent, et peut revenir en arrière. Seulement si tu peux gérer les changements d’horaire. Dans les groupes Abitur, les cours ne peuvent pas être déplacés."
@@ -213,7 +213,7 @@
       "notes": {
         "title": "Prendre et retrouver des notes",
         "description": "Rassemblez les photos du tableau et les résumés par cours, et retrouvez-les avant l’examen.",
-        "keywords": "tableau photo résumé fiche thème réviser examen cours manqué absent malade"
+        "keywords": "tableau photo résumé fiche réviser examen cours manqué absent malade"
       },
       "files": {
         "title": "Ajouter des fichiers",

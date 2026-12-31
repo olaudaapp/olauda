@@ -121,8 +121,8 @@
         "label": "Stundenplan"
       },
       "notes": {
-        "title": "Mitschriften nach Stunde oder Thema finden",
-        "body": "Sammelt Tafelbilder, Arbeitsblätter und Zusammenfassungen nach Kurs und Thema. Öffne die passende Stunde oder springe von einer Prüfung direkt zu den Notizen.",
+        "title": "Mitschriften nach Stunde oder Prüfung finden",
+        "body": "Sammelt Tafelbilder, Arbeitsblätter und Zusammenfassungen nach Kurs. Öffne die passende Stunde oder springe von einer Prüfung direkt zu den Notizen.",
         "label": "Notizen"
       },
       "groups": {

@@ -2630,6 +2630,15 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "fullText",
+            "in": "query",
+            "description": "Gives every excerpt the note's whole text, for searching it.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -10189,13 +10198,6 @@
           "subject": {
             "$ref": "#/components/schemas/ItemSubjectDto"
           },
-          "topic": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "A unit or chapter of the course the note belongs to; blank for none."
-          },
           "content": {
             "type": [
               "string",
@@ -11384,12 +11386,6 @@
               "null"
             ],
             "format": "uuid"
-          },
-          "topic": {
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "type": {
             "oneOf": [
@@ -13208,12 +13204,6 @@
           "title": {
             "type": "string"
           },
-          "topic": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "subjectId": {
             "type": [
               "string",
@@ -13305,7 +13295,7 @@
       },
       "NoteLessonDto": {
         "type": "object",
-        "description": "The occurrence of a weekly lesson a note was taken in.",
+        "description": "The occurrence of a weekly lesson a note is about, past or still ahead.",
         "required": [
           "lessonId",
           "date"
@@ -13364,12 +13354,6 @@
           "title": {
             "type": "string"
           },
-          "topic": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "subjectId": {
             "type": [
               "string",
@@ -13412,7 +13396,7 @@
           },
           "excerpt": {
             "type": "string",
-            "description": "The start of the text."
+            "description": "The start of the text, or all of it where the list was asked for it."
           },
           "attachmentCount": {
             "type": "integer",
@@ -16536,13 +16520,6 @@
                 "type": "null"
               }
             ]
-          },
-          "topic": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Blank removes the topic."
           },
           "content": {
             "type": [

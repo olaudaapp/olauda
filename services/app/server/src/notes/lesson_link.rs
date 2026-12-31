@@ -2,9 +2,10 @@
 
 use chrono::{Days, NaiveDate};
 
-/// Notes are usually taken in class or after it, sometimes ahead of a lesson,
-/// such as a summary to read before it.
-const MAX_DAYS_AHEAD: u64 = 7;
+/// Notes are usually taken in class or after it, but one can also be about a
+/// lesson still ahead, such as what the teacher said is coming. The next one
+/// can be a whole summer away.
+const MAX_DAYS_AHEAD: u64 = 365;
 
 /// Older lessons are kept from earlier school years, which no one links to.
 const MAX_DAYS_BACK: u64 = 2 * 365;
@@ -41,9 +42,15 @@ mod tests {
     }
 
     #[test]
+    fn accepts_the_first_lesson_after_the_holidays() {
+        assert!(is_plausible_lesson_date(day(2027, 1, 11), today()));
+        assert!(is_plausible_lesson_date(day(2026, 9, 14), day(2026, 6, 11)));
+    }
+
+    #[test]
     fn refuses_lessons_far_ahead() {
-        assert!(is_plausible_lesson_date(day(2026, 11, 30), today()));
-        assert!(!is_plausible_lesson_date(day(2026, 12, 1), today()));
+        assert!(is_plausible_lesson_date(day(2027, 11, 23), today()));
+        assert!(!is_plausible_lesson_date(day(2027, 11, 24), today()));
     }
 
     #[test]

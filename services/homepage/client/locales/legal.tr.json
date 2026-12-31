@@ -19,7 +19,7 @@
           "title": "Kapsam",
           "paragraphs": [
             "Bu politika olauda.com sitesini, app.olauda.com adresindeki uygulamayı ve iOS ile Android uygulamalarını kapsar. Hangi kişisel verilerin neden işlendiğini, ne kadar saklandığını ve haklarını açıklar.",
-            "Son güncelleme 30 Aralık 2026"
+            "Son güncelleme 31 Aralık 2026"
           ]
         },
         {
@@ -118,7 +118,7 @@
             "Aynı görevin iki kez girilmesini önlemek için yeni görevin dersi, kursu, başlığı ve açıklaması ile gruptaki olası eşleşmelerin aynı bilgileri Gemini’ye iletilir.",
             "Bir görev oluşturulduğunda veya değiştirildiğinde otomatik çözümün mümkün olup olmadığını değerlendirmek için dersi, kursu, türü, başlığı, açıklaması, ek açıklaması, eklerin adları, görseller ve dosyalar Gemini’ye gönderilir.",
             "Bir üye isterse Gemini bu bilgilerden bir çözüm yazar. Çözüm görevle birlikte kaydedilir ve tüm grup üyelerine görünür.",
-            "“Dosya yükle” seçeneğini kullandığında seçtiğin görseller, PDF, Word, PowerPoint veya Excel dosyaları, dosya adları, grubun dersleri ve kursları, son notların konuları ve günün tarihi Gemini’ye gönderilir. Gemini ödev, sınav veya not önerir ve başlık, ders, konu veya teslim tarihi gibi bilgileri doldurur. Açıklama ve not metni boş kalır. Görevi veya notu oluşturmadan önce taslağı gözden geçirirsin.",
+            "“Dosya yükle” seçeneğini kullandığında seçtiğin görseller, PDF, Word, PowerPoint veya Excel dosyaları, dosya adları, grubun dersleri ve kursları, en yeni görev ve notlarının başlıkları, okulunun ülkesi ve günün tarihi Gemini’ye gönderilir. Gemini ödev, sınav veya not önerir ve başlık, ders veya teslim tarihi gibi bilgileri doldurur. Açıklama ve not metni boş kalır. Görevi veya notu oluşturmadan önce taslağı gözden geçirirsin.",
             "Duyuru yazılırken taslak Gemini’ye gönderilir. Gemini duyurunun önemli olarak işaretlenmesini önerebilir. Taslak programda bir değişiklik gibi görünüyorsa Gemini ayrıca kursları, derslikleri, değişiklikleri ve tatil günleriyle birlikte grubun ders programını ve aldığın kursları alır ve uygun program değişikliğini önerir.",
             "Grubun programını yöneten kişi ders programının fotoğrafını yükleyebilir. Gemini ders saatlerini okur."
           ],

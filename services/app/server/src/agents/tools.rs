@@ -37,7 +37,7 @@ use uuid::Uuid;
 /// What an assistant learns when it connects.
 pub const INSTRUCTIONS: &str = "Olauda organizes a school class or study group: its tasks \
 (assignments and exams, optionally of a type such as homework, Dalton, test or presentation), \
-its class notes, its weekly schedule and its announcements. \
+its notes, its weekly schedule and its announcements. \
 Start with get_agenda for what is ahead of the user, or with search to find something by its \
 words; both cover all of the user's groups. Otherwise start with list_groups to find the group \
 the user means; every other tool takes its id. For what is on a day or week in one group, \
@@ -181,9 +181,9 @@ impl Tool {
                 "One task in full: its description, the moderators' remark, and its files with links."
             }
             Self::ListNotes => {
-                "The group's class notes, the latest lesson first, with the start of each text. Can be narrowed to a subject, a course or a topic. Leaves out notes of courses the user doesn't take."
+                "The group's notes, the latest day first, with the start of each text: what was covered in lessons and anything else worth knowing that isn't a task. Can be narrowed to a subject or a course. Leaves out notes of courses the user doesn't take."
             }
-            Self::GetNote => "One class note in full: its whole text and its files with links.",
+            Self::GetNote => "One note in full: its whole text and its files with links.",
             Self::GetSchedule => {
                 "The group's weekly schedule: when periods start and end, which weekdays have school, each lesson by weekday (1 = Monday) and period, and the changes of the next weeks. A lesson with abWeek takes place only in A or only in B weeks, which get_day tells apart. It is today's schedule; with nextScheduleStarts, another one follows from that day on, which get_day shows."
             }
@@ -200,7 +200,7 @@ impl Tool {
                 "What is ahead of the user in all of their groups, for one day or up to a week: lessons with their changes, holidays, the tasks still to do, assignments overdue, and unread announcements."
             }
             Self::Search => {
-                "Finds tasks (the archive included), class notes and announcements by the words in them, in one group or all of the user's. Notes are searched in full. get_task and get_note have the whole of what was found. Leaves out courses the user doesn't take."
+                "Finds tasks (the archive included), notes and announcements by the words in them, in one group or all of the user's. Notes are searched in full. get_task and get_note have the whole of what was found. Leaves out courses the user doesn't take."
             }
             Self::CreateTask => {
                 "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a type that belongs to the category. Refused when a duplicate exists for the subject on that day (same type for assignments, any exam for exams), unless allowDuplicate is set. A written exam is also refused when the same students could then have more of them on that day than the group allows, mostly one, unless allowExamConflict is set."
@@ -218,10 +218,10 @@ impl Tool {
                 "Moves a task into the user's archive, or back into their list. Only the user's own list changes."
             }
             Self::CreateNote => {
-                "Adds a class note to the group for everyone in it, such as what was covered in a lesson. Use list_subjects for the subject and get_day for the lesson. The text is Markdown."
+                "Adds a note to the group for everyone in it: what was covered in a lesson, or anything else worth knowing that isn't a task. Use list_subjects for the subject and get_day for the lesson, if it is about one."
             }
             Self::UpdateNote => {
-                "Changes a note: its title, subject, topic, text or lesson. Only the fields given change; the text is replaced as a whole."
+                "Changes a note: its title, subject, text or lesson. Only the fields given change; the text is replaced as a whole."
             }
             Self::MarkAnnouncementsRead => {
                 "Marks announcements as read for the user. Without ids, every announcement of the group."

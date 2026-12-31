@@ -1,6 +1,12 @@
 export interface SearchField {
   text: string;
   weight: number;
+  /**
+   * A long text, which only what it really holds finds: with room for typos,
+   * nearly every one would match. It comes from `normalizeSearchText`, as
+   * doing that again for every letter typed is what takes the time.
+   */
+  literal?: boolean;
 }
 
 const EXACT = 1;
@@ -11,13 +17,14 @@ const FUZZY_MAX = 0.4;
 /** A multi-word query matched word by word ranks below the same words as one phrase. */
 const TOKEN_PENALTY = 0.9;
 
-function normalizeSearchText(text: string): string {
+export function normalizeSearchText(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
-function isWordStart(text: string, index: number): boolean {
-  return index === 0 || !/[\p{L}\p{N}]/u.test(text[index - 1] ?? '');
-}
+const isLetter = (character: string | undefined) =>
+  /[\p{L}\p{N}]/u.test(character ?? '');
+
+const isWordStart = (text: string, index: number) => !isLetter(text[index - 1]);
 
 /** Below this share of matched characters in its span, a fuzzy match is noise. */
 const MIN_FUZZY_COMPACTNESS = 0.5;
@@ -125,6 +132,24 @@ function typoScore(haystack: string, needle: string): number {
   return FUZZY_MAX * (1 - edits / needle.length);
 }
 
+/** Fewer letters stand somewhere in any long text, so they have to be a word. */
+const MIN_LITERAL_LENGTH = 3;
+
+function scoreLiteral(haystack: string, needle: string): number {
+  let best = 0;
+  let index = haystack.indexOf(needle);
+  while (index !== -1) {
+    if (isWordStart(haystack, index)) {
+      const isWord = !isLetter(haystack[index + needle.length]);
+      if (isWord || needle.length >= MIN_LITERAL_LENGTH) return WORD_PREFIX;
+    } else if (needle.length >= MIN_LITERAL_LENGTH) {
+      best = SUBSTRING;
+    }
+    index = haystack.indexOf(needle, index + 1);
+  }
+  return best;
+}
+
 function scoreText(haystack: string, needle: string): number {
   if (haystack === needle) return EXACT;
   if (haystack.startsWith(needle)) return PREFIX;
@@ -143,8 +168,11 @@ function scoreText(haystack: string, needle: string): number {
 
 function bestFieldScore(fields: SearchField[], needle: string): number {
   let best = 0;
-  for (const field of fields) {
-    best = Math.max(best, scoreText(field.text, needle) * field.weight);
+  for (const { text, weight, literal } of fields) {
+    const score = literal
+      ? scoreLiteral(text, needle)
+      : scoreText(text, needle);
+    best = Math.max(best, score * weight);
   }
   return best;
 }
@@ -156,7 +184,7 @@ function searchScore(rawFields: SearchField[], query: string): number {
 
   const fields = rawFields.map((f) => ({
     ...f,
-    text: normalizeSearchText(f.text),
+    text: f.literal ? f.text : normalizeSearchText(f.text),
   }));
   const phraseScore = bestFieldScore(fields, phrase);
 

@@ -1,7 +1,7 @@
 {
   "library": {
     "title": "Notes",
-    "description": "Ce qui a été vu en classe, classé par cours",
+    "description": "Ce qu’il est bon de savoir, classé par cours",
     "own_courses": "Tes cours",
     "other_courses": "Autres cours",
     "all_courses": "Cours"
@@ -22,28 +22,23 @@
       "placeholder": "Fonctions affines"
     },
     "lesson": "Heure de cours",
-    "topic": {
-      "label": "Thème",
-      "placeholder": "Analyse"
-    },
     "content": {
       "label": "Texte",
-      "placeholder": "Ce qui a été vu, formules, exemples"
+      "placeholder": "Ce qui a été vu, ce qui vient ensuite, formules"
     }
-  },
-  "topics": {
-    "label": "Thèmes",
-    "all": "Tous"
   },
   "courses": {
     "all": "Tous les cours"
   },
   "lesson": {
     "none": "Aucune heure de cours",
+    "next": "Prochaine heure de cours, {day}",
     "from": "Heure de cours du {day}"
   },
   "course_notes": {
-    "title": "Notes pour {course}"
+    "title": "Notes pour {course}",
+    "since": "Depuis l’examen du {day}",
+    "empty": "Pas encore de notes."
   },
   "added_by": "Ajoutée par {name}, {date}",
   "empty": {
@@ -86,10 +81,9 @@
     "save": "Impossible d’enregistrer la note.",
     "delete": "Impossible de supprimer la note.",
     "report": "Impossible de signaler la note.",
-    "title_missing": "Entre un titre.",
+    "title_missing": "Entre un titre ou un texte.",
     "title_too_long": "Le titre peut contenir au maximum {max} caractères.",
     "subject_missing": "Sélectionne une matière.",
-    "topic_too_long": "Le thème peut contenir au maximum {max} caractères.",
     "content_too_long": "Le texte peut contenir au maximum {max} caractères.",
     "own_quota_reached": "Tu as déjà ajouté le maximum de {max} fichiers à cette note.",
     "own_quota_exceeded": "Trop de fichiers. Tu peux encore en ajouter {remaining} à cette note, jusqu’à {max}. Rien n’a été importé.",

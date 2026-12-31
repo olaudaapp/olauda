@@ -1,7 +1,7 @@
 {
   "library": {
     "title": "Apuntes",
-    "description": "Lo que se vio en clase, ordenado por curso",
+    "description": "Lo que conviene saber, ordenado por curso",
     "own_courses": "Tus cursos",
     "other_courses": "Otros cursos",
     "all_courses": "Cursos"
@@ -22,28 +22,23 @@
       "placeholder": "Funciones lineales"
     },
     "lesson": "Clase",
-    "topic": {
-      "label": "Tema",
-      "placeholder": "Análisis"
-    },
     "content": {
       "label": "Texto",
-      "placeholder": "Qué se vio, fórmulas, ejemplos"
+      "placeholder": "Qué se vio, qué viene después, fórmulas"
     }
-  },
-  "topics": {
-    "label": "Temas",
-    "all": "Todos"
   },
   "courses": {
     "all": "Todos los cursos"
   },
   "lesson": {
     "none": "Sin clase",
+    "next": "Próxima clase, {day}",
     "from": "Clase del {day}"
   },
   "course_notes": {
-    "title": "Apuntes de {course}"
+    "title": "Apuntes de {course}",
+    "since": "Desde el examen del {day}",
+    "empty": "Aún no hay apuntes."
   },
   "added_by": "Agregado por {name}, {date}",
   "empty": {
@@ -86,10 +81,9 @@
     "save": "No se pudo guardar el apunte.",
     "delete": "No se pudo eliminar el apunte.",
     "report": "No se pudo reportar el apunte.",
-    "title_missing": "Ingresa un título.",
+    "title_missing": "Ingresa un título o un texto.",
     "title_too_long": "El título puede tener como máximo {max} caracteres.",
     "subject_missing": "Selecciona una materia.",
-    "topic_too_long": "El tema puede tener como máximo {max} caracteres.",
     "content_too_long": "El texto puede tener como máximo {max} caracteres.",
     "own_quota_reached": "Ya agregaste el máximo de {max} archivos a este apunte.",
     "own_quota_exceeded": "Demasiados archivos. Puedes agregar {remaining} más a este apunte, hasta un máximo de {max}. No se subió nada.",

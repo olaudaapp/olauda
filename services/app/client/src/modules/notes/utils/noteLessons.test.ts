@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import type { AbWeeks, Lesson, Substitution } from '@/modules/schedule/types';
+import type {
+  AbWeeks,
+  Holiday,
+  Lesson,
+  Substitution,
+} from '@/modules/schedule/types';
 import { scheduleOfGroup } from '@/modules/schedule/utils/timetables';
 import {
   currentOccurrence,
   isSameLesson,
-  latestStartedOccurrence,
+  lessonWeekKey,
+  lessonWeekKeyOfNote,
+  nextOccurrence,
   recentOccurrences,
   type OccurrenceSchedule,
 } from './noteLessons';
@@ -36,6 +43,7 @@ const schedule = (
   lessons: Lesson[],
   changes: Substitution[] = [],
   abWeeks: AbWeeks | null = null,
+  holidays: Holiday[] = [],
 ): OccurrenceSchedule => ({
   ...scheduleOfGroup(null),
   timetables: scheduleOfGroup(null).timetables.map((timetable) => ({
@@ -46,6 +54,19 @@ const schedule = (
   abWeeks,
   substitutionsOfWeek: (weekStart) =>
     changes.filter((sub) => sub.weekStart === weekStart),
+  holidays,
+});
+
+const math = { subjectId: 'math', courseId: null };
+const named = (occurrence: { lessonId: string; date: string } | null) =>
+  occurrence && `${occurrence.lessonId} ${occurrence.date}`;
+
+const holiday = (startDate: string, endDate = startDate): Holiday => ({
+  name: { de: '', en: '', es: '', fr: '', tr: '' },
+  startDate,
+  endDate,
+  kind: 'school',
+  addedByGroup: false,
 });
 
 // Wednesday, 25 November 2026, 10:00. The default day starts at 8:00 with
@@ -53,9 +74,9 @@ const schedule = (
 const NOW = new Date(2026, 10, 25, 10, 0);
 
 describe('recentOccurrences', () => {
-  it('lists the subject’s lessons up to today, the latest first', () => {
+  it('lists the subject’s lessons that have started, the latest first', () => {
     const monday = lesson({ id: 'mon', day: 1, slot: 2 });
-    const wednesday = lesson({ id: 'wed', day: 3, slot: 5 });
+    const wednesday = lesson({ id: 'wed', day: 3, slot: 3 });
     const friday = lesson({ id: 'fri', day: 5, slot: 1 });
     const other = lesson({ id: 'en', day: 2, subjectId: 'english' });
 
@@ -73,6 +94,32 @@ describe('recentOccurrences', () => {
       'wed 2026-11-18',
       'mon 2026-11-16',
     ]);
+  });
+
+  it('leaves out today’s lesson until it starts', () => {
+    const monday = lesson({ id: 'mon', day: 1 });
+    const later = lesson({ id: 'later', day: 3, slot: 5 });
+
+    expect(
+      recentOccurrences(schedule([monday, later]), math, NOW, 1).map(named),
+    ).toEqual(['mon 2026-11-23']);
+  });
+
+  it('leaves out days off', () => {
+    const lessons = [
+      lesson({ id: 'mon', day: 1 }),
+      lesson({ id: 'tue', day: 2 }),
+    ];
+    const dayOff = holiday('2026-11-24');
+
+    expect(
+      recentOccurrences(
+        schedule(lessons, [], null, [dayOff]),
+        math,
+        NOW,
+        1,
+      ).map(named),
+    ).toEqual(['mon 2026-11-23']);
   });
 
   it('goes back over the weeks that had the lesson', () => {
@@ -188,46 +235,72 @@ describe('currentOccurrence', () => {
   });
 });
 
-describe('latestStartedOccurrence', () => {
-  const math = { subjectId: 'math', courseId: null };
+describe('nextOccurrence', () => {
   const found = (
     lessons: Lesson[],
-    now = NOW,
     changes: Substitution[] = [],
-  ) => {
-    const occurrence = latestStartedOccurrence(
-      schedule(lessons, changes),
-      math,
-      now,
-      4,
+    holidays: Holiday[] = [],
+  ) =>
+    named(
+      nextOccurrence(schedule(lessons, changes, null, holidays), math, NOW, 15),
     );
-    return occurrence && `${occurrence.lessonId} ${occurrence.date}`;
-  };
 
-  it('takes today’s lesson once it has started', () => {
-    const monday = lesson({ id: 'mon', day: 1 });
-    const wednesday = lesson({ id: 'wed', day: 3, slot: 3 });
-
-    expect(found([monday, wednesday])).toBe('wed 2026-11-25');
-  });
-
-  it('falls back to an earlier day before today’s lesson starts', () => {
-    const monday = lesson({ id: 'mon', day: 1 });
+  it('takes the lesson later today over one on another day', () => {
     const later = lesson({ id: 'later', day: 3, slot: 5 });
+    const thursday = lesson({ id: 'thu', day: 4 });
 
-    expect(found([monday, later])).toBe('mon 2026-11-23');
+    expect(found([thursday, later])).toBe('later 2026-11-25');
   });
 
-  it('reaches back to last week and past cancelled lessons', () => {
+  it('passes over the lesson that is on', () => {
+    const on = lesson({ id: 'on', day: 3, slot: 3 });
+
+    expect(found([on])).toBe('on 2026-12-02');
+  });
+
+  it('passes over cancelled lessons and finds moved ones where they are', () => {
     const thursday = lesson({ id: 'thu', day: 4 });
     const monday = lesson({ id: 'mon', day: 1 });
-    const cancelled = [change({ lessonId: 'mon', cancelled: true })];
+    const changes = [
+      change({ lessonId: 'thu', cancelled: true }),
+      change({ lessonId: 'mon', weekStart: '2026-11-30', day: 2 }),
+    ];
 
-    expect(found([thursday, monday], NOW, cancelled)).toBe('thu 2026-11-19');
+    expect(found([thursday, monday], changes)).toBe('mon 2026-12-01');
+  });
+
+  it('finds the first lesson after the holidays', () => {
+    const friday = lesson({ id: 'fri', day: 5 });
+    const holidays = [holiday('2026-11-26', '2027-02-26')];
+
+    expect(found([friday], [], holidays)).toBe('fri 2027-03-05');
   });
 
   it('finds nothing for a subject without lessons', () => {
     expect(found([lesson({ subjectId: 'english' })])).toBeNull();
+  });
+});
+
+describe('lessonWeekKeyOfNote', () => {
+  const note = { lessonId: 'mon', lessonDate: '2026-11-30' };
+
+  it('still names a lesson that moved within its week', () => {
+    expect(lessonWeekKeyOfNote(note)).toBe(lessonWeekKey('mon', '2026-12-02'));
+    expect(lessonWeekKeyOfNote(note)).toBe(lessonWeekKey('mon', '2026-12-06'));
+  });
+
+  it('tells apart weeks and lessons', () => {
+    expect(lessonWeekKeyOfNote(note)).not.toBe(
+      lessonWeekKey('mon', '2026-11-29'),
+    );
+    expect(lessonWeekKeyOfNote(note)).not.toBe(
+      lessonWeekKey('tue', '2026-11-30'),
+    );
+  });
+
+  it('names none for a note without a lesson, or whose lesson is gone', () => {
+    expect(lessonWeekKeyOfNote({})).toBeNull();
+    expect(lessonWeekKeyOfNote({ lessonDate: '2026-11-30' })).toBeNull();
   });
 });
 

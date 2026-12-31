@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT n.id, n.tenant_id AS group_id, g.name AS group_name, n.title,\n                  COALESCE(s.name, n.custom_subject) AS \"subject!\", c.name AS \"course?\",\n                  n.topic, n.content, n.lesson_date, n.created_at, n.updated_at\n           FROM notes n\n           JOIN groups g ON g.id = n.tenant_id\n           LEFT JOIN subjects s ON s.id = n.subject_id\n           LEFT JOIN courses c ON c.id = n.course_id\n           WHERE n.created_by = $1\n           ORDER BY n.created_at",
+  "query": "SELECT n.id, n.tenant_id AS group_id, g.name AS group_name, n.title,\n                  COALESCE(s.name, n.custom_subject) AS \"subject!\", c.name AS \"course?\",\n                  n.content, n.lesson_date, n.created_at, n.updated_at\n           FROM notes n\n           JOIN groups g ON g.id = n.tenant_id\n           LEFT JOIN subjects s ON s.id = n.subject_id\n           LEFT JOIN courses c ON c.id = n.course_id\n           WHERE n.created_by = $1\n           ORDER BY n.created_at",
   "describe": {
     "columns": [
       {
@@ -66,17 +66,6 @@
       },
       {
         "ordinal": 6,
-        "name": "topic",
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "notes",
-            "name": "topic"
-          }
-        }
-      },
-      {
-        "ordinal": 7,
         "name": "content",
         "type_info": "Text",
         "origin": {
@@ -87,7 +76,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 7,
         "name": "lesson_date",
         "type_info": "Date",
         "origin": {
@@ -98,7 +87,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -109,7 +98,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -132,12 +121,11 @@
       false,
       null,
       false,
-      true,
       false,
       true,
       false,
       false
     ]
   },
-  "hash": "8c7f077f243cc4da018673d9d0ecb29ee5c1a883a7b0333707c1660d4fadd3a1"
+  "hash": "03527c68bb82a8f77b113897848c07a9372286fb5f858b9fd957dd5609180fd5"
 }

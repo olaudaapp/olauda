@@ -7,33 +7,33 @@
         "steps": [
           "Sélectionne :plus:, puis **Nouvelle note**.",
           "Ajoute des photos du tableau ou d’autres [fichiers](files), écris un texte, ou fais les deux.",
-          "Entre un titre et choisis la matière et l’heure de cours d’où vient la note.",
-          "Entre un thème, comme « Analyse », pour garder ensemble les notes d’un même chapitre.",
+          "Entre un titre ou laisse-le vide. La première ligne de ton texte devient alors le titre.",
+          "Choisis la matière et, si la note porte sur une heure de cours, cette heure aussi.",
           "Sélectionne **Créer**."
         ]
       },
-      "Tous ceux qui suivent le cours peuvent lire la note."
+      "Une note peut être tout ce qu’il est bon de savoir sans être une tâche. Tous ceux qui suivent le cours peuvent la lire."
     ]
   },
   {
     "id": "find",
     "title": "Retrouver des notes",
     "blocks": [
-      "Sous **Notes**, chaque cours a sa propre page, avec la dernière heure de cours en premier. Choisis un thème pour ne voir que ses notes. Si tu as manqué un cours, ouvre-le dans l’emploi du temps : ses notes s’y trouvent."
+      "Sous **Notes**, chaque cours a sa propre page, avec la dernière heure de cours en premier. La [recherche](navigation#search) trouve aussi ce qui est écrit dans une note. Si tu as manqué un cours, ouvre-le dans l’emploi du temps : ses notes s’y trouvent."
     ]
   },
   {
     "id": "study",
     "title": "Réviser pour un examen",
     "blocks": [
-      "Dans la semaine qui précède un examen écrit ou un contrôle, **Notes** te signale les notes de ce cours."
+      "Dans la semaine qui précède un examen écrit ou un contrôle, **Notes** te signale les notes de ce cours. La page de chaque examen affiche toutes les notes du cours depuis l’examen précédent."
     ]
   },
   {
     "id": "edit",
     "title": "Modifier ou supprimer une note",
     "blocks": [
-      "Seule la personne qui a écrit une note peut la modifier et y ajouter des fichiers. Les modérateurs peuvent aussi la supprimer."
+      "Seule la personne qui a écrit une note peut la modifier. Les modérateurs peuvent aussi la supprimer. Tous ceux qui peuvent créer des notes peuvent y ajouter des fichiers : ouvre la note et sélectionne :paperclip:."
     ]
   },
   {

@@ -367,7 +367,7 @@ async fn content_of(
         Note,
         r#"SELECT n.id, n.tenant_id AS group_id, g.name AS group_name, n.title,
                   COALESCE(s.name, n.custom_subject) AS "subject!", c.name AS "course?",
-                  n.topic, n.content, n.lesson_date, n.created_at, n.updated_at
+                  n.content, n.lesson_date, n.created_at, n.updated_at
            FROM notes n
            JOIN groups g ON g.id = n.tenant_id
            LEFT JOIN subjects s ON s.id = n.subject_id

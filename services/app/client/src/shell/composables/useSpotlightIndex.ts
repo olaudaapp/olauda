@@ -101,10 +101,7 @@ export function useSpotlightIndex(): void {
     return {
       path: router.resolve(noteRoute(groupId, note.id)).fullPath,
       title: note.title,
-      description: spotlightDescription([
-        ownSubjectDisplay(note, t, te),
-        note.topic,
-      ]),
+      description: spotlightDescription([ownSubjectDisplay(note, t, te)]),
     };
   }
 

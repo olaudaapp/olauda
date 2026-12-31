@@ -48,7 +48,7 @@
           "list_my_courses": "Die Kurse, die du in einer Gruppe belegst.",
           "list_tasks": "Aktuelle oder archivierte Aufgaben, auf Wunsch nach Fach, Datum oder nur offene, und ob du sie abgehakt, angeheftet oder archiviert hast.",
           "get_task": "Eine Aufgabe vollständig, mit ihren Dateien.",
-          "list_notes": "Notizen aus dem Unterricht, die neueste Stunde zuerst, auf Wunsch nach Fach, Kurs oder Thema.",
+          "list_notes": "Notizen, die neueste Stunde zuerst, auf Wunsch nach Fach oder Kurs.",
           "get_note": "Eine Notiz vollständig, mit ihren Dateien.",
           "get_schedule": "Der Stundenplan der Woche und die Änderungen der nächsten Wochen.",
           "get_day": "Einzelne Tage: Stunden mit Änderungen und Ausfällen, Ferien und fällige Aufgaben.",
@@ -62,7 +62,7 @@
           "set_task_pinned": "Heftet eine Aufgabe in deiner Liste an oder löst sie.",
           "set_task_archived": "Archiviert eine Aufgabe in deiner Liste oder holt sie zurück.",
           "create_note": "Legt eine Notiz für die ganze Gruppe an.",
-          "update_note": "Ändert Titel, Fach, Thema, Text oder Stunde einer Notiz.",
+          "update_note": "Ändert Titel, Fach, Text oder Stunde einer Notiz.",
           "mark_announcements_read": "Markiert Ankündigungen für dich als gelesen.",
           "set_my_courses": "Wählt, welche Kurse du belegst.",
           "change_lesson": "Lässt eine Stunde für eine Woche ausfallen, verlegt sie innerhalb der Woche oder ändert ihren Raum für alle, die sie haben, und kann das zurücknehmen. Nur, wenn du Planänderungen verwalten darfst. In Abiturgruppen lassen sich Stunden nicht verlegen."
@@ -213,7 +213,7 @@
       "notes": {
         "title": "Notizen machen und finden",
         "description": "Sammelt Tafelbilder und Zusammenfassungen nach Kurs und findet sie vor der Klausur wieder.",
-        "keywords": "mitschrift tafelbild foto zusammenfassung thema lernen klausur unterricht verpasst krank stunde"
+        "keywords": "mitschrift tafelbild foto zusammenfassung lernen klausur unterricht verpasst krank stunde"
       },
       "files": {
         "title": "Dateien hinzufügen",

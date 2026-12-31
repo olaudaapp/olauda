@@ -9,7 +9,6 @@ export interface NoteFormChoices {
   subject: string;
   /** The course's id, or '' while none is picked. */
   course: string;
-  topic: string;
   /** The lesson select's value, or '' for none. */
   lesson: string;
 }
@@ -28,8 +27,6 @@ export function hasUnsavedNoteChoice(
       { ...current, type: null },
       { ...filledIn, type: null },
       options,
-    ) ||
-    isUnsavedPick(current.topic, filledIn.topic, options.isNew) ||
-    isUnsavedPick(current.lesson, filledIn.lesson, options.isNew)
+    ) || isUnsavedPick(current.lesson, filledIn.lesson, options.isNew)
   );
 }
