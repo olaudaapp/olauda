@@ -14,7 +14,7 @@ const AVATAR_COLORS: readonly string[] = [
 ];
 
 // FNV-1a: cheap, and a single changed character scrambles the whole hash.
-function hashString(value: string): number {
+export function hashString(value: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < value.length; i++) {
     hash ^= value.charCodeAt(i);

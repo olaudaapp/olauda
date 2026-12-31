@@ -4,11 +4,14 @@ import { useI18n } from 'vue-i18n';
 import { Pencil } from '@lucide/vue';
 import { toastError } from '@/api/toastError';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { portraitOf } from '@/common/utils/portraits';
 
 const props = defineProps<{
-  /** Its initial stands in for a picture; the placeholder for both. */
+  /** Its initial stands in for a group's picture; the placeholder for both. */
   name: string;
   picture?: string | null;
+  /** Whose picture it is, for people: a portrait stands in (see BaseAvatar). */
+  personId?: string;
   /** What pressing it does, for screen readers. */
   label: string;
   menuTitle: string;
@@ -34,7 +37,9 @@ const preview = ref<string | null>(null);
 const choices = ref(0);
 const shownPicture = computed(() => preview.value ?? props.picture);
 const shownKey = computed(() =>
-  shownPicture.value ? `picture-${choices.value}` : props.name,
+  shownPicture.value
+    ? `picture-${choices.value}`
+    : (props.personId ?? props.name),
 );
 
 /** Resolves once the browser can show `url`, or never will. */
@@ -65,6 +70,9 @@ async function savePicture(cropped: Blob) {
 
 async function removePicture() {
   busy.value = true;
+  // Loads while the owner is asked, so that it does not fade in empty.
+  const portrait = props.personId && portraitOf(props.personId);
+  if (portrait) void whenLoaded(portrait);
   try {
     await props.remove();
   } finally {
@@ -95,6 +103,7 @@ async function removePicture() {
           :key="shownKey"
           :name="name"
           :picture="shownPicture"
+          :person-id="personId"
           :size="24"
         />
         <span

@@ -5,6 +5,8 @@ defineProps<{
   id: string;
   name: string;
   picture?: string | null;
+  /** A user, whose avatar is a drawn character where a group has its initial. */
+  person?: boolean;
   /** What sets it apart, such as a ban. */
   mark?: { text: string; danger: boolean };
 }>();
@@ -23,6 +25,7 @@ defineSlots<{
       <BaseAvatar
         :name="name"
         :picture="picture"
+        :person-id="person ? id : undefined"
         :size="14"
         aria-hidden="true"
       />

@@ -20,7 +20,7 @@ interface SearchItemDisplay {
    */
   text?: string;
   icon?: Component;
-  avatar?: { name: string; picture?: string | null };
+  avatar?: { name: string; picture?: string | null; personId?: string };
   kind: SearchItemKind;
   shortcut?: string[];
   checked?: boolean;

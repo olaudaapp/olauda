@@ -49,7 +49,12 @@ function bannedOnLabel(bannedAt: string): string {
       >
         <!-- Without the picture, names fit on a phone. -->
         <template v-if="!isMobile" #icon>
-          <BaseAvatar :name="user.name" :picture="user.avatarUrl" :size="10" />
+          <BaseAvatar
+            :name="user.name"
+            :picture="user.avatarUrl"
+            :person-id="user.userId"
+            :size="10"
+          />
         </template>
         <template #label>
           <span class="block max-md:truncate">{{ user.name }}</span>

@@ -229,7 +229,11 @@ export function useContentSearchItems(
       parent: t('groups.members.title'),
       description: t(ROLE_LABELS[member.role]),
       kind: 'link',
-      avatar: { name: member.name, picture: member.avatarUrl },
+      avatar: {
+        name: member.name,
+        picture: member.avatarUrl,
+        personId: member.userId,
+      },
       run: () => router.push(groupMemberRoute(groupId.value, member.userId)),
       searchOnly: true,
       groupId: groupId.value,

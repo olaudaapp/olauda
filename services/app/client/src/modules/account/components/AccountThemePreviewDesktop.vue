@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { CalendarDays, Home, ListTodo, NotebookText } from '@lucide/vue';
-import { getAvatarData } from '@/common/utils/avatarColor';
+import { portraitOf } from '@/common/utils/portraits';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import type { ThemePreviewPalette } from '@/modules/account/utils/themePreviewPalettes';
 import AccountThemePreviewDays from './AccountThemePreviewDays.vue';
@@ -14,9 +14,6 @@ defineProps<{ palette: ThemePreviewPalette }>();
 const { t } = useI18n();
 const { user } = storeToRefs(useUserStore());
 
-const generatedAvatar = computed(() =>
-  getAvatarData(user.value?.username || user.value?.email || ''),
-);
 const pictureClipId = useId();
 
 const TABS = [Home, ListTodo, CalendarDays, NotebookText];
@@ -47,12 +44,12 @@ const ICON_SIZE = 9.5;
     :class="palette.ink"
   />
 
-  <template v-if="user?.avatarUrl">
+  <template v-if="user">
     <clipPath :id="pictureClipId">
       <circle cx="16" cy="96" r="6.5" />
     </clipPath>
     <image
-      :href="user.avatarUrl"
+      :href="user.avatarUrl || portraitOf(user.id)"
       x="9.5"
       y="89.5"
       width="13"
@@ -60,18 +57,6 @@ const ICON_SIZE = 9.5;
       preserveAspectRatio="xMidYMid slice"
       :clip-path="`url(#${pictureClipId})`"
     />
-  </template>
-  <template v-else>
-    <circle cx="16" cy="96" r="6.5" :fill="generatedAvatar.background" />
-    <text
-      x="16"
-      y="98.9"
-      font-size="8"
-      text-anchor="middle"
-      class="fill-current font-bold text-white"
-    >
-      {{ generatedAvatar.letter }}
-    </text>
   </template>
 
   <AccountThemePreviewDays

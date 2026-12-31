@@ -29,6 +29,7 @@ async function confirmDeletePicture() {
     v-if="user"
     :name="user.username"
     :picture="user.avatarUrl"
+    :person-id="user.id"
     :name-label="t('account.profile.name.label')"
     :name-placeholder="t('account.profile.name.placeholder')"
     :name-max-length="USER_NAME_MAX_LENGTH"

@@ -78,6 +78,7 @@ function confirmRemove(ban: boolean) {
         <BaseAvatar
           :name="member.name"
           :picture="member.avatarUrl"
+          :person-id="member.userId"
           :size="16"
         />
         <div class="flex flex-col gap-1 min-w-0">

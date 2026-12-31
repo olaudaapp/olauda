@@ -52,6 +52,7 @@ function isDeleting({ inviteIds }: InviteCreator): boolean {
         <BaseAvatar
           :name="creator.name ?? t('common.unknown')"
           :picture="creator.picture"
+          :person-id="creator.userId ?? undefined"
           :size="10"
         />
         <div class="min-w-0 flex-1">

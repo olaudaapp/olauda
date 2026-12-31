@@ -8,6 +8,8 @@ const props = withDefaults(
   defineProps<{
     name: string;
     picture?: string | null;
+    /** Whose profile it is, for people (see BaseAvatar). */
+    personId?: string;
     editable?: boolean;
     nameLabel: string;
     namePlaceholder: string;
@@ -94,12 +96,19 @@ async function save() {
         v-if="editable"
         :name="name"
         :picture="picture"
+        :person-id="personId"
         :label="changePictureLabel"
         :menu-title="pictureLabel"
         :save="savePicture"
         :remove="removePicture"
       />
-      <BaseAvatar v-else :name="name" :picture="picture" :size="24" />
+      <BaseAvatar
+        v-else
+        :name="name"
+        :picture="picture"
+        :person-id="personId"
+        :size="24"
+      />
     </div>
 
     <!-- The input covers the title where it stands. The actions get a column of

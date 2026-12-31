@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { getAvatarData } from '@/common/utils/avatarColor';
+import { portraitOf } from '@/common/utils/portraits';
 
 const { t } = useI18n();
 
@@ -9,11 +10,20 @@ const props = withDefaults(
   defineProps<{
     name?: string;
     picture?: string | null;
+    /**
+     * Whose it is, for people: without a picture they get a drawn character,
+     * where a group shows its initial.
+     */
+    personId?: string;
     size?: number;
   }>(),
   {
     size: 8,
   },
+);
+
+const shownPicture = computed(
+  () => props.picture || (props.personId && portraitOf(props.personId)),
 );
 
 const generated = computed(() => getAvatarData(props.name ?? ''));
@@ -38,8 +48,8 @@ const generatedStyle = computed(() => ({
     :style="avatarStyle"
   >
     <img
-      v-if="picture"
-      :src="picture"
+      v-if="shownPicture"
+      :src="shownPicture"
       :alt="t('common.profile_picture')"
       class="size-full object-cover rounded-full"
     />

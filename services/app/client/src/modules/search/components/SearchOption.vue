@@ -29,6 +29,7 @@ defineProps<{
         v-if="item.avatar"
         :name="item.avatar.name"
         :picture="item.avatar.picture"
+        :person-id="item.avatar.personId"
         :size="8"
       />
       <component :is="item.icon" v-else :size="20" />

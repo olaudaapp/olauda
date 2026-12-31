@@ -107,6 +107,7 @@ watchEffect(() => {
       :id="shown.id"
       :name="shown.username"
       :picture="shown.avatarUrl"
+      person
       :mark="mark"
     >
       <a :href="`mailto:${shown.email}`" class="hover:underline">{{

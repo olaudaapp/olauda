@@ -127,6 +127,7 @@ const groupId = useGroupPageId();
             <BaseAvatar
               :name="member.name"
               :picture="member.avatarUrl"
+              :person-id="member.userId"
               :size="10"
             />
           </template>
