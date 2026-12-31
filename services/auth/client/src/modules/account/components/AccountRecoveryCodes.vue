@@ -74,7 +74,7 @@ function downloadCodes() {
     </p>
 
     <ul
-      class="grid grid-cols-2 gap-x-6 gap-y-2 p-4 m-0 list-none bg-surface border border-ghost-border rounded-lg shadow-input"
+      class="grid grid-cols-2 gap-x-6 gap-y-2 p-4 m-0 list-none bg-ghost-hover rounded-lg"
       :aria-label="t('account.recovery_codes.title')"
     >
       <li

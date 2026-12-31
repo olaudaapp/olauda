@@ -127,7 +127,7 @@ async function copySecret() {
       <a
         v-if="setup.otpauthUrl"
         :href="setup.otpauthUrl"
-        class="inline-flex items-center justify-center gap-2 w-full rounded-full px-4 py-2.5 text-sm font-medium bg-surface border border-ghost-border shadow-input text-on-ghost no-underline hover:bg-surface-highlight transition-colors"
+        class="inline-flex items-center justify-center gap-2 w-full rounded-full px-4 py-2.5 text-sm font-medium relative bg-ghost-hover hover-overlay text-on-ghost no-underline"
       >
         <ExternalLink :size="16" aria-hidden="true" />
         {{ t('account.actions.open_authenticator') }}
@@ -137,9 +137,7 @@ async function copySecret() {
         <p class="text-sm text-on-ghost-muted m-0!">
           {{ t('account.two_factor.manual') }}
         </p>
-        <div
-          class="flex items-center gap-2 p-1 bg-surface border border-ghost-border shadow-input rounded-lg"
-        >
+        <div class="flex items-center gap-2 p-1 bg-ghost-hover rounded-lg">
           <code
             class="font-mono text-sm text-on-ghost tracking-[4px] pl-2 py-1.5"
             >{{ formattedSecret }}</code
