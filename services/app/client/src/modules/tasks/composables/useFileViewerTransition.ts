@@ -5,20 +5,22 @@ import {
   GLIDE_EASING,
   prefersReducedMotion,
 } from '@/common/utils/motion';
+import { backdropDimAt } from '@/common/utils/backdrop';
+import {
+  dimKeyframes,
+  drawnDim,
+  drawnDimKeyframe,
+} from '@/common/utils/viewerBackdrop';
+import { animateControls } from '@/common/utils/viewerControls';
 import {
   closeKeyframes,
-  colorAlpha,
-  DIM_ALPHA,
-  dimAt,
-  dimKeyframes,
   frameState,
   openKeyframes,
   thumbCloseKeyframes,
   tileShape,
+  VIEWER_BACKDROP,
 } from '@/modules/tasks/utils/fileViewerMotion';
-import { animateControls } from '@/modules/tasks/utils/fileViewerControls';
 import type { FileViewerControls } from './useFileViewerControls';
-import { clamp } from '@/common/utils/clamp';
 
 // Both directions decelerate into their end state on the same curve, so the
 // viewer settles onto the tile the way it grew out of it. The close is a touch
@@ -145,11 +147,9 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     if (!animation || animation.playState === 'finished') return null;
 
     openDimAnimation = null;
-    const alpha = backdrop
-      ? colorAlpha(getComputedStyle(backdrop).backgroundColor)
-      : DIM_ALPHA;
+    const dim = backdrop ? drawnDim(backdrop, VIEWER_BACKDROP) : 1;
     animation.cancel();
-    return clamp(alpha / DIM_ALPHA, 0, 1);
+    return dim;
   }
 
   // Starts synchronously on insert so the Web Animations run before the first
@@ -168,7 +168,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
       const controlsEl = backdrop.querySelector<HTMLElement>(
         '[data-viewer-controls]',
       );
-      openDimAnimation = backdrop.animate(dimKeyframes(), {
+      openDimAnimation = backdrop.animate(dimKeyframes(VIEWER_BACKDROP), {
         duration: FADE_DURATION,
         easing: 'ease-out',
       });
@@ -201,7 +201,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
       tileShape(tile),
       parts.frame.getBoundingClientRect(),
     );
-    openDimAnimation = backdrop.animate(dimKeyframes(), timing);
+    openDimAnimation = backdrop.animate(dimKeyframes(VIEWER_BACKDROP), timing);
     const animations = [
       openDimAnimation,
       parts.frame.animate(keyframes.frame, timing),
@@ -274,17 +274,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     // Everything is picked up from where it is drawn right now, before the
     // animations that put it there are taken off. The open may still be
     // running, or a swipe may have faded the dim and moved the stage.
-    const backdropStyle = getComputedStyle(backdrop);
-    const rawBlur =
-      backdropStyle.backdropFilter ||
-      backdropStyle.getPropertyValue('-webkit-backdrop-filter') ||
-      'blur(0px)';
-    const blurFrom = rawBlur === 'none' ? 'blur(0px)' : rawBlur;
-    const dimFrom: Keyframe = {
-      backgroundColor: backdropStyle.backgroundColor,
-      backdropFilter: blurFrom,
-      webkitBackdropFilter: blurFrom,
-    };
+    const dimFrom = drawnDimKeyframe(backdrop);
     const controlsEl = backdrop.querySelector<HTMLElement>(
       '[data-viewer-controls]',
     );
@@ -299,7 +289,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
 
       const animations = [
         ...controlsLeaving,
-        backdrop.animate([dimFrom, dimAt(0)], {
+        backdrop.animate([dimFrom, backdropDimAt(0, VIEWER_BACKDROP)], {
           duration: FADE_DURATION,
           easing: 'ease-out',
           fill: 'forwards',
@@ -363,7 +353,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     );
     const animations = [
       ...controlsLeaving,
-      backdrop.animate([dimFrom, dimAt(0)], timing),
+      backdrop.animate([dimFrom, backdropDimAt(0, VIEWER_BACKDROP)], timing),
       parts.frame.animate(keyframes.frame, timing),
       parts.inner.animate(keyframes.inner, timing),
     ];

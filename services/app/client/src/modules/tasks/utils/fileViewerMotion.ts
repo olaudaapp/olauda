@@ -1,9 +1,5 @@
-import {
-  BACKDROP_SHADE_ALPHA,
-  backdropDimAt,
-  type BackdropSpec,
-} from '@/common/utils/backdrop';
 import { drawnMatrix } from '@/common/utils/gesture';
+import type { ViewerBackdrop } from '@/common/utils/viewerBackdrop';
 
 // A slide that is not thrown decelerates on the same curve and over the same
 // time as the open, so the two movements of the viewer read as one material.
@@ -11,17 +7,16 @@ export const SLIDE_DURATION = 420;
 // A drag released short of the threshold falls back, which is a smaller
 // movement than a page turn and so a shorter one.
 export const SNAP_DURATION = 300;
-// How much longer than a transition the timer that takes it off waits, so it
-// never cuts the last frame short.
-export const TRANSITION_SLACK_MS = 40;
 
 // The task grid's rounded-sm, for a tile whose corners cannot be read. The
 // viewer frame is rounded-xl.
 const THUMB_RADIUS = 4;
 export const FRAME_RADIUS = 16;
 // As TaskFileViewer sets its BaseBackdrop.
-export const VIEWER_BACKDROP: BackdropSpec = { blurSize: 'md', tint: 'shade' };
-export const DIM_ALPHA = BACKDROP_SHADE_ALPHA;
+export const VIEWER_BACKDROP: ViewerBackdrop = {
+  blurSize: 'md',
+  tint: 'shade',
+};
 // Steps used to sample the counter scale of the image inside the frame.
 const ZOOM_SAMPLES = 24;
 // Where the thumbnail hands over to the image, in animation progress. Early,
@@ -168,27 +163,6 @@ export function thumbCloseKeyframes(from: number): Keyframe[] {
     { offset: CLOSE_HANDOVER, opacity: 1 },
     { offset: 1, opacity: 1 },
   ];
-}
-
-// The dim at a given strength, 1 being the backdrop at rest. Only the colour
-// and the blur are touched: the element's own opacity would take the picture
-// down with it, since the picture sits inside the backdrop.
-export function dimAt(strength: number) {
-  return backdropDimAt(strength, VIEWER_BACKDROP);
-}
-
-export function dimKeyframes(): Keyframe[] {
-  return [dimAt(0), dimAt(1)];
-}
-
-// The alpha of a computed colour: `rgba(r, g, b, a)`, `rgb(r g b / a)` or a
-// plain `rgb(...)`, which is opaque.
-export function colorAlpha(color: string) {
-  if (!color || color === 'transparent') return 0;
-  const numbers = color.match(/-?[\d.]+(e-?\d+)?%?/g) ?? [];
-  if (numbers.length < 4) return 1;
-  const alpha = numbers[3]!;
-  return alpha.endsWith('%') ? parseFloat(alpha) / 100 : parseFloat(alpha);
 }
 
 // Read off the screen rather than from the animation, so a close that cuts

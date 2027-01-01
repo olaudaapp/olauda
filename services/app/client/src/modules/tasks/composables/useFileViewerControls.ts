@@ -1,6 +1,6 @@
 import { onScopeDispose, ref } from 'vue';
 import { allFinished } from '@/common/utils/motion';
-import { animateControls } from '@/modules/tasks/utils/fileViewerControls';
+import { animateControls } from '@/common/utils/viewerControls';
 
 const IDLE_HIDE_MS = 2000;
 

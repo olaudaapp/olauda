@@ -11,8 +11,8 @@ import { glideDuration } from '@/common/utils/motion';
 import { SLIDE_DURATION } from '@/modules/tasks/utils/fileViewerMotion';
 import {
   FLICK_MIN_DISTANCE,
-  type FileViewerDismiss,
-} from './useFileViewerDismiss';
+  type ViewerDismiss,
+} from '@/common/composables/useViewerDismiss';
 import type { FileViewerControls } from './useFileViewerControls';
 import type { FileViewerTrack } from './useFileViewerTrack';
 import type { FileViewerZoom } from './useFileViewerZoom';
@@ -37,7 +37,7 @@ interface ViewerGestureOptions {
   viewport: { width: Readonly<Ref<number>>; height: Readonly<Ref<number>> };
   track: FileViewerTrack;
   zoom: FileViewerZoom;
-  dismiss: FileViewerDismiss;
+  dismiss: ViewerDismiss;
   controls: FileViewerControls;
   /** Whether the current image can be pinched; documents handle their own. */
   canZoom: () => boolean;

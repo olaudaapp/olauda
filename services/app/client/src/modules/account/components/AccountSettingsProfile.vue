@@ -28,17 +28,22 @@ async function confirmDeletePicture() {
   <BaseProfileHeader
     v-if="user"
     :name="user.username"
-    :picture="user.avatarUrl"
-    :person-id="user.id"
     :name-label="t('account.profile.name.label')"
     :name-placeholder="t('account.profile.name.placeholder')"
     :name-max-length="USER_NAME_MAX_LENGTH"
-    :picture-label="t('common.profile_picture')"
-    :change-picture-label="t('account.actions.change_picture')"
     :save-name="saveName"
-    :save-picture="savePicture"
-    :remove-picture="confirmDeletePicture"
   >
+    <template #picture>
+      <BaseAvatarEditor
+        :name="user.username"
+        :picture="user.avatarUrl"
+        :person-id="user.id"
+        :label="t('account.actions.change_picture')"
+        :save="savePicture"
+        :remove="confirmDeletePicture"
+      />
+    </template>
+
     <p class="truncate">{{ user.email }}</p>
   </BaseProfileHeader>
 </template>

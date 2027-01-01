@@ -1,9 +1,11 @@
 {
   "actions": {
     "add": "Ekle",
+    "add_photo": "Fotoğraf ekle",
     "allow": "İzin ver",
     "back": "Geri",
     "cancel": "İptal",
+    "change_photo": "Fotoğrafı değiştir",
     "clear": "Temizle",
     "close": "Kapat",
     "confirm": "Onayla",
@@ -11,6 +13,7 @@
     "copy_link": "Bağlantıyı kopyala",
     "create": "Oluştur",
     "delete": "Sil",
+    "delete_photo": "Fotoğrafı sil",
     "delete_picture": "Resmi sil",
     "discard": "Vazgeç",
     "done": "Bitti",

@@ -1,9 +1,11 @@
 {
   "actions": {
     "add": "Agregar",
+    "add_photo": "Añadir foto",
     "allow": "Permitir",
     "back": "Atrás",
     "cancel": "Cancelar",
+    "change_photo": "Cambiar foto",
     "clear": "Limpiar",
     "close": "Cerrar",
     "confirm": "Confirmar",
@@ -11,6 +13,7 @@
     "copy_link": "Copiar enlace",
     "create": "Crear",
     "delete": "Eliminar",
+    "delete_photo": "Eliminar foto",
     "delete_picture": "Eliminar imagen",
     "discard": "Descartar",
     "done": "Listo",

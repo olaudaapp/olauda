@@ -7,22 +7,22 @@ import { useIsMobileViewport } from '@/common/composables/useViewport';
 const props = withDefaults(
   defineProps<{
     name: string;
-    picture?: string | null;
-    /** Whose profile it is, for people (see BaseAvatar). */
-    personId?: string;
     editable?: boolean;
     nameLabel: string;
     namePlaceholder: string;
     nameMaxLength: number;
-    pictureLabel: string;
-    changePictureLabel: string;
     /** Whether the name was saved; a failure is the owner's to report. */
     saveName: (name: string) => Promise<boolean>;
-    savePicture: (image: Blob) => Promise<void>;
-    removePicture: () => Promise<void> | void;
   }>(),
-  { picture: null, editable: true },
+  { editable: true },
 );
+
+defineSlots<{
+  /** What the name belongs to, such as an email address. */
+  default?(): unknown;
+  /** An avatar of size 24. */
+  picture(): unknown;
+}>();
 
 const { t } = useI18n();
 
@@ -77,8 +77,7 @@ async function save() {
 }
 </script>
 
-<!-- A picture with a name beside it, both changed right where they stand. What
-     the name belongs to, such as an email address, goes below it. -->
+<!-- A picture with a name beside it, which is changed right where it stands. -->
 <template>
   <div class="flex items-center">
     <!-- On phones the picture makes way for the name while it is edited: width
@@ -92,23 +91,7 @@ async function save() {
       }"
       :inert="pictureMadeWay"
     >
-      <BaseAvatarPicker
-        v-if="editable"
-        :name="name"
-        :picture="picture"
-        :person-id="personId"
-        :label="changePictureLabel"
-        :menu-title="pictureLabel"
-        :save="savePicture"
-        :remove="removePicture"
-      />
-      <BaseAvatar
-        v-else
-        :name="name"
-        :picture="picture"
-        :person-id="personId"
-        :size="24"
-      />
+      <slot name="picture"></slot>
     </div>
 
     <!-- The input covers the title where it stands. The actions get a column of

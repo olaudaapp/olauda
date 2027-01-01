@@ -7,6 +7,8 @@ defineProps<{
   open: boolean;
   /** Stays given while the dialog closes, which still shows it. */
   picture: LoadedPicture | null;
+  /** Opens it above a fullscreen overlay; see BaseModal. */
+  elevated?: boolean;
 }>();
 
 const emit = defineEmits<{ cancel: []; confirm: [image: Blob] }>();
@@ -35,6 +37,7 @@ async function confirm() {
     :open="open"
     :submit="confirm"
     :error="errorText"
+    :elevated="elevated"
     narrow
     @cancel="emit('cancel')"
   >

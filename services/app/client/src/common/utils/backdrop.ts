@@ -9,14 +9,17 @@ const BACKDROP_BLUR_PX = {
   lg: 16,
 } as const;
 
-export const BACKDROP_SHADE_ALPHA = 0.4;
+/** How opaque each is at rest, where the numbers say so. */
+export const BACKDROP_ALPHA = { shade: 0.4, frost: 0.6 } as const;
 
 const BACKDROP_COLOR = {
   // How deep it is depends on the theme, which only the CSS knows.
   depth: (strength: number) =>
     `color-mix(in srgb, var(--color-depth) ${strength * 100}%, transparent)`,
   shade: (strength: number) =>
-    `rgba(0, 0, 0, ${BACKDROP_SHADE_ALPHA * strength})`,
+    `rgba(0, 0, 0, ${BACKDROP_ALPHA.shade * strength})`,
+  frost: (strength: number) =>
+    `color-mix(in srgb, var(--color-canvas) ${BACKDROP_ALPHA.frost * strength * 100}%, transparent)`,
 };
 
 export interface BackdropSpec {

@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, shallowRef } from 'vue';
+import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Camera, Trash2, Upload } from '@lucide/vue';
-import { useToast } from '@/common/composables/useToast';
-import { loadPicture, type LoadedPicture } from '@/common/utils/cropPicture';
+import type BaseAvatarInput from './BaseAvatarInput.vue';
 
 // The classes place the menu at the picture it belongs to.
 defineOptions({ inheritAttrs: false });
@@ -23,55 +22,25 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const toast = useToast();
 
-const fileInputRef = ref<HTMLInputElement | null>(null);
-const cameraInputRef = ref<HTMLInputElement | null>(null);
-const chosen = shallowRef<LoadedPicture | null>(null);
-const cropping = ref(false);
+const input = useTemplateRef<InstanceType<typeof BaseAvatarInput>>('input');
 
-function openPicker(input: HTMLInputElement | null) {
+function upload() {
   emit('close');
-  input?.click();
+  input.value?.upload();
+}
+
+function takePhoto() {
+  emit('close');
+  input.value?.takePhoto();
 }
 
 function remove() {
   emit('close');
   emit('remove');
 }
-
-/** Kept until the next one, since the dialog still shows it while it closes. */
-function forgetChosen() {
-  if (chosen.value) URL.revokeObjectURL(chosen.value.url);
-  chosen.value = null;
-}
-onBeforeUnmount(forgetChosen);
-
-async function onFileSelected(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  // Or choosing the same file again would change nothing.
-  input.value = '';
-  if (!file) return;
-
-  try {
-    const picture = await loadPicture(file);
-    forgetChosen();
-    chosen.value = picture;
-    cropping.value = true;
-  } catch {
-    toast.error(t('common.errors.open_picture'));
-  }
-}
-
-function onCropped(image: Blob) {
-  cropping.value = false;
-  emit('choose', image);
-}
 </script>
 
-<!-- An avatar's menu, with everything that turns a chosen photo into a picture
-     for it: the file pickers and the crop dialog. -->
 <template>
   <BaseMenu
     v-bind="$attrs"
@@ -80,19 +49,11 @@ function onCropped(image: Blob) {
     @close="emit('close')"
     @click.stop
   >
-    <BaseMenuButton
-      :icon="Upload"
-      :disabled="disabled"
-      @click="openPicker(fileInputRef)"
-    >
+    <BaseMenuButton :icon="Upload" :disabled="disabled" @click="upload">
       {{ t('common.actions.upload_picture') }}
     </BaseMenuButton>
 
-    <BaseMenuButton
-      :icon="Camera"
-      :disabled="disabled"
-      @click="openPicker(cameraInputRef)"
-    >
+    <BaseMenuButton :icon="Camera" :disabled="disabled" @click="takePhoto">
       {{ t('common.actions.take_photo') }}
     </BaseMenuButton>
 
@@ -109,27 +70,5 @@ function onCropped(image: Blob) {
     </BaseMenuButton>
   </BaseMenu>
 
-  <input
-    ref="fileInputRef"
-    type="file"
-    accept="image/*"
-    class="hidden"
-    @change="onFileSelected"
-  />
-
-  <input
-    ref="cameraInputRef"
-    type="file"
-    accept="image/*"
-    capture="user"
-    class="hidden"
-    @change="onFileSelected"
-  />
-
-  <BaseCropModal
-    :open="cropping"
-    :picture="chosen"
-    @cancel="cropping = false"
-    @confirm="onCropped"
-  />
+  <BaseAvatarInput ref="input" @choose="emit('choose', $event)" />
 </template>

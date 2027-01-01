@@ -8,11 +8,14 @@ import {
   type Ref,
 } from 'vue';
 import { drawnMatrix, EDGE_RESISTANCE } from '@/common/utils/gesture';
-import { GLIDE_EASING, prefersReducedMotion } from '@/common/utils/motion';
+import {
+  GLIDE_EASING,
+  prefersReducedMotion,
+  TRANSITION_SLACK_MS,
+} from '@/common/utils/motion';
 import {
   SLIDE_DURATION,
   SNAP_DURATION,
-  TRANSITION_SLACK_MS,
 } from '@/modules/tasks/utils/fileViewerMotion';
 
 // The gap between two images on the slide track, on top of the padding each of

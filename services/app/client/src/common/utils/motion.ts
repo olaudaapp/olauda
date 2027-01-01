@@ -12,6 +12,12 @@ export const allFinished = (animations: readonly Animation[]) =>
   Promise.allSettled(animations.map(({ finished }) => finished));
 
 /**
+ * How much longer than a transition the timer that takes it off waits, in ms,
+ * so it never cuts the last frame short.
+ */
+export const TRANSITION_SLACK_MS = 40;
+
+/**
  * Decelerates hard from a fast start, the way an iOS sheet glides into place.
  * Shared by slides and page turns so they all move as one material.
  */

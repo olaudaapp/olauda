@@ -1,10 +1,13 @@
 import { onScopeDispose, ref, watch, type Ref } from 'vue';
 import { drawnMatrix, findTouch, rubberBand } from '@/common/utils/gesture';
-import { GLIDE_EASING, prefersReducedMotion } from '@/common/utils/motion';
+import {
+  GLIDE_EASING,
+  prefersReducedMotion,
+  TRANSITION_SLACK_MS,
+} from '@/common/utils/motion';
 import {
   FRAME_RADIUS,
   SNAP_DURATION,
-  TRANSITION_SLACK_MS,
 } from '@/modules/tasks/utils/fileViewerMotion';
 import { clamp } from '@/common/utils/clamp';
 

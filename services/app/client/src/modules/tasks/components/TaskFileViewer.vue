@@ -9,6 +9,7 @@ import {
 } from 'vue';
 import { useWindowSize } from '@vueuse/core';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
+import { useViewerDismiss } from '@/common/composables/useViewerDismiss';
 import { useI18n } from 'vue-i18n';
 import { X, Ellipsis, ChevronLeft, ChevronRight, Share } from '@lucide/vue';
 import type { StoredFile } from '@/api/files';
@@ -17,10 +18,10 @@ import TaskFileDownload from '@/modules/tasks/components/TaskFileDownload.vue';
 import TaskFileThumbnail from '@/modules/tasks/components/TaskFileThumbnail.vue';
 import TaskFileViewerPdf from '@/modules/tasks/components/TaskFileViewerPdf.vue';
 import type { TaskFile } from '@/modules/tasks/types';
+import { VIEWER_BACKDROP } from '@/modules/tasks/utils/fileViewerMotion';
 import { isZoomable, readablePdf } from '@/modules/tasks/utils/taskFiles';
 import { useNativeFile } from '@/modules/tasks/composables/useNativeFile';
 import { useFileViewerControls } from '@/modules/tasks/composables/useFileViewerControls';
-import { useFileViewerDismiss } from '@/modules/tasks/composables/useFileViewerDismiss';
 import { useFileViewerGestures } from '@/modules/tasks/composables/useFileViewerGestures';
 import { useFileViewerTrack } from '@/modules/tasks/composables/useFileViewerTrack';
 import { useFileViewerTransition } from '@/modules/tasks/composables/useFileViewerTransition';
@@ -65,7 +66,11 @@ function focusOverlay() {
 
 const controls = useFileViewerControls();
 const zoom = useFileViewerZoom({ currentIndex, viewport, root: backdropEl });
-const dismiss = useFileViewerDismiss({ viewport, backdrop: backdropEl });
+const dismiss = useViewerDismiss({
+  viewport,
+  backdrop: backdropEl,
+  spec: VIEWER_BACKDROP,
+});
 const track = useFileViewerTrack({
   currentIndex,
   count: () => props.files.length,

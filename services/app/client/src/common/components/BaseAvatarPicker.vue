@@ -1,17 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { computed, ref } from 'vue';
 import { Pencil } from '@lucide/vue';
-import { toastError } from '@/api/toastError';
+import { useAvatarChange } from '@/common/composables/useAvatarChange';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
-import { portraitOf } from '@/common/utils/portraits';
 
 const props = defineProps<{
-  /** Its initial stands in for a group's picture; the placeholder for both. */
+  /** Its initial stands in for the picture; the placeholder for both. */
   name: string;
   picture?: string | null;
-  /** Whose picture it is, for people: a portrait stands in (see BaseAvatar). */
-  personId?: string;
   /** What pressing it does, for screen readers. */
   label: string;
   menuTitle: string;
@@ -21,64 +17,18 @@ const props = defineProps<{
   remove: () => Promise<void> | void;
 }>();
 
-const { t } = useI18n();
-
 const isMenuOpen = ref(false);
 const { handlers: menuTrigger } = useMenuTrigger(isMenuOpen, () => {
   isMenuOpen.value = !isMenuOpen.value;
 });
 
-const busy = ref(false);
-/** The new picture while it uploads, straight from the crop. */
-const preview = ref<string | null>(null);
-
-// Only a newly chosen picture fades in. The saved one takes its preview's place
-// unnoticed.
-const choices = ref(0);
-const shownPicture = computed(() => preview.value ?? props.picture);
-const shownKey = computed(() =>
-  shownPicture.value
-    ? `picture-${choices.value}`
-    : (props.personId ?? props.name),
-);
-
-/** Resolves once the browser can show `url`, or never will. */
-async function whenLoaded(url: string) {
-  const image = new Image();
-  image.src = url;
-  await image.decode().catch(() => undefined);
-}
-
-async function savePicture(cropped: Blob) {
-  busy.value = true;
-  choices.value += 1;
-  const url = URL.createObjectURL(cropped);
-  preview.value = url;
-  try {
-    await props.save(cropped);
-    await nextTick();
-    // The preview stays until what it stands for is there, so nothing blinks.
-    if (props.picture) await whenLoaded(props.picture);
-  } catch (error) {
-    toastError(error, t('common.errors.upload_picture'));
-  } finally {
-    preview.value = null;
-    URL.revokeObjectURL(url);
-    busy.value = false;
-  }
-}
-
-async function removePicture() {
-  busy.value = true;
-  // Loads while the owner is asked, so that it does not fade in empty.
-  const portrait = props.personId && portraitOf(props.personId);
-  if (portrait) void whenLoaded(portrait);
-  try {
-    await props.remove();
-  } finally {
-    busy.value = false;
-  }
-}
+const { busy, shownPicture, pictureKey, savePicture, removePicture } =
+  useAvatarChange({
+    picture: () => props.picture,
+    save: (image) => props.save(image),
+    remove: () => props.remove(),
+  });
+const shownKey = computed(() => pictureKey.value ?? props.name);
 </script>
 
 <template>
@@ -103,7 +53,6 @@ async function removePicture() {
           :key="shownKey"
           :name="name"
           :picture="shownPicture"
-          :person-id="personId"
           :size="24"
         />
         <span

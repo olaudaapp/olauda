@@ -14,13 +14,12 @@ import {
   backdropTransition,
   clearBackdropDim,
 } from '@/common/utils/backdrop';
-import { prefersReducedMotion, SETTLE_EASING } from '@/common/utils/motion';
 import {
-  colorAlpha,
-  DIM_ALPHA,
+  prefersReducedMotion,
+  SETTLE_EASING,
   TRANSITION_SLACK_MS,
-  VIEWER_BACKDROP,
-} from '@/modules/tasks/utils/fileViewerMotion';
+} from '@/common/utils/motion';
+import { drawnDim, type ViewerBackdrop } from '@/common/utils/viewerBackdrop';
 import { clamp } from '@/common/utils/clamp';
 
 // Lower than BaseSheet's numbers on purpose: there is nothing to read
@@ -45,6 +44,8 @@ interface ViewerDismissOptions {
   viewport: { width: Readonly<Ref<number>>; height: Readonly<Ref<number>> };
   /** The backdrop element whose blur and tint answer the swipe. */
   backdrop: () => HTMLElement | undefined;
+  /** How that element looks at rest. */
+  spec: ViewerBackdrop;
 }
 
 /**
@@ -52,12 +53,13 @@ interface ViewerDismissOptions {
  * pushed away as one piece and the track keeps the horizontal offset to
  * itself. Styles are written straight to the stage and backdrop so following
  * the finger never re-renders the viewer. It stays where the gesture left it
- * while the close runs, which is what lets the frame fly from there into its
- * tile.
+ * while the close runs, which is what lets the picture fly from there back to
+ * where it was opened from.
  */
-export function useFileViewerDismiss({
+export function useViewerDismiss({
   viewport,
   backdrop,
+  spec,
 }: ViewerDismissOptions) {
   const stageRef = ref<HTMLElement | null>(null);
   // True from the first movement of a dismiss drag until the stage is back at
@@ -110,7 +112,7 @@ export function useFileViewerDismiss({
 
     const strength =
       openDim * (1 - fadeProgress(offset) * DISMISS_BACKDROP_FADE);
-    applyBackdropDim(el, strength, VIEWER_BACKDROP, transition);
+    applyBackdropDim(el, strength, spec, transition);
   }
 
   function clearReturn() {
@@ -149,12 +151,8 @@ export function useFileViewerDismiss({
 
       const el = backdrop();
       if (el) {
-        const drawnDim =
-          colorAlpha(getComputedStyle(el).backgroundColor) / DIM_ALPHA;
         const factor = 1 - fadeProgress(offset) * DISMISS_BACKDROP_FADE;
-        if (Number.isFinite(drawnDim) && factor > 0) {
-          openDim = clamp(drawnDim / factor, 0, 1);
-        }
+        openDim = clamp(drawnDim(el, spec) / factor, 0, 1);
       }
 
       clearReturn();
@@ -242,4 +240,4 @@ export function useFileViewerDismiss({
   };
 }
 
-export type FileViewerDismiss = ReturnType<typeof useFileViewerDismiss>;
+export type ViewerDismiss = ReturnType<typeof useViewerDismiss>;

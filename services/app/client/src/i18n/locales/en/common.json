@@ -1,9 +1,11 @@
 {
   "actions": {
     "add": "Add",
+    "add_photo": "Add Photo",
     "allow": "Allow",
     "back": "Back",
     "cancel": "Cancel",
+    "change_photo": "Change Photo",
     "clear": "Clear",
     "close": "Close",
     "confirm": "Confirm",
@@ -11,6 +13,7 @@
     "copy_link": "Copy Link",
     "create": "Create",
     "delete": "Delete",
+    "delete_photo": "Delete Photo",
     "delete_picture": "Delete Picture",
     "discard": "Discard",
     "done": "Done",

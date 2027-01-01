@@ -12,8 +12,11 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     BaseAvatar: typeof import('./src/common/components/BaseAvatar.vue')['default']
+    BaseAvatarEditor: typeof import('./src/common/components/BaseAvatarEditor.vue')['default']
+    BaseAvatarInput: typeof import('./src/common/components/BaseAvatarInput.vue')['default']
     BaseAvatarMenu: typeof import('./src/common/components/BaseAvatarMenu.vue')['default']
     BaseAvatarPicker: typeof import('./src/common/components/BaseAvatarPicker.vue')['default']
+    BaseAvatarViewer: typeof import('./src/common/components/BaseAvatarViewer.vue')['default']
     BaseBackdrop: typeof import('./src/common/components/BaseBackdrop.vue')['default']
     BaseBadge: typeof import('./src/common/components/BaseBadge.vue')['default']
     BaseButton: typeof import('./src/common/components/BaseButton.vue')['default']

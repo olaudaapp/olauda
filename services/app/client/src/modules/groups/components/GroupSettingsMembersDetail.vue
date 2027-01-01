@@ -75,7 +75,7 @@ function confirmRemove(ban: boolean) {
   <div class="flex w-full flex-1 flex-col">
     <div v-if="member" class="flex flex-col gap-8">
       <header class="flex items-center gap-4">
-        <BaseAvatar
+        <BaseAvatarViewer
           :name="member.name"
           :picture="member.avatarUrl"
           :person-id="member.userId"
