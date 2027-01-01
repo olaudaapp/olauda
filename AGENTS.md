@@ -43,7 +43,7 @@ Read [docs/auth-architecture.md](docs/auth-architecture.md) before changing anyt
 ## Servers
 
 - Queries only through `sqlx::query!` and `query_as!`.
-- Modules import each other in one direction only, never in a circle; `common`, `config`, `error` and `state` are the frame and don't count. Two that need each other: what joins them belongs in the one above (`reports` on `items`, `uploads` on `assets`) or in one of its own (`auth_events`, `schedule_editor`).
+- Modules import each other in one direction only, never in a circle; `common`, `config`, `error` and `state` are the frame and don't count. Two that need each other: what joins them belongs in the one above (`reports` on `items`, `uploads` on `assets`) or in one of its own (`auth_events`, `schedule_editor`). `tests/module_imports.rs` tests it.
 - Only the module that owns a table writes it, on `users`, `groups` and `user_roles` the one that owns the column. Others call its function with their transaction (`&mut PgConnection`), which returns the `Notice`s to publish. Reading across modules is a join, never a call per row.
 - A migration leaves the release before it working, so that one can be rolled back to. Removing, renaming or requiring something takes two releases: one stops using it, a later one removes it (`common::migrations` tests it).
 - Typed DTOs in and out, routes through `utoipa_axum`'s `routes!`. A reason the client acts on gets an `ErrorCode`, never a message to parse.
@@ -53,7 +53,7 @@ Read [docs/auth-architecture.md](docs/auth-architecture.md) before changing anyt
 
 ## Clients
 
-`src/` holds `api/` (transport), `common/` (domain-free, imports nothing from the other two), `shell/` (the frame around pages) and `modules/<feature>/`.
+`src/` holds `api/` (transport), `common/` (domain-free), `shell/` (the frame around pages) and `modules/<feature>/`. `api/` and `common/` import nothing from `shell/` and `modules/`. Modules that import each other are listed in the app's `imports.test.ts`: the list only gets shorter.
 
 - A file lives in the module that owns its concept, even if others use it more. Domain-free code moves to `common/` once a second module needs it; generic UI is always a `Base*` component there.
 - Folders are flat. Import with `./` from the same folder, otherwise `@/`. No barrel files.
