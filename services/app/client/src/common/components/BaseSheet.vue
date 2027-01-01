@@ -36,7 +36,10 @@ const props = withDefaults(
     layer?: 'modal' | 'menu';
     /** Grows the sheet out of this on open, instead of sliding it up. */
     origin?: MorphOrigin | null;
-    /** Reaches up to the status bar, whatever it holds. */
+    /**
+     * Reaches up to the status bar, whatever it holds. It has no handle: what
+     * it holds at the top drags it instead, marked with `data-drag-handle`.
+     */
     tall?: boolean;
     /**
      * Cancelling asks first, so dragging the sheet down leaves it in place
@@ -138,13 +141,16 @@ function onTouchMove(e: TouchEvent) {
 
   if (isHorizontalDrag) return;
 
-  if (deltaY < 0 && !isDragFromHandle) {
+  // Up scrolls what the sheet holds, unless the finger already drags the sheet.
+  if (deltaY < 0 && !isDragFromHandle && currentDragY === 0) {
     isDragging = false;
     return;
   }
 
   if (deltaY < 0) {
-    sheetEl.value.style.transform = `translateY(${deltaY * PULL_AGAINST_RESISTANCE}px)`;
+    // A tall sheet has no room to be pulled up into.
+    const pulled = props.tall ? 0 : deltaY * PULL_AGAINST_RESISTANCE;
+    sheetEl.value.style.transform = `translateY(${pulled}px)`;
     sheetEl.value.style.transition = 'none';
     return;
   }
@@ -300,7 +306,7 @@ defineExpose({ sheetEl });
           // The tall sheet's corners share their centre with the round buttons
           // in them: 20px, and 16px further out 36px.
           tall
-            ? 'h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] bg-canvas [--sheet-radius:var(--radius-3xl)] after:bg-canvas'
+            ? 'h-[calc(100dvh-env(safe-area-inset-top))] bg-canvas [--sheet-radius:var(--radius-3xl)] after:bg-canvas'
             : 'max-h-[85dvh] bg-surface [--sheet-radius:var(--radius-2xl)] after:bg-surface',
         ]"
         @click.stop
@@ -320,8 +326,8 @@ defineExpose({ sheetEl });
         <!-- Overlays the scroller's top padding, so it always stays in place
              while sticky headers can still fade out underneath it. -->
         <div
-          class="absolute top-0 inset-x-0 z-20 flex justify-center pb-3 cursor-grab active:cursor-grabbing touch-none select-none"
-          :class="tall ? 'pt-1.5' : 'pt-2'"
+          v-if="!tall"
+          class="absolute top-0 inset-x-0 z-20 flex justify-center pt-2 pb-3 cursor-grab active:cursor-grabbing touch-none select-none"
           data-drag-handle
         >
           <div
@@ -334,7 +340,7 @@ defineExpose({ sheetEl });
         <div
           ref="scrollEl"
           class="min-h-0 pb-[max(--spacing(4),env(safe-area-inset-bottom))] overflow-x-hidden overflow-y-auto overscroll-contain opacity-[.999] [clip-path:inset(0_round_var(--sheet-radius)_var(--sheet-radius)_0_0)]"
-          :class="tall ? 'flex-1 bg-canvas pt-4' : 'bg-surface pt-6'"
+          :class="tall ? 'flex-1 bg-canvas' : 'bg-surface pt-6'"
         >
           <slot></slot>
         </div>

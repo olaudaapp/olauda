@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorCode, apiErrorMessage } from '@/api/errors';
 import type { CreateNoteDto, UpdateNoteDto } from '@/api/schema';
+import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { haptic } from '@/common/utils/haptics';
 import { focusWithKeyboard } from '@/common/utils/nativeKeyboard';
 import CourseSubjectFields from '@/modules/courses/components/CourseSubjectFields.vue';
@@ -57,6 +58,7 @@ const emit = defineEmits<{ (e: 'cancel'): void; (e: 'success'): void }>();
 const { initial, prefill = {} } = props;
 
 const { t } = useI18n();
+const isMobile = useIsMobileViewport();
 
 const { userGroups } = useGroups();
 const groupId = ref(props.groupId);
@@ -211,6 +213,8 @@ const {
 const canChooseGroup = computed(
   () =>
     userGroups.value.length > 1 &&
+    !props.local &&
+    !initial &&
     !filesUploading.value &&
     !formFiles.value.length,
 );
@@ -356,10 +360,15 @@ onMounted(() => {
   else if (prefill.focusTitle) focusWithKeyboard(titleInputRef.value);
   else if (initial) titleInputRef.value?.focus();
 });
+
+const formTitle = computed(() =>
+  initial ? t('notes.form.edit') : t('notes.form.new'),
+);
 </script>
 
 <template>
   <BaseModal
+    :title="formTitle"
     :submit-text="
       initial ? t('common.actions.save') : t('common.actions.create')
     "
@@ -369,6 +378,8 @@ onMounted(() => {
     :error="submitError"
     :loading="submitting"
     header-actions
+    sheet
+    :asks-before-cancel="hasUnsavedInput"
     class="outline-2 transition-[outline-color] duration-focus ease-focus"
     :class="isDragging ? 'outline-accent' : 'outline-transparent'"
     v-on="dropHandlers"
@@ -376,20 +387,35 @@ onMounted(() => {
   >
     <template #title>
       <span class="flex items-center gap-2 min-w-0">
-        <span class="shrink-0">
-          {{ initial ? t('notes.form.edit') : t('notes.form.new') }}
-        </span>
+        <span class="shrink-0">{{ formTitle }}</span>
         <GroupSelect
-          v-if="canChooseGroup && !local && !initial"
+          v-if="canChooseGroup"
           v-model="groupId"
           permission="create_notes"
         />
       </span>
     </template>
 
+    <template #toolbar>
+      <h3>{{ formTitle }}</h3>
+    </template>
+
     <template #content>
       <!-- Positioned against the dialog, so it lines the whole card. -->
       <BaseDropOverlay :active="isDragging" class="z-40 rounded-2xl" />
+
+      <BaseFormGroup
+        v-if="isMobile && canChooseGroup"
+        id="noteGroup"
+        :label="t('groups.group')"
+      >
+        <GroupSelect
+          id="noteGroup"
+          v-model="groupId"
+          permission="create_notes"
+          field
+        />
+      </BaseFormGroup>
 
       <TaskFormFiles :files="files" />
 

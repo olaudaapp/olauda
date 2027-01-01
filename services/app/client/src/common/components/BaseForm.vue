@@ -62,11 +62,19 @@ async function onSubmit() {
 
 <template>
   <form ref="form" novalidate @submit.prevent="onSubmit">
+    <!-- Out to the sheet's edges, as this row is also what drags the sheet. -->
     <div
       v-if="actionsOnTop"
-      class="solid-buttons-on-canvas sticky top-0 z-10 mb-5"
+      class="solid-buttons-on-canvas sticky top-0 z-10 -mx-4 mb-5 px-4 pt-4 touch-none select-none"
+      :class="{ 'bg-canvas': error }"
+      data-drag-handle
     >
-      <BaseScrollFade class="-inset-x-4 -top-4 -bottom-6" />
+      <!-- Near its end the fade is too thin to read an error on, so it starts
+           below one. -->
+      <BaseScrollFade
+        class="inset-x-0 -bottom-6"
+        :class="error ? 'top-full' : 'top-0'"
+      />
 
       <div class="flex items-center gap-2">
         <BaseButton
@@ -77,8 +85,7 @@ async function onSubmit() {
           :aria-label="cancelText ?? t('common.actions.cancel')"
           @click="cancel"
         />
-        <!-- Backed like the buttons: tabs are translucent too. -->
-        <div class="flex min-w-0 flex-1 justify-center rounded-full bg-canvas">
+        <div class="flex min-w-0 flex-1 justify-center">
           <slot name="toolbar"></slot>
         </div>
         <BaseButton
@@ -91,9 +98,7 @@ async function onSubmit() {
         />
       </div>
 
-      <div class="bg-canvas">
-        <BaseFieldError :error="error" spacing="form" />
-      </div>
+      <BaseFieldError :error="error" spacing="form" />
     </div>
 
     <BaseFormContent

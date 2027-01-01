@@ -592,11 +592,13 @@ const dateLabel = computed(() => {
     <template #toolbar>
       <!-- A task keeps its category, so there is nothing to choose. -->
       <h3 v-if="initial">{{ formTitle }}</h3>
+      <!-- Backed like the buttons beside them, as tabs are translucent too. -->
       <BaseTabs
         v-else
         :items="categoryTabItems"
         :active-id="activeCategory"
         :label="t('tasks.fields.category')"
+        class="rounded-full bg-canvas"
         @change="activeCategory = $event as TaskCategory"
       />
     </template>
