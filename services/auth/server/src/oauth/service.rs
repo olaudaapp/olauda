@@ -454,7 +454,10 @@ impl OAuthService {
                     .with_provider(&active.user, provider, &profile.subject, client)
                     .await;
                 match confirmed {
-                    Ok(FederatedReauth::Confirmed) => Ok("confirmed"),
+                    Ok(FederatedReauth::Confirmed) => match actions.confirmed(&active).await {
+                        Ok(()) => Ok("confirmed"),
+                        Err(_) => Err("server_error"),
+                    },
                     Ok(FederatedReauth::SecondFactorPending) => {
                         match actions.await_second_factor(&active, provider).await {
                             Ok(()) => Ok("second-factor"),

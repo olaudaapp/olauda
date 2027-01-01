@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT user_id, family_id, action, return_to, second_factor_due_until,\n                      second_factor_due_after\n               FROM account_actions WHERE id = $1 AND expires_at > now()",
+  "query": "SELECT user_id, family_id, action, return_to, own_browser,\n                      second_factor_due_until, second_factor_due_after\n               FROM account_actions\n               WHERE id = $1 AND ended_at IS NULL AND expires_at > now()",
   "describe": {
     "columns": [
       {
@@ -49,6 +49,17 @@
       },
       {
         "ordinal": 4,
+        "name": "own_browser",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "account_actions",
+            "name": "own_browser"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
         "name": "second_factor_due_until",
         "type_info": "Timestamptz",
         "origin": {
@@ -59,7 +70,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "second_factor_due_after",
         "type_info": "Text",
         "origin": {
@@ -80,9 +91,10 @@
       false,
       false,
       false,
+      false,
       true,
       true
     ]
   },
-  "hash": "68eded4a8cc1148e7c514712a3d1e86371d9d560e7703f42d61768eddb4e4020"
+  "hash": "6cf7a070fdb30fccce3db5116ae5259ac23ffab7f10b20d42a0d35c7cd3e35b4"
 }

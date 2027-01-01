@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE account_actions\n               SET own_browser = true, second_factor_due_until = NULL, second_factor_due_after = NULL\n               WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "68ab8cb9045b92d42358c406eb87ff00dc9d63772475dc253450d2bda785ee57"
+}

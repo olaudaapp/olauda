@@ -163,15 +163,14 @@ pub async fn get_account_action(
 )]
 pub async fn exit_account_action(
     State(state): State<AppState>,
-    jar: CookieJar,
     AccountActionCaller(active): AccountActionCaller,
     Json(dto): Json<ExitAccountActionDto>,
-) -> AppResult<(CookieJar, Json<AccountActionExitDto>)> {
-    let (jar, exit) = AccountActionService::from_state(&state)
-        .exit(jar, &active, dto.outcome)
-        .await?;
-
-    Ok((jar, Json(exit)))
+) -> AppResult<Json<AccountActionExitDto>> {
+    Ok(Json(
+        AccountActionService::from_state(&state)
+            .exit(&active, dto.outcome)
+            .await?,
+    ))
 }
 
 #[utoipa::path(
@@ -194,6 +193,9 @@ pub async fn confirm_with_password(
             dto.second_factor.as_ref(),
             &client,
         )
+        .await?;
+    AccountActionService::from_state(&state)
+        .confirmed(&active)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -234,6 +236,9 @@ pub async fn confirm_with_passkey(
 ) -> AppResult<StatusCode> {
     ReauthService::from_state(&state)
         .finish_passkey(&active.user, dto.challenge_id, &dto.credential, &client)
+        .await?;
+    AccountActionService::from_state(&state)
+        .confirmed(&active)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -293,7 +298,7 @@ pub async fn confirm_second_factor(
         .finish_federated(&active.user, provider, &proof, &client)
         .await?;
     AccountActionService::from_state(&state)
-        .second_factor_given(&active)
+        .confirmed(&active)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

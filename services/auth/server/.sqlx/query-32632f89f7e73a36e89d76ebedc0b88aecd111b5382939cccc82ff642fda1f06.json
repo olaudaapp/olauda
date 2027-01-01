@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id FROM account_actions WHERE cookie_hash = $1 AND expires_at > now()",
+  "query": "SELECT id FROM account_actions\n               WHERE cookie_hash = $1 AND ended_at IS NULL AND expires_at > now()",
   "describe": {
     "columns": [
       {
@@ -24,5 +24,5 @@
       false
     ]
   },
-  "hash": "3da109011109842c51096079d340403c69f5b222f78e41fc93c56cc5adcbfc99"
+  "hash": "32632f89f7e73a36e89d76ebedc0b88aecd111b5382939cccc82ff642fda1f06"
 }

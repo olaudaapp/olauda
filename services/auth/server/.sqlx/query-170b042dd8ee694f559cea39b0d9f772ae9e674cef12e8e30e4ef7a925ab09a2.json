@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE account_actions a\n               SET ticket_hash = NULL, cookie_hash = $2,\n                   own_browser = EXISTS (\n                       SELECT 1 FROM refresh_tokens t\n                       WHERE t.family_id = a.family_id AND t.browser_session_id = $3\n                   ) OR EXISTS (\n                       SELECT 1 FROM account_actions e\n                       WHERE e.cookie_hash = $4 AND e.family_id = a.family_id\n                         AND e.own_browser AND e.expires_at > now()\n                   )\n               WHERE ticket_hash = $1 AND ticket_expires_at > now() AND expires_at > now()\n               RETURNING action",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "action",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "account_actions",
+            "name": "action"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "170b042dd8ee694f559cea39b0d9f772ae9e674cef12e8e30e4ef7a925ab09a2"
+}

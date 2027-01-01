@@ -48,7 +48,8 @@ The app shows the settings. Changes that take no credential go through the API t
 Anything that takes a credential is an **account action** on the AS's pages: confirming who the user is, password, email address, two-factor authentication, recovery codes, passkey, Google, Apple.
 
 - The app gets a link through the API. Its ticket is random, stored hashed, valid for 5 minutes and redeemable once, for a cookie bound to that action, user and session (30 minutes).
-- A change that adds a way into the account asks who the user is first, which renews the session's `authenticated_at`. The password is the exception: it asks for the current one, or an emailed code for a first one.
+- **An action counts only in the owner's own browser:** the one the session was signed in with (`browser_sessions`), or one where the user confirmed on the action's page who they are. The link opens anywhere, so its owner could send it to somebody else, whose Google account, passkey or address would then open the owner's account. A recently confirmed session isn't enough, as that is the sender's. The AS decides this alone: the native apps open the browser they signed in with, so old versions are covered too.
+- A change that adds a way into the account asks who the user is first, which renews the session's `authenticated_at`. The password is the exception, in any browser: it asks for the current one, or an emailed code for a first one.
 - A new address counts once its code, mailed there, is entered. An address that already has an account is answered alike and gets a note instead. The old address is told, and reset codes and tokens issued for it end; sessions and sign-in methods stay.
 - Only the outcome goes back, and only to the app's origin. The web opens the page in the same tab, never in a window (popup blockers), so an action interrupted by a confirmation has to be repeated by the user.
 
