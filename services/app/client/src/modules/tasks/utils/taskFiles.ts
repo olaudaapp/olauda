@@ -20,3 +20,20 @@ export function downloadUrl(file: StoredFile): string {
 /** Only images zoom in the viewer; PDFs scroll page by page. */
 export const isZoomable = (file: StoredFile | undefined) =>
   file?.kind === 'image';
+
+/**
+ * The file with its whole picture as the preview. The server's previews are
+ * cut square, for grids.
+ */
+export function withWholePreview<T extends StoredFile>(file: T): T {
+  const whole =
+    file.kind === 'image' ? file.url : readablePdf(file)?.pageUrls[0];
+  return whole ? { ...file, previewUrl: whole } : file;
+}
+
+/** Width by height of an image or of a PDF's first page, where it is known. */
+export function aspectRatio(file: StoredFile): number | null {
+  const { width, height } =
+    (file.kind === 'image' ? file : readablePdf(file)) ?? {};
+  return width && height ? width / height : null;
+}

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { FileUp, Paperclip, Plus, ScanText, X } from '@lucide/vue';
+import { FileText, FileUp, Paperclip, Plus, ScanText, X } from '@lucide/vue';
 import type { FormFiles } from '@/modules/tasks/composables/useFormFiles';
 import { canScanDocuments } from '@/modules/tasks/utils/acceptedFiles';
-import { useAddedEntrance } from '@/modules/tasks/composables/useAddedEntrance';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
+import { aspectRatio, withWholePreview } from '@/modules/tasks/utils/taskFiles';
 import TaskFileThumbnail from './TaskFileThumbnail.vue';
 
 const props = defineProps<{
@@ -18,6 +18,7 @@ const { t } = useI18n();
 const {
   isEditing,
   formFiles,
+  pendingFiles,
   uploading,
   uploadError,
   canAttachFiles,
@@ -27,19 +28,45 @@ const {
   removingId,
   removeFile,
 } = props.files;
-const tiles = useTemplateRef('tiles');
+const row = useTemplateRef('row');
 
-/** Where the files being uploaded came from, so that button shows the spinner. */
-const source = ref<'pick' | 'scan'>('pick');
+const shownFiles = computed(() => formFiles.value.map(withWholePreview));
+const hasFiles = computed(
+  () => formFiles.value.length + pendingFiles.value.length > 0,
+);
 
-function add(from: 'pick' | 'scan') {
-  source.value = from;
-  void (from === 'scan' ? scanFiles() : pickFiles());
+/** An upright A4 page, until the picture says otherwise. */
+const PAGE_RATIO = 1 / Math.SQRT2;
+/** Beyond these a screenshot or a panorama is cut, to stay recognizable. */
+const MIN_RATIO = 0.5;
+const MAX_RATIO = 2;
+
+/** By file, for those the server knows no size of. */
+const loadedRatios = ref<Record<string, number>>({});
+
+function onPictureLoad({ target }: Event, id: string) {
+  if (!(target instanceof HTMLImageElement) || !target.naturalHeight) return;
+  loadedRatios.value[id] = target.naturalWidth / target.naturalHeight;
 }
 
-const fileEntrance = useAddedEntrance(
-  computed(() => formFiles.value.map((file) => file.id)),
+function tileStyle(id: string, known: number | null = null) {
+  const ratio = known ?? loadedRatios.value[id] ?? PAGE_RATIO;
+  return { aspectRatio: Math.min(Math.max(ratio, MIN_RATIO), MAX_RATIO) };
+}
+
+// Files added to others join at the end, which may be out of sight. Their
+// pictures widen the row once they have loaded.
+watch(
+  [() => pendingFiles.value.length, loadedRatios],
+  ([pending]) => {
+    if (pending && formFiles.value.length)
+      row.value?.scrollTo({ left: row.value.scrollWidth });
+  },
+  { flush: 'post', deep: true },
 );
+
+const ADD_BUTTON =
+  'grid w-full flex-1 place-items-center rounded-xl bg-ghost-hover transition-hover enabled:hover:bg-ghost-press enabled:active:bg-ghost-press disabled:opacity-50';
 
 const fileViewerModal = useFileViewerModal();
 
@@ -47,84 +74,106 @@ const fileViewerModal = useFileViewerModal();
 // it, so it has to find that tile again, also after paging to another file.
 function fileTile(index: number) {
   return (
-    tiles.value?.querySelector<HTMLElement>(`[data-file-index="${index}"]`) ??
+    row.value?.querySelector<HTMLElement>(`[data-file-index="${index}"]`) ??
     null
   );
 }
 
 function openFile(index: number) {
-  fileViewerModal.show(formFiles.value, index, fileTile);
+  fileViewerModal.show(shownFiles.value, index, fileTile);
 }
 </script>
 <template>
   <BaseFormGroup
-    v-if="canAttachFiles || formFiles.length"
+    v-if="canAttachFiles || hasFiles"
     id="attachments"
     :error="error || uploadError"
   >
-    <BaseLabel v-if="formFiles.length" for="attachments">{{
-      t('tasks.fields.files')
-    }}</BaseLabel>
     <!-- The whole area picks files for the pointer; its button serves the
          keyboard and screen readers, so the area itself takes no focus. -->
     <div
-      v-if="!isEditing && !formFiles.length && canAttachFiles"
-      class="flex w-full min-h-32 flex-col items-center justify-center gap-3 rounded-xl bg-ghost-hover p-4 transition-hover hover:bg-ghost-press active:bg-ghost-press"
-      :class="uploading ? 'pointer-events-none' : 'cursor-pointer'"
-      @click="add('pick')"
+      v-if="!isEditing && !hasFiles && canAttachFiles"
+      class="flex w-full min-h-32 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl bg-ghost-hover p-4 transition-hover hover:bg-ghost-press active:bg-ghost-press"
+      @click="pickFiles"
     >
       <button
         type="button"
-        :disabled="uploading"
         class="flex flex-col items-center gap-1"
-        @click.stop="add('pick')"
+        @click.stop="pickFiles"
       >
-        <BaseSpinner
-          v-if="uploading && source === 'pick'"
-          size="24"
-          class="mb-1"
-        />
-        <FileUp v-else class="mb-1" :size="26" />
-        <span class="font-semibold">{{
-          uploading && source === 'pick'
-            ? t('tasks.files.uploading')
-            : t('tasks.actions.add_files')
-        }}</span>
+        <FileUp class="mb-1" :size="26" />
+        <span class="font-semibold">{{ t('tasks.actions.add_files') }}</span>
       </button>
       <BaseButton
         v-if="canScanDocuments"
         size="sm"
         surface
         :icon="ScanText"
-        :loading="uploading && source === 'scan'"
-        :disabled="uploading"
-        @click.stop="add('scan')"
+        @click.stop="scanFiles"
       >
         {{ t('tasks.actions.scan_documents') }}
       </BaseButton>
     </div>
-    <div v-else ref="tiles">
-      <BaseRow id="attachments">
+    <!-- One row: what adds files keeps its place, only the files scroll. -->
+    <div
+      v-else-if="hasFiles"
+      id="attachments"
+      class="flex h-28 gap-2"
+      role="group"
+      :aria-label="t('tasks.fields.files')"
+    >
+      <div v-if="canAttachFiles" class="flex w-20 shrink-0 flex-col gap-2">
+        <button
+          type="button"
+          :disabled="uploading"
+          :aria-label="t('tasks.actions.add_files')"
+          :class="ADD_BUTTON"
+          @click="pickFiles"
+        >
+          <Plus :size="24" />
+        </button>
+        <button
+          v-if="canScanDocuments"
+          type="button"
+          :disabled="uploading"
+          :aria-label="t('tasks.actions.scan_documents')"
+          :class="ADD_BUTTON"
+          @click="scanFiles"
+        >
+          <ScanText :size="24" />
+        </button>
+      </div>
+
+      <!-- Runs to the edge of the dialog. Scrolled, it cuts files off with
+           their own corners. -->
+      <div
+        ref="row"
+        class="-mr-4 flex min-w-0 flex-1 gap-2 overflow-x-auto scrollbar-hide rounded-l-xl pr-4"
+      >
         <div
-          v-for="(file, idx) in formFiles"
+          v-for="(file, idx) in shownFiles"
           :key="file.id"
           :data-file-index="idx"
-          class="relative size-32 rounded-xl overflow-hidden bg-ghost-hover"
-          :class="{ 'animate-enter': fileEntrance.isEntering(file.id) }"
-          @animationend="fileEntrance.handleEntranceEnd($event, file.id)"
+          class="relative h-full shrink-0 overflow-hidden rounded-xl bg-ghost-hover"
+          :style="tileStyle(file.id, aspectRatio(file))"
+          @load.capture="onPictureLoad($event, file.id)"
         >
           <button
             type="button"
             :aria-label="file.name ?? undefined"
-            class="block size-full bg-transparent"
+            class="block size-full rounded-xl bg-transparent focus-visible:-outline-offset-2"
             @click="openFile(idx)"
           >
-            <TaskFileThumbnail :file="file" />
+            <TaskFileThumbnail :file="file" :show-badge="false" />
           </button>
+          <!-- A white page would have no edge on a white dialog. -->
+          <span
+            class="pointer-events-none absolute inset-0 rounded-xl border border-ghost-border"
+          ></span>
 
           <div v-if="canRemoveFile(file)" class="absolute top-1 right-1">
             <BaseButton
-              variant="danger"
+              variant="glass"
               :icon="X"
               size="xs"
               :loading="file.id === removingId"
@@ -134,55 +183,46 @@ function openFile(index: number) {
           </div>
         </div>
 
-        <BaseTooltip
-          v-if="canAttachFiles"
-          :content="t('tasks.actions.add_files')"
-          placement="right"
+        <div
+          v-for="file in pendingFiles"
+          :key="file.id"
+          class="relative flex h-full shrink-0 animate-enter items-center justify-center overflow-hidden rounded-xl bg-ghost-hover"
+          :style="tileStyle(file.id)"
+          :title="file.name"
         >
-          <button
-            v-if="formFiles.length"
-            type="button"
-            :disabled="uploading"
-            :aria-label="t('tasks.actions.add_files')"
-            class="relative flex justify-center items-center size-32 rounded-xl hover-fill touch-target"
-            @click="add('pick')"
-          >
-            <BaseSpinner v-if="uploading && source === 'pick'" size="32" />
-            <Plus v-else :size="32" />
-          </button>
-          <BaseButton
-            v-else
-            :disabled="uploading"
-            variant="ghost"
-            :loading="uploading && source === 'pick'"
-            :icon="Paperclip"
-            :aria-label="t('tasks.actions.add_files')"
-            @click="add('pick')"
+          <img
+            v-if="file.pictureUrl"
+            :src="file.pictureUrl"
+            alt=""
+            class="absolute inset-0 size-full object-cover"
+            @load="onPictureLoad($event, file.id)"
           />
-        </BaseTooltip>
-        <template v-if="canAttachFiles && canScanDocuments">
-          <button
-            v-if="formFiles.length"
-            type="button"
-            :disabled="uploading"
-            :aria-label="t('tasks.actions.scan_documents')"
-            class="relative flex justify-center items-center size-32 rounded-xl hover-fill touch-target"
-            @click="add('scan')"
-          >
-            <BaseSpinner v-if="uploading && source === 'scan'" size="32" />
-            <ScanText v-else :size="32" />
-          </button>
-          <BaseButton
+          <FileText
             v-else
-            :disabled="uploading"
-            variant="ghost"
-            :loading="uploading && source === 'scan'"
-            :icon="ScanText"
-            :aria-label="t('tasks.actions.scan_documents')"
-            @click="add('scan')"
+            class="absolute top-3 text-on-ghost-muted"
+            :size="20"
           />
-        </template>
-      </BaseRow>
+          <span class="relative isolate grid size-8 place-items-center">
+            <BaseGlass class="-z-1" :refraction="false" />
+            <BaseSpinner size="18" />
+          </span>
+        </div>
+      </div>
     </div>
+    <BaseRow v-else id="attachments">
+      <BaseTooltip :content="t('tasks.actions.add_files')" placement="right">
+        <BaseButton
+          :icon="Paperclip"
+          :aria-label="t('tasks.actions.add_files')"
+          @click="pickFiles"
+        />
+      </BaseTooltip>
+      <BaseButton
+        v-if="canScanDocuments"
+        :icon="ScanText"
+        :aria-label="t('tasks.actions.scan_documents')"
+        @click="scanFiles"
+      />
+    </BaseRow>
   </BaseFormGroup>
 </template>

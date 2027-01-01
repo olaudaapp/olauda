@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { StoredFile, StoredPdf } from '@/api/files';
-import { downloadUrl, isZoomable, readablePdf } from './taskFiles';
+import {
+  aspectRatio,
+  downloadUrl,
+  isZoomable,
+  readablePdf,
+  withWholePreview,
+} from './taskFiles';
 
 const pdf: StoredPdf = {
   downloadUrl: 'https://cdn/doc.pdf',
@@ -57,5 +63,37 @@ describe('isZoomable', () => {
     expect(isZoomable(image)).toBe(true);
     expect(isZoomable(document({ status: 'ready', pdf }))).toBe(false);
     expect(isZoomable(undefined)).toBe(false);
+  });
+});
+
+describe('withWholePreview', () => {
+  it('shows an image, a PDF and a converted document uncut', () => {
+    expect(withWholePreview(image).previewUrl).toBe(image.url);
+    const shown: StoredFile[] = [
+      { kind: 'pdf', ...pdf },
+      document({ status: 'ready', pdf }),
+    ];
+    for (const file of shown)
+      expect(withWholePreview(file).previewUrl).toBe(pdf.pageUrls[0]);
+  });
+
+  it('leaves a document that is not converted as it is', () => {
+    const pending = document({ status: 'pending' });
+    expect(withWholePreview(pending)).toBe(pending);
+  });
+});
+
+describe('aspectRatio', () => {
+  it('comes from the image or the first page', () => {
+    expect(aspectRatio({ ...image, width: 1200, height: 900 })).toBeCloseTo(
+      4 / 3,
+    );
+    const sized = { ...pdf, width: 600, height: 800 };
+    expect(aspectRatio(document({ status: 'ready', pdf: sized }))).toBe(0.75);
+  });
+
+  it('is unknown without a recorded size', () => {
+    expect(aspectRatio(image)).toBeNull();
+    expect(aspectRatio(document({ status: 'pending' }))).toBeNull();
   });
 });
