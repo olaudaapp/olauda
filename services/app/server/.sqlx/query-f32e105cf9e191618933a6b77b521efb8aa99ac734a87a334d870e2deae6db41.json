@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE assets SET screening_due_at = now() + make_interval(mins => $2)\n           WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f32e105cf9e191618933a6b77b521efb8aa99ac734a87a334d870e2deae6db41"
+}

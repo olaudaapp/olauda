@@ -218,7 +218,8 @@ impl FileDrafts {
         drop(readables);
         drop(slot);
 
-        if screening.violates || classified.contains(&PolicyVerdict::Block) {
+        let is_blocked = |verdict: &PolicyVerdict| matches!(verdict, PolicyVerdict::Block { .. });
+        if screening.violates || classified.iter().any(is_blocked) {
             self.uploads
                 .assets
                 .discard_unattached(uploader, &ids)
@@ -226,17 +227,15 @@ impl FileDrafts {
             return Err(AppError::MediaBlocked);
         }
         for (&upload, verdict) in screening.unvouched.iter().zip(classified) {
-            if let PolicyVerdict::AutoReport { probability } = verdict {
-                self.uploads
-                    .report_automatically(
-                        ids[upload],
-                        Some(tenant_id),
-                        uploader,
-                        names[upload].as_deref(),
-                        probability,
-                    )
-                    .await;
-            }
+            self.uploads
+                .follow_up(
+                    verdict,
+                    ids[upload],
+                    Some(tenant_id),
+                    uploader,
+                    names[upload].as_deref(),
+                )
+                .await?;
         }
 
         let turns = answer

@@ -15,9 +15,10 @@ const { t } = useI18n();
   <div class="flex flex-col gap-0.5">
     <p class="font-semibold text-on-ghost">
       <template v-if="report.automatic">
-        Flagged by screening<template v-if="report.screeningScore != null"
-          >, {{ formatShare(report.screeningScore) }} risk</template
-        >
+        <template v-if="report.screeningScore != null">
+          Flagged by screening, {{ formatShare(report.screeningScore) }} risk
+        </template>
+        <template v-else>Couldn’t be screened</template>
       </template>
       <template v-else>{{
         report.category

@@ -85,6 +85,20 @@ struct ReportedFile {
     uploader_email: Option<String>,
 }
 
+/// An upload that the screening leaves to a superadmin.
+#[derive(Debug, Clone, Copy)]
+pub struct AutomaticReport<'a> {
+    pub asset_id: Uuid,
+    /// The group it was uploaded for; a picture belongs to none.
+    pub tenant_id: Option<Uuid>,
+    /// `None` once they deleted their account.
+    pub uploader: Option<Uuid>,
+    pub file_name: Option<&'a str>,
+    /// How likely it breaks the content policy; `None` if it could not be
+    /// screened.
+    pub score: Option<f64>,
+}
+
 /// The files a report keeps until it is decided, even if they are removed or
 /// what they belong to is deleted first.
 #[derive(Debug, Clone, Copy)]
@@ -398,26 +412,29 @@ impl ReportsService {
         Ok(())
     }
 
-    /// Files an automatic moderation report for an uploaded file that scored
-    /// in the borderline policy range. Pins the file so superadmins can
-    /// review it even if it is never attached or is deleted first.
-    pub async fn report_automatic_media(
-        &self,
-        asset_id: Uuid,
-        tenant_id: Option<Uuid>,
-        uploader_id: Uuid,
-        file_name: Option<&str>,
-        policy_probability: f64,
-    ) -> AppResult<()> {
+    /// Files an automatic moderation report for an upload of its own.
+    pub async fn report_automatic_media(&self, report: AutomaticReport<'_>) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
+        let notice = Self::file_automatic(&mut tx, report).await?;
+        publish(&mut *tx, [notice]).await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
+    /// Files an automatic moderation report and keeps its file, so superadmins
+    /// can review it even if it is never attached or is deleted first. Returns
+    /// what to announce.
+    pub async fn file_automatic(
+        conn: &mut PgConnection,
+        report: AutomaticReport<'_>,
+    ) -> AppResult<Notice> {
         let creator_email =
-            sqlx::query_scalar!(r#"SELECT email FROM users WHERE id = $1"#, uploader_id)
-                .fetch_optional(&self.db)
+            sqlx::query_scalar!(r#"SELECT email FROM users WHERE id = $1"#, report.uploader)
+                .fetch_optional(&mut *conn)
                 .await?;
 
-        let mut tx = self.db.begin().await?;
-
         let report_id = Self::insert(
-            &mut tx,
+            conn,
             NewReport {
                 report_type: ReportType::Media,
                 automatic: true,
@@ -425,15 +442,15 @@ impl ReportsService {
                 reason: None,
                 reporter_id: None,
                 reporter_email: None,
-                author_id: Some(uploader_id),
+                author_id: report.uploader,
                 #[expect(
                     clippy::cast_possible_truncation,
                     reason = "a probability needs no more than single precision"
                 )]
-                screening_score: Some(policy_probability.clamp(0.0, 1.0) as f32),
+                screening_score: report.score.map(|score| score.clamp(0.0, 1.0) as f32),
                 details: ReportedTaskDto {
-                    item_id: asset_id,
-                    item_title: file_name.unwrap_or_default().to_owned(),
+                    item_id: report.asset_id,
+                    item_title: report.file_name.unwrap_or_default().to_owned(),
                     item_category: None,
                     item_type: None,
                     item_subject: String::new(),
@@ -441,18 +458,15 @@ impl ReportsService {
                     item_description: String::new(),
                     item_due_date: None,
                     item_editor_note: String::new(),
-                    item_tenant_id: tenant_id,
+                    item_tenant_id: report.tenant_id,
                     creator_email,
                 },
             },
         )
         .await?;
-        Self::keep_files(&mut tx, report_id, KeptFiles::Single(asset_id)).await?;
+        Self::keep_files(conn, report_id, KeptFiles::Single(report.asset_id)).await?;
 
-        publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
-        tx.commit().await?;
-
-        Ok(())
+        Ok(Notice::admin(AdminTopic::Reports))
     }
 
     /// Open reports oldest first, so the longest waiting is decided first;

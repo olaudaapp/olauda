@@ -4,16 +4,19 @@ use crate::{
         dto::{AvatarUploadDto, UploadDto, UploadScanDto},
         image::Rotation,
         received_file::{PreparedFile, PreparedUpload, ReceivedFile},
+        screening,
         service::{AssetPurpose, AssetService, turned},
     },
     common::{ai_processing::UploadScreening, gemini::Gemini},
     error::{AppError, AppResult},
-    reports::service::ReportsService,
+    reports::service::{AutomaticReport, ReportsService},
     state::AppState,
 };
+use sqlx::PgPool;
 use uuid::Uuid;
 
 pub struct UploadService {
+    db: PgPool,
     pub(super) assets: AssetService,
     gemini: Gemini,
     reports: ReportsService,
@@ -22,6 +25,7 @@ pub struct UploadService {
 impl UploadService {
     pub fn from_state(s: &AppState) -> Self {
         Self {
+            db: s.db.clone(),
             assets: AssetService::from_state(s),
             gemini: s.gemini.clone(),
             reports: ReportsService::from_state(s),
@@ -39,7 +43,7 @@ impl UploadService {
     ) -> AppResult<UploadDto> {
         let PreparedUpload { name, file } = file.prepare().await?;
         let scan = self.scan(&file).await;
-        if scan.policy == PolicyVerdict::Block {
+        if matches!(scan.policy, PolicyVerdict::Block { .. }) {
             return Err(AppError::MediaBlocked);
         }
         let file = match (file, scan.rotation) {
@@ -57,16 +61,14 @@ impl UploadService {
             .store_attachment(uploader, exempt_from_quota, upload, scan.rotation)
             .await?;
 
-        if let PolicyVerdict::AutoReport { probability } = scan.policy {
-            self.report_automatically(
-                stored,
-                Some(tenant_id),
-                uploader,
-                name.as_deref(),
-                probability,
-            )
-            .await;
-        }
+        self.follow_up(
+            scan.policy,
+            stored,
+            Some(tenant_id),
+            uploader,
+            name.as_deref(),
+        )
+        .await?;
 
         self.assets
             .upload_dto(
@@ -122,23 +124,34 @@ impl UploadService {
             .await
     }
 
-    /// Files a report for an upload the screening found borderline. A failed
-    /// report never fails the upload.
-    pub async fn report_automatically(
+    /// What the screening leaves to do for an upload that was stored: a report
+    /// where it was borderline, which never fails the upload, and another
+    /// screening where there was no answer.
+    pub async fn follow_up(
         &self,
+        policy: PolicyVerdict,
         stored: Uuid,
         tenant_id: Option<Uuid>,
         uploader: Uuid,
         name: Option<&str>,
-        probability: f64,
-    ) {
-        if let Err(err) = self
-            .reports
-            .report_automatic_media(stored, tenant_id, uploader, name, probability)
-            .await
-        {
-            tracing::warn!(%stored, "Failed to file automatic media report: {err}");
+    ) -> AppResult<()> {
+        match policy {
+            PolicyVerdict::Allow | PolicyVerdict::Block { .. } => {}
+            PolicyVerdict::AutoReport { probability } => {
+                let report = AutomaticReport {
+                    asset_id: stored,
+                    tenant_id,
+                    uploader: Some(uploader),
+                    file_name: name,
+                    score: Some(probability),
+                };
+                if let Err(err) = self.reports.report_automatic_media(report).await {
+                    tracing::warn!(%stored, "Failed to file automatic media report: {err}");
+                }
+            }
+            PolicyVerdict::Unscreened => screening::postpone(&self.db, stored).await?,
         }
+        Ok(())
     }
 
     /// Pictures of groups and users are images only; they are cropped in the
@@ -161,7 +174,7 @@ impl UploadService {
             }
             UploadScreening::None => PolicyVerdict::Allow,
         };
-        if policy == PolicyVerdict::Block {
+        if matches!(policy, PolicyVerdict::Block { .. }) {
             return Err(AppError::MediaBlocked);
         }
 
@@ -170,10 +183,8 @@ impl UploadService {
             .store_avatar(purpose, uploader, exempt_from_quota, image)
             .await?;
 
-        if let PolicyVerdict::AutoReport { probability } = policy {
-            self.report_automatically(stored.id, None, uploader, None, probability)
-                .await;
-        }
+        self.follow_up(policy, stored.id, None, uploader, None)
+            .await?;
 
         Ok(stored)
     }

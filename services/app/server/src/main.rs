@@ -109,6 +109,7 @@ async fn serve() -> anyhow::Result<()> {
         state.asset_sweep.clone(),
     );
     uploads::conversion::spawn(&state);
+    uploads::late_screening::spawn(&state);
     system_announcements::notices::spawn(
         state.db.clone(),
         state.system_announcement_notices.clone(),

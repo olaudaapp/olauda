@@ -60,6 +60,10 @@ const JOB_TEXTS: Readonly<Record<string, JobTexts>> = {
     label: 'Files on Cloudinary',
     rule: 'Deletes removed files right away and unused uploads after 24 hours',
   },
+  'late-screening': {
+    label: 'Unscreened uploads',
+    rule: 'Screens files again that Google Gemini gave no answer for, and is behind when one waits for more than 1 hour',
+  },
   'database-backup': {
     label: 'API database backup',
     rule: 'Runs daily, encrypted, kept for 30 days',

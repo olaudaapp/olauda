@@ -15,6 +15,7 @@ pub mod image;
 mod quota;
 pub mod received_file;
 pub mod renditions;
+pub mod screening;
 pub mod service;
 pub mod stored_file;
 pub mod sweep;

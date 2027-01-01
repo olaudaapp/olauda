@@ -32,9 +32,19 @@ const OFF_TOPIC_MAX_PROBABILITY: f64 = 0.25;
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PolicyVerdict {
     Allow,
-    AutoReport { probability: f64 },
-    Block,
+    AutoReport {
+        probability: f64,
+    },
+    Block {
+        probability: f64,
+    },
+    /// Gemini gave no answer. The upload goes through and is screened later
+    /// (`uploads::late_screening`).
+    Unscreened,
 }
+
+/// Gemini refused to even look at the media.
+const REFUSED: PolicyVerdict = PolicyVerdict::Block { probability: 1.0 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MediaScan {
@@ -122,13 +132,16 @@ async fn run_scan(
             // before scoring; treat that rejection as a high-confidence block.
             tracing::info!("Gemini rejected media with upstream safety error (HTTP {status})");
             MediaScan {
-                policy: PolicyVerdict::Block,
+                policy: REFUSED,
                 ..MediaScan::default()
             }
         }
         Err(err) => {
-            tracing::warn!("Gemini media scan failed; allowing upload without scan: {err}");
-            MediaScan::default()
+            tracing::warn!("Gemini media scan failed; the file is screened later: {err}");
+            MediaScan {
+                policy: PolicyVerdict::Unscreened,
+                ..MediaScan::default()
+            }
         }
     }
 }
@@ -223,20 +236,20 @@ fn school_related_question() -> DecisionQuestion {
 fn interpret(response: &DecisionResponse) -> MediaScan {
     if response.is_blocked_by_filter() {
         return MediaScan {
-            policy: PolicyVerdict::Block,
+            policy: REFUSED,
             ..MediaScan::default()
         };
     }
 
     let policy = match response.noul(Q_POLICY) {
-        Some((p, _)) if p >= POLICY_BLOCK_THRESHOLD => PolicyVerdict::Block,
+        Some((p, _)) if p >= POLICY_BLOCK_THRESHOLD => PolicyVerdict::Block { probability: p },
         Some((p, _)) if p >= POLICY_REPORT_THRESHOLD => {
             PolicyVerdict::AutoReport { probability: p }
         }
         Some(_) => PolicyVerdict::Allow,
         // A 200 OK response with no policy score occurs when upstream safety
         // filters suppress scoring for prohibited content; fail closed.
-        None => PolicyVerdict::Block,
+        None => REFUSED,
     };
 
     let rotation = match response.choice(Q_ROTATION) {
@@ -289,7 +302,7 @@ mod tests {
                 block_reason: Some("SAFETY".to_owned()),
             }),
         };
-        assert_eq!(interpret(&blocked_filter).policy, PolicyVerdict::Block);
+        assert_eq!(interpret(&blocked_filter).policy, REFUSED);
 
         let high = response_with(vec![(
             Q_POLICY,
@@ -298,7 +311,10 @@ mod tests {
                 confidence: 0.91,
             },
         )]);
-        assert_eq!(interpret(&high).policy, PolicyVerdict::Block);
+        assert_eq!(
+            interpret(&high).policy,
+            PolicyVerdict::Block { probability: 0.91 }
+        );
     }
 
     #[test]
@@ -395,7 +411,7 @@ mod tests {
             answers: HashMap::new(),
             prompt_feedback: None,
         };
-        assert_eq!(interpret(&empty).policy, PolicyVerdict::Block);
+        assert_eq!(interpret(&empty).policy, REFUSED);
 
         assert!(is_safety_rejection(
             StatusCode::BAD_REQUEST,

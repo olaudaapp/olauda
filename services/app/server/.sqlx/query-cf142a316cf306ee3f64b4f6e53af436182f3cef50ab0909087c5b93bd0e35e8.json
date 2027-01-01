@@ -1,0 +1,107 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH due AS (\n               UPDATE assets\n               SET screening_attempts = screening_attempts + 1,\n                   screening_due_at = now() + LEAST(\n                       interval '1 hour',\n                       make_interval(mins => $2) * power(2, LEAST(screening_attempts + 1, 10))\n                   )\n               WHERE id = (\n                   SELECT a.id FROM assets a\n                   WHERE a.screening_due_at <= now()\n                     AND a.id IN (SELECT id FROM unscreened_files())\n                   ORDER BY a.screening_due_at\n                   LIMIT 1\n                   FOR UPDATE SKIP LOCKED\n               )\n               RETURNING id, purpose, public_id, resource_type, format, original_name,\n                         uploaded_by, uploaded_at, thumbnail_id\n           )\n           -- Of an office document, only the preview it carries can be looked at.\n           SELECT due.id AS \"id!\",\n                  COALESCE(preview.public_id, due.public_id) AS \"public_id!\",\n                  COALESCE(preview.resource_type, due.resource_type)\n                      AS \"resource_type!: ResourceType\",\n                  COALESCE(preview.format, due.format) AS \"format!\",\n                  due.original_name AS \"original_name?\",\n                  due.uploaded_by AS \"uploader?\",\n                  g.id AS \"tenant_id?\",\n                  due.purpose = $1 AND NOT COALESCE(g.ai_processing, false)\n                      AS \"group_declined!\",\n                  COALESCE((u.preferences->>'aiProcessing')::boolean, false)\n                      AS \"uploader_allows!\",\n                  EXTRACT(day FROM now() - due.uploaded_at)::integer AS \"waiting_days!\"\n           FROM due\n           LEFT JOIN assets preview ON preview.id = due.thumbnail_id\n           LEFT JOIN users u ON u.id = due.uploaded_by\n           LEFT JOIN groups g ON g.id = COALESCE(\n               (SELECT i.tenant_id FROM item_attachments at\n                JOIN items i ON i.id = at.item_id WHERE at.asset_id = due.id LIMIT 1),\n               (SELECT n.tenant_id FROM note_attachments at\n                JOIN notes n ON n.id = at.note_id WHERE at.asset_id = due.id LIMIT 1)\n           )",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "public_id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "resource_type!: ResourceType",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "format!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "original_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "original_name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "uploader?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "uploaded_by"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "tenant_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "group_declined!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "uploader_allows!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "waiting_days!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "cf142a316cf306ee3f64b4f6e53af436182f3cef50ab0909087c5b93bd0e35e8"
+}
