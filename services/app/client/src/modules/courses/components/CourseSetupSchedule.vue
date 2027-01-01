@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  useTemplateRef,
-  watch,
-} from 'vue';
+import { computed, nextTick, useTemplateRef } from 'vue';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import type { CourseState } from '@/modules/courses/utils/courseResolution';
 import { nextOpenDayIndex } from '@/modules/courses/utils/setupDays';
@@ -22,8 +16,6 @@ import {
 
 import ScheduleGrid from '@/modules/schedule/components/ScheduleGrid.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
-
-const AUTO_ADVANCE_DELAY_MS = 280;
 
 const props = defineProps<{
   lessons: Lesson[];
@@ -76,41 +68,22 @@ const dayPager = useSchedulePager((page, direction) =>
 );
 dayPager.showPage(pageOf(0, days.value[0]!));
 
-let autoAdvanceTimer: ReturnType<typeof setTimeout> | null = null;
-const cancelAutoAdvance = () => {
-  if (autoAdvanceTimer) {
-    clearTimeout(autoAdvanceTimer);
-    autoAdvanceTimer = null;
-  }
-};
-
-watch(dayPager.selectedPage, cancelAutoAdvance);
-onBeforeUnmount(cancelAutoAdvance);
-
 async function toggle(lesson: Lesson) {
   if (!lesson.courseId || !isToggleable(lesson)) return;
-  cancelAutoAdvance();
   emit('toggle', lesson.courseId);
 
   if (showsWeek.value) return;
   await nextTick();
-  const currentPage = dayPager.selectedPage.value;
   const nextIndex = nextOpenDayIndex(
     days.value,
-    days.value.indexOf(dayOfPage(currentPage)),
+    days.value.indexOf(dayOfPage(dayPager.selectedPage.value)),
     props.lessons,
     props.states,
   );
   if (nextIndex === null) return;
-  const nextPage = pageOf(0, days.value[nextIndex]!);
 
-  // A short beat lets the checkmark register before the next day slides in.
-  autoAdvanceTimer = setTimeout(() => {
-    autoAdvanceTimer = null;
-    if (dayPager.selectedPage.value === currentPage) {
-      void dayPager.goToPage(nextPage);
-    }
-  }, AUTO_ADVANCE_DELAY_MS);
+  // Right away: after a pause, the day would seem to turn by itself.
+  void dayPager.goToPage(pageOf(0, days.value[nextIndex]!));
 }
 </script>
 
