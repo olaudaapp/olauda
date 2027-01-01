@@ -277,6 +277,16 @@ pub struct JobBacklogDto {
     pub overdue_count: i64,
 }
 
+/// What needs the superadmins' attention, for an email to each of them.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AlertEmailDto {
+    /// The superadmins' accounts.
+    pub recipients: Vec<Uuid>,
+    /// One English sentence per problem, at least one.
+    pub lines: Vec<String>,
+}
+
 /// A network superadmins blocked from signing in and up.
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

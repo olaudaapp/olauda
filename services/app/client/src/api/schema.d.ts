@@ -2390,6 +2390,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/attention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What needs a look right now, faults before the work that waits. */
+        get: operations["get_attention"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/stats": {
         parameters: {
             query?: never;
@@ -3543,6 +3560,20 @@ export interface components {
             total: number;
         };
         /**
+         * @description The superadmin page that shows more about something that needs attention.
+         * @enum {string}
+         */
+        AttentionArea: "access" | "security" | "server" | "databases" | "jobs" | "emails" | "reports";
+        /** @description Something a superadmin should look at, in words the alerts use as well. */
+        AttentionItemDto: {
+            concern: components["schemas"]["Concern"];
+            area: components["schemas"]["AttentionArea"];
+            title: string;
+            detail?: string | null;
+            /** @description Something is wrong, rather than work that waits. */
+            urgent: boolean;
+        };
+        /**
          * @description Where the author of reported content stands, so only an author who can
          *     still be banned is offered for it.
          * @enum {string}
@@ -3558,12 +3589,15 @@ export interface components {
             url: string;
         };
         /**
-         * @description A scheduled background job (a pg_cron cleanup, the asset sweep or the backup), named as
-         *     scheduled, with the rows it should already have removed. Anything above zero means it is
-         *     not running.
+         * @description A scheduled background job (a pg_cron cleanup, the asset sweep or the backup) with the
+         *     rows it should already have removed. Anything above zero means it is not running.
          */
         BackgroundJobDto: {
+            /** @description The name it is scheduled under. */
             job: string;
+            label: string;
+            /** @description What it does, and when what it handles is due. */
+            rule?: string | null;
             /** Format: int64 */
             overdueCount: number;
         };
@@ -3627,6 +3661,11 @@ export interface components {
             browsers: components["schemas"]["BrowserOpens"][];
             platforms: components["schemas"]["PlatformOpens"][];
         };
+        /**
+         * @description What exactly needs attention. Each is there once at most.
+         * @enum {string}
+         */
+        Concern: "shutdown" | "registrationPaused" | "attack" | "stolenSessions" | "serverLoad" | "cpu" | "memory" | "disk" | "appBackup" | "appConnections" | "appPool" | "appCacheHits" | "authBackup" | "authConnections" | "authPool" | "authCacheHits" | "jobs" | "emailsMonth" | "emailsDay" | "reports" | "accessUnread" | "securityUnread" | "serverUnread" | "databasesUnread" | "jobsUnread" | "emailsUnread" | "reportsUnread";
         /** @description An AI assistant connected to the account. */
         ConnectedAgentDto: {
             clientId: string;
@@ -6331,6 +6370,8 @@ export type AppPlatform = components['schemas']['AppPlatform'];
 export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];
 export type AttachmentQuota = components['schemas']['AttachmentQuota'];
+export type AttentionArea = components['schemas']['AttentionArea'];
+export type AttentionItemDto = components['schemas']['AttentionItemDto'];
 export type AuthorStanding = components['schemas']['AuthorStanding'];
 export type AvatarUploadDto = components['schemas']['AvatarUploadDto'];
 export type BackgroundJobDto = components['schemas']['BackgroundJobDto'];
@@ -6345,6 +6386,7 @@ export type ChangeMemberRoleDto = components['schemas']['ChangeMemberRoleDto'];
 export type ChangeMembershipRoleDto = components['schemas']['ChangeMembershipRoleDto'];
 export type ClientPlatform = components['schemas']['ClientPlatform'];
 export type ClientStatsDto = components['schemas']['ClientStatsDto'];
+export type Concern = components['schemas']['Concern'];
 export type ConnectedAgentDto = components['schemas']['ConnectedAgentDto'];
 export type ConnectedAgentListDto = components['schemas']['ConnectedAgentListDto'];
 export type ConnectionPoolDto = components['schemas']['ConnectionPoolDto'];
@@ -11484,6 +11526,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_attention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttentionItemDto"][];
+                };
             };
             /** @description The request failed */
             default: {

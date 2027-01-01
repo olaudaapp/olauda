@@ -8,6 +8,7 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 /// Every route here sits behind the `require_superadmin` layer.
 pub fn router(state: AppState) -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
+        .routes(routes!(get_attention))
         .routes(routes!(get_stats))
         .routes(routes!(get_daily_activity))
         .routes(routes!(get_weekly_rhythm))

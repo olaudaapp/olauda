@@ -8,13 +8,12 @@ import AdminFigure from '@/modules/admin/components/AdminFigure.vue';
 import AdminFigures from '@/modules/admin/components/AdminFigures.vue';
 import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
 import AdminPageControls from '@/modules/admin/components/AdminPageControls.vue';
+import { useAdminAttention } from '@/modules/admin/composables/useAdminAttention';
 import { useRouteQueryState } from '@/modules/admin/composables/useRouteQueryState';
 import type { DatabaseStats } from '@/modules/admin/types';
 import { databasesQuery } from '@/modules/admin/utils/adminQueries';
 import {
   DATABASE_LABELS,
-  databaseNoticesOf,
-  type DatabaseConcern,
   type DatabaseName,
 } from '@/modules/admin/utils/databases';
 import {
@@ -34,16 +33,14 @@ const { params, setParams } = useRouteQueryState<{ database: DatabaseName }>({
 });
 const query = useQuery(databasesQuery());
 const now = useMinuteClock();
+const { needsLook } = useAdminAttention();
 
 const tabs = computed(() =>
   NAMES.map((id) => ({ id, label: DATABASE_LABELS[id] })),
 );
 
-function figuresOf(stats: DatabaseStats) {
+function figuresOf(name: DatabaseName, stats: DatabaseStats) {
   const { latestBackup: backup, pool } = stats;
-  const concerns = new Set<DatabaseConcern>(
-    databaseNoticesOf(stats, now.value).map((notice) => notice.concerns),
-  );
   return [
     {
       label: 'Size',
@@ -61,26 +58,26 @@ function figuresOf(stats: DatabaseStats) {
       detail: backup
         ? `${formatDayTime(backup.completedAt)}, ${formatByteSize(backup.sizeBytes)}`
         : undefined,
-      danger: concerns.has('backup'),
+      danger: needsLook(`${name}Backup`),
     },
     {
       label: 'Connections',
       value: `${stats.connections}`,
       detail: `Of ${stats.maxConnections}`,
-      danger: concerns.has('connections'),
+      danger: needsLook(`${name}Connections`),
     },
     {
       label: 'Pool in Use',
       value: `${pool.size - pool.idle}`,
       detail: `Of ${pool.max}, ${pool.size} open`,
-      danger: concerns.has('pool'),
+      danger: needsLook(`${name}Pool`),
     },
     {
       label: 'Read from Memory',
       value:
         stats.cacheHitRatio == null ? null : formatShare(stats.cacheHitRatio),
       detail: 'Of all reads',
-      danger: concerns.has('cacheHits'),
+      danger: needsLook(`${name}CacheHits`),
     },
   ];
 }
@@ -104,7 +101,7 @@ function figuresOf(stats: DatabaseStats) {
     <div :key="params.database" class="flex flex-col gap-10">
       <AdminFigures>
         <AdminFigure
-          v-for="figure in figuresOf(data[params.database])"
+          v-for="figure in figuresOf(params.database, data[params.database])"
           :key="figure.label"
           v-bind="figure"
         />

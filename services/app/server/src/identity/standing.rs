@@ -22,6 +22,18 @@ pub async fn is_superadmin(db: &PgPool, user_id: Uuid) -> AppResult<bool> {
     Ok(is_superadmin)
 }
 
+/// The superadmins who can sign in.
+pub async fn superadmins(db: &PgPool) -> AppResult<Vec<Uuid>> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT user_id FROM user_roles r
+           WHERE tenant_id IS NULL AND role_id = $1
+             AND NOT EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = r.user_id)"#,
+        Role::Superadmin.db_id_i32()
+    )
+    .fetch_all(db)
+    .await?)
+}
+
 /// Where the session an access token was issued for stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SessionStatus {

@@ -8,9 +8,9 @@ use crate::{
     error::{AppError, AppResult},
     internal::dto::{
         AccessControlsDto, AccountProfileDto, AccountSecurityStatsDto, AccountSignInDto,
-        CredentialsExport, EmailChange, EmailVerification, LinkedAccount, PasskeyRecord,
-        PasswordReset, RecoveryCodeRecord, SecurityEventEntry, Session, SignInDayDto,
-        SignUpPreferences,
+        AlertEmailDto, CredentialsExport, EmailChange, EmailVerification, LinkedAccount,
+        PasskeyRecord, PasswordReset, RecoveryCodeRecord, SecurityEventEntry, Session,
+        SignInDayDto, SignUpPreferences,
     },
     mfa::service::disable_mfa,
     oidc::browser_session,
@@ -253,6 +253,33 @@ impl InternalService {
         .await?;
 
         Ok(rows)
+    }
+
+    /// An error only if nobody got one: the API then asks again, and whoever
+    /// did get it would get it twice.
+    pub async fn send_alert_emails(&self, alert: &AlertEmailDto) -> AppResult<()> {
+        let addresses = sqlx::query_scalar!(
+            r#"SELECT email FROM accounts WHERE id = ANY($1)"#,
+            &alert.recipients
+        )
+        .fetch_all(&self.state.db)
+        .await?;
+
+        let mut failure = None;
+        let mut sent = 0;
+        for address in &addresses {
+            match self.state.email.send_alert(address, &alert.lines).await {
+                Ok(()) => sent += 1,
+                Err(e) => {
+                    tracing::warn!("Alert not sent to a superadmin: {e}");
+                    failure = Some(e);
+                }
+            }
+        }
+        match failure {
+            Some(e) if sent == 0 => Err(e),
+            _ => Ok(()),
+        }
     }
 
     pub async fn set_access_controls(&self, controls: AccessControlsDto) -> AppResult<()> {

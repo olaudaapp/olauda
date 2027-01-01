@@ -22,7 +22,7 @@ impl Message {
     pub fn to_html(&self) -> String {
         LAYOUT
             .replace("{{lang}}", self.locale.as_str())
-            .replace("{{title}}", &self.subject)
+            .replace("{{title}}", &escape_html(&self.subject))
             .replace("{{preheader}}", self.preheader)
             .replace("{{logo_url}}", LOGO_URL)
             .replace("{{logo_dark_url}}", LOGO_DARK_URL)
@@ -71,7 +71,11 @@ impl Message {
     }
 
     fn headline_html(&self) -> String {
-        let note = self.note.as_deref().map(|note| paragraph_html(note, 16));
+        // An alert has a line for each problem.
+        let note = self
+            .note
+            .as_deref()
+            .map(|note| paragraph_html(&escape_html(note).replace('\n', "<br>"), 16));
 
         format!(
             r#"<h1 class="headline text-body" style="margin: 0; font-size: 36px; line-height: 40px; font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; color: #000000;">{heading}</h1>{text}{note}"#,
@@ -190,6 +194,7 @@ mod tests {
             Message::email_in_use(locale),
         ]
         .into_iter()
+        .chain((locale == Locale::En).then(|| Message::alert(&["Disk is at 93%".to_owned()])))
         .chain(
             SECURITY_NOTICES
                 .into_iter()
@@ -488,6 +493,20 @@ mod tests {
             assert!(note(1).contains(one), "{locale:?} (1): {}", note(1));
             assert!(note(0).contains(zero), "{locale:?} (0): {}", note(0));
         }
+    }
+
+    #[test]
+    fn an_alert_has_a_line_for_each_problem() {
+        let lines = ["Disk is at 93%", "No <backup> was recorded yet"].map(str::to_owned);
+        let message = Message::alert(&lines);
+        assert_eq!(message.subject, "2 things need attention");
+        assert!(message.to_text().contains(&lines.join("\n")));
+        assert!(
+            message
+                .to_html()
+                .contains("Disk is at 93%<br>No &lt;backup&gt; was recorded yet")
+        );
+        assert_eq!(Message::alert(&lines[..1]).subject, lines[0]);
     }
 
     #[test]

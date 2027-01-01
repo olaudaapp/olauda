@@ -1397,6 +1397,21 @@ export async function checkStack(config) {
       }),
     );
   }
+  await check('the overview says what needs attention', async () => {
+    const read = async () =>
+      (await api(admin, 'GET', '/admin/attention')).map(
+        ({ concern }) => concern,
+      );
+    const usual = await read();
+    expect(
+      usual.at(-1) === 'reports' && !usual.includes('serverLoad'),
+      `Usually: ${usual}`,
+    );
+    await withMode('hetzner', 'token', async () => {
+      const concerns = await read();
+      expect(concerns.includes('serverLoad'), `Without Hetzner: ${concerns}`);
+    });
+  });
   await check('Gemini blocks an upload, Cloudinary refuses one', async () => {
     const path = `/groups/${tenth.id}/items/uploads`;
     await withMode('gemini', 'blocks', async () => {

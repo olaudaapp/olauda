@@ -3343,6 +3343,40 @@
         }
       }
     },
+    "/internal/alert-emails": {
+      "post": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Emails the superadmins what needs their attention. The API knows what and\nwho they are, this server their addresses.",
+        "operationId": "send_alert_emails",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertEmailDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/internal/security/anomalies": {
       "get": {
         "tags": [
@@ -3665,6 +3699,31 @@
             "type": "integer",
             "format": "int64",
             "description": "Connected AI assistants."
+          }
+        }
+      },
+      "AlertEmailDto": {
+        "type": "object",
+        "description": "What needs the superadmins' attention, for an email to each of them.",
+        "required": [
+          "recipients",
+          "lines"
+        ],
+        "properties": {
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The superadmins' accounts."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One English sentence per problem, at least one."
           }
         }
       },

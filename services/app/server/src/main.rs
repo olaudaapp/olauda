@@ -115,6 +115,7 @@ async fn serve() -> anyhow::Result<()> {
         state.system_announcement_notices.clone(),
     );
     super_admin::memory_sampler::spawn(state.db.clone());
+    super_admin::alerts::spawn(&state);
     state.agent_limits.spawn_pruning();
     state.schedule_import_limits.spawn_pruning();
     state.solution_limits.spawn_pruning();

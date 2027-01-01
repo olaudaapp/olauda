@@ -7,6 +7,7 @@ import AdminFigure from '@/modules/admin/components/AdminFigure.vue';
 import AdminFigures from '@/modules/admin/components/AdminFigures.vue';
 import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
 import AdminRecentEvents from '@/modules/admin/components/AdminRecentEvents.vue';
+import { useAdminAttention } from '@/modules/admin/composables/useAdminAttention';
 import {
   adminStatsQuery,
   dailyActivityQuery,
@@ -18,13 +19,8 @@ import {
 import {
   cpuShare,
   diskShare,
-  isNearCapacity,
   memoryShare,
 } from '@/modules/admin/utils/capacity';
-import {
-  isQuotaRunningOut,
-  quotaShare,
-} from '@/modules/admin/utils/emailQuota';
 import {
   formatByteSize,
   formatNumber,
@@ -40,6 +36,7 @@ const metricsQuery = useQuery(serverMetricsQuery('1h'));
 const databasesOverview = useQuery(databasesQuery());
 const quotaQuery = useQuery(emailQuotaQuery());
 const securityQuery = useQuery(securityAnomaliesQuery('24h'));
+const { needsLook } = useAdminAttention();
 
 const count = (value: number | undefined) =>
   value === undefined ? null : formatNumber(value);
@@ -96,9 +93,6 @@ const systemFigures = computed(() => {
   const cpuPeak = metrics?.load ? peakOf(metrics.load.cpu) : null;
   const memory = metrics ? memoryShare(metrics) : null;
   const disk = metrics ? diskShare(metrics) : null;
-  const emails = quota ? quotaShare(quota) : null;
-  const near = (share: number | null) =>
-    share !== null && isNearCapacity(share);
 
   return [
     {
@@ -108,7 +102,7 @@ const systemFigures = computed(() => {
         cpuPeak === null
           ? undefined
           : `${formatShare(cpuPeak / 100)} at most in 1 hour`,
-      danger: near(cpu),
+      danger: needsLook('cpu'),
       to: server,
     },
     {
@@ -117,7 +111,7 @@ const systemFigures = computed(() => {
       detail: metrics?.memoryTotalBytes
         ? `Of ${formatByteSize(metrics.memoryTotalBytes)}`
         : undefined,
-      danger: near(memory),
+      danger: needsLook('memory'),
       to: server,
     },
     {
@@ -126,7 +120,7 @@ const systemFigures = computed(() => {
       detail: metrics?.disk
         ? `Of ${formatByteSize(metrics.disk.totalBytes)}`
         : undefined,
-      danger: near(disk),
+      danger: needsLook('disk'),
       to: server,
     },
     {
@@ -143,7 +137,7 @@ const systemFigures = computed(() => {
       detail: quota?.limit
         ? `Of ${formatNumber(quota.limit)}`
         : quota && 'No limit',
-      danger: isQuotaRunningOut(emails),
+      danger: needsLook('emailsMonth'),
       to: { name: 'admin-emails' },
     },
   ];

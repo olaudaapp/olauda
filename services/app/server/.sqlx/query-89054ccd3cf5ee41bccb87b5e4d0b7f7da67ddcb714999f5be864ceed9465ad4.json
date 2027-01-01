@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT user_id FROM user_roles r\n           WHERE tenant_id IS NULL AND role_id = $1\n             AND NOT EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = r.user_id)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "user_roles",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "89054ccd3cf5ee41bccb87b5e4d0b7f7da67ddcb714999f5be864ceed9465ad4"
+}

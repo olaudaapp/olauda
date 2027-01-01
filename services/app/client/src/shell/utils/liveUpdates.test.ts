@@ -18,6 +18,7 @@ const CACHED: QueryKey[] = [
   ['systemAnnouncements'],
   ['admin', 'system-announcements'],
   ['admin', 'access-controls'],
+  ['admin', 'attention'],
   ['admin', 'reports'],
   ['admin', 'stats', 'summary'],
   ['admin', 'users', 'list', { page: 1 }],
@@ -183,6 +184,7 @@ describe('invalidationsFor', () => {
 
   it('reloads the reports and their count for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'reports' })).toEqual([
+      ['admin', 'attention'],
       ['admin', 'reports'],
       ['admin', 'stats', 'summary'],
     ]);
@@ -190,6 +192,7 @@ describe('invalidationsFor', () => {
 
   it('reloads the accounts and what names them for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'users' })).toEqual([
+      ['admin', 'attention'],
       ['admin', 'reports'],
       ['admin', 'stats', 'summary'],
       ['admin', 'users', 'list', { page: 1 }],
@@ -200,6 +203,7 @@ describe('invalidationsFor', () => {
 
   it('reloads the blocks and the anomalies they mark for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'networkBlocks' })).toEqual([
+      ['admin', 'attention'],
       ['admin', 'security', 'anomalies', '24h'],
       ['admin', 'security', 'network-blocks'],
     ]);
@@ -213,6 +217,7 @@ describe('invalidationsFor', () => {
 
   it('reloads the groups and what names them for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'groups' })).toEqual([
+      ['admin', 'attention'],
       ['admin', 'reports'],
       ['admin', 'stats', 'summary'],
       ['admin', 'groups', 'list', { page: 1 }],
@@ -229,6 +234,7 @@ describe('invalidationsFor', () => {
     expect(invalidatedBy({ scope: 'platform', topic: 'access' })).toEqual([
       ['accessStatus'],
       ['admin', 'access-controls'],
+      ['admin', 'attention'],
     ]);
   });
 

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO push_deliveries (session_id, alert)\n           SELECT d.session_id, $1\n           FROM user_roles r JOIN push_devices d ON d.user_id = r.user_id\n           WHERE r.tenant_id IS NULL AND r.role_id = $2\n             AND d.renewed_at > now() - interval '30 days'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "72581156d4d0da0f86c93a27084b8ffdad5f3d65bc27952b19877ecbd6de738f"
+}

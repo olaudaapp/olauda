@@ -20,6 +20,7 @@ import { announcementKeys } from '@/modules/announcements/utils/announcementQuer
  */
 export const adminKeys = {
   all: ['admin'] as const,
+  attention: () => [...adminKeys.all, 'attention'] as const,
   stats: () => [...adminKeys.all, 'stats'] as const,
   statsSummary: () => [...adminKeys.stats(), 'summary'] as const,
   dailyActivity: () => [...adminKeys.stats(), 'daily'] as const,
@@ -70,15 +71,15 @@ export const adminKeys = {
 };
 
 /**
- * Reloads what a superadmin's action changed, and the newest log entries,
- * which now include the action itself.
+ * Reloads what a superadmin's action changed, what still needs attention, and
+ * the newest log entries, which now include the action itself.
  */
 export const refreshAfterAction = (
   queryClient: QueryClient,
   ...changed: (readonly unknown[])[]
 ) =>
   Promise.all(
-    [...changed, adminKeys.events()].map((queryKey) =>
+    [...changed, adminKeys.attention(), adminKeys.events()].map((queryKey) =>
       queryClient.invalidateQueries({ queryKey }),
     ),
   );
@@ -99,6 +100,13 @@ export const refreshSystemAnnouncements = (queryClient: QueryClient) =>
 const LIVE_POLL_MS = 60_000;
 /** Figures that move slowly: daily totals and the mail statistics. */
 const SLOW_POLL_MS = 300_000;
+
+export const attentionQuery = () =>
+  queryOptions({
+    queryKey: adminKeys.attention(),
+    queryFn: ({ signal }) => unwrap(api.GET('/admin/attention', { signal })),
+    refetchInterval: LIVE_POLL_MS,
+  });
 
 export const adminStatsQuery = () =>
   queryOptions({

@@ -6435,6 +6435,40 @@
         }
       }
     },
+    "/admin/attention": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "What needs a look right now, faults before the work that waits.",
+        "operationId": "get_attention",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttentionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/stats": {
       "get": {
         "tags": [
@@ -9569,6 +9603,50 @@
           }
         }
       },
+      "AttentionArea": {
+        "type": "string",
+        "description": "The superadmin page that shows more about something that needs attention.",
+        "enum": [
+          "access",
+          "security",
+          "server",
+          "databases",
+          "jobs",
+          "emails",
+          "reports"
+        ]
+      },
+      "AttentionItemDto": {
+        "type": "object",
+        "description": "Something a superadmin should look at, in words the alerts use as well.",
+        "required": [
+          "concern",
+          "area",
+          "title",
+          "urgent"
+        ],
+        "properties": {
+          "concern": {
+            "$ref": "#/components/schemas/Concern"
+          },
+          "area": {
+            "$ref": "#/components/schemas/AttentionArea"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "urgent": {
+            "type": "boolean",
+            "description": "Something is wrong, rather than work that waits."
+          }
+        }
+      },
       "AuthorStanding": {
         "type": "string",
         "description": "Where the author of reported content stands, so only an author who can\nstill be banned is offered for it.",
@@ -9598,14 +9676,26 @@
       },
       "BackgroundJobDto": {
         "type": "object",
-        "description": "A scheduled background job (a pg_cron cleanup, the asset sweep or the backup), named as\nscheduled, with the rows it should already have removed. Anything above zero means it is\nnot running.",
+        "description": "A scheduled background job (a pg_cron cleanup, the asset sweep or the backup) with the\nrows it should already have removed. Anything above zero means it is not running.",
         "required": [
           "job",
+          "label",
           "overdueCount"
         ],
         "properties": {
           "job": {
+            "type": "string",
+            "description": "The name it is scheduled under."
+          },
+          "label": {
             "type": "string"
+          },
+          "rule": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What it does, and when what it handles is due."
           },
           "overdueCount": {
             "type": "integer",
@@ -9776,6 +9866,39 @@
             }
           }
         }
+      },
+      "Concern": {
+        "type": "string",
+        "description": "What exactly needs attention. Each is there once at most.",
+        "enum": [
+          "shutdown",
+          "registrationPaused",
+          "attack",
+          "stolenSessions",
+          "serverLoad",
+          "cpu",
+          "memory",
+          "disk",
+          "appBackup",
+          "appConnections",
+          "appPool",
+          "appCacheHits",
+          "authBackup",
+          "authConnections",
+          "authPool",
+          "authCacheHits",
+          "jobs",
+          "emailsMonth",
+          "emailsDay",
+          "reports",
+          "accessUnread",
+          "securityUnread",
+          "serverUnread",
+          "databasesUnread",
+          "jobsUnread",
+          "emailsUnread",
+          "reportsUnread"
+        ]
       },
       "ConnectedAgentDto": {
         "type": "object",

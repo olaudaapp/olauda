@@ -81,6 +81,7 @@ const PLATFORM_INVALIDATIONS: Record<PlatformTopic, InvalidateQueryFilters[]> =
     access: [
       { queryKey: accessStatusKey },
       { queryKey: adminKeys.accessControls() },
+      { queryKey: adminKeys.attention() },
     ],
   };
 
@@ -92,19 +93,25 @@ const ADMIN_INVALIDATIONS: Record<AdminTopic, InvalidateQueryFilters[]> = {
   reports: [
     { queryKey: adminKeys.reports() },
     { queryKey: adminKeys.statsSummary() },
+    { queryKey: adminKeys.attention() },
   ],
   // Reports tell whether the author is banned and the content still exists.
   users: [
     { queryKey: adminKeys.users() },
     { queryKey: adminKeys.stats() },
     { queryKey: adminKeys.reports() },
+    { queryKey: adminKeys.attention() },
   ],
   groups: [
     { queryKey: adminKeys.groups() },
     { queryKey: adminKeys.stats() },
     { queryKey: adminKeys.reports() },
+    { queryKey: adminKeys.attention() },
   ],
-  networkBlocks: [{ queryKey: adminKeys.security() }],
+  networkBlocks: [
+    { queryKey: adminKeys.security() },
+    { queryKey: adminKeys.attention() },
+  ],
 };
 
 function adminUserInvalidations(

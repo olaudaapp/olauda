@@ -2,22 +2,23 @@
 import { ChevronRight, CircleAlert } from '@lucide/vue';
 import { useAdminAttention } from '@/modules/admin/composables/useAdminAttention';
 import { ADMIN_PAGES } from '@/modules/admin/utils/adminPages';
+import { attentionTarget } from '@/modules/admin/utils/attention';
 import AdminAllClear from './AdminAllClear.vue';
 
-const { items, checked } = useAdminAttention();
+const { items, query } = useAdminAttention();
 </script>
 
 <!-- What needs a look right now, each leading to where it can be dealt with. -->
 <template>
   <BaseSection v-if="items.length" title="Needs Attention">
     <ul class="row-bleed">
-      <li v-for="item in items" :key="item.key">
+      <li v-for="item in items" :key="item.concern">
         <RouterLink
-          :to="item.to"
+          :to="attentionTarget(item)"
           class="flex min-h-11 items-center gap-3 py-2 row-link"
         >
           <component
-            :is="item.urgent ? CircleAlert : ADMIN_PAGES[item.page].icon"
+            :is="item.urgent ? CircleAlert : ADMIN_PAGES[item.area].icon"
             :size="20"
             class="shrink-0"
             :class="item.urgent ? 'text-danger' : 'text-on-ghost-muted'"
@@ -40,7 +41,12 @@ const { items, checked } = useAdminAttention();
       </li>
     </ul>
   </BaseSection>
-  <AdminAllClear v-else-if="checked">Nothing needs attention</AdminAllClear>
+  <AdminAllClear v-else-if="query.data.value"
+    >Nothing needs attention</AdminAllClear
+  >
+  <BaseLoadError v-else-if="query.isError.value" @retry="query.refetch()">
+    Couldn’t check what needs attention.
+  </BaseLoadError>
   <!-- Keeps the place of what is about to show. -->
   <div v-else class="min-h-7"></div>
 </template>

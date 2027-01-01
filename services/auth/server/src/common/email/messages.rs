@@ -449,6 +449,26 @@ impl Message {
         }
     }
 
+    /// In English, like everything for superadmins.
+    pub fn alert(lines: &[String]) -> Self {
+        Self {
+            locale: Locale::En,
+            subject: match lines {
+                [line] => line.clone(),
+                _ => format!("{} things need attention", lines.len()),
+            },
+            preheader: "From the superadmin overview.",
+            heading: "Needs Attention",
+            text: "This came up in the superadmin overview:",
+            code: None,
+            note: Some(lines.join("\n")),
+            advice: Advice {
+                question: "Where to look?",
+                answer: "Open https://app.olauda.com/admin. There is a reminder every day for as long as a problem lasts.",
+            },
+        }
+    }
+
     pub fn security_notice(locale: Locale, event: SecurityNotice) -> Self {
         let notice = event.notice(locale);
 

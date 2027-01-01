@@ -7,13 +7,13 @@ import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
 import AdminPageControls from '@/modules/admin/components/AdminPageControls.vue';
 import AdminRangeTabs from '@/modules/admin/components/AdminRangeTabs.vue';
 import AdminTimeSeriesChart from '@/modules/admin/components/AdminTimeSeriesChart.vue';
+import { useAdminAttention } from '@/modules/admin/composables/useAdminAttention';
 import { useRouteQueryState } from '@/modules/admin/composables/useRouteQueryState';
-import type { MetricsRange } from '@/modules/admin/types';
+import type { Concern, MetricsRange } from '@/modules/admin/types';
 import { serverMetricsQuery } from '@/modules/admin/utils/adminQueries';
 import {
   cpuShare,
   diskShare,
-  isNearCapacity,
   memoryShare,
 } from '@/modules/admin/utils/capacity';
 import {
@@ -45,14 +45,20 @@ const query = useQuery(
 );
 // How things are now, whatever range the charts cover.
 const current = useQuery(serverMetricsQuery('1h'));
+const { needsLook } = useAdminAttention();
 
 const figures = computed(() => {
   const metrics = current.data.value;
-  const figure = (label: string, share: number | null, detail?: string) => ({
+  const figure = (
+    label: string,
+    concern: Concern,
+    share: number | null,
+    detail?: string,
+  ) => ({
     label,
     value: share === null ? null : formatShare(share),
     detail,
-    danger: share !== null && isNearCapacity(share),
+    danger: needsLook(concern),
   });
   const total = (bytes: number | null | undefined) =>
     bytes ? `Of ${formatByteSize(bytes)}` : undefined;
@@ -60,16 +66,19 @@ const figures = computed(() => {
   return [
     figure(
       'CPU Now',
+      'cpu',
       metrics ? cpuShare(metrics) : null,
       metrics?.load ? `Of ${plural(metrics.load.cores, 'core')}` : undefined,
     ),
     figure(
       'Memory Now',
+      'memory',
       metrics ? memoryShare(metrics) : null,
       total(metrics?.memoryTotalBytes),
     ),
     figure(
       'Disk',
+      'disk',
       metrics ? diskShare(metrics) : null,
       metrics?.disk
         ? `${formatByteSize(metrics.disk.totalBytes - metrics.disk.usedBytes)} left of ${formatByteSize(metrics.disk.totalBytes)}`

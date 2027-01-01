@@ -5,7 +5,6 @@ import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
 import AdminRows from '@/modules/admin/components/AdminRows.vue';
 import type { BackgroundJob } from '@/modules/admin/types';
 import { backgroundJobsQuery } from '@/modules/admin/utils/adminQueries';
-import { describedJobs } from '@/modules/admin/utils/backgroundJobs';
 import { formatNumber } from '@/modules/admin/utils/format';
 
 const query = useQuery(backgroundJobsQuery());
@@ -29,11 +28,7 @@ const keepUp = (jobs: readonly BackgroundJob[]) =>
   >
     <div class="flex flex-col gap-4">
       <AdminAllClear v-if="keepUp(data)">Every job keeps up</AdminAllClear>
-      <AdminRows
-        :items="describedJobs(data)"
-        :item-key="({ job }) => job"
-        :columns="COLUMNS"
-      >
+      <AdminRows :items="data" :item-key="({ job }) => job" :columns="COLUMNS">
         <template #name="{ item }">
           <span class="md:font-medium">{{ item.label }}</span>
         </template>

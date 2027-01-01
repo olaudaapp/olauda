@@ -126,6 +126,11 @@ impl EmailService {
         self.send(to, Message::email_in_use(locale)).await
     }
 
+    /// Tells a superadmin what needs attention, one problem per line.
+    pub async fn send_alert(&self, to: &str, lines: &[String]) -> Result<(), AppError> {
+        self.send(to, Message::alert(lines)).await
+    }
+
     pub async fn send_security_notice(
         &self,
         to: &str,

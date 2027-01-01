@@ -168,6 +168,65 @@ pub struct GroupsQuery {
     pub order: SortOrder,
 }
 
+/// The superadmin page that shows more about something that needs attention.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum AttentionArea {
+    Access,
+    Security,
+    Server,
+    Databases,
+    Jobs,
+    Emails,
+    Reports,
+}
+
+/// What exactly needs attention. Each is there once at most.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, ToSchema)]
+#[serde(rename_all = "camelCase")]
+#[sqlx(type_name = "text", rename_all = "camelCase")]
+pub enum Concern {
+    Shutdown,
+    RegistrationPaused,
+    Attack,
+    StolenSessions,
+    ServerLoad,
+    Cpu,
+    Memory,
+    Disk,
+    AppBackup,
+    AppConnections,
+    AppPool,
+    AppCacheHits,
+    AuthBackup,
+    AuthConnections,
+    AuthPool,
+    AuthCacheHits,
+    Jobs,
+    EmailsMonth,
+    EmailsDay,
+    Reports,
+    AccessUnread,
+    SecurityUnread,
+    ServerUnread,
+    DatabasesUnread,
+    JobsUnread,
+    EmailsUnread,
+    ReportsUnread,
+}
+
+/// Something a superadmin should look at, in words the alerts use as well.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AttentionItemDto {
+    pub concern: Concern,
+    pub area: AttentionArea,
+    pub title: String,
+    pub detail: Option<String>,
+    /// Something is wrong, rather than work that waits.
+    pub urgent: bool,
+}
+
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct StatsDto {
@@ -461,13 +520,16 @@ impl From<EmailQuota> for EmailQuotaDto {
     }
 }
 
-/// A scheduled background job (a pg_cron cleanup, the asset sweep or the backup), named as
-/// scheduled, with the rows it should already have removed. Anything above zero means it is
-/// not running.
+/// A scheduled background job (a pg_cron cleanup, the asset sweep or the backup) with the
+/// rows it should already have removed. Anything above zero means it is not running.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct BackgroundJobDto {
+    /// The name it is scheduled under.
     pub job: String,
+    pub label: String,
+    /// What it does, and when what it handles is due.
+    pub rule: Option<String>,
     pub overdue_count: i64,
 }
 

@@ -1,4 +1,6 @@
 use super::{
+    attention,
+    background_jobs::read_background_jobs,
     database::read_databases,
     dto::*,
     event_log::{
@@ -54,6 +56,20 @@ pub struct UserSessionPath {
     /// The user.
     pub id: Uuid,
     pub session_id: Uuid,
+}
+
+/// What needs a look right now, faults before the work that waits.
+#[utoipa::path(
+    get,
+    path = "/admin/attention",
+    tag = "admin",
+    responses((status = 200, body = Vec<AttentionItemDto>)),
+)]
+pub async fn get_attention(
+    State(s): State<AppState>,
+    _: SuperAdmin,
+) -> Json<Vec<AttentionItemDto>> {
+    Json(attention::read(&s).await)
 }
 
 #[utoipa::path(
@@ -200,11 +216,7 @@ pub async fn get_background_jobs(
     State(s): State<AppState>,
     _: SuperAdmin,
 ) -> AppResult<Json<Vec<BackgroundJobDto>>> {
-    Ok(Json(
-        SuperAdminService::from_state(&s)
-            .get_background_jobs()
-            .await?,
-    ))
+    Ok(Json(read_background_jobs(&s).await?))
 }
 
 #[utoipa::path(

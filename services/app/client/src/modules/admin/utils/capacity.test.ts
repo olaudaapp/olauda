@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerMetrics } from '@/modules/admin/types';
-import { cpuShare, diskShare, isNearCapacity, memoryShare } from './capacity';
+import { cpuShare, diskShare, memoryShare } from './capacity';
 
 const MINUTE = 60;
 /** One value per minute, the last one at the end of the window. */
@@ -45,12 +45,5 @@ describe('diskShare', () => {
       diskShare(metrics({ disk: { usedBytes: 30, totalBytes: 40 } })),
     ).toBe(0.75);
     expect(diskShare(metrics({}))).toBeNull();
-  });
-});
-
-describe('isNearCapacity', () => {
-  it('starts at the danger share', () => {
-    expect(isNearCapacity(0.89)).toBe(false);
-    expect(isNearCapacity(0.9)).toBe(true);
   });
 });

@@ -5,17 +5,15 @@ import AdminFigure from '@/modules/admin/components/AdminFigure.vue';
 import AdminFigures from '@/modules/admin/components/AdminFigures.vue';
 import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
 import AdminTimeSeriesChart from '@/modules/admin/components/AdminTimeSeriesChart.vue';
-import type { EmailActivity, EmailQuota } from '@/modules/admin/types';
+import { useAdminAttention } from '@/modules/admin/composables/useAdminAttention';
+import type { Concern, EmailActivity, EmailQuota } from '@/modules/admin/types';
 import {
   emailActivityQuery,
   emailQuotaQuery,
 } from '@/modules/admin/utils/adminQueries';
 import { emailSeries } from '@/modules/admin/utils/emailActivity';
 import { resendErrorText } from '@/modules/admin/utils/emailErrors';
-import {
-  isQuotaRunningOut,
-  quotaShare,
-} from '@/modules/admin/utils/emailQuota';
+import { quotaShare } from '@/modules/admin/utils/emailQuota';
 import {
   capitalize,
   formatAgo,
@@ -27,10 +25,12 @@ import {
 const quota = useQuery(emailQuotaQuery());
 const activity = useQuery(emailActivityQuery());
 const now = useMinuteClock();
+const { needsLook } = useAdminAttention();
 
 function quotaFigures({ used, limit, resetsAt, daily }: EmailQuota) {
   const usage = (
     label: string,
+    concern: Concern,
     part: { used: number; limit?: number | null },
   ) => {
     const share = quotaShare(part);
@@ -41,12 +41,12 @@ function quotaFigures({ used, limit, resetsAt, daily }: EmailQuota) {
         part.limit && share !== null
           ? `${formatShare(share)} of ${formatNumber(part.limit)}`
           : 'No limit',
-      danger: isQuotaRunningOut(share),
+      danger: needsLook(concern),
     };
   };
   return [
-    usage('This Month', { used, limit }),
-    ...(daily ? [usage('Today', daily)] : []),
+    usage('This Month', 'emailsMonth', { used, limit }),
+    ...(daily ? [usage('Today', 'emailsDay', daily)] : []),
     {
       label: 'Month Starts Over',
       value: formatDate(resetsAt),

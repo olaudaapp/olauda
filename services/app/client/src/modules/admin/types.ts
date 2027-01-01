@@ -5,6 +5,7 @@ import type {
   AdminSystemAnnouncementDto,
   AdminUserDetailsDto,
   AdminUserDto,
+  AttentionItemDto,
   BackgroundJobDto,
   DailyActivityDto,
   DatabasesDto,
@@ -60,8 +61,12 @@ export interface ListWindow<T> {
   total: number;
 }
 
-/** A scheduled background job (a cleanup, the asset sweep or the backup), named
- * as in `background_job_backlog()`, with the rows it should already have removed. */
+/** Something a superadmin should look at. */
+export type AttentionItem = AttentionItemDto;
+export type Concern = AttentionItem['concern'];
+
+/** A scheduled background job (a cleanup, the asset sweep or the backup) with
+ * the rows it should already have removed. */
 export type BackgroundJob = BackgroundJobDto;
 
 export type EventOutcome = Outcome;

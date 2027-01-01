@@ -1,11 +1,9 @@
 use super::dto::*;
 use crate::{
-    auth_events,
     common::{
         client::ClientInfo,
         cloudinary::{Cloudinary, Delivery},
         email::{EmailService, EmailStatsError},
-        event_consumer,
         group_type::GroupType,
         hetzner::{HetznerCloud, HetznerError, ServerMetrics},
         metric::{MetricPoint, grid_points},
@@ -24,7 +22,7 @@ use crate::{
     identity::{
         account_settings::SessionInfo,
         client::AuthServerClient,
-        service_api::{AccountSecurityStatsDto, AccountSignInDto, JobBacklogDto, SignInDayDto},
+        service_api::{AccountSecurityStatsDto, AccountSignInDto, SignInDayDto},
         standing::is_superadmin,
         users, web_session,
     },
@@ -51,8 +49,9 @@ const ACCOUNT_ACTIVITY_WEEKS: i32 = DAILY_ACTIVITY_DAYS / 7;
 /// The server's load over one window, read on every request. CPU and network
 /// come from Hetzner, which measures no memory: that comes from the samples
 /// the server records itself, and the disk is asked directly. A failure of
-/// Hetzner leaves those two readable. The overview polls this, so each open
-/// overview costs two Hetzner calls and one read of the samples per poll.
+/// Hetzner leaves those two readable. The overview polls this and what needs
+/// attention, so each open overview costs four Hetzner calls and two reads of
+/// the samples per poll.
 pub async fn read_server_metrics(
     db: &PgPool,
     hetzner: &HetznerCloud,
@@ -174,8 +173,8 @@ async fn read_memory(
     })
 }
 
-/// Resend's numbers, read on every request. The overview polls them slowly,
-/// and the reads share the sending client's rate limiter.
+/// Resend's numbers, read on every request. The reads share the sending
+/// client's rate limiter.
 pub async fn read_email_activity(email: &EmailService) -> AppResult<EmailActivityDto> {
     let days = DAILY_ACTIVITY_DAYS.unsigned_abs();
     Ok(email.activity(days).await.map_err(resend_failure)?.into())
@@ -221,7 +220,6 @@ pub struct SuperAdminService {
     auth_server: AuthServerClient,
     cloudinary: Cloudinary,
     asset_sweep: Wakeup,
-    event_broker: redis::Client,
 }
 
 impl SuperAdminService {
@@ -231,7 +229,6 @@ impl SuperAdminService {
             auth_server: s.auth_server.clone(),
             cloudinary: s.cloudinary.clone(),
             asset_sweep: s.asset_sweep.clone(),
-            event_broker: s.event_broker.clone(),
         }
     }
 
@@ -455,43 +452,6 @@ impl SuperAdminService {
             weeks: WEEKLY_RHYTHM_WEEKS,
             active_users,
         })
-    }
-
-    /// Whether each scheduled background job keeps up, judged by the rows it should
-    /// already have removed. That is what the retention promised in the privacy
-    /// policy depends on, and unlike pg_cron's run history (the `cron` schema)
-    /// it exists in every environment, including ones without pg_cron. The
-    /// authorization server's jobs follow the API's, then the API's handling
-    /// of the authorization server's events.
-    pub async fn get_background_jobs(&self) -> AppResult<Vec<BackgroundJobDto>> {
-        let local = sqlx::query_as!(
-            BackgroundJobDto,
-            r#"SELECT job AS "job!", overdue AS "overdue_count!" FROM background_job_backlog()"#
-        )
-        .fetch_all(&self.db);
-        let remote = self
-            .auth_server
-            .get::<Vec<JobBacklogDto>>("/background-jobs");
-        let (local, remote, event_backlog) = tokio::join!(
-            local,
-            remote,
-            event_consumer::overdue_count(&self.event_broker, auth_events::SUBSCRIPTION)
-        );
-        let (mut jobs, remote) = (local?, remote?);
-
-        jobs.extend(remote.into_iter().map(|job| BackgroundJobDto {
-            job: job.job,
-            overdue_count: job.overdue_count,
-        }));
-        jobs.push(BackgroundJobDto {
-            job: "auth-event-consumer".to_owned(),
-            // A broker that cannot be asked counts as behind.
-            overdue_count: event_backlog.unwrap_or_else(|err| {
-                tracing::warn!("Event broker not reachable for the backlog: {err}");
-                1
-            }),
-        });
-        Ok(jobs)
     }
 
     pub async fn list_groups(&self, query: &GroupsQuery) -> AppResult<Window<AdminGroupDto>> {

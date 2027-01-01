@@ -1,3 +1,6 @@
+pub mod alerts;
+pub mod attention;
+pub mod background_jobs;
 pub mod database;
 pub mod dto;
 pub mod event_log;

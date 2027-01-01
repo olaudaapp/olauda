@@ -3,7 +3,7 @@ mod lesson_change;
 mod providers;
 
 use crate::{
-    common::{sealed::SealingKey, validated_json::ValidatedJson},
+    common::{role::Role, sealed::SealingKey, validated_json::ValidatedJson},
     error::{AppError, AppResult},
     identity::{ended_sessions, extractors::AuthUser},
     state::AppState,
@@ -218,6 +218,23 @@ pub async fn course_removal(
         group,
         actor,
         course
+    )
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+/// Tells the superadmins that something needs attention, in English like all
+/// their pages.
+pub async fn alert(db: &mut PgConnection, text: &str) -> AppResult<()> {
+    sqlx::query!(
+        r#"INSERT INTO push_deliveries (session_id, alert)
+           SELECT d.session_id, $1
+           FROM user_roles r JOIN push_devices d ON d.user_id = r.user_id
+           WHERE r.tenant_id IS NULL AND r.role_id = $2
+             AND d.renewed_at > now() - interval '30 days'"#,
+        text,
+        Role::Superadmin.db_id_i32()
     )
     .execute(db)
     .await?;

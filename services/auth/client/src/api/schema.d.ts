@@ -1522,6 +1522,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/alert-emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Emails the superadmins what needs their attention. The API knows what and
+         *     who they are, this server their addresses.
+         */
+        post: operations["send_alert_emails"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/security/anomalies": {
         parameters: {
             query?: never;
@@ -1656,6 +1676,13 @@ export interface components {
              * @description Connected AI assistants.
              */
             assistantCount: number;
+        };
+        /** @description What needs the superadmins' attention, for an email to each of them. */
+        AlertEmailDto: {
+            /** @description The superadmins' accounts. */
+            recipients: string[];
+            /** @description One English sentence per problem, at least one. */
+            lines: string[];
         };
         /** @enum {string} */
         AppPlatform: "ios" | "android";
@@ -2507,6 +2534,7 @@ export type AccountLanguageDto = components['schemas']['AccountLanguageDto'];
 export type AccountProfileDto = components['schemas']['AccountProfileDto'];
 export type AccountSecurityStatsDto = components['schemas']['AccountSecurityStatsDto'];
 export type AccountSignInDto = components['schemas']['AccountSignInDto'];
+export type AlertEmailDto = components['schemas']['AlertEmailDto'];
 export type AppPlatform = components['schemas']['AppPlatform'];
 export type ChangeEmailDto = components['schemas']['ChangeEmailDto'];
 export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
@@ -5438,6 +5466,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["JobBacklogDto"][];
                 };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    send_alert_emails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertEmailDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The request failed */
             default: {

@@ -1,12 +1,8 @@
 import type { ServerMetrics } from '@/modules/admin/types';
 import { recentAverage } from './series';
 
-/** From this share of a capacity on, it shows as running out. */
-const DANGER_SHARE = 0.9;
 /** Long enough that one busy moment is no overload. */
 const RECENT_SECONDS = 5 * 60;
-
-export const isNearCapacity = (share: number) => share >= DANGER_SHARE;
 
 /** The CPU load of the last minutes as a share of all cores at full load. */
 export function cpuShare({ load, end }: ServerMetrics): number | null {

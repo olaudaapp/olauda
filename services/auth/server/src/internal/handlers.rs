@@ -10,8 +10,8 @@ use crate::{
     error::AppResult,
     internal::dto::{
         AccessControlsDto, AccountLanguageDto, AccountProfileDto, AccountSecurityStatsDto,
-        AccountSignInDto, CredentialsExport, DatabaseStatsDto, JobBacklogDto, SecurityAnomaliesDto,
-        SecurityEventPageDto, SecurityEventSearchDto, SignInDayDto,
+        AccountSignInDto, AlertEmailDto, CredentialsExport, DatabaseStatsDto, JobBacklogDto,
+        SecurityAnomaliesDto, SecurityEventPageDto, SecurityEventSearchDto, SignInDayDto,
     },
     state::AppState,
 };
@@ -350,6 +350,27 @@ pub async fn get_job_backlog(
     Ok(Json(
         EventLogReader::from_state(&state).job_backlog().await?,
     ))
+}
+
+/// Emails the superadmins what needs their attention. The API knows what and
+/// who they are, this server their addresses.
+#[utoipa::path(
+    post,
+    path = "/alert-emails",
+    tag = "internal",
+    request_body = AlertEmailDto,
+    responses((status = 204)),
+)]
+pub async fn send_alert_emails(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Json(dto): Json<AlertEmailDto>,
+) -> AppResult<StatusCode> {
+    InternalService::from_state(&state)
+        .send_alert_emails(&dto)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// Failed sign-ins of the last `hours`, for the superadmins' security page.
