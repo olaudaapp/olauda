@@ -79,16 +79,11 @@ async fn serve() -> anyhow::Result<()> {
         .await
         .context("Failed to connect to database")?;
 
-    sqlx::migrate!("../db/migrations")
-        .run(&db)
-        .await
-        .context("Failed to run migrations")?;
+    common::migrations::run(&db).await?;
 
     identity::users::name_unnamed(&db)
         .await
         .context("Failed to store the generated names")?;
-
-    info!("Database connected and migrations applied.");
 
     let state = AppState::new(db, config)?;
 

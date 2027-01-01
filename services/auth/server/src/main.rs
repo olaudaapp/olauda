@@ -55,12 +55,7 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("Failed to connect to database")?;
 
-    sqlx::migrate!("../db/migrations")
-        .run(&db)
-        .await
-        .context("Failed to run migrations")?;
-
-    info!("Database connected and migrations applied.");
+    common::migrations::run(&db).await?;
 
     let broker = redis::Client::open(config.event_broker_url.as_str())
         .context("EVENT_BROKER_URL must be a redis:// URL")?;

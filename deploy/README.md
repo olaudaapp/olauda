@@ -33,7 +33,9 @@ Each stack is in `/srv/olauda/<stack>/`. Edit only `.env`; the next deployment o
 
 ## Rolling back
 
-Set the tag in `/srv/olauda/<stack>/images.env` to an earlier `sha-<commit>` and run `olauda up <stack>`. Images older than a week first need `docker login ghcr.io`. This doesn't undo database migrations.
+Set the tag in `/srv/olauda/<stack>/images.env` to an earlier `sha-<commit>` and run `olauda up <stack>`. Images older than a week first need `docker login ghcr.io`.
+
+This doesn't undo database migrations: the earlier release runs on the newer database and logs which migrations it doesn't know. That is safe for the release right before, since a migration may not break it (see `AGENTS.md`). Images built before 2027 don't start on a newer database.
 
 Or open an earlier successful run of the stack's workflow and choose **Re-run all jobs**. It deploys the images that run built, even over newer ones. If its log says that an image was left out, set the tag by hand.
 

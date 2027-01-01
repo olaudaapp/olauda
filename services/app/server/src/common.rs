@@ -20,6 +20,7 @@ pub mod link_token;
 pub mod locale;
 pub mod meminfo;
 pub mod metric;
+pub mod migrations;
 pub mod name_generator;
 pub mod names;
 pub mod open_holidays;

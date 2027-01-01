@@ -11,6 +11,7 @@ pub mod keys;
 pub mod locale;
 pub mod lockout;
 pub mod memory_hard;
+pub mod migrations;
 pub mod names;
 pub mod origin_check;
 pub mod password;
