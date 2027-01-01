@@ -32,4 +32,5 @@ Run the tests with `pnpm test` or `cargo test` in the part's folder.
 - [Deployment](deploy/README.md)
 - [Sign-in and accounts](docs/auth-architecture.md)
 - [Events between the servers](docs/event-architecture.md)
+- [Why it is built this way](docs/decisions.md)
 - [Writing text for Olauda](docs/style-guide.md)

@@ -5,6 +5,8 @@ Only what the code doesn't show or what is easy to get wrong. For everything els
 - Names explain the code; comments only say why (a security decision, a trade-off, an outside constraint).
 - Test logic, not boilerplate. Delete what nothing uses.
 
+Before changing how something is built rather than what it does, read [docs/decisions.md](docs/decisions.md); a change to one of them is made there too.
+
 ## Repository
 
 Split by domain. Each part is a project of its own, with its own lockfile, Dockerfile and CI job.
