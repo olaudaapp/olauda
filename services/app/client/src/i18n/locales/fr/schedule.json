@@ -253,6 +253,10 @@
     "no_subjects": {
       "title": "Aucune matière pour le moment",
       "description": "Une personne qui peut modifier les matières du groupe doit d’abord les ajouter."
+    },
+    "confirm_replace": {
+      "title": "Remplacer l’emploi du temps plus récent ?",
+      "description": "Entre-temps, l’emploi du temps a été modifié. L’enregistrement le remplace par le tien."
     }
   },
   "config": {

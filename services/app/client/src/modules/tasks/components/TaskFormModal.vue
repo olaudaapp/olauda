@@ -43,6 +43,7 @@ import {
   typesForCategory,
 } from '@/modules/tasks/utils/taskTypes';
 import { useFormCancel } from '@/shell/composables/useFormCancel';
+import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import TaskDueTimeSelect from './TaskDueTimeSelect.vue';
 import TaskFormDuplicateModal from './TaskFormDuplicateModal.vue';
 import TaskFormFiles from './TaskFormFiles.vue';
@@ -385,6 +386,23 @@ const saveTask = useMutation({
 const submitting = ref(false);
 const submitError = ref('');
 
+/** The version saving replaces: the one opened, or a newer one the user agreed to. */
+let replacedRevision = initial?.revision;
+const confirmModal = useConfirmModal();
+
+/** Whether to replace what someone else, or the user elsewhere, saved meanwhile. */
+function confirmReplace({ editors: [latest] }: Task): Promise<boolean> {
+  const name = latest?.id === userStore.user?.id ? null : latest?.name;
+  return confirmModal.ask({
+    title: t('tasks.confirm_replace.title'),
+    content: name
+      ? t('tasks.confirm_replace.description_by_member', { name })
+      : t('tasks.confirm_replace.description'),
+    submitText: t('common.actions.save'),
+    danger: true,
+  });
+}
+
 /** What the new task is held back for. */
 const existingTasks = shallowRef<ExistingTasks | null>(null);
 const showsExisting = ref(false);
@@ -428,6 +446,7 @@ async function submit() {
         body: {
           ...task,
           ...(dueDateUnchanged.value ? {} : { dueDate: dueAt.toISOString() }),
+          revision: replacedRevision,
         },
       });
     } else {
@@ -449,6 +468,14 @@ async function submit() {
       existingTasks.value = existing;
       showsExisting.value = true;
       return;
+    }
+    const newer = newerVersionOf(e);
+    if (newer) {
+      // Saved elsewhere, it is not in the lists yet either.
+      reloadTasks();
+      if (!(await confirmReplace(newer))) return;
+      replacedRevision = newer.revision;
+      return await submit();
     }
     // An upload left in the form past its claim window has to be added
     // again.
@@ -476,6 +503,10 @@ function existingTasksOf(e: unknown): ExistingTasks | null {
   }
   return null;
 }
+
+/** The edited task as it is now, when saving was refused for having changed. */
+const newerVersionOf = (e: unknown): Task | null | undefined =>
+  e instanceof ApiError && e.code === 'EDIT_CONFLICT' ? e.body?.current : null;
 
 async function createAnyway() {
   confirmed.value = existingTasks.value?.isExamConflict

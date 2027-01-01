@@ -898,6 +898,7 @@ mod tests {
                 editor_note: String::new(),
                 can_generate_solution: false,
                 solution: None,
+                revision: 1,
                 created_at: DateTime::UNIX_EPOCH,
                 updated_at: DateTime::UNIX_EPOCH,
             },

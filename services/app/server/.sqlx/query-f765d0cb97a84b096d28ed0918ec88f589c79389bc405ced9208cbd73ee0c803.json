@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT l.day, tl.slot, tl.duration, l.subject_id, l.course_id,\n                      CASE WHEN t.has_ab_weeks THEN tl.ab_week END AS \"ab_week: AbWeek\"\n               FROM groups g\n               JOIN timetables t\n                   ON t.id = timetable_on(g.id, ($2 AT TIME ZONE g.time_zone)::date)\n               JOIN timetable_lessons tl ON tl.timetable_id = t.id\n               JOIN lessons l ON l.id = tl.lesson_id\n               WHERE g.id = $1 AND l.subject_id IS NOT NULL",
+  "query": "SELECT l.day, tl.slot, tl.duration, l.subject_id, l.course_id,\n                  CASE WHEN t.has_ab_weeks THEN tl.ab_week END AS \"ab_week: AbWeek\"\n           FROM groups g\n           JOIN timetables t\n               ON t.id = timetable_on(g.id, ($2 AT TIME ZONE g.time_zone)::date)\n           JOIN timetable_lessons tl ON tl.timetable_id = t.id\n           JOIN lessons l ON l.id = tl.lesson_id\n           WHERE g.id = $1 AND l.subject_id IS NOT NULL",
   "describe": {
     "columns": [
       {
@@ -80,5 +80,5 @@
       null
     ]
   },
-  "hash": "d3877c5ee3247f099ae2681092ef2a326dd03a54fedcf3d55a4ed3cbc3a605b8"
+  "hash": "f765d0cb97a84b096d28ed0918ec88f589c79389bc405ced9208cbd73ee0c803"
 }

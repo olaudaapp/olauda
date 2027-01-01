@@ -1164,6 +1164,65 @@ export async function checkStack(config) {
       await api(jonas, 'DELETE', task);
     }
   });
+  await check('what someone saved meanwhile is not replaced', async () => {
+    const save = async (method, path, body) => {
+      const response = await request(config.appOrigin, method, `/api${path}`, {
+        cookie: jonas,
+        body,
+      });
+      const text = await response.text();
+      return { ok: response.ok, ...(text && JSON.parse(text)) };
+    };
+    const { id } = await api(jonas, 'POST', `${group}/items`, {
+      category: 'assignment',
+      title: 'Fassung 1',
+      subject: { customName: 'Test' },
+      dueDate: inThreeDays(),
+      confirmDuplicate: true,
+    });
+    const task = `${group}/items/${id}`;
+    try {
+      const { revision } = await api(jonas, 'GET', task);
+      await api(jonas, 'PATCH', task, { title: 'Fassung 2', revision });
+      const late = { title: 'Fassung 3', revision };
+      const { code, current } = await save('PATCH', task, late);
+      expect(
+        code === 'EDIT_CONFLICT' && current.title === 'Fassung 2',
+        `Task: ${code} ${JSON.stringify(current)}`,
+      );
+      const agreed = { ...late, revision: current.revision };
+      expect((await save('PATCH', task, agreed)).ok, 'Refused once agreed to');
+      // As the native apps that predate revisions save it.
+      const old = { title: 'Fassung 4' };
+      expect((await save('PATCH', task, old)).ok, 'Refused without one');
+
+      await api(jonas, 'PATCH', `${task}/note`, { editorNote: 'Nur a)' });
+      const remark = { editorNote: 'Nur b)', replaces: '' };
+      const second = await save('PATCH', `${task}/note`, remark);
+      expect(
+        second.code === 'EDIT_CONFLICT' &&
+          second.current.editorNote === 'Nur a)',
+        `Remark: ${JSON.stringify(second)}`,
+      );
+    } finally {
+      await api(jonas, 'DELETE', task);
+    }
+
+    const path = `${group}/admin/schedule`;
+    const {
+      lessons: [first, ...others],
+    } = await api(jonas, 'GET', path);
+    const { revision } = await api(jonas, 'GET', `${path}/timetables`);
+    const { scheduleConfig } = await api(jonas, 'GET', group);
+    const inRoom = (room) => ({
+      lessons: [{ ...first, room }, ...others],
+      scheduleConfig,
+      revision,
+    });
+    await api(jonas, 'PUT', path, inRoom('Neubau 2'));
+    const { code } = await save('PUT', path, inRoom('Neubau 3'));
+    expect(code === 'EDIT_CONFLICT', `Schedule: ${code}`);
+  });
   await check('a note keeps no topic and is searched whole', async () => {
     const { id } = await api(jonas, 'POST', `${group}/notes`, {
       title: 'Notiz test',

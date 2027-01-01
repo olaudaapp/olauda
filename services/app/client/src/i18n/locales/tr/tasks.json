@@ -160,6 +160,11 @@
     "title": "Aynı gün iki yazılı sınav mı? | Aynı gün üç yazılı sınav mı?",
     "description": "{date} tarihinde {subject} için zaten bir yazılı sınav var. Normalde günde yalnızca bir yazılı sınava girilir, bu yüzden tarihlerden biri yanlış olabilir. | {date} tarihinde {subject} için zaten yazılı sınavlar var. Normalde günde en fazla iki yazılı sınava girilir, bu yüzden tarihlerden biri yanlış olabilir."
   },
+  "confirm_replace": {
+    "title": "Daha yeni sürüm değiştirilsin mi?",
+    "description": "Bu sırada görev değiştirildi. Kaydettiğinde onun yerine seninki geçer.",
+    "description_by_member": "Bu sırada {name} görevi değiştirdi. Kaydettiğinde onun yerine seninki geçer."
+  },
   "confirm_delete": {
     "title": "Görev silinsin mi?",
     "description": "Görev ve tüm dosyaları kalıcı olarak silinecek."
@@ -167,6 +172,10 @@
   "confirm_delete_remark": {
     "title": "Ek açıklama silinsin mi?",
     "description": "Ek açıklama kalıcı olarak silinecek."
+  },
+  "confirm_replace_remark": {
+    "title": "Daha yeni ek açıklama değiştirilsin mi?",
+    "description": "Bu sırada ek açıklama değiştirildi. Kaydettiğinde onun yerine seninki geçer."
   },
   "confirm_delete_file": {
     "title": "Dosya silinsin mi?",

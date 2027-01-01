@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
+import { ApiError } from '@/api/errors';
 import { toastError } from '@/api/toastError';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { Task } from '@/modules/tasks/types';
@@ -15,19 +16,23 @@ export function useTaskNotes(groupId: string) {
 
   const editingNoteForId = ref<string | null>(null);
   const noteEditContent = ref('');
+  /** What the edited note replaces: the one it started from, or a newer one. */
+  let replacedNote = '';
 
   const noteWrite = useMutation({
     mutationFn: ({
       taskId,
       editorNote,
+      replaces,
     }: {
       taskId: string;
       editorNote: string;
+      replaces?: string;
     }) =>
       unwrap(
         api.PATCH('/groups/{group_id}/items/{id}/note', {
           params: { path: { group_id: groupId, id: taskId } },
-          body: { editorNote },
+          body: { editorNote, replaces },
         }),
       ),
     onSuccess: ({ editorNote }, { taskId }) =>
@@ -38,6 +43,7 @@ export function useTaskNotes(groupId: string) {
   function startEditNote(task: Task) {
     editingNoteForId.value = task.id;
     noteEditContent.value = task.editorNote || '';
+    replacedNote = noteEditContent.value;
   }
 
   function cancelEditNote() {
@@ -45,15 +51,34 @@ export function useTaskNotes(groupId: string) {
     noteEditContent.value = '';
   }
 
+  /** Whether to replace a remark written since this one was opened. */
+  const confirmReplace = () =>
+    confirmModal.ask({
+      title: t('tasks.confirm_replace_remark.title'),
+      content: t('tasks.confirm_replace_remark.description'),
+      submitText: t('common.actions.save'),
+      danger: true,
+    });
+
   async function saveNote(taskId: string) {
     if (savingNote.value) return;
     try {
       await noteWrite.mutateAsync({
         taskId,
         editorNote: noteEditContent.value,
+        replaces: replacedNote,
       });
       cancelEditNote();
     } catch (e) {
+      const newer =
+        e instanceof ApiError && e.code === 'EDIT_CONFLICT'
+          ? e.body?.current
+          : null;
+      if (newer) {
+        if (!(await confirmReplace())) return;
+        replacedNote = newer.editorNote;
+        return saveNote(taskId);
+      }
       toastError(e, t('tasks.errors.save_remark'));
     }
   }

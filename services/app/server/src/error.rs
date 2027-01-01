@@ -126,6 +126,11 @@ pub enum AppError {
     )]
     ExamConflict(Vec<ItemDto>),
 
+    /// Someone else changed what the caller edited since they opened it. A
+    /// task comes as it is now.
+    #[error("Someone else changed this in the meantime.")]
+    EditConflict(Option<Box<ItemDto>>),
+
     #[error("{0}")]
     NameTaken(String),
 
@@ -214,6 +219,9 @@ pub struct ErrorBody {
     /// a day.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub other_conflicts: Option<Vec<ItemDto>>,
+    /// The edited task as someone else has saved it meanwhile.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current: Option<Box<ItemDto>>,
 }
 
 impl ErrorBody {
@@ -228,6 +236,7 @@ impl ErrorBody {
             duplicate: None,
             conflict: None,
             other_conflicts: None,
+            current: None,
         }
     }
 
@@ -341,6 +350,13 @@ impl IntoResponse for AppError {
                     },
                 )
             }
+            AppError::EditConflict(current) => (
+                StatusCode::CONFLICT,
+                ErrorBody {
+                    current,
+                    ..ErrorBody::with_code(message, ErrorCode::EditConflict)
+                },
+            ),
             AppError::NameTaken(_) => coded(StatusCode::CONFLICT, ErrorCode::NameTaken),
             AppError::Upstream { code, .. } => coded(StatusCode::BAD_GATEWAY, code),
             AppError::Internal(e) => {

@@ -253,6 +253,10 @@
     "no_subjects": {
       "title": "Henüz ders yok",
       "description": "Grubun derslerini düzenleyebilen birinin önce dersleri eklemesi gerekiyor."
+    },
+    "confirm_replace": {
+      "title": "Daha yeni ders programı değiştirilsin mi?",
+      "description": "Bu sırada ders programı değiştirildi. Kaydettiğinde onun yerine seninki geçer."
     }
   },
   "config": {

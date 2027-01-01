@@ -62,6 +62,8 @@ export interface MemberSchedule extends Schedule {
   pastCourses: readonly PastCourses[];
   /** How many of today's lessons are left out as they do not take their courses. */
   hiddenByCourses: number;
+  /** Goes up with every change, to notice one made while editing. */
+  revision: number;
 }
 
 /** A day or run of days with shorter lessons, both ends included. */

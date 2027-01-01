@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT ab_weeks, dalton_enabled, (now() AT TIME ZONE time_zone)::date AS \"today!\"\n           FROM groups WHERE id = $1 FOR NO KEY UPDATE",
+  "query": "UPDATE groups SET schedule_revision = schedule_revision + 1 WHERE id = $1\n           RETURNING ab_weeks, dalton_enabled, old.schedule_revision AS \"revision!\",\n                     (now() AT TIME ZONE time_zone)::date AS \"today!\"",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,17 @@
       },
       {
         "ordinal": 2,
+        "name": "revision!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "schedule_revision"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "today!",
         "type_info": "Date",
         "origin": "Expression"
@@ -40,8 +51,9 @@
     "nullable": [
       true,
       false,
+      false,
       null
     ]
   },
-  "hash": "b4441860bbfb1d41eccac3fde099651492550c6b6b7c90ea1229cefffe98cc56"
+  "hash": "993f666da3e2115691c65534e7ea981cea595acf212c40996a53eeda0aa97536"
 }

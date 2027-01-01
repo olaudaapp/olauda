@@ -181,6 +181,7 @@ pub async fn update_item_note(
             id,
             tc.user.user_id,
             note.as_ref(),
+            dto.replaces.as_deref(),
             tc.ai_processing.is_allowed(),
         )
         .await?;

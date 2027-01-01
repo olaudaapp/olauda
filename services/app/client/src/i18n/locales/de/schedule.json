@@ -253,6 +253,10 @@
     "no_subjects": {
       "title": "Noch keine Fächer",
       "description": "Jemand mit der Berechtigung, Fächer zu bearbeiten, muss sie zuerst anlegen."
+    },
+    "confirm_replace": {
+      "title": "Neueren Stundenplan ersetzen?",
+      "description": "Der Stundenplan wurde in der Zwischenzeit geändert. Beim Speichern wird er durch deinen ersetzt."
     }
   },
   "config": {

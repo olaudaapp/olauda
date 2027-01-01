@@ -3,10 +3,11 @@ import { useNow } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { apiErrorCode, apiErrorMessage } from '@/api/errors';
 import { toastError } from '@/api/toastError';
 import type { ScheduleConfigDto, ScheduleLessonDto } from '@/api/schema';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import { useToast } from '@/common/composables/useToast';
 import { useGroupPageId } from './useGroupPageId';
 import { useSession } from '@/modules/auth/composables/useSession';
 import type { ScheduleDraft } from '@/modules/groups/types';
@@ -23,6 +24,7 @@ import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDi
 import { wholeScheduleQuery } from '@/modules/schedule/utils/scheduleQueries';
 import { lessonsUnder, timetableOn } from '@/modules/schedule/utils/timetables';
 import { isoDate } from '@/common/utils/isoDate';
+import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 
 function scheduleLessonPayload(lesson: Lesson): ScheduleLessonDto {
   const isDalton = lesson.isDalton === true;
@@ -54,6 +56,8 @@ export type SavedSchedule = Pick<ScheduleDraft, 'lessons' | 'config'> &
     timetableId: string;
     /** The first day of a new one in its place; none corrects it. */
     startsOn: string | null;
+    /** The version of the schedule that was edited. */
+    revision: number | undefined;
   };
 
 const abWeeksPayload = (abWeeks: AbWeeks | null) => abWeeks && [...abWeeks];
@@ -69,6 +73,8 @@ export function useGroupScheduleAdmin(
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const { checkAuthStatus } = useSession();
+  const confirmModal = useConfirmModal();
+  const toast = useToast();
 
   const { placeholderSchedule } = useScheduleDisplay();
   const now = useNow({ interval: 60_000 });
@@ -84,6 +90,7 @@ export function useGroupScheduleAdmin(
       timetableOn(schedule.value, today.value),
   );
   const lessons = computed(() => lessonsUnder(schedule.value, timetable.value));
+  const revision = computed(() => query.data.value?.revision);
   const abWeeks = computed<AbWeeks | null>(() =>
     timetable.value.hasAbWeeks ? schedule.value.abWeeks : null,
   );
@@ -109,6 +116,7 @@ export function useGroupScheduleAdmin(
           body: {
             timetableId: schedule.timetableId,
             startsOn: schedule.startsOn,
+            revision: schedule.revision,
             lessons: schedule.lessons.map(scheduleLessonPayload),
             scheduleConfig: scheduleConfigPayload(schedule.config),
             ...(schedule.schoolDays && {
@@ -154,15 +162,35 @@ export function useGroupScheduleAdmin(
 
   /** The id of the timetable it is saved in; null after a failure, which is reported. */
   async function saveScheduleBatch(
-    schedule: SavedSchedule,
+    saved: SavedSchedule,
   ): Promise<string | null> {
+    const isCurrent = () =>
+      timetableOn(schedule.value, today.value).id === saved.timetableId;
+    const wasCurrent = isCurrent();
     try {
-      const { timetableId } = await save.mutateAsync(schedule);
+      const { timetableId } = await save.mutateAsync(saved);
       return timetableId;
     } catch (error) {
-      toastError(error, t('schedule.errors.save'));
+      if (apiErrorCode(error) !== 'EDIT_CONFLICT') {
+        toastError(error, t('schedule.errors.save'));
+        return null;
+      }
+    }
+
+    const isConfirmed = await confirmModal.ask({
+      title: t('schedule.editor.confirm_replace.title'),
+      content: t('schedule.editor.confirm_replace.description'),
+      submitText: t('common.actions.save'),
+      danger: true,
+    });
+    if (!isConfirmed) return null;
+    await query.refetch();
+    // Another one started in its place, so this would rewrite the past.
+    if (wasCurrent && !isCurrent()) {
+      toast.error(t('schedule.errors.timetable_replaced'));
       return null;
     }
+    return saveScheduleBatch({ ...saved, revision: revision.value });
   }
 
   const move = useMutation({
@@ -217,6 +245,7 @@ export function useGroupScheduleAdmin(
     config: computed(() => timetable.value.config),
     schoolDays: computed(() => timetable.value.schoolDays),
     abWeeks,
+    revision,
     moving: move.isPending,
     moveTimetable,
     deleteTimetable,

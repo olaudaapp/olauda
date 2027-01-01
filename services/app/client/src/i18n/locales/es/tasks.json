@@ -160,6 +160,11 @@
     "title": "¿Dos exámenes escritos el mismo día? | ¿Tres exámenes escritos el mismo día?",
     "description": "Ya hay un examen escrito de {subject} para el {date}. Normalmente solo se rinde uno por día, así que una de las fechas podría estar mal. | Ya hay exámenes escritos de {subject} para el {date}. Normalmente se rinden como máximo dos por día, así que una de las fechas podría estar mal."
   },
+  "confirm_replace": {
+    "title": "¿Reemplazar versión más reciente?",
+    "description": "Mientras tanto, la tarea cambió. Al guardar, se reemplaza por la tuya.",
+    "description_by_member": "Mientras tanto, {name} cambió la tarea. Al guardar, se reemplaza por la tuya."
+  },
   "confirm_delete": {
     "title": "¿Eliminar tarea?",
     "description": "La tarea y todos sus archivos se eliminan de forma permanente."
@@ -167,6 +172,10 @@
   "confirm_delete_remark": {
     "title": "¿Eliminar observación?",
     "description": "La observación se elimina de forma permanente."
+  },
+  "confirm_replace_remark": {
+    "title": "¿Reemplazar observación más reciente?",
+    "description": "Mientras tanto, la observación cambió. Al guardar, se reemplaza por la tuya."
   },
   "confirm_delete_file": {
     "title": "¿Eliminar archivo?",

@@ -54,6 +54,9 @@ pub enum ErrorCode {
     UploadQuotaExceeded,
     DuplicateItem,
     ExamConflict,
+    /// Someone else changed it since the client loaded it; the client asks
+    /// before it replaces their changes.
+    EditConflict,
     NameTaken,
     RateLimited,
     ResendNotConfigured,

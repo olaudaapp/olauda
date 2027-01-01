@@ -31,6 +31,9 @@ pub struct ReplaceScheduleDto {
     #[serde(default, deserialize_with = "patch::nullable")]
     #[schema(value_type = Option<AbWeeks>)]
     pub ab_weeks: Option<Option<AbWeeks>>,
+    /// The revision of the schedule that was edited. The save is refused once
+    /// it has a newer one; without it, it replaces whatever is there.
+    pub revision: Option<i32>,
 }
 
 /// The layout of the school day in a group that has no lessons yet.

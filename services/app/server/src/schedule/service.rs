@@ -12,7 +12,7 @@ use crate::{
         group_type::{GroupType, SubjectCategory},
         school_week::{AbWeek, AbWeeks, SchoolDays, WeekStart, today_at_school},
     },
-    error::AppResult,
+    error::{AppError, AppResult},
     state::AppState,
 };
 use chrono::NaiveDate;
@@ -163,6 +163,15 @@ impl ScheduleService {
         tenant_id: Uuid,
         personalized_for: Option<Uuid>,
     ) -> AppResult<TimetablesDto> {
+        // Read before the rest: one changed in between then counts as older
+        // than it is, which an edit of it only asks about once too often.
+        let revision = sqlx::query_scalar!(
+            r#"SELECT schedule_revision FROM groups WHERE id = $1"#,
+            tenant_id
+        )
+        .fetch_optional(&self.db)
+        .await?
+        .ok_or_else(AppError::group_not_found)?;
         let (timetables, choice, today) = tokio::try_join!(
             self.timetables(tenant_id),
             self.choice_of(tenant_id, personalized_for),
@@ -209,6 +218,7 @@ impl ScheduleService {
             short_days: timetables.short_days.into_iter().map(Into::into).collect(),
             past_courses: choice.past_courses.into_iter().map(Into::into).collect(),
             hidden_by_courses,
+            revision,
         })
     }
 

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.category AS \"category: ItemCategory\", i.type AS \"type: ItemType\",\n                      i.created_by AS \"created_by?: Uuid\",\n                      i.due_time_kind, i.due_slot, i.due_time_mins,\n                      i.due_latest_date, i.individual_in_lessons, i.length_mins,\n                      (COALESCE($3, i.due_date) AT TIME ZONE g.time_zone)::date AS \"earliest_date!\"\n               FROM items i\n               JOIN groups g ON g.id = i.tenant_id\n               WHERE i.id = $1 AND i.tenant_id = $2 FOR UPDATE OF i",
+  "query": "SELECT i.id, i.category AS \"category: ItemCategory\", i.type AS \"type: ItemType\",\n                      i.created_by AS \"created_by?: Uuid\", i.revision,\n                      i.due_time_kind, i.due_slot, i.due_time_mins,\n                      i.due_latest_date, i.individual_in_lessons, i.length_mins,\n                      (COALESCE($3, i.due_date) AT TIME ZONE g.time_zone)::date AS \"earliest_date!\"\n               FROM items i\n               JOIN groups g ON g.id = i.tenant_id\n               WHERE i.id = $1 AND i.tenant_id = $2 FOR UPDATE OF i",
   "describe": {
     "columns": [
       {
@@ -49,6 +49,17 @@
       },
       {
         "ordinal": 4,
+        "name": "revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "revision"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
         "name": "due_time_kind",
         "type_info": "Text",
         "origin": {
@@ -59,7 +70,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "due_slot",
         "type_info": "Int2",
         "origin": {
@@ -70,7 +81,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "due_time_mins",
         "type_info": "Int2",
         "origin": {
@@ -81,7 +92,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "due_latest_date",
         "type_info": "Date",
         "origin": {
@@ -92,7 +103,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "individual_in_lessons",
         "type_info": "Bool",
         "origin": {
@@ -103,7 +114,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "length_mins",
         "type_info": "Int2",
         "origin": {
@@ -114,7 +125,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "earliest_date!",
         "type_info": "Date",
         "origin": "Expression"
@@ -132,6 +143,7 @@
       false,
       true,
       true,
+      false,
       true,
       true,
       true,
@@ -141,5 +153,5 @@
       null
     ]
   },
-  "hash": "585f7ef3a51ee440417e5c9c1399ad92aa7fb890abfde6bee78e7d4bf1f6d4b2"
+  "hash": "175cda5e51844ce9985accd52b9730375d019d5b549730bde25841a68511f259"
 }

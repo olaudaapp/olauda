@@ -4,6 +4,10 @@ import { useToast } from '@/common/composables/useToast';
 import type { Schedule, Timetable } from '@/modules/schedule/types';
 import { timetableOn } from '@/modules/schedule/utils/timetables';
 import { hasPastDays } from '@/modules/groups/utils/timetableStart';
+import type { SavedSchedule } from './useGroupScheduleAdmin';
+
+/** What saving changes, and from when on. */
+type SaveTarget = Pick<SavedSchedule, 'timetableId' | 'startsOn' | 'revision'>;
 
 /**
  * Which timetable is being edited, and from when on the changes to it hold.
@@ -13,6 +17,7 @@ import { hasPastDays } from '@/modules/groups/utils/timetableStart';
 export function useTimetableEdit(
   schedule: Readonly<Ref<Schedule>>,
   today: Readonly<Ref<string>>,
+  revision: Readonly<Ref<number | undefined>>,
 ) {
   const { t } = useI18n();
   const toast = useToast();
@@ -22,10 +27,12 @@ export function useTimetableEdit(
 
   const edited = shallowRef<Timetable | null>(null);
   let wasCurrent = false;
+  let editedRevision: number | undefined;
 
   function begin(timetable: Timetable) {
     edited.value = timetable;
     wasCurrent = isCurrent(timetable);
+    editedRevision = revision.value;
   }
 
   function end() {
@@ -34,16 +41,21 @@ export function useTimetableEdit(
 
   /** The timetable the question is about, while it is asked. */
   const asked = shallowRef<Timetable | null>(null);
-  let settle: ((start: { startsOn: string | null } | null) => void) | undefined;
+  let settle: ((target: SaveTarget | null) => void) | undefined;
+
+  const targetFrom = (
+    { id }: Timetable,
+    startsOn: string | null,
+  ): SaveTarget => ({ timetableId: id, startsOn, revision: editedRevision });
 
   /**
-   * The day a new timetable starts on, or none to correct the timetable
+   * With the day a new timetable starts on, or none to correct the timetable
    * itself, as without asking where the changes make no difference to any day
    * yet. Null if they cannot be saved or the question was closed.
    */
-  async function askStart({ changesDays = true } = {}): Promise<{
-    startsOn: string | null;
-  } | null> {
+  async function askTarget({
+    changesDays = true,
+  } = {}): Promise<SaveTarget | null> {
     const timetable = edited.value;
     if (!timetable) return null;
     // Someone else saved meanwhile, or the next one started: these changes
@@ -57,7 +69,7 @@ export function useTimetableEdit(
       !isCurrent(timetable) ||
       !hasPastDays(timetable, today.value)
     ) {
-      return { startsOn: null };
+      return targetFrom(timetable, null);
     }
     asked.value = timetable;
     return new Promise((resolve) => {
@@ -66,8 +78,9 @@ export function useTimetableEdit(
   }
 
   function answer(startsOn: string | null) {
+    const timetable = asked.value;
     asked.value = null;
-    settle?.({ startsOn });
+    settle?.(timetable && targetFrom(timetable, startsOn));
   }
 
   function cancel() {
@@ -81,7 +94,7 @@ export function useTimetableEdit(
     begin,
     end,
     asked,
-    askStart,
+    askTarget,
     answer,
     cancel,
   };

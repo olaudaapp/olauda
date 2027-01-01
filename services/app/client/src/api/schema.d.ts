@@ -4038,12 +4038,13 @@ export interface components {
              *     a day.
              */
             otherConflicts?: components["schemas"]["ItemDto"][] | null;
+            current?: components["schemas"]["ItemDto"] | null;
         };
         /**
          * @description Every reason a client may tell apart and act on.
          * @enum {string}
          */
-        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "ACCOUNT_SUSPENDED" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_UNCHANGED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "OWNS_GROUP" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "MEDIA_BLOCKED" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "EXAM_CONFLICT" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "GEMINI_NOT_CONFIGURED" | "GEMINI_UNREACHABLE" | "CLIENT_OUTDATED" | "NETWORK_BLOCKED" | "OWN_NETWORK" | "AI_PROCESSING_NOT_ALLOWED";
+        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "ACCOUNT_SUSPENDED" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_UNCHANGED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "OWNS_GROUP" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "MEDIA_BLOCKED" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "EXAM_CONFLICT" | "EDIT_CONFLICT" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "GEMINI_NOT_CONFIGURED" | "GEMINI_UNREACHABLE" | "CLIENT_OUTDATED" | "NETWORK_BLOCKED" | "OWN_NETWORK" | "AI_PROCESSING_NOT_ALLOWED";
         /**
          * @description What changed. Events carry no content: a client reloads what shows the
          *     change through the regular endpoints, which authorize every read, so an
@@ -4629,6 +4630,11 @@ export interface components {
              *     length, once generated.
              */
             solution?: string | null;
+            /**
+             * Format: int32
+             * @description Goes up with every edit, for `UpdateItemDto::revision`.
+             */
+            revision: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -5107,6 +5113,12 @@ export interface components {
             scheduleConfig: components["schemas"]["ScheduleConfigDto"];
             schoolDays?: components["schemas"]["SchoolDays"] | null;
             abWeeks?: components["schemas"]["AbWeeks"] | null;
+            /**
+             * Format: int32
+             * @description The revision of the schedule that was edited. The save is refused once
+             *     it has a newer one; without it, it replaces whatever is there.
+             */
+            revision?: number | null;
         };
         /**
          * @description What a superadmin does about a report. Deleting the content upholds it;
@@ -5905,6 +5917,12 @@ export interface components {
              *     because they belong to courses the member does not take.
              */
             hiddenByCourses: number;
+            /**
+             * Format: int32
+             * @description Goes up with every change to the timetables, for
+             *     `ReplaceScheduleDto::revision`.
+             */
+            revision: number;
         };
         /** @description Hints for the assistant's client, which may ask the user before a change. */
         ToolAnnotations: {
@@ -5975,6 +5993,11 @@ export interface components {
         /** @description An empty note removes the current one. */
         UpdateEditorNoteDto: {
             editorNote: string;
+            /**
+             * @description The note that was edited. The save is refused once the task has another
+             *     one; without it, it replaces whatever is there.
+             */
+            replaces?: string | null;
         };
         UpdateGroupNotificationsDto: {
             /** @description Whether the member gets this group's notifications at all. */
@@ -6020,6 +6043,12 @@ export interface components {
              * @description `null` clears the exam duration.
              */
             lengthMins?: number | null;
+            /**
+             * Format: int32
+             * @description The revision that was edited. The save is refused once the task has a
+             *     newer one; without it, it replaces whatever is there.
+             */
+            revision?: number | null;
         };
         /** @description Fields left out keep their value. */
         UpdateNoteDto: {

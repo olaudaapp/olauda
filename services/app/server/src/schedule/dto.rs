@@ -86,6 +86,9 @@ pub struct TimetablesDto {
     /// How many lessons of today's timetable a personalized one left out
     /// because they belong to courses the member does not take.
     pub hidden_by_courses: usize,
+    /// Goes up with every change to the timetables, for
+    /// `ReplaceScheduleDto::revision`.
+    pub revision: i32,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

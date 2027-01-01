@@ -49,6 +49,7 @@ const {
   lessonsLoaded,
   lessonsLoadFailed,
   loadLessons,
+  revision,
   saveScheduleBatch,
   saveTimes,
 } = useGroupScheduleAdmin();
@@ -244,6 +245,7 @@ async function save() {
   const isSavedNow = await saveDraft({
     timetableId: timetable.value.id,
     startsOn: null,
+    revision: revision.value,
   });
   if (!isSavedNow) return;
   isSaved.value = true;

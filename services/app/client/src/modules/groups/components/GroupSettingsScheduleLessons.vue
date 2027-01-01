@@ -35,10 +35,11 @@ const {
   abWeeks,
   loadingLessons,
   lessonsLoaded,
+  revision,
   saveScheduleBatch,
 } = scheduleAdmin;
-const timetableEdit = useTimetableEdit(schedule, today);
-const { edited, isEditing, asked: changedTimetable } = timetableEdit;
+const timetableEdit = useTimetableEdit(schedule, today, revision);
+const { isEditing, asked: changedTimetable } = timetableEdit;
 const subjectAdmin = useSubjectAdmin();
 
 // Saving replaces every lesson, so doing it before they loaded would empty the
@@ -101,12 +102,9 @@ async function cancelEditing() {
 }
 
 async function save() {
-  const start = await timetableEdit.askStart();
-  if (!start || !edited.value) return;
-  const savedId = await saveDraft({
-    timetableId: edited.value.id,
-    startsOn: start.startsOn,
-  });
+  const target = await timetableEdit.askTarget();
+  if (!target) return;
+  const savedId = await saveDraft(target);
   if (!savedId) return;
   if (savedId !== timetable.value.id) show(savedId);
   stopEditing();

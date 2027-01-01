@@ -253,6 +253,10 @@
     "no_subjects": {
       "title": "Aún no hay materias",
       "description": "Alguien que pueda editar las materias del grupo tiene que agregarlas primero."
+    },
+    "confirm_replace": {
+      "title": "¿Reemplazar horario más reciente?",
+      "description": "Mientras tanto, el horario cambió. Al guardar, se reemplaza por el tuyo."
     }
   },
   "config": {

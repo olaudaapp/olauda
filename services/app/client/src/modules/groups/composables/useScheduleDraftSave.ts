@@ -37,7 +37,7 @@ export function useScheduleDraftSave(
 
   /** The id of the timetable it is saved in; null if it was not, which is reported. */
   async function save(
-    target: Pick<SavedSchedule, 'timetableId' | 'startsOn'>,
+    target: Pick<SavedSchedule, 'timetableId' | 'startsOn' | 'revision'>,
   ): Promise<string | null> {
     if (saving.value) return null;
     saving.value = true;

@@ -39,6 +39,7 @@ export const scheduleOfGroup = (
   shortDays: [],
   pastCourses: [],
   hiddenByCourses: 0,
+  revision: 0,
 });
 
 export function timetableOn({ timetables }: Timetables, date: string) {

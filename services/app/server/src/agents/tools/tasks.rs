@@ -441,6 +441,8 @@ impl Tools<'_> {
             due_time,
             individual_dates: args.individual_dates,
             length_mins: args.length_minutes,
+            // An assistant names only the fields it changes.
+            revision: None,
         };
         validated(&dto)?;
 

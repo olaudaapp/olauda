@@ -160,6 +160,11 @@
     "title": "Deux examens écrits le même jour ? | Trois examens écrits le même jour ?",
     "description": "Il existe déjà un examen écrit en {subject} le {date}. Normalement, on n’en passe qu’un par jour, donc l’une des dates est peut-être fausse. | Il existe déjà des examens écrits en {subject} le {date}. Normalement, on en passe deux par jour au maximum, donc l’une des dates est peut-être fausse."
   },
+  "confirm_replace": {
+    "title": "Remplacer la version plus récente ?",
+    "description": "Entre-temps, la tâche a été modifiée. L’enregistrement la remplace par la tienne.",
+    "description_by_member": "Entre-temps, {name} a modifié la tâche. L’enregistrement la remplace par la tienne."
+  },
   "confirm_delete": {
     "title": "Supprimer la tâche ?",
     "description": "La tâche et tous ses fichiers sont définitivement supprimés."
@@ -167,6 +172,10 @@
   "confirm_delete_remark": {
     "title": "Supprimer la remarque ?",
     "description": "La remarque est définitivement supprimée."
+  },
+  "confirm_replace_remark": {
+    "title": "Remplacer la remarque plus récente ?",
+    "description": "Entre-temps, la remarque a été modifiée. L’enregistrement la remplace par la tienne."
   },
   "confirm_delete_file": {
     "title": "Supprimer le fichier ?",

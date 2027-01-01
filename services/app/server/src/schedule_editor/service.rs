@@ -50,6 +50,8 @@ struct LockedSchedule {
     today: NaiveDate,
     timetables: Timetables,
     dalton_enabled: bool,
+    /// What it was before this change.
+    revision: i32,
 }
 
 impl LockedSchedule {
@@ -178,11 +180,13 @@ impl LockedSchedule {
 }
 
 /// Loads the group's timetables for a change and makes any other wait, so no
-/// two ever see each other half done.
+/// two ever see each other half done. Every change goes through here, so this
+/// counts them.
 async fn lock_schedule(db: &mut PgConnection, tenant_id: Uuid) -> AppResult<LockedSchedule> {
     let group = sqlx::query!(
-        r#"SELECT ab_weeks, dalton_enabled, (now() AT TIME ZONE time_zone)::date AS "today!"
-           FROM groups WHERE id = $1 FOR NO KEY UPDATE"#,
+        r#"UPDATE groups SET schedule_revision = schedule_revision + 1 WHERE id = $1
+           RETURNING ab_weeks, dalton_enabled, old.schedule_revision AS "revision!",
+                     (now() AT TIME ZONE time_zone)::date AS "today!""#,
         tenant_id
     )
     .fetch_optional(&mut *db)
@@ -198,6 +202,7 @@ async fn lock_schedule(db: &mut PgConnection, tenant_id: Uuid) -> AppResult<Lock
             Vec::new(),
         ),
         dalton_enabled: group.dalton_enabled,
+        revision: group.revision,
     })
 }
 
@@ -671,6 +676,12 @@ impl ScheduleEditor {
 
         let mut tx = self.db.begin().await?;
         let schedule = lock_schedule(&mut tx, tenant_id).await?;
+        if dto
+            .revision
+            .is_some_and(|revision| revision != schedule.revision)
+        {
+            return Err(AppError::EditConflict(None));
+        }
         let edited = match dto.timetable_id {
             Some(id) => schedule.find(id)?,
             None => schedule.current(),
@@ -1702,6 +1713,7 @@ mod tests {
             today: date(today),
             timetables: Timetables::new(timetables, None, Vec::new()),
             dalton_enabled: false,
+            revision: 1,
         }
     }
 

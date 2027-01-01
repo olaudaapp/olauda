@@ -80,6 +80,9 @@ pub struct UpdateItemDto {
     #[serde(default, deserialize_with = "patch::nullable")]
     #[schema(value_type = Option<i16>)]
     pub length_mins: Option<Option<i16>>,
+    /// The revision that was edited. The save is refused once the task has a
+    /// newer one; without it, it replaces whatever is there.
+    pub revision: Option<i32>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -95,6 +98,9 @@ pub const NOTE_MAX_CHARS: usize = 2000;
 #[serde(rename_all = "camelCase")]
 pub struct UpdateEditorNoteDto {
     pub editor_note: String,
+    /// The note that was edited. The save is refused once the task has another
+    /// one; without it, it replaces whatever is there.
+    pub replaces: Option<String>,
 }
 
 #[derive(Debug, Deserialize, IntoParams)]
@@ -165,6 +171,8 @@ pub struct ItemDto {
     /// Shared AI-generated solution for this assignment at the member's chosen
     /// length, once generated.
     pub solution: Option<String>,
+    /// Goes up with every edit, for `UpdateItemDto::revision`.
+    pub revision: i32,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
 }

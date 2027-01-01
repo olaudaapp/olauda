@@ -13,15 +13,28 @@ use crate::{
     items::subject::ResolvedSubject,
 };
 use chrono::{DateTime, Utc};
-use sqlx::PgPool;
+use sqlx::PgConnection;
 use std::collections::HashMap;
 use uuid::Uuid;
+
+/// Makes the group's other new written exams wait until this transaction ends,
+/// since two at once would each see room for themselves on the day.
+pub async fn lock_exams(db: &mut PgConnection, tenant_id: Uuid) -> AppResult<()> {
+    sqlx::query!(
+        r#"SELECT 1 AS "locked!"
+           FROM pg_advisory_xact_lock(hashtextextended('exams:' || $1::uuid, 0))"#,
+        tenant_id
+    )
+    .fetch_one(db)
+    .await?;
+    Ok(())
+}
 
 /// The written exams that already fill the day for some student who could
 /// have to write the new one as well; none while there is room for it. Exams
 /// of the very same subject are the duplicate check's.
 pub async fn find_conflicts(
-    db: &PgPool,
+    db: &mut PgConnection,
     tenant_id: Uuid,
     subject: &ResolvedSubject,
     due_date: DateTime<Utc>,
@@ -42,12 +55,12 @@ pub async fn find_conflicts(
         subject.course_id(),
         subject.custom_name()
     )
-    .fetch_all(db)
+    .fetch_all(&mut *db)
     .await?;
     if same_day.is_empty() {
         return Ok(Vec::new());
     }
-    let Some(limit) = exam_limit(db, tenant_id).await? else {
+    let Some(limit) = exam_limit(&mut *db, tenant_id).await? else {
         return Ok(Vec::new());
     };
 
@@ -64,7 +77,7 @@ pub async fn find_conflicts(
 
 /// How many written exams the group allows a student on one day, if it limits
 /// them.
-async fn exam_limit(db: &PgPool, tenant_id: Uuid) -> AppResult<Option<usize>> {
+async fn exam_limit(db: &mut PgConnection, tenant_id: Uuid) -> AppResult<Option<usize>> {
     let group = sqlx::query!(
         r#"SELECT group_type AS "group_type: GroupType", limits_exams,
                   COALESCE(holiday_subdivision, holiday_country) AS place
@@ -79,31 +92,31 @@ async fn exam_limit(db: &PgPool, tenant_id: Uuid) -> AppResult<Option<usize>> {
 }
 
 async fn timetable_on(
-    db: &PgPool,
+    db: &mut PgConnection,
     tenant_id: Uuid,
     due_date: DateTime<Utc>,
 ) -> AppResult<GroupTimetable> {
-    let (lessons, courses) = tokio::try_join!(
-        sqlx::query_as!(
-            WeeklyLesson,
-            r#"SELECT l.day, tl.slot, tl.duration, l.subject_id, l.course_id,
-                      CASE WHEN t.has_ab_weeks THEN tl.ab_week END AS "ab_week: AbWeek"
-               FROM groups g
-               JOIN timetables t
-                   ON t.id = timetable_on(g.id, ($2 AT TIME ZONE g.time_zone)::date)
-               JOIN timetable_lessons tl ON tl.timetable_id = t.id
-               JOIN lessons l ON l.id = tl.lesson_id
-               WHERE g.id = $1 AND l.subject_id IS NOT NULL"#,
-            tenant_id,
-            due_date
-        )
-        .fetch_all(db),
-        sqlx::query!(
-            r#"SELECT id, subject_id FROM courses WHERE tenant_id = $1"#,
-            tenant_id
-        )
-        .fetch_all(db),
-    )?;
+    let lessons = sqlx::query_as!(
+        WeeklyLesson,
+        r#"SELECT l.day, tl.slot, tl.duration, l.subject_id, l.course_id,
+                  CASE WHEN t.has_ab_weeks THEN tl.ab_week END AS "ab_week: AbWeek"
+           FROM groups g
+           JOIN timetables t
+               ON t.id = timetable_on(g.id, ($2 AT TIME ZONE g.time_zone)::date)
+           JOIN timetable_lessons tl ON tl.timetable_id = t.id
+           JOIN lessons l ON l.id = tl.lesson_id
+           WHERE g.id = $1 AND l.subject_id IS NOT NULL"#,
+        tenant_id,
+        due_date
+    )
+    .fetch_all(&mut *db)
+    .await?;
+    let courses = sqlx::query!(
+        r#"SELECT id, subject_id FROM courses WHERE tenant_id = $1"#,
+        tenant_id
+    )
+    .fetch_all(db)
+    .await?;
     Ok(GroupTimetable::new(
         lessons,
         courses

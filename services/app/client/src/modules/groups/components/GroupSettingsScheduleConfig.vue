@@ -27,10 +27,11 @@ const {
   config,
   schoolDays,
   lessonsLoaded,
+  revision,
   savingScheduleConfig: saving,
   saveScheduleBatch,
 } = scheduleAdmin;
-const timetableEdit = useTimetableEdit(schedule, today);
+const timetableEdit = useTimetableEdit(schedule, today, revision);
 const { edited, isEditing, asked: changedTimetable } = timetableEdit;
 
 // The server saves the day's layout together with the lessons, so saving it
@@ -71,13 +72,12 @@ async function submit() {
     stopEditing();
     return;
   }
-  const start = await timetableEdit.askStart({
+  const target = await timetableEdit.askTarget({
     changesDays: !changesNoDayYet(edited.value, changed),
   });
-  if (!start || !edited.value) return;
+  if (!target) return;
   const savedId = await saveScheduleBatch({
-    timetableId: edited.value.id,
-    startsOn: start.startsOn,
+    ...target,
     lessons: lessons.value,
     config: changed,
   });

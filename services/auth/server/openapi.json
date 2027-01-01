@@ -4426,6 +4426,7 @@
           "UPLOAD_QUOTA_EXCEEDED",
           "DUPLICATE_ITEM",
           "EXAM_CONFLICT",
+          "EDIT_CONFLICT",
           "NAME_TAKEN",
           "RATE_LIMITED",
           "RESEND_NOT_CONFIGURED",

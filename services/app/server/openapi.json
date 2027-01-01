@@ -10937,6 +10937,17 @@
               "$ref": "#/components/schemas/ItemDto"
             },
             "description": "The written exams besides `conflict`, where the group allows several\na day."
+          },
+          "current": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemDto",
+                "description": "The edited task as someone else has saved it meanwhile."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -10982,6 +10993,7 @@
           "UPLOAD_QUOTA_EXCEEDED",
           "DUPLICATE_ITEM",
           "EXAM_CONFLICT",
+          "EDIT_CONFLICT",
           "NAME_TAKEN",
           "RATE_LIMITED",
           "RESEND_NOT_CONFIGURED",
@@ -12504,6 +12516,7 @@
           "editors",
           "editorNote",
           "canGenerateSolution",
+          "revision",
           "createdAt",
           "updatedAt"
         ],
@@ -12639,6 +12652,11 @@
               "null"
             ],
             "description": "Shared AI-generated solution for this assignment at the member's chosen\nlength, once generated."
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Goes up with every edit, for `UpdateItemDto::revision`."
           },
           "createdAt": {
             "type": "string",
@@ -13914,6 +13932,14 @@
                 "type": "null"
               }
             ]
+          },
+          "revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The revision of the schedule that was edited. The save is refused once\nit has a newer one; without it, it replaces whatever is there."
           }
         }
       },
@@ -16064,7 +16090,8 @@
           "lessons",
           "shortDays",
           "pastCourses",
-          "hiddenByCourses"
+          "hiddenByCourses",
+          "revision"
         ],
         "properties": {
           "timetables": {
@@ -16110,6 +16137,11 @@
             "type": "integer",
             "description": "How many lessons of today's timetable a personalized one left out\nbecause they belong to courses the member does not take.",
             "minimum": 0
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Goes up with every change to the timetables, for\n`ReplaceScheduleDto::revision`."
           }
         }
       },
@@ -16294,6 +16326,13 @@
         "properties": {
           "editorNote": {
             "type": "string"
+          },
+          "replaces": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The note that was edited. The save is refused once the task has another\none; without it, it replaces whatever is there."
           }
         }
       },
@@ -16498,6 +16537,14 @@
             ],
             "format": "int16",
             "description": "`null` clears the exam duration."
+          },
+          "revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The revision that was edited. The save is refused once the task has a\nnewer one; without it, it replaces whatever is there."
           }
         }
       },

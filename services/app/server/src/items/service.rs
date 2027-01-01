@@ -79,6 +79,7 @@ struct ItemRow {
     editor_note: String,
     solvable: bool,
     solution: Option<String>,
+    revision: i32,
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
     creator_name: Option<String>,
@@ -129,6 +130,7 @@ impl ItemRow {
             editor_note: self.editor_note,
             can_generate_solution,
             solution,
+            revision: self.revision,
             created_at: self.created_at,
             updated_at: self.updated_at,
         }
@@ -236,7 +238,7 @@ impl ItemsService {
                           WHERE sol.item_id = i.id
                             AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')
                       ) AS "solution?",
-                      i.created_at, i.updated_at,
+                      i.revision, i.created_at, i.updated_at,
                       u.name AS "creator_name?", u.email as "creator_email?: String",
                       m.takes_course as "takes_course!",
                       i.id IN (SELECT item_id FROM pinned_items WHERE user_id = $2) AS "pinned!"
@@ -388,7 +390,7 @@ impl ItemsService {
                           WHERE sol.item_id = i.id
                             AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')
                       ) AS "solution?",
-                      i.created_at, i.updated_at,
+                      i.revision, i.created_at, i.updated_at,
                       u.name AS "creator_name?", u.email as "creator_email?: String",
                       (
                           i.subject_id IS NULL
@@ -534,10 +536,17 @@ impl ItemsService {
             }
         }
 
+        let mut tx = self.db.begin().await?;
+
+        if dto.r#type == Some(ItemType::WrittenExam) {
+            // Confirmed ones wait as well, for the next check to count them.
+            exam_conflicts::lock_exams(&mut tx, tenant_id).await?;
+        }
         if dto.r#type == Some(ItemType::WrittenExam) && !dto.confirm_exam_conflict {
             let exams =
-                exam_conflicts::find_conflicts(&self.db, tenant_id, &subject, due_date).await?;
+                exam_conflicts::find_conflicts(&mut tx, tenant_id, &subject, due_date).await?;
             if !exams.is_empty() {
+                tx.rollback().await?;
                 let conflicts = try_join_all(
                     exams
                         .into_iter()
@@ -551,8 +560,6 @@ impl ItemsService {
         let (due_time_kind, due_slot, due_time_mins) = DueTimeDto::columns_of(dto.due_time);
         let (due_latest_date, individual_in_lessons) =
             IndividualDatesDto::columns_of(dto.individual_dates);
-
-        let mut tx = self.db.begin().await?;
 
         let row = sqlx::query!(
             r#"INSERT INTO items (
@@ -638,7 +645,7 @@ impl ItemsService {
 
         let item = sqlx::query!(
             r#"SELECT i.id, i.category AS "category: ItemCategory", i.type AS "type: ItemType",
-                      i.created_by AS "created_by?: Uuid",
+                      i.created_by AS "created_by?: Uuid", i.revision,
                       i.due_time_kind, i.due_slot, i.due_time_mins,
                       i.due_latest_date, i.individual_in_lessons, i.length_mins,
                       (COALESCE($3, i.due_date) AT TIME ZONE g.time_zone)::date AS "earliest_date!"
@@ -655,6 +662,13 @@ impl ItemsService {
 
         if !actor.may_edit_task(item.created_by) {
             return Err(AppError::forbidden("Not allowed to edit this item."));
+        }
+        if dto
+            .revision
+            .is_some_and(|revision| revision != item.revision)
+        {
+            tx.rollback().await?;
+            return Err(self.edit_conflict(tenant_id, id, actor.user_id).await?);
         }
 
         if let Some(Some(item_type)) = dto.r#type {
@@ -713,6 +727,7 @@ impl ItemsService {
                    due_latest_date = $14,
                    individual_in_lessons = $15,
                    length_mins = $16,
+                   revision = revision + 1,
                    updated_at = now()
                WHERE id = $1
                RETURNING
@@ -765,6 +780,13 @@ impl ItemsService {
         }
 
         Ok(())
+    }
+
+    /// Names the task as it is now, for the client to say who changed it and
+    /// to save on top of it.
+    async fn edit_conflict(&self, tenant_id: Uuid, id: Uuid, user_id: Uuid) -> AppResult<AppError> {
+        let current = self.get_item_by_id(tenant_id, user_id, id, false).await?;
+        Ok(AppError::EditConflict(Some(Box::new(current))))
     }
 
     pub async fn add_attachment(
@@ -933,12 +955,27 @@ impl ItemsService {
         id: Uuid,
         user_id: Uuid,
         note: Option<&DisplayText>,
+        replaces: Option<&str>,
         ai_processing_allowed: bool,
     ) -> AppResult<String> {
         // The column keeps '' rather than NULL for "no note", as clients expect.
         let note = note.map_or("", DisplayText::as_str);
 
         let mut tx = self.db.begin().await?;
+
+        let current = sqlx::query_scalar!(
+            r#"SELECT COALESCE(editor_note, '') AS "editor_note!" FROM items
+               WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
+            id,
+            tenant_id
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| AppError::not_found("Not found."))?;
+        if replaces.is_some_and(|replaces| replaces != current && note != current) {
+            tx.rollback().await?;
+            return Err(self.edit_conflict(tenant_id, id, user_id).await?);
+        }
 
         let item = sqlx::query!(
             r#"UPDATE items SET editor_note = $1, updated_at = now()

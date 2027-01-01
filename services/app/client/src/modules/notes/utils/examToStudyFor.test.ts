@@ -26,6 +26,7 @@ function task(
     canGenerateSolution: false,
     createdAt: NOW.toISOString(),
     updatedAt: NOW.toISOString(),
+    revision: 1,
     ...change,
   };
 }

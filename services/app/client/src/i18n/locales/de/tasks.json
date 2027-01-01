@@ -160,6 +160,11 @@
     "title": "Zwei Klausuren an einem Tag? | Drei Klausuren an einem Tag?",
     "description": "Für {subject} gibt es am {date} schon eine Klausur. Normalerweise wird pro Tag nur eine geschrieben, also stimmt vielleicht eines der Daten nicht. | Für {subject} gibt es am {date} schon Klausuren. Normalerweise werden pro Tag höchstens zwei geschrieben, also stimmt vielleicht eines der Daten nicht."
   },
+  "confirm_replace": {
+    "title": "Neuere Version ersetzen?",
+    "description": "Die Aufgabe wurde in der Zwischenzeit geändert. Beim Speichern wird sie durch deine ersetzt.",
+    "description_by_member": "{name} hat die Aufgabe in der Zwischenzeit geändert. Beim Speichern wird sie durch deine ersetzt."
+  },
   "confirm_delete": {
     "title": "Aufgabe löschen?",
     "description": "Die Aufgabe und alle ihre Dateien werden endgültig gelöscht."
@@ -167,6 +172,10 @@
   "confirm_delete_remark": {
     "title": "Anmerkung löschen?",
     "description": "Die Anmerkung wird endgültig gelöscht."
+  },
+  "confirm_replace_remark": {
+    "title": "Neuere Anmerkung ersetzen?",
+    "description": "Die Anmerkung wurde in der Zwischenzeit geändert. Beim Speichern wird sie durch deine ersetzt."
   },
   "confirm_delete_file": {
     "title": "Datei löschen?",

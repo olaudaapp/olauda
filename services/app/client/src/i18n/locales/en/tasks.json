@@ -160,6 +160,11 @@
     "title": "Two Written Exams on One Day? | Three Written Exams on One Day?",
     "description": "There’s already a written exam for {subject} on {date}. Students normally write only one a day, so one of the dates may be wrong. | There are already written exams for {subject} on {date}. Students normally write at most two a day, so one of the dates may be wrong."
   },
+  "confirm_replace": {
+    "title": "Replace Newer Version?",
+    "description": "The task was changed in the meantime. Saving replaces it with yours.",
+    "description_by_member": "{name} has changed the task in the meantime. Saving replaces it with yours."
+  },
   "confirm_delete": {
     "title": "Delete Task?",
     "description": "The task and all its files are permanently deleted."
@@ -167,6 +172,10 @@
   "confirm_delete_remark": {
     "title": "Delete Remark?",
     "description": "The remark is permanently deleted."
+  },
+  "confirm_replace_remark": {
+    "title": "Replace Newer Remark?",
+    "description": "The remark was changed in the meantime. Saving replaces it with yours."
   },
   "confirm_delete_file": {
     "title": "Delete File?",

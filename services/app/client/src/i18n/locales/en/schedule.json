@@ -253,6 +253,10 @@
     "no_subjects": {
       "title": "No Subjects Yet",
       "description": "Someone who can edit the group’s subjects has to add them first."
+    },
+    "confirm_replace": {
+      "title": "Replace Newer Schedule?",
+      "description": "The schedule was changed in the meantime. Saving replaces it with yours."
     }
   },
   "config": {
