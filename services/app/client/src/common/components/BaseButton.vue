@@ -2,6 +2,7 @@
 import type { Component } from 'vue';
 import { computed, ref } from 'vue';
 import { X } from '@lucide/vue';
+import { clientPlatform } from '@/api/platform';
 import { sfSymbolOf } from '@/common/utils/nativeMenu';
 
 export interface Props {
@@ -54,8 +55,12 @@ const buttonEl = ref<HTMLButtonElement | null>(null);
 /** Marks what it shows for the iOS app's system controls that stand in for it. */
 const sfSymbol = computed(() => sfSymbolOf(props.icon));
 
+// On iOS a symbol takes half of its round button. Lucide's drawings are smaller
+// in their box, so in the smallest button they need more of it.
+const XS_ICON_SIZE = clientPlatform === 'ios' ? 12 : 16;
+
 const iconSize = computed(
-  () => ({ xs: 16, sm: 18, md: 20, lg: 24, xl: 24 })[props.size],
+  () => ({ xs: XS_ICON_SIZE, sm: 18, md: 20, lg: 24, xl: 24 })[props.size],
 );
 
 /** Filled at rest, so a floating bar's backing goes behind it (solid-buttons-on-canvas). */

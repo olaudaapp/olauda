@@ -11,8 +11,9 @@ export * from 'lucide-original';
 
 const SYMBOL_STROKE_WIDTH = 2;
 
-// SF Symbols 7 SVG paths from brendanballon/sfsymbols-svg (97cfe993),
-// centered in a 100-unit square. Lucide supplies sizing, stroke weight,
+// SF Symbols 7 SVG paths from brendanballon/sfsymbols-svg (97cfe993), at the
+// size they have in a font: the box is one em, so symbols differ in size as they
+// do on iOS, and wide ones reach past it (scripts/sf-symbols.py). Lucide supplies sizing, stroke weight,
 // currentColor and accessibility attributes just as on the other platforms.
 // Each keeps its symbol's name, so the system's menus can show it too
 // (src/common/utils/nativeMenu.ts).
@@ -33,7 +34,11 @@ function symbol(name: keyof typeof paths) {
   });
   // The app thins out Lucide's icons (App.vue); a symbol keeps its own weight.
   const icon: FunctionalComponent = (props, { slots }) =>
-    h(drawing, { 'stroke-width': SYMBOL_STROKE_WIDTH, ...props }, slots);
+    h(
+      drawing,
+      { 'stroke-width': SYMBOL_STROKE_WIDTH, overflow: 'visible', ...props },
+      slots,
+    );
   return Object.assign(icon, { sfSymbol: name });
 }
 
