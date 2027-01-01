@@ -1,4 +1,9 @@
-import { createHmac } from 'node:crypto';
+import {
+  createHash,
+  createHmac,
+  generateKeyPairSync,
+  randomBytes,
+} from 'node:crypto';
 import { crc32, deflateSync } from 'node:zlib';
 import { docx } from '../seed/docx.mjs';
 import { TOTP_SECRET } from '../seed/accounts.mjs';
@@ -46,4 +51,49 @@ export function authenticatorCode(now = Date.now()) {
     6,
     '0',
   );
+}
+
+/**
+ * What a browser answers once the user agreed to a new passkey, for the
+ * options of a registration.
+ */
+export function newPasskey({ challenge, rp }, origin) {
+  const { x, y } = generateKeyPairSync('ec', {
+    namedCurve: 'P-256',
+  }).publicKey.export({ format: 'jwk' });
+  const id = randomBytes(32);
+  // CBOR by hand: the key as COSE (EC2, ES256, P-256) …
+  const key = Buffer.concat([
+    Buffer.from('a5010203262001215820', 'hex'),
+    Buffer.from(x, 'base64url'),
+    Buffer.from('225820', 'hex'),
+    Buffer.from(y, 'base64url'),
+  ]);
+  const data = Buffer.concat([
+    createHash('sha256').update(rp.id).digest(),
+    // User present and verified, key included; counter 0, no device model.
+    Buffer.from([0x45]),
+    Buffer.alloc(4 + 16),
+    Buffer.from([0, id.length]),
+    id,
+    key,
+  ]);
+  // … and {fmt: "none", attStmt: {}, authData: data}.
+  const attestation = Buffer.concat([
+    Buffer.from('a363666d74646e6f6e656761747453746d74a068', 'hex'),
+    Buffer.from('authData'),
+    Buffer.from([0x58, data.length]),
+    data,
+  ]);
+  const client = JSON.stringify({ type: 'webauthn.create', challenge, origin });
+  return {
+    id: id.toString('base64url'),
+    rawId: id.toString('base64url'),
+    type: 'public-key',
+    response: {
+      attestationObject: attestation.toString('base64url'),
+      clientDataJSON: Buffer.from(client).toString('base64url'),
+    },
+    clientExtensionResults: {},
+  };
 }

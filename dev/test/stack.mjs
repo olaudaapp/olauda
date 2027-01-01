@@ -8,7 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { PASSWORD } from '../config.mjs';
 import { linkToken } from '../seed/random.mjs';
-import { authenticatorCode, document, png } from './fixtures.mjs';
+import { authenticatorCode, document, newPasskey, png } from './fixtures.mjs';
 
 const isoDate = (day) =>
   [day.getFullYear(), day.getMonth() + 1, day.getDate()]
@@ -862,6 +862,141 @@ export async function checkStack(config) {
     expect(verified.ok, `Second factor: ${await verified.text()}`);
   });
 
+  for (const way of ['web', 'native']) {
+    await check(`a sent settings link adds nothing (${way})`, async () => {
+      const owner = await signIn('jonas');
+      const ask =
+        way === 'web'
+          ? {
+              origin: config.appOrigin,
+              prefix: '/api',
+              headers: { cookie: owner, origin: config.appOrigin },
+              returnUrl: `${config.appOrigin}/`,
+            }
+          : {
+              origin: config.apiOrigin,
+              prefix: '',
+              headers: { authorization: `Bearer ${await signInToApp(owner)}` },
+              returnUrl: `${config.appOrigin}/app/callback`,
+            };
+      const settings = async (method, path, body) => {
+        const response = await fetch(`${ask.origin}${ask.prefix}${path}`, {
+          method,
+          headers: {
+            ...ask.headers,
+            ...(body && { 'content-type': 'application/json' }),
+          },
+          body: body && JSON.stringify(body),
+        });
+        const text = await response.text();
+        expect(response.ok, `${method} ${path}: ${response.status} ${text}`);
+        return text ? JSON.parse(text) : null;
+      };
+      /** Opens the page of an action in the browser with these cookies. */
+      const open = async (action, browser) => {
+        const { url } = await settings('POST', '/auth/account-actions', {
+          action,
+          returnUrl: ask.returnUrl,
+        });
+        const opened = await fetch(url, {
+          redirect: 'manual',
+          headers: browser ? { cookie: browser } : {},
+        });
+        const cookie = cookies(opened);
+        expect(cookie, `${action}: ${opened.headers.get('location')}`);
+        const step = async (method, path, body) => {
+          const answer = await request(
+            config.authOrigin,
+            method,
+            `/auth/account-action${path}`,
+            { cookie, body },
+          );
+          if (answer.status !== 429) return answer;
+          await sleep(2000);
+          return step(method, path, body);
+        };
+        const { confirmationDue } = await (await step('GET', '/state')).json();
+        return { cookie, step, confirmationDue };
+      };
+      const first = {
+        google: ['GET', '/google/link'],
+        apple: ['GET', '/apple/link'],
+        passkey: ['POST', '/passkey/start'],
+        email: ['POST', '/email/code', { email: 'neu@olauda.test' }],
+        'two-factor': ['POST', '/two-factor/setup'],
+        'recovery-codes': ['POST', '/recovery-codes'],
+      };
+      const refused = async (response) =>
+        response.status === 403 &&
+        (await response.json()).code === 'REAUTH_REQUIRED';
+      const confirm = (page, password) =>
+        page.step('POST', '/confirm/password', { password });
+      const addPasskey = async ({ step }) => {
+        const started = await step('POST', '/passkey/start');
+        expect(started.ok, `Passkey: ${await started.clone().text()}`);
+        const { options } = await started.json();
+        const added = await step('POST', '/passkey/finish', {
+          name: 'Test',
+          credential: newPasskey(options, config.authOrigin),
+        });
+        const passkey = await added.json();
+        expect(added.status === 201, `Passkey: ${JSON.stringify(passkey)}`);
+        await settings('DELETE', `/passkeys/${passkey.id}`);
+      };
+
+      // The owner has just signed in; the classmate's browser knows nobody.
+      for (const [action, start] of Object.entries(first)) {
+        const sent = await open(action, null);
+        expect(sent.confirmationDue, `${action}: nothing to confirm`);
+        expect(await refused(await sent.step(...start)), `${action} started`);
+      }
+      const sent = await open('passkey', null);
+      const finish = await sent.step('POST', '/passkey/finish', {
+        name: 'Test',
+        credential: newPasskey(
+          { challenge: 'AAAA', rp: { id: 'localhost' } },
+          config.authOrigin,
+        ),
+      });
+      expect(await refused(finish), 'A passkey was added');
+      expect(!(await confirm(sent, 'wrong')).ok, 'Any password confirms');
+      expect(
+        await refused(await sent.step('POST', '/passkey/start')),
+        'A wrong password opened the action',
+      );
+      const classmate = await open('google', await signIn('ben'));
+      expect(
+        await refused(await classmate.step('GET', '/google/link')),
+        'Anyone who is signed in counts as the owner',
+      );
+
+      // The browser the session was signed in with needs nothing more.
+      for (const action of ['google', 'apple']) {
+        const own = await open(action, owner);
+        expect(!own.confirmationDue, `${action}: has to be confirmed again`);
+        // Without its keys, the server fails only after letting it through.
+        const left = await own.step('GET', `/${action}/link`);
+        expect([307, 500].includes(left.status), `${action}: ${left.status}`);
+      }
+      await addPasskey(await open('passkey', owner));
+
+      // Any other browser of theirs does once they confirmed there, and it
+      // stays so for the next action.
+      const other = await open('passkey', null);
+      expect((await confirm(other, PASSWORD)).ok, 'The password is refused');
+      await addPasskey(other);
+      const left = await other.step('POST', '/exit', { outcome: 'done' });
+      const { returnUrl } = await left.json();
+      expect(
+        returnUrl === `${ask.returnUrl}?accountAction=passkey&outcome=done`,
+        `Back to ${returnUrl}`,
+      );
+      const ended = await other.step('POST', '/passkey/start');
+      expect(!ended.ok, 'An ended action goes on');
+      const next = await open('google', other.cookie);
+      expect(!next.confirmationDue, 'The next action asks again');
+    });
+  }
   await check('a sign-up code gives out after five wrong guesses', async () => {
     const email = `${randomBytes(6).toString('hex')}@olauda.test`;
     const signUp = await request(config.authOrigin, 'POST', '/auth/register', {
