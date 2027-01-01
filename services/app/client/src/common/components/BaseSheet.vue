@@ -36,6 +36,13 @@ const props = withDefaults(
     layer?: 'modal' | 'menu';
     /** Grows the sheet out of this on open, instead of sliding it up. */
     origin?: MorphOrigin | null;
+    /** Reaches up to the status bar, whatever it holds. */
+    tall?: boolean;
+    /**
+     * Cancelling asks first, so dragging the sheet down leaves it in place
+     * instead of moving it away before the answer.
+     */
+    asksBeforeCancel?: boolean;
   }>(),
   {
     open: true,
@@ -182,7 +189,7 @@ function onTouchEnd() {
     currentDragY > DISMISS_THRESHOLD ||
     (velocity > VELOCITY_THRESHOLD && currentDragY > 20);
 
-  if (shouldDismiss) {
+  if (shouldDismiss && !props.asksBeforeCancel) {
     isDraggingDismiss.value = true;
     sheetEl.value.style.transition =
       'transform 150ms cubic-bezier(0.32,0,0.67,1)';
@@ -222,6 +229,7 @@ function onTouchEnd() {
       clearSheetDrag();
       if (backdropEl && snappedBackdrop) clearBackdropDim(backdropEl);
     });
+    if (shouldDismiss) emit('cancel');
   }
 }
 
@@ -286,10 +294,15 @@ defineExpose({ sheetEl });
         ref="sheetEl"
         tabindex="-1"
         v-bind="$attrs"
-        class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh] outline-none after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-25 after:bg-surface"
-        :class="
-          elevated ? 'z-over-viewer' : layer === 'menu' ? 'z-menu' : 'z-modal'
-        "
+        class="fixed bottom-0 left-0 right-0 flex flex-col rounded-t-(--sheet-radius) shadow-menu outline-none after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-25"
+        :class="[
+          elevated ? 'z-over-viewer' : layer === 'menu' ? 'z-menu' : 'z-modal',
+          // The tall sheet's corners share their centre with the round buttons
+          // in them: 20px, and 16px further out 36px.
+          tall
+            ? 'h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] bg-canvas [--sheet-radius:var(--radius-3xl)] after:bg-canvas'
+            : 'max-h-[85dvh] bg-surface [--sheet-radius:var(--radius-2xl)] after:bg-surface',
+        ]"
         @click.stop
         @touchstart="onTouchStart"
         @touchmove="onTouchMove"
@@ -301,13 +314,14 @@ defineExpose({ sheetEl });
              curves around the rounded corners. -->
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute inset-0 z-30 rounded-t-2xl border-t border-ghost-border"
+          class="pointer-events-none absolute inset-0 z-30 rounded-t-(--sheet-radius) border-t border-ghost-border"
         />
 
         <!-- Overlays the scroller's top padding, so it always stays in place
              while sticky headers can still fade out underneath it. -->
         <div
-          class="absolute top-0 inset-x-0 z-20 flex justify-center pt-2 pb-3 cursor-grab active:cursor-grabbing touch-none select-none"
+          class="absolute top-0 inset-x-0 z-20 flex justify-center pb-3 cursor-grab active:cursor-grabbing touch-none select-none"
+          :class="tall ? 'pt-1.5' : 'pt-2'"
           data-drag-handle
         >
           <div
@@ -319,7 +333,8 @@ defineExpose({ sheetEl });
              rounds the top corners like the sheet's. -->
         <div
           ref="scrollEl"
-          class="min-h-0 pt-6 pb-[max(--spacing(4),env(safe-area-inset-bottom))] overflow-x-hidden overflow-y-auto overscroll-contain bg-surface opacity-[.999] [clip-path:inset(0_round_var(--radius-2xl)_var(--radius-2xl)_0_0)]"
+          class="min-h-0 pb-[max(--spacing(4),env(safe-area-inset-bottom))] overflow-x-hidden overflow-y-auto overscroll-contain opacity-[.999] [clip-path:inset(0_round_var(--sheet-radius)_var(--sheet-radius)_0_0)]"
+          :class="tall ? 'flex-1 bg-canvas pt-4' : 'bg-surface pt-6'"
         >
           <slot></slot>
         </div>

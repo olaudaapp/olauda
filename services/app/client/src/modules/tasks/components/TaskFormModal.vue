@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { ApiError, apiErrorCode, apiErrorMessage } from '@/api/errors';
 import type { CreateItemDto, UpdateItemDto } from '@/api/schema';
+import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { haptic } from '@/common/utils/haptics';
 import { addDays, isoDate, parseIsoDate } from '@/common/utils/isoDate';
 import { focusWithKeyboard } from '@/common/utils/nativeKeyboard';
@@ -69,6 +70,7 @@ const emit = defineEmits<{ (e: 'cancel'): void; (e: 'success'): void }>();
 const { initial, prefill = {} } = props;
 
 const { t } = useI18n();
+const isMobile = useIsMobileViewport();
 const router = useRouter();
 
 const { findGroup, timeZoneOf, userGroups } = useGroups();
@@ -264,6 +266,8 @@ const fileQuotaError = computed(() => {
 const canChooseGroup = computed(
   () =>
     userGroups.value.length > 1 &&
+    !props.local &&
+    !initial &&
     !filesUploading.value &&
     !formFiles.value.length,
 );
@@ -546,6 +550,9 @@ onMounted(() => {
   else if (initial) titleInputRef.value?.focus();
 });
 
+const formTitle = computed(() =>
+  initial ? t('tasks.form.edit') : t('tasks.form.new'),
+);
 const dateLabel = computed(() => {
   if (hasIndividualDates.value) return t('tasks.fields.earliest_date');
   return isExam.value ? t('tasks.fields.date') : t('tasks.fields.due_date');
@@ -554,6 +561,7 @@ const dateLabel = computed(() => {
 
 <template>
   <BaseModal
+    :title="formTitle"
     :submit-text="
       initial ? t('common.actions.save') : t('common.actions.create')
     "
@@ -563,6 +571,8 @@ const dateLabel = computed(() => {
     :error="submitError"
     :loading="submitting"
     header-actions
+    sheet
+    :asks-before-cancel="hasUnsavedInput"
     class="outline-2 transition-[outline-color] duration-focus ease-focus"
     :class="isDragging ? 'outline-accent' : 'outline-transparent'"
     v-on="dropHandlers"
@@ -570,22 +580,45 @@ const dateLabel = computed(() => {
   >
     <template #title>
       <span class="flex items-center gap-2 min-w-0">
-        <span class="shrink-0">
-          {{ initial ? t('tasks.form.edit') : t('tasks.form.new') }}
-        </span>
+        <span class="shrink-0">{{ formTitle }}</span>
         <GroupSelect
-          v-if="canChooseGroup && !local && !initial"
+          v-if="canChooseGroup"
           v-model="groupId"
           permission="create_items"
         />
       </span>
     </template>
 
+    <template #toolbar>
+      <!-- A task keeps its category, so there is nothing to choose. -->
+      <h3 v-if="initial">{{ formTitle }}</h3>
+      <BaseTabs
+        v-else
+        :items="categoryTabItems"
+        :active-id="activeCategory"
+        :label="t('tasks.fields.category')"
+        @change="activeCategory = $event as TaskCategory"
+      />
+    </template>
+
     <template #content>
       <!-- Positioned against the dialog, so it lines the whole card. -->
       <BaseDropOverlay :active="isDragging" class="z-40 rounded-2xl" />
 
-      <BaseFormGroup v-if="!initial" id="category">
+      <BaseFormGroup
+        v-if="isMobile && canChooseGroup"
+        id="group"
+        :label="t('groups.group')"
+      >
+        <GroupSelect
+          id="group"
+          v-model="groupId"
+          permission="create_items"
+          field
+        />
+      </BaseFormGroup>
+
+      <BaseFormGroup v-if="!initial && !isMobile" id="category">
         <BaseTabs
           :items="categoryTabItems"
           :active-id="activeCategory"

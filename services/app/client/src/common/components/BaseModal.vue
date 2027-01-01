@@ -29,7 +29,13 @@ const props = withDefaults(
     error?: string;
     loading?: boolean;
     requirement?: boolean;
+    /**
+     * Opens as a sheet on mobile. With a `toolbar` slot it fills the screen,
+     * and that slot takes the title's place, between cancel and submit.
+     */
     sheet?: boolean;
+    /** See BaseSheet. */
+    asksBeforeCancel?: boolean;
     /**
      * Opens the modal, in both its shapes, above a fullscreen overlay that
      * already sits above the normal layers, such as the image viewer. See
@@ -198,9 +204,12 @@ useOverlayLayer(() => props.open, {
     :open="open"
     role="dialog"
     aria-modal="true"
-    :aria-labelledby="titleId"
+    :aria-label="$slots.toolbar ? title : undefined"
+    :aria-labelledby="$slots.toolbar ? undefined : titleId"
     :elevated="elevated"
     :origin="origin"
+    :tall="!!$slots.toolbar"
+    :asks-before-cancel="asksBeforeCancel"
     @cancel="dismiss"
   >
     <!-- Shows only once the keyboard reaches it. A screen reader on a phone can
@@ -218,7 +227,7 @@ useOverlayLayer(() => props.open, {
       <!-- Sticks below the drag handle. The fade reaches up under the handle
            to the scroller's edges, like the modal's fade covers its padding;
            the scroller's clip rounds its corners. -->
-      <BaseRow class="sticky top-0 z-10 mb-4">
+      <BaseRow v-if="!$slots.toolbar" class="sticky top-0 z-10 mb-4">
         <BaseScrollFade
           color="var(--color-surface)"
           class="-inset-x-4 -top-6 -bottom-4"
@@ -229,7 +238,12 @@ useOverlayLayer(() => props.open, {
         </h3>
       </BaseRow>
 
-      <BaseForm v-if="submit" v-bind="formProps" :submit="submit">
+      <BaseForm
+        v-if="submit"
+        v-bind="formProps"
+        :submit="submit"
+        :actions-on-top="!!$slots.toolbar"
+      >
         <template v-for="(_, name) in $slots" #[name]="slotProps">
           <slot :name="name" v-bind="slotProps || {}"></slot>
         </template>

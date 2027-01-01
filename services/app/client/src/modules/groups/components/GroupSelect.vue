@@ -10,6 +10,8 @@ const props = defineProps<{
   permission?: PermissionKey | PermissionKey[];
   /** Spans its row, for a form rather than a title bar. */
   full?: boolean;
+  /** Looks like the fields of the form it stands among. */
+  field?: boolean;
 }>();
 
 const groupId = defineModel<string>({ required: true });
@@ -34,11 +36,15 @@ const avatarByGroupId = computed(
   <BaseSelect
     v-model="groupId"
     :options="options"
-    :form="false"
+    :form="field"
     :title="t('groups.group')"
     class="min-w-0"
     :classes="
-      full ? 'w-full! pl-2!' : 'w-48! max-w-full pl-2! min-h-0! -my-0.5'
+      field
+        ? ''
+        : full
+          ? 'w-full! pl-2!'
+          : 'w-48! max-w-full pl-2! min-h-0! -my-0.5'
     "
   >
     <template #icon="{ option, size }">
