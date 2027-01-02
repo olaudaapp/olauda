@@ -166,5 +166,8 @@
     "subject_in_use": "Esta materia todavía se usa en el horario o en cursos. Quita primero sus clases y cursos.",
     "save": "No se pudieron guardar tus cursos.",
     "required_missing": "Selecciona todos los cursos obligatorios."
+  },
+  "notices": {
+    "choose_first": "Elige primero tus cursos."
   }
 }

@@ -166,5 +166,8 @@
     "subject_in_use": "Das Fach wird noch im Stundenplan oder von Kursen verwendet. Entferne zuerst seine Stunden und Kurse.",
     "save": "Deine Kurse konnten nicht gespeichert werden.",
     "required_missing": "Wähle alle Pflichtkurse aus."
+  },
+  "notices": {
+    "choose_first": "Wähle zuerst deine Kurse."
   }
 }

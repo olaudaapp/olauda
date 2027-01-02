@@ -199,8 +199,10 @@ defineExpose({ groupButton: groupButtonRef });
         v-if="overlay"
         :ref="setLeadingEl"
         class="search-handover flex items-center gap-2 min-w-0"
+        :class="{ 'pl-2': !overlay.back }"
       >
         <BaseButton
+          v-if="overlay.back"
           variant="glass"
           :aria-label="t('common.actions.back')"
           :icon="ChevronLeft"

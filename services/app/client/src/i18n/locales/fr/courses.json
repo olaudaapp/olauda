@@ -166,5 +166,8 @@
     "subject_in_use": "Cette matière est encore utilisée dans l’emploi du temps ou par des cours. Retire d’abord ses heures de cours et ses cours.",
     "save": "Impossible d’enregistrer tes cours.",
     "required_missing": "Sélectionne tous les cours obligatoires."
+  },
+  "notices": {
+    "choose_first": "Choisis d’abord tes cours."
   }
 }

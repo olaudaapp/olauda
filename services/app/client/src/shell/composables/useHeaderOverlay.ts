@@ -12,7 +12,8 @@ import { useBackButton } from '@/common/composables/useBackButton';
 /** AppHeader reduced to a back button and a title, as over an overlay. */
 export interface HeaderOverlay {
   title: string;
-  back: () => void;
+  /** Left out where there is nothing to go back to. */
+  back?: () => void;
   /** The page is as wide as the lesson grid, wider than the settings around it. */
   isWide?: boolean;
   /** Which of its steps a setup is at. */
@@ -45,7 +46,7 @@ export function useHeaderOverlay(overlay: HeaderOverlayGetter) {
     throw new Error('useHeaderOverlay needs a layout that provides AppHeader');
   }
   overlays.value = [...overlays.value, overlay];
-  useBackButton(() => !!overlay());
+  useBackButton(() => !!overlay()?.back);
   onScopeDispose(() => {
     overlays.value = overlays.value.filter((other) => other !== overlay);
   });

@@ -166,5 +166,8 @@
     "subject_in_use": "The subject is still used in the schedule or by courses. Remove its lessons and courses first.",
     "save": "Couldn’t save your courses.",
     "required_missing": "Select all required courses."
+  },
+  "notices": {
+    "choose_first": "Choose your courses first."
   }
 }

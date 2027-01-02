@@ -1,31 +1,18 @@
-<script lang="ts">
-import type { InjectionKey } from 'vue';
-
-/** Scrolls a page in AppSimpleLayout back to its top, whichever element scrolls it. */
-export const SCROLL_LAYOUT_TO_TOP: InjectionKey<() => void> =
-  Symbol('scrollLayoutToTop');
-</script>
-
 <script setup lang="ts">
 import AppLogo from '@/shell/components/AppLogo.vue';
-import { computed, provide, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useScroll } from '@vueuse/core';
 import { PAGE_SECONDARY_ACTIONS_ID } from '@/common/components/BasePageActions.vue';
 
 const scroller = useTemplateRef('scroller');
 const { y: scrollY } = useScroll(scroller);
 const isScrolled = computed(() => scrollY.value > 0);
-
-provide(SCROLL_LAYOUT_TO_TOP, () => {
-  scroller.value?.scrollTo({ top: 0, behavior: 'instant' });
-  window.scrollTo({ top: 0, behavior: 'instant' });
-});
 </script>
 
+<!-- For links into a group, whose visitors are not in it yet: the logo says
+     where they are. A member's pages are in AppLayout. -->
 <template>
-  <div
-    class="flex w-full flex-col bg-canvas [--simple-header-height:calc(var(--spacing)*12+env(safe-area-inset-top,0px))] max-md:h-dvh md:min-h-screen"
-  >
+  <div class="flex w-full flex-col bg-canvas max-md:h-dvh md:min-h-screen">
     <!-- On phones the page scrolls inside the layout instead of the document,
          so its edge cuts content off above a page's secondary actions, which
          BasePageActions moves out below it. It must not rubber-band: WebKit
@@ -37,7 +24,7 @@ provide(SCROLL_LAYOUT_TO_TOP, () => {
       class="flex flex-1 flex-col max-md:min-h-0 max-md:overflow-x-hidden max-md:overflow-y-auto max-md:overscroll-none"
     >
       <header
-        class="relative z-10 h-(--simple-header-height) w-full px-6 pt-[calc(--spacing(2)+env(safe-area-inset-top,0px))] pb-2 max-md:sticky max-md:top-0"
+        class="relative z-10 w-full px-6 pt-[calc(--spacing(2)+env(safe-area-inset-top,0px))] pb-2 max-md:sticky max-md:top-0"
         :class="{ 'bg-canvas': !isScrolled }"
       >
         <!-- Only shown once scrolled, with the header opaque until then, like

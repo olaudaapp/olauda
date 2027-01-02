@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, inject, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
+import { useReturnRoute } from '@/common/composables/useReturnRoute';
+import { useSubpage } from '@/common/composables/useSubpage';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import {
   useCourseSelection,
@@ -14,11 +16,11 @@ import { usePersonalization } from '@/modules/courses/composables/usePersonaliza
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { isAppPath } from '@/modules/auth/utils/returnPath';
-import { apiErrorMessage } from '@/api/errors';
+import { toastError } from '@/api/toastError';
+import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import CourseLevelPicker from '@/modules/courses/components/CourseLevelPicker.vue';
 import CourseSetupSchedule from '@/modules/courses/components/CourseSetupSchedule.vue';
 import CourseSetupStatus from '@/modules/courses/components/CourseSetupStatus.vue';
-import { SCROLL_LAYOUT_TO_TOP } from '@/shell/pages/AppSimpleLayout.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -34,9 +36,6 @@ const {
 } = useGroupSubjects(groupId);
 const userStore = useUserStore();
 const { setPersonalization } = usePersonalization();
-const scrollLayoutToTop = inject(SCROLL_LAYOUT_TO_TOP, () =>
-  window.scrollTo({ top: 0, behavior: 'instant' }),
-);
 
 const {
   selections,
@@ -69,9 +68,17 @@ const {
 
 type Step = 'levels' | 'lessons';
 
-const step = ref<Step>('levels');
+/** The lessons after the levels, a step in the history. */
+const {
+  subpage: laterStep,
+  open: openStep,
+  close: closeStep,
+  closeAll: closeSteps,
+} = useSubpage<Step>('step');
+/** What the page itself shows. */
+const firstStep = ref<Step>('levels');
+const step = computed(() => laterStep.value ?? firstStep.value);
 const saving = ref(false);
-const error = ref('');
 
 // Members editing their setup from settings go back there once done, and new
 // ones to the page they had opened.
@@ -84,25 +91,37 @@ const finishedRoute = computed<RouteLocationRaw>(() => {
     ? returnTo
     : { name: 'group-home', params: { groupId } };
 });
+/** Opened from the settings, not because the group asks a new member. */
+const isFromSettings = route.query.returnTo === 'settings';
+const { leave: returnToSettings } = useReturnRoute(finishedRoute);
+
 const hasCourses = useHasCourses(groupId);
 // The group menu offers a member without courses nothing to filter, so
-// skipping stays their way to see all of them.
-const isEditingExisting = computed(
-  () =>
-    findGroup(groupId)?.courseSetup === 'done' &&
-    (hasCourses.value || !subjectsLoaded.value),
+// skipping stays their way to see all of them. Saving leaves the page as it
+// is while it makes way for the next one.
+const isEditingExisting = computed<boolean>((before) =>
+  saving.value
+    ? !!before
+    : findGroup(groupId)?.courseSetup === 'done' &&
+      (hasCourses.value || !subjectsLoaded.value),
 );
 
 const isAbitur = computed(() => findGroup(groupId)?.groupType === 'abitur');
 const missingRequired = computed(() =>
   isAbitur.value ? !hasAllLevels.value : !hasRequiredSelections.value,
 );
-// The member made the choices the error asked for.
-watch(missingRequired, (missing) => {
-  if (!missing) error.value = '';
-});
+const isRefused = ref(false);
+/** Gone once the member made the choices it asks for. */
+const error = computed(() =>
+  isRefused.value && missingRequired.value
+    ? t('courses.errors.required_missing')
+    : '',
+);
 
-const hasLevelChoices = computed(() => levelChoiceSubjects.value.length > 0);
+// Assumed until the subjects are there, as nearly every group has some.
+const hasLevelChoices = computed(
+  () => !subjectsLoaded.value || levelChoiceSubjects.value.length > 0,
+);
 // Without a level to choose, the timetable is all there is to ask.
 const isLessonStep = computed(
   () => isAbitur.value && (step.value === 'lessons' || !hasLevelChoices.value),
@@ -116,14 +135,20 @@ watch(courseSubjects, () => refreshSelections(userStore.user?.courses ?? []), {
   immediate: true,
 });
 
-// Fetched while the member picks levels, so the timetable is there on Continue.
-watch(
-  () => isLessonStep.value && !loadingLessons.value && lessonsError.value,
-  (e) => {
-    error.value = e ? apiErrorMessage(e, t('schedule.errors.load')) : '';
-  },
-  { immediate: true },
-);
+useHeaderOverlay(() => ({
+  title: t('courses.setup.title'),
+  step:
+    isAbitur.value && hasLevelChoices.value && needsLessonChoice.value
+      ? { current: step.value === 'levels' ? 1 : 2, total: 2 }
+      : undefined,
+  back:
+    step.value === 'lessons'
+      ? closeStep
+      : isFromSettings
+        ? returnToSettings
+        : undefined,
+  isWide: isLessonStep.value,
+}));
 
 const description = computed(() => {
   if (!isAbitur.value) return t('courses.setup.description');
@@ -146,40 +171,48 @@ const openSubjectNames = computed(() =>
   openSubjects.value.map((subject) => translatedName(subject.name)),
 );
 
+/** Takes the setup out of the history, so going back never lands in it again. */
+async function leaveSetup() {
+  if (route.query.returnTo === 'settings') {
+    returnToSettings();
+    return;
+  }
+  const target = finishedRoute.value;
+  // Stays on screen while the history goes back past it.
+  firstStep.value = step.value;
+  await closeSteps();
+  await router.replace(target);
+}
+
 // Skipping leaves the member without courses, so "only mine" would hide everything.
 async function saveAndFinish(courses: Enrollment[], personalized: boolean) {
   if (saving.value) return;
   saving.value = true;
-  error.value = '';
   try {
     await saveCourses(courses);
     if (findGroup(groupId)?.personalized !== personalized) {
       await setPersonalization(groupId, personalized);
     }
-    // Replaced, so going back never lands in a setup that is already done.
-    await router.replace(finishedRoute.value);
+    await leaveSetup();
   } catch (e: unknown) {
     console.error('Course setup failed:', e);
-    error.value = apiErrorMessage(e, t('courses.errors.save'));
+    toastError(e, t('courses.errors.save'));
   } finally {
     saving.value = false;
   }
 }
 
 function showLessonStep() {
-  error.value = '';
-  step.value = 'lessons';
-  scrollLayoutToTop();
+  // Loaded while the member picks levels; a failed load gets a second try.
   if (lessonsError.value) retryLessons();
+  void openStep('lessons');
 }
 
 async function submit() {
   if (isLessonStep.value) return saveAndFinish(enrollments.value, true);
 
-  if (missingRequired.value) {
-    error.value = t('courses.errors.required_missing');
-    return;
-  }
+  isRefused.value = missingRequired.value;
+  if (isRefused.value) return;
 
   if (isAbitur.value) {
     return needsLessonChoice.value
@@ -190,40 +223,36 @@ async function submit() {
 }
 
 const skip = () => saveAndFinish([], false);
-const cancelEdit = () => void router.replace(finishedRoute.value);
-
-function goBack() {
-  error.value = '';
-  step.value = 'levels';
-}
 </script>
 
 <template>
-  <form
-    novalidate
-    class="flex flex-col w-full max-md:self-stretch"
-    :class="isLessonStep ? 'max-w-5xl' : 'max-w-form'"
-    @submit.prevent="submit"
+  <BasePaneTransition
+    :pane-key="step"
+    :direction="step === 'lessons' ? 'forward' : 'backward'"
   >
-    <div class="w-full max-w-form mx-auto mb-8">
-      <h1 class="mb-2 text-center">
-        {{ t('courses.setup.title') }}
-      </h1>
-      <!-- Keyed, so the next step's description enters like the page did. -->
-      <p :key="description" class="text-center">
-        {{ description }}
-      </p>
-    </div>
+    <form
+      novalidate
+      class="mx-auto flex w-full flex-1 flex-col p-6 pt-4 md:py-8"
+      :class="isLessonStep ? 'max-w-262' : 'max-w-132'"
+      @submit.prevent="submit"
+    >
+      <p class="mb-6">{{ description }}</p>
 
-    <BaseFormContent class="flex-1" fill :error="error">
-      <BaseLoading v-if="loading" />
+      <BaseFormContent class="flex-1" fill :error="error">
+        <BaseLoading v-if="loading" />
 
-      <BaseLoadError v-else-if="loadFailed" @retry="retrySubjects">
-        {{ t('courses.errors.load_subjects') }}
-      </BaseLoadError>
+        <BaseLoadError v-else-if="loadFailed" @retry="retrySubjects">
+          {{ t('courses.errors.load_subjects') }}
+        </BaseLoadError>
 
-      <div v-else :key="step" class="flex flex-1 flex-col">
-        <div v-if="isLessonStep" class="flex flex-col gap-4">
+        <BaseLoadError
+          v-else-if="isLessonStep && lessonsError"
+          @retry="retryLessons"
+        >
+          {{ t('schedule.errors.load') }}
+        </BaseLoadError>
+
+        <div v-else-if="isLessonStep" class="flex flex-col gap-4">
           <CourseSetupStatus :open-subject-names="openSubjectNames" />
           <CourseSetupSchedule
             :lessons="setupLessons"
@@ -260,54 +289,31 @@ function goBack() {
             />
           </BaseFormGroup>
         </div>
-      </div>
-    </BaseFormContent>
+      </BaseFormContent>
 
-    <BasePageActions class="max-w-form mx-auto mt-12">
-      <BaseButton
-        type="submit"
-        variant="action"
-        class="w-full"
-        :loading="saving"
-        :disabled="saving || loading || loadFailed || hasOpenLessons"
-      >
-        {{ submitLabel }}
-      </BaseButton>
-
-      <template #secondary>
-        <BaseButton
-          v-if="isLessonStep && hasLevelChoices"
-          surface
-          variant="ghost"
-          class="w-full"
-          :disabled="saving"
-          @click="goBack"
-        >
-          {{ t('common.actions.back') }}
-        </BaseButton>
-
+      <BaseStickyActions>
         <BaseButton
           v-if="isEditingExisting"
+          form
           surface
-          variant="ghost"
-          class="w-full"
           :disabled="saving"
-          @click="cancelEdit"
+          @click="leaveSetup"
         >
           {{ t('common.actions.cancel') }}
         </BaseButton>
-
-        <BaseButton
-          v-else
-          surface
-          variant="ghost"
-          class="w-full"
-          :disabled="saving"
-          @click="skip"
-        >
+        <BaseButton v-else form surface :disabled="saving" @click="skip">
           {{ t('common.actions.skip') }}
         </BaseButton>
-      </template>
-    </BasePageActions>
-  </form>
+        <BaseButton
+          type="submit"
+          form
+          variant="action"
+          :loading="saving"
+          :disabled="saving || loading || loadFailed || hasOpenLessons"
+        >
+          {{ submitLabel }}
+        </BaseButton>
+      </BaseStickyActions>
+    </form>
+  </BasePaneTransition>
 </template>

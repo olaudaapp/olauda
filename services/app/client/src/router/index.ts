@@ -294,6 +294,13 @@ const routes: RouteRecordRaw[] = [
               fullWidth: true,
             },
           },
+          {
+            path: 'setup',
+            name: 'group-course-setup',
+            component: () =>
+              import('@/modules/courses/pages/CourseSetupPage.vue'),
+            meta: { title: 'courses.setup.title', fullWidth: true },
+          },
         ],
       },
 
@@ -494,20 +501,6 @@ const routes: RouteRecordRaw[] = [
   },
 
   {
-    // Kept out of the group's own layout until the member is done with it.
-    path: '/groups/:groupId/setup',
-    component: AppSimpleLayout,
-    children: [
-      {
-        path: '',
-        name: 'group-course-setup',
-        component: () => import('@/modules/courses/pages/CourseSetupPage.vue'),
-        meta: { title: 'courses.setup.title' },
-      },
-    ],
-  },
-
-  {
     path: '/:pathMatch(.*)*',
     component: AppLayout,
     children: [
@@ -566,6 +559,9 @@ const OPEN_DURING_COURSE_SETUP = new Set([
   'group-admin',
   'group-schedule-setup',
 ]);
+
+/** Says in the course setup why a click led nowhere; gone once it is left. */
+let setupNotice: number | undefined;
 
 const CHUNK_RELOAD_KEY = 'olauda:chunk-reload';
 const CHUNK_RELOAD_COOLDOWN_MS = 10_000;
@@ -744,28 +740,30 @@ router.beforeEach(async (to, from) => {
     }
 
     const group = findGroup(routeGroupId);
-    // A banned group's layout tells its members so. The course setup lies
-    // outside that layout, so it leads to the group instead.
-    if (group?.banned && !userStore.isSuperadmin) {
-      if (to.name !== 'group-course-setup') return;
-      finish();
-      return {
-        name: 'group-home',
-        params: { groupId: routeGroupId },
-        replace: true,
-      };
-    }
+    // A banned group's layout tells its members so.
+    if (group?.banned && !userStore.isSuperadmin) return;
 
     if (
       group?.courseSetup === 'pending' &&
       !OPEN_DURING_COURSE_SETUP.has(to.name as string)
     ) {
+      const isThere =
+        from.name === 'group-course-setup' &&
+        from.params.groupId === routeGroupId;
+      if (isThere) {
+        if (setupNotice) toast.dismiss(setupNotice);
+        setupNotice = toast(i18n.global.t('courses.notices.choose_first'));
+      }
       finish();
       return {
         name: 'group-course-setup',
         params: { groupId: routeGroupId },
-        // Such as the shared task that brought them here.
-        query: to.name === 'group-home' ? {} : { returnTo: to.fullPath },
+        query: {
+          // Such as the shared task that brought them here.
+          ...(to.name !== 'group-home' && { returnTo: to.fullPath }),
+          // The step on screen stays.
+          ...(isThere && from.query.step && { step: from.query.step }),
+        },
         replace: true,
       };
     }
@@ -786,6 +784,9 @@ router.afterEach((to, from, failure) => {
     // The app's first page has none before it, so an error found on the way
     // there is about that page.
     if (from.matched.length > 0 && to.path !== from.path) toast.expireErrors();
+    if (setupNotice && to.name !== 'group-course-setup') {
+      toast.dismiss(setupNotice);
+    }
     const groupId = to.params.groupId;
     showGroup(typeof groupId === 'string' ? groupId : null);
   }

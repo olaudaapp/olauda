@@ -29,6 +29,16 @@ describe('groupSwitchRoute', () => {
     ).toEqual({ name: 'group-tasks', params: { groupId: 'b' } });
   });
 
+  it('opens the fallback from the course setup, which each group asks for itself', () => {
+    expect(
+      groupSwitchRoute(
+        { name: 'group-course-setup', params: { groupId: 'a' }, meta: {} },
+        'b',
+        'group-home',
+      ),
+    ).toEqual({ name: 'group-home', params: { groupId: 'b' } });
+  });
+
   it('opens the same page of the other group, keeping its params', () => {
     expect(
       groupSwitchRoute(

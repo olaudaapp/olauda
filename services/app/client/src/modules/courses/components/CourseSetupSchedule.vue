@@ -95,6 +95,7 @@ async function toggle(lesson: Lesson) {
       :single-day="!showsWeek"
       :layout="layout"
       :day-layout="dayLayoutOf"
+      bleed-class="-mx-6 px-6"
     >
       <template #default="{ day, column, layout: dayLayout }">
         <ScheduleLessonGroup

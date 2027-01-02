@@ -82,14 +82,19 @@ export function groupScheduleSetupRoute(
  * Where switching to another group leads. A group page opens the same page of
  * the other group, so a settings tab keeps its tab. A page inside a
  * navigation entry, such as an opened task, opens that entry's page instead:
- * its own ids belong to the group it came from.
+ * its own ids belong to the group it came from. The course setup is no page to
+ * stay on, as the other group asks for it by itself.
  */
 export function groupSwitchRoute(
   current: Pick<RouteLocationNormalizedLoaded, 'name' | 'params' | 'meta'>,
   groupId: string,
   fallback: RouteRecordName,
 ): RouteLocationNamedRaw {
-  if (typeof current.params.groupId !== 'string' || !current.name) {
+  if (
+    typeof current.params.groupId !== 'string' ||
+    !current.name ||
+    current.name === 'group-course-setup'
+  ) {
     return { name: fallback, params: { groupId } };
   }
   if (current.meta.navItem) {

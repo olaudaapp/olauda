@@ -166,5 +166,8 @@
     "subject_in_use": "Bu ders hâlâ ders programında veya kurslarda kullanılıyor. Önce ders saatlerini ve kurslarını kaldır.",
     "save": "Kursların kaydedilemedi.",
     "required_missing": "Tüm zorunlu kursları seç."
+  },
+  "notices": {
+    "choose_first": "Önce kurslarını seç."
   }
 }

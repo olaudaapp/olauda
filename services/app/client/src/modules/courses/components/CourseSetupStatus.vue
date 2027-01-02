@@ -49,7 +49,7 @@ const isTruncated = computed(
     ref="pill"
     role="status"
     :data-truncated="isTruncated"
-    class="status-pill group sticky z-10 self-center max-w-full rounded-full top-4 max-md:top-(--simple-header-height)"
+    class="status-pill group sticky z-10 self-center max-w-full rounded-full top-[calc(var(--header-height)+--spacing(4))]"
     :class="
       isSettled ? 'bg-success text-on-success' : 'bg-action text-on-action'
     "
