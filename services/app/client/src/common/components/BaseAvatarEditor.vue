@@ -8,8 +8,8 @@ import type BaseAvatarInput from './BaseAvatarInput.vue';
 const props = defineProps<{
   name: string;
   picture?: string | null;
-  /** A portrait stands in for a picture (see BaseAvatar). */
-  personId: string;
+  /** Whose it is, for people (see BaseAvatar). */
+  personId?: string;
   /** What pressing it does, for screen readers. */
   label: string;
   /** Uploads and saves the cropped picture; rejects if it could not. */
@@ -27,16 +27,16 @@ const { busy, saving, shownPicture, pictureKey, savePicture, removePicture } =
     picture: () => props.picture,
     save: (image) => props.save(image),
     remove: () => props.remove(),
-    standIn: () => portraitOf(props.personId),
+    standIn: () => (props.personId ? portraitOf(props.personId) : undefined),
   });
 </script>
 
-<!-- A person's own picture. Opened large, it can be changed there. -->
+<!-- A picture the user may change. Opened large, it can be changed there. -->
 <template>
   <BaseAvatarViewer
     :name="name"
     :picture="shownPicture"
-    :picture-key="pictureKey ?? personId"
+    :picture-key="pictureKey ?? personId ?? name"
     :person-id="personId"
     :size="24"
     :label="label"

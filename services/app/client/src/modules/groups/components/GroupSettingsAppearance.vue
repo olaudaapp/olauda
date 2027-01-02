@@ -47,20 +47,20 @@ async function deletePicture() {
     :save-name="saveGroupName"
   >
     <template #picture>
-      <BaseAvatarPicker
+      <BaseAvatarEditor
         v-if="canEditProfile"
         :name="groupName"
         :picture="activeGroupAvatarUrl"
         :label="t('groups.actions.change_picture')"
-        :menu-title="t('groups.fields.picture.label')"
         :save="savePicture"
         :remove="deletePicture"
       />
-      <BaseAvatar
+      <BaseAvatarViewer
         v-else
         :name="groupName"
         :picture="activeGroupAvatarUrl"
         :size="24"
+        :label="t('groups.fields.picture.label')"
       />
     </template>
   </BaseProfileHeader>

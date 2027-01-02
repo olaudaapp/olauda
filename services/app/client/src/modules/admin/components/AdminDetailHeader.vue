@@ -23,18 +23,11 @@ defineSlots<{
   <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
     <div class="flex min-w-0 items-center gap-4">
       <BaseAvatarViewer
-        v-if="person"
         :name="name"
         :picture="picture"
-        :person-id="id"
+        :person-id="person ? id : undefined"
         :size="14"
-      />
-      <BaseAvatar
-        v-else
-        :name="name"
-        :picture="picture"
-        :size="14"
-        aria-hidden="true"
+        :label="person ? undefined : 'Group picture'"
       />
       <div class="flex min-w-0 flex-col gap-0.5">
         <div class="flex flex-wrap items-baseline gap-x-3">
