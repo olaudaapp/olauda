@@ -2,7 +2,7 @@
 import { watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { CloudOff } from '@lucide/vue';
+import { UnreachableIcon } from '@/common/icons';
 import { useAccessStatus } from '@/modules/auth/composables/useAccessStatus';
 
 const router = useRouter();
@@ -24,7 +24,7 @@ function navigateToLogin() {
     <BaseEmptyState
       :message="t('auth.maintenance.description')"
       :primary-label="t('auth.actions.go_to_sign_in')"
-      :icon="CloudOff"
+      :icon="UnreachableIcon"
       full-page
       :primary-action="navigateToLogin"
     >

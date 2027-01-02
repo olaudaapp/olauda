@@ -62,6 +62,19 @@ describe('imports', () => {
     expect(wrong).toEqual([]);
   });
 
+  it('of Lucide go through the list of icons, which gives a thing one', () => {
+    const files = Object.entries(sources)
+      .filter(([, source]) => source.includes(`from '@lucide/vue'`))
+      .map(([path]) => path.replace('/src/', ''));
+    expect(files.toSorted()).toEqual([
+      // Sets how thick Lucide's lines are.
+      'App.vue',
+      'common/icons.ts',
+      'common/utils/appIcon.ts',
+      'common/utils/sfSymbol.ts',
+    ]);
+  });
+
   it('between modules go one way, except for the known pairs', () => {
     const edges = imports.flatMap(({ file, target }) => {
       const [from, to] = [moduleOf(file), moduleOf(target)];

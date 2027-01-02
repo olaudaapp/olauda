@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
-import { ArrowDownWideNarrow, ArrowUpNarrowWide } from '@lucide/vue';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { NewestFirstIcon, OldestFirstIcon } from '@/common/icons';
 import type { EventLogFilters } from '@/modules/admin/composables/useEventLog';
 import type { ListFilter } from '@/modules/admin/types';
 import { EVENT_CATEGORIES } from '@/modules/admin/utils/eventLog';
@@ -190,7 +190,7 @@ const chips = computed<FilterChip[]>(() => {
           </div>
           <BaseIconButton
             :label="isNewestFirst ? 'Show Oldest First' : 'Show Newest First'"
-            :icon="isNewestFirst ? ArrowDownWideNarrow : ArrowUpNarrowWide"
+            :icon="isNewestFirst ? NewestFirstIcon : OldestFirstIcon"
             @click="emit('change', { order: isNewestFirst ? 'asc' : 'desc' })"
           />
         </div>

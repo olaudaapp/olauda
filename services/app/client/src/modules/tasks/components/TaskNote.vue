@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue';
-import { Pencil, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import { DeleteIcon, EditIcon } from '@/common/icons';
 
 const props = defineProps<{
   note: string | null;
@@ -98,7 +98,7 @@ watch(
     <div v-if="!editing && canEdit" class="flex gap-1 items-start -mr-2 -my-1">
       <BaseIconButton
         :label="t('common.actions.edit')"
-        :icon="Pencil"
+        :icon="EditIcon"
         size="sm"
         @click.stop="$emit('edit-start')"
       />
@@ -106,7 +106,7 @@ watch(
       <BaseIconButton
         v-if="note"
         :label="t('common.actions.delete')"
-        :icon="Trash2"
+        :icon="DeleteIcon"
         size="sm"
         @click.stop="$emit('delete')"
       />

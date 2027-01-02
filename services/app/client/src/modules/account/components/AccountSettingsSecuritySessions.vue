@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import { LogOut } from '@lucide/vue';
 import api, { unwrap } from '@/api/client';
 import type { SessionInfo } from '@/api/schema';
+import { SignOutIcon } from '@/common/icons';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/common/utils/formatDate';
@@ -126,7 +126,7 @@ async function logoutAllOtherSessions() {
             :loading="revokingAll"
             variant="ghost"
             size="sm"
-            :icon="LogOut"
+            :icon="SignOutIcon"
             @click="logoutAllOtherSessions"
           >
             {{ t('account.actions.sign_out_others') }}
@@ -146,7 +146,7 @@ async function logoutAllOtherSessions() {
             <template #action>
               <BaseIconButton
                 :label="t('account.actions.sign_out_device')"
-                :icon="LogOut"
+                :icon="SignOutIcon"
                 :loading="revokingId === session.familyId"
                 @click="revokeSession(session)"
               />

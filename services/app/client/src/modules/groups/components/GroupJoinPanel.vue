@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { AlertCircle } from '@lucide/vue';
+import { ErrorIcon } from '@/common/icons';
 import { entranceDelay } from '@/common/utils/entrance';
 
 defineProps<{
@@ -106,7 +106,7 @@ const DETAIL_SUBTITLE_ENTRANCE_ORDER = 2;
       </div>
 
       <div v-else-if="broken" class="flex flex-col items-center text-center">
-        <AlertCircle class="mb-4 text-danger avatar-bloom" :size="64" />
+        <ErrorIcon class="mb-4 text-danger avatar-bloom" :size="64" />
         <h1
           class="text-center animate-enter"
           :style="{

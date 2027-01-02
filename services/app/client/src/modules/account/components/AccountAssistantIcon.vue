@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
-import { Blocks } from '@lucide/vue';
 import type { ConnectedAgentDto } from '@/api/schema';
+import { AssistantIcon } from '@/common/icons';
 import {
   assistantBrand,
   type AssistantBrand,
@@ -394,5 +394,10 @@ const simpleIcon = computed<SimpleBrandIcon | null>(() => {
     />
   </svg>
 
-  <Blocks v-else :size="size" class="text-on-ghost-muted" aria-hidden="true" />
+  <AssistantIcon
+    v-else
+    :size="size"
+    class="text-on-ghost-muted"
+    aria-hidden="true"
+  />
 </template>

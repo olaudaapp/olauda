@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="TSort extends string">
 import { computed } from 'vue';
-import { ArrowDown, ArrowUp } from '@lucide/vue';
+import { ArrowDownIcon, ArrowUpIcon } from '@/common/icons';
 import type { SortOrder } from '@/modules/admin/types';
 
 const props = defineProps<{
@@ -15,7 +15,9 @@ const emit = defineEmits<{
 }>();
 
 const active = computed(() => props.sort === props.field);
-const icon = computed(() => (props.order === 'asc' ? ArrowUp : ArrowDown));
+const icon = computed(() =>
+  props.order === 'asc' ? ArrowUpIcon : ArrowDownIcon,
+);
 const ariaSort = computed(() => {
   if (!active.value) return 'none';
   return props.order === 'asc' ? 'ascending' : 'descending';

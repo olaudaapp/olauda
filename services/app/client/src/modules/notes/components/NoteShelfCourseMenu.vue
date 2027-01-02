@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChevronDown } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { ChevronDownIcon } from '@/common/icons';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 import { openShelf, type ShelfView } from '@/modules/notes/utils/shelves';
@@ -49,7 +49,7 @@ function choose(courseId: string | null) {
     v-on="menuTrigger"
   >
     <span class="truncate">{{ selected }}</span>
-    <ChevronDown
+    <ChevronDownIcon
       :size="20"
       class="shrink-0 transition-transform duration-200 ease-in-out"
       :class="{ 'rotate-180': isOpen }"

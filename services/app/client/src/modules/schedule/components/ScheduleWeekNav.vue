@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { ChevronLeft, ChevronRight } from '@lucide/vue';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/common/icons';
 
 defineProps<{
   /** The month(s) the shown week falls in, split so the year can be styled apart. */
@@ -18,7 +18,7 @@ const { t } = useI18n();
 <template>
   <div class="flex items-center justify-between gap-2">
     <BaseButton
-      :icon="ChevronLeft"
+      :icon="ChevronLeftIcon"
       :aria-label="t('schedule.actions.previous_week')"
       @click="emit('shift', -1)"
     />
@@ -41,7 +41,7 @@ const { t } = useI18n();
       </span>
     </BaseButton>
     <BaseButton
-      :icon="ChevronRight"
+      :icon="ChevronRightIcon"
       :aria-label="t('schedule.actions.next_week')"
       @click="emit('shift', 1)"
     />

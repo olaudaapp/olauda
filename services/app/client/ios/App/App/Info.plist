@@ -87,7 +87,7 @@
 			<key>UIApplicationShortcutItemTitle</key>
 			<string>New Note</string>
 			<key>UIApplicationShortcutItemIconSymbolName</key>
-			<string>square.and.pencil</string>
+			<string>book.pages</string>
 		</dict>
 		<dict>
 			<key>UIApplicationShortcutItemType</key>

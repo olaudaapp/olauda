@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Minus, Plus } from '@lucide/vue';
+import { MinusIcon, PlusIcon } from '@/common/icons';
 import { clamp } from '@/common/utils/clamp';
 
 const props = defineProps<{
@@ -32,7 +32,7 @@ function stepBy(direction: 1 | -1) {
          plus and moves its own outwards, so each half answers up to its edge. -->
     <BaseButton
       size="sm"
-      :icon="Minus"
+      :icon="MinusIcon"
       :disabled="value <= min"
       :aria-label="decrementLabel"
       class="z-1 rounded-r-none px-3 after:-ml-1"
@@ -41,7 +41,7 @@ function stepBy(direction: 1 | -1) {
     <span aria-hidden="true" class="my-1.5 w-px bg-ghost-border" />
     <BaseButton
       size="sm"
-      :icon="Plus"
+      :icon="PlusIcon"
       :disabled="value >= max"
       :aria-label="incrementLabel"
       class="rounded-l-none px-3"

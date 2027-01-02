@@ -2,10 +2,10 @@
 import { computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useElementSize, useWindowScroll } from '@vueuse/core';
-import { ChevronLeft, PanelLeft } from '@lucide/vue';
 import { useBackButton } from '@/common/composables/useBackButton';
 import { useSplitDetailScroll } from '@/common/composables/useSplitDetailScroll';
 import { useSplitViewList } from '@/common/composables/useSplitViewList';
+import { ChevronLeftIcon, SidebarIcon } from '@/common/icons';
 
 const props = defineProps<{ embedded?: boolean; hideBack?: boolean }>();
 
@@ -82,7 +82,7 @@ const listToggleLabel = computed(() =>
       <BaseButton
         variant="glass"
         :aria-label="t('common.actions.back')"
-        :icon="ChevronLeft"
+        :icon="ChevronLeftIcon"
         @click="$emit('back')"
       />
     </BaseTooltip>
@@ -95,7 +95,7 @@ const listToggleLabel = computed(() =>
       <BaseButton
         variant="glass"
         :aria-label="listToggleLabel"
-        :icon="PanelLeft"
+        :icon="SidebarIcon"
         @click="splitViewList?.toggle()"
       />
     </BaseTooltip>

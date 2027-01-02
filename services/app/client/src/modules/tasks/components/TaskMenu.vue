@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import {
-  Paperclip,
-  Share,
-  EyeOff,
-  Flag,
-  Trash2,
-  Pin,
-  PinOff,
-  Archive,
-  ArchiveRestore,
-  Info,
-  MessageSquarePlus,
-} from '@lucide/vue';
 import { useAnchoredMenu } from '@/common/composables/useAnchoredMenu';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import {
+  ArchiveIcon,
+  DeleteIcon,
+  FilesIcon,
+  InfoIcon,
+  PinIcon,
+  RemarkIcon,
+  ReportIcon,
+  ShareIcon,
+  StopSharingIcon,
+  UnarchiveIcon,
+  UnpinIcon,
+} from '@/common/icons';
 import type { TaskMenuAction } from '@/modules/tasks/types';
 import type { MenuAnchor } from '@/common/utils/menuAnchor';
 
@@ -62,7 +62,7 @@ function select(action: TaskMenuAction) {
     >
       <BaseMenuButton
         v-if="canAttachFiles"
-        :icon="Paperclip"
+        :icon="FilesIcon"
         @click="select('files')"
       >
         {{ t('tasks.actions.add_files') }}
@@ -70,7 +70,7 @@ function select(action: TaskMenuAction) {
 
       <BaseMenuButton
         v-if="canAddNote"
-        :icon="MessageSquarePlus"
+        :icon="RemarkIcon"
         @click="select('addNote')"
       >
         {{ t('tasks.actions.add_remark') }}
@@ -78,12 +78,15 @@ function select(action: TaskMenuAction) {
 
       <BaseMenuDivider v-if="canAttachFiles || canAddNote" />
 
-      <BaseMenuButton :icon="isPinned ? PinOff : Pin" @click="select('pin')">
+      <BaseMenuButton
+        :icon="isPinned ? UnpinIcon : PinIcon"
+        @click="select('pin')"
+      >
         {{ isPinned ? t('tasks.actions.unpin') : t('tasks.actions.pin') }}
       </BaseMenuButton>
 
       <BaseMenuButton
-        :icon="isInArchive ? ArchiveRestore : Archive"
+        :icon="isInArchive ? UnarchiveIcon : ArchiveIcon"
         @click="select('archive')"
       >
         {{
@@ -95,32 +98,40 @@ function select(action: TaskMenuAction) {
 
       <BaseMenuDivider />
 
-      <BaseMenuButton v-if="!isPrivate" :icon="Share" @click="select('share')">
+      <BaseMenuButton
+        v-if="!isPrivate"
+        :icon="ShareIcon"
+        @click="select('share')"
+      >
         {{ t('tasks.actions.share') }}
       </BaseMenuButton>
 
       <BaseMenuButton
         v-if="canStopSharing"
-        :icon="EyeOff"
+        :icon="StopSharingIcon"
         @click="select('stopSharing')"
       >
         {{ t('shares.actions.stop_sharing') }}
       </BaseMenuButton>
 
-      <BaseMenuButton :icon="Info" @click="select('info')">
+      <BaseMenuButton :icon="InfoIcon" @click="select('info')">
         {{ t('tasks.actions.info') }}
       </BaseMenuButton>
 
       <BaseMenuDivider v-if="!isPrivate || canDelete" />
 
-      <BaseMenuButton v-if="!isPrivate" :icon="Flag" @click="select('report')">
+      <BaseMenuButton
+        v-if="!isPrivate"
+        :icon="ReportIcon"
+        @click="select('report')"
+      >
         {{ t('tasks.actions.report') }}
       </BaseMenuButton>
 
       <BaseMenuButton
         v-if="canDelete"
         danger
-        :icon="Trash2"
+        :icon="DeleteIcon"
         @click="select('delete')"
       >
         {{ t('common.actions.delete') }}

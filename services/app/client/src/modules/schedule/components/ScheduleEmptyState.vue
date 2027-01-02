@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { CalendarDays } from '@lucide/vue';
+import { ScheduleIcon } from '@/common/icons';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupScheduleSetupRoute } from '@/modules/groups/utils/routes';
@@ -30,7 +30,7 @@ const description = computed(() => {
   <BaseEmptyState
     :message="description"
     :primary-label="t('schedule.actions.set_up')"
-    :icon="CalendarDays"
+    :icon="ScheduleIcon"
     :primary-action="canEditSchedule ? openScheduleSetup : undefined"
   >
     {{ t('schedule.empty.title') }}

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useIsMobileViewport } from '@/common/composables/useViewport';
-import { X } from '@lucide/vue';
 import { computed, useId, useSlots, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
+import { CloseIcon } from '@/common/icons';
 import { expandFrom, type MorphOrigin } from '@/common/utils/morph';
 
 // Two roots (dialog and sheet), so attributes and listeners such as drag and
@@ -174,7 +174,7 @@ useOverlayLayer(() => props.open, {
             <BaseButton
               type="button"
               variant="ghost"
-              :icon="X"
+              :icon="CloseIcon"
               :aria-label="t('common.actions.close')"
               @click="dismiss"
             />
@@ -217,7 +217,7 @@ useOverlayLayer(() => props.open, {
          cancel button. -->
     <div v-if="!submit" class="sr-only focus-within:not-sr-only">
       <BaseButton
-        :icon="X"
+        :icon="CloseIcon"
         :aria-label="t('common.actions.close')"
         @click="dismiss"
       />

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { ListTodo, GraduationCap, NotebookPen } from '@lucide/vue';
 import type { FileDraftKind } from '@/api/schema';
 import { useGroupUploadModal } from '@/modules/groups/stores/useGroupUploadModal';
 import { computed, onUnmounted, ref } from 'vue';
@@ -30,11 +29,6 @@ onUnmounted(() =>
 
 const { t } = useI18n();
 const review = useGroupUploadModal();
-const icons = {
-  assignment: ListTodo,
-  exam: GraduationCap,
-  note: NotebookPen,
-};
 
 function choose(kind: FileDraftKind) {
   if (!choices.value.includes(kind)) return;
@@ -85,7 +79,6 @@ function choose(kind: FileDraftKind) {
           <BaseButton
             v-for="kind in choices"
             :key="kind"
-            :icon="icons[kind]"
             variant="ghost"
             surface
             full

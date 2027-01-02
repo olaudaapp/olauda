@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Plus } from '@lucide/vue';
+import { PlusIcon } from '@/common/icons';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { useScheduleConfigForm } from '@/modules/groups/composables/useScheduleConfigForm';
 import { useScheduleTimeFields } from '@/modules/groups/composables/useScheduleTimeFields';
@@ -80,7 +80,7 @@ const fields = computed(() => {
       <BaseButton
         v-if="editable"
         class="self-end"
-        :icon="Plus"
+        :icon="PlusIcon"
         :disabled="newBreakSlot === null"
         @click="addBreak"
       >

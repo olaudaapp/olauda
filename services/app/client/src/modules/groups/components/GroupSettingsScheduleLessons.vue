@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ScanText } from '@lucide/vue';
 import { useLeaveGuard } from '@/common/composables/useLeaveGuard';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { ScanIcon } from '@/common/icons';
 import { useConfirmDiscard } from '@/shell/composables/useConfirmDiscard';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -153,7 +153,7 @@ async function editImportedImage() {
                   <BaseIconButton
                     v-if="isMobile"
                     :label="t('schedule.actions.import_image')"
-                    :icon="ScanText"
+                    :icon="ScanIcon"
                     :disabled="importing"
                     @click="editImportedImage"
                   />

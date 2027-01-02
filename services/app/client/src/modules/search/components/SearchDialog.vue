@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef, type InputHTMLAttributes } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChevronLeft, Search, X } from '@lucide/vue';
+import { ChevronLeftIcon, CloseIcon, SearchIcon } from '@/common/icons';
 
 defineProps<{
   label: string;
@@ -60,14 +60,18 @@ defineExpose({ focus });
         ></div>
         <BaseButton
           v-if="nested"
-          :icon="ChevronLeft"
+          :icon="ChevronLeftIcon"
           size="md"
           class="search-back -mx-2"
           :aria-label="t('common.actions.back')"
           @mousedown.prevent
           @click="$emit('back')"
         />
-        <Search v-else :size="22" class="text-on-ghost-muted shrink-0 w-6" />
+        <SearchIcon
+          v-else
+          :size="22"
+          class="text-on-ghost-muted shrink-0 w-6"
+        />
         <input
           ref="input"
           v-model="query"
@@ -84,7 +88,7 @@ defineExpose({ focus });
           :inert="!query"
           size="sm"
           surface
-          :icon="X"
+          :icon="CloseIcon"
           :aria-label="t('common.actions.clear')"
           @mousedown.prevent
           @click="clearQuery"

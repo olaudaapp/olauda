@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Lock } from '@lucide/vue';
+import { PrivateIcon } from '@/common/icons';
 
 /**
  * Checks a task off in a list. Like a like button, it has the number below it
@@ -51,7 +51,7 @@ const description = computed(() => {
     }}</span>
 
     <!-- Stands on the line of the text beside it. -->
-    <Lock
+    <PrivateIcon
       v-if="isPrivate"
       :size="16"
       aria-hidden="true"

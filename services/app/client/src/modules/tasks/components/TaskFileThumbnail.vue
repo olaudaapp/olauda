@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { FileText, PieChart, Table } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import type { StoredFile } from '@/api/files';
+import {
+  DocumentIcon,
+  PresentationIcon,
+  SpreadsheetIcon,
+} from '@/common/icons';
 
 const props = withDefaults(
   defineProps<{
@@ -19,21 +23,21 @@ const { t } = useI18n();
 const DOCUMENT_BADGES = {
   docx: {
     label: 'DOCX',
-    icon: FileText,
+    icon: DocumentIcon,
     background: 'from-docx to-docx-shade',
   },
   pptx: {
     label: 'PPTX',
-    icon: PieChart,
+    icon: PresentationIcon,
     background: 'from-pptx to-pptx-shade',
   },
   xlsx: {
     label: 'XLSX',
-    icon: Table,
+    icon: SpreadsheetIcon,
     background: 'from-xlsx to-xlsx-shade',
   },
 } as const;
-const PDF_BADGE = { label: 'PDF', icon: FileText } as const;
+const PDF_BADGE = { label: 'PDF', icon: DocumentIcon } as const;
 const FALLBACK_BACKGROUND = 'from-document to-document-shade';
 
 const preview = computed(() => props.file.previewUrl ?? null);
@@ -61,7 +65,7 @@ const fileBadge = computed(() =>
       :class="documentBadge?.background ?? FALLBACK_BACKGROUND"
     >
       <component
-        :is="fileBadge?.icon ?? FileText"
+        :is="fileBadge?.icon ?? DocumentIcon"
         :size="32"
         class="mb-1.5 drop-shadow-glyph opacity-90"
       />

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { CalendarDays, Home, ListTodo, NotebookText } from '@lucide/vue';
+import { HomeIcon, NoteIcon, ScheduleIcon, TaskIcon } from '@/common/icons';
 import { tabIcon } from '@/common/utils/tabIcon';
 import type { ThemePreviewPalette } from '@/modules/account/utils/themePreviewPalettes';
 import AccountThemePreviewDays from './AccountThemePreviewDays.vue';
@@ -10,7 +10,7 @@ defineProps<{ palette: ThemePreviewPalette }>();
 
 const { t } = useI18n();
 
-const TABS = [Home, ListTodo, CalendarDays, NotebookText];
+const TABS = [HomeIcon, TaskIcon, ScheduleIcon, NoteIcon];
 const SCHEDULE_TAB = 2;
 const FIRST_TAB_X = 10;
 const TAB_WIDTH = 25;

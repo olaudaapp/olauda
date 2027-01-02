@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useElementSize, usePreferredReducedMotion } from '@vueuse/core';
-import { Info, Megaphone } from '@lucide/vue';
+import { AnnouncementIcon, InfoIcon } from '@/common/icons';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
 import { morphOriginOf } from '@/common/utils/morph';
 import { SETTLE_EASING } from '@/common/utils/motion';
@@ -174,8 +174,8 @@ function collapse(el: Element, done: () => void) {
                   current.important ? 'text-danger' : 'text-on-ghost-muted'
                 "
               >
-                <Info v-if="current.scope === 'system'" :size="20" />
-                <Megaphone v-else :size="20" />
+                <InfoIcon v-if="current.scope === 'system'" :size="20" />
+                <AnnouncementIcon v-else :size="20" />
               </span>
               <span v-if="hasMore" class="type-secondary font-semibold"
                 >+{{ unread.length - 1 }}</span

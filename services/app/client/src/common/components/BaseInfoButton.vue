@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Info } from '@lucide/vue';
+import { InfoIcon } from '@/common/icons';
 import type { HelpSection } from '@/common/types';
 
 const props = withDefaults(
@@ -28,7 +28,7 @@ const isModalOpen = ref(false);
       aria-haspopup="dialog"
       @click="isModalOpen = true"
     >
-      <Info :size="props.iconSize" aria-hidden="true" />
+      <InfoIcon :size="props.iconSize" aria-hidden="true" />
     </button>
   </div>
 

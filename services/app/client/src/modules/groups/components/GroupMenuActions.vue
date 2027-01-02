@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { LogOut, Megaphone, Settings, UserRoundPlus } from '@lucide/vue';
+import {
+  AnnouncementIcon,
+  InviteIcon,
+  LeaveIcon,
+  SettingsIcon,
+} from '@/common/icons';
 import { useAnnouncementFeed } from '@/modules/announcements/composables/useAnnouncementFeed';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
 import { useHasCourses } from '@/modules/courses/composables/useHasCourses';
@@ -53,7 +58,7 @@ function choose(action: () => void) {
 
   <BaseMenuButton
     v-if="canInviteMembers(group)"
-    :icon="UserRoundPlus"
+    :icon="InviteIcon"
     @click="choose(() => inviteMembers(group.id))"
   >
     {{ t('groups.actions.invite') }}
@@ -61,14 +66,14 @@ function choose(action: () => void) {
 
   <BaseMenuButton
     v-if="hasAnnouncements"
-    :icon="Megaphone"
+    :icon="AnnouncementIcon"
     @click="choose(() => announcementsModal.show())"
   >
     {{ t('announcements.title') }}
   </BaseMenuButton>
 
   <BaseMenuButton
-    :icon="Settings"
+    :icon="SettingsIcon"
     @click="choose(() => openGroupSettings(group.id))"
   >
     {{ t('groups.settings.title') }}
@@ -79,7 +84,7 @@ function choose(action: () => void) {
   <BaseMenuDivider />
 
   <BaseMenuButton
-    :icon="LogOut"
+    :icon="LeaveIcon"
     danger
     :disabled="pending"
     @click="choose(() => void leaveGroup(group))"

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ListTodo, NotebookPen, Pencil } from '@lucide/vue';
 import { useAnchoredMenu } from '@/common/composables/useAnchoredMenu';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { NoteIcon, ScheduleChangeIcon, TaskIcon } from '@/common/icons';
 import type { MenuAnchor } from '@/common/utils/menuAnchor';
 import type { ScheduleLessonMenuAction } from '@/modules/schedule/types';
 
@@ -44,7 +44,7 @@ const menuStyles = useAnchoredMenu(menu, () =>
     >
       <BaseMenuButton
         v-if="canAddTask"
-        :icon="ListTodo"
+        :icon="TaskIcon"
         @click="emit('action', 'addTask')"
       >
         {{ t('schedule.actions.add_task') }}
@@ -52,7 +52,7 @@ const menuStyles = useAnchoredMenu(menu, () =>
 
       <BaseMenuButton
         v-if="canAddNote"
-        :icon="NotebookPen"
+        :icon="NoteIcon"
         @click="emit('action', 'addNote')"
       >
         {{ t('schedule.actions.add_note') }}
@@ -62,7 +62,7 @@ const menuStyles = useAnchoredMenu(menu, () =>
 
       <BaseMenuButton
         v-if="canChange"
-        :icon="Pencil"
+        :icon="ScheduleChangeIcon"
         :disabled="changeDisabled"
         @click="emit('action', 'change')"
       >

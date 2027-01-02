@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { NotebookText } from '@lucide/vue';
+import { NoteIcon } from '@/common/icons';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import NoteRow from '@/modules/notes/components/NoteRow.vue';
 import {
@@ -136,7 +136,7 @@ const SKELETON_ROWS = 5;
             :show-subject="!namesSubject"
             class="pl-12! md:pl-11!"
           />
-          <NotebookText
+          <NoteIcon
             :size="20"
             class="pointer-events-none absolute top-3.5 left-4 text-on-ghost-muted md:top-2.5 md:left-3"
             aria-hidden="true"

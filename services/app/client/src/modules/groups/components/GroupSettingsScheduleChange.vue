@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChevronRight } from '@lucide/vue';
+import { ChevronRightIcon } from '@/common/icons';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
 import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -67,7 +67,7 @@ const course = computed(() => {
       <ScheduleChangeOutcome :lesson="lesson" :original="original" />
     </template>
 
-    <ChevronRight
+    <ChevronRightIcon
       v-if="editable"
       :size="20"
       class="-ml-1 shrink-0 text-on-ghost-muted"

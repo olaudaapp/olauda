@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Check, Pencil, Plus, Trash2, X } from '@lucide/vue';
+import {
+  CheckIcon,
+  CloseIcon,
+  DeleteIcon,
+  EditIcon,
+  PlusIcon,
+} from '@/common/icons';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 import { usePasskeys } from '@/modules/account/composables/usePasskeys';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
@@ -115,7 +121,7 @@ function usageOf(passkey: Passkey): string[] {
         v-if="!isEmpty"
         :label="t('account.actions.add_passkey')"
         variant="action"
-        :icon="Plus"
+        :icon="PlusIcon"
         :icon-classes="PLUS_ICON_CLASSES.md"
         :loading="!!running"
         @click="run('passkey')"
@@ -167,12 +173,12 @@ function usageOf(passkey: Passkey): string[] {
             <BaseIconButton
               :label="t('common.actions.save')"
               type="submit"
-              :icon="Check"
+              :icon="CheckIcon"
               :loading="saving"
             />
             <BaseIconButton
               :label="t('common.actions.cancel')"
-              :icon="X"
+              :icon="CloseIcon"
               @click="cancelRename"
             />
           </form>
@@ -189,12 +195,12 @@ function usageOf(passkey: Passkey): string[] {
         <template v-if="editingId !== passkey.id">
           <BaseIconButton
             :label="t('common.actions.rename')"
-            :icon="Pencil"
+            :icon="EditIcon"
             @click="startRename(passkey)"
           />
           <BaseIconButton
             :label="t('common.actions.remove')"
-            :icon="Trash2"
+            :icon="DeleteIcon"
             :loading="removingId === passkey.id"
             @click="handleRemove(passkey)"
           />

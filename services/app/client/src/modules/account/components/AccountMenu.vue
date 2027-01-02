@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { SettingsIcon, SignOutIcon, SuperadminIcon } from '@/common/icons';
 import type { MenuRef } from '@/common/types';
-import { LogOut, Settings, Shield } from '@lucide/vue';
 import AccountMenuTheme from './AccountMenuTheme.vue';
 import AccountMenuLocale from './AccountMenuLocale.vue';
 import { languageFollowsDevice } from '@/i18n';
@@ -107,14 +107,17 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
 
         <BaseMenuDivider class="hidden md:block" />
 
-        <BaseMenuButton :icon="Settings" @click="openPage('account-settings')">
+        <BaseMenuButton
+          :icon="SettingsIcon"
+          @click="openPage('account-settings')"
+        >
           {{ t('account.settings.title') }}
         </BaseMenuButton>
 
         <!-- The sidebar has a row of its own for it. -->
         <BaseMenuButton
           v-if="iconOnly && userData?.role === 'superadmin'"
-          :icon="Shield"
+          :icon="SuperadminIcon"
           @click="openPage('admin-overview')"
         >
           {{ t('groups.roles.superadmin') }}
@@ -128,7 +131,7 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
 
         <BaseMenuDivider />
 
-        <BaseMenuButton :icon="LogOut" @click="handleLogout">
+        <BaseMenuButton :icon="SignOutIcon" @click="handleLogout">
           {{ t('auth.actions.sign_out') }}
         </BaseMenuButton>
       </BaseMenu>

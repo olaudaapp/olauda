@@ -1,6 +1,11 @@
 import { computed, type Component, type ComputedRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Languages, Moon, Sun, SunMoon } from '@lucide/vue';
+import {
+  DarkThemeIcon,
+  LanguageIcon,
+  LightThemeIcon,
+  ThemeIcon,
+} from '@/common/icons';
 import type { GroupCreateAction } from '@/modules/groups/composables/useGroupCreateActions';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { usePersonalizedChoice } from '@/modules/courses/composables/usePersonalizedChoice';
@@ -98,17 +103,17 @@ export function usePickerSearchViews(
         {
           id: 'system',
           label: t('account.settings.theme.options.system'),
-          icon: SunMoon,
+          icon: ThemeIcon,
         },
         {
           id: 'dark',
           label: t('account.settings.theme.options.dark'),
-          icon: Moon,
+          icon: DarkThemeIcon,
         },
         {
           id: 'light',
           label: t('account.settings.theme.options.light'),
-          icon: Sun,
+          icon: LightThemeIcon,
         },
       ],
       current: currentTheme.value,
@@ -123,7 +128,7 @@ export function usePickerSearchViews(
       choices: LOCALE_OPTIONS.map(({ value, label }) => ({
         id: value,
         label,
-        icon: Languages,
+        icon: LanguageIcon,
       })),
       current: currentLanguage.value,
       choose: (id) => isSupportedLocale(id) && setLanguage(id),

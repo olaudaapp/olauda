@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { GraduationCap } from '@lucide/vue';
+import { CourseIcon } from '@/common/icons';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useCourseSelection } from '@/modules/courses/composables/useCourseSelection';
@@ -98,7 +98,7 @@ async function confirmResetCourses() {
     <BaseEmptyState
       v-else-if="courseSubjects.length === 0"
       class="flex-1"
-      :icon="GraduationCap"
+      :icon="CourseIcon"
     >
       {{ t('courses.setup.none_offered') }}
     </BaseEmptyState>
@@ -108,7 +108,7 @@ async function confirmResetCourses() {
       :message="t('courses.my_courses.empty.description')"
       :primary-label="t('courses.actions.set_up_courses')"
       class="flex-1"
-      :icon="GraduationCap"
+      :icon="CourseIcon"
       :primary-action="openSetup"
     >
       {{ t('courses.my_courses.empty.title') }}

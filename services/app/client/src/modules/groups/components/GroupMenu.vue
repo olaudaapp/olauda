@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { LogOut, Settings, UserRoundPlus } from '@lucide/vue';
 import { useAnchoredMenu } from '@/common/composables/useAnchoredMenu';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { InviteIcon, LeaveIcon, SettingsIcon } from '@/common/icons';
 import type { UserGroup } from '@/modules/groups/composables/useGroups';
 import type { MenuAnchor } from '@/common/utils/menuAnchor';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
@@ -61,20 +61,20 @@ function leave(group: UserGroup) {
       <template v-if="group">
         <BaseMenuButton
           v-if="canInviteMembers(group)"
-          :icon="UserRoundPlus"
+          :icon="InviteIcon"
           @click="invite(group)"
         >
           {{ t('groups.actions.invite') }}
         </BaseMenuButton>
 
-        <BaseMenuButton :icon="Settings" @click="openSettings(group)">
+        <BaseMenuButton :icon="SettingsIcon" @click="openSettings(group)">
           {{ t('groups.settings.title') }}
         </BaseMenuButton>
 
         <BaseMenuDivider />
 
         <BaseMenuButton
-          :icon="LogOut"
+          :icon="LeaveIcon"
           danger
           :disabled="pending"
           @click="leave(group)"

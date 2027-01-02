@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useId, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChevronLeft, Search } from '@lucide/vue';
+import { ChevronLeftIcon, SearchIcon } from '@/common/icons';
 import { optionElementId } from '@/modules/search/utils/sections';
 import type { SearchItem, SearchSection } from '@/modules/search/types';
 import SearchLauncher from './SearchLauncher.vue';
@@ -91,7 +91,7 @@ watch(
   <div ref="results" class="relative" @mousedown.prevent>
     <BaseRow v-if="nested && touch" class="m-2">
       <BaseButton
-        :icon="ChevronLeft"
+        :icon="ChevronLeftIcon"
         size="sm"
         :aria-label="t('common.actions.back')"
         @click="emit('back')"
@@ -171,7 +171,7 @@ watch(
     <BaseEmptyState
       v-else-if="!sections.length && query.trim()"
       :message="t('common.search.empty.description')"
-      :icon="touch ? Search : undefined"
+      :icon="touch ? SearchIcon : undefined"
       class="px-4 wrap-anywhere"
       :class="{ 'pb-8!': !touch }"
       role="status"

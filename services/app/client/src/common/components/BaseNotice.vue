@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { X } from '@lucide/vue';
+import { CloseIcon } from '@/common/icons';
 
 withDefaults(
   defineProps<{
@@ -40,7 +40,7 @@ const { t } = useI18n();
         :title="t('common.actions.hide_notice')"
         @click="emit('dismiss')"
       >
-        <X :size="16" aria-hidden="true" />
+        <CloseIcon :size="16" aria-hidden="true" />
       </button>
     </div>
   </BaseReveal>

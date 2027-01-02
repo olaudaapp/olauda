@@ -2,10 +2,10 @@
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { I18nT, useI18n } from 'vue-i18n';
-import { Ellipsis, Paperclip, Share } from '@lucide/vue';
 import { storeToRefs } from 'pinia';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useStepBack } from '@/common/composables/useStepBack';
+import { FilesIcon, MoreIcon, ShareIcon } from '@/common/icons';
 import { formatDate } from '@/common/utils/formatDate';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -150,14 +150,14 @@ onMounted(() => {
             v-else-if="canAttachFiles"
             :label="t('tasks.actions.add_files')"
             variant="glass"
-            :icon="Paperclip"
+            :icon="FilesIcon"
             @click="files.pickFiles(note)"
           />
 
           <BaseIconButton
             :label="t('tasks.actions.share')"
             variant="glass"
-            :icon="Share"
+            :icon="ShareIcon"
             @click="shareNote(note.id)"
           />
 
@@ -166,7 +166,7 @@ onMounted(() => {
             variant="glass"
             aria-haspopup="menu"
             :aria-expanded="menuPosition !== null"
-            :icon="Ellipsis"
+            :icon="MoreIcon"
             @pointerdown="menuTrigger.pointerdown"
             @click.stop="menuTrigger.click"
           />

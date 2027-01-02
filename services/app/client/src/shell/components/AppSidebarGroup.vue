@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ChevronDown } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { ChevronDownIcon } from '@/common/icons';
 import GroupMenuActions from '@/modules/groups/components/GroupMenuActions.vue';
 import GroupMenuGroups from '@/modules/groups/components/GroupMenuGroups.vue';
 import type { UserGroup } from '@/modules/groups/composables/useGroups';
@@ -78,7 +78,7 @@ defineExpose({ trigger: triggerRef });
               class="sidebar-label ml-2 min-w-0 truncate font-display text-base/5 font-bold tracking-tight"
               >{{ group.name }}</span
             >
-            <ChevronDown
+            <ChevronDownIcon
               :size="16"
               aria-hidden="true"
               class="sidebar-label ml-1.5 shrink-0 text-on-ghost-muted transition-[rotate] duration-250 ease-settle"

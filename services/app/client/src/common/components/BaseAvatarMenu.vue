@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Camera, Trash2, Upload } from '@lucide/vue';
+import { CameraIcon, DeleteIcon, UploadIcon } from '@/common/icons';
 import type BaseAvatarInput from './BaseAvatarInput.vue';
 
 // The classes place the menu at the picture it belongs to.
@@ -49,11 +49,11 @@ function remove() {
     @close="emit('close')"
     @click.stop
   >
-    <BaseMenuButton :icon="Upload" :disabled="disabled" @click="upload">
+    <BaseMenuButton :icon="UploadIcon" :disabled="disabled" @click="upload">
       {{ t('common.actions.upload_picture') }}
     </BaseMenuButton>
 
-    <BaseMenuButton :icon="Camera" :disabled="disabled" @click="takePhoto">
+    <BaseMenuButton :icon="CameraIcon" :disabled="disabled" @click="takePhoto">
       {{ t('common.actions.take_photo') }}
     </BaseMenuButton>
 
@@ -62,7 +62,7 @@ function remove() {
     <BaseMenuButton
       v-if="hasPicture"
       danger
-      :icon="Trash2"
+      :icon="DeleteIcon"
       :disabled="disabled"
       @click="remove"
     >

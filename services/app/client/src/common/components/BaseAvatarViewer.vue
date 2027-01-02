@@ -9,9 +9,9 @@ import {
 } from 'vue';
 import { useWindowSize } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { X } from '@lucide/vue';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { useViewerDismiss } from '@/common/composables/useViewerDismiss';
+import { CloseIcon } from '@/common/icons';
 import { lockAxis, VelocityTracker } from '@/common/utils/gesture';
 import {
   closePicture,
@@ -271,7 +271,7 @@ function onClick(event: MouseEvent) {
           data-viewer-control
         >
           <BaseButton
-            :icon="X"
+            :icon="CloseIcon"
             :aria-label="t('common.actions.close')"
             @click.stop="close"
           />

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronRight } from '@lucide/vue';
+import { CheckIcon, ChevronRightIcon } from '@/common/icons';
 import type { SearchItem } from '@/modules/search/types';
 
 defineProps<{
@@ -36,13 +36,13 @@ defineProps<{
     <span v-if="item.parent" class="max-w-1/3 truncate type-secondary">{{
       item.parent
     }}</span>
-    <Check v-if="item.checked" :size="18" class="shrink-0" />
+    <CheckIcon v-if="item.checked" :size="18" class="shrink-0" />
     <BaseKbdGroup
       v-else-if="active && item.shortcut"
       :keys="item.shortcut"
       class="shrink-0"
     />
-    <ChevronRight
+    <ChevronRightIcon
       v-else-if="'opens' in item"
       :size="18"
       class="shrink-0 text-on-ghost-muted"

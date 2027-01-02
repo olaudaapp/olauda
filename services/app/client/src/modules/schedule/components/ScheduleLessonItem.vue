@@ -3,9 +3,9 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
 import { useLongPress } from '@/common/composables/useLongPress';
+import { CheckIcon, NoteIcon } from '@/common/icons';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
 import type { Lesson, LessonFreeTime } from '@/modules/schedule/types';
-import { Check, NotebookText } from '@lucide/vue';
 import { replacedInLesson } from '@/modules/schedule/utils/lesson';
 
 const emit = defineEmits<{
@@ -191,7 +191,7 @@ const hasDetails = computed(
       </span>
 
       <!-- Last in its row, it keeps the same distance to the side as to the top. -->
-      <NotebookText
+      <NoteIcon
         v-if="hasNotes"
         :size="20"
         class="ml-auto shrink-0"
@@ -241,7 +241,7 @@ const hasDetails = computed(
           t(`schedule.ab_weeks.options.${shownAbWeek}`)
         }}</span>
       </span>
-      <Check
+      <CheckIcon
         v-if="isPicked"
         :size="20"
         :stroke-width="3"
@@ -293,7 +293,7 @@ const hasDetails = computed(
       <span v-if="periodLabel" class="ml-auto shrink-0" data-now-clear>
         {{ periodLabel }}
       </span>
-      <Check
+      <CheckIcon
         v-if="isPicked"
         :size="20"
         :stroke-width="3"

@@ -7,7 +7,7 @@ import { useMenuDragRelease } from '@/common/composables/useMenuDragRelease';
 import { useMenuSheetViews } from '@/common/composables/useMenuSheetViews';
 import { useNativeMenu } from '@/common/composables/useNativeMenu';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
-import { ChevronLeft } from '@lucide/vue';
+import { ChevronLeftIcon } from '@/common/icons';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -280,7 +280,7 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
         >
           <BaseButton
             variant="ghost"
-            :icon="ChevronLeft"
+            :icon="ChevronLeftIcon"
             class="ml-1 w-fit"
             @click="popView"
             >{{ t('common.actions.back') }}</BaseButton

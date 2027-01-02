@@ -21,7 +21,7 @@ import { clientPlatform } from '@/api/platform';
 export const NATIVE_MENU_KEY: InjectionKey<Readonly<Ref<boolean>>> =
   Symbol('NativeMenu');
 
-/** The SF Symbol an icon stands for in the iOS app (src/common/utils/iosIcons.ts). */
+/** The SF Symbol an icon stands for in the iOS app (src/common/icons.ts). */
 export function sfSymbolOf(icon: Component | undefined): string | undefined {
   const symbol: unknown = (icon as { sfSymbol?: unknown } | undefined)
     ?.sfSymbol;

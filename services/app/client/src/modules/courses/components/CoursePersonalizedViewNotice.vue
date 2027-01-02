@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ListFilter } from '@lucide/vue';
+import { CourseIcon } from '@/common/icons';
 import { useHasCourses } from '@/modules/courses/composables/useHasCourses';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { HelpSection } from '@/common/types';
@@ -25,7 +25,7 @@ const sections = computed(() => {
 </script>
 
 <template>
-  <BaseNotice :show="show" :icon="ListFilter" @dismiss="emit('dismiss')">
+  <BaseNotice :show="show" :icon="CourseIcon" @dismiss="emit('dismiss')">
     <span>{{ t('courses.personalized_view.notice') }}</span>
     <BaseInfoButton
       :title="t('courses.personalized_view.help.title')"

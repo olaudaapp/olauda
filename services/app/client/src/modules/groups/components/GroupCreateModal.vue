@@ -4,9 +4,9 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { refDebounced } from '@vueuse/core';
 import { useMutation } from '@tanstack/vue-query';
-import { UsersRound } from '@lucide/vue';
 import { uploadGroupAvatar, type AvatarUpload } from '@/api/files';
 import { apiErrorMessage } from '@/api/errors';
+import { GroupIcon } from '@/common/icons';
 import { haptic } from '@/common/utils/haptics';
 import { prefersReducedMotion, SETTLE_EASING } from '@/common/utils/motion';
 import { useDetectedHolidayRegion } from '@/modules/groups/composables/useDetectedHolidayRegion';
@@ -293,7 +293,7 @@ async function handleSubmit() {
               :remove="removeAvatar"
             >
               <template #placeholder>
-                <UsersRound :size="40" :stroke-width="1.5" aria-hidden />
+                <GroupIcon :size="40" :stroke-width="1.5" aria-hidden />
               </template>
             </BaseAvatarPicker>
           </div>

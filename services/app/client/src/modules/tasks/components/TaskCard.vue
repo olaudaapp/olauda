@@ -8,9 +8,9 @@ import {
 } from 'vue';
 import type { LocationQuery } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Ellipsis, Pin } from '@lucide/vue';
 import { useLongPress } from '@/common/composables/useLongPress';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { MoreIcon, PinIcon } from '@/common/icons';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useInputMode } from '@/common/composables/useInputMode';
@@ -224,7 +224,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
                 /></RouterLink>
               </h3>
 
-              <Pin
+              <PinIcon
                 v-if="isPinned(item.id)"
                 :size="18"
                 class="shrink-0 text-on-ghost-muted fill-current"
@@ -253,7 +253,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
                 :aria-label="t('common.actions.more')"
                 aria-haspopup="menu"
                 :aria-expanded="isMenuOpen"
-                :icon="Ellipsis"
+                :icon="MoreIcon"
                 @pointerdown="menuTrigger.pointerdown"
                 @click.stop="menuTrigger.click"
               />

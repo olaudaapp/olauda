@@ -67,7 +67,8 @@ Read [docs/auth-architecture.md](docs/auth-architecture.md) before changing anyt
 - `useLoadErrorToast` reports a failed load only when the view stays empty. Background refetches fail silently.
 - What takes place in a week comes from `lessonsOfWeek` (on the server `timetable::lessons_on`), never from the timetable's weekdays: some lessons are only in A or only in B weeks, and a group's timetables follow each other. Times and school days go by the date too (`timesOn`, `hasSchoolOn`); the group's own `scheduleConfig` and `schoolDays` are only those from today on.
 - Load native-only code with `import()` behind `isNativeApp`, so the web bundle has no Capacitor plugin.
-- iOS shows the system's tab bar above the web view, even on iPad, which has no web sidebar: style what sits beside the sidebar with the `sidebar` variant, not `lg`. Menus open as system menus when built from `BaseMenuButton`, `BaseSubmenu` and `BaseMenuDivider`. Icons imported from `@lucide/vue` are swapped by `appIcons.ts` and, on iOS, `iosIcons.ts`.
+- Icons come from `@/common/icons`, named by what they stand for, each with Apple's symbol and the web's drawing. What opens or creates a thing has the icon of that thing ("New Note" that of the notes); only what is done to the thing already open has the icon of the action.
+- iOS shows the system's tab bar above the web view, even on iPad, which has no web sidebar: style what sits beside the sidebar with the `sidebar` variant, not `lg`. Menus open as system menus when built from `BaseMenuButton`, `BaseSubmenu` and `BaseMenuDivider`.
 
 ## Text
 

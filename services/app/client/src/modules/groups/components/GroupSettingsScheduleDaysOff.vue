@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Pencil, Plus } from '@lucide/vue';
+import { EditIcon, PlusIcon } from '@/common/icons';
 import { localizedName } from '@/common/utils/localizedName';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -80,7 +80,7 @@ async function remove() {
     <template v-else>
       <BaseSection :title="t('schedule.days_off.added.title')">
         <template #action>
-          <BaseButton v-if="canManage" :icon="Plus" @click="openForm(null)">
+          <BaseButton v-if="canManage" :icon="PlusIcon" @click="openForm(null)">
             {{ t('common.actions.add') }}
           </BaseButton>
         </template>
@@ -99,7 +99,7 @@ async function remove() {
             :separator="index !== added.length - 1"
             @click="canManage && openForm(days)"
           >
-            <Pencil
+            <EditIcon
               v-if="canManage"
               :size="18"
               class="shrink-0 text-on-ghost-muted"

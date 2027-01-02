@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Clock, Plus } from '@lucide/vue';
+import { PlusIcon, TimeIcon } from '@/common/icons';
 import type {
   Lesson,
   ScheduleConfig,
@@ -169,7 +169,7 @@ watch(selectedPage, (page) => (shownDay.value = dayOfPage(page)));
         <BaseIconButton
           v-if="isEditable"
           :label="t('schedule.config.title')"
-          :icon="Clock"
+          :icon="TimeIcon"
           @click="emit('select-time')"
         />
       </Transition>
@@ -218,7 +218,7 @@ watch(selectedPage, (page) => (shownDay.value = dayOfPage(page)));
           :style="{ gridColumn: column, gridRow: row.gridRow }"
           @click.stop="emit('add-lesson', { day, slot: row.slot })"
         >
-          <Plus :size="20" />
+          <PlusIcon :size="20" />
         </button>
       </TransitionGroup>
     </template>

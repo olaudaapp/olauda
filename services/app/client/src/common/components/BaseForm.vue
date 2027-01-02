@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Check, X } from '@lucide/vue';
 import { computed, nextTick, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { CheckIcon, CloseIcon } from '@/common/icons';
 import { haptic } from '@/common/utils/haptics';
 import { focusFirstInvalidField } from '@/common/utils/invalidField';
 
@@ -81,7 +81,7 @@ async function onSubmit() {
           v-if="cancel"
           type="button"
           surface
-          :icon="X"
+          :icon="CloseIcon"
           :aria-label="cancelText ?? t('common.actions.cancel')"
           @click="cancel"
         />
@@ -91,7 +91,7 @@ async function onSubmit() {
         <BaseButton
           type="submit"
           :variant="danger ? 'danger' : 'action'"
-          :icon="Check"
+          :icon="CheckIcon"
           :loading="loading"
           :disabled="loading || !requirement"
           :aria-label="submitText ?? t('common.actions.confirm')"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { UsersRound } from '@lucide/vue';
+import { GroupIcon } from '@/common/icons';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 
 const { t } = useI18n();
@@ -18,7 +18,7 @@ function goHome() {
   <BaseEmptyState
     :message="t('groups.members_only.description')"
     :primary-label="t('groups.actions.go_to_groups')"
-    :icon="UsersRound"
+    :icon="GroupIcon"
     class="flex-1 px-4"
     :primary-action="goHome"
   >

@@ -2,12 +2,12 @@
 import { computed, ref, shallowRef, watch, watchEffect } from 'vue';
 import { whenever } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { AlertCircle } from '@lucide/vue';
 import { useRoute, useRouter, type RouteLocationNamedRaw } from 'vue-router';
 import type { ImportedScheduleDto } from '@/api/schema';
 import { useLeaveGuard } from '@/common/composables/useLeaveGuard';
 import { useReturnRoute } from '@/common/composables/useReturnRoute';
 import { useSubpage } from '@/common/composables/useSubpage';
+import { ErrorIcon } from '@/common/icons';
 import { haptic } from '@/common/utils/haptics';
 import { useConfirmDiscard } from '@/shell/composables/useConfirmDiscard';
 import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
@@ -374,7 +374,7 @@ async function save() {
                 v-if="imported && unmatchedSubjects"
                 class="-mt-3 mb-6 flex items-center gap-2 text-sm text-on-ghost"
               >
-                <AlertCircle
+                <ErrorIcon
                   :size="16"
                   class="shrink-0 text-danger"
                   aria-hidden="true"

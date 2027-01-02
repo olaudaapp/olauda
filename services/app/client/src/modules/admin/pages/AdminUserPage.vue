@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watchEffect } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
-import { LogOut, ShieldOff, Trash2 } from '@lucide/vue';
+import { DeleteIcon, SignOutIcon, TwoFactorOffIcon } from '@/common/icons';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import AdminActionsMenu, {
   type AdminAction,
@@ -60,7 +60,7 @@ const actions = computed<AdminAction[]>(() => {
       ? [
           {
             label: 'Reset Two-Factor',
-            icon: ShieldOff,
+            icon: TwoFactorOffIcon,
             run: () => perform('reset_mfa'),
           },
         ]
@@ -71,14 +71,14 @@ const actions = computed<AdminAction[]>(() => {
       : [
           {
             label: 'Sign Out Everywhere',
-            icon: LogOut,
+            icon: SignOutIcon,
             blockedBy:
               sessions.data.value?.length === 0 ? 'No device' : undefined,
             run: () => perform('sign_out'),
           },
           {
             label: 'Delete User',
-            icon: Trash2,
+            icon: DeleteIcon,
             danger: true,
             blockedBy: ownedGroupCount.value ? 'Owns a group' : undefined,
             run: async () => {

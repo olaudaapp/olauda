@@ -25,11 +25,11 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push }),
 }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
-vi.mock('@lucide/vue', () => ({
-  Home: {},
-  ListTodo: {},
-  CalendarDays: {},
-  NotebookText: {},
+vi.mock('@/common/icons', () => ({
+  HomeIcon: {},
+  TaskIcon: {},
+  ScheduleIcon: {},
+  NoteIcon: {},
 }));
 vi.mock('@/modules/groups/composables/useGroupAction', () => ({
   useGroupAction: () => ({

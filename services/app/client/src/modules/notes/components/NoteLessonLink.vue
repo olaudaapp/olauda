@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { I18nT } from 'vue-i18n';
-import { ChevronRight } from '@lucide/vue';
+import { ChevronRightIcon } from '@/common/icons';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import { lessonDay } from '@/modules/notes/utils/noteLessons';
 import { useNoteDay } from '@/modules/notes/composables/useNoteDay';
@@ -38,7 +38,7 @@ const day = computed(() => formatDay(lessonDay(props), 'long'));
         <span class="font-semibold">{{ day }}</span>
       </template>
     </i18n-t>
-    <ChevronRight
+    <ChevronRightIcon
       v-if="lessonId"
       :size="20"
       class="shrink-0 text-on-ghost-muted"

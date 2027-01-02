@@ -1,6 +1,6 @@
 import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ListTodo, Megaphone, NotebookPen } from '@lucide/vue';
+import { AnnouncementIcon, NoteIcon, TaskIcon } from '@/common/icons';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useGroupCreateContextHost } from './useGroupCreateContext';
 import {
@@ -67,17 +67,17 @@ export function useGroupCreateActions(
     const choices: Record<GroupCreateOption, Omit<GroupCreateAction, 'id'>> = {
       task: {
         label: t('tasks.actions.create'),
-        icon: ListTodo,
+        icon: TaskIcon,
         run: openNewTask,
       },
       note: {
         label: t('notes.actions.create'),
-        icon: NotebookPen,
+        icon: NoteIcon,
         run: openNewNote,
       },
       announcement: {
         label: t('announcements.actions.create'),
-        icon: Megaphone,
+        icon: AnnouncementIcon,
         run: openNewAnnouncement,
       },
     };

@@ -14,8 +14,8 @@ import {
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useIntersectionObserver } from '@vueuse/core';
+import { FilterIcon, TaskIcon } from '@/common/icons';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
-import { ListFilter, ListTodo } from '@lucide/vue';
 
 import { useTasks } from '@/modules/tasks/composables/useTasks';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
@@ -271,7 +271,7 @@ onDeactivated(settleCardEntrance);
           variant="glass"
           :highlighted="hasActiveFilters"
           :size="size"
-          :icon="ListFilter"
+          :icon="FilterIcon"
           @click="showFilterModal = true"
         />
         <!-- Whoever looks through what is over may have missed it. -->
@@ -309,7 +309,7 @@ onDeactivated(settleCardEntrance);
             size="sm"
             surface
             :variant="hasActiveFilters ? 'action' : 'ghost'"
-            :icon="ListFilter"
+            :icon="FilterIcon"
             :aria-label="
               hasActiveFilters
                 ? t('tasks.filters.title_active')
@@ -411,7 +411,7 @@ onDeactivated(settleCardEntrance);
           :primary-label="t('tasks.actions.create')"
           :secondary-label="t('tasks.actions.reset_filters')"
           class="flex-1"
-          :icon="ListTodo"
+          :icon="TaskIcon"
           :primary-action="canCreate ? openCreateForm : undefined"
           :secondary-action="hasActiveFilters ? resetFilters : undefined"
         >

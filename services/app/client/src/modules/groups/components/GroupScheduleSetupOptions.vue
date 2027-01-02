@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarDays, ChevronRight, ScanText } from '@lucide/vue';
 import type { ImportedScheduleDto } from '@/api/schema';
+import { ChevronRightIcon, ScanIcon, ScheduleIcon } from '@/common/icons';
 import { useScheduleImageImport } from '@/modules/groups/composables/useScheduleImageImport';
 
 const props = defineProps<{ groupId: string }>();
@@ -91,9 +91,9 @@ async function onDrop(event: DragEvent) {
       >
         <template #icon>
           <BaseSpinner v-if="importing" size="24" class="mr-auto" />
-          <ScanText v-else :size="24" class="mr-auto" aria-hidden="true" />
+          <ScanIcon v-else :size="24" class="mr-auto" aria-hidden="true" />
         </template>
-        <ChevronRight
+        <ChevronRightIcon
           v-if="!importing"
           :size="20"
           class="shrink-0 text-on-ghost-muted"
@@ -109,9 +109,9 @@ async function onDrop(event: DragEvent) {
         @click="emit('manual')"
       >
         <template #icon>
-          <CalendarDays :size="24" class="mr-auto" aria-hidden="true" />
+          <ScheduleIcon :size="24" class="mr-auto" aria-hidden="true" />
         </template>
-        <ChevronRight
+        <ChevronRightIcon
           :size="20"
           class="shrink-0 text-on-ghost-muted"
           aria-hidden="true"

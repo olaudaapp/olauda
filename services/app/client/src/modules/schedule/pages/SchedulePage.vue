@@ -7,8 +7,8 @@ import {
   useTemplateRef,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarOff, CalendarRange, History } from '@lucide/vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
+import { DayOffIcon, MonthsIcon, RecapIcon } from '@/common/icons';
 import ScheduleDayAgenda from '@/modules/schedule/components/ScheduleDayAgenda.vue';
 import { useSplitView } from '@/common/composables/useViewport';
 import { useInputMode } from '@/common/composables/useInputMode';
@@ -947,7 +947,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
           placement="top"
           variant="glass"
           :size="size"
-          :icon="CalendarRange"
+          :icon="MonthsIcon"
           @click="openMonths"
         />
         <BaseIconButton
@@ -956,7 +956,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
           placement="top"
           variant="glass"
           :size="size"
-          :icon="CalendarOff"
+          :icon="DayOffIcon"
           @click="router.push(daysOffRoute)"
         />
         <!-- Beside the tab bar, there is no room for its name. -->
@@ -970,7 +970,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
             variant="glass"
             :size="size"
             :aria-label="docked ? t('recap.title') : undefined"
-            :icon="docked ? History : undefined"
+            :icon="docked ? RecapIcon : undefined"
             @click="router.push(recapRoute(groupId))"
           >
             <template v-if="!docked" #default>{{ t('recap.title') }}</template>

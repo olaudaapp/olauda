@@ -2,9 +2,9 @@
 import { computed, nextTick, useSlots, watch, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
-import { ChevronRight, ChevronsUpDown } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { ChevronRightIcon, ChevronUpDownIcon } from '@/common/icons';
 import type { UnitOption } from './BaseSelect.vue';
 import { haptic } from '@/common/utils/haptics';
 import { revealChecked } from '@/common/utils/revealChecked';
@@ -163,7 +163,7 @@ function selectOption(value: string) {
       :class="{ 'text-base/5': readonly }"
     >
       <span>{{ selectedOption?.label ?? t('common.select.placeholder') }}</span>
-      <ChevronsUpDown v-if="!readonly" :size="20" />
+      <ChevronUpDownIcon v-if="!readonly" :size="20" />
     </span>
 
     <span
@@ -171,7 +171,7 @@ function selectOption(value: string) {
       class="flex items-center gap-1 shrink-0 text-on-ghost-muted text-base/5"
     >
       <slot name="value">{{ value }}</slot>
-      <ChevronRight v-if="to && !readonly" :size="20" />
+      <ChevronRightIcon v-if="to && !readonly" :size="20" />
     </span>
 
     <BaseToggle
@@ -181,7 +181,7 @@ function selectOption(value: string) {
       class="shrink-0"
     />
 
-    <ChevronRight
+    <ChevronRightIcon
       v-else-if="to && !readonly"
       :size="20"
       class="shrink-0 text-on-ghost-muted"

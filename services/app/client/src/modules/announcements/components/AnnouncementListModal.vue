@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Plus } from '@lucide/vue';
+import { PlusIcon } from '@/common/icons';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -44,7 +44,7 @@ function createAnnouncement() {
       <BaseButton
         v-if="checkPermission('manage_announcements')"
         variant="action"
-        :icon="Plus"
+        :icon="PlusIcon"
         full
         class="mb-4"
         @click="createAnnouncement"

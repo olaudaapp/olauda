@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Languages, Moon, Sun, SunMoon } from '@lucide/vue';
 import { isThemeMode, useTheme } from '@/common/composables/useTheme';
+import {
+  DarkThemeIcon,
+  LanguageIcon,
+  LightThemeIcon,
+  ThemeIcon,
+} from '@/common/icons';
 import {
   isSupportedLocale,
   languageFollowsDevice,
@@ -15,7 +20,11 @@ import {
 const { t, locale } = useI18n();
 const { selectedThemeMode, applyTheme } = useTheme();
 
-const themeIcons = { system: SunMoon, light: Sun, dark: Moon } as const;
+const themeIcons = {
+  system: ThemeIcon,
+  light: LightThemeIcon,
+  dark: DarkThemeIcon,
+} as const;
 
 const themeOptions = computed(() => [
   { value: 'system', label: t('account.settings.theme.options.system') },
@@ -44,7 +53,7 @@ function setLocale(value: string): void {
     >
       <template #icon="{ option, size }">
         <component
-          :is="isThemeMode(option.value) ? themeIcons[option.value] : SunMoon"
+          :is="isThemeMode(option.value) ? themeIcons[option.value] : ThemeIcon"
           :size="size"
           aria-hidden="true"
         />
@@ -60,7 +69,7 @@ function setLocale(value: string): void {
       @update:model-value="setLocale"
     >
       <template #icon="{ size }">
-        <Languages :size="size" aria-hidden="true" />
+        <LanguageIcon :size="size" aria-hidden="true" />
       </template>
     </BaseSelect>
   </div>

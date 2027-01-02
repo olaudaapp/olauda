@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Upload } from '@lucide/vue';
+import { FilesIcon } from '@/common/icons';
 
 defineProps<{
   /** Whether files are being dragged over what this covers. */
@@ -37,7 +37,7 @@ defineProps<{
         v-if="label"
         class="sticky bottom-[calc(var(--tab-bar-height)+--spacing(8))] mb-8 flex items-center gap-2 rounded-full bg-action px-4 py-2 font-semibold text-on-action shadow-input"
       >
-        <Upload :size="18" />
+        <FilesIcon :size="18" />
         {{ label }}
       </div>
     </div>

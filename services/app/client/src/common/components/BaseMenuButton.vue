@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, useSlots } from 'vue';
-import { Check, ChevronRight } from '@lucide/vue';
 import type { Component } from 'vue';
 import { useIsInMenuSheet } from '@/common/composables/useMenuSheetViews';
+import { CheckIcon, ChevronRightIcon } from '@/common/icons';
 import { sfSymbolOf } from '@/common/utils/nativeMenu';
 
 const isMobile = useIsInMenuSheet();
@@ -89,20 +89,20 @@ defineExpose({
         :class="isMobile ? 'text-sm/6' : 'text-sm/4'"
         ><slot name="value"></slot
       ></span>
-      <ChevronRight
+      <ChevronRightIcon
         v-if="isSubmenu"
         :size="18"
         class="shrink-0 transition-hover text-on-ghost-muted"
       />
       <!-- In the chevron's place, so values line up with a submenu's -->
       <span v-else-if="isSelect" aria-hidden="true" class="flex shrink-0">
-        <Check v-if="active" :size="18" class="text-on-ghost" />
+        <CheckIcon v-if="active" :size="18" class="text-on-ghost" />
         <span v-else class="size-4.5"></span>
       </span>
     </span>
 
     <span v-if="isSelect && (isSubmenu || !$slots.value)" aria-hidden="true">
-      <Check v-if="active" :size="18" class="text-on-ghost shrink-0" />
+      <CheckIcon v-if="active" :size="18" class="text-on-ghost shrink-0" />
       <span v-else class="block size-4.5 shrink-0"></span>
     </span>
   </button>

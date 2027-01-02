@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { FileText, FileUp, Paperclip, Plus, ScanText, X } from '@lucide/vue';
+import {
+  CloseIcon,
+  DocumentIcon,
+  FilesIcon,
+  PlusIcon,
+  ScanIcon,
+} from '@/common/icons';
 import type { FormFiles } from '@/modules/tasks/composables/useFormFiles';
 import { canScanDocuments } from '@/modules/tasks/utils/acceptedFiles';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
@@ -101,14 +107,14 @@ function openFile(index: number) {
         class="flex flex-col items-center gap-1"
         @click.stop="pickFiles"
       >
-        <FileUp class="mb-1" :size="26" />
+        <FilesIcon class="mb-1" :size="26" />
         <span class="font-semibold">{{ t('tasks.actions.add_files') }}</span>
       </button>
       <BaseButton
         v-if="canScanDocuments"
         size="sm"
         surface
-        :icon="ScanText"
+        :icon="ScanIcon"
         @click.stop="scanFiles"
       >
         {{ t('tasks.actions.scan_documents') }}
@@ -130,7 +136,7 @@ function openFile(index: number) {
           :class="ADD_BUTTON"
           @click="pickFiles"
         >
-          <Plus :size="24" />
+          <PlusIcon :size="24" />
         </button>
         <button
           v-if="canScanDocuments"
@@ -140,7 +146,7 @@ function openFile(index: number) {
           :class="ADD_BUTTON"
           @click="scanFiles"
         >
-          <ScanText :size="24" />
+          <ScanIcon :size="24" />
         </button>
       </div>
 
@@ -174,7 +180,7 @@ function openFile(index: number) {
           <div v-if="canRemoveFile(file)" class="absolute top-1 right-1">
             <BaseButton
               variant="glass"
-              :icon="X"
+              :icon="CloseIcon"
               size="xs"
               :loading="file.id === removingId"
               :aria-label="t('common.actions.delete')"
@@ -197,7 +203,7 @@ function openFile(index: number) {
             class="absolute inset-0 size-full object-cover"
             @load="onPictureLoad($event, file.id)"
           />
-          <FileText
+          <DocumentIcon
             v-else
             class="absolute top-3 text-on-ghost-muted"
             :size="20"
@@ -212,14 +218,14 @@ function openFile(index: number) {
     <BaseRow v-else id="attachments">
       <BaseTooltip :content="t('tasks.actions.add_files')" placement="right">
         <BaseButton
-          :icon="Paperclip"
+          :icon="FilesIcon"
           :aria-label="t('tasks.actions.add_files')"
           @click="pickFiles"
         />
       </BaseTooltip>
       <BaseButton
         v-if="canScanDocuments"
-        :icon="ScanText"
+        :icon="ScanIcon"
         :aria-label="t('tasks.actions.scan_documents')"
         @click="scanFiles"
       />

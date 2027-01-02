@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { CloudOff, Download } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import { DownloadIcon, UnreachableIcon } from '@/common/icons';
 
 defineProps<{
   kind: 'outdated' | 'unreachable';
@@ -18,7 +18,7 @@ function reloadApp() {
     <BaseEmptyState
       v-if="kind === 'outdated'"
       :message="t('shell.update_required.description')"
-      :icon="Download"
+      :icon="DownloadIcon"
       full-page
     >
       {{ t('shell.update_required.title') }}
@@ -28,7 +28,7 @@ function reloadApp() {
       v-else
       :message="t('shell.connection.unreachable.description')"
       :primary-label="t('common.actions.retry')"
-      :icon="CloudOff"
+      :icon="UnreachableIcon"
       full-page
       :primary-action="reloadApp"
     >

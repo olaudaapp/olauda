@@ -2,10 +2,10 @@
 import { computed, ref, watch, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Paperclip } from '@lucide/vue';
 import { apiErrorMessage } from '@/api/errors';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useToast } from '@/common/composables/useToast';
+import { FilesIcon } from '@/common/icons';
 import { entranceDelay } from '@/common/utils/entrance';
 import { haptic } from '@/common/utils/haptics';
 import { useSession } from '@/modules/auth/composables/useSession';
@@ -202,7 +202,7 @@ function leave() {
         <ShareTask v-if="share.content.kind === 'task'" :task="share.content" />
         <ShareNote v-else :note="share.content" />
         <p v-if="share.content.fileCount" class="flex items-center gap-2">
-          <Paperclip :size="18" class="shrink-0" />
+          <FilesIcon :size="18" class="shrink-0" />
           {{ t('shares.files', share.content.fileCount) }}
         </p>
         <BaseButton

@@ -90,7 +90,7 @@ struct OlaudaShortcuts: AppShortcutsProvider {
                 "Add a note in \(.applicationName)"
             ],
             shortTitle: "New Note",
-            systemImageName: "square.and.pencil"
+            systemImageName: "book.pages"
         )
         AppShortcut(
             intent: UploadFilesIntent(),
@@ -126,7 +126,7 @@ struct OlaudaShortcuts: AppShortcutsProvider {
                 "Show my notes in \(.applicationName)"
             ],
             shortTitle: "Notes",
-            systemImageName: "books.vertical"
+            systemImageName: "book.pages"
         )
     }
 }

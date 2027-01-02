@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarDays, Ellipsis, Trash2 } from '@lucide/vue';
 import type { UnitOption } from '@/common/components/BaseSelect.vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { DateIcon, DeleteIcon, MoreIcon } from '@/common/icons';
 import type { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
 import {
   formatStartDay,
@@ -123,7 +123,7 @@ async function remove() {
       class="shrink-0"
     >
       <BaseButton
-        :icon="Ellipsis"
+        :icon="MoreIcon"
         :aria-label="t('common.actions.more')"
         :aria-expanded="isOpen"
         aria-haspopup="menu"
@@ -138,11 +138,11 @@ async function remove() {
           :style="!isMobile ? menuStyles : undefined"
           @close="close"
         >
-          <BaseMenuButton :icon="CalendarDays" @click="openMove">
+          <BaseMenuButton :icon="DateIcon" @click="openMove">
             {{ t('schedule.actions.change_timetable_start') }}
           </BaseMenuButton>
           <BaseMenuDivider />
-          <BaseMenuButton :icon="Trash2" danger @click="remove">
+          <BaseMenuButton :icon="DeleteIcon" danger @click="remove">
             {{ t('common.actions.delete') }}
           </BaseMenuButton>
         </BaseMenu>

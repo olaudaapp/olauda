@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CheckCircle2, ListTodo } from '@lucide/vue';
+import { DoneIcon, TaskIcon } from '@/common/icons';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useTasks } from '@/modules/tasks/composables/useTasks';
@@ -137,7 +137,7 @@ const emptyDescription = computed(() => {
     <TaskCardList :tasks="shown.tasks" :hide-due-date="hidesDueDates" />
 
     <p v-if="finishedDays" class="flex items-center gap-3">
-      <CheckCircle2 :size="20" class="shrink-0" aria-hidden="true" />
+      <DoneIcon :size="20" class="shrink-0" aria-hidden="true" />
       {{ t('home.tasks.finished') }}
     </p>
 
@@ -151,7 +151,7 @@ const emptyDescription = computed(() => {
         :message="emptyDescription"
         :primary-label="t('tasks.actions.create')"
         class="py-4!"
-        :icon="hasAnyItems ? CheckCircle2 : ListTodo"
+        :icon="hasAnyItems ? DoneIcon : TaskIcon"
         :primary-action="canCreate ? openCreateForm : undefined"
       >
         {{

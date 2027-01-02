@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { ChevronLeftIcon, ChevronRightIcon, DateIcon } from '@/common/icons';
 import type { ButtonRef, MenuRef } from '@/common/types';
 import { ref, computed, nextTick } from 'vue';
-import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { useMinuteClock } from '@/common/composables/useMinuteClock';
@@ -236,7 +236,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
       :aria-labelledby="
         name ? undefined : `${id}-label ${id}-value ${id}-relative`
       "
-      :icon="CalendarDays"
+      :icon="DateIcon"
       icon-placement="trailing"
       icon-classes="ml-auto shrink-0 text-on-ghost-muted"
       :aria-describedby="describedBy"
@@ -287,7 +287,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
 
           <div class="flex items-center justify-between">
             <BaseButton
-              :icon="ChevronLeft"
+              :icon="ChevronLeftIcon"
               :aria-label="t('common.actions.previous_month')"
               @click="shiftMonth(-1)"
             />
@@ -298,7 +298,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
               {{ monthLabel }}
             </span>
             <BaseButton
-              :icon="ChevronRight"
+              :icon="ChevronRightIcon"
               :aria-label="t('common.actions.next_month')"
               @click="shiftMonth(1)"
             />

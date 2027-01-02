@@ -2,8 +2,8 @@
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Ellipsis, Lock, Paperclip, Share } from '@lucide/vue';
 
+import { FilesIcon, MoreIcon, PrivateIcon, ShareIcon } from '@/common/icons';
 import { useTasks } from '@/modules/tasks/composables/useTasks';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -158,7 +158,7 @@ onMounted(() => {
             v-else-if="canAttachFiles"
             :label="t('tasks.actions.add_files')"
             variant="glass"
-            :icon="Paperclip"
+            :icon="FilesIcon"
             @click="onDetailMenuAction('files')"
           />
 
@@ -166,7 +166,7 @@ onMounted(() => {
             v-if="!item.private"
             :label="t('tasks.actions.share')"
             variant="glass"
-            :icon="Share"
+            :icon="ShareIcon"
             @click="shareItem(item)"
           />
 
@@ -175,7 +175,7 @@ onMounted(() => {
             variant="glass"
             aria-haspopup="menu"
             :aria-expanded="menuPosition !== null"
-            :icon="Ellipsis"
+            :icon="MoreIcon"
             @pointerdown="menuTrigger.pointerdown"
             @click.stop="menuTrigger.click"
           />
@@ -223,7 +223,11 @@ onMounted(() => {
             v-if="item.private"
             class="mt-1 flex items-center gap-1.5 text-on-ghost-muted"
           >
-            <Lock :size="16" class="-mx-0.5 shrink-0" aria-hidden="true" />
+            <PrivateIcon
+              :size="16"
+              class="-mx-0.5 shrink-0"
+              aria-hidden="true"
+            />
             {{ t('tasks.private') }}
           </p>
           <TaskCompletions

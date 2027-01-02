@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChevronRight, Link, Plus } from '@lucide/vue';
 import { toastError } from '@/api/toastError';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useQrCode } from '@/common/composables/useQrCode';
 import { useCopyLink } from '@/common/composables/useCopyLink';
+import { ChevronRightIcon, LinkIcon, PlusIcon } from '@/common/icons';
 import { devicePlatform } from '@/common/utils/devicePlatform';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import AuthAppleIcon from '@/modules/auth/components/AuthAppleIcon.vue';
@@ -132,7 +132,7 @@ async function disconnect() {
         >
           <template #icon><AuthAppleIcon :size="24" /></template>
           <component
-            :is="hasAppleCalendar ? Plus : ChevronRight"
+            :is="hasAppleCalendar ? PlusIcon : ChevronRightIcon"
             :size="20"
             class="shrink-0 text-on-ghost-muted"
           />
@@ -145,20 +145,20 @@ async function disconnect() {
         >
           <template #icon><AuthGoogleIcon :size="22" /></template>
           <component
-            :is="needsComputerForGoogle ? ChevronRight : Plus"
+            :is="needsComputerForGoogle ? ChevronRightIcon : PlusIcon"
             :size="20"
             class="shrink-0 text-on-ghost-muted"
           />
         </BaseList>
         <BaseList
-          :icon="Link"
+          :icon="LinkIcon"
           :label="t('schedule.calendar_feed.apps.other')"
           :icon-width="6"
           :separator="false"
           :disabled="isChanging"
           @click="addToOtherApp"
         >
-          <ChevronRight :size="20" class="shrink-0 text-on-ghost-muted" />
+          <ChevronRightIcon :size="20" class="shrink-0 text-on-ghost-muted" />
         </BaseList>
       </div>
 

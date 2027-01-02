@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { UsersRound } from '@lucide/vue';
+import { GroupIcon } from '@/common/icons';
 import {
   useGroups,
   type UserGroup,
@@ -48,7 +48,7 @@ const listedGroups = computed(() =>
     {{ listed.name }}
   </BaseMenuButton>
 
-  <BaseMenuButton :icon="UsersRound" @click="$emit('showAll')">
+  <BaseMenuButton :icon="GroupIcon" @click="$emit('showAll')">
     {{ t('groups.actions.show_all') }}
   </BaseMenuButton>
 </template>

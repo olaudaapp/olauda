@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { CloseIcon } from '@/common/icons';
 import type { DaltonTime } from '@/modules/schedule/utils/daltonTime';
-import { X } from '@lucide/vue';
 
 const props = defineProps<{
   show: boolean;
@@ -52,7 +52,7 @@ const message = computed(() => {
 
           <BaseButton
             size="sm"
-            :icon="X"
+            :icon="CloseIcon"
             :aria-label="t('common.actions.hide_notice')"
             :title="t('common.actions.hide_notice')"
             @click="emit('dismiss')"

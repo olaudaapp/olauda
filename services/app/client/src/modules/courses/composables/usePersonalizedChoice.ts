@@ -1,6 +1,6 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Filter, LayoutGrid } from '@lucide/vue';
+import { AllCoursesIcon, CourseIcon } from '@/common/icons';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { usePersonalization } from './usePersonalization';
 
@@ -16,12 +16,12 @@ export function usePersonalizedChoice(
     {
       value: 'mine',
       label: t('account.settings.personalization.options.mine'),
-      icon: Filter,
+      icon: CourseIcon,
     },
     {
       value: 'all',
       label: t('account.settings.personalization.options.all'),
-      icon: LayoutGrid,
+      icon: AllCoursesIcon,
     },
   ]);
 

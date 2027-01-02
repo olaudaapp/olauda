@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { computed, ref } from 'vue';
-import { X } from '@lucide/vue';
 import { clientPlatform } from '@/api/platform';
+import { CloseIcon } from '@/common/icons';
 import { sfSymbolOf } from '@/common/utils/nativeMenu';
 
 export interface Props {
@@ -184,7 +184,7 @@ defineExpose({
         :class="iconClasses"
       />
       <slot></slot>
-      <X v-if="chip" :size="iconSize" />
+      <CloseIcon v-if="chip" :size="iconSize" />
       <component
         :is="icon"
         v-else-if="icon && iconPlacement === 'trailing'"

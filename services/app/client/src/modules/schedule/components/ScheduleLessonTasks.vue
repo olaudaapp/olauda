@@ -2,7 +2,7 @@
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Plus } from '@lucide/vue';
+import { PlusIcon } from '@/common/icons';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -155,7 +155,7 @@ const SKELETON_COUNT = 1;
       <BaseButton
         v-if="canCreate"
         variant="ghost"
-        :icon="Plus"
+        :icon="PlusIcon"
         @click="addTask"
       >
         {{ t('schedule.actions.add_task') }}

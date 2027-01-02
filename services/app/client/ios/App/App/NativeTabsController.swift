@@ -495,7 +495,7 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
 
 extension UIImage {
     /// The system's SF Symbol `name`, or else the app's own symbol of that name,
-    /// such as the Home drawing no system symbol has (src/common/utils/iosIcons.ts).
+    /// such as the Home drawing no system symbol has (src/common/icons.ts).
     static func symbolOrAsset(named name: String) -> UIImage? {
         UIImage(systemName: name) ?? UIImage(named: name)
     }

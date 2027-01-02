@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, toRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Library } from '@lucide/vue';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { SubjectIcon } from '@/common/icons';
 import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import {
@@ -129,7 +129,7 @@ const menuStyles = useMenuPosition(
       <BaseEmptyState
         v-if="options.length === 0"
         :message="t('schedule.editor.no_subjects.description')"
-        :icon="Library"
+        :icon="SubjectIcon"
       >
         {{ t('schedule.editor.no_subjects.title') }}
       </BaseEmptyState>

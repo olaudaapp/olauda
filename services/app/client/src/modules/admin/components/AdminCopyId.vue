@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Copy } from '@lucide/vue';
 import { useToast } from '@/common/composables/useToast';
+import { CopyIcon } from '@/common/icons';
 
 const props = defineProps<{ id: string }>();
 
@@ -24,6 +24,6 @@ async function copy() {
     @click="copy"
   >
     <span class="truncate font-mono">{{ id }}</span>
-    <Copy :size="16" class="shrink-0" aria-hidden="true" />
+    <CopyIcon :size="16" class="shrink-0" aria-hidden="true" />
   </button>
 </template>

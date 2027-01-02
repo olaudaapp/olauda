@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Download, FileText } from '@lucide/vue';
 import type { StoredFile } from '@/api/files';
+import { DocumentIcon, DownloadIcon } from '@/common/icons';
 import { opensFilesNatively } from '@/common/utils/nativeFiles';
 import { useNativeFile } from '@/modules/tasks/composables/useNativeFile';
 import { downloadUrl } from '@/modules/tasks/utils/taskFiles';
@@ -24,7 +24,7 @@ const { loading, open } = useNativeFile();
   >
     <slot></slot>
     <BaseSpinner v-if="loading" size="18px" color="currentColor" />
-    <FileText v-else :size="18" />
+    <DocumentIcon v-else :size="18" />
     {{ t('common.actions.open') }}
   </button>
   <a
@@ -35,7 +35,7 @@ const { loading, open } = useNativeFile();
     @click.stop
   >
     <slot></slot>
-    <Download :size="18" />
+    <DownloadIcon :size="18" />
     {{ t('common.actions.download') }}
   </a>
 </template>

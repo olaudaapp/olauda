@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Check } from 'lucide-original';
+import { TickIcon } from '@/common/icons';
 import { haptic } from '@/common/utils/haptics';
 import { useFieldInvalid } from '@/common/composables/useFormField';
 
@@ -127,7 +127,7 @@ function handleLabelClick(event: MouseEvent) {
         class="absolute rounded-full bg-action forced-colors:bg-[Highlight] flex items-center justify-center checkbox-bg-clip"
         :class="sizeClasses[size].fill"
       >
-        <Check
+        <TickIcon
           class="text-on-action forced-colors:text-[HighlightText] check-animate"
           :class="sizeClasses[size].check"
           :stroke-width="sizeClasses[size].checkStroke"

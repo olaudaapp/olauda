@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { RouterLink, useRoute, type RouteLocationRaw } from 'vue-router';
-import { ChevronDown } from '@lucide/vue';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { ChevronDownIcon } from '@/common/icons';
 import type { EventLogEntry } from '@/modules/admin/types';
 import { formatTime } from '@/modules/admin/utils/format';
 import {
@@ -168,7 +168,7 @@ function onRowClick(event: MouseEvent) {
         :aria-expanded="open"
         @click="open = !open"
       >
-        <ChevronDown
+        <ChevronDownIcon
           :size="16"
           aria-hidden="true"
           class="transition-[rotate] duration-200 ease-in-out"

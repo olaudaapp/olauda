@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
-import { Ellipsis } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { MoreIcon } from '@/common/icons';
 
 export interface AdminAction {
   label: string;
@@ -30,7 +30,7 @@ function run(action: AdminAction) {
   <div ref="triggerRef" class="shrink-0">
     <BaseButton
       surface
-      :icon="Ellipsis"
+      :icon="MoreIcon"
       aria-label="More Actions"
       aria-haspopup="menu"
       :aria-expanded="isOpen"

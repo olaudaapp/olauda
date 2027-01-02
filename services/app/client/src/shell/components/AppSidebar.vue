@@ -3,16 +3,16 @@ import { computed, defineAsyncComponent, nextTick, useTemplateRef } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
-import {
-  CalendarDays,
-  Home,
-  ListTodo,
-  NotebookText,
-  PanelLeft,
-  Search,
-  Shield,
-} from '@lucide/vue';
 import { useScrollFade } from '@/common/composables/useScrollFade';
+import {
+  HomeIcon,
+  NoteIcon,
+  ScheduleIcon,
+  SearchIcon,
+  SidebarIcon,
+  SuperadminIcon,
+  TaskIcon,
+} from '@/common/icons';
 import { shortcutText } from '@/common/utils/shortcutLabel';
 import AccountMenu from '@/modules/account/components/AccountMenu.vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -69,10 +69,10 @@ const TAB_NAMES = [
 ];
 const tabs = computed<SidebarEntry[]>(() =>
   [
-    { id: 'group-home', label: t('home.title'), icon: Home },
-    { id: 'group-tasks', label: t('tasks.list.title'), icon: ListTodo },
-    { id: 'group-schedule', label: t('schedule.title'), icon: CalendarDays },
-    { id: 'group-notes', label: t('notes.library.title'), icon: NotebookText },
+    { id: 'group-home', label: t('home.title'), icon: HomeIcon },
+    { id: 'group-tasks', label: t('tasks.list.title'), icon: TaskIcon },
+    { id: 'group-schedule', label: t('schedule.title'), icon: ScheduleIcon },
+    { id: 'group-notes', label: t('notes.library.title'), icon: NoteIcon },
   ].map((tab) => ({ ...tab, to: groupPageRoute(tab.id) })),
 );
 
@@ -172,14 +172,14 @@ defineExpose({
             class="sidebar-label flex size-10 items-center justify-center rounded-full hover-brighten hover-fill"
             @click="toggle"
           >
-            <PanelLeft :size="20" aria-hidden="true" />
+            <SidebarIcon :size="20" aria-hidden="true" />
           </button>
         </BaseTooltip>
       </div>
 
       <AppSidebarRow
         :label="t('search.title')"
-        :icon="Search"
+        :icon="SearchIcon"
         :tooltip="!expanded"
         :shortcut="SEARCH_SHORTCUT"
         aria-haspopup="dialog"
@@ -231,7 +231,7 @@ defineExpose({
           v-else-if="isSuperadmin"
           class="mt-3"
           :label="t('groups.roles.superadmin')"
-          :icon="Shield"
+          :icon="SuperadminIcon"
           :to="{ name: 'admin-overview' }"
           :tooltip="!expanded"
         >
@@ -285,7 +285,7 @@ defineExpose({
             class="flex size-10 shrink-0 items-center justify-center rounded-full hover-brighten hover-fill"
             @click="toggle"
           >
-            <PanelLeft :size="20" aria-hidden="true" />
+            <SidebarIcon :size="20" aria-hidden="true" />
           </button>
         </BaseTooltip>
       </div>

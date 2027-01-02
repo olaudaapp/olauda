@@ -3,7 +3,7 @@ import { storeToRefs } from 'pinia';
 import { StorageSerializers, useLocalStorage } from '@vueuse/core';
 import { useQuery } from '@tanstack/vue-query';
 import { useRoute, type RouteLocationRaw } from 'vue-router';
-import { CheckCircle2, Circle, NotebookText } from '@lucide/vue';
+import { DoneIcon, NotDoneIcon, NoteIcon } from '@/common/icons';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { noteListQuery } from '@/modules/notes/utils/noteQueries';
@@ -108,7 +108,7 @@ export function useSidebarPages(
   const pageOfTask = (group: string, { id, title }: Task): SidebarPage => ({
     key: `task:${id}`,
     label: title,
-    icon: checkedIds.value.has(id) ? CheckCircle2 : Circle,
+    icon: checkedIds.value.has(id) ? DoneIcon : NotDoneIcon,
     to: taskRoute(group, id),
   });
 
@@ -134,7 +134,7 @@ export function useSidebarPages(
                 {
                   key: `note:${id}`,
                   label: note.title,
-                  icon: NotebookText,
+                  icon: NoteIcon,
                   to: noteRoute(group, id),
                 },
               ]

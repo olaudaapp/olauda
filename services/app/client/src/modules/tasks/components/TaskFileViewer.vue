@@ -11,8 +11,14 @@ import { useWindowSize } from '@vueuse/core';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { useViewerDismiss } from '@/common/composables/useViewerDismiss';
 import { useI18n } from 'vue-i18n';
-import { X, Ellipsis, ChevronLeft, ChevronRight, Share } from '@lucide/vue';
 import type { StoredFile } from '@/api/files';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  MoreIcon,
+  ShareIcon,
+} from '@/common/icons';
 import { opensFilesNatively } from '@/common/utils/nativeFiles';
 import TaskFileDownload from '@/modules/tasks/components/TaskFileDownload.vue';
 import TaskFileThumbnail from '@/modules/tasks/components/TaskFileThumbnail.vue';
@@ -481,7 +487,7 @@ onBeforeUnmount(() => {
             <div class="pointer-events-auto" data-viewer-control>
               <BaseButton
                 variant="glass"
-                :icon="X"
+                :icon="CloseIcon"
                 :aria-label="t('common.actions.close')"
                 @click.stop="cancel"
               />
@@ -496,7 +502,7 @@ onBeforeUnmount(() => {
               >
                 <BaseButton
                   variant="glass"
-                  :icon="Share"
+                  :icon="ShareIcon"
                   :loading="isSharing"
                   :aria-label="t('common.actions.share')"
                   @click.stop="shareCurrent"
@@ -506,7 +512,7 @@ onBeforeUnmount(() => {
               <div v-if="menu" class="pointer-events-auto" data-viewer-control>
                 <BaseButton
                   variant="glass"
-                  :icon="Ellipsis"
+                  :icon="MoreIcon"
                   :aria-label="t('common.actions.more')"
                   @click.stop="openMenu"
                 />
@@ -522,7 +528,7 @@ onBeforeUnmount(() => {
           >
             <BaseButton
               variant="glass"
-              :icon="ChevronLeft"
+              :icon="ChevronLeftIcon"
               :aria-label="t('tasks.actions.previous_file')"
               @click.stop="track.prev()"
             />
@@ -535,7 +541,7 @@ onBeforeUnmount(() => {
           >
             <BaseButton
               variant="glass"
-              :icon="ChevronRight"
+              :icon="ChevronRightIcon"
               :aria-label="t('tasks.actions.next_file')"
               @click.stop="track.next()"
             />

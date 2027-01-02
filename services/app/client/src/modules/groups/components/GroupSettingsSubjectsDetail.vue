@@ -2,7 +2,7 @@
 import { computed, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { DeleteIcon, EditIcon, PlusIcon } from '@/common/icons';
 import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
 import {
   categoryBelongsTo,
@@ -181,7 +181,7 @@ function openCourseModal(course: AdminCourse | null) {
         <BaseIconButton
           :label="t('courses.course.new')"
           variant="action"
-          :icon="Plus"
+          :icon="PlusIcon"
           :icon-classes="PLUS_ICON_CLASSES.md"
           @click="openCourseModal(null)"
         />
@@ -209,12 +209,12 @@ function openCourseModal(course: AdminCourse | null) {
           <div v-if="canEditSubjects" class="-my-2.5 flex gap-1">
             <BaseIconButton
               :label="t('common.actions.edit')"
-              :icon="Pencil"
+              :icon="EditIcon"
               @click="openCourseModal(course)"
             />
             <BaseIconButton
               :label="t('common.actions.delete')"
-              :icon="Trash2"
+              :icon="DeleteIcon"
               @click="deleteCourse(course.id)"
             />
           </div>

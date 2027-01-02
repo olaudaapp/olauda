@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { BanIcon } from '@/common/icons';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupBans } from '@/modules/groups/composables/useGroupBans';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
-import { Ban } from '@lucide/vue';
 
 const {
   bannedUsers,
@@ -35,7 +35,7 @@ function bannedOnLabel(bannedAt: string): string {
     <BaseEmptyState
       v-else-if="bannedUsers.length === 0"
       class="flex-1"
-      :icon="Ban"
+      :icon="BanIcon"
     >
       {{ t('groups.members.banned.empty') }}
     </BaseEmptyState>

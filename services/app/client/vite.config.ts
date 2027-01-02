@@ -114,7 +114,12 @@ function builtInSubjects(): Plugin {
         value.trim().replace(/İ/g, 'i').toLowerCase();
 
       for (const locale of SUPPORTED_LOCALES) {
-        const file = path.join(root, 'src/i18n/locales', locale, 'courses.json');
+        const file = path.join(
+          root,
+          'src/i18n/locales',
+          locale,
+          'courses.json',
+        );
         this.addWatchFile(file);
         const { subjects } = JSON.parse(readFileSync(file, 'utf8')) as {
           subjects: Record<string, string>;
@@ -252,12 +257,6 @@ export default defineConfig(({ command, mode }) => ({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
-      'lucide-original': '@lucide/vue',
-      // The app's own icons stand in for Lucide's, on iOS the system's do.
-      '@lucide/vue': path.resolve(
-        __dirname,
-        `src/common/utils/${mode === 'ios' ? 'iosIcons' : 'appIcons'}.ts`,
-      ),
     },
   },
   build: {
@@ -280,7 +279,12 @@ export default defineConfig(({ command, mode }) => ({
           ) {
             return 'vue-vendor';
           }
-          if (normalized.includes('/node_modules/@lucide/vue/')) return 'icons';
+          if (
+            normalized.includes('/node_modules/@lucide/vue/') ||
+            normalized.endsWith('/src/common/icons.ts')
+          ) {
+            return 'icons';
+          }
           if (normalized.includes('/node_modules/@floating-ui/')) {
             return 'floating-ui';
           }

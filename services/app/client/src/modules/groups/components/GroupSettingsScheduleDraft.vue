@@ -8,10 +8,10 @@ import {
   watch,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Redo2, Undo2 } from '@lucide/vue';
 import { useEventListener } from '@vueuse/core';
 import { hasOpenOverlay } from '@/common/composables/useOverlayLayer';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { RedoIcon, UndoIcon } from '@/common/icons';
 import { useLessonSelection } from '@/modules/groups/composables/useLessonSelection';
 import type { EditableScheduleDraft } from '@/modules/groups/composables/useScheduleDraft';
 import type { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
@@ -363,7 +363,7 @@ useEventListener('click', ({ target }: MouseEvent) => {
             placement="top"
             :label="t('schedule.actions.undo')"
             :shortcut="['ctrl', 'z']"
-            :icon="Undo2"
+            :icon="UndoIcon"
             :disabled="!canUndo"
             @click="undo"
           />
@@ -372,7 +372,7 @@ useEventListener('click', ({ target }: MouseEvent) => {
             placement="top"
             :label="t('schedule.actions.redo')"
             :shortcut="['ctrl', 'y']"
-            :icon="Redo2"
+            :icon="RedoIcon"
             :disabled="!canRedo"
             @click="redo"
           />

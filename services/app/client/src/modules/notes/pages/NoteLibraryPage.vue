@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { NotebookText } from '@lucide/vue';
 import { useKeptScroll } from '@/common/composables/useKeptScroll';
+import { NoteIcon } from '@/common/icons';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -99,7 +99,7 @@ useKeptScroll();
         "
         :primary-label="t('notes.actions.create')"
         class="flex-1"
-        :icon="NotebookText"
+        :icon="NoteIcon"
         :primary-action="canCreate ? openCreateForm : undefined"
       >
         {{ t('notes.empty.title') }}

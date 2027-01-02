@@ -6,15 +6,14 @@ import {
 } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
-  CalendarDays,
-  History,
-  Home,
-  ListTodo,
-  NotebookText,
-  Settings,
-  UserRoundCog,
-  UsersRound,
-} from '@lucide/vue';
+  GroupIcon,
+  HomeIcon,
+  NoteIcon,
+  RecapIcon,
+  ScheduleIcon,
+  SettingsIcon,
+  TaskIcon,
+} from '@/common/icons';
 import type { SettingsPage } from '@/common/types';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { ACCOUNT_SETTINGS_PAGES } from '@/modules/account/utils/settingsPages';
@@ -43,28 +42,28 @@ const GROUP_PAGES: readonly ListedPage[] = [
     route: 'group-home',
     label: 'home.title',
     description: 'home.description',
-    icon: Home,
+    icon: HomeIcon,
   },
   {
     id: 'tasks',
     route: 'group-tasks',
     label: 'tasks.list.title',
     description: 'tasks.list.description',
-    icon: ListTodo,
+    icon: TaskIcon,
   },
   {
     id: 'schedule',
     route: 'group-schedule',
     label: 'schedule.title',
     description: 'schedule.description',
-    icon: CalendarDays,
+    icon: ScheduleIcon,
   },
   {
     id: 'notes',
     route: 'group-notes',
     label: 'notes.library.title',
     description: 'notes.library.description',
-    icon: NotebookText,
+    icon: NoteIcon,
   },
 ];
 
@@ -120,7 +119,7 @@ export function useSearchPages(): ComputedRef<SearchItem[]> {
         label: t('groups.settings.title'),
         description: t('groups.settings.description'),
         kind: 'link',
-        icon: Settings,
+        icon: SettingsIcon,
         run: () => openInGroup('group-admin'),
         searchOnly: true,
       },
@@ -168,7 +167,7 @@ export function useSearchPages(): ComputedRef<SearchItem[]> {
       label: t('recap.title'),
       description: t('recap.description'),
       kind: 'link',
-      icon: History,
+      icon: RecapIcon,
       run: () => openInGroup('group-recap'),
       searchOnly: true,
     },
@@ -179,7 +178,7 @@ export function useSearchPages(): ComputedRef<SearchItem[]> {
       label: t('groups.list.title'),
       description: t('groups.list.description'),
       kind: 'link',
-      icon: UsersRound,
+      icon: GroupIcon,
       run: () => open({ name: 'groups' }),
       searchOnly: true,
     },
@@ -188,7 +187,7 @@ export function useSearchPages(): ComputedRef<SearchItem[]> {
       label: t('account.settings.title'),
       description: t('account.settings.description'),
       kind: 'link',
-      icon: UserRoundCog,
+      icon: SettingsIcon,
       run: () => open({ name: 'account-settings' }),
       searchOnly: true,
     },

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Check, Plus } from '@lucide/vue';
+import { CheckIcon, PlusIcon } from '@/common/icons';
 import { useCourseTypeNames } from '@/modules/courses/composables/useCourseTypeNames';
 import type { CourseLevel } from '@/modules/courses/utils/courseLevels';
 import {
@@ -158,7 +158,7 @@ function sectionTitle(category: SubjectCategory) {
                   class="grid *:col-start-1 *:row-start-1 *:size-4 *:transition-[opacity,scale] *:duration-200 *:ease-out motion-reduce:*:transition-none"
                   aria-hidden="true"
                 >
-                  <Plus
+                  <PlusIcon
                     :stroke-width="2.25"
                     :class="
                       levels[subject.id] === cell.level
@@ -166,7 +166,7 @@ function sectionTitle(category: SubjectCategory) {
                         : 'scale-100 opacity-100'
                     "
                   />
-                  <Check
+                  <CheckIcon
                     :stroke-width="2.75"
                     :class="
                       levels[subject.id] === cell.level

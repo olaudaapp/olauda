@@ -2,7 +2,7 @@
 import { computed, onScopeDispose, useTemplateRef, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useElementSize } from '@vueuse/core';
-import { MicOff } from '@lucide/vue';
+import { MutedIcon } from '@/common/icons';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useIsSidebarViewport } from '@/common/composables/useViewport';
@@ -48,20 +48,20 @@ const inHeader = computed(
     aria-hidden="true"
     class="invisible pointer-events-none fixed left-0 top-0 -z-50 inline-flex items-center gap-2 text-sm whitespace-nowrap"
   >
-    <MicOff :size="16" class="shrink-0" />
+    <MutedIcon :size="16" class="shrink-0" />
     <span>{{ t('groups.notices.muted') }}</span>
   </span>
 
   <Teleport v-if="inHeader" :to="headerNotice.target.value">
     <div class="flex items-center gap-2 type-secondary whitespace-nowrap">
-      <MicOff :size="16" class="shrink-0" aria-hidden="true" />
+      <MutedIcon :size="16" class="shrink-0" aria-hidden="true" />
       <span>{{ t('groups.notices.muted') }}</span>
     </div>
   </Teleport>
   <BaseNotice
     v-else
     :show="show"
-    :icon="MicOff"
+    :icon="MutedIcon"
     :dismissible="false"
     centered
     class="mx-4 mt-4"

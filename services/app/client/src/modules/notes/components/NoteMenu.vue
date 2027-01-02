@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { EyeOff, Flag, Info, Paperclip, Trash2 } from '@lucide/vue';
 import { useAnchoredMenu } from '@/common/composables/useAnchoredMenu';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import {
+  DeleteIcon,
+  FilesIcon,
+  InfoIcon,
+  ReportIcon,
+  StopSharingIcon,
+} from '@/common/icons';
 import type { MenuAnchor } from '@/common/utils/menuAnchor';
 import type { NoteMenuAction } from '@/modules/notes/types';
 
@@ -41,7 +47,7 @@ const menuStyles = useAnchoredMenu(
       @click.stop
     >
       <template v-if="canAttachFiles">
-        <BaseMenuButton :icon="Paperclip" @click="emit('action', 'files')">
+        <BaseMenuButton :icon="FilesIcon" @click="emit('action', 'files')">
           {{ t('tasks.actions.add_files') }}
         </BaseMenuButton>
         <BaseMenuDivider />
@@ -49,26 +55,26 @@ const menuStyles = useAnchoredMenu(
 
       <BaseMenuButton
         v-if="canStopSharing"
-        :icon="EyeOff"
+        :icon="StopSharingIcon"
         @click="emit('action', 'stopSharing')"
       >
         {{ t('shares.actions.stop_sharing') }}
       </BaseMenuButton>
 
-      <BaseMenuButton :icon="Info" @click="emit('action', 'info')">
+      <BaseMenuButton :icon="InfoIcon" @click="emit('action', 'info')">
         {{ t('tasks.actions.info') }}
       </BaseMenuButton>
 
       <BaseMenuDivider />
 
-      <BaseMenuButton :icon="Flag" @click="emit('action', 'report')">
+      <BaseMenuButton :icon="ReportIcon" @click="emit('action', 'report')">
         {{ t('tasks.actions.report') }}
       </BaseMenuButton>
 
       <BaseMenuButton
         v-if="canDelete"
         danger
-        :icon="Trash2"
+        :icon="DeleteIcon"
         @click="emit('action', 'delete')"
       >
         {{ t('common.actions.delete') }}

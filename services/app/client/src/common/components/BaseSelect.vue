@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { ChevronDownIcon } from '@/common/icons';
 import type { ComponentRootRef, MenuRef } from '@/common/types';
 import { ref, nextTick, computed, useAttrs, type StyleValue } from 'vue';
 import { onClickOutside, useElementSize } from '@vueuse/core';
-import { ChevronDown } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { revealChecked } from '@/common/utils/revealChecked';
 import { labelTextFor } from '@/common/utils/labelText';
@@ -141,7 +141,7 @@ onClickOutside(
       :aria-describedby="describedBy"
       v-bind="{ ...$attrs, class: undefined, style: undefined }"
       :variant="form ? 'input' : 'ghost'"
-      :icon="ChevronDown"
+      :icon="ChevronDownIcon"
       icon-placement="trailing"
       :icon-classes="
         'text-on-ghost-muted ml-auto shrink-0 transition duration-200 ease-in-out' +

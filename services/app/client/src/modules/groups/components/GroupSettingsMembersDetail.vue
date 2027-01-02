@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { MicOff, UserRoundX } from '@lucide/vue';
+import { MissingMemberIcon, MutedIcon } from '@/common/icons';
 import { useGroupMembers } from '@/modules/groups/composables/useGroupMembers';
 import {
   isMemberRole,
@@ -91,7 +91,7 @@ function confirmRemove(ban: boolean) {
           >
             <template v-if="isSelf">{{ t('groups.members.you') }}</template>
             <template v-else-if="member.muted">
-              <MicOff :size="20" aria-hidden="true" />
+              <MutedIcon :size="20" aria-hidden="true" />
               {{ t('groups.members.muted') }}
             </template>
           </span>
@@ -151,7 +151,7 @@ function confirmRemove(ban: boolean) {
       :message="t('groups.members.not_found.description')"
       :primary-label="t('groups.actions.show_all_members')"
       class="flex-1"
-      :icon="UserRoundX"
+      :icon="MissingMemberIcon"
       :primary-action="showAllMembers"
     >
       {{ t('groups.members.not_found.title') }}

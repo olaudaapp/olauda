@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { GroupIcon, PlusIcon } from '@/common/icons';
 import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { Plus, UsersRound } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useLongPress } from '@/common/composables/useLongPress';
@@ -66,7 +66,7 @@ const { handlers: longPressHandlers } = useLongPress(
           :placement="docked ? 'top' : 'bottom'"
           :variant="docked ? 'glass' : 'action'"
           :size="size"
-          :icon="Plus"
+          :icon="PlusIcon"
           :icon-classes="PLUS_ICON_CLASSES[size]"
           @click="createGroupModal.open()"
         />
@@ -118,7 +118,7 @@ const { handlers: longPressHandlers } = useLongPress(
         :message="t('groups.list.empty.description')"
         :primary-label="t('groups.actions.create')"
         class="flex-1"
-        :icon="UsersRound"
+        :icon="GroupIcon"
         :primary-action="() => createGroupModal.open()"
       >
         {{ t('groups.list.empty.title') }}

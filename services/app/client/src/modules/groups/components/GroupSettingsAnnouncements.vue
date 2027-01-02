@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, Trash2 } from '@lucide/vue';
+import { DeleteIcon, PlusIcon } from '@/common/icons';
 import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useI18n } from 'vue-i18n';
@@ -35,7 +35,7 @@ const canManageAnnouncements = computed(() =>
           v-if="canManageAnnouncements"
           :label="t('announcements.actions.create')"
           variant="action"
-          :icon="Plus"
+          :icon="PlusIcon"
           :icon-classes="PLUS_ICON_CLASSES.md"
           @click="announcementFormModal.openFor(groupId, { local: true })"
         />
@@ -54,7 +54,7 @@ const canManageAnnouncements = computed(() =>
           v-if="canManageAnnouncements"
           :label="t('common.actions.delete')"
           size="sm"
-          :icon="Trash2"
+          :icon="DeleteIcon"
           @click="deleteAnnouncement(announcement.id)"
         />
       </template>

@@ -2,13 +2,13 @@
 import { computed, useId, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Plus } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import {
   useIsMobileViewport,
   useIsSidebarViewport,
 } from '@/common/composables/useViewport';
+import { PlusIcon } from '@/common/icons';
 import {
   useGroupCreateActions,
   type GroupCreateAction,
@@ -89,7 +89,7 @@ watch(
           :aria-haspopup="singleAction ? undefined : 'menu'"
           :aria-expanded="singleAction ? undefined : isOpen"
           :aria-controls="native && !singleAction ? nativeMenuId : undefined"
-          :icon="Plus"
+          :icon="PlusIcon"
           :icon-classes="PLUS_ICON_CLASSES[size]"
           @pointerdown="onPointerDown"
           @click="onClick"

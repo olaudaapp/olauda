@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
-import { ChevronRight } from '@lucide/vue';
+import { ChevronRightIcon } from '@/common/icons';
 
 defineProps<{
   /** The page the whole row opens, apart from what stands at its end. */
@@ -47,7 +47,7 @@ defineSlots<{
     <div v-if="$slots.end" class="relative shrink-0">
       <slot name="end"></slot>
     </div>
-    <ChevronRight
+    <ChevronRightIcon
       v-else-if="to"
       :size="20"
       class="shrink-0 text-on-ghost-muted"

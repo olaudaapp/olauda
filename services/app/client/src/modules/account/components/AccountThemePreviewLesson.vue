@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NotebookText } from '@lucide/vue';
+import { NoteIcon } from '@/common/icons';
 import type { ThemePreviewPalette } from '@/modules/account/utils/themePreviewPalettes';
 
 defineProps<{
@@ -39,7 +39,7 @@ defineProps<{
     >
       {{ room }}
     </text>
-    <NotebookText
+    <NoteIcon
       v-if="hasNotes"
       :x="width - 15.5"
       y="4.2"

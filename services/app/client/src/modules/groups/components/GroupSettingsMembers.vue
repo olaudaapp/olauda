@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { UserRoundPlus, Ban, Search, MicOff } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import { BanIcon, InviteIcon, MutedIcon, SearchIcon } from '@/common/icons';
 import type { HelpSection } from '@/common/types';
 import { computed, ref } from 'vue';
 import type { GroupMember } from '@/modules/groups/types';
@@ -64,7 +64,7 @@ const groupId = useGroupPageId();
     <div v-if="canInviteMembers || canModerateMembers" class="list-bleed mb-6">
       <BaseList
         v-if="canInviteMembers"
-        :icon="UserRoundPlus"
+        :icon="InviteIcon"
         :label="t('groups.actions.invite')"
         :separator="canModerateMembers"
         @click="inviteMembers(groupId)"
@@ -72,7 +72,7 @@ const groupId = useGroupPageId();
 
       <BaseList
         v-if="canModerateMembers"
-        :icon="Ban"
+        :icon="BanIcon"
         :label="t('groups.members.banned.title')"
         :separator="false"
         :to="{
@@ -109,7 +109,7 @@ const groupId = useGroupPageId();
         v-if="filteredMembers.length === 0"
         :message="t('common.search.empty.description')"
         class="flex-1"
-        :icon="Search"
+        :icon="SearchIcon"
       >
         {{ t('common.search.empty.title', { query: searchQuery.trim() }) }}
       </BaseEmptyState>
@@ -142,7 +142,7 @@ const groupId = useGroupPageId();
                 class="flex shrink-0 text-on-ghost-muted"
                 :title="t('groups.members.muted')"
               >
-                <MicOff :size="20" aria-hidden="true" />
+                <MutedIcon :size="20" aria-hidden="true" />
                 <span class="sr-only">{{ t('groups.members.muted') }}</span>
               </span>
             </span>

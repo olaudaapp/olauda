@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronRight } from '@lucide/vue';
+import { CheckIcon, ChevronRightIcon } from '@/common/icons';
 import type { SearchItem } from '@/modules/search/types';
 
 defineProps<{
@@ -39,7 +39,7 @@ defineProps<{
       <span class="flex items-center gap-1 text-sm font-medium text-on-ghost">
         <template v-if="item.parent">
           <span class="text-on-ghost-muted truncate">{{ item.parent }}</span>
-          <ChevronRight :size="14" class="shrink-0 text-on-ghost-subtle" />
+          <ChevronRightIcon :size="14" class="shrink-0 text-on-ghost-subtle" />
         </template>
         <span class="truncate">{{ item.label }}</span>
       </span>
@@ -49,7 +49,11 @@ defineProps<{
     </span>
 
     <template v-if="item.kind === 'option'">
-      <Check v-if="item.checked" :size="16" class="shrink-0 text-on-ghost" />
+      <CheckIcon
+        v-if="item.checked"
+        :size="16"
+        class="shrink-0 text-on-ghost"
+      />
     </template>
   </div>
 </template>

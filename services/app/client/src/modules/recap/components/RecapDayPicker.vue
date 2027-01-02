@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch, type ComponentPublicInstance } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChevronLeft, ChevronRight } from '@lucide/vue';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/common/icons';
 import { haptic } from '@/common/utils/haptics';
 import { RECAP_WEEKS_BACK } from '@/modules/recap/utils/recapDays';
 import ScheduleDayCircle from '@/modules/schedule/components/ScheduleDayCircle.vue';
@@ -132,13 +132,13 @@ function toggle(date: string) {
       </span>
       <div class="-mr-2.5 flex">
         <BaseButton
-          :icon="ChevronLeft"
+          :icon="ChevronLeftIcon"
           :aria-label="t('schedule.actions.previous_week')"
           :disabled="selectedPage === 0"
           @click="pager.goToPage(selectedPage - 1)"
         />
         <BaseButton
-          :icon="ChevronRight"
+          :icon="ChevronRightIcon"
           :aria-label="t('schedule.actions.next_week')"
           :disabled="selectedPage === RECAP_WEEKS_BACK"
           @click="pager.goToPage(selectedPage + 1)"

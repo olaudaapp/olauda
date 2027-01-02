@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Pencil } from '@lucide/vue';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { EditIcon } from '@/common/icons';
 
 const props = withDefaults(
   defineProps<{
@@ -157,7 +157,7 @@ async function save() {
             <BaseTooltip v-if="!editing" :content="t('common.actions.edit')">
               <BaseButton
                 variant="ghost"
-                :icon="Pencil"
+                :icon="EditIcon"
                 :aria-label="t('common.actions.edit')"
                 @click="startEditing"
               />

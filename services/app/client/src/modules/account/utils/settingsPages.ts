@@ -1,18 +1,18 @@
-import {
-  Bell,
-  Blocks,
-  Cog,
-  Contrast,
-  Home,
-  KeyRound,
-  Link2,
-  ListTodo,
-  MonitorSmartphone,
-  Shield,
-  ShieldCheck,
-  UserRound,
-} from '@lucide/vue';
 import { isNativeApp } from '@/api/platform';
+import {
+  AccountIcon,
+  AssistantIcon,
+  DevicesIcon,
+  GeneralIcon,
+  HomeIcon,
+  LinkIcon,
+  NotificationIcon,
+  PasswordIcon,
+  SecurityIcon,
+  TaskIcon,
+  ThemeIcon,
+  TwoFactorIcon,
+} from '@/common/icons';
 import type { SettingsPage } from '@/common/types';
 import { languageFollowsDevice } from '@/i18n';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
@@ -29,12 +29,12 @@ export type SecuritySettingsPage =
 const GENERAL: SettingsPage = {
   tab: 'general',
   label: 'account.settings.general.title',
-  icon: Cog,
+  icon: GeneralIcon,
 };
 const NOTIFICATIONS: SettingsPage = {
   tab: 'notifications',
   label: 'account.settings.notifications.title',
-  icon: Bell,
+  icon: NotificationIcon,
 };
 
 export const SECURITY_SETTINGS_PAGES: readonly (SettingsPage & {
@@ -44,7 +44,7 @@ export const SECURITY_SETTINGS_PAGES: readonly (SettingsPage & {
     tab: 'security',
     subTab: 'password',
     label: 'account.password.title',
-    icon: KeyRound,
+    icon: PasswordIcon,
   },
   {
     tab: 'security',
@@ -56,25 +56,25 @@ export const SECURITY_SETTINGS_PAGES: readonly (SettingsPage & {
     tab: 'security',
     subTab: 'two-factor',
     label: 'account.two_factor.title',
-    icon: ShieldCheck,
+    icon: TwoFactorIcon,
   },
   {
     tab: 'security',
     subTab: 'connected-accounts',
     label: 'account.connected_accounts.title',
-    icon: Link2,
+    icon: LinkIcon,
   },
   {
     tab: 'security',
     subTab: 'ai-assistants',
     label: 'account.ai_assistants.title',
-    icon: Blocks,
+    icon: AssistantIcon,
   },
   {
     tab: 'security',
     subTab: 'sessions',
     label: 'account.sessions.title',
-    icon: MonitorSmartphone,
+    icon: DevicesIcon,
   },
 ];
 
@@ -84,23 +84,23 @@ export const ACCOUNT_SETTINGS_PAGES: readonly SettingsPage[] = [
   {
     tab: 'appearance',
     label: 'account.settings.appearance.title',
-    icon: Contrast,
+    icon: ThemeIcon,
   },
   // Only the native apps notify.
   ...(isNativeApp ? [NOTIFICATIONS] : []),
-  { tab: 'home', label: 'account.settings.home.title', icon: Home },
-  { tab: 'tasks', label: 'account.settings.tasks.title', icon: ListTodo },
+  { tab: 'home', label: 'account.settings.home.title', icon: HomeIcon },
+  { tab: 'tasks', label: 'account.settings.tasks.title', icon: TaskIcon },
   {
     tab: 'security',
     label: 'account.settings.security.title',
     description: 'account.settings.security.description',
-    icon: Shield,
+    icon: SecurityIcon,
   },
   ...SECURITY_SETTINGS_PAGES,
   {
     tab: 'account',
     label: 'account.settings.account.title',
     description: 'account.settings.account.description',
-    icon: UserRound,
+    icon: AccountIcon,
   },
 ];

@@ -1,5 +1,5 @@
 import type { Component } from 'vue';
-import { FingerprintPattern, ScanFace, UserRoundKey } from '@lucide/vue';
+import { FaceIcon, FingerprintIcon, PasskeyIcon } from '@/common/icons';
 
 export type PasskeyUnlock = 'face' | 'fingerprint' | 'unknown';
 
@@ -21,14 +21,14 @@ export function likelyPasskeyUnlock(
 }
 
 const iconByUnlock: Record<PasskeyUnlock, Component> = {
-  face: ScanFace,
-  fingerprint: FingerprintPattern,
-  unknown: UserRoundKey,
+  face: FaceIcon,
+  fingerprint: FingerprintIcon,
+  unknown: PasskeyIcon,
 };
 
 export const passkeyIcon: Component =
   typeof navigator === 'undefined'
-    ? UserRoundKey
+    ? PasskeyIcon
     : iconByUnlock[
         likelyPasskeyUnlock(navigator.userAgent, navigator.maxTouchPoints)
       ];

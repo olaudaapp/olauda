@@ -2,7 +2,7 @@
 import { useTemplateRef, type InputHTMLAttributes } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useResizeObserver, useScroll, useWindowSize } from '@vueuse/core';
-import { Search, X } from '@lucide/vue';
+import { CloseIcon, SearchIcon } from '@/common/icons';
 import {
   clipAroundCapsule,
   GLASS_SHADOW_REACH,
@@ -116,7 +116,7 @@ defineExpose({ focus });
           >
             <BaseGlass :refraction="false" class="search-fill -z-10" />
             <span class="search-icon shrink-0 w-10 flex justify-center">
-              <Search :size="20" />
+              <SearchIcon :size="20" />
             </span>
             <span
               class="search-input flex items-center flex-1 min-w-0 h-full overflow-clip"
@@ -138,7 +138,7 @@ defineExpose({ focus });
                 v-if="query"
                 class="shrink-0 mr-2"
                 size="xs"
-                :icon="X"
+                :icon="CloseIcon"
                 :aria-label="t('common.actions.clear')"
                 @mousedown.prevent
                 @click="clearQuery"
@@ -151,7 +151,7 @@ defineExpose({ focus });
           ref="cancel"
           variant="glass"
           class="search-cancel"
-          :icon="X"
+          :icon="CloseIcon"
           :aria-label="t('common.actions.cancel')"
           @click="$emit('cancel')"
         />

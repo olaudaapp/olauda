@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { AnnouncementIcon } from '@/common/icons';
 import { formatDate } from '@/common/utils/formatDate';
 import type { FeedAnnouncement } from '@/modules/announcements/types';
-import { Megaphone } from '@lucide/vue';
 
 const props = defineProps<{
   announcements: FeedAnnouncement[];
@@ -31,7 +31,10 @@ const { t } = useI18n();
   >
     {{ t('announcements.errors.load') }}
   </BaseLoadError>
-  <BaseEmptyState v-else-if="announcements.length === 0" :icon="Megaphone">
+  <BaseEmptyState
+    v-else-if="announcements.length === 0"
+    :icon="AnnouncementIcon"
+  >
     {{ t('announcements.empty') }}
   </BaseEmptyState>
   <ul v-else class="flex flex-col">

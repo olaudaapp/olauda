@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Laptop, Monitor, Smartphone } from '@lucide/vue';
 import type { SessionInfo } from '@/api/schema';
+import { ComputerIcon, LaptopIcon, PhoneIcon } from '@/common/icons';
 import {
   sessionDevice,
   sessionLocation,
@@ -24,9 +24,9 @@ defineSlots<{
 const { t } = useI18n();
 
 const DEVICE_ICONS = {
-  phone: Smartphone,
-  computer: Laptop,
-  unknown: Monitor,
+  phone: PhoneIcon,
+  computer: LaptopIcon,
+  unknown: ComputerIcon,
 } satisfies Record<SessionDeviceKind, unknown>;
 
 const device = computed(() => sessionDevice(props.session, t));

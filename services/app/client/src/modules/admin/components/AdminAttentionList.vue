@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, CircleAlert } from '@lucide/vue';
+import { ChevronRightIcon, ErrorIcon } from '@/common/icons';
 import { useAdminAttention } from '@/modules/admin/composables/useAdminAttention';
 import { ADMIN_PAGES } from '@/modules/admin/utils/adminPages';
 import { attentionTarget } from '@/modules/admin/utils/attention';
@@ -18,7 +18,7 @@ const { items, query } = useAdminAttention();
           class="flex min-h-11 items-center gap-3 py-2 row-link"
         >
           <component
-            :is="item.urgent ? CircleAlert : ADMIN_PAGES[item.area].icon"
+            :is="item.urgent ? ErrorIcon : ADMIN_PAGES[item.area].icon"
             :size="20"
             class="shrink-0"
             :class="item.urgent ? 'text-danger' : 'text-on-ghost-muted'"
@@ -32,7 +32,7 @@ const { items, query } = useAdminAttention();
               item.detail
             }}</span>
           </span>
-          <ChevronRight
+          <ChevronRightIcon
             :size="18"
             class="shrink-0 text-on-ghost-muted"
             aria-hidden="true"

@@ -3,13 +3,13 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import {
-  Archive,
-  GraduationCap,
-  Library,
-  ListTodo,
-  Megaphone,
-  NotebookText,
-} from '@lucide/vue';
+  AnnouncementIcon,
+  ArchiveIcon,
+  CourseIcon,
+  NoteIcon,
+  SubjectIcon,
+  TaskIcon,
+} from '@/common/icons';
 import { formatDate } from '@/common/utils/formatDate';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
 import { groupAnnouncementsQuery } from '@/modules/announcements/utils/announcementQueries';
@@ -190,9 +190,9 @@ export function useContentSearchItems(
       (task) => !currentIds.has(task.id),
     );
     return [
-      ...current.map((task) => taskItem(task, ListTodo, t('tasks.list.title'))),
+      ...current.map((task) => taskItem(task, TaskIcon, t('tasks.list.title'))),
       ...archived.map((task) =>
-        taskItem(task, Archive, t('tasks.filters.archive')),
+        taskItem(task, ArchiveIcon, t('tasks.filters.archive')),
       ),
     ];
   });
@@ -202,7 +202,7 @@ export function useContentSearchItems(
       checkedIds: new Set(checks.data.value?.itemIds),
       now: new Date(),
       timeZone: timeZoneOf(groupId.value),
-    }).map((task) => taskItem(task, ListTodo)),
+    }).map((task) => taskItem(task, TaskIcon)),
   );
 
   const noteItem = (note: NoteSummary): SearchItem => ({
@@ -212,7 +212,7 @@ export function useContentSearchItems(
     description: ownSubjectDisplay(note, t, te),
     text: note.excerpt,
     kind: 'link',
-    icon: NotebookText,
+    icon: NoteIcon,
     run: () => router.push(noteRoute(groupId.value, note.id)),
     searchOnly: true,
     groupId: groupId.value,
@@ -252,7 +252,7 @@ export function useContentSearchItems(
           label: name,
           parent: t('courses.subject_list.title'),
           kind: 'link',
-          icon: Library,
+          icon: SubjectIcon,
           run: open,
           searchOnly: true,
           groupId: groupId.value,
@@ -262,7 +262,7 @@ export function useContentSearchItems(
           label: optionLabel(course),
           parent: name,
           kind: 'link',
-          icon: GraduationCap,
+          icon: CourseIcon,
           run: open,
           searchOnly: true,
           groupId: groupId.value,
@@ -291,7 +291,7 @@ export function useContentSearchItems(
       parent: t('announcements.title'),
       description: formatDate(announcement.createdAt),
       kind: 'link',
-      icon: Megaphone,
+      icon: AnnouncementIcon,
       run: () => showAnnouncementsOf(groupId.value),
       searchOnly: true,
       groupId: groupId.value,

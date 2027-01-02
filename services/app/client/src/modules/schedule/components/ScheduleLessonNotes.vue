@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Plus } from '@lucide/vue';
+import { PlusIcon } from '@/common/icons';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import NoteRow from '@/modules/notes/components/NoteRow.vue';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
@@ -76,7 +76,7 @@ function addNote() {
       <BaseButton
         v-if="canCreate && subjectId && !lesson.cancelled"
         variant="ghost"
-        :icon="Plus"
+        :icon="PlusIcon"
         @click="addNote"
       >
         {{ t('schedule.actions.add_note') }}

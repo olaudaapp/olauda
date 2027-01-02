@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
-import { ChevronRight } from '@lucide/vue';
+import { ChevronRightIcon } from '@/common/icons';
 
 defineProps<{
   heading: string;
@@ -29,7 +29,7 @@ defineProps<{
             {{ detail }}
           </span>
         </span>
-        <ChevronRight
+        <ChevronRightIcon
           v-if="to"
           :size="20"
           class="shrink-0 text-on-ghost-muted transition-hover group-hover:text-on-ghost group-active:text-on-ghost max-lg:mr-2.5"

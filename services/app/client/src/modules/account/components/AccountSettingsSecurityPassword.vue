@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
-import { KeyRound } from '@lucide/vue';
 import { useToast } from '@/common/composables/useToast';
+import { PasswordIcon } from '@/common/icons';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import { useSignInMethods } from '@/modules/account/composables/useSignInMethods';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
@@ -33,7 +33,7 @@ async function confirmRemovePassword() {
 <template>
   <BaseFormContent>
     <AccountSecurityStatus
-      :icon="KeyRound"
+      :icon="PasswordIcon"
       :label="t('account.password.title')"
       :value="t(`account.password.${hasPassword ? 'set' : 'not_set'}`)"
       :protected="hasPassword"

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Ban } from '@lucide/vue';
+import { BanIcon } from '@/common/icons';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -39,7 +39,7 @@ const isOnTab = computed(() => {
   <BaseEmptyState
     v-if="isLockedOut"
     :message="t('groups.banned.description')"
-    :icon="Ban"
+    :icon="BanIcon"
     class="flex-1"
   >
     {{ t('groups.banned.title') }}

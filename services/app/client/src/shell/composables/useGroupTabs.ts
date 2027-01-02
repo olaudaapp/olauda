@@ -1,8 +1,8 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Home, ListTodo, CalendarDays, NotebookText } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
+import { HomeIcon, NoteIcon, ScheduleIcon, TaskIcon } from '@/common/icons';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { reselectTab } from './useTabReselect';
 
@@ -30,7 +30,7 @@ export function useGroupTabs() {
     {
       id: 'group-home',
       label: t('home.title'),
-      icon: Home,
+      icon: HomeIcon,
       // Apple Music's Home drawing, which no system symbol has.
       symbols: ['house.tab.fill'],
       selectedSymbols: ['house.tab.fill'],
@@ -38,21 +38,21 @@ export function useGroupTabs() {
     {
       id: 'group-tasks',
       label: t('tasks.list.title'),
-      icon: ListTodo,
+      icon: TaskIcon,
       symbols: ['checklist'],
       selectedSymbols: ['checklist'],
     },
     {
       id: 'group-schedule',
       label: t('schedule.short_title'),
-      icon: CalendarDays,
+      icon: ScheduleIcon,
       symbols: ['calendar'],
       selectedSymbols: ['calendar'],
     },
     {
       id: 'group-notes',
       label: t('notes.library.title'),
-      icon: NotebookText,
+      icon: NoteIcon,
       // Book pages arrived with iOS 17.
       symbols: ['book.pages', 'book'],
       selectedSymbols: ['book.pages.fill', 'book.fill'],

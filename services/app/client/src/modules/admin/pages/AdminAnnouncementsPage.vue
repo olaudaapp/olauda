@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Pencil, Trash2 } from '@lucide/vue';
+import { DeleteIcon, EditIcon } from '@/common/icons';
 import AdminLoad from '@/modules/admin/components/AdminLoad.vue';
 import AdminPageControls from '@/modules/admin/components/AdminPageControls.vue';
 import AdminSystemAnnouncementFormModal from '@/modules/admin/components/AdminSystemAnnouncementFormModal.vue';
@@ -107,12 +107,12 @@ function openForm(announcement: AdminSystemAnnouncement | null) {
                 <BaseIconButton
                   v-if="announcement.status === 'scheduled'"
                   label="Edit"
-                  :icon="Pencil"
+                  :icon="EditIcon"
                   @click="openForm(announcement)"
                 />
                 <BaseIconButton
                   label="Delete"
-                  :icon="Trash2"
+                  :icon="DeleteIcon"
                   @click="remove(announcement)"
                 />
               </div>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Trash2 } from '@lucide/vue';
 import type { RadioOption } from '@/common/components/BaseRadioGroup.vue';
+import { DeleteIcon } from '@/common/icons';
 import type { ComponentRootRef } from '@/common/types';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { clamp } from '@/common/utils/clamp';
@@ -321,7 +321,7 @@ defineExpose({
       <BaseIconButton
         variant="danger"
         :label="t('common.actions.delete')"
-        :icon="Trash2"
+        :icon="DeleteIcon"
         @click="emit('remove', lessonId)"
       />
     </div>

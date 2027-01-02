@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { RouteLocationRaw } from 'vue-router';
-import { Clock } from '@lucide/vue';
+import { TimeIcon } from '@/common/icons';
 import ScheduleLessonItem from './ScheduleLessonItem.vue';
 import type { Lesson, LessonFreeTime } from '@/modules/schedule/types';
 import {
@@ -106,7 +106,7 @@ const periodLabel = (lesson: Lesson) => {
       v-if="time"
       class="flex items-center gap-1 px-2 max-xs:px-2.5 pt-1 type-caption font-medium tabular-nums"
     >
-      <Clock :size="12" aria-hidden="true" />
+      <TimeIcon :size="12" aria-hidden="true" />
       {{ time }}
     </span>
 

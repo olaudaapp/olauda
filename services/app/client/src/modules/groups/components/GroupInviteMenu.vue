@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Ellipsis, Link2, Trash2 } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { DeleteIcon, LinkIcon, MoreIcon } from '@/common/icons';
 
 defineProps<{
   title: string;
@@ -32,7 +32,7 @@ function remove() {
 <template>
   <div ref="triggerRef" class="shrink-0">
     <BaseButton
-      :icon="Ellipsis"
+      :icon="MoreIcon"
       :aria-label="t('common.actions.more')"
       :aria-expanded="isOpen"
       aria-haspopup="menu"
@@ -46,11 +46,20 @@ function remove() {
         :style="menuStyles"
         @close="close"
       >
-        <BaseMenuButton v-if="otherLinks" :icon="Link2" @click="showOtherLinks">
+        <BaseMenuButton
+          v-if="otherLinks"
+          :icon="LinkIcon"
+          @click="showOtherLinks"
+        >
           {{ t('groups.invites.active.title') }}
           <template #value>{{ otherLinks }}</template>
         </BaseMenuButton>
-        <BaseMenuButton v-if="deletable" :icon="Trash2" danger @click="remove">
+        <BaseMenuButton
+          v-if="deletable"
+          :icon="DeleteIcon"
+          danger
+          @click="remove"
+        >
           {{ t('groups.actions.delete_link') }}
         </BaseMenuButton>
       </BaseMenu>

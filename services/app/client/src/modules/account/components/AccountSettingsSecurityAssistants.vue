@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import { Blocks, ChevronRight, Plus } from '@lucide/vue';
+import { AssistantIcon, ChevronRightIcon, PlusIcon } from '@/common/icons';
 import AccountAssistantConnectModal from './AccountAssistantConnectModal.vue';
 import AccountAssistantIcon from './AccountAssistantIcon.vue';
 import AccountAssistantModal from './AccountAssistantModal.vue';
@@ -86,7 +86,7 @@ async function confirmDisconnect(agent: ConnectedAgentDto) {
         v-if="!isEmpty"
         :label="t('account.actions.connect_assistant')"
         variant="action"
-        :icon="Plus"
+        :icon="PlusIcon"
         :icon-classes="PLUS_ICON_CLASSES.md"
         @click="isConnecting = true"
       />
@@ -100,7 +100,7 @@ async function confirmDisconnect(agent: ConnectedAgentDto) {
 
     <BaseEmptyState
       v-else-if="isEmpty"
-      :icon="Blocks"
+      :icon="AssistantIcon"
       :primary-label="t('account.actions.connect_assistant')"
       :primary-action="() => (isConnecting = true)"
     >
@@ -119,7 +119,7 @@ async function confirmDisconnect(agent: ConnectedAgentDto) {
         <template #icon>
           <AccountAssistantIcon :agent="agent" :size="24" />
         </template>
-        <ChevronRight :size="20" class="shrink-0 text-on-ghost-muted" />
+        <ChevronRightIcon :size="20" class="shrink-0 text-on-ghost-muted" />
       </BaseList>
     </div>
 

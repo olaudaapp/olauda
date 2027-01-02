@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Equal, Trash2 } from '@lucide/vue';
 import {
   useDragReorder,
   REORDER_ITEM_ATTR,
 } from '@/common/composables/useDragReorder';
+import { DeleteIcon, GripIcon } from '@/common/icons';
 import type { ScheduleBreaks } from '@/modules/schedule/types';
 import {
   formatMinuteRange,
@@ -161,7 +161,7 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
               placement="top"
               size="sm"
               variant="danger"
-              :icon="Trash2"
+              :icon="DeleteIcon"
               @click="emit('remove', row.afterSlot)"
             />
           </BaseInlineReveal>
@@ -211,7 +211,7 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
               @keydown.up.prevent="stepBreak(index, -1, $event)"
               @keydown.down.prevent="stepBreak(index, 1, $event)"
             >
-              <Equal class="size-4.5" aria-hidden="true" />
+              <GripIcon class="size-4.5" aria-hidden="true" />
             </span>
           </BaseInlineReveal>
         </span>

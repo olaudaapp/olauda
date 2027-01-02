@@ -11,6 +11,8 @@
  *   android/.../drawable-anydpi-v26/ic_shortcut_<action>.xml
  *                                       the quick actions' icons (res/xml/shortcuts.xml),
  *                                       drawn as the app draws them
+ *   android/.../drawable/widget_action_<action>.xml
+ *                                       the same for the widget's buttons
  *   ios/.../Splash.imageset, android/.../drawable-<qualifiers>/splash.png
  *                                       the splash screens, light and dark
  *   public/apple-touch-icon.png, public/icon-*.png
@@ -94,6 +96,15 @@ const LUCIDE_SIZE = 24;
 const APP_ICON_SIZE = 20;
 /** The glyph on an adaptive shortcut icon's 108 dp canvas. */
 const SHORTCUT_GLYPH_DP = 40;
+
+/** The glyphs of the quick actions widget's round buttons (res/layout/widget_actions.xml). */
+const WIDGET_GLYPHS = {
+  task: { app: 'tasks' },
+  scan: { lucide: 'scan-text' },
+  note: { app: 'notes' },
+};
+const WIDGET_BUTTON_DP = 52;
+const WIDGET_GLYPH_DP = 26;
 
 const root = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const androidRes = root('android/app/src/main/res');
@@ -212,8 +223,8 @@ function lucidePathData([tag, attrs]) {
   throw new Error(`Lucide <${tag}> has no path form here`);
 }
 
-/** A glyph's paths in the mark's color, and the size of the square they are drawn on. */
-async function shortcutGlyph({ app, lucide }) {
+/** A glyph's paths in `color`, and the size of the square they are drawn on. */
+async function glyphOf({ app, lucide }, color = MARK, strokeWidth = 2) {
   if (app) {
     const paths = JSON.parse(
       await readFile(root('src/assets/appIcons.json'), 'utf8'),
@@ -223,7 +234,7 @@ async function shortcutGlyph({ app, lucide }) {
       paths: [
         `        <path
             android:pathData="${paths[app]}"
-            android:fillColor="${MARK}"
+            android:fillColor="${color}"
             android:fillType="evenOdd" />`,
       ],
     };
@@ -234,8 +245,8 @@ async function shortcutGlyph({ app, lucide }) {
     paths: nodes.map(
       (node) => `        <path
             android:pathData="${lucidePathData(node)}"
-            android:strokeColor="${MARK}"
-            android:strokeWidth="2"
+            android:strokeColor="${color}"
+            android:strokeWidth="${strokeWidth}"
             android:strokeLineCap="round"
             android:strokeLineJoin="round" />`,
     ),
@@ -270,7 +281,7 @@ ${body}
 
 async function writeShortcutIcons() {
   for (const [name, source] of Object.entries(SHORTCUT_GLYPHS)) {
-    const glyph = await shortcutGlyph(source);
+    const glyph = await glyphOf(source);
     await writeFile(
       `${androidRes}/drawable/ic_shortcut_${name}_glyph.xml`,
       vector(
@@ -288,6 +299,24 @@ async function writeShortcutIcons() {
     <foreground android:drawable="@drawable/ic_shortcut_${name}_glyph"/>
 </adaptive-icon>
 `,
+    );
+  }
+}
+
+async function writeWidgetActions() {
+  const radius = WIDGET_BUTTON_DP / 2;
+  const button = `    <path
+        android:pathData="M${radius},0a${radius},${radius} 0 1 0 0,${WIDGET_BUTTON_DP}a${radius},${radius} 0 1 0 0,-${WIDGET_BUTTON_DP}"
+        android:fillColor="@color/widget_action" />`;
+  for (const [name, source] of Object.entries(WIDGET_GLYPHS)) {
+    // As thin as the lines of the app's own icons beside it, on Lucide's grid.
+    const glyph = await glyphOf(source, '@color/widget_text', 1.8);
+    await writeFile(
+      `${androidRes}/drawable/widget_action_${name}.xml`,
+      vector(
+        WIDGET_BUTTON_DP,
+        `${button}\n${glyphGroup(glyph, WIDGET_BUTTON_DP, WIDGET_GLYPH_DP)}`,
+      ),
     );
   }
 }
@@ -378,6 +407,7 @@ async function main() {
   );
 
   await writeShortcutIcons();
+  await writeWidgetActions();
 
   const browser = await chromium.launch({
     channel: process.env.PLAYWRIGHT_CHANNEL,

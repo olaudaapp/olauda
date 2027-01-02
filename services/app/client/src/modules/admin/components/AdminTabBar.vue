@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, markRaw, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Ellipsis } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
 import { usePendingTab } from '@/common/composables/usePendingTab';
 import { useIsOnScreenKeyboardOpen } from '@/common/composables/useViewport';
+import { MoreIcon } from '@/common/icons';
 import { useAdminNav } from '@/modules/admin/composables/useAdminNav';
 import { ADMIN_PAGES, ADMIN_TAB_PAGES } from '@/modules/admin/utils/adminPages';
 import { plural } from '@/modules/admin/utils/format';
@@ -45,7 +45,7 @@ const items = computed<NavItem[]>(() => {
     {
       id: MORE,
       label: 'More',
-      icon: markRaw(Ellipsis),
+      icon: markRaw(MoreIcon),
       badge: badgeOf(entries.filter(({ id }) => !isTabPage(id))),
     },
   ];

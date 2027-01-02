@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useNow } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { CalendarDays, ListFilter } from '@lucide/vue';
+import { FilterIcon, ScheduleChangeIcon } from '@/common/icons';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroupScheduleChanges } from '@/modules/groups/composables/useGroupScheduleChanges';
@@ -154,7 +154,7 @@ function deleteEdited() {
     </BaseLoadError>
     <BaseEmptyState
       v-else-if="!changes.length"
-      :icon="CalendarDays"
+      :icon="ScheduleChangeIcon"
       :message="canManage ? t('schedule.changes.empty.description') : undefined"
       class="flex-1"
     >
@@ -177,7 +177,7 @@ function deleteEdited() {
           "
           :variant="filtered ? 'action' : 'ghost'"
           :surface="!filtered"
-          :icon="ListFilter"
+          :icon="FilterIcon"
           @click="showFilters = true"
         />
       </div>
@@ -212,7 +212,7 @@ function deleteEdited() {
             ? t('schedule.actions.show_past_changes')
             : t('tasks.actions.reset_filters')
         "
-        :icon="CalendarDays"
+        :icon="ScheduleChangeIcon"
         class="flex-1"
         :secondary-action="hasHiddenPast ? showPast : resetFilters"
       >

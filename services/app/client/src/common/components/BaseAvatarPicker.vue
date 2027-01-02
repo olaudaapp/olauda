@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { Pencil } from '@lucide/vue';
 import { useAvatarChange } from '@/common/composables/useAvatarChange';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { EditIcon } from '@/common/icons';
 
 const props = defineProps<{
   /** Its initial stands in for the picture; the placeholder for both. */
@@ -71,7 +71,7 @@ const shownKey = computed(() => pictureKey.value ?? props.name);
           class="flex p-2 rounded-full bg-action text-on-action transition-hover group-hover:bg-action-hover group-active:bg-action-hover"
         >
           <BaseSpinner v-if="busy" on="action" size="18" />
-          <Pencil v-else :size="18" />
+          <EditIcon v-else :size="18" />
         </span>
       </span>
     </button>

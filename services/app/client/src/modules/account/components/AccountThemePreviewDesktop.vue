@@ -2,7 +2,7 @@
 import { useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { CalendarDays, Home, ListTodo, NotebookText } from '@lucide/vue';
+import { HomeIcon, NoteIcon, ScheduleIcon, TaskIcon } from '@/common/icons';
 import { portraitOf } from '@/common/utils/portraits';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import type { ThemePreviewPalette } from '@/modules/account/utils/themePreviewPalettes';
@@ -16,7 +16,7 @@ const { user } = storeToRefs(useUserStore());
 
 const pictureClipId = useId();
 
-const TABS = [Home, ListTodo, CalendarDays, NotebookText];
+const TABS = [HomeIcon, TaskIcon, ScheduleIcon, NoteIcon];
 const SCHEDULE_TAB = 2;
 const TAB_SPACING = 16.5;
 const ICON_SIZE = 9.5;

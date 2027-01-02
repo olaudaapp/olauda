@@ -2,8 +2,8 @@
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useResizeObserver } from '@vueuse/core';
-import { CircleX, X } from '@lucide/vue';
 import type { Toast } from '@/common/composables/useToast';
+import { CloseIcon, FailureIcon } from '@/common/icons';
 import type { ToastHeights, ToastPlacement } from '@/common/utils/toastStack';
 
 /**
@@ -133,7 +133,7 @@ useResizeObserver(wholeMessage, measure);
           class="ml-1.5 my-1.5 shrink-0 flex items-center justify-center size-5"
         >
           <BaseSpinner v-if="toast.progress" size="20px" color="currentColor" />
-          <CircleX v-else class="text-danger" :size="20" />
+          <FailureIcon v-else class="text-danger" :size="20" />
         </span>
 
         <div
@@ -192,7 +192,7 @@ useResizeObserver(wholeMessage, measure);
         <BaseButton
           v-else
           size="sm"
-          :icon="toast.action ? undefined : X"
+          :icon="toast.action ? undefined : CloseIcon"
           :aria-label="toast.action ? undefined : t('common.actions.close')"
           @click="toast.action ? toast.action.run() : emit('dismiss')"
         >

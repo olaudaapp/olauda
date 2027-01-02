@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { CourseIcon } from '@/common/icons';
 import { usePersonalizedChoice } from '@/modules/courses/composables/usePersonalizedChoice';
 
 const props = defineProps<{
@@ -15,5 +16,6 @@ const { options, chosen } = usePersonalizedChoice(() => props.groupId);
     v-model="chosen"
     :options="options"
     :prefix="t('account.settings.personalization.label')"
+    :icon="CourseIcon"
   />
 </template>

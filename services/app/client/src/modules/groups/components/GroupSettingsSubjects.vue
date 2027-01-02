@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Library, Plus, Search } from '@lucide/vue';
+import { PlusIcon, SearchIcon, SubjectIcon } from '@/common/icons';
 import { rankByQuery } from '@/common/utils/searchRank';
 import { courseSelectionFor } from '@/modules/courses/types';
 import {
@@ -105,7 +105,7 @@ function openCreateModal() {
       v-else-if="subjects.length === 0"
       :primary-label="t('courses.subject.new')"
       class="flex-1"
-      :icon="Library"
+      :icon="SubjectIcon"
       :primary-action="canEditSubjects ? openCreateModal : undefined"
     >
       {{ t('courses.subject_list.empty') }}
@@ -123,7 +123,7 @@ function openCreateModal() {
           v-if="canEditSubjects"
           :label="t('courses.subject.new')"
           variant="action"
-          :icon="Plus"
+          :icon="PlusIcon"
           :icon-classes="PLUS_ICON_CLASSES.md"
           @click="openCreateModal"
         />
@@ -133,7 +133,7 @@ function openCreateModal() {
         v-if="filteredSubjects.length === 0"
         :message="t('common.search.empty.description')"
         class="flex-1"
-        :icon="Search"
+        :icon="SearchIcon"
       >
         <template #default>{{
           t('common.search.empty.title', {

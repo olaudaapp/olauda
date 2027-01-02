@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, h, ref, watch, type FunctionalComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Plus, RotateCcw } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
+import { PlusIcon, ResetIcon } from '@/common/icons';
 import type { ScheduleConfig } from '@/modules/schedule/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { breaksOn } from '@/modules/schedule/utils/breaks';
@@ -191,13 +191,13 @@ watch(
           </p>
           <BaseButton
             v-if="shownDay !== null && draftConfig.dayBreaks[shownDay]"
-            :icon="RotateCcw"
+            :icon="ResetIcon"
             @click="resetBreaksOn(shownDay)"
           >
             {{ t('schedule.actions.use_standard_breaks') }}
           </BaseButton>
           <BaseButton
-            :icon="Plus"
+            :icon="PlusIcon"
             :disabled="newBreakSlot === null"
             @click="addBreak"
           >

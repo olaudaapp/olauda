@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watchEffect } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
-import { Trash2, UserRoundPlus } from '@lucide/vue';
+import { DeleteIcon, InviteIcon } from '@/common/icons';
 import AdminActionsMenu, {
   type AdminAction,
 } from '@/modules/admin/components/AdminActionsMenu.vue';
@@ -47,8 +47,8 @@ const {
 const frame = useTemplateRef('frame');
 
 const actions: AdminAction[] = [
-  { label: 'Invite Someone', icon: UserRoundPlus, run: invite },
-  { label: 'Delete Group', icon: Trash2, danger: true, run: requestDelete },
+  { label: 'Invite Someone', icon: InviteIcon, run: invite },
+  { label: 'Delete Group', icon: DeleteIcon, danger: true, run: requestDelete },
 ];
 
 async function onConfirmDelete() {

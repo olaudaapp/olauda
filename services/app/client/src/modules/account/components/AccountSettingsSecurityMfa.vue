@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { AlertTriangle, LifeBuoy, ShieldCheck, ShieldOff } from '@lucide/vue';
+import {
+  RecoveryCodesIcon,
+  TwoFactorIcon,
+  TwoFactorOffIcon,
+  WarningIcon,
+} from '@/common/icons';
 import { useMfaSettings } from '@/modules/auth/composables/useMfaSettings';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import { useToast } from '@/common/composables/useToast';
@@ -74,7 +79,7 @@ async function deactivate() {
 
     <template v-else>
       <AccountSecurityStatus
-        :icon="mfaEnabled ? ShieldCheck : ShieldOff"
+        :icon="mfaEnabled ? TwoFactorIcon : TwoFactorOffIcon"
         :label="t('account.two_factor.title')"
         :value="t(`account.two_factor.${mfaEnabled ? 'on' : 'off'}`)"
         :protected="mfaEnabled"
@@ -100,7 +105,7 @@ async function deactivate() {
           :class="recoveryCodesLow ? 'text-danger' : 'text-on-ghost-muted'"
         >
           <component
-            :is="recoveryCodesLow ? AlertTriangle : LifeBuoy"
+            :is="recoveryCodesLow ? WarningIcon : RecoveryCodesIcon"
             :size="20"
             class="shrink-0"
           />

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { DeleteIcon, FilesIcon, InfoIcon, ReportIcon } from '@/common/icons';
 import type { MenuRef } from '@/common/types';
-import { Flag, Info, Upload, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
 
@@ -58,26 +58,34 @@ const contextMenuStyles = useMenuPosition(virtualElement, menuRef);
       :style="contextMenuStyles"
       @close="emit('cancel')"
     >
-      <BaseMenuButton v-if="canUpload" :icon="Upload" @click="emit('upload')">
+      <BaseMenuButton
+        v-if="canUpload"
+        :icon="FilesIcon"
+        @click="emit('upload')"
+      >
         {{ t('tasks.actions.add_files') }}
       </BaseMenuButton>
 
       <BaseMenuDivider v-if="canUpload" />
 
-      <BaseMenuButton :icon="Info" @click="emit('info')">
+      <BaseMenuButton :icon="InfoIcon" @click="emit('info')">
         {{ t('tasks.actions.info') }}
       </BaseMenuButton>
 
       <BaseMenuDivider v-if="canReport || canDelete" />
 
-      <BaseMenuButton v-if="canReport" :icon="Flag" @click="emit('report')">
+      <BaseMenuButton
+        v-if="canReport"
+        :icon="ReportIcon"
+        @click="emit('report')"
+      >
         {{ t('tasks.actions.report') }}
       </BaseMenuButton>
 
       <BaseMenuButton
         v-if="canDelete"
         danger
-        :icon="Trash2"
+        :icon="DeleteIcon"
         @click="emit('delete')"
       >
         {{ t('common.actions.delete') }}

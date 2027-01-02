@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { RotateCwSquare, ZoomIn, ZoomOut } from '@lucide/vue';
 import { useCropView } from '@/common/composables/useCropView';
+import { RotateIcon, ZoomInIcon, ZoomOutIcon } from '@/common/icons';
 import { cropPicture, type LoadedPicture } from '@/common/utils/cropPicture';
 import {
   cropFrame,
@@ -93,7 +93,11 @@ defineExpose({ crop });
     </div>
 
     <div class="mx-auto mt-4 flex max-w-84 items-center gap-3">
-      <ZoomOut :size="20" class="shrink-0 text-on-ghost-muted" aria-hidden />
+      <ZoomOutIcon
+        :size="20"
+        class="shrink-0 text-on-ghost-muted"
+        aria-hidden
+      />
       <BaseSlider
         v-model="sliderPosition"
         :step="0.005"
@@ -101,11 +105,11 @@ defineExpose({ crop });
         :aria-valuetext="zoomText"
         class="min-w-0 flex-1"
       />
-      <ZoomIn :size="20" class="shrink-0 text-on-ghost-muted" aria-hidden />
+      <ZoomInIcon :size="20" class="shrink-0 text-on-ghost-muted" aria-hidden />
       <BaseIconButton
         :label="t('common.actions.rotate')"
         placement="top"
-        :icon="RotateCwSquare"
+        :icon="RotateIcon"
         @click="turn"
       />
     </div>

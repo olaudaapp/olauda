@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronDownIcon, ChevronLeftIcon, SearchIcon } from '@/common/icons';
 import AppLogo from './AppLogo.vue';
 import {
   ref,
@@ -18,7 +19,6 @@ import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { ChevronLeft, ChevronDown, Search } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useTouchSearch } from '@/modules/search/composables/useTouchSearch';
@@ -205,7 +205,7 @@ defineExpose({ groupButton: groupButtonRef });
           v-if="overlay.back"
           variant="glass"
           :aria-label="t('common.actions.back')"
-          :icon="ChevronLeft"
+          :icon="ChevronLeftIcon"
           @click="overlay.back"
         />
         <span class="logo-text">{{ overlay.title }}</span>
@@ -242,7 +242,7 @@ defineExpose({ groupButton: groupButtonRef });
             {{ title ?? groupName }}
             <span v-if="title" class="sr-only">{{ groupName }}</span>
           </span>
-          <ChevronDown
+          <ChevronDownIcon
             :size="16"
             class="text-on-ghost-muted mr-2 shrink-0 transition-transform duration-200 ease-in-out"
             :class="{ 'rotate-180': groupMenuOpen }"
@@ -321,7 +321,7 @@ defineExpose({ groupButton: groupButtonRef });
         <BaseButton
           variant="ghost"
           :aria-label="t('search.title')"
-          :icon="Search"
+          :icon="SearchIcon"
           :class="{ 'opacity-0': handingOverSearch }"
           @click="searchModal.open()"
         />

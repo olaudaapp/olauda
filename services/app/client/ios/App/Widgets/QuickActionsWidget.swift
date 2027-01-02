@@ -90,13 +90,18 @@ struct QuickActions: View {
     private struct Action {
         let path: String
         let label: LocalizedStringKey
-        let symbol: String
+        /// The first one the system has is shown: book pages arrived with iOS 17.
+        let symbols: [String]
+
+        var image: Image {
+            Image(systemName: symbols.first { UIImage(systemName: $0) != nil } ?? symbols[0])
+        }
     }
 
     private static let all = [
-        Action(path: "new-task", label: "New Task", symbol: "checklist"),
-        Action(path: "scan-documents", label: "Scan", symbol: "doc.viewfinder"),
-        Action(path: "new-note", label: "New Note", symbol: "square.and.pencil")
+        Action(path: "new-task", label: "New Task", symbols: ["checklist"]),
+        Action(path: "scan-documents", label: "Scan", symbols: ["doc.viewfinder"]),
+        Action(path: "new-note", label: "New Note", symbols: ["book.pages", "book"])
     ]
 
     let groupId: String?
@@ -174,7 +179,7 @@ struct QuickActions: View {
         case .list:
             // Without the circles of the other sizes, the labels fit unshortened.
             HStack(spacing: 8) {
-                Image(systemName: action.symbol)
+                action.image
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(Color.primary)
                     .frame(width: 20)
@@ -188,7 +193,7 @@ struct QuickActions: View {
     }
 
     private func icon(_ action: Action, size: CGFloat) -> some View {
-        Image(systemName: action.symbol)
+        action.image
             .font(.system(size: size * 0.44, weight: .medium))
             .foregroundStyle(Color.primary)
             .frame(width: size, height: size)

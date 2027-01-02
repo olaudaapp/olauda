@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Search, X } from '@lucide/vue';
+import { CloseIcon, SearchIcon } from '@/common/icons';
 
 defineProps<{
   id: string;
@@ -42,7 +42,7 @@ defineExpose({
     v-bind="$attrs"
   >
     <span class="shrink-0 w-10 flex justify-center text-on-ghost-subtle">
-      <Search :size="20" aria-hidden="true" />
+      <SearchIcon :size="20" aria-hidden="true" />
     </span>
     <input
       :id="id"
@@ -61,7 +61,7 @@ defineExpose({
       v-if="query"
       class="shrink-0 mx-2"
       size="xs"
-      :icon="X"
+      :icon="CloseIcon"
       :aria-label="t('common.actions.clear')"
       @click="clearQuery"
     />

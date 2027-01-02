@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { DarkThemeIcon, LightThemeIcon, ThemeIcon } from '@/common/icons';
 import { usePreferences } from '@/modules/account/composables/usePreferences';
 import { isThemeMode } from '@/common/composables/useTheme';
-import { Sun, Moon, SunMoon } from '@lucide/vue';
 import type { MenuOption } from '@/common/types';
 import { useI18n } from 'vue-i18n';
 
@@ -12,17 +12,17 @@ const themeOptions = computed<MenuOption[]>(() => [
   {
     value: 'system',
     label: t('account.settings.theme.options.system'),
-    icon: SunMoon,
+    icon: ThemeIcon,
   },
   {
     value: 'dark',
     label: t('account.settings.theme.options.dark'),
-    icon: Moon,
+    icon: DarkThemeIcon,
   },
   {
     value: 'light',
     label: t('account.settings.theme.options.light'),
-    icon: Sun,
+    icon: LightThemeIcon,
   },
 ]);
 

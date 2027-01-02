@@ -2,12 +2,12 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
-  Home,
-  ListTodo,
-  CalendarDays,
-  NotebookText,
-  ChevronLeft,
-} from '@lucide/vue';
+  ChevronLeftIcon,
+  HomeIcon,
+  NoteIcon,
+  ScheduleIcon,
+  TaskIcon,
+} from '@/common/icons';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useBackButton } from '@/common/composables/useBackButton';
 import { useStepBack } from '@/common/composables/useStepBack';
@@ -24,28 +24,28 @@ const groupLinks = computed(() => {
       key: 'home',
       title: t('home.title'),
       description: t('home.description'),
-      icon: Home,
+      icon: HomeIcon,
       to: { name: 'group-home', params },
     },
     {
       key: 'tasks',
       title: t('tasks.list.title'),
       description: t('tasks.list.description'),
-      icon: ListTodo,
+      icon: TaskIcon,
       to: { name: 'group-tasks', params },
     },
     {
       key: 'schedule',
       title: t('schedule.title'),
       description: t('schedule.description'),
-      icon: CalendarDays,
+      icon: ScheduleIcon,
       to: { name: 'group-schedule', params },
     },
     {
       key: 'notes',
       title: t('notes.library.title'),
       description: t('notes.library.description'),
-      icon: NotebookText,
+      icon: NoteIcon,
       to: { name: 'group-notes', params },
     },
   ];
@@ -97,7 +97,7 @@ const goBack = useStepBack(() =>
       </nav>
 
       <div class="mt-4">
-        <BaseButton variant="ghost" :icon="ChevronLeft" @click="goBack">
+        <BaseButton variant="ghost" :icon="ChevronLeftIcon" @click="goBack">
           {{ t('common.actions.back') }}
         </BaseButton>
       </div>

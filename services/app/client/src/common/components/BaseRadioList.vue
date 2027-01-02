@@ -10,7 +10,7 @@ export interface DescribedOption<T extends string = string> {
 
 <script setup lang="ts" generic="T extends string">
 import { useId } from 'vue';
-import { Check } from '@lucide/vue';
+import { CheckIcon } from '@/common/icons';
 import { haptic } from '@/common/utils/haptics';
 
 /**
@@ -59,7 +59,7 @@ function select(value: T) {
         </span>
         <span class="type-secondary">{{ option.description }}</span>
       </span>
-      <Check
+      <CheckIcon
         :size="20"
         class="shrink-0 text-on-ghost opacity-0 transition-opacity duration-focus peer-checked:opacity-100"
         aria-hidden="true"

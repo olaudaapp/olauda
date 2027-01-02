@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useElementSize } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { Wifi, WifiOff } from '@lucide/vue';
+import { OfflineIcon, OnlineIcon } from '@/common/icons';
 import { useConnectionStatus } from '@/shell/composables/useConnectionStatus';
 
 const { t } = useI18n();
@@ -13,12 +13,12 @@ const isVisible = computed(() => status.value !== 'online');
 const appearance = computed(() =>
   status.value === 'offline'
     ? {
-        icon: WifiOff,
+        icon: OfflineIcon,
         label: t('shell.connection.offline'),
         colors: 'bg-surface border-ghost-border text-on-ghost',
       }
     : {
-        icon: Wifi,
+        icon: OnlineIcon,
         label: t('shell.connection.online'),
         colors: 'bg-success border-transparent text-on-success',
       },
