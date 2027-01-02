@@ -250,8 +250,7 @@ defineExpose({ groupButton: groupButtonRef });
         <BaseMenu
           :open="groupMenuOpen"
           :title="groupName"
-          class="top-full mt-1 left-0 max-w-80 origin-top-left"
-          :class="{ 'min-w-80!': activeGroup?.courseSetup === 'done' }"
+          class="top-full mt-1 left-0 max-w-80 has-[[data-menu-value]]:min-w-80! origin-top-left"
           @close="groupMenuOpen = false"
         >
           <template v-if="activeGroup">

@@ -9,6 +9,7 @@ import {
 } from '@/modules/courses/composables/useCourseSelection';
 import { useCourseSetup } from '@/modules/courses/composables/useCourseSetup';
 import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
+import { useHasCourses } from '@/modules/courses/composables/useHasCourses';
 import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -27,6 +28,7 @@ const { findGroup } = useGroups();
 const {
   courseSubjects,
   loading: loadingSubjects,
+  loaded: subjectsLoaded,
   loadFailed,
   retry: retrySubjects,
 } = useGroupSubjects(groupId);
@@ -82,8 +84,13 @@ const finishedRoute = computed<RouteLocationRaw>(() => {
     ? returnTo
     : { name: 'group-home', params: { groupId } };
 });
+const hasCourses = useHasCourses(groupId);
+// The group menu offers a member without courses nothing to filter, so
+// skipping stays their way to see all of them.
 const isEditingExisting = computed(
-  () => findGroup(groupId)?.courseSetup === 'done',
+  () =>
+    findGroup(groupId)?.courseSetup === 'done' &&
+    (hasCourses.value || !subjectsLoaded.value),
 );
 
 const isAbitur = computed(() => findGroup(groupId)?.groupType === 'abitur');

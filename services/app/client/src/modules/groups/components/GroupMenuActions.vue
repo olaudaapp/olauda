@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { LogOut, Megaphone, Settings, UserRoundPlus } from '@lucide/vue';
 import { useAnnouncementFeed } from '@/modules/announcements/composables/useAnnouncementFeed';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
+import { useHasCourses } from '@/modules/courses/composables/useHasCourses';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
 import {
   useGroups,
@@ -22,6 +23,7 @@ const { t } = useI18n();
 const { activeGroupId } = useGroups();
 const { groupAnnouncements } = useAnnouncementFeed();
 const announcementsModal = useAnnouncementListModal();
+const hasCourses = useHasCourses(() => props.group.id);
 const {
   pending,
   canInviteMembers,
@@ -72,10 +74,7 @@ function choose(action: () => void) {
     {{ t('groups.settings.title') }}
   </BaseMenuButton>
 
-  <GroupMenuPersonalization
-    v-if="group.courseSetup === 'done'"
-    :group-id="group.id"
-  />
+  <GroupMenuPersonalization v-if="hasCourses" :group-id="group.id" />
 
   <BaseMenuDivider />
 

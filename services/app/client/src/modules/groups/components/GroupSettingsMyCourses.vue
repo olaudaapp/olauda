@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { GraduationCap } from '@lucide/vue';
@@ -7,9 +7,9 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useCourseSelection } from '@/modules/courses/composables/useCourseSelection';
 import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
+import { useHasCourses } from '@/modules/courses/composables/useHasCourses';
 import { usePersonalizedChoice } from '@/modules/courses/composables/usePersonalizedChoice';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import { useGroups } from '@/modules/groups/composables/useGroups';
 import { toastError } from '@/api/toastError';
 
 const { t } = useI18n();
@@ -19,7 +19,6 @@ const { courseSubjects, loading, loadFailed, retry } =
   useGroupSubjects(groupId);
 const userStore = useUserStore();
 const confirmModal = useConfirmModal();
-const { findGroup } = useGroups();
 const {
   selections,
   resetSelections,
@@ -31,14 +30,10 @@ const {
 } = useCourseSelection(groupId);
 
 const saving = ref(false);
-const group = computed(() => findGroup(groupId));
+const hasCourses = useHasCourses(groupId);
 
 const { options: personalizedOptions, chosen: personalized } =
   usePersonalizedChoice(groupId);
-
-const hasSelectedCourses = computed(
-  () => group.value?.courseSetup === 'done' && selectedCourses.value.length > 0,
-);
 
 function showSavedCourses() {
   resetSelections(userStore.user?.courses ?? []);
@@ -109,7 +104,7 @@ async function confirmResetCourses() {
     </BaseEmptyState>
 
     <BaseEmptyState
-      v-else-if="!hasSelectedCourses"
+      v-else-if="!hasCourses"
       :message="t('courses.my_courses.empty.description')"
       :primary-label="t('courses.actions.set_up_courses')"
       class="flex-1"

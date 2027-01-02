@@ -24,6 +24,7 @@ import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccount
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useLogout } from '@/modules/auth/composables/useLogout';
+import { useHasCourses } from '@/modules/courses/composables/useHasCourses';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import type { GroupCreateAction } from '@/modules/groups/composables/useGroupCreateActions';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
@@ -46,15 +47,11 @@ export function useSearchActions(
 ): ComputedRef<SearchItem[]> {
   const { t } = useI18n();
   const router = useRouter();
-  const {
-    activeGroupId,
-    userGroups,
-    findGroup,
-    checkPermission,
-    canInAnyGroup,
-  } = useGroups();
+  const { activeGroupId, userGroups, checkPermission, canInAnyGroup } =
+    useGroups();
   const { withGroup, canStartAction } = useGroupAction();
   const { inviteMembers } = useGroupMenuActions();
+  const hasCourses = useHasCourses(activeGroupId);
   const performLogout = useLogout();
   const hasSidebar = useIsSidebarViewport();
   const userStore = useUserStore();
@@ -178,7 +175,7 @@ export function useSearchActions(
         kind: 'action',
         icon: Filter,
         opens: 'personalization',
-        available: !!groupId && findGroup(groupId)?.courseSetup === 'done',
+        available: hasCourses.value,
         searchOnly: true,
       },
       {
