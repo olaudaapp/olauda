@@ -38,6 +38,14 @@
     ]
   },
   {
+    "id": "private",
+    "title": "Aufgabe für dich behalten",
+    "blocks": [
+      "Schalte beim Hinzufügen **Nur für mich sichtbar** ein. Dann sieht niemand sonst in der Gruppe die Aufgabe, auch keine Moderatoren. In deiner Liste steht statt der Zahl ein Schloss.",
+      "Willst du sie später teilen, wähle **Bearbeiten** und schalte die Einstellung aus. Einschalten kannst du sie auch bei einer Aufgabe, die die Gruppe schon sieht, solange niemand sonst etwas hinzugefügt hat."
+    ]
+  },
+  {
     "id": "share",
     "title": "Aufgabe teilen oder melden",
     "blocks": [

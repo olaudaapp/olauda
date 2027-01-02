@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "Abhaken",
-            "text": "Wähle den Kreis neben einer Aufgabe, wenn du fertig bist. Darunter steht, wie viele in der Gruppe sie erledigt haben."
+            "text": "Wähle den Kreis neben einer Aufgabe, wenn du fertig bist. Darunter steht, wie viele in der Gruppe sie erledigt haben, oder ein Schloss, wenn [nur du die Aufgabe siehst](tasks#private)."
           },
           {
             "term": "Anheften",

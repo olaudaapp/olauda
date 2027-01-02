@@ -83,6 +83,9 @@ pub struct CreateTaskArgs {
     /// How long an exam lasts, in steps of 5.
     #[schema(minimum = 5, maximum = 480)]
     pub length_minutes: Option<i16>,
+    /// Only the user sees the task, nobody else in the group.
+    #[serde(default)]
+    pub private: bool,
     #[serde(default)]
     pub allow_duplicate: bool,
     #[serde(default)]
@@ -215,6 +218,8 @@ pub(super) struct AgentTask {
     pub pinned: bool,
     /// The user moved it into their archive themselves.
     pub archived_by_user: bool,
+    /// Only the user sees it, nobody else in the group.
+    pub private: bool,
     /// A moderator's addition to the task.
     pub remark: String,
     pub created_by: Option<String>,
@@ -276,6 +281,7 @@ impl TaskMarks {
             completed: self.completed.contains(&item.id),
             pinned: self.pinned.contains(&item.id),
             archived_by_user: self.archived.contains(&item.id),
+            private: item.private,
             id: item.id,
             category: item.category,
             r#type: item.r#type,
@@ -410,6 +416,7 @@ impl Tools<'_> {
             due_time: args.due_time.map(DueTimeDto::try_from).transpose()?,
             individual_dates: args.individual_dates,
             length_mins: args.length_minutes,
+            private: args.private,
             confirm_duplicate: args.allow_duplicate,
             confirm_exam_conflict: args.allow_exam_conflict,
         };
@@ -441,6 +448,10 @@ impl Tools<'_> {
             due_time,
             individual_dates: args.individual_dates,
             length_mins: args.length_minutes,
+            // Who sees a task is for the user to change, in the app.
+            private: None,
+            confirm_duplicate: false,
+            confirm_exam_conflict: false,
             // An assistant names only the fields it changes.
             revision: None,
         };
@@ -566,6 +577,7 @@ pub(super) mod tests {
             completed: false,
             pinned: false,
             archived_by_user: false,
+            private: false,
             remark: String::new(),
             created_by: None,
         }

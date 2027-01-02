@@ -46,6 +46,24 @@ export function useTaskPermissions(groupId: MaybeRefOrGetter<string>) {
     file: Pick<Attachment, 'createdBy'>,
   ) => mayChangeOwn(item) || mayChangeOwn(file) || can('delete_other_content');
 
+  const isOnlyTheirs = ({
+    attachments,
+    editorNote,
+    editors,
+  }: Pick<Task, 'attachments' | 'editorNote' | 'editors'>) =>
+    !editorNote &&
+    attachments.every(isOwn) &&
+    editors.every(({ id }) => id === user.value?.id);
+
+  /**
+   * Whether the member may share their private task with the group, or take one
+   * back from it. The latter only while nobody else has added to it, so that a
+   * switch forgotten in the form can be set right, but nobody's file is hidden
+   * from them.
+   */
+  const canChangePrivacy = (item: Task) =>
+    mayChangeOwn(item) && (item.private ? canCreate.value : isOnlyTheirs(item));
+
   return {
     canCreate,
     canAttachFiles,
@@ -53,6 +71,7 @@ export function useTaskPermissions(groupId: MaybeRefOrGetter<string>) {
     canEdit,
     canDelete,
     canDeleteFile,
+    canChangePrivacy,
   };
 }
 

@@ -12,10 +12,12 @@ const props = defineProps<{
   /** Stays while the dialog closes. */
   existing: ExistingTasks | null;
   timeZone: string;
+  /** Otherwise it is a private one about to be shared with the group. */
+  isNew: boolean;
   loading: boolean;
 }>();
 
-const emit = defineEmits<{ view: []; createAnyway: []; cancel: [] }>();
+const emit = defineEmits<{ view: []; addAnyway: []; cancel: [] }>();
 
 const i18n = useI18n();
 const { t, locale } = i18n;
@@ -61,11 +63,13 @@ const message = computed(() => {
         : t('tasks.confirm_duplicate.title')
     "
     :submit-text="t('tasks.actions.view_existing')"
-    :cancel-text="t('tasks.actions.create_anyway')"
+    :cancel-text="
+      isNew ? t('tasks.actions.create_anyway') : t('tasks.actions.save_anyway')
+    "
     :open="open"
     sheet
     :submit="() => emit('view')"
-    :cancel="() => emit('createAnyway')"
+    :cancel="() => emit('addAnyway')"
     :loading="loading"
     @cancel="emit('cancel')"
   >

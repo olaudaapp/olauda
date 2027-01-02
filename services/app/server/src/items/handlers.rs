@@ -96,7 +96,7 @@ pub async fn get_item_by_id(
 /// subject and day (same type for assignments; any exam for exams), unless
 /// `confirmDuplicate` is set. A written exam is refused with `EXAM_CONFLICT`
 /// if it could give the same students more of them on that day than the group
-/// allows, unless `confirmExamConflict` is set.
+/// allows, unless `confirmExamConflict` is set. Neither stops a private task.
 #[utoipa::path(
     post,
     path = "/items",
@@ -118,6 +118,8 @@ pub async fn create_item(
     Ok((StatusCode::CREATED, Json(CreatedDto { id })))
 }
 
+/// Sharing a private task is refused like creating one, unless the same fields
+/// confirm it.
 #[utoipa::path(
     patch,
     path = "/items/{id}",

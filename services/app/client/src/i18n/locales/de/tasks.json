@@ -24,6 +24,7 @@
     "practical_exam": "Praktische Prüfung"
   },
   "pinned": "Angeheftet",
+  "private": "Nur für dich sichtbar",
   "completions": {
     "count": "Von {count} Person erledigt | Von {count} Personen erledigt",
     "count_with_you": "Von dir und noch {count} Person erledigt | Von dir und noch {count} Personen erledigt"
@@ -67,6 +68,7 @@
     "in_class": "Im Unterricht",
     "length": "Dauer",
     "description": "Beschreibung",
+    "private": "Nur für mich sichtbar",
     "files": "Dateien",
     "completed": "Erledigt: {title}"
   },
@@ -187,7 +189,7 @@
     "sections": [
       {
         "title": "Aufgaben",
-        "description": "Alle in deiner Gruppe können Aufträge und Prüfungen hinzufügen, sofern die Berechtigungen der Gruppe nichts anderes festlegen. Alle Mitglieder sehen jede Aufgabe, so behaltet ihr gemeinsam den Überblick."
+        "description": "Alle in deiner Gruppe können Aufträge und Prüfungen hinzufügen, sofern die Berechtigungen der Gruppe nichts anderes festlegen. Alle Mitglieder sehen sie, so behaltet ihr gemeinsam den Überblick. Eine Aufgabe, für die <strong>Nur für mich sichtbar</strong> eingeschaltet ist, siehst nur du. Sie hat ein Schloss."
       },
       {
         "title": "Aufgaben hinzufügen",
@@ -235,6 +237,7 @@
     "show_dalton": "Daltonaufgaben anzeigen",
     "view_existing": "Vorhandene anzeigen",
     "create_anyway": "Trotzdem erstellen",
+    "save_anyway": "Trotzdem speichern",
     "revert_rotation": "Zurückdrehen",
     "show_solution": "Lösung anzeigen"
   },

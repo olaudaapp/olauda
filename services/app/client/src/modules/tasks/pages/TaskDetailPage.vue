@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Ellipsis, Paperclip, Share } from '@lucide/vue';
+import { Ellipsis, Lock, Paperclip, Share } from '@lucide/vue';
 
 import { useTasks } from '@/modules/tasks/composables/useTasks';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -163,6 +163,7 @@ onMounted(() => {
           />
 
           <BaseIconButton
+            v-if="!item.private"
             :label="t('tasks.actions.share')"
             variant="glass"
             :icon="Share"
@@ -184,8 +185,9 @@ onMounted(() => {
             :anchor="menuPosition"
             :is-pinned="isPinned(item.id)"
             :is-in-archive="isInArchive(item)"
+            :is-private="item.private"
             :can-attach-files="canAttachFiles"
-            :can-add-note="canManageNotes && !item.editorNote"
+            :can-add-note="canManageNotes && !item.editorNote && !item.private"
             :can-stop-sharing="canStopSharing(item)"
             :can-delete="canDelete(item)"
             @action="onDetailMenuAction"
@@ -215,7 +217,17 @@ onMounted(() => {
             show-category
             exact-date
           />
+          <!-- The icon is narrower than its box, so it is pulled to the edge the
+               text above starts at. -->
+          <p
+            v-if="item.private"
+            class="mt-1 flex items-center gap-1.5 text-on-ghost-muted"
+          >
+            <Lock :size="16" class="-mx-0.5 shrink-0" aria-hidden="true" />
+            {{ t('tasks.private') }}
+          </p>
           <TaskCompletions
+            v-else
             class="mt-1"
             :others="completedByOthers(item.id)"
             :is-checked="isChecked(item.id)"

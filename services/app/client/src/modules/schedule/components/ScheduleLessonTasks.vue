@@ -100,10 +100,13 @@ const {
 
 /**
  * What is open about the homework due in the lesson. Homework among the tasks
- * settles it, while any other task says nothing about it.
+ * settles it, while any other task says nothing about it. The member's private
+ * one doesn't either, as the others know nothing of it.
  */
 const openHomework = computed(() => {
-  if (lessonTasks.value.some(isHomework)) return null;
+  if (lessonTasks.value.some((task) => isHomework(task) && !task.private)) {
+    return null;
+  }
   if (homework.value === 'missing') return 'missing';
   return isAsked.value ? 'asked' : null;
 });

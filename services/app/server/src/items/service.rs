@@ -8,9 +8,10 @@ use super::{
     },
     duplicates::{self, NewTask},
     exam_conflicts,
+    privacy::{self, PrivacyChange},
     solution::{self, SolutionLength, SolutionTarget},
     solvable::SolvabilityChecks,
-    subject::resolve_subject,
+    subject::{ResolvedSubject, resolve_subject},
     timing::{DueTimeDto, IndividualDatesDto, allows_individual_dates, validate_timing},
 };
 use crate::{
@@ -22,7 +23,7 @@ use crate::{
     error::{AppError, AppResult},
     identity::content_actor::ContentActor,
     realtime::{
-        event::{AdminTopic, GroupTopic, Notice, publish},
+        event::{AdminTopic, Notice, publish},
         feed::ndjson_response,
     },
     state::AppState,
@@ -79,6 +80,7 @@ struct ItemRow {
     editor_note: String,
     solvable: bool,
     solution: Option<String>,
+    private: bool,
     revision: i32,
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
@@ -130,6 +132,7 @@ impl ItemRow {
             editor_note: self.editor_note,
             can_generate_solution,
             solution,
+            private: self.private,
             revision: self.revision,
             created_at: self.created_at,
             updated_at: self.updated_at,
@@ -190,6 +193,23 @@ pub async fn delete_item_row(conn: &mut PgConnection, id: Uuid) -> AppResult<Opt
     }))
 }
 
+/// The written exams that leave no room for another on its day, unless the
+/// member knows of them.
+async fn exams_in_the_way(
+    conn: &mut PgConnection,
+    tenant_id: Uuid,
+    subject: &ResolvedSubject,
+    due_date: DateTime<Utc>,
+    confirmed: bool,
+) -> AppResult<Vec<Uuid>> {
+    // Confirmed ones wait as well, for the next check to count them.
+    exam_conflicts::lock_exams(conn, tenant_id).await?;
+    if confirmed {
+        return Ok(Vec::new());
+    }
+    exam_conflicts::find_conflicts(conn, tenant_id, subject, due_date).await
+}
+
 pub struct ItemsService {
     db: PgPool,
     cloudinary: Cloudinary,
@@ -241,6 +261,7 @@ impl ItemsService {
                           WHERE sol.item_id = i.id
                             AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')
                       ) AS "solution?",
+                      i.visible_to IS NOT NULL AS "private!",
                       i.revision, i.created_at, i.updated_at,
                       u.name AS "creator_name?", u.email as "creator_email?: String",
                       m.takes_course as "takes_course!",
@@ -398,6 +419,7 @@ impl ItemsService {
                           WHERE sol.item_id = i.id
                             AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')
                       ) AS "solution?",
+                      i.visible_to IS NOT NULL AS "private!",
                       i.revision, i.created_at, i.updated_at,
                       u.name AS "creator_name?", u.email as "creator_email?: String",
                       (
@@ -525,7 +547,7 @@ impl ItemsService {
 
         let subject = resolve_subject(&self.db, tenant_id, &dto.subject).await?;
 
-        if !dto.confirm_duplicate {
+        if !dto.private && !dto.confirm_duplicate {
             let task = NewTask {
                 category: dto.category,
                 item_type: dto.r#type,
@@ -534,35 +556,17 @@ impl ItemsService {
                 description: &description,
                 due_date,
             };
-            let gemini = actor.ai_processing_allowed.then_some(&self.gemini);
-            if let Some(duplicate_id) =
-                duplicates::find_duplicate(&self.db, gemini, tenant_id, &task).await?
-            {
-                let duplicate = self
-                    .get_item_by_id(tenant_id, actor.user_id, duplicate_id, false)
-                    .await?;
-                return Err(AppError::DuplicateItem(Box::new(duplicate)));
-            }
+            self.ensure_no_duplicate(tenant_id, actor, &task).await?;
         }
 
         let mut tx = self.db.begin().await?;
 
-        if dto.r#type == Some(ItemType::WrittenExam) {
-            // Confirmed ones wait as well, for the next check to count them.
-            exam_conflicts::lock_exams(&mut tx, tenant_id).await?;
-        }
-        if dto.r#type == Some(ItemType::WrittenExam) && !dto.confirm_exam_conflict {
-            let exams =
-                exam_conflicts::find_conflicts(&mut tx, tenant_id, &subject, due_date).await?;
+        if !dto.private && dto.r#type == Some(ItemType::WrittenExam) {
+            let confirmed = dto.confirm_exam_conflict;
+            let exams = exams_in_the_way(&mut tx, tenant_id, &subject, due_date, confirmed).await?;
             if !exams.is_empty() {
                 tx.rollback().await?;
-                let conflicts = try_join_all(
-                    exams
-                        .into_iter()
-                        .map(|id| self.get_item_by_id(tenant_id, actor.user_id, id, false)),
-                )
-                .await?;
-                return Err(AppError::ExamConflict(conflicts));
+                return Err(self.exam_conflict(tenant_id, exams, actor.user_id).await?);
             }
         }
 
@@ -570,14 +574,15 @@ impl ItemsService {
         let (due_latest_date, individual_in_lessons) =
             IndividualDatesDto::columns_of(dto.individual_dates);
 
+        let visible_to = dto.private.then_some(actor.user_id);
         let row = sqlx::query!(
             r#"INSERT INTO items (
                    category, type, title, subject_id, course_id, custom_subject,
                    description, due_date, due_time_kind, due_slot, due_time_mins,
                    due_latest_date, individual_in_lessons, length_mins,
-                   created_by, tenant_id
+                   created_by, tenant_id, visible_to
                )
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
                RETURNING id"#,
             dto.category.as_str(),
             dto.r#type.map(ItemType::as_str),
@@ -594,7 +599,8 @@ impl ItemsService {
             individual_in_lessons,
             dto.length_mins,
             actor.user_id,
-            tenant_id
+            tenant_id,
+            visible_to
         )
         .fetch_one(&mut *tx)
         .await?;
@@ -612,7 +618,7 @@ impl ItemsService {
         publish(
             &mut *tx,
             [
-                Notice::group(tenant_id, GroupTopic::Tasks),
+                Notice::task(tenant_id, visible_to),
                 Notice::admin(AdminTopic::Groups),
             ],
         )
@@ -626,6 +632,39 @@ impl ItemsService {
         }
 
         Ok(row.id)
+    }
+
+    /// Refuses a task the group has already, naming that one.
+    async fn ensure_no_duplicate(
+        &self,
+        tenant_id: Uuid,
+        actor: ContentActor,
+        task: &NewTask<'_>,
+    ) -> AppResult<()> {
+        let gemini = actor.ai_processing_allowed.then_some(&self.gemini);
+        let Some(id) = duplicates::find_duplicate(&self.db, gemini, tenant_id, task).await? else {
+            return Ok(());
+        };
+        let duplicate = self
+            .get_item_by_id(tenant_id, actor.user_id, id, false)
+            .await?;
+        Err(AppError::DuplicateItem(Box::new(duplicate)))
+    }
+
+    /// Names the written exams that leave no room for another on their day.
+    async fn exam_conflict(
+        &self,
+        tenant_id: Uuid,
+        exams: Vec<Uuid>,
+        user_id: Uuid,
+    ) -> AppResult<AppError> {
+        let conflicts = try_join_all(
+            exams
+                .into_iter()
+                .map(|id| self.get_item_by_id(tenant_id, user_id, id, false)),
+        )
+        .await?;
+        Ok(AppError::ExamConflict(conflicts))
     }
 
     pub async fn update_item(
@@ -645,10 +684,40 @@ impl ItemsService {
             .as_deref()
             .map(parse_description)
             .transpose()?;
-        let subject = match &dto.subject {
+
+        // Sharing a private task adds it to the group, so what stands in the way
+        // of a new one is looked for first.
+        let shared = match dto.private {
+            Some(false) => Some(
+                self.get_item_by_id(tenant_id, actor.user_id, id, false)
+                    .await?,
+            )
+            .filter(|task| task.private),
+            _ => None,
+        };
+        if shared.is_some() && !actor.can_create_tasks {
+            return Err(AppError::forbidden("Not allowed to add tasks."));
+        }
+        let current_subject = shared.as_ref().map(ItemDto::subject);
+        let subject = match dto.subject.as_ref().or(current_subject.as_ref()) {
             Some(subject) => Some(resolve_subject(&self.db, tenant_id, subject).await?),
             None => None,
         };
+        if let (Some(task), Some(subject)) = (&shared, &subject)
+            && !dto.confirm_duplicate
+        {
+            let task = NewTask {
+                category: task.category,
+                item_type: dto.r#type.unwrap_or(task.r#type),
+                title: title
+                    .as_ref()
+                    .map_or(task.title.as_str(), DisplayName::as_str),
+                subject,
+                description: description.as_deref().unwrap_or(&task.description),
+                due_date: dto.due_date.unwrap_or(task.due_date),
+            };
+            self.ensure_no_duplicate(tenant_id, actor, &task).await?;
+        }
 
         let mut tx = self.db.begin().await?;
 
@@ -681,6 +750,19 @@ impl ItemsService {
         {
             tx.rollback().await?;
             return Err(self.edit_conflict(tenant_id, id, actor.user_id).await?);
+        }
+        let privacy = PrivacyChange::of(dto.private, item.visible_to);
+        match privacy {
+            PrivacyChange::None => {}
+            PrivacyChange::Hidden => {
+                privacy::ensure_only_theirs(&mut tx, id, actor.user_id).await?;
+            }
+            PrivacyChange::Shared if shared.is_some() => {}
+            // Hidden only since it was read above, so nothing was looked for yet.
+            PrivacyChange::Shared => {
+                tx.rollback().await?;
+                return Err(self.edit_conflict(tenant_id, id, actor.user_id).await?);
+            }
         }
 
         if let Some(Some(item_type)) = dto.r#type {
@@ -718,12 +800,30 @@ impl ItemsService {
             next_length_mins,
         )?;
 
+        if let (PrivacyChange::Shared, Some(ItemType::WrittenExam), Some(task), Some(subject)) =
+            (privacy, next_type, &shared, &subject)
+        {
+            let due_date = dto.due_date.unwrap_or(task.due_date);
+            let confirmed = dto.confirm_exam_conflict;
+            let exams = exams_in_the_way(&mut tx, tenant_id, subject, due_date, confirmed).await?;
+            if !exams.is_empty() {
+                tx.rollback().await?;
+                return Err(self.exam_conflict(tenant_id, exams, actor.user_id).await?);
+            }
+        }
+
         let (due_time_kind, due_slot, due_time_mins) = DueTimeDto::columns_of(next_due_time);
         let (due_latest_date, individual_in_lessons) =
             IndividualDatesDto::columns_of(next_individual_dates);
+        let visible_to = match privacy {
+            PrivacyChange::None => item.visible_to,
+            PrivacyChange::Shared => None,
+            PrivacyChange::Hidden => Some(actor.user_id),
+        };
 
         // Fields left out keep their value; a subject replaces all three of
-        // its columns, since a custom subject clears the group's and back.
+        // its columns, since a custom subject clears the group's and back. For
+        // the group, a task is as old as its being shared.
         let asks_something_else = sqlx::query_scalar!(
             r#"UPDATE items
                SET title = COALESCE($2, title),
@@ -739,6 +839,8 @@ impl ItemsService {
                    due_latest_date = $14,
                    individual_in_lessons = $15,
                    length_mins = $16,
+                   visible_to = $17,
+                   created_at = CASE WHEN $18 THEN now() ELSE created_at END,
                    revision = revision + 1,
                    updated_at = now()
                WHERE id = $1
@@ -765,6 +867,8 @@ impl ItemsService {
             due_latest_date,
             individual_in_lessons,
             next_length_mins,
+            visible_to,
+            privacy == PrivacyChange::Shared,
         )
         .fetch_one(&mut *tx)
         .await?;
@@ -772,19 +876,26 @@ impl ItemsService {
             solution::discard(&mut tx, &[id]).await?;
         }
 
-        sqlx::query!(
-            r#"INSERT INTO item_editors (item_id, user_id, edited_at)
-               VALUES ($1, $2, now())
-               ON CONFLICT (item_id, user_id) DO UPDATE SET edited_at = now()"#,
-            id,
-            actor.user_id,
-        )
-        .execute(&mut *tx)
-        .await?;
+        if privacy == PrivacyChange::Shared {
+            // Nor did the group see it being edited.
+            sqlx::query!(r#"DELETE FROM item_editors WHERE item_id = $1"#, id)
+                .execute(&mut *tx)
+                .await?;
+        } else {
+            sqlx::query!(
+                r#"INSERT INTO item_editors (item_id, user_id, edited_at)
+                   VALUES ($1, $2, now())
+                   ON CONFLICT (item_id, user_id) DO UPDATE SET edited_at = now()"#,
+                id,
+                actor.user_id,
+            )
+            .execute(&mut *tx)
+            .await?;
+        }
 
         record_activity(&mut *tx, actor.user_id, "item:update", json!({ "id": id })).await?;
 
-        publish(&mut *tx, [Notice::task(tenant_id, item.visible_to)]).await?;
+        publish(&mut *tx, privacy.notices(tenant_id, visible_to)).await?;
         tx.commit().await?;
 
         if item.category == ItemCategory::Assignment && actor.ai_processing_allowed {

@@ -24,6 +24,8 @@ const props = defineProps<{
   anchor: MenuAnchor | null;
   isPinned: boolean;
   isInArchive: boolean;
+  /** Nobody else sees it, so there is nobody to share it with or report it to. */
+  isPrivate: boolean;
   // Content edits are offered only on the task's own page, never on a card.
   canAttachFiles?: boolean;
   canAddNote?: boolean;
@@ -93,7 +95,7 @@ function select(action: TaskMenuAction) {
 
       <BaseMenuDivider />
 
-      <BaseMenuButton :icon="Share" @click="select('share')">
+      <BaseMenuButton v-if="!isPrivate" :icon="Share" @click="select('share')">
         {{ t('tasks.actions.share') }}
       </BaseMenuButton>
 
@@ -109,9 +111,9 @@ function select(action: TaskMenuAction) {
         {{ t('tasks.actions.info') }}
       </BaseMenuButton>
 
-      <BaseMenuDivider />
+      <BaseMenuDivider v-if="!isPrivate || canDelete" />
 
-      <BaseMenuButton :icon="Flag" @click="select('report')">
+      <BaseMenuButton v-if="!isPrivate" :icon="Flag" @click="select('report')">
         {{ t('tasks.actions.report') }}
       </BaseMenuButton>
 

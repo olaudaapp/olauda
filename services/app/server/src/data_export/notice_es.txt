@@ -95,6 +95,7 @@ adjuntos.
 
 - Los miembros de tus grupos ven el contenido que publicas ahí, tu rol, tu
   nombre y tu foto de perfil, pero no tu dirección de correo electrónico.
+  Tampoco ven las tareas que haces visibles solo para ti.
 - Quien reciba el enlace de una tarea o un apunte que compartió un miembro
   puede leerlo, pero no ve sus archivos ni quién lo agregó.
 - Hetzner Online GmbH (Alemania) opera nuestros servidores y bases de datos por
@@ -166,6 +167,7 @@ Comisión Europea (art. 46(2)(c) del RGPD).
 
 Si eliminas tu cuenta, las tareas, apuntes y anuncios que creaste en grupos
 siguen disponibles para el grupo, pero dejan de estar vinculados a tu cuenta.
+Las tareas que solo tú ves se eliminan.
 
 
 6. Origen de los datos

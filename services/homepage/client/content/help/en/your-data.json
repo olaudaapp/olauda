@@ -3,7 +3,7 @@
     "id": "visible",
     "title": "What others see",
     "blocks": [
-      "Members of your groups see your name, your profile picture, your role, and what you add. They never see your email address. If someone shares a task or note, people outside the group can read it too, but not see who added it. You start with a random name. To change it or add a picture, open **Account Settings** and select **Edit** next to your name, or the picture, at the top."
+      "Members of your groups see your name, your profile picture, your role, and what you add, except [tasks only you can see](tasks#private). They never see your email address. If someone shares a task or note, people outside the group can read it too, but not see who added it. You start with a random name. To change it or add a picture, open **Account Settings** and select **Edit** next to your name, or the picture, at the top."
     ]
   },
   {
@@ -24,7 +24,7 @@
           "Confirm it’s you."
         ]
       },
-      "Your account and your settings are permanently deleted. Tasks, notes, and announcements you created stay in their groups without your name. Delete them first if you want them gone."
+      "Your account and your settings are permanently deleted. Tasks, notes, and announcements you created stay in their groups without your name. Delete them first if you want them gone. Tasks only you can see are deleted."
     ]
   },
   {

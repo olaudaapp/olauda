@@ -147,6 +147,13 @@ describe('recapOf', () => {
     expect(placesOf([MONDAY], { tasks })).toEqual([[MONDAY, {}, []]]);
   });
 
+  it('leaves out what the member noted for themself', () => {
+    const tasks = [task('own', { private: true }), task('homework')];
+    expect(placesOf([MONDAY], { tasks })).toEqual([
+      [MONDAY, { 1: ['homework'] }, []],
+    ]);
+  });
+
   it('has what was due in a missed lesson', () => {
     const tasks = [
       task('exam', {

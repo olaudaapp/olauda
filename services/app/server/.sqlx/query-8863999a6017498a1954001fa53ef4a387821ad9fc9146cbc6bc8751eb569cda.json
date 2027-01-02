@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO item_editors (item_id, user_id, edited_at)\n                   VALUES ($1, $2, now())\n                   ON CONFLICT (item_id, user_id) DO UPDATE SET edited_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8863999a6017498a1954001fa53ef4a387821ad9fc9146cbc6bc8751eb569cda"
+}

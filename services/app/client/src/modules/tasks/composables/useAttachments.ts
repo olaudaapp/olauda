@@ -8,6 +8,8 @@ import { useReportDialog, type Report } from './useReportDialog';
 export interface AttachmentHolder {
   id: string;
   attachments: Attachment[];
+  /** Nobody else sees it, as only a task can be. */
+  private?: boolean;
 }
 
 interface AttachmentsOptions<T> {

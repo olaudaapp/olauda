@@ -19,7 +19,7 @@
           "title": "Alcance",
           "paragraphs": [
             "Esta política cubre olauda.com, la aplicación de app.olauda.com y las aplicaciones para iOS y Android. Explica qué datos personales se tratan, para qué se necesitan, cuánto tiempo se conservan y qué derechos tienes.",
-            "Última actualización del 31 de diciembre de 2026"
+            "Última actualización del 2 de enero de 2027"
           ]
         },
         {
@@ -81,7 +81,7 @@
           "title": "Grupos y contenido",
           "paragraphs": [
             "Se tratan las tareas, exámenes y apuntes con sus descripciones, imágenes y archivos, los anuncios, horarios y reemplazos que tú y los demás crean en los grupos. También se guardan tu pertenencia al grupo y tu rol.",
-            "Los demás miembros ven tu nombre, tu foto de perfil y todo lo que publicas en el grupo. Tu correo permanece privado. El nombre se genera al azar hasta que lo cambias. No tienes que usar tu nombre real. En cada tarea ven cuántos miembros la completaron, pero no quiénes. En grupos de menos de cinco miembros, este número no se muestra.",
+            "Los demás miembros ven tu nombre, tu foto de perfil y todo lo que publicas en el grupo. Tu correo permanece privado. Tampoco ven las tareas que haces visibles solo para ti. El nombre se genera al azar hasta que lo cambias. No tienes que usar tu nombre real. En cada tarea ven cuántos miembros la completaron, pero no quiénes. En grupos de menos de cinco miembros, este número no se muestra.",
             "De los enlaces de invitación se guarda quién los creó, usó o revocó y cuándo. Quien tenga el enlace ve el nombre, la imagen y el número de miembros del grupo. Si lo envías por una aplicación de mensajería, esta obtiene el nombre y la imagen del grupo para una vista previa y puede guardarlos.",
             "Los miembros pueden compartir una tarea o un apunte con un enlace fuera del grupo. Quien tenga el enlace puede leerlo durante siete días, incluso sin una cuenta: el título, la materia y el texto, en una tarea también el tipo, la fecha y la observación, y cuántos archivos hay, pero no los archivos ni quién agregó algo. El enlace termina antes si se deja de compartir o si quien lo compartió ya no puede hacerlo, por ejemplo porque salió del grupo. Una aplicación de mensajería obtiene el título, la materia, la fecha y la imagen del grupo para una vista previa y puede guardarlos. Hasta que el enlace expira, se guarda quién compartió qué y cuándo.",
             "Con un enlace así se puede pedir una invitación. Para ello se guarda para qué grupo y cuándo se pidió, el idioma elegido y, si la persona inició sesión, su cuenta. El mensaje al grupo lo envía la propia persona. Quien abre el enlace de ese mensaje ve el nombre y la imagen del grupo y que alguien quiere unirse, pero no quién. Estos datos se eliminan a los siete días o, si un miembro lo permitió, siete días después.",
@@ -115,9 +115,9 @@
           ],
           "items": [
             "Antes de guardar las imágenes, PDF, vistas previas de documentos de Word, PowerPoint y Excel e imágenes de grupo, se comprueba automáticamente si infringen las condiciones de uso, si hace falta girar una foto, si son legibles y si guardan relación con el colegio. La imagen que eliges al crear un grupo y tu foto de perfil siempre se revisan, por lo que solo puedes subirlas con este permiso.",
-            "Para detectar duplicados, al crear una tarea se envían su materia, curso, título y descripción junto con los mismos datos de las posibles coincidencias del grupo.",
+            "Para detectar duplicados, al agregar una tarea al grupo se envían su materia, curso, título y descripción junto con los mismos datos de las posibles coincidencias del grupo. Las tareas que solo tú ves quedan excluidas.",
             "Al crear o modificar una tarea se envían materia, curso, tipo, título, descripción, observación, nombres de adjuntos, imágenes y archivos adjuntos para determinar si puede resolverse automáticamente.",
-            "A petición de un miembro, Gemini redacta una solución con estos datos. Se guarda junto a la tarea y todo el grupo puede verla.",
+            "A petición de un miembro, Gemini redacta una solución con estos datos. Se guarda junto a la tarea y la ven quienes pueden ver la tarea.",
             "Al elegir “Subir archivos”, Gemini recibe las imágenes, los PDF y los archivos de Word, PowerPoint o Excel que selecciones, sus nombres, las materias y los cursos del grupo, los títulos de sus tareas y apuntes más recientes, el país de su colegio y la fecha actual. Gemini sugiere un trabajo, un examen o un apunte y completa datos como el título, la materia o la fecha de entrega. La descripción y el texto del apunte quedan en blanco. Revisas el borrador antes de crear la tarea o el apunte.",
             "Mientras redactas un anuncio, se envía el borrador a Gemini para que sugiera marcarlo como importante. Si parece un cambio en el horario, Gemini también recibe el horario del grupo con sus cursos, salones, cambios y días libres, además de los cursos que llevas, y sugiere el cambio de horario correspondiente.",
             "Quien administra el horario puede subir una foto para que Gemini lea las clases."
@@ -259,7 +259,7 @@
           "paragraphs": [
             "Puedes eliminarla cuando quieras en la configuración de tu cuenta. Si eres propietario de un grupo, primero transfiérelo o elimínalo.",
             "Los datos de cuenta, las sesiones, la pertenencia a grupos, las conexiones con Google y Apple y el registro de actividad se eliminan de inmediato. Las copias expiran a las ocho semanas.",
-            "El grupo conserva las tareas, apuntes y anuncios que creaste, desvinculados de tu cuenta. Las entradas de seguridad se eliminan al terminar su plazo de 90 días y los reportes 90 días después de que se decide sobre ellos."
+            "El grupo conserva las tareas, apuntes y anuncios que creaste, desvinculados de tu cuenta. Las tareas que solo tú ves se eliminan. Las entradas de seguridad se eliminan al terminar su plazo de 90 días y los reportes 90 días después de que se decide sobre ellos."
           ]
         },
         {
@@ -371,7 +371,7 @@
       "kept": {
         "title": "Qué se conserva y por cuánto tiempo",
         "items": [
-          "El grupo conserva tus tareas, apuntes y anuncios sin vincularlos a tu cuenta. Las tareas y exámenes se eliminan automáticamente después de su fecha, a más tardar a los dos años. Lo demás permanece hasta que los administradores lo eliminen o se elimine el grupo.",
+          "El grupo conserva tus tareas, apuntes y anuncios sin vincularlos a tu cuenta. Las tareas que solo tú ves se eliminan. Las tareas y exámenes se eliminan automáticamente después de su fecha, a más tardar a los dos años. Lo demás permanece hasta que los administradores lo eliminen o se elimine el grupo.",
           "Los eventos de seguridad, como el inicio de sesión y la propia eliminación, se borran a los 90 días.",
           "Los reportes de contenido se eliminan 90 días después de que se decide sobre ellos.",
           "Las copias cifradas de la base de datos expiran en un máximo de ocho semanas."

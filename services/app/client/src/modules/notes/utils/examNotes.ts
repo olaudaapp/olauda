@@ -13,6 +13,7 @@ type Exam = Pick<
   | 'takesCourse'
   | 'dueDate'
   | 'individualDates'
+  | 'private'
 >;
 
 type DatedNote = Pick<NoteSummary, 'lessonDate' | 'createdAt'>;
@@ -53,11 +54,13 @@ export function examsOfCourse<E extends Exam>(
  * Whether what was covered before the earlier exam is done with. A written exam
  * closes what came before it, any other only for the next one of its kind: a
  * vocabulary test says nothing about what a written exam asks. One without a
- * type could be either, so it closes nothing and rather too many notes show.
+ * type could be either, so it closes nothing and rather too many notes show. The
+ * member's private one closes nothing for the group: they may just make one up.
  */
 const closesWhatCameBefore = (earlier: Exam, exam: Exam): boolean =>
-  earlier.type === 'written_exam' ||
-  (!!earlier.type && earlier.type === exam.type);
+  !earlier.private &&
+  (earlier.type === 'written_exam' ||
+    (!!earlier.type && earlier.type === exam.type));
 
 /**
  * The latest exam before this one, where one is known. From its last day on,
@@ -126,7 +129,9 @@ export function notesByExam<N extends DatedNote>(
     // Nobody studies notes for one.
     .filter(({ type }) => type !== 'presentation')
     .toSorted((a, b) => daysOf(a).first.localeCompare(daysOf(b).first));
-  const over = inOrder.filter((exam) => daysOf(exam).last < today);
+  const over = inOrder.filter(
+    (exam) => daysOf(exam).last < today && !exam.private,
+  );
   const next = inOrder.find((exam) => daysOf(exam).last >= today);
   const last = next
     ? examBefore(next, over, timeZone)

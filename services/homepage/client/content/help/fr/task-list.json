@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "Cocher",
-            "text": "Sélectionne le cercle à côté d’une tâche quand tu l’as finie. En dessous figure le nombre de membres du groupe qui l’ont terminée."
+            "text": "Sélectionne le cercle à côté d’une tâche quand tu l’as finie. En dessous figure le nombre de membres du groupe qui l’ont terminée, ou un cadenas si la tâche est [visible uniquement par toi](tasks#private)."
           },
           {
             "term": "Épingler",

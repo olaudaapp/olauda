@@ -12,6 +12,7 @@ const props = defineProps<{
   x: number;
   y: number;
   canUpload: boolean;
+  canReport: boolean;
   canDelete: boolean;
 }>();
 
@@ -67,9 +68,9 @@ const contextMenuStyles = useMenuPosition(virtualElement, menuRef);
         {{ t('tasks.actions.info') }}
       </BaseMenuButton>
 
-      <BaseMenuDivider />
+      <BaseMenuDivider v-if="canReport || canDelete" />
 
-      <BaseMenuButton :icon="Flag" @click="emit('report')">
+      <BaseMenuButton v-if="canReport" :icon="Flag" @click="emit('report')">
         {{ t('tasks.actions.report') }}
       </BaseMenuButton>
 

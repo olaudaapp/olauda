@@ -113,6 +113,8 @@ export function recapOf(
 
   for (const entry of source.tasks) {
     const { task } = entry;
+    // Nobody misses what they wrote down for themself.
+    if (task.private) continue;
     const addedOn = schoolDayOf(new Date(task.createdAt), source.timeZone);
     // What was there before the first missed day was not given on one.
     const gave = addedOn >= days[0]! ? lessonThatGave(task, source) : null;

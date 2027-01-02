@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Lock } from '@lucide/vue';
 
 /**
  * Checks a task off in a list. Like a like button, it has the number below it
- * of everyone who did so, and the member's own check counts at once.
+ * of everyone who did so, and the member's own check counts at once. A private
+ * task, which nobody else can complete, has a lock in its place.
  */
 const props = defineProps<{
   taskTitle: string;
   isChecked: boolean;
   /** Left out where the group isn't told. */
   completedByOthers?: number;
+  isPrivate: boolean;
 }>();
 
 defineEmits<{ (e: 'change'): void }>();
@@ -25,6 +28,7 @@ const completedCount = computed(() =>
 );
 
 const description = computed(() => {
+  if (props.isPrivate) return t('tasks.private');
   const count = props.completedByOthers;
   if (!count) return undefined;
   return props.isChecked
@@ -46,10 +50,18 @@ const description = computed(() => {
       description
     }}</span>
 
+    <!-- Stands on the line of the text beside it. -->
+    <Lock
+      v-if="isPrivate"
+      :size="16"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-6.25 mx-auto text-on-ghost-muted"
+    />
+
     <!-- Just low enough that the digits never roll beneath the box, and no
          lower, or the number reads as part of the line beside it. A press goes
          through to the checkbox, whose label reaches down here. -->
-    <Transition name="dissolve">
+    <Transition v-else name="dissolve">
       <span
         v-if="completedCount"
         aria-hidden="true"

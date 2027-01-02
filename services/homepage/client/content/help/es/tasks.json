@@ -38,6 +38,14 @@
     ]
   },
   {
+    "id": "private",
+    "title": "Guarda una tarea solo para ti",
+    "blocks": [
+      "Activa **Visible solo para mí** al agregar la tarea. Así nadie más en el grupo la ve, ni siquiera los moderadores. En tu lista aparece un candado en lugar del número.",
+      "Para compartirla después, selecciona **Editar** y desactiva la opción. También puedes activarla en una tarea que el grupo ya ve, mientras nadie más le haya agregado algo."
+    ]
+  },
+  {
     "id": "share",
     "title": "Comparte o reporta una tarea",
     "blocks": [

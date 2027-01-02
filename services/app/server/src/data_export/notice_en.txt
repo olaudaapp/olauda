@@ -85,7 +85,8 @@ once the task or note they are attached to is deleted.
 -------------
 
 - Members of your groups see the content you publish there, your role, your
-  name and your profile picture, but not your email address.
+  name and your profile picture, but not your email address. They do not see
+  tasks you make visible only to yourself.
 - Anyone who gets the link of a task or note that a member shared can read it,
   but sees neither its files nor who added it.
 - Hetzner Online GmbH (Germany) runs our servers and databases on our behalf.
@@ -151,6 +152,7 @@ Commission's Standard Contractual Clauses (Art. 46(2)(c) GDPR).
 
 If you delete your account, tasks, notes and announcements you created in
 groups stay available to the group but are no longer linked to your account.
+Tasks only you can see are deleted.
 
 
 6. Source of the data

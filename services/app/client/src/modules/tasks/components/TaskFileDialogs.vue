@@ -50,6 +50,7 @@ const reportMounted = useMountedOnceOpened(() => isReporting.value);
     :x="fileMenu.x"
     :y="fileMenu.y"
     :can-upload="canAttachFiles"
+    :can-report="!fileMenu.holder?.private"
     :can-delete="canDelete"
     @upload="files.pickFiles()"
     @info="files.openFileInfo"

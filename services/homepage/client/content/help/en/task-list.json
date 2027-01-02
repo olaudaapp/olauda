@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "Check off",
-            "text": "Select the circle next to a task when you’re done. Below it is how many in the group have completed it."
+            "text": "Select the circle next to a task when you’re done. Below it is how many in the group have completed it, or a lock if [only you can see the task](tasks#private)."
           },
           {
             "term": "Pin",

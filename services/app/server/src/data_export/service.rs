@@ -351,7 +351,8 @@ async fn content_of(
         r#"SELECT i.id, i.tenant_id AS group_id, g.name AS group_name, i.category,
                   i.type, i.title, COALESCE(s.name, i.custom_subject) AS "subject!",
                   c.name AS "course?", i.description, i.editor_note,
-                  i.due_date, i.created_at, i.updated_at
+                  i.due_date, i.visible_to IS NOT NULL AS "private!",
+                  i.created_at, i.updated_at
            FROM items i
            JOIN groups g ON g.id = i.tenant_id
            LEFT JOIN subjects s ON s.id = i.subject_id

@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "Marcar como completada",
-            "text": "Selecciona el círculo junto a la tarea cuando la termines. Debajo aparece cuántos del grupo la completaron."
+            "text": "Selecciona el círculo junto a la tarea cuando la termines. Debajo aparece cuántos del grupo la completaron, o un candado si [solo tú ves la tarea](tasks#private)."
           },
           {
             "term": "Fijar",

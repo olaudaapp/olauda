@@ -90,7 +90,8 @@ dosyalar, bağlı oldukları görev veya not silindiğinde otomatik olarak silin
 -----------
 
 - Gruplarının üyeleri orada yayınladığın içerikleri, rolünü, adını ve profil
-  resmini görür, ancak e-posta adresini görmez.
+  resmini görür, ancak e-posta adresini görmez. Yalnızca senin görebileceğin
+  şekilde eklediğin görevleri de görmez.
 - Bir üyenin paylaştığı görevin veya notun bağlantısını alan herkes onu
   okuyabilir, ancak dosyalarını ve kimin eklediğini görmez.
 - Hetzner Online GmbH (Almanya) sunucuları ve veritabanlarını Olauda adına
@@ -157,7 +158,8 @@ maddelerine dayandırır (GDPR Madde 46(2)(c)).
   grup silinene kadar.
 
 Hesabını silersen gruplarda oluşturduğun görevler, notlar ve duyurular grup
-için erişilebilir kalır ancak artık hesabınla ilişkilendirilmez.
+için erişilebilir kalır ancak artık hesabınla ilişkilendirilmez. Yalnızca senin
+gördüğün görevler silinir.
 
 
 6. Verilerin kaynağı

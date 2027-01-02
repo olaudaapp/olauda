@@ -3,7 +3,7 @@
     "id": "visible",
     "title": "Was andere sehen",
     "blocks": [
-      "Mitglieder deiner Gruppen sehen deinen Namen, dein Profilbild, deine Rolle und was du hinzufügst. Deine E-Mail-Adresse sehen sie nie. Teilt jemand eine Aufgabe oder Notiz, können auch Leute außerhalb der Gruppe sie lesen, aber nicht sehen, wer sie hinzugefügt hat. Am Anfang hast du einen zufälligen Namen. Um ihn zu ändern oder ein Bild hinzuzufügen, öffne die **Kontoeinstellungen** und wähle oben **Bearbeiten** neben deinem Namen oder das Bild aus."
+      "Mitglieder deiner Gruppen sehen deinen Namen, dein Profilbild, deine Rolle und was du hinzufügst, außer [Aufgaben, die nur du siehst](tasks#private). Deine E-Mail-Adresse sehen sie nie. Teilt jemand eine Aufgabe oder Notiz, können auch Leute außerhalb der Gruppe sie lesen, aber nicht sehen, wer sie hinzugefügt hat. Am Anfang hast du einen zufälligen Namen. Um ihn zu ändern oder ein Bild hinzuzufügen, öffne die **Kontoeinstellungen** und wähle oben **Bearbeiten** neben deinem Namen oder das Bild aus."
     ]
   },
   {
@@ -24,7 +24,7 @@
           "Bestätige, dass du es bist."
         ]
       },
-      "Dein Konto und deine Einstellungen werden endgültig gelöscht. Aufgaben, Notizen und Ankündigungen, die du erstellt hast, bleiben ohne deinen Namen in ihren Gruppen. Sollen sie weg, lösch sie vorher."
+      "Dein Konto und deine Einstellungen werden endgültig gelöscht. Aufgaben, Notizen und Ankündigungen, die du erstellt hast, bleiben ohne deinen Namen in ihren Gruppen. Sollen sie weg, lösch sie vorher. Aufgaben, die nur du siehst, werden gelöscht."
     ]
   },
   {

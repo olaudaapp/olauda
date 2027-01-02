@@ -16,6 +16,7 @@ describe('app icons', () => {
     ['NotebookPen', 'notes'],
     ['Search', 'search'],
     ['PanelLeft', 'sidebar'],
+    ['Lock', 'lock'],
   ] as const)(
     'draws %s as the app’s own wherever it is imported',
     async (name, path) => {

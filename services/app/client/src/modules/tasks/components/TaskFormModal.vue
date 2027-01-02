@@ -76,6 +76,7 @@ const router = useRouter();
 const { findGroup, timeZoneOf, userGroups } = useGroups();
 const userStore = useUserStore();
 const groupId = ref(props.groupId);
+const permissions = useTaskPermissions(groupId);
 // For the task a duplicate check shows, of the form's group.
 provideImpliedCourses(groupId);
 const daltonEnabled = computed(
@@ -129,6 +130,11 @@ watch(daltonEnabled, (enabled) => {
     selectedType.value = null;
   }
 });
+
+const isPrivate = ref(initial?.private ?? false);
+const canChangePrivacy = computed(
+  () => !initial || permissions.canChangePrivacy(initial),
+);
 
 const title = ref(initial?.title ?? prefill.title ?? '');
 const description = ref(initial?.description || '');
@@ -230,7 +236,7 @@ const draft = useFileDraft(
 const fileUpload = useTaskFileUpload(groupId);
 const files = useFormFiles({
   initial,
-  permissions: useTaskPermissions(groupId),
+  permissions,
   draft,
   upload: {
     ...fileUpload,
@@ -407,12 +413,12 @@ function confirmReplace({ editors: [latest] }: Task): Promise<boolean> {
   });
 }
 
-/** What the new task is held back for. */
+/** What the task is held back for. */
 const existingTasks = shallowRef<ExistingTasks | null>(null);
 const showsExisting = ref(false);
 
 const UNCONFIRMED = { duplicate: false, examConflict: false };
-/** What to create the task in spite of, as long as it stays the same. */
+/** What to add the task in spite of, as long as it stays the same. */
 const confirmed = ref(UNCONFIRMED);
 watch(
   [
@@ -444,24 +450,31 @@ async function submit() {
 
   submitting.value = true;
   try {
+    const inSpiteOf = {
+      confirmDuplicate: confirmed.value.duplicate,
+      confirmExamConflict: confirmed.value.examConflict,
+    };
     if (initial) {
       await saveTask.mutateAsync({
         id: initial.id,
         body: {
           ...task,
           ...(dueDateUnchanged.value ? {} : { dueDate: dueAt.toISOString() }),
+          ...(isPrivate.value === initial.private
+            ? {}
+            : { private: isPrivate.value, ...inSpiteOf }),
           revision: replacedRevision,
         },
       });
     } else {
       await createTask.mutateAsync({
         ...task,
+        private: isPrivate.value,
         dueDate: dueAt.toISOString(),
         category: activeCategory.value,
         // An existing task's files are changed through their own endpoints.
         attachmentIds: formFiles.value.map((file) => file.id),
-        confirmDuplicate: confirmed.value.duplicate,
-        confirmExamConflict: confirmed.value.examConflict,
+        ...inSpiteOf,
       });
     }
 
@@ -492,7 +505,7 @@ async function submit() {
   }
 }
 
-/** What a refused create asks the user to look at before going on. */
+/** What adding the task to the group asks the user to look at before going on. */
 function existingTasksOf(e: unknown): ExistingTasks | null {
   if (!(e instanceof ApiError)) return null;
   if (e.code === 'DUPLICATE_ITEM' && e.body?.duplicate) {
@@ -512,7 +525,7 @@ function existingTasksOf(e: unknown): ExistingTasks | null {
 const newerVersionOf = (e: unknown): Task | null | undefined =>
   e instanceof ApiError && e.code === 'EDIT_CONFLICT' ? e.body?.current : null;
 
-async function createAnyway() {
+async function addAnyway() {
   confirmed.value = existingTasks.value?.isExamConflict
     ? { ...confirmed.value, examConflict: true }
     : { ...confirmed.value, duplicate: true };
@@ -539,6 +552,7 @@ const hasUnsavedInput = computed(
       ownCourse: subject.ownCourseId.value,
     }) ||
     timing.isChanged.value ||
+    isPrivate.value !== (initial?.private ?? false) ||
     (!initial && (formFiles.value.length > 0 || filesUploading.value)),
 );
 const requestCancel = useFormCancel(hasUnsavedInput, () => emit('cancel'));
@@ -744,6 +758,22 @@ const dateLabel = computed(() => {
           max-rows="8"
         />
       </BaseFormGroup>
+
+      <BaseSwitchRow
+        v-if="isMobile && canChangePrivacy"
+        v-model="isPrivate"
+        :label="t('tasks.fields.private')"
+      />
+    </template>
+
+    <!-- A row of its own would push the buttons out of view on a laptop. -->
+    <template v-if="!isMobile && canChangePrivacy" #secondary-action>
+      <BaseSwitchRow
+        v-model="isPrivate"
+        :label="t('tasks.fields.private')"
+        inline
+        class="mr-auto"
+      />
     </template>
   </BaseModal>
 
@@ -751,9 +781,10 @@ const dateLabel = computed(() => {
     :open="showsExisting"
     :existing="existingTasks"
     :time-zone="timeZoneOf(groupId)"
+    :is-new="!initial"
     :loading="submitting"
     @view="viewExisting"
-    @create-anyway="createAnyway"
+    @add-anyway="addAnyway"
     @cancel="showsExisting = false"
   />
 </template>

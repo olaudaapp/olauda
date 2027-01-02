@@ -7,7 +7,7 @@
         "terms": [
           {
             "term": "İşaretle",
-            "text": "Bitirdiğinde görevin yanındaki daireyi seç. Altında, gruptan kaç kişinin tamamladığı yazar."
+            "text": "Bitirdiğinde görevin yanındaki daireyi seç. Altında, gruptan kaç kişinin tamamladığı yazar. [Görevi yalnızca sen görebiliyorsan](tasks#private) orada bir kilit durur."
           },
           {
             "term": "Sabitle",

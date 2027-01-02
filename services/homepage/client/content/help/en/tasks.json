@@ -38,6 +38,14 @@
     ]
   },
   {
+    "id": "private",
+    "title": "Keep a task to yourself",
+    "blocks": [
+      "Turn on **Only Visible to Me** when you add a task. Nobody else in the group sees it then, not even moderators. In your list, a lock takes the place of the number.",
+      "To share it later, select **Edit** and turn the setting off. You can also turn it on for a task the group already sees, as long as nobody else has added anything to it."
+    ]
+  },
+  {
     "id": "share",
     "title": "Share or report a task",
     "blocks": [

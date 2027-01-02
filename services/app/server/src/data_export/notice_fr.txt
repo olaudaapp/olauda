@@ -101,7 +101,8 @@ joints est supprimée.
 ----------------
 
 - Les membres de tes groupes voient les contenus que tu y publies, ton rôle,
-  ton nom et ta photo de profil, mais pas ton adresse e-mail.
+  ton nom et ta photo de profil, mais pas ton adresse e-mail. Ils ne voient
+  pas non plus les tâches que tu rends visibles uniquement par toi.
 - Toute personne qui reçoit le lien d’une tâche ou d’une note partagée par un
   membre peut la lire, mais ne voit ni ses fichiers ni qui l’a ajoutée.
 - Hetzner Online GmbH (Allemagne) exploite les serveurs et les bases de données
@@ -176,7 +177,7 @@ Commission européenne (art. 46, par. 2, point c du RGPD).
 
 Si tu supprimes ton compte, les tâches, notes et annonces que tu as créées
 dans des groupes restent disponibles pour le groupe, mais ne sont plus liées à
-ton compte.
+ton compte. Les tâches visibles uniquement par toi sont supprimées.
 
 
 6. Origine des données

@@ -19,7 +19,7 @@
           "title": "Kapsam",
           "paragraphs": [
             "Bu politika olauda.com sitesini, app.olauda.com adresindeki uygulamayı ve iOS ile Android uygulamalarını kapsar. Hangi kişisel verilerin neden işlendiğini, ne kadar saklandığını ve haklarını açıklar.",
-            "Son güncelleme 31 Aralık 2026"
+            "Son güncelleme 2 Ocak 2027"
           ]
         },
         {
@@ -81,7 +81,7 @@
           "title": "Gruplar ve içerik",
           "paragraphs": [
             "Gruplarda senin ve diğer üyelerin oluşturduğu görevler, sınavlar ve notlar açıklama, görsel ve dosyalarıyla birlikte işlenir. Duyurular, ders programları ve öğretmen değişiklikleri de işlenir. Üyeliğin ve rolün kaydedilir.",
-            "Diğer üyeler adını, profil resmini ve grupta paylaştığın her şeyi görür. E-posta adresini göremezler. Adın, sen değiştirene kadar rastgele oluşturulur. Gerçek adını vermen gerekmez. Her görevde kaç üyenin onu tamamladığını görürler, kimlerin tamamladığını göremezler. Beşten az üyesi olan gruplarda bu sayı gösterilmez.",
+            "Diğer üyeler adını, profil resmini ve grupta paylaştığın her şeyi görür. E-posta adresini ve yalnızca senin görebileceğin şekilde eklediğin görevleri göremezler. Adın, sen değiştirene kadar rastgele oluşturulur. Gerçek adını vermen gerekmez. Her görevde kaç üyenin onu tamamladığını görürler, kimlerin tamamladığını göremezler. Beşten az üyesi olan gruplarda bu sayı gösterilmez.",
             "Davet bağlantılarını kimin ne zaman oluşturduğu, kullandığı veya iptal ettiği kaydedilir. Bağlantıya sahip olan herkes grubun adını, resmini ve üye sayısını görür. Bağlantıyı bir mesajlaşma uygulamasıyla gönderirsen uygulama, önizleme için grubun adını ve resmini alır ve saklayabilir.",
             "Üyeler bir görevi veya notu bağlantıyla grup dışında paylaşabilir. Bağlantıya sahip olan herkes bunu hesabı olmadan da yedi gün boyunca okuyabilir: başlığını, dersini ve metnini, görevlerde ayrıca türünü, tarihini ve ek açıklamasını, bir de kaç dosyası olduğunu; ancak dosyaların kendisini ve neyi kimin eklediğini göremez. Paylaşım durdurulursa veya paylaşan kişinin buna artık izni yoksa, örneğin gruptan ayrıldıysa, bağlantı daha erken sona erer. Bir mesajlaşma uygulaması önizleme için başlığı, dersi, tarihi ve grubun resmini alır ve saklayabilir. Bağlantının süresi dolana kadar kimin neyi ne zaman paylaştığı kaydedilir.",
             "Böyle bir bağlantıyla davet istenebilir. Bunun için hangi grup için ve ne zaman istendiği, kullanılan dil ve kişi oturum açtıysa hesabı kaydedilir. Gruba mesajı kişi kendisi gönderir. Mesajdaki bağlantıyı açan herkes grubun adını ve resmini ve birinin katılmak istediğini görür, ancak kim olduğunu görmez. Bu bilgiler yedi gün sonra, bir üye katılmasına izin verdiyse izinden yedi gün sonra silinir.",
@@ -115,9 +115,9 @@
           ],
           "items": [
             "Yüklenen görseller ve PDF’ler, Word, PowerPoint ve Excel önizlemeleri ve grup resimleri kaydedilmeden önce otomatik olarak kontrol edilir. Kullanım koşullarına aykırılık, fotoğrafın döndürülmesi gerekip gerekmediği, okunaklılık ve okulla ilgisi incelenir. Grup oluştururken seçtiğin resim ve profil resmin her zaman kontrol edilir. Bu nedenle bunları yalnızca bu izinle yükleyebilirsin.",
-            "Aynı görevin iki kez girilmesini önlemek için yeni görevin dersi, kursu, başlığı ve açıklaması ile gruptaki olası eşleşmelerin aynı bilgileri Gemini’ye iletilir.",
+            "Aynı görevin iki kez girilmesini önlemek için gruba eklenen görevin dersi, kursu, başlığı ve açıklaması ile gruptaki olası eşleşmelerin aynı bilgileri Gemini’ye iletilir. Yalnızca senin gördüğün görevler buna dahil değildir.",
             "Bir görev oluşturulduğunda veya değiştirildiğinde otomatik çözümün mümkün olup olmadığını değerlendirmek için dersi, kursu, türü, başlığı, açıklaması, ek açıklaması, eklerin adları, görseller ve dosyalar Gemini’ye gönderilir.",
-            "Bir üye isterse Gemini bu bilgilerden bir çözüm yazar. Çözüm görevle birlikte kaydedilir ve tüm grup üyelerine görünür.",
+            "Bir üye isterse Gemini bu bilgilerden bir çözüm yazar. Çözüm görevle birlikte kaydedilir ve görevi görebilen herkese görünür.",
             "“Dosya yükle” seçeneğini kullandığında seçtiğin görseller, PDF, Word, PowerPoint veya Excel dosyaları, dosya adları, grubun dersleri ve kursları, en yeni görev ve notlarının başlıkları, okulunun ülkesi ve günün tarihi Gemini’ye gönderilir. Gemini ödev, sınav veya not önerir ve başlık, ders veya teslim tarihi gibi bilgileri doldurur. Açıklama ve not metni boş kalır. Görevi veya notu oluşturmadan önce taslağı gözden geçirirsin.",
             "Duyuru yazılırken taslak Gemini’ye gönderilir. Gemini duyurunun önemli olarak işaretlenmesini önerebilir. Taslak programda bir değişiklik gibi görünüyorsa Gemini ayrıca kursları, derslikleri, değişiklikleri ve tatil günleriyle birlikte grubun ders programını ve aldığın kursları alır ve uygun program değişikliğini önerir.",
             "Grubun programını yöneten kişi ders programının fotoğrafını yükleyebilir. Gemini ders saatlerini okur."
@@ -259,7 +259,7 @@
           "paragraphs": [
             "Hesabını istediğin zaman hesap ayarlarından silebilirsin. Bir grubun sahibiysen önce grubu devretmen veya silmen gerekir.",
             "Hesap verilerin, oturumların, grup üyeliklerin, Google ve Apple bağlantıların ve etkinlik günlüğün hemen silinir. Yedeklerdeki kopyalar sekiz hafta sonra yedeklerin süresi dolduğunda silinir.",
-            "Oluşturduğun görevler, notlar ve duyurular grupta kalır ancak hesabınla bağlantıları kaldırılır. Güvenlik kayıtları 90 günlük süreleri dolunca, şikâyetler haklarında karar verildikten 90 gün sonra silinir."
+            "Oluşturduğun görevler, notlar ve duyurular grupta kalır ancak hesabınla bağlantıları kaldırılır. Yalnızca senin gördüğün görevler silinir. Güvenlik kayıtları 90 günlük süreleri dolunca, şikâyetler haklarında karar verildikten 90 gün sonra silinir."
           ]
         },
         {
@@ -371,7 +371,7 @@
       "kept": {
         "title": "Saklanan veriler ve süreler",
         "items": [
-          "Oluşturduğun görevler, notlar ve duyurular hesabınla bağlantıları kaldırılarak grupta kalır. Görevler ve sınavlar tarihlerinden en geç iki yıl sonra otomatik olarak silinir. Diğer içerikler yöneticiler silene veya grup silinene kadar kalır.",
+          "Oluşturduğun görevler, notlar ve duyurular hesabınla bağlantıları kaldırılarak grupta kalır. Yalnızca senin gördüğün görevler silinir. Görevler ve sınavlar tarihlerinden en geç iki yıl sonra otomatik olarak silinir. Diğer içerikler yöneticiler silene veya grup silinene kadar kalır.",
           "Oturum açma ve hesap silme dahil güvenlik kayıtları 90 gün sonra silinir.",
           "İçerik şikâyetleri, haklarında karar verildikten 90 gün sonra silinir.",
           "Şifreli veri tabanı yedeklerindeki kopyalar en geç sekiz hafta içinde silinir."

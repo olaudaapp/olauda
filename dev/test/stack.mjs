@@ -763,6 +763,27 @@ export async function checkStack(config) {
     await reader.cancel();
     expect(received.includes(`"${topic}"`), `Got: ${received}`);
   };
+  /** For what someone must not hear of: `word` appears nowhere in their stream. */
+  const expectSilence = async (cookie, word, work) => {
+    const abort = new AbortController();
+    let received = '';
+    const listening = fetch(`${config.appOrigin}/api/events`, {
+      headers: { cookie },
+      signal: abort.signal,
+    })
+      .then(async ({ body }) => {
+        for await (const chunk of body.pipeThrough(new TextDecoderStream())) {
+          received += chunk;
+        }
+      })
+      .catch(() => {});
+    await sleep(500);
+    await work();
+    await sleep(1_500);
+    abort.abort();
+    await listening;
+    expect(!received.includes(word), `Heard: ${received}`);
+  };
   await check('a classmate’s task arrives as a live update', () =>
     expectLiveUpdate(jonas, 'tasks', async () => {
       await (
@@ -795,6 +816,159 @@ export async function checkStack(config) {
       await api(ben, 'DELETE', check);
     }
     expect((await othersFor(jonas)) === before.jonas, 'Still counted');
+  });
+  await check('nobody else learns of a private task', async () => {
+    const items = `/groups/${tenth.id}/items`;
+    const ben = await signIn('ben');
+    // On a day of its own, so that no other exam is in the way.
+    const day = new Date(Date.now() + (200 + Math.random() * 100) * 86_400_000);
+    const secret = `Geheim ${Date.now()}`;
+    const exam = (customName) => ({
+      category: 'exam',
+      type: 'written_exam',
+      title: `${secret} ${customName}`,
+      subject: { customName },
+      dueDate: day.toISOString(),
+    });
+    const { id } = await api(jonas, 'POST', items, {
+      ...exam('Geheimfach'),
+      private: true,
+    });
+    const task = `${items}/${id}`;
+    const answer = async (cookie, method, path, body) => {
+      const response = await request(config.appOrigin, method, `/api${path}`, {
+        cookie,
+        body,
+      });
+      const text = await response.text();
+      return { status: response.status, ...(text && JSON.parse(text)) };
+    };
+    const listsOf = async (cookie) =>
+      JSON.stringify(
+        await Promise.all([
+          api(cookie, 'GET', items),
+          api(cookie, 'GET', `${items}?archived=true`),
+          api(cookie, 'GET', `${items}/completions`),
+        ]),
+      );
+    try {
+      await api(jonas, 'POST', `${task}/check`);
+      expect((await api(jonas, 'GET', task)).private, 'Not private');
+      expect((await listsOf(jonas)).includes(secret), 'Gone from its author');
+      for (const [name, cookie] of Object.entries({ ben, admin })) {
+        const seen = await listsOf(cookie);
+        expect(!seen.includes(secret) && !seen.includes(id), `${name} sees it`);
+      }
+
+      const token = linkToken('stack test', 'private', Date.now());
+      const attempts = [
+        [admin, 'GET', task],
+        [admin, 'DELETE', task],
+        [admin, 'PATCH', task, { title: 'Gelesen' }],
+        [admin, 'PATCH', `${task}/note`, { editorNote: 'Gelesen' }],
+        [ben, 'POST', `${task}/check`],
+        [ben, 'POST', `${task}/pin`],
+        [ben, 'POST', `${items}/reports`, { itemId: id }],
+        // Its author can't show it to anyone outside either.
+        [jonas, 'POST', `${task}/shares`, { token }],
+      ];
+      for (const [cookie, ...attempt] of attempts) {
+        const { status } = await answer(cookie, ...attempt);
+        expect(status === 404, `${attempt.slice(0, 2).join(' ')}: ${status}`);
+      }
+
+      await expectSilence(ben, '"tasks"', () =>
+        api(jonas, 'PATCH', task, { description: 'Kapitel 3' }),
+      );
+
+      // Neither a duplicate of it nor one exam too many on its day.
+      for (const subject of ['Geheimfach', 'Erdkunde']) {
+        const added = await answer(ben, 'POST', items, exam(subject));
+        expect(added.status === 201, `${subject}: ${JSON.stringify(added)}`);
+        await api(ben, 'DELETE', `${items}/${added.id}`);
+      }
+    } finally {
+      await api(jonas, 'DELETE', task);
+    }
+  });
+  await check('a private task is shared and taken back', async () => {
+    const items = `/groups/${tenth.id}/items`;
+    const ben = await signIn('ben');
+    const body = {
+      category: 'assignment',
+      title: 'Erst für mich',
+      subject: { customName: `Fach ${Date.now()}` },
+      dueDate: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+    };
+    const add = (cookie, more) =>
+      api(cookie, 'POST', items, { ...body, ...more });
+    const save = async (id, change) => {
+      const response = await request(
+        config.appOrigin,
+        'PATCH',
+        `/api${items}/${id}`,
+        { cookie: jonas, body: change },
+      );
+      return response.ok ? 'saved' : (await response.json()).code;
+    };
+    const benSees = async (id) =>
+      (await api(ben, 'GET', items)).items.find((item) => item.id === id);
+
+    const { id } = await add(jonas, { private: true });
+    const other = await add(ben);
+    try {
+      await api(jonas, 'POST', `${items}/${id}/check`);
+      await sleep(1_100);
+      const before = await api(jonas, 'GET', `${items}/${id}`);
+
+      const refused = await save(id, { private: false });
+      expect(refused === 'DUPLICATE_ITEM', `A duplicate: ${refused}`);
+      await expectLiveUpdate(ben, 'tasks', async () => {
+        const shared = await save(id, {
+          private: false,
+          confirmDuplicate: true,
+        });
+        expect(shared === 'saved', `Sharing: ${shared}`);
+      });
+      const shared = await benSees(id);
+      expect(
+        shared &&
+          !shared.private &&
+          shared.editors.length === 0 &&
+          shared.createdAt > before.createdAt,
+        `Shared: ${JSON.stringify(shared)}`,
+      );
+      const { byOthers } = await api(ben, 'GET', `${items}/completions`);
+      expect(byOthers[id] === 1, 'Its author’s check does not count');
+
+      const token = linkToken('stack test', 'taken back', Date.now());
+      await api(jonas, 'POST', `${items}/${id}/shares`, { token });
+      expect((await save(id, { private: true })) === 'saved', 'Kept');
+      expect(!(await benSees(id)), 'Ben still sees it');
+      const link = await request(
+        config.appOrigin,
+        'GET',
+        `/api/shares/${token}`,
+      );
+      expect(link.status === 404, `Its link: ${link.status}`);
+
+      // What someone else added to stays with the group.
+      await save(id, { private: false, confirmDuplicate: true });
+      await api(jonas, 'PATCH', `${items}/${id}/note`, {
+        editorNote: 'Nur a)',
+      });
+      expect((await save(id, { private: true })) !== 'saved', 'Hid a remark');
+      const benTask = `/api${items}/${other.id}`;
+      const taken = await request(config.appOrigin, 'PATCH', benTask, {
+        cookie: jonas,
+        body: { private: true },
+      });
+      expect(taken.status === 403, `Hid Ben’s task: ${taken.status}`);
+    } finally {
+      for (const each of [id, other.id]) {
+        await api(jonas, 'DELETE', `${items}/${each}`);
+      }
+    }
   });
   await check('a very small group isn’t told who completed what', async () => {
     const { id } = await api(jonas, 'POST', '/groups', {

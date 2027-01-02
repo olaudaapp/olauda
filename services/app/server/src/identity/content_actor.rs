@@ -12,6 +12,9 @@ pub struct ContentActor {
     pub is_superadmin: bool,
     pub can_edit_others: bool,
     pub can_delete_others: bool,
+    /// Whether the caller may add tasks to the group, as sharing a private one
+    /// does.
+    pub can_create_tasks: bool,
     /// Whether Google Gemini may process what the caller writes in the group, so
     /// a task they write is checked by it.
     pub ai_processing_allowed: bool,
@@ -25,6 +28,7 @@ impl ContentActor {
             is_superadmin: tc.is_superadmin,
             can_edit_others: tc.can(Permission::EditOtherContent),
             can_delete_others: tc.can(Permission::DeleteOtherContent),
+            can_create_tasks: tc.can(Permission::CreateItems),
             ai_processing_allowed: tc.ai_processing.is_allowed(),
         })
     }
@@ -62,6 +66,7 @@ mod tests {
             is_superadmin: false,
             can_edit_others: false,
             can_delete_others: false,
+            can_create_tasks: false,
             ai_processing_allowed: false,
         }
     }

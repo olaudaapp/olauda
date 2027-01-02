@@ -127,6 +127,7 @@ export const LifeBuoy = symbol('lifepreserver');
 export const Link2 = symbol('link');
 export const ListFilter = symbol('line.3.horizontal.decrease');
 export const ListTodo = symbol('checklist');
+export const Lock = symbol('lock.fill');
 export const LogOut = symbol('rectangle.portrait.and.arrow.right');
 export const Mail = symbol('envelope');
 export const MapPin = symbol('mappin');

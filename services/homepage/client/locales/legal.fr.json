@@ -19,7 +19,7 @@
           "title": "Champ d’application",
           "paragraphs": [
             "Cette politique s’applique au site olauda.com, à l’application sur app.olauda.com et aux applications pour iOS et Android. Elle explique quelles données personnelles sont traitées, pourquoi, pendant combien de temps et quels sont tes droits.",
-            "Mise à jour du 31 décembre 2026"
+            "Mise à jour du 2 janvier 2027"
           ]
         },
         {
@@ -81,7 +81,7 @@
           "title": "Groupes et contenus",
           "paragraphs": [
             "Olauda traite les contenus créés par toi et les autres membres, dont les tâches, examens et notes avec descriptions, images et fichiers, les annonces, les emplois du temps et les remplacements. Ton appartenance au groupe et ton rôle sont enregistrés.",
-            "Les autres membres voient ton nom, ta photo de profil et tout ce que tu publies dans le groupe. Ton adresse e-mail reste privée. Ton nom est généré au hasard tant que tu ne le changes pas. Tu n’as pas à donner ton vrai nom. Pour chaque tâche, ils voient combien de membres l’ont terminée, mais pas lesquels. Dans les groupes de moins de cinq membres, ce nombre n’est pas affiché.",
+            "Les autres membres voient ton nom, ta photo de profil et tout ce que tu publies dans le groupe. Ton adresse e-mail reste privée. Ils ne voient pas non plus les tâches que tu rends visibles uniquement par toi. Ton nom est généré au hasard tant que tu ne le changes pas. Tu n’as pas à donner ton vrai nom. Pour chaque tâche, ils voient combien de membres l’ont terminée, mais pas lesquels. Dans les groupes de moins de cinq membres, ce nombre n’est pas affiché.",
             "Pour les liens d’invitation, Olauda enregistre qui les a créés, utilisés ou révoqués et quand. Toute personne qui a le lien voit le nom, l’image et le nombre de membres du groupe. Si tu l’envoies par une messagerie, celle-ci récupère le nom et l’image du groupe pour un aperçu et peut les conserver.",
             "Les membres peuvent partager une tâche ou une note par un lien en dehors du groupe. Toute personne qui a le lien peut la lire pendant sept jours, même sans compte : son titre, sa matière et son texte, pour une tâche aussi son type, sa date et sa remarque, ainsi que le nombre de ses fichiers, mais ni les fichiers eux-mêmes ni qui a ajouté quoi. Le lien prend fin plus tôt si le partage est arrêté ou si la personne qui l’a partagé n’en a plus le droit, par exemple parce qu’elle a quitté le groupe. Une messagerie récupère le titre, la matière, la date et l’image du groupe pour un aperçu et peut les conserver. Jusqu’à l’expiration du lien, Olauda enregistre qui a partagé quoi et quand.",
             "Avec un tel lien, on peut demander une invitation. Olauda enregistre alors pour quel groupe et quand, la langue choisie et, si la personne est connectée, son compte. C’est elle qui envoie le message au groupe. Toute personne qui ouvre le lien de ce message voit le nom et l’image du groupe et que quelqu’un aimerait le rejoindre, mais pas qui. Ces données sont supprimées après sept jours ou, si un membre a donné son accord, sept jours après.",
@@ -115,9 +115,9 @@
           ],
           "items": [
             "Les images, PDF, aperçus des fichiers Word, PowerPoint et Excel et images de groupe sont vérifiés automatiquement avant stockage. Le contrôle porte sur les violations des conditions d’utilisation, la nécessité de faire pivoter une photo, la lisibilité et le lien avec l’école. L’image choisie à la création d’un groupe et ta photo de profil sont toujours vérifiées. Tu ne peux donc les importer qu’avec cette autorisation.",
-            "À la création d’une tâche, sa matière, son cours, son titre et sa description sont envoyés avec les mêmes informations pour les tâches similaires du groupe afin de repérer les doublons.",
+            "À l’ajout d’une tâche au groupe, sa matière, son cours, son titre et sa description sont envoyés avec les mêmes informations pour les tâches similaires du groupe afin de repérer les doublons. Les tâches visibles uniquement par toi en sont exclues.",
             "Lors de la création ou modification d’une tâche, Gemini reçoit sa matière, son cours, son type, son titre, sa description, sa remarque, les noms des pièces jointes ainsi que les images et fichiers joints pour évaluer si une résolution automatique est possible.",
-            "À la demande d’un membre, Gemini rédige une solution à partir de ces données. Elle est enregistrée avec la tâche et visible par tout le groupe.",
+            "À la demande d’un membre, Gemini rédige une solution à partir de ces données. Elle est enregistrée avec la tâche et visible par toutes les personnes qui voient la tâche.",
             "Quand tu choisis « Importer des fichiers », Gemini reçoit les images, PDF et fichiers Word, PowerPoint ou Excel sélectionnés, leurs noms, les matières et les cours du groupe, les titres de ses tâches et notes les plus récentes, le pays de son école et la date du jour. Gemini propose un devoir, un examen ou une note et complète des champs comme le titre, la matière ou la date limite. La description et le texte de la note restent vides. Tu vérifies le brouillon avant de créer la tâche ou la note.",
             "Le brouillon d’une annonce en cours de rédaction est transmis à Gemini pour suggérer de la marquer comme importante. S’il semble annoncer un changement dans l’emploi du temps, Gemini reçoit aussi l’emploi du temps du groupe avec ses cours, ses salles, ses changements et ses jours de congé, ainsi que les cours que tu suis, et suggère le changement d’horaire correspondant.",
             "La personne qui gère l’emploi du temps peut importer une photo dont Gemini extrait les heures de cours."
@@ -261,7 +261,7 @@
           "paragraphs": [
             "Tu peux supprimer ton compte à tout moment dans les paramètres. Si tu possèdes un groupe, tu dois d’abord le transférer ou le supprimer.",
             "Les données du compte, sessions, adhésions, liens avec Google et Apple et le journal d’activité sont immédiatement supprimés. Les copies dans les sauvegardes disparaissent à leur expiration après huit semaines.",
-            "Les tâches, notes et annonces que tu as créées restent accessibles au groupe sans lien avec ton compte. Les entrées du journal de sécurité disparaissent à la fin de leur délai de 90 jours et les signalements 90 jours après la décision prise à leur sujet."
+            "Les tâches, notes et annonces que tu as créées restent accessibles au groupe sans lien avec ton compte. Les tâches visibles uniquement par toi sont supprimées. Les entrées du journal de sécurité disparaissent à la fin de leur délai de 90 jours et les signalements 90 jours après la décision prise à leur sujet."
           ]
         },
         {
@@ -373,7 +373,7 @@
       "kept": {
         "title": "Données conservées et délais",
         "items": [
-          "Tes tâches, notes et annonces restent dans le groupe sans lien avec ton compte. Les tâches et examens sont automatiquement supprimés après leur date, au plus tard au bout de deux ans. Le reste demeure jusqu’à sa suppression par les administrateurs ou celle du groupe.",
+          "Tes tâches, notes et annonces restent dans le groupe sans lien avec ton compte. Les tâches visibles uniquement par toi sont supprimées. Les tâches et examens sont automatiquement supprimés après leur date, au plus tard au bout de deux ans. Le reste demeure jusqu’à sa suppression par les administrateurs ou celle du groupe.",
           "Les événements de sécurité, dont les connexions et la suppression du compte, sont supprimés après 90 jours.",
           "Les signalements de contenus sont supprimés 90 jours après la décision prise à leur sujet.",
           "Les copies des sauvegardes chiffrées expirent après huit semaines au maximum."

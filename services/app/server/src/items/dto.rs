@@ -46,6 +46,10 @@ pub struct CreateItemDto {
     pub individual_dates: Option<IndividualDatesDto>,
     #[serde(default)]
     pub length_mins: Option<i16>,
+    /// Only the creator sees the task. It can't bother anyone then, so neither
+    /// a duplicate nor another exam stands in its way.
+    #[serde(default)]
+    pub private: bool,
     /// Creates the task even though one for the same subject and day exists.
     #[serde(default)]
     pub confirm_duplicate: bool,
@@ -80,6 +84,16 @@ pub struct UpdateItemDto {
     #[serde(default, deserialize_with = "patch::nullable")]
     #[schema(value_type = Option<i16>)]
     pub length_mins: Option<Option<i16>>,
+    /// `false` shares a private task with the group, `true` takes it back, which
+    /// only its creator can, and only while nobody else has added to it.
+    pub private: Option<bool>,
+    /// Shares the task even though one for the same subject and day exists.
+    #[serde(default)]
+    pub confirm_duplicate: bool,
+    /// Shares the written exam even though the same students could then have
+    /// more of them on the day than the group allows.
+    #[serde(default)]
+    pub confirm_exam_conflict: bool,
     /// The revision that was edited. The save is refused once the task has a
     /// newer one; without it, it replaces whatever is there.
     pub revision: Option<i32>,
@@ -171,10 +185,27 @@ pub struct ItemDto {
     /// Shared AI-generated solution for this assignment at the member's chosen
     /// length, once generated.
     pub solution: Option<String>,
+    /// Nobody but the member asking sees it.
+    pub private: bool,
     /// Goes up with every edit, for `UpdateItemDto::revision`.
     pub revision: i32,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+}
+
+impl ItemDto {
+    /// What the task is about, as a request names it.
+    pub fn subject(&self) -> ItemSubjectDto {
+        match self.subject_id {
+            Some(subject_id) => ItemSubjectDto::Group {
+                subject_id,
+                course_id: self.course_id,
+            },
+            None => ItemSubjectDto::Custom {
+                custom_name: self.subject_name.clone(),
+            },
+        }
+    }
 }
 
 /// One NDJSON line emitted while streaming or returning an assignment's shared

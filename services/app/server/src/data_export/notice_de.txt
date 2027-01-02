@@ -96,6 +96,7 @@ sie hängen.
 
 - Mitglieder deiner Gruppen sehen die Inhalte, die du dort veröffentlichst,
   deine Rolle, deinen Namen und dein Profilbild, nicht deine E-Mail-Adresse.
+  Aufgaben, die du nur für dich sichtbar machst, sehen sie nicht.
 - Wer den Link einer Aufgabe oder Notiz bekommt, die ein Mitglied geteilt hat,
   kann sie lesen, sieht aber weder ihre Dateien noch, wer sie hinzugefügt hat.
 - Hetzner Online GmbH (Deutschland) betreibt Server und Datenbanken in unserem
@@ -165,7 +166,7 @@ seine Übermittlungen auf die Standardvertragsklauseln der EU-Kommission (Art.
 
 Löschst du dein Konto, bleiben Aufgaben, Notizen und Ankündigungen, die du in
 Gruppen erstellt hast, für die Gruppe erhalten, sind aber nicht mehr deinem
-Konto zugeordnet.
+Konto zugeordnet. Aufgaben, die nur du siehst, werden gelöscht.
 
 
 6. Herkunft der Daten

@@ -174,7 +174,7 @@ impl Tool {
                 "The courses the user takes in the group, one per subject at most, and whether they have chosen them yet."
             }
             Self::ListTasks => {
-                "The group's current tasks, earliest due first (or its archive, latest first), with whether the user has completed, pinned or archived each. Can be narrowed to a subject, a range of due dates, or what the user still has to do. An exam the students take in turns has individualDates: it runs from dueDate to latestDate, and which of these days is the user's isn't known. Leaves out tasks of courses the user doesn't take."
+                "The group's current tasks, earliest due first (or its archive, latest first), with whether the user has completed, pinned or archived each. Nobody but the user sees one marked private. Can be narrowed to a subject, a range of due dates, or what the user still has to do. An exam the students take in turns has individualDates: it runs from dueDate to latestDate, and which of these days is the user's isn't known. Leaves out tasks of courses the user doesn't take."
             }
             Self::GetTask => {
                 "One task in full: its description, the moderators' remark, and its files with links."
@@ -202,10 +202,10 @@ impl Tool {
                 "Finds tasks (the archive included), notes and announcements by the words in them, in one group or all of the user's. Notes are searched in full. get_task and get_note have the whole of what was found. Leaves out courses the user doesn't take."
             }
             Self::CreateTask => {
-                "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a type that belongs to the category. Refused when a duplicate exists for the subject on that day (same type for assignments, any exam for exams), unless allowDuplicate is set. A written exam is also refused when the same students could then have more of them on that day than the group allows, mostly one, unless allowExamConflict is set."
+                "Adds a task to the group for everyone in it, or with private for the user alone, due on the given day. Use list_subjects for the subject. Optionally set a type that belongs to the category. Refused when a duplicate exists for the subject on that day (same type for assignments, any exam for exams), unless allowDuplicate is set. A written exam is also refused when the same students could then have more of them on that day than the group allows, mostly one, unless allowExamConflict is set. Neither applies to a private task."
             }
             Self::UpdateTask => {
-                "Changes a task: its title, type, subject, description, date or timing. Only the fields given change."
+                "Changes a task: its title, type, subject, description, date or timing. Only the fields given change. Who sees it can only be changed in the app."
             }
             Self::SetTaskCompleted => {
                 "Checks a task off for the user, or marks it open again. Only the user's own state changes."

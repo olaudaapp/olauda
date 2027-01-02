@@ -503,7 +503,7 @@ export interface paths {
          *     subject and day (same type for assignments; any exam for exams), unless
          *     `confirmDuplicate` is set. A written exam is refused with `EXAM_CONFLICT`
          *     if it could give the same students more of them on that day than the group
-         *     allows, unless `confirmExamConflict` is set.
+         *     allows, unless `confirmExamConflict` is set. Neither stops a private task.
          */
         post: operations["create_item"];
         delete?: never;
@@ -546,6 +546,10 @@ export interface paths {
         delete: operations["delete_item"];
         options?: never;
         head?: never;
+        /**
+         * Sharing a private task is refused like creating one, unless the same fields
+         *     confirm it.
+         */
         patch: operations["update_item"];
         trace?: never;
     };
@@ -3784,6 +3788,11 @@ export interface components {
             individualDates?: components["schemas"]["IndividualDatesDto"] | null;
             /** Format: int16 */
             lengthMins?: number | null;
+            /**
+             * @description Only the creator sees the task. It can't bother anyone then, so neither
+             *     a duplicate nor another exam stands in its way.
+             */
+            private?: boolean;
             /** @description Creates the task even though one for the same subject and day exists. */
             confirmDuplicate?: boolean;
             /**
@@ -4669,6 +4678,8 @@ export interface components {
              *     length, once generated.
              */
             solution?: string | null;
+            /** @description Nobody but the member asking sees it. */
+            private: boolean;
             /**
              * Format: int32
              * @description Goes up with every edit, for `UpdateItemDto::revision`.
@@ -6082,6 +6093,18 @@ export interface components {
              * @description `null` clears the exam duration.
              */
             lengthMins?: number | null;
+            /**
+             * @description `false` shares a private task with the group, `true` takes it back, which
+             *     only its creator can, and only while nobody else has added to it.
+             */
+            private?: boolean | null;
+            /** @description Shares the task even though one for the same subject and day exists. */
+            confirmDuplicate?: boolean;
+            /**
+             * @description Shares the written exam even though the same students could then have
+             *     more of them on the day than the group allows.
+             */
+            confirmExamConflict?: boolean;
             /**
              * Format: int32
              * @description The revision that was edited. The save is refused once the task has a

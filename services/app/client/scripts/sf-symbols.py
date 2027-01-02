@@ -98,6 +98,7 @@ GLYPHS = {
     "line.3.horizontal.decrease": 0x100713,
     "line.3.horizontal.decrease.circle": 0x100308,
     "link": 0x100263,
+    "lock.fill": 0x1003A1,
     "macbook.and.iphone": 0x100B29,
     "magnifyingglass": 0x1002AB,
     "mappin": 0x1003AA,

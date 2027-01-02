@@ -38,6 +38,14 @@
     ]
   },
   {
+    "id": "private",
+    "title": "Garder une tâche pour toi",
+    "blocks": [
+      "Active **Visible uniquement par moi** quand tu ajoutes la tâche. Personne d’autre dans le groupe ne la voit alors, pas même les modérateurs. Dans ta liste, un cadenas remplace le nombre.",
+      "Pour la partager plus tard, sélectionne **Modifier** et désactive l’option. Tu peux aussi l’activer pour une tâche que le groupe voit déjà, tant que personne d’autre n’y a rien ajouté."
+    ]
+  },
+  {
     "id": "share",
     "title": "Partager ou signaler une tâche",
     "blocks": [

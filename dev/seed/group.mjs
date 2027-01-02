@@ -248,6 +248,7 @@ export class GroupSeed {
       length_mins: task.length ?? null,
       solvable: Boolean(task.solvable),
       created_by: createdBy,
+      visible_to: task.private ? createdBy : null,
       created_at: task.createdAt,
       updated_at: task.createdAt,
     });
@@ -330,7 +331,7 @@ export class GroupSeed {
         atLesson: lessons.length > 0 && !task.time && !task.range,
         createdAt: new Date(this.now.getTime() - hoursAgo * HOUR_MS),
       });
-      this.addMarks(added, 0.16);
+      if (!task.private) this.addMarks(added, 0.16);
     });
   }
 

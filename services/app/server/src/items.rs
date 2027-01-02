@@ -6,6 +6,7 @@ mod duplicates;
 mod exam_conflicts;
 pub mod handlers;
 pub mod limits;
+mod privacy;
 pub mod routes;
 pub mod service;
 pub mod solution;

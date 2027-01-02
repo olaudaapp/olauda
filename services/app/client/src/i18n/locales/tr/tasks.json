@@ -24,6 +24,7 @@
     "practical_exam": "Uygulamalı sınav"
   },
   "pinned": "Sabitlendi",
+  "private": "Yalnızca sen görebilirsin",
   "completions": {
     "count": "{count} kişi tamamladı | {count} kişi tamamladı",
     "count_with_you": "Sen ve {count} kişi daha tamamladınız | Sen ve {count} kişi daha tamamladınız"
@@ -67,6 +68,7 @@
     "in_class": "Derste",
     "length": "Süre",
     "description": "Açıklama",
+    "private": "Yalnızca ben görebilirim",
     "files": "Dosyalar",
     "completed": "Tamamlandı: {title}"
   },
@@ -187,7 +189,7 @@
     "sections": [
       {
         "title": "Görevler",
-        "description": "Grubun izinleri aksini belirtmedikçe grubundaki herkes ödev ve sınav ekleyebilir. Tüm üyeler her görevi görür, böylece hiçbir şey gözden kaçmaz."
+        "description": "Grubun izinleri aksini belirtmedikçe grubundaki herkes ödev ve sınav ekleyebilir. Tüm üyeler bunları görür, böylece hiçbir şey gözden kaçmaz. <strong>Yalnızca ben görebilirim</strong> açıksa görevi başka kimse görmez ve görevde bir kilit bulunur."
       },
       {
         "title": "Görev ekleme",
@@ -235,6 +237,7 @@
     "show_dalton": "Dalton görevlerini göster",
     "view_existing": "Mevcut görevi görüntüle",
     "create_anyway": "Yine de oluştur",
+    "save_anyway": "Yine de kaydet",
     "revert_rotation": "Geri al",
     "show_solution": "Çözümü göster"
   },

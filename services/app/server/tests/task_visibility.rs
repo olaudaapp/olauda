@@ -8,17 +8,16 @@ const SOURCES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
 
 /// The queries that leave it out on purpose: in which file, how many, and why
 /// none of them shows a task to someone who may not see it.
-const BLIND: [(&str, usize, &str); 9] = [
+const BLIND: [(&str, usize, &str); 8] = [
     (
         "assets/screening.rs",
         1,
         "reads a file's group, for its settings",
     ),
-    ("data_export/service.rs", 1, "reads what the member created"),
     (
         "items/service.rs",
-        4,
-        "writes tasks the caller has just created or locked",
+        2,
+        "touches tasks the caller has just locked",
     ),
     (
         "items/solution.rs",

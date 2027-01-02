@@ -311,6 +311,25 @@ export const UPCOMING = [
       'listening + reading + writing\ntext type: comment\nhttps://learnenglish.britishcouncil.org zum üben',
     length: 90,
   },
+  {
+    subject: 'biology',
+    lesson: 1,
+    type: null,
+    title: 'karteikarten mitose/meiose',
+    description: 'die von letzter woche nochmal',
+    by: 'jonas',
+    private: true,
+  },
+  {
+    subject: 'math',
+    lesson: 2,
+    category: 'exam',
+    type: 'test',
+    title: 'test nachschreiben',
+    description: 'raum 204, nach der 6.',
+    by: 'emily',
+    private: true,
+  },
 ];
 
 /**

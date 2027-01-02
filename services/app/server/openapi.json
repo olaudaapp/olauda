@@ -1403,7 +1403,7 @@
         "tags": [
           "items"
         ],
-        "summary": "Refused with `DUPLICATE_ITEM` while a matching task exists for the same\nsubject and day (same type for assignments; any exam for exams), unless\n`confirmDuplicate` is set. A written exam is refused with `EXAM_CONFLICT`\nif it could give the same students more of them on that day than the group\nallows, unless `confirmExamConflict` is set.",
+        "summary": "Refused with `DUPLICATE_ITEM` while a matching task exists for the same\nsubject and day (same type for assignments; any exam for exams), unless\n`confirmDuplicate` is set. A written exam is refused with `EXAM_CONFLICT`\nif it could give the same students more of them on that day than the group\nallows, unless `confirmExamConflict` is set. Neither stops a private task.",
         "operationId": "create_item",
         "requestBody": {
           "content": {
@@ -1568,6 +1568,7 @@
         "tags": [
           "items"
         ],
+        "summary": "Sharing a private task is refused like creating one, unless the same fields\nconfirm it.",
         "operationId": "update_item",
         "parameters": [
           {
@@ -10272,6 +10273,10 @@
             ],
             "format": "int16"
           },
+          "private": {
+            "type": "boolean",
+            "description": "Only the creator sees the task. It can't bother anyone then, so neither\na duplicate nor another exam stands in its way."
+          },
           "confirmDuplicate": {
             "type": "boolean",
             "description": "Creates the task even though one for the same subject and day exists."
@@ -12639,6 +12644,7 @@
           "editors",
           "editorNote",
           "canGenerateSolution",
+          "private",
           "revision",
           "createdAt",
           "updatedAt"
@@ -12775,6 +12781,10 @@
               "null"
             ],
             "description": "Shared AI-generated solution for this assignment at the member's chosen\nlength, once generated."
+          },
+          "private": {
+            "type": "boolean",
+            "description": "Nobody but the member asking sees it."
           },
           "revision": {
             "type": "integer",
@@ -16660,6 +16670,21 @@
             ],
             "format": "int16",
             "description": "`null` clears the exam duration."
+          },
+          "private": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "`false` shares a private task with the group, `true` takes it back, which\nonly its creator can, and only while nobody else has added to it."
+          },
+          "confirmDuplicate": {
+            "type": "boolean",
+            "description": "Shares the task even though one for the same subject and day exists."
+          },
+          "confirmExamConflict": {
+            "type": "boolean",
+            "description": "Shares the written exam even though the same students could then have\nmore of them on the day than the group allows."
           },
           "revision": {
             "type": [

@@ -24,6 +24,7 @@
     "practical_exam": "Practical Exam"
   },
   "pinned": "Pinned",
+  "private": "Only visible to you",
   "completions": {
     "count": "Completed by {count} person | Completed by {count} people",
     "count_with_you": "Completed by you and {count} other | Completed by you and {count} others"
@@ -67,6 +68,7 @@
     "in_class": "In Class",
     "length": "Duration",
     "description": "Description",
+    "private": "Only Visible to Me",
     "files": "Files",
     "completed": "Completed: {title}"
   },
@@ -187,7 +189,7 @@
     "sections": [
       {
         "title": "Tasks",
-        "description": "Everyone in your group can add assignments and exams, unless the group’s permissions say otherwise. All members see every task, so you keep track together."
+        "description": "Everyone in your group can add assignments and exams, unless the group’s permissions say otherwise. All members see them, so you keep track together. A task with <strong>Only Visible to Me</strong> turned on is yours alone and has a lock."
       },
       {
         "title": "Adding Tasks",
@@ -235,6 +237,7 @@
     "show_dalton": "Show Dalton Tasks",
     "view_existing": "View Existing",
     "create_anyway": "Create Anyway",
+    "save_anyway": "Save Anyway",
     "revert_rotation": "Revert",
     "show_solution": "Show Solution"
   },

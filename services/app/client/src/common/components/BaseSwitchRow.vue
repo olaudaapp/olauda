@@ -6,6 +6,8 @@ const model = defineModel<boolean>({ required: true });
 
 defineProps<{
   label: string;
+  /** Takes only the room it needs, for a row it shares with buttons. */
+  inline?: boolean;
 }>();
 
 function toggle() {
@@ -19,7 +21,8 @@ function toggle() {
     type="button"
     role="switch"
     :aria-checked="model"
-    class="relative group flex items-center justify-between w-full h-10 touch-target"
+    class="relative group flex items-center h-10 touch-target"
+    :class="inline ? 'gap-3' : 'justify-between w-full'"
     @click="toggle"
   >
     <span class="text-base font-normal">{{ label }}</span>

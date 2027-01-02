@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com, die App unter app.olauda.com und die Apps für iOS und Android. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 31. Dezember 2026"
+            "Stand: 2. Januar 2027"
           ]
         },
         {
@@ -81,7 +81,7 @@
           "title": "Gruppen und Inhalte",
           "paragraphs": [
             "In Gruppen verarbeiten wir die Inhalte, die du und andere Mitglieder anlegen: Aufgaben, Klausuren und Notizen mit Beschreibungen, Bildern und Dateien, Ankündigungen sowie Stundenplan und Vertretungen. Dazu speichern wir deine Mitgliedschaft und deine Rolle.",
-            "Andere Mitglieder sehen deinen Namen, dein Profilbild und alles, was du in der Gruppe veröffentlichst, nicht aber deine E-Mail-Adresse. Dein Name ist zufällig erzeugt, bis du ihn änderst; deinen echten Namen musst du nicht angeben. Zu jeder Aufgabe sehen sie, wie viele Mitglieder sie erledigt haben, aber nicht, wer das ist. In Gruppen mit weniger als fünf Mitgliedern zeigen wir diese Zahl nicht an.",
+            "Andere Mitglieder sehen deinen Namen, dein Profilbild und alles, was du in der Gruppe veröffentlichst, nicht aber deine E-Mail-Adresse. Aufgaben, die du nur für dich sichtbar machst, sehen sie nicht. Dein Name ist zufällig erzeugt, bis du ihn änderst; deinen echten Namen musst du nicht angeben. Zu jeder Aufgabe sehen sie, wie viele Mitglieder sie erledigt haben, aber nicht, wer das ist. In Gruppen mit weniger als fünf Mitgliedern zeigen wir diese Zahl nicht an.",
             "Bei Einladungslinks speichern wir, wer sie wann erstellt, verwendet oder widerrufen hat. Wer den Link hat, sieht Name, Bild und Mitgliederzahl der Gruppe. Verschickst du ihn über einen Messenger, ruft dieser Name und Bild der Gruppe für eine Vorschau ab und kann sie speichern.",
             "Mitglieder können eine Aufgabe oder Notiz per Link mit Leuten außerhalb der Gruppe teilen. Wer den Link hat, kann sie sieben Tage lang auch ohne Konto lesen: Titel, Fach und Text, bei einer Aufgabe auch Typ, Datum und Anmerkung, außerdem die Anzahl der Dateien, nicht aber die Dateien selbst und auch nicht, wer etwas hinzugefügt hat. Der Link endet früher, wenn das Teilen beendet wird oder die Person, die geteilt hat, das nicht mehr darf, etwa weil sie die Gruppe verlassen hat. Ein Messenger ruft für die Vorschau Titel, Fach und Datum sowie das Bild der Gruppe ab und kann sie speichern. Bis der Link abläuft, speichern wir, wer was wann geteilt hat.",
             "Über einen solchen Link kann man nach einer Einladung fragen. Dazu speichern wir, für welche Gruppe und wann das war, die eingestellte Sprache und, falls angemeldet, das Konto. Die Nachricht an die Gruppe verschickt die Person selbst. Wer den Link darin öffnet, sieht Name und Bild der Gruppe und dass jemand beitreten möchte, aber nicht, wer. Wir löschen diese Angaben nach sieben Tagen oder, wenn ein Mitglied den Beitritt erlaubt hat, sieben Tage danach.",
@@ -115,9 +115,9 @@
           ],
           "items": [
             "Hochgeladene Bilder und PDFs, die Vorschau hochgeladener Word-, PowerPoint- und Excel-Dateien sowie Gruppenbilder werden vor dem Speichern automatisch geprüft: ob sie gegen die Nutzungsbedingungen verstoßen, ob ein Foto gedreht werden muss, ob es lesbar ist und ob es mit Schule zu tun hat. Das Bild, das du beim Erstellen einer Gruppe wählst, und dein Profilbild werden immer geprüft; du kannst sie deshalb nur mit dieser Erlaubnis hochladen.",
-            "Wird eine Aufgabe angelegt, gehen Fach, Kurs, Titel und Beschreibung zusammen mit denselben Angaben der in Frage kommenden Aufgaben der Gruppe an Gemini, um doppelt eingetragene Aufgaben zu erkennen.",
+            "Wird eine Aufgabe zur Gruppe hinzugefügt, gehen Fach, Kurs, Titel und Beschreibung zusammen mit denselben Angaben der in Frage kommenden Aufgaben der Gruppe an Gemini, um doppelt eingetragene Aufgaben zu erkennen. Aufgaben, die nur du siehst, sind davon ausgenommen.",
             "Wird eine Aufgabe angelegt oder geändert, gehen Fach, Kurs, Art, Titel, Beschreibung, Notiz, die Namen der Anhänge und die angehängten Bilder und Dateien an Gemini, um festzustellen, ob sich die Aufgabe automatisch lösen lässt.",
-            "Auf Wunsch eines Gruppenmitglieds erstellt Gemini aus diesen Angaben eine Lösung für die Aufgabe. Die Lösung wird mit der Aufgabe gespeichert und ist für alle Mitglieder der Gruppe sichtbar.",
+            "Auf Wunsch eines Gruppenmitglieds erstellt Gemini aus diesen Angaben eine Lösung für die Aufgabe. Die Lösung wird mit der Aufgabe gespeichert und ist für alle sichtbar, die die Aufgabe sehen.",
             "Bei „Dateien hochladen“ erhält Gemini die ausgewählten Bilder, PDFs und Word-, PowerPoint- oder Excel-Dateien, ihre Namen, die Fächer und Kurse der Gruppe, die Titel ihrer neuesten Aufgaben und Notizen, das Land ihrer Schule und das aktuelle Datum. Gemini schlägt einen Auftrag, eine Prüfung oder eine Notiz vor und ergänzt Angaben wie Titel, Fach oder Abgabedatum. Beschreibung und Notiztext bleiben leer. Das Mitglied prüft den Entwurf, bevor es die Aufgabe oder Notiz erstellt.",
             "Beim Schreiben einer Ankündigung geht der Entwurf an Gemini, um vorzuschlagen, sie als wichtig zu markieren. Klingt er nach einer Änderung am Stundenplan, erhält Gemini auch den Stundenplan der Gruppe mit Kursen, Räumen, Änderungen und freien Tagen sowie die Kurse, die du belegst, und schlägt die passende Planänderung vor.",
             "Wer den Stundenplan einer Gruppe verwaltet, kann ein Foto des Stundenplans hochladen; Gemini liest daraus die Stunden aus."
@@ -259,7 +259,7 @@
           "paragraphs": [
             "Du kannst dein Konto jederzeit in den Kontoeinstellungen löschen. Wenn du Eigentümer einer Gruppe bist, musst du sie vorher übertragen oder löschen.",
             "Beim Löschen entfernen wir sofort deine Kontodaten, Sitzungen, Gruppenmitgliedschaften, die Verknüpfungen mit Google und Apple und dein Aktivitätsprotokoll. Kopien davon in den Datenbank-Sicherungen löschen wir mit deren Ablauf nach acht Wochen.",
-            "Aufgaben, Notizen und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Einträge im Sicherheitsprotokoll löschen wir nach Ablauf ihrer Frist von 90 Tagen, Meldungen 90 Tage, nachdem wir über sie entschieden haben."
+            "Aufgaben, Notizen und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Aufgaben, die nur du siehst, werden gelöscht. Einträge im Sicherheitsprotokoll löschen wir nach Ablauf ihrer Frist von 90 Tagen, Meldungen 90 Tage, nachdem wir über sie entschieden haben."
           ]
         },
         {
@@ -371,7 +371,7 @@
       "kept": {
         "title": "Was erhalten bleibt und wie lange",
         "items": [
-          "Aufgaben, Notizen und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Aufgaben und Klausuren löschen wir automatisch nach ihrem Datum, spätestens nach zwei Jahren; alles andere bleibt, bis die Gruppenadmins es löschen oder die Gruppe gelöscht wird.",
+          "Aufgaben, Notizen und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Aufgaben, die nur du siehst, werden gelöscht. Aufgaben und Klausuren löschen wir automatisch nach ihrem Datum, spätestens nach zwei Jahren; alles andere bleibt, bis die Gruppenadmins es löschen oder die Gruppe gelöscht wird.",
           "Einträge im Sicherheitsprotokoll, etwa Anmeldungen und die Löschung selbst, löschen wir nach 90 Tagen.",
           "Meldungen von Inhalten löschen wir 90 Tage, nachdem wir über sie entschieden haben.",
           "Kopien in den verschlüsselten Datenbank-Sicherungen löschen wir mit deren Ablauf, nach höchstens acht Wochen."

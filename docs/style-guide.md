@@ -79,6 +79,7 @@ One term per concept. For anything not listed, use the word the locales already 
 | assignment, exam | Auftrag, Prüfung | trabajo, examen | ödev, sınav | devoir, examen | |
 | homework | Hausaufgabe | deberes | ev ödevi | devoir à la maison | A type of assignment. |
 | completed; check off; open | erledigt; abhaken; offen | completada; marcar como completada; pendiente | tamamlandı; işaretlemek; bekleyen | terminée; cocher; à faire | |
+| only visible to you (task) | nur für dich sichtbar | visible solo para ti | yalnızca sen görebilirsin | visible uniquement par toi | Said in full, never “private”. |
 | category, type | Kategorie, Typ | categoría, tipo | kategori, tür | catégorie, type | Category: assignment or exam. Type: homework, test. Never tag. |
 | note | Notiz | apunte | not | note | Anything worth knowing that isn't a task. |
 | remark | Anmerkung | observación | ek açıklama | remarque | A moderator's addition to a task, never "note". |

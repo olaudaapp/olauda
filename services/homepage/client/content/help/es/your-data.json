@@ -3,7 +3,7 @@
     "id": "visible",
     "title": "Qué ven los demás",
     "blocks": [
-      "Los miembros de tus grupos ven tu nombre, tu foto de perfil, tu rol y lo que agregas. Nunca ven tu correo. Si alguien comparte una tarea o un apunte, quienes no están en el grupo también pueden leerlo, pero no ver quién lo agregó. Empiezas con un nombre aleatorio. Para cambiarlo o agregar una foto, abre la **Configuración de la cuenta** y selecciona arriba **Editar** junto a tu nombre, o la foto."
+      "Los miembros de tus grupos ven tu nombre, tu foto de perfil, tu rol y lo que agregas, excepto las [tareas que solo tú ves](tasks#private). Nunca ven tu correo. Si alguien comparte una tarea o un apunte, quienes no están en el grupo también pueden leerlo, pero no ver quién lo agregó. Empiezas con un nombre aleatorio. Para cambiarlo o agregar una foto, abre la **Configuración de la cuenta** y selecciona arriba **Editar** junto a tu nombre, o la foto."
     ]
   },
   {
@@ -24,7 +24,7 @@
           "Confirma que eres tú."
         ]
       },
-      "Tu cuenta y tus ajustes se eliminan de forma permanente. Las tareas, los apuntes y los anuncios que creaste permanecen en sus grupos sin tu nombre. Elimínalos antes si no quieres que se queden."
+      "Tu cuenta y tus ajustes se eliminan de forma permanente. Las tareas, los apuntes y los anuncios que creaste permanecen en sus grupos sin tu nombre. Elimínalos antes si no quieres que se queden. Las tareas que solo tú ves se eliminan."
     ]
   },
   {

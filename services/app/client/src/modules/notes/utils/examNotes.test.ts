@@ -20,6 +20,7 @@ function exam(day: string, change: Partial<Task> = {}): Exam {
     courseId: 'gk1',
     takesCourse: true,
     dueDate: `${day}T22:59:00Z`,
+    private: false,
     ...change,
   };
 }
@@ -77,6 +78,12 @@ describe('dayOfExamBefore', () => {
     const untyped = exam('2026-11-25', { type: null });
     expect(before(next, untyped)).toBeUndefined();
     expect(before(exam('2026-12-14', { type: null }), untyped)).toBeUndefined();
+  });
+
+  it('passes over one that only the member has', () => {
+    const makeUp = exam('2026-11-25', { private: true });
+    expect(before(next, exam('2026-11-05'), makeUp)).toBe('2026-11-05');
+    expect(before(next, makeUp)).toBeUndefined();
   });
 
   it('keeps to the course', () => {
@@ -184,6 +191,14 @@ describe('notesByExam', () => {
   it('has notes for the next exam also before anyone added it', () => {
     const { next } = narrowed([exam('2026-11-20')]);
     expect(next).toEqual(['2026-12-11', '2026-12-02']);
+  });
+
+  it('parts nothing at an exam that only the member had', () => {
+    const makeUp = exam('2026-12-08', { private: true });
+    expect(narrowed([exam('2026-11-20'), makeUp]).next).toEqual([
+      '2026-12-11',
+      '2026-12-02',
+    ]);
   });
 
   it('counts an exam of today as the next one', () => {

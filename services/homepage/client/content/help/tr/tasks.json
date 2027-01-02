@@ -38,6 +38,14 @@
     ]
   },
   {
+    "id": "private",
+    "title": "Görevi kendine sakla",
+    "blocks": [
+      "Görevi eklerken **Yalnızca ben görebilirim** seçeneğini aç. Böylece grupta başka kimse, moderatörler bile onu göremez. Listende sayının yerinde bir kilit durur.",
+      "Sonradan paylaşmak için **Düzenle** seçeneğini seç ve bu ayarı kapat. Başka kimse bir şey eklemediği sürece, grubun zaten gördüğü bir görevde de açabilirsin."
+    ]
+  },
+  {
     "id": "share",
     "title": "Görevi paylaş veya bildir",
     "blocks": [

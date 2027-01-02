@@ -218,6 +218,8 @@ pub struct Task {
     pub description: Option<String>,
     pub editor_note: Option<String>,
     pub due_date: DateTime<Utc>,
+    /// Nobody else in the group sees it.
+    pub private: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
 }

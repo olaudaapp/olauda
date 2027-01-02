@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                   SELECT 1 FROM items\n                   WHERE id = $1 AND visible_to IS NULL AND created_by = $2\n                     AND COALESCE(editor_note, '') = ''\n               )\n               AND NOT EXISTS (\n                   SELECT 1 FROM item_attachments\n                   WHERE item_id = $1 AND created_by IS DISTINCT FROM $2\n               )\n               AND NOT EXISTS (\n                   SELECT 1 FROM item_editors\n                   WHERE item_id = $1 AND user_id IS DISTINCT FROM $2\n               ) AS \"only_theirs!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "only_theirs!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "dc50b2065a47d3b1ed20b4f9fc8f4136c209e1ac2e0dbe816245056a2d20f826"
+}

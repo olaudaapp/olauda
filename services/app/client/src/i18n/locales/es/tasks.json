@@ -24,6 +24,7 @@
     "practical_exam": "Examen práctico"
   },
   "pinned": "Fijada",
+  "private": "Visible solo para ti",
   "completions": {
     "count": "Completada por {count} persona | Completada por {count} personas",
     "count_with_you": "Completada por ti y {count} persona más | Completada por ti y {count} personas más"
@@ -67,6 +68,7 @@
     "in_class": "En clase",
     "length": "Duración",
     "description": "Descripción",
+    "private": "Visible solo para mí",
     "files": "Archivos",
     "completed": "Completada: {title}"
   },
@@ -187,7 +189,7 @@
     "sections": [
       {
         "title": "Tareas",
-        "description": "Todos en tu grupo pueden agregar trabajos y exámenes, a menos que los permisos del grupo indiquen otra cosa. Todos los miembros ven cada tarea para organizarse juntos."
+        "description": "Todos en tu grupo pueden agregar trabajos y exámenes, a menos que los permisos del grupo indiquen otra cosa. Todos los miembros los ven para organizarse juntos. Si activas <strong>Visible solo para mí</strong>, nadie más ve la tarea, que lleva un candado."
       },
       {
         "title": "Agregar tareas",
@@ -235,6 +237,7 @@
     "show_dalton": "Mostrar tareas Dalton",
     "view_existing": "Ver tarea existente",
     "create_anyway": "Crear de todas formas",
+    "save_anyway": "Guardar de todas formas",
     "revert_rotation": "Revertir",
     "show_solution": "Mostrar solución"
   },

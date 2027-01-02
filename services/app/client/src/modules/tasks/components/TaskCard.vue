@@ -210,6 +210,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
             :task-title="item.title"
             :is-checked="isChecked(item.id)"
             :completed-by-others="completedByOthers(item.id)"
+            :is-private="item.private"
             @change="toggleCheck(item)"
           />
           <div class="flex flex-col gap-1 flex-1 min-w-0">
@@ -274,6 +275,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
           :anchor="menuPosition"
           :is-pinned="isPinned(item.id)"
           :is-in-archive="archived"
+          :is-private="item.private"
           :can-stop-sharing="canStopSharing(item)"
           :can-delete="canDelete(item)"
           @action="runMenuAction"
