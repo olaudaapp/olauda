@@ -261,7 +261,6 @@
   },
   "config": {
     "title": "Zeiten und Pausen",
-    "description": "Lege Unterrichtsbeginn, Stundenlänge und Pausen fest.",
     "start_time": "Unterrichtsbeginn",
     "periods_per_day": "Stunden pro Tag",
     "lesson_length": "Stundenlänge",

@@ -177,27 +177,6 @@
       "empty": "No hay miembros bloqueados",
       "since": "Bloqueado el {date}"
     },
-    "help": {
-      "title": "Acerca de los miembros",
-      "sections": [
-        {
-          "title": "Lista de miembros",
-          "description": "Todos empiezan con un nombre aleatorio y pueden cambiarlo en la configuración de la cuenta. Selecciona un miembro para gestionarlo."
-        },
-        {
-          "title": "Roles",
-          "description": "Puedes gestionar a los miembros con un rol inferior al tuyo y asignar solo roles inferiores al tuyo. Puedes bajar tu propio rol en cualquier momento. Cuando el propietario hace <strong>Propietario</strong> a otra persona, la propiedad pasa a ella y el propietario anterior pasa a ser admin."
-        },
-        {
-          "title": "Silenciar",
-          "description": "Los miembros silenciados pueden leer todo, pero no pueden crear, cambiar, subir archivos ni invitar. Salir y volver a unirse no quita el silenciamiento; un rol superior sí."
-        },
-        {
-          "title": "Quitar",
-          "description": "Los miembros quitados pueden volver a unirse con un enlace de invitación, a menos que también los bloquees. No se puede quitar al propietario."
-        }
-      ]
-    },
     "confirm_remove": {
       "title": "¿Quitar miembro?"
     },

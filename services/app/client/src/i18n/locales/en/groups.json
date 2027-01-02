@@ -177,27 +177,6 @@
       "empty": "No banned members",
       "since": "Banned on {date}"
     },
-    "help": {
-      "title": "About Members",
-      "sections": [
-        {
-          "title": "Member List",
-          "description": "Everyone starts with a random name and can change it in Account Settings. Select a member to manage them."
-        },
-        {
-          "title": "Roles",
-          "description": "You can manage members below your role and assign only roles below your own. You can lower your own role at any time. When the owner makes someone <strong>Owner</strong>, ownership moves to them and the previous owner becomes an admin."
-        },
-        {
-          "title": "Muting",
-          "description": "Muted members can read everything but can’t create, change, upload, or invite. Leaving and rejoining doesn’t lift a mute; a higher role does."
-        },
-        {
-          "title": "Removing",
-          "description": "Removed members can rejoin with an invite link unless you also ban them. The owner can’t be removed."
-        }
-      ]
-    },
     "confirm_remove": {
       "title": "Remove Member?"
     },

@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppActionsPlugin.class);
         registerPlugin(WidgetsPlugin.class);
         registerPlugin(KeyboardPlugin.class);
+        registerPlugin(ExternalLinkPlugin.class);
         // A restored activity gets the tap or quick action that started it once more.
         if (savedInstanceState != null) {
             getIntent().removeExtra(EncryptedPushPlugin.EXTRA_TARGET);

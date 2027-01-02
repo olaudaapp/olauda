@@ -3,6 +3,10 @@
  * address in each language. nuxt.config.ts reads the addresses, so it stays
  * free of Vue. Each article has a page in pages/help, its title in
  * locales/help.<language>.json and its text in content/help/<language>.
+ *
+ * Installed apps link to the start, members#roles and courses#filter
+ * (services/app/client/src/shell/composables/useHelpLinks.ts), so these
+ * addresses and sections stay.
  */
 
 export type HelpLocale = 'en' | 'de' | 'es' | 'fr' | 'tr';

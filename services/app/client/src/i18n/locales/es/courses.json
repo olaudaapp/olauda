@@ -125,21 +125,7 @@
     "description": "Se borra tu selección de cursos para este grupo."
   },
   "personalized_view": {
-    "notice": "Solo se muestran tus cursos",
-    "help": {
-      "title": "Vista personalizada",
-      "description": "Algunas materias se dividen en varios cursos, por ejemplo por nivel o como electivos. La vista personalizada muestra solo las clases, tareas y apuntes de tus cursos.",
-      "sections": [
-        {
-          "title": "Tus cursos",
-          "description": "Eliges tus cursos al unirte a un grupo. Cámbialos en cualquier momento en la configuración del grupo, en <strong>Mis cursos</strong>."
-        },
-        {
-          "title": "Mostrar todos los cursos",
-          "description": "Pon <strong>Cursos mostrados</strong> en <strong>Todos</strong> desde el menú del grupo. Si ocultas este aviso, el filtro sigue activo."
-        }
-      ]
-    }
+    "notice": "Solo se muestran tus cursos"
   },
   "confirm_delete_subject": {
     "title": "¿Eliminar materia?",

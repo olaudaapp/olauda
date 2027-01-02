@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { SettingsIcon, SignOutIcon, SuperadminIcon } from '@/common/icons';
+import {
+  HelpIcon,
+  SettingsIcon,
+  SignOutIcon,
+  SuperadminIcon,
+} from '@/common/icons';
 import type { MenuRef } from '@/common/types';
 import AccountMenuTheme from './AccountMenuTheme.vue';
 import AccountMenuLocale from './AccountMenuLocale.vue';
@@ -41,7 +46,7 @@ function bindMenu(el: unknown) {
   popupInner.value = menu?.menuEl ?? null;
 }
 
-const { open, popupStyle, handleLogout, openPage, toggle, cancel } =
+const { open, popupStyle, handleLogout, openPage, openHelp, toggle, cancel } =
   useAccountMenu(emit, {
     root,
     popupInner,
@@ -121,6 +126,10 @@ const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
           @click="openPage('admin-overview')"
         >
           {{ t('groups.roles.superadmin') }}
+        </BaseMenuButton>
+
+        <BaseMenuButton :icon="HelpIcon" @click="openHelp">
+          {{ t('shell.help') }}
         </BaseMenuButton>
 
         <BaseMenuDivider />

@@ -177,27 +177,6 @@
       "empty": "Aucun membre bloqué",
       "since": "Bloqué le {date}"
     },
-    "help": {
-      "title": "À propos des membres",
-      "sections": [
-        {
-          "title": "Liste des membres",
-          "description": "Tout le monde commence avec un nom aléatoire et peut le changer dans les paramètres du compte. Sélectionne un membre pour le gérer."
-        },
-        {
-          "title": "Rôles",
-          "description": "Tu peux gérer les membres ayant un rôle inférieur au tien et attribuer uniquement des rôles inférieurs au tien. Tu peux abaisser ton propre rôle à tout moment. Quand le propriétaire nomme quelqu’un <strong>Propriétaire</strong>, la propriété est transférée à cette personne et l’ancien propriétaire devient admin."
-        },
-        {
-          "title": "Mise en sourdine",
-          "description": "Les membres mis en sourdine peuvent tout lire, mais ne peuvent rien créer, modifier, importer ni inviter. Quitter et rejoindre le groupe ne lève pas la mise en sourdine ; un rôle supérieur le fait."
-        },
-        {
-          "title": "Retirer un membre",
-          "description": "Les membres retirés peuvent rejoindre le groupe à nouveau avec un lien d’invitation, sauf si tu les bloques aussi. Le propriétaire ne peut pas être retiré."
-        }
-      ]
-    },
     "confirm_remove": {
       "title": "Retirer le membre ?"
     },

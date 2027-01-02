@@ -261,7 +261,6 @@
   },
   "config": {
     "title": "Horas y descansos",
-    "description": "Establece la hora de inicio, la duración de las clases y los descansos.",
     "start_time": "Hora de inicio",
     "periods_per_day": "Horas por día",
     "lesson_length": "Duración de la clase",

@@ -53,15 +53,9 @@ function toggleCategory(option: ReportCategory) {
     danger
     @cancel="emit('cancel')"
   >
-    <template #title-infopop>
-      <BaseInfoButton
-        :title="t('tasks.report.help.title')"
-        :description="t('tasks.report.help.description')"
-        :elevated="elevated"
-      />
-    </template>
-
     <template #content>
+      <p class="text-pretty">{{ t('tasks.report.description') }}</p>
+
       <BaseFormGroup
         id="reportCategory"
         :label="t('tasks.report.category.label')"

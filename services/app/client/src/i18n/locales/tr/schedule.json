@@ -261,7 +261,6 @@
   },
   "config": {
     "title": "Saatler ve teneffüsler",
-    "description": "Başlangıç saatini, ders saati süresini ve teneffüsleri belirle.",
     "start_time": "Başlangıç saati",
     "periods_per_day": "Günlük ders saati",
     "lesson_length": "Ders saati süresi",

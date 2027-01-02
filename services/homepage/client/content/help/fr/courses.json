@@ -11,7 +11,7 @@
     "id": "filter",
     "title": "Voir tous les cours",
     "blocks": [
-      "Ton emploi du temps, tes tâches et tes notes ne montrent que tes cours. Pour tout voir, ouvre le menu du groupe et règle **Cours affichés** sur **Tous**."
+      "Ton emploi du temps, tes tâches et tes notes ne montrent que tes cours, même si tu masques l’avis. Pour tout voir, ouvre le menu du groupe et règle **Cours affichés** sur **Tous**."
     ]
   },
   {

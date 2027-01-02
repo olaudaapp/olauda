@@ -157,13 +157,13 @@ useOverlayLayer(() => props.open, {
             "
           />
 
-          <BaseRow class="min-w-0" :class="{ 'mx-auto': headerActions }">
-            <h3 :id="titleId" class="min-w-0">
-              <slot name="title">{{ title }}</slot>
-            </h3>
-
-            <slot name="title-infopop"></slot>
-          </BaseRow>
+          <h3
+            :id="titleId"
+            class="min-w-0"
+            :class="{ 'mx-auto': headerActions }"
+          >
+            <slot name="title">{{ title }}</slot>
+          </h3>
         </BaseRow>
 
         <template v-if="showCornerCloseButton" #corner>

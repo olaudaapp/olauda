@@ -104,6 +104,9 @@ const shownCourse = computed(() =>
 );
 
 const showsCourseCount = computed(() => (props.lesson.courseCount ?? 0) > 1);
+const courseCountLabel = computed(() =>
+  t('courses.count', props.lesson.courseCount ?? 0),
+);
 
 /** Goes without saying in one of its weeks. */
 const shownAbWeek = computed(() =>
@@ -191,9 +194,10 @@ const hasDetails = computed(
       </span>
 
       <!-- Last in its row, it keeps the same distance to the side as to the top. -->
-      <NoteIcon
+      <BaseTooltip
         v-if="hasNotes"
-        :size="20"
+        :content="t('schedule.lesson.has_notes')"
+        placement="bottom"
         class="ml-auto shrink-0"
         :class="[
           mutedText,
@@ -202,12 +206,18 @@ const hasDetails = computed(
             '@max-3xs:-mr-2': !showsCourseCount,
           },
         ]"
-        role="img"
-        :aria-label="t('schedule.lesson.has_notes')"
         data-now-clear
-      />
-      <span
+      >
+        <NoteIcon
+          :size="20"
+          role="img"
+          :aria-label="t('schedule.lesson.has_notes')"
+        />
+      </BaseTooltip>
+      <BaseTooltip
         v-if="showsCourseCount"
+        :content="courseCountLabel"
+        placement="bottom"
         class="text-sm shrink-0 px-2.5 py-0.5 rounded-full max-w-full"
         :class="[
           isInverted
@@ -217,8 +227,9 @@ const hasDetails = computed(
         ]"
         data-now-clear
       >
-        {{ lesson.courseCount }}
-      </span>
+        <span aria-hidden="true">{{ lesson.courseCount }}</span>
+        <span class="sr-only">{{ courseCountLabel }}</span>
+      </BaseTooltip>
       <span
         v-else-if="shownCourse"
         class="min-w-0 max-w-[55%] truncate font-normal @max-3xs:hidden"

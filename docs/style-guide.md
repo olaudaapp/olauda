@@ -16,7 +16,7 @@ Olauda sounds like a calm, capable classmate, not like a system reporting its st
 - Never "we". Use the passive or impersonal ("A code was sent to {email}."), and name Olauda or Olauda support only when it has to act.
 - Present tense for facts and results: "The task is permanently deleted." Only Turkish warnings about the user's data use the future ("silinecek").
 - No jokes (except on home), exclamation marks, "please", "Are you sure", idioms, or abbreviations such as "e.g.".
-- Plain verbs: turn on and off, choose, enter (not type), select (not click or tap). Where the gesture is the point, write `{ mouse, touch }` variants.
+- Plain verbs: turn on and off, choose, enter (not type), select (not click or tap).
 - English uses contractions.
 
 ## Typography
@@ -42,7 +42,8 @@ Olauda sounds like a calm, capable classmate, not like a system reporting its st
 - **Confirm dialog:** "Delete Task?" / "The task and all its files are permanently deleted." / "Delete". The description gives the consequence, not what the screen shows afterwards.
 - **Empty state:** a title, plus at most one sentence on how things get there.
 - **Placeholder:** an example or search hint, never the label again. "A101"
-- **Help popover:** about three short sentences per section, only what the screen doesn't say. `<strong>` only for names of controls, and only here.
+- **Help:** explained once, in the homepage's articles (`services/homepage/client/content/help`), which the app links to with `BaseHelpLink`. What someone has to know right there is a line on the screen.
+- **Tooltip:** the name of an icon, or what a bare number or sign means. "Completed by 3 people" Nothing people need to know, since phones have none.
 - **Error:** for every failed action and every load that leaves a view empty, none after a cancel. "Couldn’t save the note." / "Die Notiz konnte nicht gespeichert werden." / "No se pudo guardar el apunte." / "Not kaydedilemedi." / "Impossible d’enregistrer la note." Give a reason only if the user can act on it. A field error says what to do: "Enter a title."
 - **Success:** silent when the screen shows it. A toast only when the result is out of sight (copied, sent) or the user was taken away. "Link copied."
 - **Notice:** only something unexpected to know or act on.

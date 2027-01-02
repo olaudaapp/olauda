@@ -38,14 +38,14 @@
           "Choisis le nouveau rôle."
         ]
       },
-      "Tu peux gérer les membres dont le rôle est inférieur au tien. [Rôles et autorisations](permissions) explique ce que chacun peut faire."
+      "Tu peux gérer les membres dont le rôle est inférieur au tien. Tu peux aussi abaisser ton propre rôle, mais seule une personne avec un rôle supérieur peut te le rendre. [Rôles et autorisations](permissions) explique ce que chacun peut faire."
     ]
   },
   {
     "id": "mute",
     "title": "Mettre quelqu’un en sourdine",
     "blocks": [
-      "Active **Mettre en sourdine** sur la page du membre. La personne peut toujours tout lire, mais ne peut plus rien ajouter, modifier ou importer, ni inviter quelqu’un. Ce qu’elle a partagé en dehors du groupe n’y est plus visible. Quitter le groupe et y revenir ne change rien."
+      "Active **Mettre en sourdine** sur la page du membre. La personne peut toujours tout lire, mais ne peut plus rien ajouter, modifier ou importer, ni inviter quelqu’un. Ce qu’elle a partagé en dehors du groupe n’y est plus visible. Quitter le groupe et y revenir ne lève pas la mise en sourdine, mais un rôle supérieur le fait."
     ]
   },
   {

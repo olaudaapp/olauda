@@ -11,7 +11,7 @@
     "id": "filter",
     "title": "Alle Kurse sehen",
     "blocks": [
-      "Stundenplan, Aufgaben und Notizen zeigen nur deine Kurse. Um alles zu sehen, öffne das Gruppenmenü und stelle **Angezeigte Kurse** auf **Alle**."
+      "Stundenplan, Aufgaben und Notizen zeigen nur deine Kurse, auch wenn du den Hinweis darauf ausblendest. Um alles zu sehen, öffne das Gruppenmenü und stelle **Angezeigte Kurse** auf **Alle**."
     ]
   },
   {

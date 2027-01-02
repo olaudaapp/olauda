@@ -11,7 +11,7 @@
     "id": "filter",
     "title": "Tüm kursları gör",
     "blocks": [
-      "Ders programın, görevlerin ve notların yalnızca senin kurslarını gösterir. Her şeyi görmek için grup menüsünü aç ve **Gösterilen kurslar** ayarını **Tümü** yap."
+      "Ders programın, görevlerin ve notların, bildirimi gizlesen bile yalnızca senin kurslarını gösterir. Her şeyi görmek için grup menüsünü aç ve **Gösterilen kurslar** ayarını **Tümü** yap."
     ]
   },
   {

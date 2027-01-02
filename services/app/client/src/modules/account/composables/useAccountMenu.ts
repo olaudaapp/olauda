@@ -3,6 +3,8 @@ import { useRouter } from 'vue-router';
 import { useEventListener, useElementBounding } from '@vueuse/core';
 import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { openOutside } from '@/common/utils/openOutside';
+import { useHelpLinks } from '@/shell/composables/useHelpLinks';
 
 export function useAccountMenu(
   emit: (event: 'logout') => void,
@@ -13,6 +15,7 @@ export function useAccountMenu(
   },
 ) {
   const router = useRouter();
+  const { helpUrl } = useHelpLinks();
 
   const open = ref(false);
 
@@ -53,6 +56,11 @@ export function useAccountMenu(
     closeAnimated();
   }
 
+  function openHelp() {
+    openOutside(helpUrl.value);
+    closeAnimated();
+  }
+
   function toggle() {
     if (open.value) closeAnimated();
     else open.value = true;
@@ -72,6 +80,7 @@ export function useAccountMenu(
     popupStyle,
     handleLogout,
     openPage,
+    openHelp,
     toggle,
     cancel,
   };

@@ -125,21 +125,7 @@
     "description": "Ta sélection de cours pour ce groupe est effacée."
   },
   "personalized_view": {
-    "notice": "Seuls tes cours sont affichés",
-    "help": {
-      "title": "Affichage personnalisé",
-      "description": "Certaines matières sont divisées en plusieurs cours, par exemple par niveau ou en option. L’affichage personnalisé montre uniquement les heures de cours, les tâches et les notes de tes cours.",
-      "sections": [
-        {
-          "title": "Tes cours",
-          "description": "Tu choisis tes cours quand tu rejoins un groupe. Modifie-les à tout moment dans les paramètres du groupe sous <strong>Mes cours</strong>."
-        },
-        {
-          "title": "Afficher tous les cours",
-          "description": "Règle <strong>Cours affichés</strong> sur <strong>Tous</strong> dans le menu du groupe. Masquer cet avis laisse le filtre actif."
-        }
-      ]
-    }
+    "notice": "Seuls tes cours sont affichés"
   },
   "confirm_delete_subject": {
     "title": "Supprimer la matière ?",

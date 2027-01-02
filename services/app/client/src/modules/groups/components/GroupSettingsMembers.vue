@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { BanIcon, InviteIcon, MutedIcon, SearchIcon } from '@/common/icons';
-import type { HelpSection } from '@/common/types';
 import { computed, ref } from 'vue';
 import type { GroupMember } from '@/modules/groups/types';
 import { useGroupMembers } from '@/modules/groups/composables/useGroupMembers';
@@ -13,10 +12,9 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { rankByQuery } from '@/common/utils/searchRank';
 import { groupMemberRoute } from '@/modules/groups/utils/routes';
 import { timeAgo } from '@/modules/groups/utils/timeAgo';
+import { useHelpLinks } from '@/shell/composables/useHelpLinks';
 
-const i18n = useI18n();
-const { t, locale } = i18n;
-const tm = i18n.tm.bind(i18n);
+const { t, locale } = useI18n();
 
 function joinedAgo(joinedAt: string | undefined): string {
   if (!joinedAt) return '';
@@ -38,6 +36,7 @@ const userStore = useUserStore();
 const canInviteMembers = computed(() => checkPermission('invite_members'));
 const canModerateMembers = computed(() => checkPermission('moderate_members'));
 const { inviteMembers } = useGroupMenuActions();
+const { memberHelpUrl } = useHelpLinks();
 
 const memberCountLabel = computed(() =>
   t('groups.members.count', members.value.length),
@@ -98,11 +97,7 @@ const groupId = useGroupPageId();
 
       <div class="flex items-center gap-1.5 mb-2">
         <p class="type-secondary">{{ memberCountLabel }}</p>
-        <BaseInfoButton
-          :icon-size="16"
-          :title="t('groups.members.help.title')"
-          :sections="tm('groups.members.help.sections') as HelpSection[]"
-        />
+        <BaseHelpLink :to="memberHelpUrl" />
       </div>
 
       <BaseEmptyState

@@ -38,14 +38,14 @@
           "Choose the new role."
         ]
       },
-      "You can manage members whose role is below yours. [Roles and permissions](permissions) explains what each role can do."
+      "You can manage members whose role is below yours. You can also lower your own role, but only someone with a higher role can give it back. [Roles and permissions](permissions) explains what each role can do."
     ]
   },
   {
     "id": "mute",
     "title": "Mute someone",
     "blocks": [
-      "Turn on **Mute** on the member’s page. They can still read everything but can’t add, change, or upload anything or invite others. What they shared outside the group can’t be seen there anymore. Leaving and rejoining doesn’t lift the mute."
+      "Turn on **Mute** on the member’s page. They can still read everything but can’t add, change, or upload anything or invite others. What they shared outside the group can’t be seen there anymore. Leaving and rejoining doesn’t lift the mute, but a higher role does."
     ]
   },
   {

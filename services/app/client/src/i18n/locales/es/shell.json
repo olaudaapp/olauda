@@ -28,6 +28,7 @@
       "description": "Puede que se esté actualizando ahora mismo. Sigues con la sesión iniciada."
     }
   },
+  "help": "Ayuda",
   "legal": {
     "label": "Legal",
     "imprint": "Aviso legal",

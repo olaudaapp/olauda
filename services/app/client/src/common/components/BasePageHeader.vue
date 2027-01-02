@@ -5,8 +5,6 @@
       <h2 v-if="$slots.default">
         <slot></slot>
       </h2>
-
-      <slot name="info"></slot>
     </BaseRow>
 
     <div class="-my-2">

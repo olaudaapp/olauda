@@ -11,7 +11,7 @@
     "id": "filter",
     "title": "Mira todos los cursos",
     "blocks": [
-      "El horario, las tareas y los apuntes muestran solo tus cursos. Para verlo todo, abre el menú del grupo y pon **Cursos mostrados** en **Todos**."
+      "El horario, las tareas y los apuntes muestran solo tus cursos, aunque ocultes el aviso. Para verlo todo, abre el menú del grupo y pon **Cursos mostrados** en **Todos**."
     ]
   },
   {

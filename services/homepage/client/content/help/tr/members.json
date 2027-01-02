@@ -35,14 +35,14 @@
       {
         "steps": ["**Grup ayarları → Üyeler** sayfasını aç ve üyeyi seç.", "Yeni rolü seç."]
       },
-      "Rolü seninkinden düşük olan üyeleri yönetebilirsin. Her rolün neler yapabildiğini [Roller ve izinler](permissions) anlatır."
+      "Rolü seninkinden düşük olan üyeleri yönetebilirsin. Kendi rolünü de düşürebilirsin ama onu sana yalnızca daha yüksek roldeki biri geri verebilir. Her rolün neler yapabildiğini [Roller ve izinler](permissions) anlatır."
     ]
   },
   {
     "id": "mute",
     "title": "Birini sessize al",
     "blocks": [
-      "Üyenin sayfasında **Sessize al** ayarını aç. Üye her şeyi okumaya devam eder ama bir şey ekleyemez, değiştiremez, yükleyemez ve kimseyi davet edemez. Grup dışında paylaştıkları da artık orada görünmez. Gruptan ayrılıp yeniden katılmak bunu kaldırmaz."
+      "Üyenin sayfasında **Sessize al** ayarını aç. Üye her şeyi okumaya devam eder ama bir şey ekleyemez, değiştiremez, yükleyemez ve kimseyi davet edemez. Grup dışında paylaştıkları da artık orada görünmez. Gruptan ayrılıp yeniden katılmak bunu kaldırmaz, daha yüksek bir rol kaldırır."
     ]
   },
   {

@@ -92,13 +92,6 @@ async function submit() {
     <BasePageHeader>
       {{ t('schedule.config.title') }}
 
-      <template #info>
-        <BaseInfoButton
-          :title="t('schedule.config.title')"
-          :description="t('schedule.config.description')"
-        />
-      </template>
-
       <template #action>
         <BaseButton
           v-if="canEdit && !isEditing"

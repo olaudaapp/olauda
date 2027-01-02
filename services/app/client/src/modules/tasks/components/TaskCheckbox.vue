@@ -38,38 +38,40 @@ const description = computed(() => {
 </script>
 
 <template>
-  <span class="relative flex">
-    <BaseCheckbox
-      class="js-checkbox"
-      :aria-label="t('tasks.fields.completed', { title: taskTitle })"
-      :aria-describedby="description && descriptionId"
-      :checked="isChecked"
-      @change="$emit('change')"
-    />
-    <span v-if="description" :id="descriptionId" class="sr-only">{{
-      description
-    }}</span>
+  <BaseTooltip :content="description" placement="bottom">
+    <span class="relative flex">
+      <BaseCheckbox
+        class="js-checkbox"
+        :aria-label="t('tasks.fields.completed', { title: taskTitle })"
+        :aria-describedby="description && descriptionId"
+        :checked="isChecked"
+        @change="$emit('change')"
+      />
+      <span v-if="description" :id="descriptionId" class="sr-only">{{
+        description
+      }}</span>
 
-    <!-- Stands on the line of the text beside it. -->
-    <PrivateIcon
-      v-if="isPrivate"
-      :size="16"
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 top-6.25 mx-auto text-on-ghost-muted"
-    />
-
-    <!-- Just low enough that the digits never roll beneath the box, and no
-         lower, or the number reads as part of the line beside it. A press goes
-         through to the checkbox, whose label reaches down here. -->
-    <Transition v-else name="dissolve">
-      <span
-        v-if="completedCount"
+      <!-- Stands on the line of the text beside it. -->
+      <PrivateIcon
+        v-if="isPrivate"
+        :size="16"
         aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 top-6 flex justify-center text-xs font-semibold transition-colors duration-240 ease-out"
-        :class="isChecked ? 'text-on-ghost' : 'text-on-ghost-muted'"
-      >
-        <BaseNumericText :value="completedCount" />
-      </span>
-    </Transition>
-  </span>
+        class="pointer-events-none absolute inset-x-0 top-6.25 mx-auto text-on-ghost-muted"
+      />
+
+      <!-- Just low enough that the digits never roll beneath the box, and no
+           lower, or the number reads as part of the line beside it. A press
+           goes through to the checkbox, whose label reaches down here. -->
+      <Transition v-else name="dissolve">
+        <span
+          v-if="completedCount"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 top-6 flex justify-center text-xs font-semibold transition-colors duration-240 ease-out"
+          :class="isChecked ? 'text-on-ghost' : 'text-on-ghost-muted'"
+        >
+          <BaseNumericText :value="completedCount" />
+        </span>
+      </Transition>
+    </span>
+  </BaseTooltip>
 </template>

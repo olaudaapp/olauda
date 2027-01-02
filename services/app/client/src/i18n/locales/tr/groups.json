@@ -177,27 +177,6 @@
       "empty": "Yasaklı üye yok",
       "since": "{date} tarihinde yasaklandı"
     },
-    "help": {
-      "title": "Üyeler hakkında",
-      "sections": [
-        {
-          "title": "Üye listesi",
-          "description": "Herkes rastgele bir adla başlar ve bunu hesap ayarlarından değiştirebilir. Yönetmek için bir üye seç."
-        },
-        {
-          "title": "Roller",
-          "description": "Kendi rolünün altındaki üyeleri yönetebilir ve yalnızca kendi rolünün altındaki rolleri atayabilirsin. Kendi rolünü istediğin zaman düşürebilirsin. Sahip birini <strong>Sahip</strong> yaptığında sahiplik o kişiye geçer ve önceki sahip yönetici olur."
-        },
-        {
-          "title": "Sessize alma",
-          "description": "Sessize alınan üyeler her şeyi okuyabilir ancak hiçbir şey oluşturamaz, değiştiremez, yükleyemez veya davet gönderemez. Gruptan ayrılıp yeniden katılmak sessize almayı kaldırmaz; daha yüksek bir rol kaldırır."
-        },
-        {
-          "title": "Kaldırma",
-          "description": "Kaldırılan üyeler ayrıca yasaklamadığın sürece bir davet bağlantısıyla yeniden katılabilir. Sahip kaldırılamaz."
-        }
-      ]
-    },
     "confirm_remove": {
       "title": "Üye kaldırılsın mı?"
     },

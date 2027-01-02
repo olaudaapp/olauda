@@ -109,6 +109,7 @@
   },
   "report": {
     "title": "Aufgabe melden?",
+    "description": "Jede Meldung wird geprüft, und Inhalte, die gegen die Nutzungsbedingungen oder geltendes Recht verstoßen, werden entfernt.",
     "category": {
       "label": "Grund (optional)",
       "options": {
@@ -126,10 +127,6 @@
     "email": {
       "label": "E-Mail (optional)",
       "placeholder": "Für Rückfragen"
-    },
-    "help": {
-      "title": "Über das Melden",
-      "description": "Jede Meldung wird geprüft, und Inhalte, die gegen die Nutzungsbedingungen oder geltendes Recht verstoßen, werden entfernt. Grund und Details sind optional, helfen aber, wenn das Problem nicht offensichtlich ist."
     }
   },
   "remark": {
@@ -182,39 +179,6 @@
   "confirm_delete_file": {
     "title": "Datei löschen?",
     "description": "Die Datei wird endgültig gelöscht."
-  },
-  "help": {
-    "title": "Über Aufgaben",
-    "description": "Behalte alles für die Schule im Blick, gemeinsam mit deiner Gruppe.",
-    "sections": [
-      {
-        "title": "Aufgaben",
-        "description": "Alle in deiner Gruppe können Aufträge und Prüfungen hinzufügen, sofern die Berechtigungen der Gruppe nichts anderes festlegen. Alle Mitglieder sehen sie, so behaltet ihr gemeinsam den Überblick. Eine Aufgabe, für die <strong>Nur für mich sichtbar</strong> eingeschaltet ist, siehst nur du. Sie hat ein Schloss."
-      },
-      {
-        "title": "Aufgaben hinzufügen",
-        "description": "Wähle <strong>+</strong>, wähle Auftrag oder Prüfung und gib Titel, Fach und Datum ein. Bei Bedarf kannst du einen Typ auswählen, eine Beschreibung ergänzen oder Dateien wie Tafelbilder, Lösungen oder Lernzettel anhängen. Unterstützt werden Bilder, PDFs und Office-Dateien."
-      },
-      {
-        "title": "Dateien hinzufügen",
-        "description": {
-          "mouse": "Du kannst jeder Aufgabe Dateien hinzufügen, auch wenn du sie nicht bearbeiten darfst: Öffne sie und wähle <strong>Dateien hinzufügen</strong> in ihrem Menü. Um eine Datei zu entfernen, die du hinzugefügt hast, klicke sie mit der rechten Maustaste an und wähle <strong>Löschen</strong>.",
-          "touch": "Du kannst jeder Aufgabe Dateien hinzufügen, auch wenn du sie nicht bearbeiten darfst: Öffne sie und wähle <strong>Dateien hinzufügen</strong> in ihrem Menü. Um eine Datei zu entfernen, die du hinzugefügt hast, halte sie gedrückt und wähle <strong>Löschen</strong>."
-        }
-      },
-      {
-        "title": "Erledigte Aufgaben",
-        "description": "Hake ab, was du erledigt hast. Dein Fortschritt wird in deinem Konto gespeichert. In Gruppen ab 5 Mitgliedern steht unter dem Haken, wie viele fertig sind, aber nicht wer."
-      },
-      {
-        "title": "Personalisierte Kurse",
-        "description": "Wenn du gespeichert hast, welche Kurse du belegst, werden Aufgaben anderer Kurse ausgeblendet. Ändere deine Kurse in den Gruppeneinstellungen unter <strong>Meine Kurse</strong> oder zeige alle Aufgaben mit <strong>Angezeigte Kurse</strong> im Gruppenmenü."
-      },
-      {
-        "title": "Archiv",
-        "description": "Erledigte Aufgaben wandern so ins Archiv, wie du es in deinen Kontoeinstellungen festgelegt hast; angeheftete bleiben. Schalte den Filter <strong>Archiv</strong> ein, um sie zu finden, oder wähle <strong>Archivieren</strong> und <strong>Wiederherstellen</strong> im Menü einer Aufgabe. Das betrifft nur deine eigene Ansicht."
-      }
-    ]
   },
   "actions": {
     "create": "Neue Aufgabe",

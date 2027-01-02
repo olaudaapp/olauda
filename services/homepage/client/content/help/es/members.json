@@ -38,14 +38,14 @@
           "Elige el nuevo rol."
         ]
       },
-      "Puedes gestionar a los miembros con un rol inferior al tuyo. [Roles y permisos](permissions) explica qué puede hacer cada uno."
+      "Puedes gestionar a los miembros con un rol inferior al tuyo. También puedes bajar tu propio rol, pero solo alguien con un rol superior puede devolvértelo. [Roles y permisos](permissions) explica qué puede hacer cada uno."
     ]
   },
   {
     "id": "mute",
     "title": "Silencia a alguien",
     "blocks": [
-      "Activa **Silenciar** en la página del miembro. Podrá seguir leyendo todo, pero no agregar, cambiar ni subir nada, ni invitar a otros. Lo que compartió fuera del grupo ya no se ve ahí. Salir del grupo y volver a unirse no lo anula."
+      "Activa **Silenciar** en la página del miembro. Podrá seguir leyendo todo, pero no agregar, cambiar ni subir nada, ni invitar a otros. Lo que compartió fuera del grupo ya no se ve ahí. Salir del grupo y volver a unirse no lo anula, pero un rol superior sí."
     ]
   },
   {

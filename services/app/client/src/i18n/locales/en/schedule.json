@@ -261,7 +261,6 @@
   },
   "config": {
     "title": "Times and Breaks",
-    "description": "Set the start time, lesson length, and breaks.",
     "start_time": "Start Time",
     "periods_per_day": "Periods per Day",
     "lesson_length": "Lesson Length",

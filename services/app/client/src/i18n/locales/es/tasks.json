@@ -109,6 +109,7 @@
   },
   "report": {
     "title": "¿Reportar tarea?",
+    "description": "Cada reporte se revisa y se quita el contenido que incumple los términos de uso o la ley.",
     "category": {
       "label": "Motivo (opcional)",
       "options": {
@@ -126,10 +127,6 @@
     "email": {
       "label": "Correo electrónico (opcional)",
       "placeholder": "Por si hay preguntas"
-    },
-    "help": {
-      "title": "Acerca de los reportes",
-      "description": "Cada reporte se revisa y se quita el contenido que incumple los términos de uso o la ley. El motivo y los detalles son opcionales, pero ayudan cuando el problema no es evidente."
     }
   },
   "remark": {
@@ -182,39 +179,6 @@
   "confirm_delete_file": {
     "title": "¿Eliminar archivo?",
     "description": "El archivo se elimina de forma permanente."
-  },
-  "help": {
-    "title": "Acerca de las tareas",
-    "description": "Lleva al día todo lo del colegio, junto con tu grupo.",
-    "sections": [
-      {
-        "title": "Tareas",
-        "description": "Todos en tu grupo pueden agregar trabajos y exámenes, a menos que los permisos del grupo indiquen otra cosa. Todos los miembros los ven para organizarse juntos. Si activas <strong>Visible solo para mí</strong>, nadie más ve la tarea, que lleva un candado."
-      },
-      {
-        "title": "Agregar tareas",
-        "description": "Selecciona <strong>+</strong>, elige trabajo o examen e ingresa un título, materia y fecha. También puedes elegir un tipo, agregar una descripción o adjuntar archivos como fotos de la pizarra, soluciones o resúmenes. Se admiten imágenes, PDF y archivos de Office."
-      },
-      {
-        "title": "Agregar archivos",
-        "description": {
-          "mouse": "Puedes agregar archivos a cualquier tarea, incluso si no puedes editarla: ábrela y elige <strong>Agregar archivos</strong> en su menú. Para quitar un archivo que agregaste, haz clic derecho sobre él y elige <strong>Eliminar</strong>.",
-          "touch": "Puedes agregar archivos a cualquier tarea, incluso si no puedes editarla: ábrela y elige <strong>Agregar archivos</strong> en su menú. Para quitar un archivo que agregaste, mantén presionado sobre él y elige <strong>Eliminar</strong>."
-        }
-      },
-      {
-        "title": "Tareas completadas",
-        "description": "Marca como completado lo que ya hiciste. Tu progreso se guarda en tu cuenta. En grupos de 5 miembros o más, el número debajo de la marca indica cuántos terminaron, pero no quiénes."
-      },
-      {
-        "title": "Cursos personalizados",
-        "description": "Si guardaste qué cursos llevas, las tareas de otros cursos se ocultan. Cambia tus cursos en la configuración del grupo, en <strong>Mis cursos</strong>, o muestra todas las tareas con <strong>Cursos mostrados</strong> en el menú del grupo."
-      },
-      {
-        "title": "Archivo",
-        "description": "Las tareas completadas pasan al archivo según lo que elegiste en la configuración de tu cuenta; las tareas fijadas permanecen. Activa el filtro <strong>Archivo</strong> para encontrarlas, o elige <strong>Archivar</strong> y <strong>Desarchivar</strong> en el menú de una tarea. Esto solo afecta tu propia vista."
-      }
-    ]
   },
   "actions": {
     "create": "Nueva tarea",

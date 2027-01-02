@@ -125,21 +125,7 @@
     "description": "Bu grup için yaptığın kurs seçimi temizlenir."
   },
   "personalized_view": {
-    "notice": "Yalnızca senin kursların gösteriliyor",
-    "help": {
-      "title": "Kişiselleştirilmiş görünüm",
-      "description": "Bazı dersler düzeylere göre veya seçmeli olarak birden fazla kursa ayrılır. Kişiselleştirilmiş görünüm yalnızca kendi kurslarının ders saatlerini, görevlerini ve notlarını gösterir.",
-      "sections": [
-        {
-          "title": "Kursların",
-          "description": "Kurslarını bir gruba katılırken seçersin. Bunları istediğin zaman grup ayarlarında <strong>Kurslarım</strong> altından değiştirebilirsin."
-        },
-        {
-          "title": "Tüm kursları gösterme",
-          "description": "Grup menüsünde <strong>Gösterilen kurslar</strong> ayarını <strong>Tümü</strong> yap. Bu bildirimi gizlesen de filtre açık kalır."
-        }
-      ]
-    }
+    "notice": "Yalnızca senin kursların gösteriliyor"
   },
   "confirm_delete_subject": {
     "title": "Ders silinsin mi?",

@@ -109,6 +109,7 @@
   },
   "report": {
     "title": "Görev bildirilsin mi?",
+    "description": "Her bildirim incelenir ve kullanım koşullarını veya yasaları ihlal eden içerikler kaldırılır.",
     "category": {
       "label": "Neden (zorunlu değil)",
       "options": {
@@ -126,10 +127,6 @@
     "email": {
       "label": "E-posta (zorunlu değil)",
       "placeholder": "Sorular için"
-    },
-    "help": {
-      "title": "Bildirme hakkında",
-      "description": "Her bildirim incelenir ve kullanım koşullarını veya yasaları ihlal eden içerikler kaldırılır. Neden ve ayrıntı belirtmek zorunlu değildir ancak sorun açık değilse yardımcı olur."
     }
   },
   "remark": {
@@ -182,39 +179,6 @@
   "confirm_delete_file": {
     "title": "Dosya silinsin mi?",
     "description": "Dosya kalıcı olarak silinecek."
-  },
-  "help": {
-    "title": "Görevler hakkında",
-    "description": "Okul için her şeyi grubunla birlikte takip et.",
-    "sections": [
-      {
-        "title": "Görevler",
-        "description": "Grubun izinleri aksini belirtmedikçe grubundaki herkes ödev ve sınav ekleyebilir. Tüm üyeler bunları görür, böylece hiçbir şey gözden kaçmaz. <strong>Yalnızca ben görebilirim</strong> açıksa görevi başka kimse görmez ve görevde bir kilit bulunur."
-      },
-      {
-        "title": "Görev ekleme",
-        "description": "<strong>+</strong> düğmesini seç, ödev veya sınavı seç ve bir başlık, ders ve tarih gir. Ayrıca bir tür seçebilir, açıklama ekleyebilir veya tahta fotoğrafı, çözüm ya da çalışma kağıdı gibi dosyalar ekleyebilirsin. Resimler, PDF’ler ve Office dosyaları desteklenir."
-      },
-      {
-        "title": "Dosya ekleme",
-        "description": {
-          "mouse": "Düzenleyemediğin bir göreve bile dosya ekleyebilirsin: görevi aç ve menüsünden <strong>Dosya ekle</strong> seçeneğini seç. Eklediğin bir dosyayı kaldırmak için üzerine sağ tıkla ve <strong>Sil</strong> seçeneğini seç.",
-          "touch": "Düzenleyemediğin bir göreve bile dosya ekleyebilirsin: görevi aç ve menüsünden <strong>Dosya ekle</strong> seçeneğini seç. Eklediğin bir dosyayı kaldırmak için üzerine dokunup basılı tut ve <strong>Sil</strong> seçeneğini seç."
-        }
-      },
-      {
-        "title": "Tamamlanan görevler",
-        "description": "Yaptıklarını işaretle. İlerlemen hesabına kaydedilir. En az 5 üyeli gruplarda işaretin altındaki sayı kaç kişinin bitirdiğini gösterir, kimlerin bitirdiğini göstermez."
-      },
-      {
-        "title": "Kişiselleştirilmiş kurslar",
-        "description": "Hangi kursları aldığını kaydettiysen diğer kursların görevleri gizlenir. Kurslarını grup ayarlarında <strong>Kurslarım</strong> altından değiştir veya grup menüsünde <strong>Gösterilen kurslar</strong> ile tüm görevleri göster."
-      },
-      {
-        "title": "Arşiv",
-        "description": "Tamamlanan görevler hesap ayarlarında belirlediğin gibi arşive taşınır; sabitlenen görevler kalır. Onları bulmak için <strong>Arşiv</strong> filtresini aç veya bir görevin menüsünden <strong>Arşivle</strong> ve <strong>Arşivden çıkar</strong> seçeneklerini seç. Bu yalnızca senin görünümünü etkiler."
-      }
-    ]
   },
   "actions": {
     "create": "Yeni görev",

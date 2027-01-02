@@ -109,6 +109,7 @@
   },
   "report": {
     "title": "Report Task?",
+    "description": "Every report is reviewed, and content that breaks the terms of use or the law is removed.",
     "category": {
       "label": "Reason (Optional)",
       "options": {
@@ -126,10 +127,6 @@
     "email": {
       "label": "Email (Optional)",
       "placeholder": "In case of questions"
-    },
-    "help": {
-      "title": "About Reporting",
-      "description": "Every report is reviewed, and content that breaks the terms of use or the law is removed. A reason and details are optional but help when the problem isn’t obvious."
     }
   },
   "remark": {
@@ -182,39 +179,6 @@
   "confirm_delete_file": {
     "title": "Delete File?",
     "description": "The file is permanently deleted."
-  },
-  "help": {
-    "title": "About Tasks",
-    "description": "Keep track of everything for school, together with your group.",
-    "sections": [
-      {
-        "title": "Tasks",
-        "description": "Everyone in your group can add assignments and exams, unless the group’s permissions say otherwise. All members see them, so you keep track together. A task with <strong>Only Visible to Me</strong> turned on is yours alone and has a lock."
-      },
-      {
-        "title": "Adding Tasks",
-        "description": "Select <strong>+</strong>, choose assignment or exam, and enter a title, subject, and date. You can also choose a type, add a description, or attach files like board photos, solutions, or study sheets. Images, PDFs, and Office files are supported."
-      },
-      {
-        "title": "Adding Files",
-        "description": {
-          "mouse": "You can add files to any task, even one you can’t edit: open it and choose <strong>Add Files</strong> in its menu. To remove a file you added, right-click it and choose <strong>Delete</strong>.",
-          "touch": "You can add files to any task, even one you can’t edit: open it and choose <strong>Add Files</strong> in its menu. To remove a file you added, touch and hold it and choose <strong>Delete</strong>."
-        }
-      },
-      {
-        "title": "Completed Tasks",
-        "description": "Check off what you’ve done. Your progress is saved to your account. In groups of 5 or more, the number below the check shows how many are done, but not who."
-      },
-      {
-        "title": "Personalized Courses",
-        "description": "If you saved which courses you take, tasks of other courses are hidden. Change your courses in the group settings under <strong>My Courses</strong>, or show all tasks with <strong>Displayed Courses</strong> in the group menu."
-      },
-      {
-        "title": "Archive",
-        "description": "Completed tasks move to the archive as set in your account settings; pinned tasks stay. Turn on the <strong>Archive</strong> filter to find them, or choose <strong>Archive</strong> and <strong>Unarchive</strong> in a task’s menu. This only affects your own view."
-      }
-    ]
   },
   "actions": {
     "create": "New Task",

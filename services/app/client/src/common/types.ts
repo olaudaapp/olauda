@@ -11,12 +11,6 @@ export interface SettingsPage {
   icon: Component;
 }
 
-/** A section of a help popover; its text may be worded per input mode. */
-export interface HelpSection {
-  title: string;
-  description: string | Record<'mouse' | 'touch', string>;
-}
-
 /** The template ref of a component whose root element code reads. */
 export interface ComponentRootRef {
   $el: HTMLElement | null;

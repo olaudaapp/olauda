@@ -125,21 +125,7 @@
     "description": "Your course selection for this group is cleared."
   },
   "personalized_view": {
-    "notice": "Only your courses are shown",
-    "help": {
-      "title": "Personalized View",
-      "description": "Some subjects are split into several courses, for example by level or as electives. The personalized view shows only the lessons, tasks, and notes of your courses.",
-      "sections": [
-        {
-          "title": "Your Courses",
-          "description": "You choose your courses when you join a group. Change them anytime in the group settings under <strong>My Courses</strong>."
-        },
-        {
-          "title": "Showing All Courses",
-          "description": "Set <strong>Displayed Courses</strong> to <strong>All</strong> in the group menu. Hiding this notice keeps the filter on."
-        }
-      ]
-    }
+    "notice": "Only your courses are shown"
   },
   "confirm_delete_subject": {
     "title": "Delete Subject?",

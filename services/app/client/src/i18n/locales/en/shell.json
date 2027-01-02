@@ -28,6 +28,7 @@
       "description": "It may be updating right now. You stay signed in."
     }
   },
+  "help": "Help",
   "legal": {
     "label": "Legal",
     "imprint": "Legal Notice",

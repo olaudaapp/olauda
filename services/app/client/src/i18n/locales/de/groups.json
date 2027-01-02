@@ -177,27 +177,6 @@
       "empty": "Keine gesperrten Mitglieder",
       "since": "Gesperrt am {date}"
     },
-    "help": {
-      "title": "Über Mitglieder",
-      "sections": [
-        {
-          "title": "Mitgliederliste",
-          "description": "Alle haben zunächst einen zufälligen Namen und können ihn in den Kontoeinstellungen ändern. Wähle ein Mitglied aus, um es zu verwalten."
-        },
-        {
-          "title": "Rollen",
-          "description": "Du kannst Mitglieder unter deiner Rolle verwalten und nur Rollen unter deiner eigenen vergeben. Deine eigene Rolle kannst du jederzeit herabsetzen. Macht der Besitzer jemanden zum <strong>Besitzer</strong>, geht der Besitz auf diese Person über und der bisherige Besitzer wird Admin."
-        },
-        {
-          "title": "Stummschalten",
-          "description": "Stummgeschaltete Mitglieder können alles lesen, aber nichts erstellen, ändern, hochladen oder einladen. Verlassen und erneutes Beitreten hebt die Stummschaltung nicht auf, eine höhere Rolle schon."
-        },
-        {
-          "title": "Entfernen",
-          "description": "Entfernte Mitglieder können mit einem Einladungslink wieder beitreten, außer du sperrst sie zusätzlich. Der Besitzer kann nicht entfernt werden."
-        }
-      ]
-    },
     "confirm_remove": {
       "title": "Mitglied entfernen?"
     },

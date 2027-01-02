@@ -28,7 +28,6 @@ class AppViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(AppActionsPlugin())
         bridge?.registerPluginInstance(SpotlightPlugin())
         bridge?.registerPluginInstance(WidgetsPlugin())
-        bridge?.registerPluginInstance(SheetPlugin())
         bridge?.registerPluginInstance(FilesPlugin())
         bridge?.registerPluginInstance(ExternalLinkPlugin())
         bridge?.registerPluginInstance(ThemePlugin())

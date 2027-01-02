@@ -11,7 +11,7 @@
     "id": "filter",
     "title": "See all courses",
     "blocks": [
-      "Your schedule, tasks, and notes show only your courses. To see everything, open the group menu and set **Displayed Courses** to **All**."
+      "Your schedule, tasks, and notes show only your courses, even if you hide the notice about it. To see everything, open the group menu and set **Displayed Courses** to **All**."
     ]
   },
   {

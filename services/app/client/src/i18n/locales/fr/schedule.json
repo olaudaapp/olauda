@@ -261,7 +261,6 @@
   },
   "config": {
     "title": "Horaires et pauses",
-    "description": "Définis l’heure de début, la durée d’une heure de cours et les pauses.",
     "start_time": "Heure de début",
     "periods_per_day": "Heures par jour",
     "lesson_length": "Durée d’une heure de cours",

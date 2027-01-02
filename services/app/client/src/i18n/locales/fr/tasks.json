@@ -109,6 +109,7 @@
   },
   "report": {
     "title": "Signaler la tâche ?",
+    "description": "Chaque signalement est examiné, et tout contenu contraire aux conditions d’utilisation ou à la loi est retiré.",
     "category": {
       "label": "Motif (facultatif)",
       "options": {
@@ -126,10 +127,6 @@
     "email": {
       "label": "E-mail (facultatif)",
       "placeholder": "En cas de question"
-    },
-    "help": {
-      "title": "À propos des signalements",
-      "description": "Chaque signalement est examiné, et tout contenu contraire aux conditions d’utilisation ou à la loi est retiré. Le motif et les détails sont facultatifs, mais utiles si le problème n’est pas évident."
     }
   },
   "remark": {
@@ -182,39 +179,6 @@
   "confirm_delete_file": {
     "title": "Supprimer le fichier ?",
     "description": "Le fichier est définitivement supprimé."
-  },
-  "help": {
-    "title": "À propos des tâches",
-    "description": "Garde une vue claire sur tout ce qui concerne l’école, avec ton groupe.",
-    "sections": [
-      {
-        "title": "Tâches",
-        "description": "Tout le monde dans ton groupe peut ajouter des devoirs et des examens, sauf si les autorisations du groupe prévoient autre chose. Tous les membres les voient pour rester organisés ensemble. Si tu actives <strong>Visible uniquement par moi</strong>, personne d’autre ne voit la tâche, qui porte un cadenas."
-      },
-      {
-        "title": "Ajouter des tâches",
-        "description": "Sélectionne <strong>+</strong>, choisis devoir ou examen et entre un titre, une matière et une date. Tu peux aussi choisir un type, ajouter une description ou joindre des fichiers comme des photos du tableau, des corrigés ou des fiches de révision. Les images, les PDF et les fichiers Office sont pris en charge."
-      },
-      {
-        "title": "Ajouter des fichiers",
-        "description": {
-          "mouse": "Tu peux ajouter des fichiers à n’importe quelle tâche, même sans pouvoir la modifier : ouvre-la et choisis <strong>Ajouter des fichiers</strong> dans son menu. Pour retirer un fichier que tu as ajouté, fais un clic droit dessus et choisis <strong>Supprimer</strong>.",
-          "touch": "Tu peux ajouter des fichiers à n’importe quelle tâche, même sans pouvoir la modifier : ouvre-la et choisis <strong>Ajouter des fichiers</strong> dans son menu. Pour retirer un fichier que tu as ajouté, maintiens le doigt dessus et choisis <strong>Supprimer</strong>."
-        }
-      },
-      {
-        "title": "Tâches terminées",
-        "description": "Coche ce que tu as fini. Ta progression est enregistrée dans ton compte. Dans les groupes d’au moins 5 membres, le nombre sous la coche indique combien ont fini, mais pas qui."
-      },
-      {
-        "title": "Cours personnalisés",
-        "description": "Si tu as enregistré les cours que tu suis, les tâches des autres cours sont masquées. Modifie tes cours dans les paramètres du groupe sous <strong>Mes cours</strong>, ou affiche toutes les tâches avec <strong>Cours affichés</strong> dans le menu du groupe."
-      },
-      {
-        "title": "Archives",
-        "description": "Les tâches terminées sont déplacées dans les archives selon les paramètres de ton compte ; les tâches épinglées restent. Active le filtre <strong>Archives</strong> pour les retrouver, ou choisis <strong>Archiver</strong> et <strong>Désarchiver</strong> dans le menu d’une tâche. Cela ne concerne que ton affichage."
-      }
-    ]
   },
   "actions": {
     "create": "Nouvelle tâche",

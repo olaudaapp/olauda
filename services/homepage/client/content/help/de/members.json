@@ -38,14 +38,14 @@
           "Wähle die neue Rolle."
         ]
       },
-      "Du kannst Mitglieder verwalten, deren Rolle unter deiner liegt. Was jede Rolle darf, steht unter [Rollen und Berechtigungen](permissions)."
+      "Du kannst Mitglieder verwalten, deren Rolle unter deiner liegt. Auch deine eigene Rolle kannst du herabsetzen, zurückgeben kann sie dir aber nur jemand mit einer höheren Rolle. Was jede Rolle darf, steht unter [Rollen und Berechtigungen](permissions)."
     ]
   },
   {
     "id": "mute",
     "title": "Jemanden stummschalten",
     "blocks": [
-      "Schalte auf der Seite des Mitglieds **Stummschalten** ein. Die Person kann weiter alles lesen, aber nichts mehr hinzufügen, ändern oder hochladen und niemanden einladen. Was sie außerhalb der Gruppe geteilt hat, ist dort nicht mehr zu sehen. Auch Verlassen und neu Beitreten hebt das nicht auf."
+      "Schalte auf der Seite des Mitglieds **Stummschalten** ein. Die Person kann weiter alles lesen, aber nichts mehr hinzufügen, ändern oder hochladen und niemanden einladen. Was sie außerhalb der Gruppe geteilt hat, ist dort nicht mehr zu sehen. Verlassen und neu Beitreten hebt das nicht auf, eine höhere Rolle schon."
     ]
   },
   {

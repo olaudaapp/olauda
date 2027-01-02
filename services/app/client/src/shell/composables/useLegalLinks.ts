@@ -1,6 +1,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { SupportedLocale } from '@/i18n';
+import { HOMEPAGE_URL } from '@/shell/utils/homepage';
 
 type LegalPage = 'imprint' | 'privacy' | 'terms';
 
@@ -32,13 +33,6 @@ const LEGAL_PATHS: Record<SupportedLocale, Record<LegalPage, string>> = {
     terms: '/tr/legal/kosullar',
   },
 };
-
-// A build without the variable still links to the live legal pages instead
-// of failing as the module loads.
-const HOMEPAGE_URL = (
-  (import.meta.env.VITE_HOMEPAGE_URL as string | undefined) ||
-  'https://olauda.com'
-).replace(/\/$/, '');
 
 export function useLegalLinks() {
   const { locale } = useI18n<[], SupportedLocale>();

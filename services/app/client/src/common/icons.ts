@@ -30,6 +30,7 @@ import {
   Circle,
   CircleAlert,
   CircleCheck,
+  CircleQuestionMark,
   CircleX,
   Clock,
   CloudOff,
@@ -177,6 +178,9 @@ export const PrivateIcon = ios ? symbol('lock.fill') : appIcon('lock');
 export const AccountIcon = ios ? symbol('person') : UserRound;
 export const SettingsIcon = ios ? symbol('gearshape') : Settings;
 export const GeneralIcon = ios ? symbol('gearshape') : Cog;
+export const HelpIcon = ios
+  ? symbol('questionmark.circle')
+  : CircleQuestionMark;
 export const NotificationIcon = ios ? symbol('bell') : Bell;
 export const LanguageIcon = ios ? symbol('translate') : Languages;
 export const ThemeIcon = ios ? symbol('circle.lefthalf.filled') : SunMoon;

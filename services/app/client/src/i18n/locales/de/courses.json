@@ -125,21 +125,7 @@
     "description": "Deine Kursauswahl für diese Gruppe wird zurückgesetzt."
   },
   "personalized_view": {
-    "notice": "Nur deine Kurse werden angezeigt",
-    "help": {
-      "title": "Personalisierte Ansicht",
-      "description": "Manche Fächer sind in mehrere Kurse aufgeteilt, etwa nach Niveau oder als Wahlfächer. Die personalisierte Ansicht zeigt nur die Stunden, Aufgaben und Notizen deiner Kurse.",
-      "sections": [
-        {
-          "title": "Deine Kurse",
-          "description": "Deine Kurse wählst du beim Beitritt zu einer Gruppe. Ändern kannst du sie jederzeit in den Gruppeneinstellungen unter <strong>Meine Kurse</strong>."
-        },
-        {
-          "title": "Alle Kurse anzeigen",
-          "description": "Stelle <strong>Angezeigte Kurse</strong> im Gruppenmenü auf <strong>Alle</strong>. Wenn du diesen Hinweis ausblendest, bleibt der Filter aktiv."
-        }
-      ]
-    }
+    "notice": "Nur deine Kurse werden angezeigt"
   },
   "confirm_delete_subject": {
     "title": "Fach löschen?",

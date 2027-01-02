@@ -117,6 +117,7 @@ GLYPHS = {
     "plus.bubble": 0x100336,
     "plus.magnifyingglass": 0x1002AC,
     "puzzlepiece.extension": 0x10096D,
+    "questionmark.circle": 0x10005C,
     "rectangle.portrait.and.arrow.right": 0x100EF5,
     "rectangle.split.2x1": 0x1009C8,
     "rotate.right": 0x1003B0,
