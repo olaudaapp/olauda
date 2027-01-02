@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.holiday_country AS country,\n                      ARRAY(\n                          SELECT title FROM (\n                              SELECT title, created_at FROM items\n                              WHERE tenant_id = g.id AND visible_to IS NULL\n                              UNION ALL\n                              SELECT title, created_at FROM notes WHERE tenant_id = g.id\n                          ) written\n                          ORDER BY created_at DESC\n                          LIMIT $2\n                      ) AS \"recent_titles!\"\n               FROM groups g\n               WHERE g.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "country",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "holiday_country"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "recent_titles!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      null
+    ]
+  },
+  "hash": "4754b4cdc700557e4081b8ac5b4ebc34f11eaed276d1d97fd6c103918bdc47ae"
+}

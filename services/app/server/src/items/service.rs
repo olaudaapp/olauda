@@ -175,13 +175,16 @@ async fn editors_of_items(
 /// Everything on the task cascades with it; the asset sweep deletes the files
 /// it leaves behind. Returns what to announce, `None` if it was already gone.
 pub async fn delete_item_row(conn: &mut PgConnection, id: Uuid) -> AppResult<Option<Vec<Notice>>> {
-    let group = sqlx::query_scalar!(r#"DELETE FROM items WHERE id = $1 RETURNING tenant_id"#, id)
-        .fetch_optional(conn)
-        .await?;
+    let deleted = sqlx::query!(
+        r#"DELETE FROM items WHERE id = $1 RETURNING tenant_id, visible_to"#,
+        id
+    )
+    .fetch_optional(conn)
+    .await?;
 
-    Ok(group.map(|group| {
+    Ok(deleted.map(|task| {
         vec![
-            Notice::group(group, GroupTopic::Tasks),
+            Notice::task(task.tenant_id, task.visible_to),
             Notice::admin(AdminTopic::Groups),
         ]
     }))
@@ -282,6 +285,7 @@ impl ItemsService {
                    ) AS naturally_old
                ) o
                WHERE i.tenant_id = $1
+                 AND (i.visible_to IS NULL OR i.visible_to = $2)
                  AND ($3::text IS NULL OR i.category = $3)
                  AND ($7::text IS NULL OR i.type = $7)
                  AND (
@@ -354,8 +358,12 @@ impl ItemsService {
             true
         } else {
             sqlx::query_scalar!(
-                r#"SELECT EXISTS(SELECT 1 FROM items WHERE tenant_id = $1) AS "exists!""#,
-                tenant_id
+                r#"SELECT EXISTS(
+                       SELECT 1 FROM items
+                       WHERE tenant_id = $1 AND (visible_to IS NULL OR visible_to = $2)
+                   ) AS "exists!""#,
+                tenant_id,
+                user_id
             )
             .fetch_one(&mut *conn)
             .await?
@@ -410,7 +418,8 @@ impl ItemsService {
                LEFT JOIN users u ON u.id = i.created_by
                LEFT JOIN users me ON me.id = $3
                JOIN groups g ON g.id = i.tenant_id
-               WHERE i.id = $1 AND i.tenant_id = $2"#,
+               WHERE i.id = $1 AND i.tenant_id = $2
+                 AND (i.visible_to IS NULL OR i.visible_to = $3)"#,
             id,
             tenant_id,
             user_id
@@ -645,16 +654,19 @@ impl ItemsService {
 
         let item = sqlx::query!(
             r#"SELECT i.id, i.category AS "category: ItemCategory", i.type AS "type: ItemType",
-                      i.created_by AS "created_by?: Uuid", i.revision,
+                      i.created_by AS "created_by?: Uuid", i.visible_to, i.revision,
                       i.due_time_kind, i.due_slot, i.due_time_mins,
                       i.due_latest_date, i.individual_in_lessons, i.length_mins,
                       (COALESCE($3, i.due_date) AT TIME ZONE g.time_zone)::date AS "earliest_date!"
                FROM items i
                JOIN groups g ON g.id = i.tenant_id
-               WHERE i.id = $1 AND i.tenant_id = $2 FOR UPDATE OF i"#,
+               WHERE i.id = $1 AND i.tenant_id = $2
+                 AND (i.visible_to IS NULL OR i.visible_to = $4)
+               FOR UPDATE OF i"#,
             id,
             tenant_id,
-            dto.due_date
+            dto.due_date,
+            actor.user_id
         )
         .fetch_optional(&mut *tx)
         .await?
@@ -772,7 +784,7 @@ impl ItemsService {
 
         record_activity(&mut *tx, actor.user_id, "item:update", json!({ "id": id })).await?;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
+        publish(&mut *tx, [Notice::task(tenant_id, item.visible_to)]).await?;
         tx.commit().await?;
 
         if item.category == ItemCategory::Assignment && actor.ai_processing_allowed {
@@ -802,10 +814,14 @@ impl ItemsService {
 
         // The row lock serialises concurrent uploads, so parallel requests
         // cannot each see room for one more attachment and overshoot the quota.
-        let category = sqlx::query_scalar!(
-            r#"SELECT category AS "category: ItemCategory" FROM items WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
+        let item = sqlx::query!(
+            r#"SELECT category AS "category: ItemCategory", visible_to FROM items
+               WHERE id = $1 AND tenant_id = $2
+                 AND (visible_to IS NULL OR visible_to = $3)
+               FOR UPDATE"#,
             item_id,
-            tenant_id
+            tenant_id,
+            user_id
         )
         .fetch_optional(&mut *tx)
         .await?
@@ -813,7 +829,7 @@ impl ItemsService {
 
         if !is_superadmin {
             let held = attachments::count(&mut *tx, item_id, user_id).await?;
-            category
+            item.category
                 .attachment_quota()
                 .ensure_room_for(1, held.own, held.total)?;
         }
@@ -848,11 +864,11 @@ impl ItemsService {
             .find(|attachment| attachment.id == attachment_id)
             .ok_or_else(|| AppError::internal("Attachment vanished within its transaction"))?;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
+        publish(&mut *tx, [Notice::task(tenant_id, item.visible_to)]).await?;
         tx.commit().await?;
         self.conversions.wake();
 
-        if category == ItemCategory::Assignment && ai_processing_allowed {
+        if item.category == ItemCategory::Assignment && ai_processing_allowed {
             self.solvability.request(tenant_id, item_id);
         }
 
@@ -869,11 +885,15 @@ impl ItemsService {
         let mut tx = self.db.begin().await?;
 
         let item = sqlx::query!(
-            r#"SELECT created_by AS "created_by?: Uuid", category AS "category: ItemCategory"
+            r#"SELECT created_by AS "created_by?: Uuid", category AS "category: ItemCategory",
+                      visible_to
                FROM items
-               WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
+               WHERE id = $1 AND tenant_id = $2
+                 AND (visible_to IS NULL OR visible_to = $3)
+               FOR UPDATE"#,
             item_id,
-            tenant_id
+            tenant_id,
+            actor.user_id
         )
         .fetch_optional(&mut *tx)
         .await?
@@ -904,7 +924,7 @@ impl ItemsService {
         )
         .await?;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
+        publish(&mut *tx, [Notice::task(tenant_id, item.visible_to)]).await?;
         tx.commit().await?;
         self.asset_sweep.wake();
 
@@ -924,9 +944,13 @@ impl ItemsService {
         let mut tx = self.db.begin().await?;
 
         let created_by = sqlx::query_scalar!(
-            r#"SELECT created_by FROM items WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
+            r#"SELECT created_by FROM items
+               WHERE id = $1 AND tenant_id = $2
+                 AND (visible_to IS NULL OR visible_to = $3)
+               FOR UPDATE"#,
             id,
-            tenant_id
+            tenant_id,
+            actor.user_id
         )
         .fetch_optional(&mut *tx)
         .await?
@@ -965,9 +989,12 @@ impl ItemsService {
 
         let current = sqlx::query_scalar!(
             r#"SELECT COALESCE(editor_note, '') AS "editor_note!" FROM items
-               WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
+               WHERE id = $1 AND tenant_id = $2
+                 AND (visible_to IS NULL OR visible_to = $3)
+               FOR UPDATE"#,
             id,
-            tenant_id
+            tenant_id,
+            user_id
         )
         .fetch_optional(&mut *tx)
         .await?
@@ -980,7 +1007,7 @@ impl ItemsService {
         let item = sqlx::query!(
             r#"UPDATE items SET editor_note = $1, updated_at = now()
                WHERE id = $2 AND tenant_id = $3
-               RETURNING category AS "category: ItemCategory",
+               RETURNING category AS "category: ItemCategory", visible_to,
                    COALESCE(old.editor_note, '') <> new.editor_note AS "changed!""#,
             note,
             id,
@@ -1001,7 +1028,7 @@ impl ItemsService {
         )
         .await?;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
+        publish(&mut *tx, [Notice::task(tenant_id, item.visible_to)]).await?;
         tx.commit().await?;
 
         if item.category == ItemCategory::Assignment && ai_processing_allowed {
@@ -1034,7 +1061,8 @@ impl ItemsService {
                    ) AS length
                ) pref
                LEFT JOIN item_solutions sol ON sol.item_id = i.id AND sol.length = pref.length
-               WHERE i.id = $1 AND i.tenant_id = $2"#,
+               WHERE i.id = $1 AND i.tenant_id = $2
+                 AND (i.visible_to IS NULL OR i.visible_to = $3)"#,
             item_id,
             tenant_id,
             user_id

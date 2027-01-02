@@ -84,7 +84,10 @@ impl SharesService {
             r#"INSERT INTO share_links
                    (token_hash, tenant_id, item_id, note_id, created_by, expires_at)
                SELECT $1, $2, $3, $4, $5, $6
-               WHERE EXISTS (SELECT 1 FROM items WHERE id = $3 AND tenant_id = $2)
+               WHERE EXISTS (
+                         SELECT 1 FROM items
+                         WHERE id = $3 AND tenant_id = $2 AND visible_to IS NULL
+                     )
                   OR EXISTS (SELECT 1 FROM notes WHERE id = $4 AND tenant_id = $2)
                ON CONFLICT (token_hash) DO NOTHING"#,
             token.digest(),

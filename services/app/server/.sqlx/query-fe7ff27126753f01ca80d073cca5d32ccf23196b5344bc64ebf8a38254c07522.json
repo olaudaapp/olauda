@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO share_links\n                   (token_hash, tenant_id, item_id, note_id, created_by, expires_at)\n               SELECT $1, $2, $3, $4, $5, $6\n               WHERE EXISTS (\n                         SELECT 1 FROM items\n                         WHERE id = $3 AND tenant_id = $2 AND visible_to IS NULL\n                     )\n                  OR EXISTS (SELECT 1 FROM notes WHERE id = $4 AND tenant_id = $2)\n               ON CONFLICT (token_hash) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fe7ff27126753f01ca80d073cca5d32ccf23196b5344bc64ebf8a38254c07522"
+}

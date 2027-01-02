@@ -264,34 +264,31 @@ impl AssetService {
         }
 
         // If already attached to a task or note, notify open views in the group.
-        let attached = sqlx::query!(
+        let task = sqlx::query!(
+            r#"SELECT i.visible_to FROM item_attachments ia
+               JOIN items i ON i.id = ia.item_id
+               WHERE ia.asset_id = $1 AND i.tenant_id = $2"#,
+            asset_id,
+            tenant_id
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        let is_in_note = sqlx::query_scalar!(
             r#"SELECT EXISTS (
-                          SELECT 1 FROM item_attachments ia
-                          JOIN items i ON i.id = ia.item_id
-                          WHERE ia.asset_id = $1 AND i.tenant_id = $2
-                      ) AS "to_task!",
-                      EXISTS (
-                          SELECT 1 FROM note_attachments na
-                          JOIN notes n ON n.id = na.note_id
-                          WHERE na.asset_id = $1 AND n.tenant_id = $2
-                      ) AS "to_note!""#,
+                   SELECT 1 FROM note_attachments na
+                   JOIN notes n ON n.id = na.note_id
+                   WHERE na.asset_id = $1 AND n.tenant_id = $2
+               ) AS "is_in_note!""#,
             asset_id,
             tenant_id
         )
         .fetch_one(&mut *tx)
         .await?;
         let shown_in = [
-            attached.to_task.then_some(GroupTopic::Tasks),
-            attached.to_note.then_some(GroupTopic::Notes),
+            task.map(|task| Notice::task(tenant_id, task.visible_to)),
+            is_in_note.then_some(Notice::group(tenant_id, GroupTopic::Notes)),
         ];
-        publish(
-            &mut *tx,
-            shown_in
-                .into_iter()
-                .flatten()
-                .map(|topic| Notice::group(tenant_id, topic)),
-        )
-        .await?;
+        publish(&mut *tx, shown_in.into_iter().flatten()).await?;
         tx.commit().await?;
 
         self.destroy_copy(&row.public_id).await;

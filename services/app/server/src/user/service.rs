@@ -471,7 +471,7 @@ impl UserService {
         status: VisibilityStatus,
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
-        ensure_item_in_group(&mut tx, item_id, tenant_id).await?;
+        ensure_item_visible(&mut tx, item_id, tenant_id, user_id).await?;
 
         // An upsert, so two tabs archiving at once still leave a single row.
         sqlx::query!(
@@ -554,7 +554,7 @@ impl UserService {
 
     pub async fn check_item(&self, tenant_id: Uuid, item_id: Uuid, user_id: Uuid) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
-        ensure_item_in_group(&mut tx, item_id, tenant_id).await?;
+        ensure_item_visible(&mut tx, item_id, tenant_id, user_id).await?;
 
         // An upsert, so checking from two tabs at once is not a conflict.
         sqlx::query!(
@@ -582,7 +582,7 @@ impl UserService {
         )
         .await?;
 
-        let notices = check_changed(&mut tx, user_id, tenant_id).await?;
+        let notices = check_changed(&mut tx, user_id, tenant_id, item_id).await?;
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
@@ -613,7 +613,7 @@ impl UserService {
         )
         .await?;
 
-        let notices = check_changed(&mut tx, user_id, tenant_id).await?;
+        let notices = check_changed(&mut tx, user_id, tenant_id, item_id).await?;
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
@@ -622,7 +622,7 @@ impl UserService {
 
     pub async fn pin_item(&self, tenant_id: Uuid, item_id: Uuid, user_id: Uuid) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
-        ensure_item_in_group(&mut tx, item_id, tenant_id).await?;
+        ensure_item_visible(&mut tx, item_id, tenant_id, user_id).await?;
 
         sqlx::query!(
             r#"INSERT INTO pinned_items (item_id, user_id, pinned_at) VALUES ($1, $2, now())
@@ -700,15 +700,18 @@ pub(crate) async fn drop_courses(
     Ok(())
 }
 
-async fn ensure_item_in_group(
+async fn ensure_item_visible(
     conn: &mut PgConnection,
     item_id: Uuid,
     tenant_id: Uuid,
+    user_id: Uuid,
 ) -> AppResult<()> {
     sqlx::query_scalar!(
-        r#"SELECT id FROM items WHERE id = $1 AND tenant_id = $2"#,
+        r#"SELECT id FROM items
+           WHERE id = $1 AND tenant_id = $2 AND (visible_to IS NULL OR visible_to = $3)"#,
         item_id,
-        tenant_id
+        tenant_id,
+        user_id
     )
     .fetch_optional(conn)
     .await?
@@ -722,14 +725,15 @@ const fn marks_changed(user_id: Uuid, group_id: Uuid) -> Notice {
 }
 
 /// A check also counts towards how many completed the task. The group sees
-/// that, unless it is too small to be told.
+/// that, unless it is too small to be told or the task is private.
 async fn check_changed(
     conn: &mut PgConnection,
     user_id: Uuid,
     group_id: Uuid,
+    item_id: Uuid,
 ) -> AppResult<Vec<Notice>> {
     let mut notices = vec![marks_changed(user_id, group_id)];
-    if completions::are_shown(conn, group_id).await? {
+    if completions::are_shown_of(conn, group_id, item_id).await? {
         notices.push(Notice::group(group_id, GroupTopic::TaskCompletions));
     }
     Ok(notices)

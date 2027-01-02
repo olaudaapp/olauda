@@ -28,7 +28,7 @@ async fn task(db: &PgPool, id: Uuid) -> AppResult<Option<SharedTaskDto>> {
            FROM items i
            JOIN groups g ON g.id = i.tenant_id
            LEFT JOIN subjects s ON s.id = i.subject_id
-           WHERE i.id = $1"#,
+           WHERE i.id = $1 AND i.visible_to IS NULL"#,
         id
     )
     .fetch_optional(db)

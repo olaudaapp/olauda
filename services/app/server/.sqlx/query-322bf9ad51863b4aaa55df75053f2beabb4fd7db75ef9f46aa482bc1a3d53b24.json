@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT g.ai_processing,\n                  i.category AS \"category: ItemCategory\",\n                  i.type AS \"item_type: ItemType\",\n                  i.title,\n                  COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                  c.name AS \"course_name?\",\n                  COALESCE(i.description, '') AS \"description!\",\n                  COALESCE(i.editor_note, '') AS \"editor_note!\"\n           FROM items i\n           JOIN groups g ON g.id = i.tenant_id\n           LEFT JOIN subjects s ON s.id = i.subject_id\n           LEFT JOIN courses c ON c.id = i.course_id\n           WHERE i.id = $1 AND i.tenant_id = $2",
+  "query": "SELECT g.ai_processing, i.visible_to,\n                  i.category AS \"category: ItemCategory\",\n                  i.type AS \"item_type: ItemType\",\n                  i.title,\n                  COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                  c.name AS \"course_name?\",\n                  COALESCE(i.description, '') AS \"description!\",\n                  COALESCE(i.editor_note, '') AS \"editor_note!\"\n           FROM items i\n           JOIN groups g ON g.id = i.tenant_id\n           LEFT JOIN subjects s ON s.id = i.subject_id\n           LEFT JOIN courses c ON c.id = i.course_id\n           WHERE i.id = $1 AND i.tenant_id = $2",
   "describe": {
     "columns": [
       {
@@ -16,6 +16,17 @@
       },
       {
         "ordinal": 1,
+        "name": "visible_to",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "visible_to"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
         "name": "category: ItemCategory",
         "type_info": "Text",
         "origin": {
@@ -26,7 +37,7 @@
         }
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "item_type: ItemType",
         "type_info": "Text",
         "origin": {
@@ -37,7 +48,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "title",
         "type_info": "Text",
         "origin": {
@@ -48,13 +59,13 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "subject_name!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "course_name?",
         "type_info": "Text",
         "origin": {
@@ -65,13 +76,13 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "description!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "editor_note!",
         "type_info": "Text",
         "origin": "Expression"
@@ -85,6 +96,7 @@
     },
     "nullable": [
       false,
+      true,
       false,
       true,
       false,
@@ -94,5 +106,5 @@
       null
     ]
   },
-  "hash": "2ad7f1055da944a5cfbf7f28266144ec345dab57a56d7502a283c69f32f97a51"
+  "hash": "322bf9ad51863b4aaa55df75053f2beabb4fd7db75ef9f46aa482bc1a3d53b24"
 }

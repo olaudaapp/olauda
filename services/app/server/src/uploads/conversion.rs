@@ -199,11 +199,11 @@ impl Worker {
     }
 }
 
-/// Tells the group of the task or note the document is attached to that it
+/// Tells whoever sees the task or note the document is attached to that it
 /// changed.
 async fn announce(conn: &mut PgConnection, document: Uuid) -> sqlx::Result<()> {
-    let task_group = sqlx::query_scalar!(
-        r#"SELECT i.tenant_id FROM item_attachments at
+    let task = sqlx::query!(
+        r#"SELECT i.tenant_id, i.visible_to FROM item_attachments at
            JOIN items i ON i.id = at.item_id
            WHERE at.asset_id = $1"#,
         document
@@ -211,8 +211,8 @@ async fn announce(conn: &mut PgConnection, document: Uuid) -> sqlx::Result<()> {
     .fetch_optional(&mut *conn)
     .await?;
 
-    if let Some(group) = task_group {
-        return publish(&mut *conn, [Notice::group(group, GroupTopic::Tasks)]).await;
+    if let Some(task) = task {
+        return publish(&mut *conn, [Notice::task(task.tenant_id, task.visible_to)]).await;
     }
 
     let note_group = sqlx::query_scalar!(

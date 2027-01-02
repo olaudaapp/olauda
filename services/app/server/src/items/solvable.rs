@@ -8,7 +8,7 @@ use crate::{
         cloudinary::{Cloudinary, ResourceType},
         gemini::{DecisionQuestion, DecisionResponse, Gemini, InputContent},
     },
-    realtime::event::{GroupTopic, Notice, publish},
+    realtime::event::{Notice, publish},
 };
 use sqlx::{PgConnection, PgPool};
 use std::{
@@ -74,6 +74,8 @@ impl TaskAttachment {
 pub struct TaskContext {
     /// Whether the group lets Gemini process its content.
     pub ai_processing: bool,
+    /// The only member who sees the task, if it is private.
+    pub visible_to: Option<Uuid>,
     pub category: ItemCategory,
     pub item_type: Option<ItemType>,
     pub title: String,
@@ -117,7 +119,7 @@ pub async fn load_task_context(
     item_id: Uuid,
 ) -> sqlx::Result<Option<TaskContext>> {
     let row = sqlx::query!(
-        r#"SELECT g.ai_processing,
+        r#"SELECT g.ai_processing, i.visible_to,
                   i.category AS "category: ItemCategory",
                   i.type AS "item_type: ItemType",
                   i.title,
@@ -171,6 +173,7 @@ pub async fn load_task_context(
 
     Ok(Some(TaskContext {
         ai_processing: row.ai_processing,
+        visible_to: row.visible_to,
         category: row.category,
         item_type: row.item_type,
         title: row.title,
@@ -413,24 +416,23 @@ async fn check_and_store(
     let solvable = interpret(&response);
 
     let mut tx = db.begin().await?;
-    let changed = sqlx::query_scalar!(
+    let changed = sqlx::query!(
         r#"UPDATE items
            SET solvable = $2
            WHERE id = $1
              AND tenant_id = $3
              AND category = 'assignment'
              AND solvable IS DISTINCT FROM $2
-           RETURNING id"#,
+           RETURNING visible_to"#,
         item_id,
         solvable,
         tenant_id
     )
     .fetch_optional(&mut *tx)
-    .await?
-    .is_some();
+    .await?;
 
-    if changed {
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
+    if let Some(task) = changed {
+        publish(&mut *tx, [Notice::task(tenant_id, task.visible_to)]).await?;
     }
     tx.commit().await?;
 
@@ -488,6 +490,7 @@ mod tests {
     fn task_with(attachments: Vec<TaskAttachment>) -> TaskContext {
         TaskContext {
             ai_processing: true,
+            visible_to: None,
             category: ItemCategory::Assignment,
             item_type: None,
             title: "Task".to_owned(),

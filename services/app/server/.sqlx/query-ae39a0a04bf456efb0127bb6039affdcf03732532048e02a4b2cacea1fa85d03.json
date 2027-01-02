@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT COALESCE(editor_note, '') AS \"editor_note!\" FROM items\n               WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
+  "query": "SELECT COALESCE(editor_note, '') AS \"editor_note!\" FROM items\n               WHERE id = $1 AND tenant_id = $2\n                 AND (visible_to IS NULL OR visible_to = $3)\n               FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -13,6 +13,7 @@
     "parameters": {
       "Left": [
         "Uuid",
+        "Uuid",
         "Uuid"
       ]
     },
@@ -20,5 +21,5 @@
       null
     ]
   },
-  "hash": "7285115bf54462d8fee722af29956ca234014d492586911ee2c2b9a710a2b819"
+  "hash": "ae39a0a04bf456efb0127bb6039affdcf03732532048e02a4b2cacea1fa85d03"
 }

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.category AS \"category: ItemCategory\",\n                  i.type AS \"type: ItemType\", i.title,\n                  COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                  c.name AS \"course_name?\",\n                  COALESCE(i.description, '') AS \"description!\",\n                  i.due_date AS \"due_date!\"\n           FROM items i\n           LEFT JOIN subjects s ON s.id = i.subject_id\n           LEFT JOIN courses c ON c.id = i.course_id\n           WHERE i.tenant_id = $1\n             AND i.category = $2\n             AND (\n                 ($4::uuid IS NOT NULL AND i.id = $4)\n                 OR (i.due_date >= $3::timestamptz - interval '14 days'\n                     AND i.due_date <= $3::timestamptz + interval '14 days')\n             )\n           ORDER BY COALESCE(i.id = $4, false) DESC,\n                    abs(extract(epoch FROM (i.due_date - $3::timestamptz))) ASC\n           LIMIT 30",
+  "query": "SELECT i.id, i.category AS \"category: ItemCategory\",\n                  i.type AS \"type: ItemType\", i.title,\n                  COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                  c.name AS \"course_name?\",\n                  COALESCE(i.description, '') AS \"description!\",\n                  i.due_date AS \"due_date!\"\n           FROM items i\n           LEFT JOIN subjects s ON s.id = i.subject_id\n           LEFT JOIN courses c ON c.id = i.course_id\n           WHERE i.tenant_id = $1\n             AND i.visible_to IS NULL\n             AND i.category = $2\n             AND (\n                 ($4::uuid IS NOT NULL AND i.id = $4)\n                 OR (i.due_date >= $3::timestamptz - interval '14 days'\n                     AND i.due_date <= $3::timestamptz + interval '14 days')\n             )\n           ORDER BY COALESCE(i.id = $4, false) DESC,\n                    abs(extract(epoch FROM (i.due_date - $3::timestamptz))) ASC\n           LIMIT 30",
   "describe": {
     "columns": [
       {
@@ -101,5 +101,5 @@
       false
     ]
   },
-  "hash": "3f9059431c64963d83a9962403fe4054563a346384993011f30f0ac1bc4b7aa6"
+  "hash": "991a8491bbc9e8b55c5531bd682a9b288c2eebe2986c837c2613aa028b443af5"
 }

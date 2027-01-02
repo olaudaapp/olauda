@@ -43,6 +43,7 @@ pub async fn find_conflicts(
         r#"SELECT i.id, i.subject_id, i.course_id FROM items i
            JOIN groups g ON g.id = i.tenant_id
            WHERE i.tenant_id = $1
+             AND i.visible_to IS NULL
              AND i.type = 'written_exam'
              AND (i.due_date AT TIME ZONE g.time_zone)::date = ($2 AT TIME ZONE g.time_zone)::date
              AND NOT (i.subject_id IS NOT DISTINCT FROM $3

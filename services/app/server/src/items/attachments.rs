@@ -11,7 +11,7 @@ use crate::{
     },
     common::cloudinary::Cloudinary,
     error::{AppError, AppResult},
-    realtime::event::{GroupTopic, Notice},
+    realtime::event::Notice,
 };
 use chrono::{DateTime, Utc};
 use serde::Serialize;
@@ -222,19 +222,20 @@ pub async fn detach(conn: &mut PgConnection, item_id: Uuid, attachment_id: Uuid)
 pub async fn remove_file(conn: &mut PgConnection, asset_id: Uuid) -> AppResult<Vec<Notice>> {
     solution::discard_with_file(conn, asset_id).await?;
 
-    let groups = sqlx::query_scalar!(
+    let tasks = sqlx::query!(
         r#"WITH removed AS (
                DELETE FROM item_attachments WHERE asset_id = $1 RETURNING item_id
            )
-           SELECT DISTINCT i.tenant_id FROM removed r JOIN items i ON i.id = r.item_id"#,
+           SELECT DISTINCT i.tenant_id, i.visible_to
+           FROM removed r JOIN items i ON i.id = r.item_id"#,
         asset_id
     )
     .fetch_all(conn)
     .await?;
 
-    Ok(groups
+    Ok(tasks
         .into_iter()
-        .map(|group| Notice::group(group, GroupTopic::Tasks))
+        .map(|task| Notice::task(task.tenant_id, task.visible_to))
         .collect())
 }
 

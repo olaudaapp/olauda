@@ -190,7 +190,7 @@ impl ReportsService {
                LEFT JOIN subjects s ON s.id = i.subject_id
                LEFT JOIN courses c ON c.id = i.course_id
                LEFT JOIN users u ON u.id = i.created_by
-               WHERE i.id = $1 AND i.tenant_id = $2"#,
+               WHERE i.id = $1 AND i.tenant_id = $2 AND i.visible_to IS NULL"#,
             item_id,
             tenant_id
         )
@@ -311,7 +311,8 @@ impl ReportsService {
                        LEFT JOIN subjects s ON s.id = i.subject_id
                        LEFT JOIN courses c ON c.id = i.course_id
                        LEFT JOIN users u ON u.id = at.created_by
-                       WHERE at.id = $1 AND i.id = $2 AND i.tenant_id = $3"#,
+                       WHERE at.id = $1 AND i.id = $2 AND i.tenant_id = $3
+                         AND i.visible_to IS NULL"#,
                     attachment_id,
                     item_id,
                     tenant_id

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE items\n           SET solvable = $2\n           WHERE id = $1\n             AND tenant_id = $3\n             AND category = 'assignment'\n             AND solvable IS DISTINCT FROM $2\n           RETURNING visible_to",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visible_to",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "visible_to"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "2e1c56dd268372429603df874e0904b8b94b3e70c163891aeed8d4d114541596"
+}

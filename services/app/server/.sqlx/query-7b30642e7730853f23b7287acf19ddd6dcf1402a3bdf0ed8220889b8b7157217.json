@@ -1,22 +1,23 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT category AS \"category: ItemCategory\" FROM items WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
+  "query": "SELECT id FROM items\n           WHERE id = $1 AND tenant_id = $2 AND (visible_to IS NULL OR visible_to = $3)",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "category: ItemCategory",
-        "type_info": "Text",
+        "name": "id",
+        "type_info": "Uuid",
         "origin": {
           "Table": {
             "table": "items",
-            "name": "category"
+            "name": "id"
           }
         }
       }
     ],
     "parameters": {
       "Left": [
+        "Uuid",
         "Uuid",
         "Uuid"
       ]
@@ -25,5 +26,5 @@
       false
     ]
   },
-  "hash": "9f7fb8162d55eb114b985da139661efdb364925d37afafaedf6e1778dccd5f9a"
+  "hash": "7b30642e7730853f23b7287acf19ddd6dcf1402a3bdf0ed8220889b8b7157217"
 }

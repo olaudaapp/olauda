@@ -99,6 +99,7 @@ async fn same_subject_and_day(
         r#"SELECT i.id FROM items i
            JOIN groups g ON g.id = i.tenant_id
            WHERE i.tenant_id = $1
+             AND i.visible_to IS NULL
              AND i.category = $2
              AND ($2 = 'exam' OR i.type IS NOT DISTINCT FROM $7)
              AND i.subject_id IS NOT DISTINCT FROM $3
@@ -137,6 +138,7 @@ async fn due_around(
            LEFT JOIN subjects s ON s.id = i.subject_id
            LEFT JOIN courses c ON c.id = i.course_id
            WHERE i.tenant_id = $1
+             AND i.visible_to IS NULL
              AND i.category = $2
              AND (
                  ($4::uuid IS NOT NULL AND i.id = $4)

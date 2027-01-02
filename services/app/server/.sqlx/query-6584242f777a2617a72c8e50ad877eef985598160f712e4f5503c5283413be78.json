@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.category AS \"category: ItemCategory\", i.solvable,\n                      pref.length AS \"length!: SolutionLength\",\n                      sol.solution AS \"solution?\"\n               FROM items i\n               CROSS JOIN LATERAL (\n                   SELECT COALESCE(\n                       (SELECT preferences->'tasks'->>'solutionLength' FROM users WHERE id = $3),\n                       'standard'\n                   ) AS length\n               ) pref\n               LEFT JOIN item_solutions sol ON sol.item_id = i.id AND sol.length = pref.length\n               WHERE i.id = $1 AND i.tenant_id = $2",
+  "query": "SELECT i.category AS \"category: ItemCategory\", i.solvable,\n                      pref.length AS \"length!: SolutionLength\",\n                      sol.solution AS \"solution?\"\n               FROM items i\n               CROSS JOIN LATERAL (\n                   SELECT COALESCE(\n                       (SELECT preferences->'tasks'->>'solutionLength' FROM users WHERE id = $3),\n                       'standard'\n                   ) AS length\n               ) pref\n               LEFT JOIN item_solutions sol ON sol.item_id = i.id AND sol.length = pref.length\n               WHERE i.id = $1 AND i.tenant_id = $2\n                 AND (i.visible_to IS NULL OR i.visible_to = $3)",
   "describe": {
     "columns": [
       {
@@ -57,5 +57,5 @@
       true
     ]
   },
-  "hash": "1a49daba737e41b40645b7684bcddd4763af8afeb4e89e35c7f12f2687471212"
+  "hash": "6584242f777a2617a72c8e50ad877eef985598160f712e4f5503c5283413be78"
 }

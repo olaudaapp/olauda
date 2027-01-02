@@ -166,6 +166,14 @@ impl Notice {
         }
     }
 
+    /// A change to a task, which a private one's only reader hears of alone.
+    pub const fn task(group_id: Uuid, visible_to: Option<Uuid>) -> Self {
+        match visible_to {
+            Some(author) => Self::member(author, group_id, GroupTopic::Tasks),
+            None => Self::group(group_id, GroupTopic::Tasks),
+        }
+    }
+
     pub const fn account(user_id: Uuid, topic: AccountTopic) -> Self {
         Self {
             audience: Audience::User(user_id),
@@ -287,6 +295,20 @@ mod tests {
                 group_id,
                 topic: GroupTopic::Tasks
             }
+        );
+    }
+
+    #[test]
+    fn only_its_author_hears_of_a_private_task() {
+        let (group_id, author) = (Uuid::new_v4(), Uuid::new_v4());
+
+        assert_eq!(
+            Notice::task(group_id, None),
+            Notice::group(group_id, GroupTopic::Tasks)
+        );
+        assert_eq!(
+            Notice::task(group_id, Some(author)),
+            Notice::member(author, group_id, GroupTopic::Tasks)
         );
     }
 

@@ -9,7 +9,27 @@ use uuid::Uuid;
 /// In a smaller group, a number would give away who it was.
 const MIN_MEMBERS: i64 = 5;
 
-pub async fn are_shown<'e>(db: impl PgExecutor<'e>, tenant_id: Uuid) -> AppResult<bool> {
+/// Whether the group is told how many completed the task. Of a private one, it
+/// doesn't even know that it exists.
+pub async fn are_shown_of<'e>(
+    db: impl PgExecutor<'e>,
+    tenant_id: Uuid,
+    item_id: Uuid,
+) -> AppResult<bool> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT count(*) >= $2
+                  AND EXISTS (SELECT 1 FROM items WHERE id = $3 AND visible_to IS NULL)
+                  AS "shown!"
+           FROM user_roles WHERE tenant_id = $1"#,
+        tenant_id,
+        MIN_MEMBERS,
+        item_id
+    )
+    .fetch_one(db)
+    .await?)
+}
+
+async fn are_shown<'e>(db: impl PgExecutor<'e>, tenant_id: Uuid) -> AppResult<bool> {
     Ok(sqlx::query_scalar!(
         r#"SELECT count(*) >= $2 AS "shown!" FROM user_roles WHERE tenant_id = $1"#,
         tenant_id,
@@ -36,7 +56,7 @@ pub async fn by_others(
            FROM keep_checked k
            JOIN items i ON i.id = k.item_id
            JOIN user_roles r ON r.user_id = k.user_id AND r.tenant_id = i.tenant_id
-           WHERE i.tenant_id = $1 AND k.user_id <> $2
+           WHERE i.tenant_id = $1 AND i.visible_to IS NULL AND k.user_id <> $2
            GROUP BY k.item_id"#,
         tenant_id,
         user_id

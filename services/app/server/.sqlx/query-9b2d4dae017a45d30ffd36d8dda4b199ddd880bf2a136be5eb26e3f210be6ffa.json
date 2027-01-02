@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT at.asset_id, i.title,\n                              COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                              c.name AS \"course_name?\",\n                              at.created_by AS uploader_id, u.email AS \"uploader_email?: String\"\n                       FROM item_attachments at\n                       JOIN items i ON i.id = at.item_id\n                       LEFT JOIN subjects s ON s.id = i.subject_id\n                       LEFT JOIN courses c ON c.id = i.course_id\n                       LEFT JOIN users u ON u.id = at.created_by\n                       WHERE at.id = $1 AND i.id = $2 AND i.tenant_id = $3",
+  "query": "SELECT at.asset_id, i.title,\n                              COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                              c.name AS \"course_name?\",\n                              at.created_by AS uploader_id, u.email AS \"uploader_email?: String\"\n                       FROM item_attachments at\n                       JOIN items i ON i.id = at.item_id\n                       LEFT JOIN subjects s ON s.id = i.subject_id\n                       LEFT JOIN courses c ON c.id = i.course_id\n                       LEFT JOIN users u ON u.id = at.created_by\n                       WHERE at.id = $1 AND i.id = $2 AND i.tenant_id = $3\n                         AND i.visible_to IS NULL",
   "describe": {
     "columns": [
       {
@@ -81,5 +81,5 @@
       true
     ]
   },
-  "hash": "f24dd43f8a1776048d9a1ae6e79b057f89096126a84dd365209bfaf06b51f59d"
+  "hash": "9b2d4dae017a45d30ffd36d8dda4b199ddd880bf2a136be5eb26e3f210be6ffa"
 }

@@ -46,6 +46,14 @@ Saving a task or a schedule is refused once someone else saved a newer one, and 
 - **Notes do without:** they are usually changed by the one who wrote them.
 - **Apps that send no revision** still save as before, since not everyone updates.
 
+## Private tasks lie among the group's
+
+A task only its author sees is a row of `items` like any other, with `visible_to` set, and every query says whom it asks for.
+
+- **Why:** Checks, files, solutions, widgets and assistants all work with `items`. A second table would need each of them twice, and sharing a private task would mean moving it.
+- **Costs:** A query that forgets `visible_to` shows private tasks to everyone. `tests/task_visibility.rs` therefore counts the ones that leave it out.
+- **Rejected:** row-level security, since every request shares one database role and the workers act for nobody.
+
 ## Uploads are visible before Gemini has checked them, if it is down
 
 Normally a file is checked while it uploads. Without an answer it is shared right away and checked later; a clear violation is then removed and reported.

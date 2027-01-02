@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                   SELECT 1 FROM note_attachments na\n                   JOIN notes n ON n.id = na.note_id\n                   WHERE na.asset_id = $1 AND n.tenant_id = $2\n               ) AS \"is_in_note!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "is_in_note!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5a3f4410f667432e3de653970e7a0b2fabf0e9ebead2a2c5e748aa383f52865b"
+}

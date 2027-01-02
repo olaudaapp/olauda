@@ -1,16 +1,16 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT created_by FROM items WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
+  "query": "SELECT i.visible_to FROM item_attachments ia\n               JOIN items i ON i.id = ia.item_id\n               WHERE ia.asset_id = $1 AND i.tenant_id = $2",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "created_by",
+        "name": "visible_to",
         "type_info": "Uuid",
         "origin": {
           "Table": {
             "table": "items",
-            "name": "created_by"
+            "name": "visible_to"
           }
         }
       }
@@ -25,5 +25,5 @@
       true
     ]
   },
-  "hash": "b45d1ac4ffe21fafaf9b2104d2b197fef77f8c0f9d309294fd66ca68a46a1522"
+  "hash": "37dd2838f44cd8a77dc4c4cc8b170fe6dc959f9706bd82209b3c57a9980020a7"
 }

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.category AS \"category: ItemCategory\", i.type AS \"type: ItemType\", i.title,\n                  COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                  COALESCE(i.description, '') AS \"description!\",\n                  COALESCE(i.editor_note, '') AS \"editor_note!\",\n                  i.due_date AS \"due_date!\", g.time_zone,\n                  (SELECT count(*) FROM item_attachments WHERE item_id = i.id) AS \"file_count!\"\n           FROM items i\n           JOIN groups g ON g.id = i.tenant_id\n           LEFT JOIN subjects s ON s.id = i.subject_id\n           WHERE i.id = $1",
+  "query": "SELECT i.category AS \"category: ItemCategory\", i.type AS \"type: ItemType\", i.title,\n                  COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                  COALESCE(i.description, '') AS \"description!\",\n                  COALESCE(i.editor_note, '') AS \"editor_note!\",\n                  i.due_date AS \"due_date!\", g.time_zone,\n                  (SELECT count(*) FROM item_attachments WHERE item_id = i.id) AS \"file_count!\"\n           FROM items i\n           JOIN groups g ON g.id = i.tenant_id\n           LEFT JOIN subjects s ON s.id = i.subject_id\n           WHERE i.id = $1 AND i.visible_to IS NULL",
   "describe": {
     "columns": [
       {
@@ -100,5 +100,5 @@
       null
     ]
   },
-  "hash": "9fca80883dfd02f561accb467e89d1572adc365e39bd7f9084912ad17a515771"
+  "hash": "52dfc0260f45d46ba7bab9eb271109214af49a1b33cc3d9bab8d273988727c0b"
 }

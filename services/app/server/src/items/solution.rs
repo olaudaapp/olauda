@@ -13,7 +13,7 @@ use crate::{
         gemini::{Gemini, GeminiError, InputContent},
     },
     error::{AppError, AppResult, ErrorCode},
-    realtime::event::{GroupTopic, Notice, publish},
+    realtime::event::{Notice, publish},
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -345,9 +345,8 @@ async fn save(
     )
     .fetch_optional(&mut *tx)
     .await?;
-    let is_current = load_task_context(&mut tx, target.tenant_id, target.item_id)
-        .await?
-        .is_some_and(|now| now.reads_like(task));
+    let now = load_task_context(&mut tx, target.tenant_id, target.item_id).await?;
+    let is_current = now.as_ref().is_some_and(|now| now.reads_like(task));
 
     let stored = sqlx::query_scalar!(
         r#"WITH inserted AS (
@@ -380,11 +379,8 @@ async fn save(
         json!({ "itemId": target.item_id, "length": target.length }),
     )
     .await?;
-    publish(
-        &mut *tx,
-        [Notice::group(target.tenant_id, GroupTopic::Tasks)],
-    )
-    .await?;
+    let visible_to = now.and_then(|now| now.visible_to);
+    publish(&mut *tx, [Notice::task(target.tenant_id, visible_to)]).await?;
     tx.commit().await?;
 
     Ok(stored)

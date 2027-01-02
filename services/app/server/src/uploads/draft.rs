@@ -396,7 +396,8 @@ impl FileDrafts {
             r#"SELECT g.holiday_country AS country,
                       ARRAY(
                           SELECT title FROM (
-                              SELECT title, created_at FROM items WHERE tenant_id = g.id
+                              SELECT title, created_at FROM items
+                              WHERE tenant_id = g.id AND visible_to IS NULL
                               UNION ALL
                               SELECT title, created_at FROM notes WHERE tenant_id = g.id
                           ) written

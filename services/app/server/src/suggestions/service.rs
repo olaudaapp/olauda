@@ -591,6 +591,7 @@ impl SuggestionService {
                    SELECT 1 FROM items i
                    JOIN groups g ON g.id = i.tenant_id
                    WHERE i.tenant_id = $1
+                     AND i.visible_to IS NULL
                      AND i.type = ANY($2)
                      AND i.subject_id = $3
                      AND ($4::uuid IS NULL OR i.course_id IS NULL OR i.course_id = $4)
@@ -714,6 +715,7 @@ impl SuggestionService {
             r#"SELECT EXISTS (
                           SELECT 1 FROM items i
                           WHERE i.tenant_id = hl.tenant_id
+                            AND i.visible_to IS NULL
                             AND i.category = $3
                             AND (i.type IS NULL OR i.type = ANY($4))
                             AND i.subject_id = hl.subject_id
@@ -725,6 +727,7 @@ impl SuggestionService {
                       EXISTS (
                           SELECT 1 FROM items i
                           WHERE i.tenant_id = hl.tenant_id
+                            AND i.visible_to IS NULL
                             AND i.category = $5
                             AND i.type = ANY($6)
                             AND i.subject_id = hl.subject_id

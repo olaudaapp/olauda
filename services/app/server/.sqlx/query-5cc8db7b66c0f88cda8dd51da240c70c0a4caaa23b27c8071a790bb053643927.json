@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.subject_id, i.course_id FROM items i\n           JOIN groups g ON g.id = i.tenant_id\n           WHERE i.tenant_id = $1\n             AND i.type = 'written_exam'\n             AND (i.due_date AT TIME ZONE g.time_zone)::date = ($2 AT TIME ZONE g.time_zone)::date\n             AND NOT (i.subject_id IS NOT DISTINCT FROM $3\n                      AND i.course_id IS NOT DISTINCT FROM $4\n                      AND lower(i.custom_subject) IS NOT DISTINCT FROM lower($5))\n           ORDER BY i.created_at",
+  "query": "SELECT i.id, i.subject_id, i.course_id FROM items i\n           JOIN groups g ON g.id = i.tenant_id\n           WHERE i.tenant_id = $1\n             AND i.visible_to IS NULL\n             AND i.type = 'written_exam'\n             AND (i.due_date AT TIME ZONE g.time_zone)::date = ($2 AT TIME ZONE g.time_zone)::date\n             AND NOT (i.subject_id IS NOT DISTINCT FROM $3\n                      AND i.course_id IS NOT DISTINCT FROM $4\n                      AND lower(i.custom_subject) IS NOT DISTINCT FROM lower($5))\n           ORDER BY i.created_at",
   "describe": {
     "columns": [
       {
@@ -52,5 +52,5 @@
       true
     ]
   },
-  "hash": "daf68fe2364fab15bf8b1d1c1e336223b36959c2a6269b92c9078b722dc1bd79"
+  "hash": "5cc8db7b66c0f88cda8dd51da240c70c0a4caaa23b27c8071a790bb053643927"
 }
