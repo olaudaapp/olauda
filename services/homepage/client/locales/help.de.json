@@ -197,7 +197,7 @@
       },
       "calendar": {
         "title": "Stunden im Kalender sehen",
-        "description": "Abonniere deinen Stundenplan in Apple Kalender, Google Kalender oder einer anderen Kalender-App.",
+        "description": "Hol dir deine Stunden samt Planänderungen in Apple Kalender, Google Kalender oder eine andere App.",
         "keywords": "abonnieren ical ics webcal google apple outlook synchronisieren link export kalenderabo"
       },
       "tasks": {

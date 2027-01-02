@@ -1,30 +1,58 @@
 [
   {
-    "id": "subscribe",
-    "title": "Suscríbete a tu horario",
+    "id": "connect",
+    "title": "Conecta tu calendario",
     "blocks": [
       {
         "steps": [
-          "Abre el horario y selecciona :calendar-sync: **Suscripción de calendario**.",
-          "Selecciona **Crear enlace**.",
-          "Selecciona **Agregar al calendario** o **Agregar a Google Calendar**. Para otra app, copia el enlace y suscríbete ahí."
+          "Abre **Configuración del grupo → Horario** y selecciona :calendar-app: **App de calendario**.",
+          "Elige en qué calendario quieres ver tus clases."
         ]
       },
-      "Tu calendario muestra entonces tus clases, los cambios de horario y los feriados, y se actualiza solo. La frecuencia depende de la app de calendario."
+      {
+        "terms": [
+          {
+            "term": "Calendario de Apple",
+            "text": "Se abre en un iPhone, iPad o Mac y te pregunta si quieres agregar tus clases. En otros dispositivos aparece un código que escaneas con tu iPhone o iPad."
+          },
+          {
+            "term": "Google Calendar",
+            "text": "Se abre en el navegador y te pregunta si quieres agregar tus clases. Solo funciona en una computadora."
+          },
+          {
+            "term": "Otra app",
+            "text": "Te da un enlace. Selecciona **Copiar enlace**, elige suscribirte a un calendario en la otra app y pega el enlace ahí."
+          }
+        ]
+      },
+      "Tu calendario muestra entonces tus clases, los cambios de horario y las vacaciones. Se actualiza solo, a veces recién al día siguiente."
     ]
   },
   {
     "id": "google",
     "title": "Google Calendar en el celular",
     "blocks": [
-      "Google Calendar solo puede suscribirse a un calendario desde una computadora. Abre Olauda ahí o envíate el enlace con **Compartir enlace**. Después, activa la sincronización del nuevo calendario en la configuración de la app de Google Calendar en tu celular."
+      {
+        "steps": [
+          "Abre Olauda en una computadora, ve ahí a **App de calendario** y selecciona **Google Calendar**.",
+          "Confirma que quieres agregar el calendario.",
+          "En tu celular, abre la configuración de la app Google Calendar, selecciona el calendario nuevo y activa **Sincronizar**."
+        ]
+      }
     ]
   },
   {
     "id": "link",
     "title": "Guarda el enlace para ti",
     "blocks": [
-      "Quien tenga el enlace puede ver tu horario. Si lo tiene alguien que no debería, selecciona **Restablecer enlace** y suscríbete de nuevo con el nuevo. **Eliminar enlace** termina la suscripción."
+      "Quien tenga el enlace puede ver tu horario. Si lo tiene alguien que no debería, selecciona **Desconectar calendarios** y vuelve a conectar el tuyo. Así recibes un enlace nuevo y el anterior deja de funcionar."
+    ]
+  },
+  {
+    "id": "disconnect",
+    "title": "Desconecta tus calendarios",
+    "blocks": [
+      "Selecciona **Desconectar calendarios** en **Configuración del grupo → Horario → App de calendario**. Tus clases dejan de actualizarse en todos los calendarios. Para quitarlas de ahí, elimina el calendario en tu app de calendario."
     ]
   }
 ]

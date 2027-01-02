@@ -197,7 +197,7 @@
       },
       "calendar": {
         "title": "Derslerini takviminde gör",
-        "description": "Ders programına Apple Takvim’de, Google Takvim’de veya başka bir takvim uygulamasında abone ol.",
+        "description": "Ders saatlerini değişiklikleriyle birlikte Apple Takvim’e, Google Takvim’e veya başka bir uygulamaya ekle.",
         "keywords": "abone ol ical ics webcal google apple outlook eşitle bağlantı dışa aktar"
       },
       "tasks": {

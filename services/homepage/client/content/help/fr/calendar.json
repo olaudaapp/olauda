@@ -1,30 +1,58 @@
 [
   {
-    "id": "subscribe",
-    "title": "T’abonner à ton emploi du temps",
+    "id": "connect",
+    "title": "Connecter ton calendrier",
     "blocks": [
       {
         "steps": [
-          "Ouvre l’emploi du temps et sélectionne :calendar-sync: **Abonnement au calendrier**.",
-          "Sélectionne **Créer le lien**.",
-          "Sélectionne **Ajouter au calendrier** ou **Ajouter à Google Agenda**. Pour une autre appli, copie le lien et abonne-toi depuis celle-ci."
+          "Ouvre **Paramètres du groupe → Emploi du temps** et sélectionne :calendar-app: **App de calendrier**.",
+          "Choisis dans quel calendrier tu veux voir tes cours."
         ]
       },
-      "Ton calendrier affiche alors tes cours, les changements d’horaire et les vacances, et se met à jour tout seul. La fréquence dépend de l’appli de calendrier."
+      {
+        "terms": [
+          {
+            "term": "Calendrier d’Apple",
+            "text": "S’ouvre sur un iPhone, un iPad ou un Mac et te demande si tu veux ajouter tes cours. Sur un autre appareil, un code s’affiche, à scanner avec ton iPhone ou ton iPad."
+          },
+          {
+            "term": "Google Agenda",
+            "text": "S’ouvre dans le navigateur et te demande si tu veux ajouter tes cours. Cela ne fonctionne que sur un ordinateur."
+          },
+          {
+            "term": "Autre app",
+            "text": "Te donne un lien. Sélectionne **Copier le lien**, choisis de t’abonner à un calendrier dans l’autre appli et colles-y le lien."
+          }
+        ]
+      },
+      "Ton calendrier affiche alors tes cours, les changements d’horaire et les vacances scolaires. Il se met à jour tout seul, parfois seulement le lendemain."
     ]
   },
   {
     "id": "google",
     "title": "Google Agenda sur un téléphone",
     "blocks": [
-      "Google Agenda ne peut s’abonner à un calendrier que sur un ordinateur. Ouvre Olauda sur l’ordinateur ou envoie-toi le lien avec **Partager le lien**. Active ensuite la synchronisation du nouveau calendrier dans les paramètres de l’appli Google Agenda sur ton téléphone."
+      {
+        "steps": [
+          "Ouvre Olauda sur un ordinateur, va dans **App de calendrier** et sélectionne **Google Agenda**.",
+          "Confirme que tu veux ajouter le calendrier.",
+          "Sur ton téléphone, ouvre les paramètres de l’appli Google Agenda, sélectionne le nouveau calendrier et active **Synchroniser**."
+        ]
+      }
     ]
   },
   {
     "id": "link",
     "title": "Garder le lien pour toi",
     "blocks": [
-      "Toute personne qui a le lien peut voir ton emploi du temps. Si quelqu’un l’a alors qu’il ne devrait pas, sélectionne **Réinitialiser le lien** et abonne-toi de nouveau avec le nouveau. **Supprimer le lien** met fin à l’abonnement."
+      "Toute personne qui a le lien peut voir ton emploi du temps. Si quelqu’un l’a alors qu’il ne devrait pas, sélectionne **Déconnecter les calendriers**, puis connecte de nouveau le tien. Tu reçois alors un nouveau lien et l’ancien ne fonctionne plus."
+    ]
+  },
+  {
+    "id": "disconnect",
+    "title": "Déconnecter tes calendriers",
+    "blocks": [
+      "Sélectionne **Déconnecter les calendriers** sous **Paramètres du groupe → Emploi du temps → App de calendrier**. Tes cours ne sont alors plus mis à jour dans aucun calendrier. Pour les en retirer, supprime le calendrier dans ton appli de calendrier."
     ]
   }
 ]

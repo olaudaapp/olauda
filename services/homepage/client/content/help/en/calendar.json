@@ -1,30 +1,58 @@
 [
   {
-    "id": "subscribe",
-    "title": "Subscribe to your schedule",
+    "id": "connect",
+    "title": "Connect your calendar",
     "blocks": [
       {
         "steps": [
-          "Open the schedule and select :calendar-sync: **Calendar Subscription**.",
-          "Select **Create Link**.",
-          "Select **Add to Calendar** or **Add to Google Calendar**. For another app, copy the link and subscribe to it there."
+          "Open **Group Settings → Schedule** and select :calendar-app: **Calendar App**.",
+          "Choose the calendar you want to see your lessons in."
         ]
       },
-      "Your calendar then shows your lessons, schedule changes, and holidays, and updates by itself. How often it does that is up to the calendar app."
+      {
+        "terms": [
+          {
+            "term": "Apple Calendar",
+            "text": "Opens on an iPhone, iPad, or Mac and asks whether to add your lessons. Any other device shows a code to scan with your iPhone or iPad."
+          },
+          {
+            "term": "Google Calendar",
+            "text": "Opens in the browser and asks whether to add your lessons. This works only on a computer."
+          },
+          {
+            "term": "Another App",
+            "text": "Gives you a link. Select **Copy Link**, choose to subscribe to a calendar in the other app, and paste the link there."
+          }
+        ]
+      },
+      "Your calendar then shows your lessons, schedule changes, and school holidays. It updates by itself, sometimes not until the next day."
     ]
   },
   {
     "id": "google",
     "title": "Google Calendar on a phone",
     "blocks": [
-      "Google Calendar can subscribe to a calendar only on a computer. Open Olauda there, or send yourself the link with **Share Link**. After that, turn on syncing for the new calendar in the settings of the Google Calendar app on your phone."
+      {
+        "steps": [
+          "Open Olauda on a computer, go to **Calendar App** there, and select **Google Calendar**.",
+          "Confirm that you want to add the calendar.",
+          "On your phone, open the settings of the Google Calendar app, select the new calendar, and turn on **Sync**."
+        ]
+      }
     ]
   },
   {
     "id": "link",
     "title": "Keep the link to yourself",
     "blocks": [
-      "Anyone with the link can see your schedule. If someone has it who shouldn’t, select **Reset Link** and subscribe again with the new one. **Delete Link** ends the subscription."
+      "Anyone with the link can see your schedule. If someone has it who shouldn’t, select **Disconnect Calendars** and connect yours again. You then get a new link, and the old one no longer works."
+    ]
+  },
+  {
+    "id": "disconnect",
+    "title": "Disconnect your calendars",
+    "blocks": [
+      "Select **Disconnect Calendars** under **Group Settings → Schedule → Calendar App**. Your lessons then no longer update in any calendar. To remove them there, delete the calendar in your calendar app."
     ]
   }
 ]

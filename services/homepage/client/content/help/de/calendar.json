@@ -1,30 +1,58 @@
 [
   {
-    "id": "subscribe",
-    "title": "Stundenplan abonnieren",
+    "id": "connect",
+    "title": "Kalender verbinden",
     "blocks": [
       {
         "steps": [
-          "Öffne den Stundenplan und wähle :calendar-sync: **Kalender-Abo**.",
-          "Wähle **Link erstellen**.",
-          "Wähle **Zum Kalender hinzufügen** oder **Zu Google Kalender hinzufügen**. Für eine andere App kopierst du den Link und abonnierst ihn dort."
+          "Öffne **Gruppeneinstellungen → Stundenplan** und wähle :calendar-app: **Kalender-App**.",
+          "Wähle, in welchem Kalender du deine Stunden sehen möchtest."
         ]
       },
-      "Dein Kalender zeigt dann deine Stunden, Planänderungen und Ferien und hält sich selbst aktuell. Wie oft er das tut, bestimmt die Kalender-App."
+      {
+        "terms": [
+          {
+            "term": "Apple Kalender",
+            "text": "Öffnet sich auf iPhone, iPad und Mac und fragt, ob du deine Stunden hinzufügen möchtest. Auf anderen Geräten erscheint ein Code, den du mit deinem iPhone oder iPad scannst."
+          },
+          {
+            "term": "Google Kalender",
+            "text": "Öffnet sich im Browser und fragt, ob du deine Stunden hinzufügen möchtest. Das geht nur am Computer."
+          },
+          {
+            "term": "Andere App",
+            "text": "Hier bekommst du einen Link. Wähle **Link kopieren**, abonniere in der anderen App einen neuen Kalender und füge den Link dort ein."
+          }
+        ]
+      },
+      "Dein Kalender zeigt dann deine Stunden, Planänderungen und Ferien. Er aktualisiert sich von selbst, manchmal erst am nächsten Tag."
     ]
   },
   {
     "id": "google",
     "title": "Google Kalender auf dem Handy",
     "blocks": [
-      "Google Kalender kann Kalender nur am Computer abonnieren. Öffne Olauda dort oder schick dir den Link mit **Link teilen**. Schalte danach auf dem Handy in den Einstellungen der Google-Kalender-App die Synchronisierung für den neuen Kalender ein."
+      {
+        "steps": [
+          "Öffne Olauda am Computer, geh dort zu **Kalender-App** und wähle **Google Kalender**.",
+          "Bestätige, dass du den Kalender hinzufügen möchtest.",
+          "Öffne auf dem Handy die Einstellungen der Google-Kalender-App, wähle den neuen Kalender und schalte **Synchronisieren** ein."
+        ]
+      }
     ]
   },
   {
     "id": "link",
     "title": "Link für dich behalten",
     "blocks": [
-      "Wer den Link hat, kann deinen Stundenplan sehen. Hat ihn jemand, der ihn nicht haben sollte, wähle **Link zurücksetzen** und abonniere den neuen. **Link löschen** beendet das Abo."
+      "Wer den Link hat, kann deinen Stundenplan sehen. Hat ihn jemand, der ihn nicht haben sollte, wähle **Kalender trennen** und verbinde deinen Kalender neu. Du bekommst dann einen neuen Link und der alte funktioniert nicht mehr."
+    ]
+  },
+  {
+    "id": "disconnect",
+    "title": "Kalender trennen",
+    "blocks": [
+      "Wähle **Kalender trennen** unter **Gruppeneinstellungen → Stundenplan → Kalender-App**. Deine Stunden werden dann in keinem Kalender mehr aktualisiert. Um sie dort zu entfernen, lösch den Kalender in deiner Kalender-App."
     ]
   }
 ]

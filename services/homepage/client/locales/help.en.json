@@ -197,7 +197,7 @@
       },
       "calendar": {
         "title": "See lessons in your calendar",
-        "description": "Subscribe to your schedule in Apple Calendar, Google Calendar, or another calendar app.",
+        "description": "Add your lessons to Apple Calendar, Google Calendar, or another app, changes included.",
         "keywords": "subscribe ical ics webcal google apple outlook sync feed link export"
       },
       "tasks": {

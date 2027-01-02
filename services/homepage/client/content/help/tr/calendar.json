@@ -1,30 +1,58 @@
 [
   {
-    "id": "subscribe",
-    "title": "Ders programına abone ol",
+    "id": "connect",
+    "title": "Takvimini bağla",
     "blocks": [
       {
         "steps": [
-          "Ders programını aç ve :calendar-sync: **Takvim aboneliği** seçeneğini seç.",
-          "**Bağlantı oluştur** seçeneğini seç.",
-          "**Takvime ekle** veya **Google Takvim’e ekle** seçeneğini seç. Başka bir uygulama için bağlantıyı kopyala ve orada abone ol."
+          "**Grup ayarları → Ders programı** sayfasını aç ve :calendar-app: **Takvim uygulaması** seçeneğini seç.",
+          "Ders saatlerini hangi takvimde görmek istediğini seç."
         ]
       },
-      "Takvimin artık ders saatlerini, program değişikliklerini ve tatilleri gösterir ve kendiliğinden güncellenir. Ne sıklıkta güncelleneceğini takvim uygulaması belirler."
+      {
+        "terms": [
+          {
+            "term": "Apple Takvim",
+            "text": "iPhone, iPad veya Mac’te açılır ve ders saatlerini eklemek isteyip istemediğini sorar. Diğer cihazlarda, iPhone veya iPad’inle taraman için bir kod görünür."
+          },
+          {
+            "term": "Google Takvim",
+            "text": "Tarayıcıda açılır ve ders saatlerini eklemek isteyip istemediğini sorar. Bu yalnızca bilgisayarda çalışır."
+          },
+          {
+            "term": "Başka bir uygulama",
+            "text": "Sana bir bağlantı verir. **Bağlantıyı kopyala** seçeneğini seç, diğer uygulamada bir takvime abone olmayı seç ve bağlantıyı oraya yapıştır."
+          }
+        ]
+      },
+      "Takvimin artık ders saatlerini, program değişikliklerini ve okul tatillerini gösterir. Kendiliğinden güncellenir, bazen ancak ertesi gün."
     ]
   },
   {
     "id": "google",
     "title": "Telefonda Google Takvim",
     "blocks": [
-      "Google Takvim bir takvime yalnızca bilgisayarda abone olabilir. Olauda’yı orada aç veya bağlantıyı **Bağlantıyı paylaş** ile kendine gönder. Ardından telefonundaki Google Takvim uygulamasının ayarlarında yeni takvim için senkronizasyonu aç."
+      {
+        "steps": [
+          "Olauda’yı bilgisayarda aç, orada **Takvim uygulaması** sayfasına git ve **Google Takvim** seçeneğini seç.",
+          "Takvimi eklemek istediğini onayla.",
+          "Telefonunda Google Takvim uygulamasının ayarlarını aç, yeni takvimi seç ve **Senkronize et** seçeneğini aç."
+        ]
+      }
     ]
   },
   {
     "id": "link",
     "title": "Bağlantıyı kendine sakla",
     "blocks": [
-      "Bağlantıya sahip olan herkes ders programını görebilir. Bağlantı yanlış birinin eline geçtiyse **Bağlantıyı sıfırla** seçeneğini seç ve yenisiyle tekrar abone ol. **Bağlantıyı sil** aboneliği sona erdirir."
+      "Bağlantıya sahip olan herkes ders programını görebilir. Bağlantı yanlış birinin eline geçtiyse **Takvimlerin bağlantısını kes** seçeneğini seç ve takvimini yeniden bağla. Böylece yeni bir bağlantı alırsın ve eskisi artık çalışmaz."
+    ]
+  },
+  {
+    "id": "disconnect",
+    "title": "Takvimlerinin bağlantısını kes",
+    "blocks": [
+      "**Grup ayarları → Ders programı → Takvim uygulaması** altında **Takvimlerin bağlantısını kes** seçeneğini seç. Ders saatlerin artık hiçbir takvimde güncellenmez. Onları oradan kaldırmak için takvimi takvim uygulamanda sil."
     ]
   }
 ]

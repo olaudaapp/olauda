@@ -1,13 +1,6 @@
 <script setup lang="ts">
-import {
-  CalendarRange,
-  CalendarSync,
-  Ellipsis,
-  ListFilter,
-  Paperclip,
-  Plus,
-  Search,
-} from '@lucide/vue';
+import { CalendarRange, Ellipsis, ListFilter, Paperclip, Plus, Search } from '@lucide/vue';
+import CalendarAppIcon from './CalendarAppIcon.vue';
 
 defineProps<{ text: string }>();
 
@@ -17,7 +10,7 @@ const localePath = useLocalePath();
 /** The app's icons for its controls. */
 const ICONS: Record<string, Component> = {
   'calendar-range': CalendarRange,
-  'calendar-sync': CalendarSync,
+  'calendar-app': CalendarAppIcon,
   ellipsis: Ellipsis,
   filter: ListFilter,
   paperclip: Paperclip,

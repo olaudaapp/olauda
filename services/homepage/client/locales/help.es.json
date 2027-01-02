@@ -197,7 +197,7 @@
       },
       "calendar": {
         "title": "Ver las clases en tu calendario",
-        "description": "Suscríbete a tu horario en Calendario de Apple, Google Calendar u otra app de calendario.",
+        "description": "Agrega tus clases, con sus cambios, a Calendario de Apple, Google Calendar u otra app.",
         "keywords": "suscribir ical ics webcal google apple outlook sincronizar enlace exportar"
       },
       "tasks": {

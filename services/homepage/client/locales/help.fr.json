@@ -197,7 +197,7 @@
       },
       "calendar": {
         "title": "Voir tes cours dans ton calendrier",
-        "description": "Abonne-toi à ton emploi du temps dans Calendrier d’Apple, Google Agenda ou une autre appli de calendrier.",
+        "description": "Ajoute tes cours et leurs changements à Calendrier d’Apple, à Google Agenda ou à une autre appli.",
         "keywords": "abonnement ical ics webcal google agenda apple outlook synchroniser lien exporter"
       },
       "tasks": {
