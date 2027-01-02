@@ -11,6 +11,10 @@
     "written_exam": "Réviser pour l’examen",
     "test": "Réviser pour le contrôle"
   },
+  "filters": {
+    "next_exam": "Prochain examen",
+    "last_exam": "Dernier examen"
+  },
   "count": "Aucune note | {count} note | {count} notes",
   "form": {
     "new": "Nouvelle note",
@@ -45,7 +49,8 @@
     "title": "Aucune note",
     "description": "Les notes que tu ajoutes apparaissent ici, classées par cours. Tout le monde dans le groupe les voit.",
     "description_read_only": "Les notes ajoutées au groupe apparaissent ici, classées par cours.",
-    "description_shelf": "Les notes de ce cours apparaissent ici."
+    "description_shelf": "Les notes de ce cours apparaissent ici.",
+    "description_next_exam": "Les notes pour le prochain examen apparaissent ici."
   },
   "shelf": {
     "not_found": {

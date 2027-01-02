@@ -11,6 +11,10 @@
     "written_exam": "Sınava çalış",
     "test": "Teste çalış"
   },
+  "filters": {
+    "next_exam": "Sonraki sınav",
+    "last_exam": "Son sınav"
+  },
   "count": "Not yok | {count} not | {count} not",
   "form": {
     "new": "Yeni not",
@@ -45,7 +49,8 @@
     "title": "Not yok",
     "description": "Eklediğin notlar burada, kursa göre sıralı görünür. Gruptaki herkes onları görür.",
     "description_read_only": "Gruba eklenen notlar burada, kursa göre sıralı görünür.",
-    "description_shelf": "Bu kursun notları burada görünür."
+    "description_shelf": "Bu kursun notları burada görünür.",
+    "description_next_exam": "Sonraki sınavın notları burada görünür."
   },
   "shelf": {
     "not_found": {

@@ -7,7 +7,10 @@ import { useGroupCreateContext } from '@/modules/groups/composables/useGroupCrea
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { NotePrefill } from '@/modules/notes/types';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
-import { shelfCourseOfRoute } from '@/modules/notes/utils/routes';
+import {
+  shelfCourseOfRoute,
+  shelfExamOfRoute,
+} from '@/modules/notes/utils/routes';
 import {
   openShelf,
   shelfPrefill,
@@ -44,9 +47,11 @@ useGroupCreateContext({
   note: () => ({
     prefill: prefill.value,
     onScreen:
-      split.value ||
-      route.name === 'group-notes' ||
-      route.name === 'group-note-shelf',
+      (split.value ||
+        route.name === 'group-notes' ||
+        route.name === 'group-note-shelf') &&
+      // The notes for an exam that is over leave a new one out.
+      shelfExamOfRoute(route) !== 'last',
   }),
 });
 </script>

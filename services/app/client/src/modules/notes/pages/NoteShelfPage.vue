@@ -5,17 +5,21 @@ import { useI18n } from 'vue-i18n';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import NoteRow from '@/modules/notes/components/NoteRow.vue';
 import NoteShelfCourseMenu from '@/modules/notes/components/NoteShelfCourseMenu.vue';
+import NoteShelfFilters from '@/modules/notes/components/NoteShelfFilters.vue';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
+import { useShelfExams } from '@/modules/notes/composables/useShelfExams';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useKeptScroll } from '@/common/composables/useKeptScroll';
 import { useStepBack } from '@/common/composables/useStepBack';
 import { useSplitView } from '@/common/composables/useViewport';
+import type { NearExam } from '@/modules/notes/utils/examNotes';
 import {
   noteLibraryRoute,
   noteShelfRoute,
   shelfCourseOfRoute,
+  shelfExamOfRoute,
 } from '@/modules/notes/utils/routes';
 import {
   notesByMonth,
@@ -57,6 +61,8 @@ const shelfKey = ref(
 const courseId = ref(
   linkedShelf.value ? linkedShelf.value.course?.id : shelfCourseOfRoute(route),
 );
+/** The exam whose notes alone show, or undefined for all notes. */
+const exam = ref(linkedShelf.value ? undefined : shelfExamOfRoute(route));
 
 const view = computed(() => {
   const shelf = library.findShelf(shelfKey.value);
@@ -65,7 +71,17 @@ const view = computed(() => {
 const showsAllCourses = computed(
   () => !!view.value?.shelf.courses.length && !view.value.course,
 );
-const notes = computed(() => view.value?.notes ?? []);
+const { byExam, isPending: examsPending } = useShelfExams(groupId, view);
+const examNotes = computed(() => exam.value && byExam.value[exam.value]);
+/** The notes wait for the exams only where they depend on one. */
+const loading = computed(
+  () =>
+    (!view.value && library.loading.value) ||
+    (!!exam.value && examsPending.value),
+);
+const notes = computed(() =>
+  loading.value ? [] : (examNotes.value ?? view.value?.notes ?? []),
+);
 const detailKey = computed(() => {
   if (
     !split.value ||
@@ -81,11 +97,20 @@ const months = computed(() => notesByMonth(notes.value));
 const showsLinkedNote = () =>
   notes.value.some((note) => note.id === linkedId.value);
 
-/** The link follows the course, except while it is that of an opened note. */
+/** The link follows what is chosen, except while it is that of an opened note. */
 function chooseCourse(course: string | null) {
   showShelf(shelfKey.value, course);
+  followChoice();
+}
+
+function chooseExam(chosen: NearExam | undefined) {
+  showShelf(shelfKey.value, courseId.value, chosen);
+  followChoice();
+}
+
+function followChoice() {
   if (view.value && !(linkedId.value && showsLinkedNote())) {
-    void router.replace(noteShelfRoute(groupId, view.value));
+    void router.replace(noteShelfRoute(groupId, view.value, exam.value));
   }
 }
 
@@ -134,9 +159,10 @@ watch(
     linkedShelf,
     () => route.params.shelfKey,
     () => route.query.course,
+    () => route.query.exam,
     linkedId,
   ],
-  ([linked, key, , id], [previous, , , previousId]) => {
+  ([linked, key, , , id], [previous, , , , previousId]) => {
     if (!split.value) return;
     if (linked || key) {
       followRoute();
@@ -144,7 +170,7 @@ watch(
       // Deleting the selected note leaves its shelf open.
       void router.replace(
         view.value
-          ? noteShelfRoute(groupId, view.value)
+          ? noteShelfRoute(groupId, view.value, exam.value)
           : noteLibraryRoute(groupId),
       );
     }
@@ -154,21 +180,31 @@ watch(
 function followRoute() {
   const linked = linkedShelf.value;
   if (!linked) {
-    showShelf(String(route.params.shelfKey), shelfCourseOfRoute(route));
+    showShelf(
+      String(route.params.shelfKey),
+      shelfCourseOfRoute(route),
+      shelfExamOfRoute(route),
+    );
     return;
   }
-  // A note opened from the list of all courses leaves that list as it is.
+  // A note opened from the list of all courses, or of an exam, leaves that
+  // list as it is.
   if (linked.shelf.key !== shelfKey.value || !showsLinkedNote()) {
     showShelf(linked.shelf.key, linked.course?.id);
   }
 }
 
-function showShelf(key: string, course: string | null | undefined) {
+function showShelf(
+  key: string,
+  course: string | null | undefined,
+  nearExam?: NearExam,
+) {
   const previous = view.value;
-  const isOtherShelf = key !== shelfKey.value;
+  const isOtherList = key !== shelfKey.value || nearExam !== exam.value;
   shelfKey.value = key;
   courseId.value = course;
-  if (isOtherShelf || view.value?.course?.id !== previous?.course?.id) {
+  exam.value = nearExam;
+  if (isOtherList || view.value?.course?.id !== previous?.course?.id) {
     forgetScroll();
   }
 }
@@ -177,7 +213,7 @@ function showShelf(key: string, course: string | null | undefined) {
 <template>
   <BaseSplitView
     :detail-key="detailKey"
-    :pending-detail="split && !view && library.loading.value"
+    :pending-detail="split && loading"
     narrow-pane="list"
     expandable
   >
@@ -186,7 +222,7 @@ function showShelf(key: string, course: string | null | undefined) {
       <div class="page-column">
         <BaseDetailHeader @back="leave" />
 
-        <template v-if="view">
+        <template v-if="view && !loading">
           <header class="mb-4 flex flex-col gap-1 md:px-3">
             <div class="flex flex-wrap items-baseline gap-x-3">
               <h1 class="min-w-0 wrap-anywhere">
@@ -205,6 +241,14 @@ function showShelf(key: string, course: string | null | undefined) {
               {{ t('notes.count', notes.length) }}
             </p>
           </header>
+
+          <BaseReveal :show="!!byExam.next" class="mb-4 md:px-3">
+            <NoteShelfFilters
+              :exam="exam"
+              :has-last-exam="!!byExam.last"
+              @update:exam="chooseExam"
+            />
+          </BaseReveal>
 
           <div v-if="months.length" class="flex flex-col">
             <section
@@ -231,6 +275,18 @@ function showShelf(key: string, course: string | null | undefined) {
           </div>
 
           <BaseEmptyState
+            v-else-if="examNotes"
+            :message="t('notes.empty.description_next_exam')"
+            :primary-label="t('notes.actions.create')"
+            :secondary-label="t('notes.actions.show_all')"
+            class="flex-1"
+            :primary-action="canCreate ? openCreateForm : undefined"
+            :secondary-action="() => chooseExam(undefined)"
+          >
+            {{ t('notes.empty.title') }}
+          </BaseEmptyState>
+
+          <BaseEmptyState
             v-else
             :message="t('notes.empty.description_shelf')"
             :primary-label="t('notes.actions.create')"
@@ -245,11 +301,7 @@ function showShelf(key: string, course: string | null | undefined) {
           </BaseEmptyState>
         </template>
 
-        <div
-          v-else-if="library.loading.value"
-          class="flex flex-col gap-3"
-          aria-busy="true"
-        >
+        <div v-else-if="loading" class="flex flex-col gap-3" aria-busy="true">
           <BaseSkeleton width="[40%]" height="32px" class="mb-2" />
           <BaseSkeleton width="full" height="56px" />
           <BaseSkeleton width="full" height="56px" />

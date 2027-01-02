@@ -1,15 +1,15 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
-import { useQuery } from '@tanstack/vue-query';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import {
   dayOfExamBefore,
   examDays,
+  examsOfCourse,
   notesBetween,
 } from '@/modules/notes/utils/examNotes';
 import type { Task } from '@/modules/tasks/types';
 import { schoolDayOf } from '@/modules/tasks/utils/dueDate';
-import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
 import { useNoteLibrary } from './useNoteLibrary';
+import { useSubjectExams } from './useSubjectExams';
 
 /**
  * What the group wrote down for an exam: its course's notes since the exam
@@ -22,23 +22,7 @@ export function useExamNotes(
 ) {
   const library = useNoteLibrary(groupId);
   const { timeZoneOf } = useGroups();
-
-  // Which list an exam is in is up to the member, who may have archived it or
-  // never checked it off.
-  const examsOfSubject = (archived: boolean) =>
-    useQuery(
-      computed(() =>
-        taskListQuery(toValue(groupId), {
-          category: 'exam',
-          archived,
-          subjectId: toValue(exam).subjectId ?? undefined,
-          hideChecked: false,
-          personalized: false,
-        }),
-      ),
-    );
-  const current = examsOfSubject(false);
-  const archived = examsOfSubject(true);
+  const { exams, isPending } = useSubjectExams(groupId, exam);
 
   const timeZone = computed(() => timeZoneOf(toValue(groupId)));
   const shelf = computed(() => {
@@ -54,10 +38,7 @@ export function useExamNotes(
   const since = computed(() =>
     dayOfExamBefore(
       toValue(exam),
-      [
-        ...(current.data.value?.items ?? []),
-        ...(archived.data.value?.items ?? []),
-      ],
+      examsOfCourse(exams.value, toValue(exam)),
       timeZone.value,
     ),
   );
@@ -75,11 +56,6 @@ export function useExamNotes(
       () => lastDay.value < schoolDayOf(new Date(), timeZone.value),
     ),
     /** Until it is known where the notes start. */
-    isPending: computed(
-      () =>
-        library.loading.value ||
-        current.isPending.value ||
-        archived.isPending.value,
-    ),
+    isPending: computed(() => library.loading.value || isPending.value),
   };
 }

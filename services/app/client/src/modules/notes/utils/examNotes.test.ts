@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Task } from '@/modules/tasks/types';
-import { dayOfExamBefore, examDays, notesBetween } from './examNotes';
+import {
+  dayOfExamBefore,
+  examDays,
+  examsOfCourse,
+  notesBetween,
+  notesByExam,
+} from './examNotes';
 
 const BERLIN = 'Europe/Berlin';
 
@@ -19,7 +25,7 @@ function exam(day: string, change: Partial<Task> = {}): Exam {
 }
 
 const before = (next: Exam, ...earlier: Exam[]) =>
-  dayOfExamBefore(next, [next, ...earlier], BERLIN);
+  dayOfExamBefore(next, examsOfCourse([next, ...earlier], next), BERLIN);
 
 describe('examDays', () => {
   it('reads the days in the group’s time zone', () => {
@@ -137,5 +143,93 @@ describe('notesBetween', () => {
 
   it('goes all the way back without a first day', () => {
     expect(ids()).toEqual(['exam', 'theater', 'first', 'old']);
+  });
+});
+
+describe('notesByExam', () => {
+  const TODAY = '2026-12-14';
+  const noteOn = (day: string) => ({
+    lessonDate: day,
+    createdAt: `${day}T10:00:00Z`,
+  });
+  const notes = [
+    noteOn('2026-12-11'),
+    noteOn('2026-12-02'),
+    noteOn('2026-11-17'),
+    noteOn('2026-11-03'),
+    noteOn('2026-10-06'),
+  ];
+  /** The days of the notes for each exam. */
+  const narrowed = (exams: Exam[], from = notes) =>
+    Object.fromEntries(
+      Object.entries(notesByExam(from, exams, BERLIN, TODAY)).map(
+        ([near, own]) => [near, own.map(({ lessonDate }) => lessonDate)],
+      ),
+    );
+
+  it('parts the notes at the last exam, whose own start at the one before', () => {
+    expect(
+      narrowed([
+        exam('2026-12-18'),
+        exam('2026-10-28'),
+        exam('2026-11-20'),
+        exam('2027-01-20'),
+      ]),
+    ).toEqual({
+      next: ['2026-12-11', '2026-12-02'],
+      last: ['2026-11-17', '2026-11-03'],
+    });
+  });
+
+  it('has notes for the next exam also before anyone added it', () => {
+    const { next } = narrowed([exam('2026-11-20')]);
+    expect(next).toEqual(['2026-12-11', '2026-12-02']);
+  });
+
+  it('counts an exam of today as the next one', () => {
+    expect(narrowed([exam('2026-11-20'), exam(TODAY)]).last).toEqual([
+      '2026-11-17',
+      '2026-11-03',
+      '2026-10-06',
+    ]);
+  });
+
+  it('passes over tests, unless the next one is a test or there are no others', () => {
+    const test = exam('2026-12-04', { type: 'test' });
+    const written = exam('2026-11-20');
+    const since = (...exams: Exam[]) => narrowed(exams).next?.at(-1);
+    expect(since(written, test)).toBe('2026-12-02');
+    expect(since(written, test, exam('2026-12-18'))).toBe('2026-12-02');
+    expect(since(written, test, exam('2026-12-16', { type: 'test' }))).toBe(
+      '2026-12-11',
+    );
+    expect(since(test)).toBe('2026-12-11');
+  });
+
+  it('narrows nothing without an exam before or notes from before it', () => {
+    expect(narrowed([])).toEqual({});
+    expect(narrowed([exam('2026-12-18')])).toEqual({});
+    expect(narrowed([exam('2026-11-20')], [])).toEqual({});
+    expect(narrowed([exam('2026-11-20')], notes.slice(0, 2))).toEqual({});
+  });
+
+  it('keeps the next exam without notes, but not the last one', () => {
+    expect(narrowed([exam('2026-12-12')])).toMatchObject({ next: [] });
+    expect(narrowed([exam('2026-12-12'), exam('2026-12-11')])).toEqual({
+      next: [],
+      last: ['2026-12-11'],
+    });
+    expect(narrowed([exam('2026-12-01'), exam('2026-11-20')])).toEqual({
+      next: ['2026-12-11', '2026-12-02'],
+    });
+  });
+
+  it('leaves out presentations', () => {
+    const talk = exam('2026-12-08', { type: 'presentation' });
+    expect(narrowed([exam('2026-11-20'), talk]).next).toEqual([
+      '2026-12-11',
+      '2026-12-02',
+    ]);
+    expect(narrowed([talk])).toEqual({});
   });
 });

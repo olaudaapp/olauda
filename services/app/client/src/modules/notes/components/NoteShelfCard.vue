@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import type { StudyExam } from '@/modules/notes/utils/examToStudyFor';
 import { openShelf, type NoteShelf } from '@/modules/notes/utils/shelves';
 import { noteShelfRoute } from '@/modules/notes/utils/routes';
+import { useShelfExams } from '@/modules/notes/composables/useShelfExams';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 
 const props = defineProps<{
@@ -29,7 +30,15 @@ const courseName = computed(() => {
     .filter(Boolean)
     .join(' ');
 });
-const noteCount = computed(() => t('notes.count', view.value.notes.length));
+const { byExam, isPending } = useShelfExams(
+  () => props.groupId,
+  () => (props.studyExam ? view.value : undefined),
+);
+const noteCount = computed(() =>
+  isPending.value
+    ? ''
+    : t('notes.count', (byExam.value.next ?? view.value.notes).length),
+);
 
 /** The exam takes the count's line, on a card wide enough to move it up. */
 const besideTitle = computed(() =>
@@ -39,7 +48,7 @@ const besideTitle = computed(() =>
 
 <template>
   <RouterLink
-    :to="noteShelfRoute(groupId, view)"
+    :to="noteShelfRoute(groupId, view, studyExam && 'next')"
     class="relative flex flex-col rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost hover-overlay"
     :class="{ 'col-span-full': studyExam }"
   >

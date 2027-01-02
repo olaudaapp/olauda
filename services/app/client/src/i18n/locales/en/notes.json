@@ -11,6 +11,10 @@
     "written_exam": "Study for the exam",
     "test": "Study for the test"
   },
+  "filters": {
+    "next_exam": "Next Exam",
+    "last_exam": "Last Exam"
+  },
   "count": "No notes | {count} note | {count} notes",
   "form": {
     "new": "New Note",
@@ -45,7 +49,8 @@
     "title": "No Notes",
     "description": "Notes you add show up here, sorted by course. Everyone in the group sees them.",
     "description_read_only": "Notes added to the group show up here, sorted by course.",
-    "description_shelf": "Notes for this course show up here."
+    "description_shelf": "Notes for this course show up here.",
+    "description_next_exam": "Notes for the next exam show up here."
   },
   "shelf": {
     "not_found": {

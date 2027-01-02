@@ -1,4 +1,5 @@
 import type { RouteLocation, RouteLocationNamedRaw } from 'vue-router';
+import type { NearExam } from './examNotes';
 import { openShelf, type ShelfView } from './shelves';
 
 /** Stands for every course of a shelf in its link. */
@@ -12,12 +13,16 @@ export function noteLibraryRoute(groupId: string): RouteLocationNamedRaw {
 export function noteShelfRoute(
   groupId: string,
   { shelf, course }: ShelfView,
+  exam?: NearExam,
 ): RouteLocationNamedRaw {
   const opensWithIt = openShelf(shelf).course?.id === course?.id;
   return {
     name: 'group-note-shelf',
     params: { groupId, shelfKey: shelf.key },
-    query: opensWithIt ? {} : { course: course?.id ?? ALL_COURSES },
+    query: {
+      ...(opensWithIt ? {} : { course: course?.id ?? ALL_COURSES }),
+      ...(exam ? { exam } : {}),
+    },
   };
 }
 
@@ -27,6 +32,13 @@ export function shelfCourseOfRoute({
 }: Pick<RouteLocation, 'query'>): string | null | undefined {
   if (typeof query.course !== 'string') return undefined;
   return query.course === ALL_COURSES ? null : query.course;
+}
+
+/** The exam whose notes alone a shelf's link asks for, if any. */
+export function shelfExamOfRoute({
+  query: { exam },
+}: Pick<RouteLocation, 'query'>): NearExam | undefined {
+  return exam === 'next' || exam === 'last' ? exam : undefined;
 }
 
 export function noteRoute(

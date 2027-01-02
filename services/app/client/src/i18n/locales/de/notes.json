@@ -11,6 +11,10 @@
     "written_exam": "Für die Klausur lernen",
     "test": "Für den Test lernen"
   },
+  "filters": {
+    "next_exam": "Nächste Prüfung",
+    "last_exam": "Letzte Prüfung"
+  },
   "count": "Keine Notizen | {count} Notiz | {count} Notizen",
   "form": {
     "new": "Neue Notiz",
@@ -45,7 +49,8 @@
     "title": "Keine Notizen",
     "description": "Notizen, die du hinzufügst, erscheinen hier, nach Kursen sortiert. Alle in der Gruppe sehen sie.",
     "description_read_only": "Notizen der Gruppe erscheinen hier, nach Kursen sortiert.",
-    "description_shelf": "Notizen zu diesem Kurs erscheinen hier."
+    "description_shelf": "Notizen zu diesem Kurs erscheinen hier.",
+    "description_next_exam": "Notizen für die nächste Prüfung erscheinen hier."
   },
   "shelf": {
     "not_found": {

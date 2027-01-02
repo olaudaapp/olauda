@@ -11,6 +11,10 @@
     "written_exam": "Estudiar para el examen",
     "test": "Estudiar para la prueba"
   },
+  "filters": {
+    "next_exam": "Próximo examen",
+    "last_exam": "Último examen"
+  },
   "count": "Sin apuntes | {count} apunte | {count} apuntes",
   "form": {
     "new": "Nuevo apunte",
@@ -45,7 +49,8 @@
     "title": "Sin apuntes",
     "description": "Los apuntes que agregues aparecen aquí, ordenados por curso. Todos en el grupo los ven.",
     "description_read_only": "Los apuntes agregados al grupo aparecen aquí, ordenados por curso.",
-    "description_shelf": "Los apuntes de este curso aparecen aquí."
+    "description_shelf": "Los apuntes de este curso aparecen aquí.",
+    "description_next_exam": "Los apuntes para el próximo examen aparecen aquí."
   },
   "shelf": {
     "not_found": {
